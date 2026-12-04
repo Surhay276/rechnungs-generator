@@ -26,6 +26,10 @@ DirectoryIndex index.html
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteCond %{THE_REQUEST} \s/de(/[^\s?]*)?[\s?]
   RewriteRule ^de/?(.*)$ https://saldwell.de/$1 [L,R=301]
+  # saldwell.com/de/... gehört nach saldwell.de/... (kein doppelter Inhalt)
+  RewriteCond %{HTTP_HOST} ^saldwell\.com$ [NC]
+  RewriteCond %{THE_REQUEST} \s/de(/[^\s?]*)?[\s?]
+  RewriteRule ^de/?(.*)$ https://saldwell.de/$1 [L,R=301]
   # saldwell.de/X zeigt die deutsche Seite /de/X, wenn es sie gibt (z. B. saldwell.de/preise/)
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteCond %{REQUEST_URI} !^/de/
@@ -46,6 +50,9 @@ DirectoryIndex index.html
   SetEnvIf Request_URI "^/tr/(index\.(html|md))?$" SW_HOME SW_HOME_TR
   # saldwell.de/ zeigt die deutsche Startseite: dort keinen Verweis auf die englische Markdown-Fassung
   SetEnvIf Host "^saldwell\.de$" !SW_HOME_EN
+  # ... und stattdessen auf die deutsche Markdown-Fassung
+  SetEnvIf Request_URI "^/(index\.(html|md))?$" SW_DE_ROOT
+  SetEnvIf Host "!^saldwell\.de$" !SW_DE_ROOT
   SetEnvIf Request_URI "^/design/" SW_NOINDEX
 </IfModule>
 
@@ -66,6 +73,7 @@ DirectoryIndex index.html
   # Per Umgebungsvariable statt FilesMatch, damit Unterseiten wie /de/preise/index.html den Header nicht erben.
   Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=SW_HOME_EN
   Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </de/index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=SW_HOME_DE
+  Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=SW_DE_ROOT
   Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </tr/index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=SW_HOME_TR
   Header merge Vary "Accept" env=SW_HOME
   # Interne Designsystem-Seite nicht in Suchmaschinen
