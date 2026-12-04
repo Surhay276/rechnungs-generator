@@ -165,15 +165,28 @@ test('Formular: Zähler, Vorauswahl aus der Adresse, Senden per fetch', async ()
   for (const box of await page.locator('.wl-opt').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(box >= 44, `Option ${box}px hoch`);
 
   // ungültige Eingaben werden im Browser abgefangen
+  // Leer absenden: jedes Pflichtfeld bekommt seinen eigenen, per aria-describedby verknüpften Fehlertext
   await page.click('button[type=submit]');
-  assert.match(await page.locator('[data-status]').textContent(), /deinen Namen/);
+  const errOf = (sel) => page.locator(sel).evaluate((el) => {
+    const out = document.getElementById(el.getAttribute('aria-describedby'));
+    return { invalid: el.getAttribute('aria-invalid'), text: out ? out.textContent : null, visible: out ? out.offsetHeight > 0 : false };
+  });
+  const nameErr = await errOf('#wl-name');
+  assert.equal(nameErr.invalid, 'true'); assert.match(nameErr.text, /deinen Namen/); assert.ok(nameErr.visible);
+  const mailErr = await errOf('#wl-mail');
+  assert.equal(mailErr.invalid, 'true'); assert.match(mailErr.text, /gültige E-Mail/); assert.ok(mailErr.visible);
+  const consentErr = await errOf('input[name=consent]');
+  assert.equal(consentErr.invalid, 'true'); assert.match(consentErr.text, /Einwilligung/); assert.ok(consentErr.visible);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'wl-name', 'Fokus auf dem ersten Fehler');
   await page.fill('#wl-name', 'Anna Beispiel');
+  assert.equal((await errOf('#wl-name')).text, '', 'Fehler verschwindet beim Tippen');
   await page.fill('#wl-mail', 'kein-at');
   await page.click('button[type=submit]');
-  assert.match(await page.locator('[data-status]').textContent(), /gültige E-Mail/);
+  assert.match((await errOf('#wl-mail')).text, /gültige E-Mail/);
   await page.fill('#wl-mail', 'anna@example.org');
   await page.click('button[type=submit]');
-  assert.match(await page.locator('[data-status]').textContent(), /Einwilligung/);
+  assert.equal((await errOf('#wl-mail')).text, '');
+  assert.match((await errOf('input[name=consent]')).text, /Einwilligung/);
   assert.equal(api.posts.length, 0);
 
   await page.check('input[name=consent]');

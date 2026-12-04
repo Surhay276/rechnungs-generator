@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Waitlist for Saldwell Plus and Pro | Saldwell</title>
-  <meta name="description" content="Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly.">
+  <meta name="description" content="Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups on the waitlist get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://saldwell.com/waitlist/">
   <link rel="alternate" hreflang="de" href="https://saldwell.de/warteliste/">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Saldwell">
   <meta property="og:title" content="Waitlist for Saldwell Plus and Pro">
-  <meta property="og:description" content="Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly.">
+  <meta property="og:description" content="Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups on the waitlist get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly.">
   <meta property="og:url" content="https://saldwell.com/waitlist/">
   <meta property="og:image" content="https://saldwell.com/assets/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=14" defer></script>
-  <script src="/js/waitlist.js?v=6" defer></script>
+  <script src="/js/waitlist.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -77,7 +77,7 @@
       <div class="wrap wl-grid">
         <div class="wl-intro">
           <h1 id="wl-h1" class="wl-title">Lock in the founder price.</h1>
-          <p class="lead">The first 100 pay less, for good. Join today, decide later.</p>
+          <p class="lead">The first 100 confirmed sign-ups pay less, for good. Join today, decide later.</p>
           <div class="wl-founder">
             <div class="wl-offer" data-offer="plus-yearly">
               <p class="wl-offer-label">Founder price for Plus</p>
@@ -132,8 +132,8 @@
           <p class="wl-nojs-error" id="fehler-method" role="alert">Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.</p>
           <input type="hidden" name="lang" value="en">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <div class="field"><label for="wl-name">Name</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
-          <div class="field"><label for="wl-mail">Email</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
+          <div class="field"><label for="wl-name">Name</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="wl-name-err"><p class="form-status err" id="wl-name-err" data-field-error="name"></p></div>
+          <div class="field"><label for="wl-mail">Email</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="wl-mail-err"><p class="form-status err" id="wl-mail-err" data-field-error="email"></p></div>
           <fieldset class="wl-choice" data-wl-plan>
             <legend>Which plan are you interested in?</legend>
             <div class="wl-opts">
@@ -149,7 +149,8 @@
               <label class="wl-opt"><input type="radio" name="billing" value="monthly"><span>Monthly</span></label>
             </div>
           </fieldset>
-          <label class="check"><input type="checkbox" name="consent" value="1" required><span>Yes, email me about the launch and the founder price. Unsubscribe any time. <a href="/privacy/#warteliste">Privacy</a></span></label>
+          <label class="check"><input type="checkbox" name="consent" value="1" required aria-describedby="wl-consent-err"><span>Yes, email me about the launch and the founder price. Unsubscribe any time. <a href="/privacy/#warteliste">Privacy</a></span></label>
+          <p class="form-status err" id="wl-consent-err" data-field-error="consent"></p>
           <button class="btn btn-primary btn-lg" type="submit" data-full-label="Join the waitlist">Claim the founder price</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
@@ -163,7 +164,7 @@
           <article class="wl-plan wl-plan-main"><h3>Plus</h3><p class="wl-plan-price">€8.99 a month or €74.99 a year</p><p class="wl-plan-for">For freelancers who want to save time.</p><ul class="plan-list"><li>Send straight by email</li><li>See who has already paid</li><li>Quotes and automatic reminders</li><li>Secure online archive for 8 years</li></ul></article>
           <article class="wl-plan"><h3>Pro</h3><p class="wl-plan-price">€17.99 a month or €149.99 a year</p><p class="wl-plan-for">For teams and several businesses.</p><ul class="plan-list"><li>Everything in Plus</li><li>Up to 3 users and 3 businesses</li><li>Access for your tax adviser</li><li>Automatic payment reminders</li></ul></article>
         </div>
-        <p class="wl-vat">All prices plus VAT. Cancel monthly.</p>
+        <p class="wl-vat">All prices plus VAT · For businesses only. Cancel monthly.</p>
       </div>
     </section>
 
@@ -180,7 +181,7 @@
           </details>
           <details>
             <summary>How does the founder price work?</summary>
-            <p>The first 100 sign-ups with a confirmed email address get Plus for €2.99 or Pro for €3.99 a month billed yearly, or €3.99 or €4.99 billed monthly, for good. If someone unsubscribes, the next sign-up moves up.</p>
+            <p>The first 100 confirmed sign-ups on the waitlist get Plus for €2.99 or Pro for €3.99 a month billed yearly, or €3.99 or €4.99 billed monthly, for good. Your sign-up is confirmed once you click the link in our email. If someone unsubscribes, the next sign-up moves up.</p>
           </details>
           <details>
             <summary>What happens to my email address?</summary>

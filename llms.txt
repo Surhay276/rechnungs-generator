@@ -16,11 +16,12 @@ Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonne
 - Free: 0 €, unlimited invoices in the browser, e-invoice export, error check, payment QR code (GiroCode).
 - Plus: 74.99 € per year (6.25 €/month) or 8.99 € monthly, plus VAT. Email sending, payment status, quotes, reminders, 8-year online archive. Coming soon.
 - Pro: 149.99 € per year (12.50 €/month) or 17.99 € monthly, plus VAT. Everything in Plus, up to 3 users and 3 businesses, tax adviser access, automatic payment reminders. Coming soon.
-- Founder price: the first 100 customers pay 2.99 €/month for Plus (35.88 € per year) or 3.99 €/month for Pro (47.88 € per year), billed yearly, for good, plus VAT. Join the waiting list: https://saldwell.com/waitlist/
+- Founder price: the first 100 confirmed sign-ups on the waitlist pay 2.99 €/month for Plus (35.88 € per year) or 3.99 €/month for Pro (47.88 € per year) billed yearly, or 3.99 €/month (Plus) and 4.99 €/month (Pro) billed monthly, for good, plus VAT. A sign-up counts once the email address is confirmed (double opt-in). Join the waitlist: https://saldwell.com/waitlist/
+- All prices are net prices plus VAT. The paid plans are offered to businesses only.
 
 ## Tools and guides
 
-- [Pricing](https://saldwell.com/pricing/): Free, Plus and Pro in detail, feature table, market comparison, payment methods, FAQ. German: [Preise](https://saldwell.de/preise/)
+- [Pricing](https://saldwell.com/pricing/): Free, Plus and Pro side by side, monthly or yearly billing, founder price, FAQ. German: [Preise](https://saldwell.de/preise/)
 - [E-invoice viewer](https://saldwell.com/e-invoice-viewer/): Free tool. Open an XRechnung (UBL or CII) or ZUGFeRD/Factur-X PDF, read it as a normal invoice and get a check against the main EN 16931, XRechnung and § 14 UStG rules. Runs locally in the browser, files are not uploaded. German: [E-Rechnung lesen](https://saldwell.de/e-rechnung-lesen/)
 - [Guide](https://saldwell.com/guide/): German e-invoicing mandate 2025 to 2028, XRechnung vs. ZUGFeRD, receiving e-invoices. German guide with more articles (mandatory invoice details, small business rule, GoBD): [Ratgeber](https://saldwell.de/ratgeber/)
 - [Switch](https://saldwell.com/switch/): How to move from Lexware Office, sevdesk, Billomat, FastBill, SumUp or spreadsheets to Saldwell. German: [Wechseln](https://saldwell.de/wechseln/)
