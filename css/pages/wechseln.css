@@ -91,3 +91,6 @@
   .sw-big { font-size: 1.7rem; }
   .sw-guides summary { gap: .75rem; }
 }
+
+/* Keine Info-Balken (12/2026): Hinweis als normaler Text */
+.sw-note { padding: 0; border: 0; border-radius: 0; background: none; }

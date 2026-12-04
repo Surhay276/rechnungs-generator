@@ -96,3 +96,7 @@
   .wl-founder { padding: 1rem; }
   .wl-opt { flex: 1 1 auto; }
 }
+
+/* Keine Info-Balken (12/2026) */
+.wl-founder { padding: 1.25rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.wl-rank { padding: 0; border: 0; border-radius: 0; background: none; }

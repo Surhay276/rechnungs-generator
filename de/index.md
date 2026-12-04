@@ -68,9 +68,9 @@ Ohne Anmeldung. Unbegrenzt kostenlos.
 
 Bei Saldwell
 - Unbegrenzt kostenlos im Browser
-Plus Preis 24 Monate fest
-Plus Kündigen mit einem Klick
-Plus Archiv 8 Jahre lesbar
+- Preis 24 Monate fest
+- Kündigen mit einem Klick
+- Archiv 8 Jahre lesbar
 Oft woanders
 - Preis steigt nach einem Jahr
 - Nur 3 bis 4 Rechnungen gratis

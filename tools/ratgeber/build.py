@@ -21,7 +21,7 @@ CONTENT = Path(__file__).resolve().parent / 'content'
 SITE = 'https://saldwell.com'
 SITE_DE = 'https://saldwell.de'  # deutsche Seiten laufen unter saldwell.de ohne /de/
 DATE = '2026-12-04'
-CSS_V = 4
+CSS_V = 5
 
 L = {
   'de': {

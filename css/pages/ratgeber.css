@@ -160,3 +160,8 @@
 details.g-sources { padding: 0; border-top: 1px solid var(--line); }
 details.g-sources > summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; font-weight: 600; color: var(--ink-2); }
 details.g-sources[open] > summary { margin-bottom: .5rem; }
+
+/* Keine Info-Balken (12/2026): Hinweise als normaler Text */
+.callout { padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink-2); }
+.timeline .tl-today { padding: 0; border-radius: 0; background: none; }
+.g-disclaimer { padding: 1.25rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
