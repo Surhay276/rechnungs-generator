@@ -313,16 +313,16 @@ TEXT = {
       <h2>Vaatlerimiz</h2>
       <ul>
         <li>Temel sürüm kayıtsız ve reklamsız olarak ücretsiz kalır.</li>
-        <li>Fatura verileriniz tarayıcınızda kalır. Takip yok.</li>
+        <li>Fatura verilerin tarayıcında kalır. Takip yok.</li>
         <li>Plus ve Pro için adil fiyatlar, 24 ay sabit, aylık iptal edilebilir.</li>
         <li>Yanıtları bir insan verir, genellikle bir sonraki iş günü.</li>
       </ul>
       <h2>İletişim</h2>
-      <p>Hüseyin Surhay Yilmaz (Surhay, şahıs işletmesi)<br>Kolonnenstraße 8, 10827 Berlin, Almanya<br>E-posta: {MAIL}<br>Ya da <a href="/tr/#kontakt">iletişim formunu</a> kullanın.</p>
+      <p>Hüseyin Surhay Yilmaz (Surhay, şahıs işletmesi)<br>Kolonnenstraße 8, 10827 Berlin, Almanya<br>E-posta: {MAIL}<br>Ya da <a href="/tr/#kontakt">iletişim formunu</a> kullan.</p>
       <p>Sağlayıcıya ilişkin tüm bilgiler <a href="/tr/kunye/">künyede</a> yer alır.</p>"""),
-"contact": ("İletişim", "Saldwell’e nasıl ulaşırsınız: e-posta kontakt@saldwell.com, telefon, Berlin’deki adres ve iletişim formu. Genellikle bir sonraki iş günü yanıt.", f"""
+"contact": ("İletişim", "Saldwell’e nasıl ulaşırsın: e-posta kontakt@saldwell.com, telefon, Berlin’deki adres ve iletişim formu. Genellikle bir sonraki iş günü yanıt.", f"""
       <h1>İletişim</h1>
-      <p class="lead">Saldwell, e-fatura veya hesabınız hakkında sorularınız mı var? Bize yazın. Yanıtları bir insan verir, genellikle bir sonraki iş günü.</p>
+      <p class="lead">Saldwell, e-fatura veya hesabın hakkında soruların mı var? Bize yaz. Yanıtları bir insan verir, genellikle bir sonraki iş günü.</p>
       <h2>E-posta</h2>
       <p>{MAIL}</p>
       <h2>İletişim formu</h2>
