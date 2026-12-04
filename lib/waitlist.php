@@ -601,7 +601,8 @@ function wl_count(array $cfg, int $now): array {
 // ---------------------------------------------------------------------------------------------
 // Mails
 
-/** Versand. Tests setzen $cfg['mailer'] (callable) oder mail_transport = 'log' mit mail_log = Dateipfad. */
+/** Versand. Tests setzen $cfg['mailer'] (callable) oder mail_transport = 'log' mit mail_log = Dateipfad.
+ *  Die Abmelde-Kopfzeilen ($extraHeaders) gehen nur bei mail() mit; über die API steht der Abmeldelink im Text. */
 function wl_send_mail(array $cfg, string $to, string $subject, string $body, array $extraHeaders = []): bool {
   if (wl_normalize_email($to) === null) { return false; } // keine Nutzerdaten ungeprüft in Header
   if (isset($cfg['mailer']) && is_callable($cfg['mailer'])) { return (bool)($cfg['mailer'])($to, $subject, $body, $extraHeaders); }
@@ -609,7 +610,13 @@ function wl_send_mail(array $cfg, string $to, string $subject, string $body, arr
     $line = json_encode(['to' => $to, 'subject' => $subject, 'body' => $body, 'headers' => $extraHeaders], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
     return file_put_contents((string)($cfg['mail_log'] ?? sys_get_temp_dir() . '/saldwell-mail.log'), $line, FILE_APPEND | LOCK_EX) !== false;
   }
-  $from = (string)($cfg['mail_from'] ?? 'no-reply@saldwell.com');
+  // Bevorzugt die Hostinger Mail API (DKIM-signiert, kommt zuverlässig an), wie beim Kontaktformular (lib/mail.php).
+  // Ohne API-Zugang auf dem Server (public_html/kontakt-config.php) oder mit mail_transport = 'mail': PHP mail().
+  if (($cfg['mail_transport'] ?? 'auto') !== 'mail') {
+    require_once __DIR__ . '/mail.php';
+    if (saldwell_mail_config() !== null) { return saldwell_mail_send($to, $subject, $body); }
+  }
+  $from = (string)($cfg['mail_from'] ?? 'kontakt@saldwell.com');
   $headers = array_merge([
     'From: Saldwell <' . $from . '>',
     'Reply-To: ' . (string)($cfg['reply_to'] ?? 'kontakt@saldwell.com'),
