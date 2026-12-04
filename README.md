@@ -41,8 +41,22 @@ python3 -m http.server 5180
 | `/` | Startseite (One-Pager) |
 | `/app/` | Kostenlose Rechnungs-App (Kopie der App-Dateien aus `main`, Version 28) |
 | `/impressum.html`, `/datenschutz.html` | Rechtsseiten |
-| später `/preise/`, `/ratgeber/`, `/e-rechnung-lesen/`, `/konto/` | geplante Unterseiten |
+| `/de/preise/`, `/pricing/`, `/tr/fiyatlar/` | Preisseite (Umschalter, Funktionstabelle, Marktvergleich, Zahlungsarten, FAQ) |
+| `/de/e-rechnung-lesen/`, `/e-invoice-viewer/`, `/tr/e-fatura-goruntule/` | E-Rechnungs-Leser und -Prüfer, läuft nur im Browser (`js/reader/`) |
+| `/de/ratgeber/…`, `/guide/…`, `/tr/rehber/…` | Ratgeber E-Rechnung (erzeugt mit `python3 tools/ratgeber/build.py`) |
+| `/de/wechseln/`, `/switch/`, `/tr/gecis/` | Wechseln von anderen Programmen |
+| `/de/warteliste/`, `/waitlist/`, `/tr/bekleme-listesi/` | Warteliste mit Double-Opt-in (erzeugt mit `python3 tools/waitlist_pages.py`, Backend `warteliste.php` + `lib/waitlist.php`) |
+| `/design/` | Designsystem (intern, noindex), Tokens in `design/tokens.json`, Prüfung `node tools/tokens-check.mjs` |
 
 saldwell.de und saldwell.eu leiten mit 301 auf denselben Pfad unter saldwell.com weiter (z. B. saldwell.de/app → saldwell.com/app).
 
 App aktualisieren: `git archive origin/main index.html css fonts js assets version.json LICENSE docs/preview.jpg scripts/samples.mjs | tar -x -C app`, danach in `app/index.html` die Adresse `surhay276.github.io/rechnungs-generator/` durch `saldwell.com/app/` ersetzen. `app/.htaccess` enthält die eigene Sicherheitsrichtlinie der App.
+
+## Unterseiten pflegen
+- Navigation, Footer und Cache-Versionen aller Unterseiten gleicht `python3 tools/subpages.py` an (liest die Versionen aus `de/index.html`). Nach `tools/ratgeber/build.py` und `tools/waitlist_pages.py` immer ausführen.
+- Tests: `node --test tools/tests/*.test.mjs` und `php tools/tests/waitlist.test.php`.
+
+## Warteliste in Betrieb nehmen
+- MySQL-Datenbank `u351395996_saldwell` (Nutzer gleichen Namens) ist bei Hostinger angelegt. Die Tabellen legt `lib/waitlist.php` beim ersten Aufruf selbst an (Schema in `sql/001_waitlist.sql`).
+- Zugangsdaten stehen NICHT im Repo, sondern in `saldwell-config.php` eine Ebene über `public_html` (Vorlage: `config/saldwell-config.example.php`).
+- `lib/`, `sql/`, `config/` und `tools/` sind per `.htaccess` gesperrt.
