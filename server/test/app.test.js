@@ -76,11 +76,13 @@ test('Sicherheits-Header gesetzt, HSTS nur in Produktion', async () => {
   }
 });
 
-test('GET / liefert web/index.html (no-cache)', async () => {
+test('GET / liefert web/index.html (no-cache), auf dem Server nur ergänzt um die Cloud-Brücke', async () => {
   const res = await app.inject('/');
   assert.equal(res.statusCode, 200);
   assert.match(res.headers['content-type'], /^text\/html/);
-  assert.equal(res.body, readFileSync(join(WEB, 'index.html'), 'utf8'));
+  const brueckenZeile = '  <script type="module" src="/konto/js/cloud-bruecke.js"></script>\n';
+  assert.equal(res.body.replace(brueckenZeile, ''), readFileSync(join(WEB, 'index.html'), 'utf8'));
+  assert.equal(res.body.split(brueckenZeile).length, 2);
   assert.equal(res.headers['cache-control'], 'no-cache');
 });
 

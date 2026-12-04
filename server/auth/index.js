@@ -1,0 +1,379 @@
+// Konto-Plugin (TP12): Registrierung, E-Mail-Bestätigung, Anmeldung, Passwort-Reset.
+// Setzt bei jeder Anfrage an /api/ und /konto request.konto (siehe guard.js) und
+// schützt alle schreibenden /api/-Anfragen gegen CSRF (Origin bzw. Referer).
+//
+// Registrierung im Koordinator (server/app.js), vor allen anderen API-Plugins:
+//   await app.register(kontoPlugin, { pool, mailer, appOrigin, production });
+import { anfragefehler } from '../lib/fehler.js';
+import { ulid, neuerToken, sha256 } from '../lib/ids.js';
+import { requireAnmeldung } from './guard.js';
+import { hashPasswort, pruefePasswort, passwortLaengeOk, PASSWORT_MAX } from './passwort.js';
+import { leseCookies, baueCookie } from './cookies.js';
+import { erstelleDrossel } from './drossel.js';
+import {
+  erstelleSitzung, ladeSitzung, ladeKonto, loescheSitzung, loescheAlleSitzungen, raeumeSitzungenAuf,
+  SITZUNG_DAUER_MS,
+} from './sitzungen.js';
+import { bestaetigungsMail, resetMail, bereitsRegistriertMail } from '../mail/vorlagen.js';
+
+export const BESTAETIGUNG_DAUER_MS = 48 * 60 * 60 * 1000;
+export const RESET_DAUER_MS = 60 * 60 * 1000;
+export const EMAIL_MAX = 254;
+const LOCALES = ['de', 'en', 'tr'];
+const SCHREIBEND = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const MINUTE = 60 * 1000;
+
+// Standard-Drosselung je Route (pro IP und, wo vorhanden, pro E-Mail)
+export const DROSSEL_STANDARD = Object.freeze({
+  anmelden: { limit: 10, fensterMs: 15 * MINUTE },
+  registrieren: { limit: 5, fensterMs: 60 * MINUTE },
+  passwortVergessen: { limit: 5, fensterMs: 60 * MINUTE },
+  bestaetigungErneut: { limit: 3, fensterMs: 60 * MINUTE },
+});
+
+export function cookieName(production) {
+  return production ? '__Host-sw_sitzung' : 'sw_sitzung';
+}
+
+/** E-Mail normalisieren (trim, Kleinbuchstaben); null, wenn die Form nicht passt. */
+export function normalisiereEmail(eingabe) {
+  if (typeof eingabe !== 'string') return null;
+  const email = eingabe.trim().toLowerCase();
+  if (email.length < 3 || email.length > EMAIL_MAX) return null;
+  if (!/^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/u.test(email)) return null;
+  return email;
+}
+
+// JSON-Schemas: keine Zusatzfelder, Längen begrenzt. Feinprüfung (E-Mail-Form,
+// Passwortlänge) im Handler, damit die Codes invalid_email/weak_password stimmen.
+const S_EMAIL = { type: 'string', maxLength: 320 };
+const S_PASSWORT = { type: 'string', maxLength: 1024 };
+const S_TOKEN = { type: 'string', maxLength: 128 };
+// Fastify entfernt mit Standard-Ajv (removeAdditional) Zusatzfelder still; propertyNames
+// sorgt dafür, dass unbekannte Felder stattdessen abgelehnt werden.
+const schema = (properties, required) => ({
+  body: {
+    type: 'object', additionalProperties: false, propertyNames: { enum: Object.keys(properties) }, properties, required,
+  },
+});
+const SCHEMAS = {
+  registrieren: schema({
+    email: S_EMAIL, passwort: S_PASSWORT,
+    firma: { type: 'string', maxLength: 200 }, locale: { type: 'string', maxLength: 10 },
+  }, ['email', 'passwort']),
+  bestaetigen: schema({ token: S_TOKEN }, ['token']),
+  anmelden: schema({ email: S_EMAIL, passwort: S_PASSWORT }, ['email', 'passwort']),
+  passwortVergessen: schema({ email: S_EMAIL }, ['email']),
+  passwortNeu: schema({ token: S_TOKEN, passwort: S_PASSWORT }, ['token', 'passwort']),
+};
+
+function pruefeValidierung(request) {
+  if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
+}
+
+const LOGIN_FEHLER = () => anfragefehler(401, 'login_failed', 'E-Mail oder Passwort ist falsch.');
+const TOKEN_FEHLER = () => anfragefehler(400, 'invalid_token',
+  'Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.');
+const SCHWACH_FEHLER = () => anfragefehler(400, 'weak_password',
+  `Das Passwort muss mindestens 10 und höchstens ${PASSWORT_MAX} Zeichen lang sein.`);
+
+/**
+ * @param {import('fastify').FastifyInstance} app
+ * @param {{ pool: import('mysql2/promise').Pool|null, mailer: { send: Function }, appOrigin?: string|null,
+ *           production?: boolean, drossel?: object }} opts
+ */
+export async function kontoPlugin(app, opts = {}) {
+  const { pool = null, mailer = null, production = false } = opts;
+  const appOrigin = opts.appOrigin ? new URL(opts.appOrigin).origin : null;
+  const COOKIE = cookieName(production);
+  const drosselKonfig = { ...DROSSEL_STANDARD, ...(opts.drossel || {}) };
+  const drosseln = Object.fromEntries(Object.entries(drosselKonfig).map(([k, v]) => [k, erstelleDrossel(v)]));
+
+  // Dummy-Hash für unbekannte E-Mails: gleiche Rechenzeit wie bei echten Konten
+  const dummyHash = await hashPasswort(neuerToken());
+
+  // Mails gehen im Hintergrund raus (gleiche Laufzeit, egal ob ein Konto existiert).
+  const ausstehend = new Set();
+  function sendeImHintergrund(log, nachricht, art) {
+    if (!mailer) { log.error({ art }, 'Kein Mailer konfiguriert, E-Mail nicht gesendet'); return; }
+    const p = Promise.resolve()
+      .then(() => mailer.send(nachricht))
+      .catch((err) => log.error({ err, art }, 'E-Mail-Versand fehlgeschlagen'))
+      .finally(() => ausstehend.delete(p));
+    ausstehend.add(p);
+  }
+  app.decorate('kontoMailsAbwarten', async () => { while (ausstehend.size) await Promise.all([...ausstehend]); });
+  app.addHook('onClose', async () => { await Promise.all([...ausstehend]); });
+
+  app.decorateRequest('konto', null);
+  app.decorateRequest('kontoSitzung', null); // SHA-256 der aktuellen Sitzung (intern)
+
+  const eigenerOrigin = (request) => `${request.protocol}://${request.host}`;
+  const linkBasis = (request) => appOrigin ?? eigenerOrigin(request);
+
+  function setzeCookie(reply, token) {
+    reply.header('Set-Cookie', baueCookie(COOKIE, token, {
+      maxAge: SITZUNG_DAUER_MS / 1000, httpOnly: true, secure: production, sameSite: 'Lax', path: '/',
+    }));
+  }
+  function loescheCookie(reply) {
+    reply.header('Set-Cookie', baueCookie(COOKIE, '', {
+      maxAge: 0, httpOnly: true, secure: production, sameSite: 'Lax', path: '/',
+    }));
+  }
+
+  // CSRF: schreibende API-Anfragen nur vom eigenen Origin
+  app.addHook('onRequest', async (request) => {
+    if (!SCHREIBEND.has(request.method) || !request.url.startsWith('/api/')) return;
+    let herkunft = request.headers.origin;
+    if (!herkunft || herkunft === 'null') {
+      const referer = request.headers.referer;
+      herkunft = null;
+      if (referer) { try { herkunft = new URL(referer).origin; } catch { herkunft = null; } }
+    }
+    const erlaubt = herkunft && (herkunft === appOrigin || herkunft === eigenerOrigin(request));
+    if (!erlaubt) throw anfragefehler(403, 'csrf', 'Die Anfrage wurde aus Sicherheitsgründen abgelehnt.');
+  });
+
+  // Sitzung laden (nur API und Konto-Seiten, nicht für statische Dateien der Gratis-App)
+  let naechstesAufraeumen = 0;
+  app.addHook('onRequest', async (request, reply) => {
+    if (!pool) return;
+    if (!request.url.startsWith('/api/') && !/^\/konto(\/|$|\?)/.test(request.url)) return;
+    const token = leseCookies(request.headers.cookie)[COOKIE];
+    if (!token) return;
+    const sitzung = await ladeSitzung(pool, token);
+    if (!sitzung) { loescheCookie(reply); return; }
+    request.konto = sitzung.konto;
+    request.kontoSitzung = sitzung.hash;
+    if (sitzung.erneuert) setzeCookie(reply, token);
+    // Gelegentlich abgelaufene Sitzungen löschen
+    if (Date.now() >= naechstesAufraeumen) {
+      naechstesAufraeumen = Date.now() + 60 * MINUTE;
+      raeumeSitzungenAuf(pool).catch((err) => request.log.warn({ err }, 'Aufräumen der Sitzungen fehlgeschlagen'));
+    }
+  });
+
+  function brauchtDb() {
+    if (!pool) throw anfragefehler(503, 'db_unavailable', 'Das Konto ist gerade nicht erreichbar.');
+  }
+
+  function drossle(name, ...schluessel) {
+    const d = drosseln[name];
+    for (const s of schluessel) {
+      if (s && !d.versuch(`${s}`)) {
+        throw anfragefehler(429, 'rate_limited', 'Zu viele Versuche. Bitte warte etwas und versuche es erneut.');
+      }
+    }
+  }
+
+  async function protokoll(db, { action, userId = null, companyId = null, details = null }) {
+    await db.query(
+      'INSERT INTO audit_log (company_id, user_id, action, entity, entity_id, created_at, details) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [companyId, userId, action, 'user', userId, new Date(), details ? JSON.stringify(details) : null],
+    );
+  }
+
+  async function inTransaktion(fn) {
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      const ergebnis = await fn(conn);
+      await conn.commit();
+      return ergebnis;
+    } catch (err) {
+      try { await conn.rollback(); } catch { /* Verbindung ggf. kaputt */ }
+      throw err;
+    } finally {
+      conn.release();
+    }
+  }
+
+  async function neuerEmailToken(db, userId, purpose, dauerMs) {
+    const token = neuerToken();
+    const jetzt = new Date();
+    // Ältere offene Token desselben Zwecks entwerten
+    await db.query('UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose = ? AND used_at IS NULL',
+      [jetzt, userId, purpose]);
+    await db.query('INSERT INTO email_tokens (token_hash, user_id, purpose, created_at, expires_at) VALUES (?, ?, ?, ?, ?)',
+      [sha256(token), userId, purpose, jetzt, new Date(jetzt.getTime() + dauerMs)]);
+    return token;
+  }
+
+  /** Token einlösen (in einer Transaktion); liefert die users-Zeile oder wirft invalid_token. */
+  async function loeseTokenEin(conn, token, purpose) {
+    const [zeilen] = await conn.query(
+      `SELECT t.user_id, t.expires_at, t.used_at, u.id, u.email, u.locale, u.email_verified_at, u.deleted_at
+         FROM email_tokens t JOIN users u ON u.id = t.user_id
+        WHERE t.token_hash = ? AND t.purpose = ? FOR UPDATE`,
+      [sha256(token), purpose],
+    );
+    const z = zeilen[0];
+    if (!z || z.used_at || z.deleted_at || new Date(z.expires_at).getTime() <= Date.now()) throw TOKEN_FEHLER();
+    await conn.query('UPDATE email_tokens SET used_at = ? WHERE token_hash = ?', [new Date(), sha256(token)]);
+    return z;
+  }
+
+  const sitzungsInfo = (request) => ({ ip: request.ip, userAgent: request.headers['user-agent'] });
+  const routenOpts = (s) => ({ schema: s, attachValidation: true, bodyLimit: 16 * 1024 });
+
+  // POST /api/konto/registrieren
+  app.post('/api/konto/registrieren', routenOpts(SCHEMAS.registrieren), async (request, reply) => {
+    pruefeValidierung(request);
+    brauchtDb();
+    const email = normalisiereEmail(request.body.email);
+    drossle('registrieren', `ip:${request.ip}`);
+    if (!email) throw anfragefehler(400, 'invalid_email', 'Bitte gib eine gültige E-Mail-Adresse ein.');
+    if (!passwortLaengeOk(request.body.passwort)) throw SCHWACH_FEHLER();
+    const locale = LOCALES.includes(request.body.locale) ? request.body.locale : 'de';
+    const firma = (request.body.firma ?? '').trim() || email.split('@')[0];
+    const hash = await hashPasswort(request.body.passwort);
+
+    const ergebnis = await inTransaktion(async (conn) => {
+      const [vorhanden] = await conn.query('SELECT id, locale, deleted_at FROM users WHERE email = ?', [email]);
+      if (vorhanden[0]) return { vorhanden: vorhanden[0] };
+      const userId = ulid();
+      const companyId = ulid();
+      try {
+        await conn.query('INSERT INTO users (id, email, password_hash, locale) VALUES (?, ?, ?, ?)',
+          [userId, email, hash, locale]);
+      } catch (err) {
+        if (err?.code === 'ER_DUP_ENTRY') return { vorhanden: { locale: 'de', wettlauf: true } };
+        throw err;
+      }
+      await conn.query("INSERT INTO companies (id, owner_user_id, name, plan) VALUES (?, ?, ?, 'free')",
+        [companyId, userId, [...firma].slice(0, 200).join('')]);
+      await conn.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'owner')",
+        [companyId, userId]);
+      const token = await neuerEmailToken(conn, userId, 'verify', BESTAETIGUNG_DAUER_MS);
+      await protokoll(conn, { action: 'konto.registriert', userId, companyId, details: { locale } });
+      return { token };
+    });
+
+    const basis = linkBasis(request);
+    if (ergebnis.token) {
+      sendeImHintergrund(request.log, { to: email, ...bestaetigungsMail({ locale, link: `${basis}/konto/bestaetigen.html#token=${ergebnis.token}` }) }, 'bestaetigung');
+    } else if (!ergebnis.vorhanden.deleted_at) {
+      const l = ergebnis.vorhanden.locale || 'de';
+      sendeImHintergrund(request.log, { to: email, ...bereitsRegistriertMail({ locale: l, link: `${basis}/konto/passwort-vergessen.html` }) }, 'bereits_registriert');
+    }
+    return reply.code(201).send({ ok: true });
+  });
+
+  // POST /api/konto/bestaetigen
+  app.post('/api/konto/bestaetigen', routenOpts(SCHEMAS.bestaetigen), async (request, reply) => {
+    pruefeValidierung(request);
+    brauchtDb();
+    const user = await inTransaktion(async (conn) => {
+      const z = await loeseTokenEin(conn, request.body.token, 'verify');
+      const jetzt = new Date();
+      if (!z.email_verified_at) {
+        await conn.query('UPDATE users SET email_verified_at = ? WHERE id = ?', [jetzt, z.id]);
+        z.email_verified_at = jetzt;
+      }
+      await protokoll(conn, { action: 'konto.bestaetigt', userId: z.id });
+      return z;
+    });
+    const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));
+    setzeCookie(reply, token);
+    return ladeKonto(pool, user);
+  });
+
+  // POST /api/konto/bestaetigung-erneut (angemeldet)
+  app.post('/api/konto/bestaetigung-erneut', { preHandler: requireAnmeldung, bodyLimit: 1024 }, async (request) => {
+    brauchtDb();
+    const { user } = request.konto;
+    if (user.emailVerified) return { ok: true };
+    drossle('bestaetigungErneut', `user:${user.id}`);
+    const token = await neuerEmailToken(pool, user.id, 'verify', BESTAETIGUNG_DAUER_MS);
+    sendeImHintergrund(request.log, {
+      to: user.email,
+      ...bestaetigungsMail({ locale: user.locale, link: `${linkBasis(request)}/konto/bestaetigen.html#token=${token}` }),
+    }, 'bestaetigung');
+    return { ok: true };
+  });
+
+  // POST /api/konto/anmelden
+  app.post('/api/konto/anmelden', routenOpts(SCHEMAS.anmelden), async (request, reply) => {
+    pruefeValidierung(request);
+    brauchtDb();
+    const email = normalisiereEmail(request.body.email);
+    drossle('anmelden', `ip:${request.ip}`, email && `mail:${email}`);
+    let user = null;
+    if (email) {
+      const [zeilen] = await pool.query(
+        'SELECT id, email, locale, email_verified_at, password_hash FROM users WHERE email = ? AND deleted_at IS NULL',
+        [email],
+      );
+      user = zeilen[0] ?? null;
+    }
+    // Immer einen Hash prüfen, auch ohne Konto (keine Aufzählung über die Laufzeit)
+    const ok = await pruefePasswort(request.body.passwort, user ? user.password_hash : dummyHash);
+    if (!user || !ok) throw LOGIN_FEHLER();
+    const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));
+    const konto = await ladeKonto(pool, user);
+    await protokoll(pool, { action: 'konto.angemeldet', userId: user.id, companyId: konto.company?.id ?? null });
+    setzeCookie(reply, token);
+    return konto;
+  });
+
+  // POST /api/konto/abmelden
+  app.post('/api/konto/abmelden', { bodyLimit: 1024 }, async (request, reply) => {
+    if (pool && request.kontoSitzung) {
+      await loescheSitzung(pool, request.kontoSitzung);
+      await protokoll(pool, {
+        action: 'konto.abgemeldet', userId: request.konto.user.id, companyId: request.konto.company?.id ?? null,
+      });
+    }
+    loescheCookie(reply);
+    return { ok: true };
+  });
+
+  // POST /api/konto/passwort-vergessen (immer 200)
+  app.post('/api/konto/passwort-vergessen', routenOpts(SCHEMAS.passwortVergessen), async (request) => {
+    pruefeValidierung(request);
+    brauchtDb();
+    const email = normalisiereEmail(request.body.email);
+    drossle('passwortVergessen', `ip:${request.ip}`, email && `mail:${email}`);
+    if (!email) return { ok: true };
+    const [zeilen] = await pool.query('SELECT id, locale FROM users WHERE email = ? AND deleted_at IS NULL', [email]);
+    const user = zeilen[0];
+    if (user) {
+      const token = await inTransaktion(async (conn) => {
+        const t = await neuerEmailToken(conn, user.id, 'reset', RESET_DAUER_MS);
+        await protokoll(conn, { action: 'konto.passwort_vergessen', userId: user.id });
+        return t;
+      });
+      sendeImHintergrund(request.log, {
+        to: email, ...resetMail({ locale: user.locale, link: `${linkBasis(request)}/konto/passwort-neu.html#token=${token}` }),
+      }, 'reset');
+    }
+    return { ok: true };
+  });
+
+  // POST /api/konto/passwort-neu
+  app.post('/api/konto/passwort-neu', routenOpts(SCHEMAS.passwortNeu), async (request, reply) => {
+    pruefeValidierung(request);
+    brauchtDb();
+    if (!passwortLaengeOk(request.body.passwort)) throw SCHWACH_FEHLER();
+    const hash = await hashPasswort(request.body.passwort);
+    const user = await inTransaktion(async (conn) => {
+      const z = await loeseTokenEin(conn, request.body.token, 'reset');
+      const jetzt = new Date();
+      // Wer den Link aus der Mail nutzt, hat die Adresse bestätigt
+      await conn.query('UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?',
+        [hash, jetzt, z.id]);
+      if (!z.email_verified_at) z.email_verified_at = jetzt;
+      const geloescht = await loescheAlleSitzungen(conn, z.id);
+      await protokoll(conn, { action: 'konto.passwort_neu', userId: z.id, details: { sitzungenBeendet: geloescht } });
+      return z;
+    });
+    const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));
+    setzeCookie(reply, token);
+    return ladeKonto(pool, user);
+  });
+
+  // GET /api/konto/ich
+  app.get('/api/konto/ich', { preHandler: requireAnmeldung }, async (request) => request.konto);
+}
+kontoPlugin[Symbol.for('skip-override')] = true;

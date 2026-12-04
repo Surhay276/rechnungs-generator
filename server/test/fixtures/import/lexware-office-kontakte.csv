@@ -1,0 +1,7 @@
+"Kundennummer";"Firmenname";"Anrede";"Vorname";"Nachname";"Steuernummer";"Umsatzsteuer ID";"Adresszusatz 1";"Straße 1";"PLZ 1";"Ort 1";"Land 1";"Adresszusatz 2";"Straße 2";"PLZ 2";"Ort 2";"Land 2";"Telefon 1";"Telefon 2";"E-Mail 1";"E-Mail 2";"Ansprechpartner 1 Anrede";"Ansprechpartner 1 Vorname";"Ansprechpartner 1 Nachname";"Ansprechpartner 1 E-Mail";"Ansprechpartner 1 Telefon"
+"10010";"Gärtnerei Grünfeld GmbH & Co. KG";"";"";"";"123/456/78901";"DE811223344";"Gebäude B";"Am Fließ 4";"14482";"Potsdam";"Deutschland";"";"";"";"";"";"0331 55555";"";"rechnung@gruenfeld.example";"";"Herr";"Max";"Mustermann";"max@gruenfeld.example";""
+"10011";"";"Frau";"Käthe";"Weiß";"";"";"";"Schloßstraße 21";"70173";"Stuttgart";"Deutschland";"";"";"";"";"";"";"";"kaethe.weiss@example.de";"";"";"";"";"";""
+"10012";"Österreichische Möbelwerkstätte OG";"";"";"";"";"ATU87654321";"3. Stock";"Getreidegasse 9";"5020";"Salzburg";"Österreich";"";"";"";"";"";"";"";"";"buero@moebel.example";"";"";"";"";""
+"10013";"";"Herr";"François";"Lefèvre";"";"";"";"Rue de Rivoli 99";"75001";"Paris";"Frankreich";"";"";"";"";"";"";"";"f.lefevre@example.fr";"";"";"";"";"";""
+"10014";"Büro Süd UG (haftungsbeschränkt)";"";"";"";"";"DE300400500";"";"Maximilianstraße 2";"86150";"Augsburg";"";"";"";"";"";"";"";"";"";"";"";"";"";"";""
+"10015";"Zürcher Treuhand AG";"";"";"";"";"CHE-123.456.789 MWST";"";"Bahnhofstrasse 1";"8001";"Zürich";"Schweiz";"";"";"";"";"";"";"";"info@zuercher.example";"";"";"";"";"";""

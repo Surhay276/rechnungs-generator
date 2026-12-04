@@ -5,6 +5,10 @@ import fastifyStatic from '@fastify/static';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT, sperreSuchmaschinen } from './config.js';
+import { kontoPlugin } from './auth/index.js';
+import { datenPlugin } from './daten/index.js';
+import { importPlugin } from './import/index.js';
+import { kontoSeitenPlugin } from './konto-seiten.js';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'";
@@ -35,12 +39,19 @@ export function leseVersion(kandidaten) {
  * @param {{ping: () => Promise<unknown>}} [opts.db] optionales DB-Objekt für /api/ready
  * @param {string} [opts.webRoot]    Standard: <repo>/web
  * @param {string} [opts.sharedRoot] Standard: <repo>/shared
+ * @param {string} [opts.kontoRoot]  Standard: <repo>/konto (Konto-Seiten unter /konto/)
+ * @param {object} [opts.mailer]     E-Mail-Versand (server/mail), für das Konto
+ * @param {string} [opts.appOrigin]  öffentliche Adresse, z. B. https://test.saldwell.com
+ * @param {boolean} [opts.konto]     false = Konto, Konto-Seiten, Daten und Import nicht registrieren
+ *                                    (Tests, die ein einzelnes Plugin selbst registrieren)
  */
 export async function buildApp(opts = {}) {
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const webRoot = opts.webRoot ?? join(REPO_ROOT, 'web');
   const sharedRoot = opts.sharedRoot ?? join(REPO_ROOT, 'shared');
   const db = opts.db ?? null;
+  const pool = db?.pool ?? null;
+  const kontoRoot = opts.kontoRoot ?? join(REPO_ROOT, 'konto');
   const noindex = opts.noindex ?? sperreSuchmaschinen(process.env);
   const version = leseVersion([join(webRoot, 'version.json'), join(REPO_ROOT, 'version.json')]);
 
@@ -100,6 +111,20 @@ export async function buildApp(opts = {}) {
     setHeaders,
   });
 
+  if (opts.konto !== false) {
+    // Konto (TP12) zuerst: setzt request.konto und prüft CSRF für alle schreibenden /api/-Anfragen.
+    await app.register(kontoPlugin, {
+      pool, mailer: opts.mailer ?? null, appOrigin: opts.appOrigin ?? null, production,
+    });
+    // Konto-Seiten unter /konto/ und Cloud-Brücke im Editor (nur auf dem Server, web/ bleibt unverändert)
+    await app.register(kontoSeitenPlugin, { kontoRoot, webRoot });
+    // Cloud-Daten (TP13) und Umzug (TP14) brauchen die Datenbank
+    if (pool) {
+      await app.register(datenPlugin, { pool });
+      await app.register(importPlugin, { pool });
+    }
+  }
+
   app.get('/api/health', async () => ({ status: 'ok', version }));
 
   app.get('/api/ready', async (request, reply) => {
@@ -130,7 +155,11 @@ export async function buildApp(opts = {}) {
     if (status >= 500) request.log.error({ err }, 'Unerwarteter Fehler');
     else request.log.info({ err }, 'Anfragefehler');
     const meldung = status >= 500 ? 'Interner Serverfehler' : (err.message || 'Fehlerhafte Anfrage');
-    return reply.code(status).type('application/json; charset=utf-8').send({ error: meldung, status });
+    const antwort = { error: meldung, status };
+    // Eigene Codes (siehe server/lib/fehler.js), keine internen Fastify-Codes (FST_…)
+    if (status < 500 && typeof err.code === 'string' && !err.code.startsWith('FST_')) antwort.code = err.code;
+    if (status < 500 && err.extra && typeof err.extra === 'object') Object.assign(antwort, err.extra, { error: meldung, status });
+    return reply.code(status).type('application/json; charset=utf-8').send(antwort);
   });
 
   return app;

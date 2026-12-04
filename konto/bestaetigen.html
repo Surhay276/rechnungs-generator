@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>E-Mail bestätigen · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <script type="module" src="/konto/js/bestaetigen.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/">Zur App</a>
+    </div>
+  </header>
+
+  <main class="k-haupt">
+    <section class="k-karte k-karte--erfolg" id="ansicht-laden" aria-labelledby="titel-laden">
+      <span class="k-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+      <h1 class="k-titel" id="titel-laden">E-Mail bestätigen</h1>
+      <p class="k-laden" role="status">Wir prüfen deinen Link …</p>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
+      <span class="k-symbol k-symbol--erfolg" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-erfolg">E-Mail bestätigt</h1>
+        <p class="k-text">Danke! Dein Konto ist bereit und du bist angemeldet.</p>
+      </div>
+      <div class="k-aktionen">
+        <a class="k-knopf" href="/konto/">Zu meinem Konto</a>
+      </div>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-fehler" aria-labelledby="titel-fehler" hidden>
+      <span class="k-symbol k-symbol--fehler" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-fehler">Das hat nicht geklappt</h1>
+        <p class="k-text" id="fehler-text" role="alert">Der Link ist ungültig oder abgelaufen.</p>
+      </div>
+      <p class="k-klein">Melde dich an. Dort kannst du dir eine neue Bestätigungsmail schicken lassen.</p>
+      <div class="k-aktionen">
+        <a class="k-knopf" href="/konto/anmelden.html">Zur Anmeldung</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

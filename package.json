@@ -4,7 +4,9 @@
   "description": "Saldwell: Rechnungen und E-Rechnungen, Gratis-App im Browser und Server für Konten",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
@@ -19,7 +21,8 @@
   "dependencies": {
     "@fastify/static": "^11.0.0",
     "fastify": "^5.6.0",
-    "mysql2": "^3.15.0"
+    "mysql2": "^3.15.0",
+    "nodemailer": "^10.6.1"
   },
   "author": "Hüseyin Surhay Yilmaz",
   "license": "MIT"

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Konto anlegen · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <script type="module" src="/konto/js/registrieren.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/">Zur App</a>
+    </div>
+  </header>
+
+  <main class="k-haupt">
+    <section class="k-karte" id="ansicht-formular" aria-labelledby="titel">
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel">Konto anlegen</h1>
+        <p class="k-unter">Kostenlos. Deine Rechnungen liegen dann sicher in der Cloud und du arbeitest am Handy und am PC weiter.</p>
+      </div>
+      <p class="k-meldung" id="meldung" aria-live="polite"></p>
+      <form class="k-formular" id="formular" novalidate>
+        <div class="k-feld">
+          <label class="k-label" for="email">E-Mail</label>
+          <input class="k-eingabe" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="passwort">Passwort</label>
+          <div class="k-passwort">
+            <input class="k-eingabe" id="passwort" name="passwort" type="password" autocomplete="new-password" required minlength="10" maxlength="200" aria-describedby="passwort-hinweis">
+            <button type="button" class="k-auge" data-passwort-fuer="passwort" aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen">
+              <svg class="k-ikon k-auge-auf" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="k-ikon k-auge-zu" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>
+            </button>
+          </div>
+          <p class="k-feld-hinweis" id="passwort-hinweis" aria-live="polite">Mindestens 10 Zeichen.</p>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="firma">Firmenname <span class="k-optional">optional</span></label>
+          <input class="k-eingabe" id="firma" name="firma" type="text" autocomplete="organization" maxlength="200">
+        </div>
+        <label class="k-haken">
+          <input type="checkbox" id="zustimmung" name="zustimmung" required>
+          <span>Ich akzeptiere die <a href="https://saldwell.de/agb" target="_blank" rel="noopener">AGB</a> und die <a href="https://saldwell.de/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span>
+        </label>
+        <button type="submit" class="k-knopf k-knopf--block">Konto anlegen</button>
+      </form>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
+      <span class="k-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-erfolg">Schau in dein Postfach</h1>
+        <p class="k-text">Wir haben dir eine E-Mail an <strong id="erfolg-email"></strong> geschickt. Klick auf den Link darin, um dein Konto zu bestätigen.</p>
+      </div>
+      <p class="k-klein">Keine E-Mail da? Schau im Spam-Ordner nach. Der Link gilt 48 Stunden.</p>
+      <div class="k-aktionen">
+        <a class="k-knopf k-knopf--zweit" href="/konto/anmelden.html">Zur Anmeldung</a>
+      </div>
+    </section>
+
+    <p class="k-links" id="links-unten"><span>Schon ein Konto?</span> <a class="k-link" href="/konto/anmelden.html">Anmelden</a></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

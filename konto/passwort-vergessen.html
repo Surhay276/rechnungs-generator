@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Passwort vergessen · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <script type="module" src="/konto/js/passwort-vergessen.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/">Zur App</a>
+    </div>
+  </header>
+
+  <main class="k-haupt">
+    <section class="k-karte" id="ansicht-formular" aria-labelledby="titel">
+      <span class="k-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel">Passwort vergessen?</h1>
+        <p class="k-unter">Gib deine E-Mail-Adresse ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.</p>
+      </div>
+      <p class="k-meldung" id="meldung" aria-live="polite"></p>
+      <form class="k-formular" id="formular" novalidate>
+        <div class="k-feld">
+          <label class="k-label" for="email">E-Mail</label>
+          <input class="k-eingabe" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
+        </div>
+        <button type="submit" class="k-knopf k-knopf--block">Link schicken</button>
+      </form>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
+      <span class="k-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-erfolg">Schau in dein Postfach</h1>
+        <p class="k-text">Wenn es ein Konto zu <strong id="erfolg-email"></strong> gibt, ist der Link schon unterwegs. Er gilt eine Stunde.</p>
+      </div>
+      <p class="k-klein">Keine E-Mail da? Schau im Spam-Ordner nach.</p>
+      <div class="k-aktionen">
+        <a class="k-knopf k-knopf--zweit" href="/konto/anmelden.html">Zur Anmeldung</a>
+      </div>
+    </section>
+
+    <p class="k-links"><a class="k-link" href="/konto/anmelden.html">Zurück zur Anmeldung</a></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

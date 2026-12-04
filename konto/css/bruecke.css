@@ -1,0 +1,65 @@
+/* Cloud-Brücke im Editor: kleines Abzeichen bzw. Link "Anmelden" und der Hinweis-Dialog.
+   Nutzt die Farben der Gratis-App (web/css/style.css), mit Ersatzwerten. */
+
+.sw-cloud {
+  position: fixed; z-index: 25; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 6px; max-width: calc(100vw - 24px);
+  padding: 5px 6px 5px 10px; border: 1px solid var(--border, #EAECF0); border-radius: 999px;
+  background: var(--surface, #FFFFFF); color: var(--text-3, #667085);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgb(16 24 40 / .1));
+  font: 500 12px/1.2 var(--font, system-ui, sans-serif); opacity: .92;
+}
+.sw-cloud:hover, .sw-cloud:focus-within { opacity: 1; }
+.sw-cloud-link { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding-right: 4px; color: inherit; text-decoration: none; white-space: nowrap; }
+.sw-cloud-link:hover { color: var(--text, #101828); }
+.sw-cloud-link:focus-visible, .sw-cloud--anmelden:focus-visible, .sw-cloud-knopf:focus-visible { outline: none; box-shadow: var(--ring, 0 0 0 4px #CCFBEF); border-radius: 999px; }
+.sw-cloud-punkt { width: 7px; height: 7px; border-radius: 50%; background: var(--success-text, #067647); flex: none; }
+.sw-cloud[data-zustand="laedt"] .sw-cloud-punkt,
+.sw-cloud[data-zustand="speichert"] .sw-cloud-punkt { background: var(--primary, #107569); animation: sw-cloud-puls 1.2s ease-in-out infinite; }
+.sw-cloud[data-zustand="offline"] .sw-cloud-punkt,
+.sw-cloud[data-zustand="lokal"] .sw-cloud-punkt { background: var(--text-3, #667085); }
+.sw-cloud[data-zustand="konflikt"] .sw-cloud-punkt,
+.sw-cloud[data-zustand="bestaetigen"] .sw-cloud-punkt { background: var(--warning-text, #B54708); }
+.sw-cloud-knopf {
+  min-height: 24px; padding: 2px 10px; border: 1px solid var(--border-strong, #D0D5DD); border-radius: 999px;
+  background: var(--surface-2, #F2F4F7); color: var(--text-2, #344054); font: inherit; cursor: pointer;
+}
+.sw-cloud--anmelden { padding: 6px 12px; color: var(--text-2, #344054); text-decoration: none; }
+.sw-cloud--anmelden:hover { color: var(--primary, #107569); border-color: var(--primary, #107569); }
+
+/* Handy: über der Aktionsleiste des Editors bleiben */
+.sw-cloud-kurz { display: none; }
+/* Handy: klein über der Aktionsleiste des Editors, nur Punkt und "Cloud" (ganzer Text als aria-label) */
+@media (max-width: 900px) {
+  .sw-cloud { bottom: calc(80px + env(safe-area-inset-bottom)); right: 8px; padding: 3px 4px 3px 8px; font-size: 11px; opacity: .85; }
+  .sw-cloud--anmelden { padding: 4px 10px; }
+  .sw-cloud:not([data-zustand="konflikt"]):not([data-zustand="bestaetigen"]) .sw-cloud-lang { display: none; }
+  .sw-cloud:not([data-zustand="konflikt"]):not([data-zustand="bestaetigen"]) .sw-cloud-kurz { display: inline; }
+}
+
+@keyframes sw-cloud-puls { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sw-cloud-punkt { animation: none !important; } }
+@media print { .sw-cloud, .sw-cloud-dialog { display: none !important; } }
+
+/* Hinweis bei erreichter Free-Grenze: ruhig, ohne Alarmfarben */
+.sw-cloud-dialog {
+  width: min(420px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--border, #EAECF0); border-radius: var(--radius-xl, 16px);
+  background: var(--surface, #FFFFFF); color: var(--text, #101828); box-shadow: var(--shadow-xl, 0 20px 24px -4px rgb(16 24 40 / .1));
+  font: 400 15px/1.55 var(--font, system-ui, sans-serif);
+}
+.sw-cloud-dialog::backdrop { background: rgb(16 24 40 / .35); }
+.sw-cloud-dialog h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.3; font-weight: 600; }
+.sw-cloud-dialog h2::before {
+  content: ""; display: block; width: 40px; height: 40px; margin-bottom: 14px; border-radius: 50%;
+  background: var(--primary-soft-2, #CCFBEF) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23107569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+.sw-cloud-dialog p { margin: 0 0 20px; color: var(--text-2, #344054); }
+.sw-cloud-dialog-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.sw-cloud-dialog-knoepfe > * {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px;
+  border-radius: var(--radius-md, 8px); font: 600 14px/1 var(--font, system-ui, sans-serif); text-decoration: none; cursor: pointer;
+}
+.sw-cloud-dialog-ok { border: 1px solid var(--border-strong, #D0D5DD); background: var(--surface, #FFFFFF); color: var(--text-2, #344054); }
+.sw-cloud-dialog-plus { border: 1px solid var(--primary, #107569); background: var(--primary, #107569); color: var(--on-primary, #FFFFFF); }
+.sw-cloud-dialog-ok:focus-visible, .sw-cloud-dialog-plus:focus-visible { outline: none; box-shadow: var(--ring, 0 0 0 4px #CCFBEF); }
+@media (max-width: 360px) { .sw-cloud-dialog-knoepfe > * { flex: 1 1 100%; } }

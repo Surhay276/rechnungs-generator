@@ -5,6 +5,7 @@ import { ladeEnvDatei, loadConfig } from './config.js';
 import { buildApp } from './app.js';
 import { createDb, isDbConfigured } from './db/pool.js';
 import { migrate } from './db/migrate.js';
+import { createMailer } from './mail/index.js';
 
 async function main() {
   ladeEnvDatei();
@@ -25,7 +26,10 @@ async function main() {
     }
   }
 
-  const app = await buildApp({ production: config.production, noindex: config.noindex, db });
+  const mailer = createMailer(process.env);
+  const app = await buildApp({
+    production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin,
+  });
   if (db) app.addHook('onClose', async () => { await db.close(); });
 
   let beendet = false;

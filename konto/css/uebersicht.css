@@ -1,0 +1,85 @@
+/* Konto-Übersicht (konto/index.html): ergänzt konto.css, nutzt deren Tokens und Klassen. */
+
+.u-raster { display: flex; flex-direction: column; gap: 16px; }
+.u-raster > .k-karte + .k-karte { margin-top: 0; }
+.u-kopfzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.u-titel { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.u-untertitel { font-size: 15px; font-weight: 600; color: var(--text); }
+.u-email { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-3); }
+.k-unter .k-marke-plan { margin-left: 4px; vertical-align: 1px; }
+
+/* Bestätigung */
+.u-bestaetigen { flex-direction: column; align-items: stretch; }
+.u-bestaetigen p { color: var(--text-2); }
+.u-bestaetigen strong { color: var(--text); }
+
+/* Nutzung: ruhiger Balken, kein Rot */
+.u-nutzung { font-size: 20px; font-weight: 600; letter-spacing: -.015em; color: var(--text); font-variant-numeric: tabular-nums; }
+.u-balken { height: 8px; margin: 12px 0 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.u-balken-fuellung { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width .4s var(--ease); }
+.u-balken.ist-voll .u-balken-fuellung { background: color-mix(in srgb, var(--primary) 70%, var(--surface)); }
+.u-upgrade {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+  margin-top: 16px; padding: 14px 16px; border: 1px solid var(--primary-soft-2); border-radius: var(--radius-lg); background: var(--primary-soft);
+}
+.u-upgrade p { flex: 1 1 280px; font-size: 14px; color: var(--text-2); }
+.u-upgrade strong { color: var(--text); }
+
+/* Tabelle der Rechnungen */
+.u-tabelle-huelle { margin: 0 -4px; overflow-x: auto; }
+.u-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.u-tabelle th { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
+.u-tabelle td { padding: 12px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+.u-tabelle tbody tr:last-child td { border-bottom: 0; }
+.u-tabelle tbody tr:hover td { background: var(--surface-2); }
+.u-nummer { font-family: var(--mono); font-size: 13px; color: var(--text); white-space: nowrap; }
+.u-kunde { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.u-zahl { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.u-aktion { text-align: right; white-space: nowrap; }
+.u-oeffnen { font-weight: 500; font-size: 14px; }
+.u-status { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.u-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.u-status--entwurf { background: var(--surface-2); color: var(--text-3); }
+.u-status--erstellt { background: var(--success-soft); color: var(--success-text); }
+.u-tabelle--klein td { padding: 8px 10px; }
+
+/* Umzug */
+.u-umzug { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; }
+.u-schritt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
+.u-datei { cursor: pointer; }
+.u-datei:focus-within { box-shadow: var(--ring); }
+.u-ergebnis { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
+.u-ergebnis:empty { display: none; }
+.u-zahlen { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.u-zahlen dt { color: var(--text-3); }
+.u-zahlen dd { margin: 0; color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.u-fehlerliste ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-3); }
+
+/* Handy: Tabelle als Karten untereinander */
+@media (max-width: 640px) {
+  .u-email { display: none; }
+  .u-kopfzeile > .k-knopf { width: 100%; }
+  .u-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .u-tabelle, .u-tabelle tbody, .u-tabelle tr, .u-tabelle td { display: block; width: 100%; }
+  .u-tabelle tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+  .u-tabelle tbody tr:last-child { border-bottom: 0; }
+  .u-tabelle td { padding: 0; border: 0; }
+  .u-tabelle tbody tr:hover td { background: none; }
+  .u-tabelle td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .u-tabelle td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .u-tabelle td:nth-child(3) { grid-column: 1; grid-row: 3; font-size: 13px; color: var(--text-3); }
+  .u-tabelle td:nth-child(4) { grid-column: 2; grid-row: 1; text-align: right; }
+  .u-tabelle td:nth-child(5) { grid-column: 2; grid-row: 3; font-weight: 600; color: var(--text); }
+  .u-tabelle td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; text-align: left; padding-top: 4px; }
+  .u-tabelle--klein tr { grid-template-columns: 1fr; }
+  .u-tabelle--klein td:nth-child(n) { grid-column: 1; grid-row: auto; text-align: left; font-weight: 400; }
+  .u-tabelle--klein td:first-child { font-weight: 500; color: var(--text); }
+  .u-schritt { padding: 14px; }
+}
+@media (max-width: 360px) {
+  .u-tabelle tr { grid-template-columns: 1fr; }
+  .u-tabelle td:nth-child(n) { grid-column: 1; grid-row: auto; text-align: left; }
+  .u-tabelle td.u-zahl { text-align: left !important; }
+  .u-zahlen { grid-template-columns: 1fr; gap: 0; }
+  .u-zahlen dd { margin-bottom: 6px; }
+}
