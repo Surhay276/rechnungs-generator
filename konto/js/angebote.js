@@ -30,15 +30,15 @@ function eintrag(a) {
   const meta = metaTeile.flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
 
   const knopf = {
-    rechnungOeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorRechnung(a.rechnungId) }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung öffnen' })]),
-    oeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorAngebot(a.id), 'aria-label': `${nummer} im Editor öffnen` }, [ikon(IKON.editor), el('span', { text: 'Im Editor öffnen' })]),
+    rechnungOeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorRechnung(a.rechnungId), 'data-schreibt': true }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung öffnen' })]),
+    oeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorAngebot(a.id), 'aria-label': `${nummer} im Editor öffnen`, 'data-schreibt': true }, [ikon(IKON.editor), el('span', { text: 'Im Editor öffnen' })]),
     senden: (haupt) => {
-      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} senden` }, [ikon(IKON.senden), el('span', { text: 'Senden' })]);
+      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} senden`, 'data-schreibt': true }, [ikon(IKON.senden), el('span', { text: 'Senden' })]);
       k.addEventListener('click', () => oeffneVersand(a));
       return k;
     },
     umwandeln: (haupt) => {
-      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} zur Rechnung machen` }, [ikon(IKON.pfeil), el('span', { text: 'Zur Rechnung machen' })]);
+      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} zur Rechnung machen`, 'data-schreibt': true }, [ikon(IKON.pfeil), el('span', { text: 'Zur Rechnung machen' })]);
       k.addEventListener('click', () => umwandeln(a, k));
       return k;
     },
@@ -47,13 +47,13 @@ function eintrag(a) {
   const knoepfe = ak.sichtbar.map((name, i) => knopf[name](i === 0 && a.status === 'angenommen'));
   const imMenue = (name) => ak[name] && !ak.sichtbar.includes(name);
   const mehr = menue(`Mehr zu ${nummer}`, [
-    imMenue('oeffnen') ? { text: 'Im Editor öffnen', ikon: IKON.editor, href: ROUTEN.editorAngebot(a.id) } : null,
-    imMenue('senden') ? { text: 'Senden', ikon: IKON.senden, aktion: () => oeffneVersand(a) } : null,
-    imMenue('umwandeln') ? { text: 'Zur Rechnung machen', ikon: IKON.pfeil, aktion: () => umwandeln(a, null) } : null,
+    imMenue('oeffnen') ? { text: 'Im Editor öffnen', ikon: IKON.editor, href: ROUTEN.editorAngebot(a.id), schreibt: true } : null,
+    imMenue('senden') ? { text: 'Senden', ikon: IKON.senden, aktion: () => oeffneVersand(a), schreibt: true } : null,
+    imMenue('umwandeln') ? { text: 'Zur Rechnung machen', ikon: IKON.pfeil, aktion: () => umwandeln(a, null), schreibt: true } : null,
     { text: 'PDF herunterladen', ikon: IKON.pdf, href: ROUTEN.angebotPdf(a.id), download: true },
-    ak.angenommen ? { text: 'Als angenommen markieren', ikon: IKON.haken, aktion: () => setzeStatus(a, 'angenommen') } : null,
-    ak.abgelehnt ? { text: 'Als abgelehnt markieren', ikon: IKON.x, aktion: () => setzeStatus(a, 'abgelehnt') } : null,
-    ak.loeschen ? { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(a) } : null,
+    ak.angenommen ? { text: 'Als angenommen markieren', ikon: IKON.haken, aktion: () => setzeStatus(a, 'angenommen'), schreibt: true } : null,
+    ak.abgelehnt ? { text: 'Als abgelehnt markieren', ikon: IKON.x, aktion: () => setzeStatus(a, 'abgelehnt'), schreibt: true } : null,
+    ak.loeschen ? { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(a), schreibt: true } : null,
   ]);
 
   return el('li', { klasse: 'an-eintrag an-eintrag--zeile', 'data-id': a.id }, [

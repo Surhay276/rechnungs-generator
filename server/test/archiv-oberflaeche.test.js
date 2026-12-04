@@ -43,11 +43,11 @@ test('archiv.html: Grundgerüst, kein Inline-Skript, keine Inline-Handler', () =
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Archiv · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-  assert.equal(skripte.length, 1);
-  for (const m of skripte) {
-    assert.match(m[1], /\ssrc="\/konto\/js\/archiv\.js"/);
-    assert.equal(m[2].trim(), '');
-  }
+  // Seiten-Skript plus Firmenwahl im Kopf (Phase G)
+  assert.equal(skripte.length, 2);
+  assert.match(skripte[0][1], /\ssrc="\/konto\/js\/archiv\.js"/);
+  assert.match(skripte[1][1], /\ssrc="\/konto\/js\/firmenwahl\.js"/);
+  for (const m of skripte) assert.equal(m[2].trim(), '');
   assert.equal(HTML.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
   assert.doesNotMatch(HTML, /javascript:/i);
   assert.doesNotMatch(HTML, /\sstyle="/i, 'keine Inline-Styles');

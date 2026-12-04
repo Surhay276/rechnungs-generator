@@ -29,7 +29,7 @@ export async function ladeSitzung(db, token, jetzt = new Date()) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null;
   const hash = sha256(token);
   const [zeilen] = await db.query(
-    `SELECT s.expires_at, s.last_seen_at, u.id, u.email, u.locale, u.email_verified_at, u.deleted_at
+    `SELECT s.expires_at, s.last_seen_at, s.active_company_id, u.id, u.email, u.locale, u.email_verified_at, u.deleted_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id = ?`,
     [hash],
@@ -46,25 +46,62 @@ export async function ladeSitzung(db, token, jetzt = new Date()) {
       [jetzt, new Date(jetzt.getTime() + SITZUNG_DAUER_MS), hash]);
     erneuert = true;
   }
-  const konto = await ladeKonto(db, z);
+  const konto = await ladeKonto(db, z, z.active_company_id);
+  // Gewählte Firma nicht mehr erreichbar (Person entfernt): Wahl vergessen, es gilt die erste
+  if (z.active_company_id && konto.company?.id !== z.active_company_id) {
+    await db.query('UPDATE sessions SET active_company_id = NULL WHERE id = ?', [hash]);
+  }
   return { hash, konto, erneuert };
 }
 
-/** Baut request.konto aus einer users-Zeile (id, email, locale, email_verified_at). */
-export async function ladeKonto(db, user) {
-  const [firmen] = await db.query(
+/** Rechte je Rolle (owner | member | accountant); ohne Firma alles aus. */
+export function rechteFuer(role) {
+  return {
+    schreiben: role === 'owner' || role === 'member',
+    teamVerwalten: role === 'owner',
+    exportieren: role === 'owner' || role === 'member' || role === 'accountant',
+  };
+}
+
+/** Alle Firmen einer Person: [{ id, name, plan, role }], Inhaber zuerst, dann nach Beitritt. */
+export async function ladeFirmen(db, userId) {
+  const [zeilen] = await db.query(
     `SELECT c.id, c.name, c.plan, m.role
        FROM company_members m JOIN companies c ON c.id = m.company_id
       WHERE m.user_id = ?
-      ORDER BY (m.role = 'owner') DESC, m.created_at ASC
-      LIMIT 1`,
-    [user.id],
+      ORDER BY (m.role = 'owner') DESC, m.created_at ASC, c.id ASC`,
+    [userId],
   );
-  const f = firmen[0];
+  return zeilen.map((f) => ({ id: f.id, name: f.name, plan: f.plan, role: f.role }));
+}
+
+/**
+ * Baut request.konto aus einer users-Zeile (id, email, locale, email_verified_at).
+ * aktiveFirmaId: in der Sitzung gewählte Firma (sessions.active_company_id). Ist sie nicht
+ * (mehr) unter den Firmen der Person, gilt die erste (Inhaber zuerst).
+ * Ergebnis: { user, company: { id, name, plan, role } | null, firmen: [...], rechte: { schreiben, teamVerwalten, exportieren } }
+ */
+export async function ladeKonto(db, user, aktiveFirmaId = null) {
+  const firmen = await ladeFirmen(db, user.id);
+  const f = (aktiveFirmaId && firmen.find((x) => x.id === aktiveFirmaId)) || firmen[0] || null;
   return {
     user: { id: user.id, email: user.email, locale: user.locale, emailVerified: Boolean(user.email_verified_at) },
-    company: f ? { id: f.id, name: f.name, plan: f.plan, role: f.role } : null,
+    company: f ? { ...f } : null,
+    firmen,
+    rechte: rechteFuer(f?.role ?? null),
   };
+}
+
+/** Wählt die Firma für eine Sitzung (hash = SHA-256 des Tokens). Prüft die Mitgliedschaft nicht. */
+export async function setzeAktiveFirma(db, hash, companyId) {
+  await db.query('UPDATE sessions SET active_company_id = ? WHERE id = ?', [companyId ?? null, hash]);
+}
+
+/** Nimmt eine Firma aus allen Sitzungen einer Person (z. B. nach dem Entfernen aus dem Team). */
+export async function entferneAktiveFirma(db, userId, companyId) {
+  const [r] = await db.query('UPDATE sessions SET active_company_id = NULL WHERE user_id = ? AND active_company_id = ?',
+    [userId, companyId]);
+  return r.affectedRows;
 }
 
 export async function loescheSitzung(db, hash) {

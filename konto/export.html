@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Export · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <link rel="stylesheet" href="/konto/css/export.css">
+  <script type="module" src="/konto/js/firmenwahl.js"></script>
+  <script type="module" src="/konto/js/export.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="r-email" id="email"></span>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
+    </div>
+  </header>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Wird geladen …</p>
+
+    <div class="r-raster" id="bereiche" hidden>
+      <section class="k-karte" aria-labelledby="titel">
+        <div class="k-kartenkopf">
+          <h1 class="k-titel" id="titel">Export für den Steuerberater</h1>
+          <p class="k-unter">Deine Rechnungen als DATEV-Buchungsstapel, fertig zum Einlesen.</p>
+        </div>
+
+        <fieldset class="x-zeitraum" id="zeitraum">
+          <legend class="k-label">Zeitraum</legend>
+          <div class="r-filter x-arten">
+            <label><input type="radio" name="art" value="monat" checked><span>Monat</span></label>
+            <label><input type="radio" name="art" value="quartal"><span>Quartal</span></label>
+            <label><input type="radio" name="art" value="jahr"><span>Jahr</span></label>
+            <label><input type="radio" name="art" value="frei"><span>Frei</span></label>
+          </div>
+          <div class="x-wahl">
+            <div class="k-feld x-feld" id="feld-monat">
+              <label class="k-label" for="monat">Monat</label>
+              <select class="k-eingabe x-auswahl" id="monat"></select>
+            </div>
+            <div class="k-feld x-feld" id="feld-quartal" hidden>
+              <label class="k-label" for="quartal">Quartal</label>
+              <select class="k-eingabe x-auswahl" id="quartal">
+                <option value="1">1. Quartal</option>
+                <option value="2">2. Quartal</option>
+                <option value="3">3. Quartal</option>
+                <option value="4">4. Quartal</option>
+              </select>
+            </div>
+            <div class="k-feld x-feld" id="feld-jahr">
+              <label class="k-label" for="jahr">Jahr</label>
+              <select class="k-eingabe x-auswahl" id="jahr"></select>
+            </div>
+            <div class="k-feld x-feld" id="feld-von" hidden>
+              <label class="k-label" for="von">Von</label>
+              <input class="k-eingabe" id="von" type="date">
+            </div>
+            <div class="k-feld x-feld" id="feld-bis" hidden>
+              <label class="k-label" for="bis">Bis</label>
+              <input class="k-eingabe" id="bis" type="date">
+            </div>
+          </div>
+          <p class="k-klein x-spanne" id="spanne" aria-live="polite"></p>
+        </fieldset>
+
+        <section class="x-vorschau" id="vorschau" aria-labelledby="vorschau-titel" aria-live="polite">
+          <h2 class="k-nur-sr" id="vorschau-titel">Vorschau</h2>
+          <dl class="x-zahlen">
+            <div class="r-summe"><dt>Rechnungen</dt><dd id="v-anzahl">…</dd></div>
+            <div class="r-summe"><dt>Netto</dt><dd id="v-netto">…</dd></div>
+            <div class="r-summe"><dt>Steuer</dt><dd id="v-steuer">…</dd></div>
+            <div class="r-summe"><dt>Brutto</dt><dd id="v-brutto">…</dd></div>
+          </dl>
+          <ul class="x-warnungen" id="warnungen" hidden></ul>
+          <p class="k-text" id="vorschau-fehler" hidden></p>
+        </section>
+
+        <div class="r-plan" id="plan" hidden>
+          <p id="plan-text">Der DATEV-Export geht mit Saldwell Pro.</p>
+          <a class="k-link" id="plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Pro ansehen</a>
+        </div>
+
+        <div class="x-laden-zeile">
+          <a class="k-knopf" id="export-laden" href="/api/datev/export" download>
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            DATEV-Export laden
+          </a>
+          <p class="k-klein x-status" id="export-status" aria-live="polite"></p>
+        </div>
+        <p class="k-klein x-archiv">Alle Belege als PDF und XML gibt es als ZIP im <a class="k-link" href="/konto/archiv.html">Archiv</a>.</p>
+      </section>
+
+      <section class="k-karte" id="einstellungen-karte" aria-labelledby="ein-titel">
+        <div class="k-kartenkopf">
+          <h2 class="r-titel" id="ein-titel">DATEV-Einstellungen
+            <button type="button" class="r-info" aria-label="Info: DATEV-Einstellungen" data-tip="Damit dein Steuerberater den Export ohne Nacharbeit einlesen kann. Frag ihn einmal nach den Werten."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+          </h2>
+          <p class="k-klein" id="ein-lesen" hidden>Nur lesen</p>
+        </div>
+        <p class="k-laden" id="ein-laden">Wird geladen …</p>
+        <form class="x-form" id="ein-form" novalidate hidden>
+          <div class="x-zwei">
+            <div class="k-feld">
+              <label class="k-label x-label" for="beraternummer">Beraternummer
+                <button type="button" class="r-info" aria-label="Info: Beraternummer" data-tip="Die Nummern bekommst du von deinem Steuerberater. Die Beraternummer hat 4 bis 7 Ziffern."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+              </label>
+              <input class="k-eingabe x-nummer" id="beraternummer" type="text" inputmode="numeric" autocomplete="off" maxlength="7" spellcheck="false">
+            </div>
+            <div class="k-feld">
+              <label class="k-label x-label" for="mandantennummer">Mandantennummer
+                <button type="button" class="r-info" aria-label="Info: Mandantennummer" data-tip="Deine Nummer in der Kanzlei, 1 bis 5 Ziffern. Auch die bekommst du von deinem Steuerberater."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+              </label>
+              <input class="k-eingabe x-nummer" id="mandantennummer" type="text" inputmode="numeric" autocomplete="off" maxlength="5" spellcheck="false">
+            </div>
+          </div>
+
+          <fieldset class="r-anhang">
+            <legend class="k-label">Kontenrahmen
+              <button type="button" class="r-info" aria-label="Info: Kontenrahmen" data-tip="SKR03 nutzen die meisten kleinen Firmen und Selbstständige, SKR04 eher Kapitalgesellschaften. Im Zweifel fragst du deinen Steuerberater."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+            </legend>
+            <div class="r-optionen">
+              <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR03" checked><span>SKR03</span></label>
+              <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR04"><span>SKR04</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="r-anhang">
+            <legend class="k-label">Debitoren
+              <button type="button" class="r-info" aria-label="Info: Debitoren" data-tip="Sammelkonto: alle Kunden auf einem Konto, einfach und üblich bei vielen kleinen Kunden. Je Kunde: jeder Kunde bekommt ein eigenes Konto ab 10000, gut für offene Posten."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+            </legend>
+            <div class="r-optionen">
+              <label class="r-option"><input type="radio" name="debitoren" value="sammelkonto" checked><span>Sammelkonto</span></label>
+              <label class="r-option"><input type="radio" name="debitoren" value="jeKunde"><span>Je Kunde</span></label>
+            </div>
+          </fieldset>
+
+          <div class="x-haken-zeile">
+            <label class="k-haken"><input id="zahlungen" type="checkbox"><span>Zahlungseingänge mitnehmen</span></label>
+            <button type="button" class="r-info" aria-label="Info: Zahlungseingänge" data-tip="Erfasste Zahlungen kommen als Buchung Bank an Debitor mit in den Export. Lass das aus, wenn dein Steuerberater die Bank selbst bucht."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+          </div>
+
+          <p class="r-dialog-fehler" id="ein-fehler" role="alert" hidden></p>
+          <div class="x-form-fuss">
+            <button type="submit" class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-knopf" data-schreibt>Speichern</button>
+            <p class="k-klein" id="ein-status" aria-live="polite"></p>
+          </div>
+        </form>
+        <p class="k-text" id="ein-fehler-laden" hidden></p>
+      </section>
+
+      <section class="k-karte" aria-labelledby="exporte-titel">
+        <h2 class="r-titel" id="exporte-titel">Letzte Exporte</h2>
+        <p class="k-laden" id="exporte-laden">Wird geladen …</p>
+        <p class="k-text" id="exporte-leer" hidden>Noch kein Export.</p>
+        <ul class="r-verlauf-liste x-exporte" id="exporte"></ul>
+      </section>
+    </div>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+
+  <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

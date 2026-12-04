@@ -1,4 +1,4 @@
-// Welche Plus-Funktion darf welcher Tarif (Phase F)? Laut Preistabelle:
+// Welche Plus- und Pro-Funktion darf welcher Tarif (Phase F und G)? Laut Preistabelle:
 //   Versand per E-Mail und Zahlstatus: Free begrenzt, Plus und Pro unbegrenzt.
 //   Zahlungserinnerungen, Angebote, wiederkehrende Rechnungen: nur Plus und Pro.
 // Solange es noch kein Abo gibt (Stripe kommt in Phase H), sind alle Funktionen für alle
@@ -14,7 +14,20 @@ export const FUNKTIONEN = Object.freeze({
   erinnerungen: 'plus',
   angebote: 'plus',
   serien: 'plus',
+  // Pro (Phase G, server/pro/README.md)
+  team: 'pro',          // weitere Nutzer einladen (bis PRO_MAX_NUTZER)
+  firmen: 'pro',        // weitere Firmen anlegen (bis PRO_MAX_FIRMEN)
+  steuerberater: 'pro', // Steuerberater-Zugang (nur lesen)
+  datev: 'pro',         // DATEV-Export
+  mahnungen: 'pro',     // Mahnstufen mit Verzugszinsen
 });
+
+/** Pro: Personen je Firma mit Rolle owner oder member (Steuerberater zählen nicht mit). */
+export const PRO_MAX_NUTZER = 3;
+/** Pro: Firmen, die eine Person als Inhaber haben darf. */
+export const PRO_MAX_FIRMEN = 3;
+/** Pro: Steuerberater-Zugänge je Firma. */
+export const PRO_MAX_STEUERBERATER = 3;
 
 /** Free: Rechnungen per E-Mail im Monat (so viele, wie Free in der Cloud abschließen darf). */
 export const FREE_VERSAND_MONAT = 3;

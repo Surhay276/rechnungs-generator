@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/konto/css/uebersicht.css">
   <link rel="stylesheet" href="/konto/css/umzug.css">
   <script type="module" src="/konto/js/uebersicht.js"></script>
+  <script type="module" src="/konto/js/firmenwahl.js"></script>
 </head>
 <body class="k-seite">
   <header class="k-kopf">
@@ -56,7 +57,15 @@
               <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/></svg>
               Archiv
             </a>
-            <a class="k-knopf" href="/">
+            <a class="k-knopf k-knopf--zweit" href="/konto/team.html">
+              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+              Team
+            </a>
+            <a class="k-knopf k-knopf--zweit" id="export-link" href="/konto/export.html" aria-label="Export für den Steuerberater">
+              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              Export
+            </a>
+            <a class="k-knopf" href="/" data-schreibt>
               <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
               Zum Editor
             </a>
@@ -101,7 +110,7 @@
         </div>
       </section>
 
-      <section class="k-karte" id="umzug-karte" aria-labelledby="umzug-titel" hidden>
+      <section class="k-karte" id="umzug-karte" aria-labelledby="umzug-titel" data-schreibt hidden>
         <div class="k-kartenkopf">
           <h2 class="u-titel" id="umzug-titel">Umzug</h2>
           <p class="k-text">Bring deine Daten mit: aus der Sicherung der Gratis-App oder als Kundenliste aus sevdesk, Lexware und anderen Programmen. Vorhandenes bleibt unverändert.</p>
