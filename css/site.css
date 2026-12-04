@@ -70,6 +70,9 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: .375rem; }
 .icon-btn { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-s); border: 0; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
 .icon-btn:hover { background: var(--bg-sunk); color: var(--ink); }
+/* Tippfläche 44 px, ohne die sichtbare Größe von 38 px zu ändern */
+.icon-btn, .lang summary { position: relative; }
+.icon-btn::after, .lang summary::after { content: ""; position: absolute; inset: -3px; }
 .i-sun { display: none; }
 :root[data-theme="dark"] .i-sun { display: block; }
 :root[data-theme="dark"] .i-moon { display: none; }
