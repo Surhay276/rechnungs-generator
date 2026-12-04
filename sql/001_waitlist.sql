@@ -49,3 +49,44 @@ CREATE TABLE IF NOT EXISTS waitlist_rate (
   KEY idx_waitlist_rate_bucket (bucket, created_at),
   KEY idx_waitlist_rate_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=ascii;
+
+-- Interner Zugang: Passwort-Hash nach "Passwort vergessen" (password_hash, nie Klartext). Eine Zeile mit id 1.
+CREATE TABLE IF NOT EXISTS waitlist_admin (
+  id         TINYINT UNSIGNED NOT NULL,
+  pass_hash  VARCHAR(255) CHARACTER SET ascii NOT NULL,
+  changed_at DATETIME NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=ascii;
+
+-- Links zum Zurücksetzen des Passworts: nur SHA-256 des Tokens, 30 Minuten gültig, nur einmal nutzbar
+CREATE TABLE IF NOT EXISTS waitlist_admin_reset (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  token_hash CHAR(64) CHARACTER SET ascii NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at    DATETIME NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_waitlist_admin_reset_token (token_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=ascii;
+
+-- Rundmails an die Warteliste. Gleicher Betreff und Text ergeben denselben content_hash: kein zweiter Versand
+CREATE TABLE IF NOT EXISTS waitlist_mailing (
+  id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  content_hash CHAR(64) CHARACTER SET ascii NOT NULL,
+  subject      VARCHAR(200) NOT NULL,
+  body         TEXT NOT NULL,
+  created_at   DATETIME NOT NULL,
+  finished_at  DATETIME NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_waitlist_mailing_hash (content_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Wer eine Rundmail schon bekommen hat. Eindeutig je Rundmail und Eintrag: niemand bekommt sie doppelt
+CREATE TABLE IF NOT EXISTS waitlist_mailing_sent (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  mailing_id INT UNSIGNED NOT NULL,
+  entry_id   INT UNSIGNED NOT NULL,
+  sent_at    DATETIME NOT NULL,
+  ok         TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_waitlist_mailing_sent (mailing_id, entry_id)
+) ENGINE=InnoDB DEFAULT CHARSET=ascii;

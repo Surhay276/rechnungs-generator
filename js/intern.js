@@ -1,0 +1,40 @@
+// Interne Rundmail: sendet Schwung für Schwung, mit Pause dazwischen. Ohne JavaScript geht es per Knopf.
+(() => {
+  const box = document.querySelector('[data-mail-run]');
+  if (!box) return;
+  const form = box.querySelector('[data-mail-form]');
+  const btn = box.querySelector('[data-mail-next]');
+  const state = box.querySelector('[data-mail-state]');
+  const out = {
+    sent: box.querySelector('[data-mail-sent]'),
+    open: box.querySelector('[data-mail-open]'),
+    failed: box.querySelector('[data-mail-failed]'),
+  };
+  const pause = Number(box.dataset.pause) || 3000;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  if (btn) btn.hidden = true;
+
+  const run = async () => {
+    for (;;) {
+      let data;
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        data = await res.json();
+        if (!res.ok || !data.ok) throw new Error('status ' + res.status);
+      } catch {
+        state.textContent = 'Unterbrochen. Mit dem Knopf geht es weiter, niemand bekommt die Mail doppelt.';
+        if (btn) btn.hidden = false;
+        return;
+      }
+      out.sent.textContent = data.sent;
+      out.open.textContent = data.open;
+      out.failed.textContent = data.failed;
+      if (data.open === 0) {
+        state.textContent = data.failed > 0 ? 'Fertig. Bei einigen hat der Versand nicht geklappt.' : 'Fertig. Alle Mails sind raus.';
+        return;
+      }
+      await wait(pause);
+    }
+  };
+  run();
+})();

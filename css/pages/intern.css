@@ -32,3 +32,20 @@
   .wla-table td:empty { display: none; }
 }
 .wla-table td .wla-badge { justify-self: start; }
+
+/* Anmeldung, Löschen, Rundmail */
+.wla-small { font-size: var(--fs-small); }
+.wla-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.wla-row form { display: contents; }
+.btn-danger { background: var(--status-error); color: #fff; border-color: var(--status-error); }
+.btn-danger:hover { filter: brightness(.92); }
+.wla-remove { font-size: .875rem; color: var(--muted); white-space: nowrap; }
+.wla-remove:hover { color: var(--status-error); }
+.wla-mail { max-width: 44rem; display: grid; gap: 1rem; }
+.wla-mail textarea { min-height: 14rem; resize: vertical; font: inherit; }
+.wla-mail h2 { font-size: 1.125rem; margin-top: 1rem; }
+.wla-preview { border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg-sunk); padding: 1rem 1.25rem; }
+.wla-preview-subject { font-weight: 600; color: var(--ink); margin-bottom: .75rem; overflow-wrap: anywhere; }
+.wla-preview pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-body, inherit); font-size: .9375rem; color: var(--ink-2); }
+.wla-history { display: grid; gap: .5rem; }
+.wla-history li span { color: var(--muted); font-size: var(--fs-small); }
