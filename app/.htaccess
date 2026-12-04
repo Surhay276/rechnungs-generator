@@ -3,6 +3,9 @@
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'; frame-ancestors 'none'"
   Header always set Referrer-Policy "no-referrer"
+  # Standort nur für „Treffer in meiner Nähe zuerst“ (fragt erst nach Klick und Einwilligung).
+  # Die Website sperrt geolocation sonst für alle Seiten (/.htaccess), hier nur für die App selbst erlauben.
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self), interest-cohort=()"
   # Module werden ohne Versionsparameter nachgeladen, daher immer neu prüfen
   <FilesMatch "\.(js|css|json|html)$">
     Header set Cache-Control "no-cache"
