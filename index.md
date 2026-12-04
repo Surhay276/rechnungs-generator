@@ -75,6 +75,7 @@ With Saldwell
 - Unlimited and free in your browser
 - Cancel monthly, in one click
 - Old invoices free for 8 years
+[How to switch in 3 steps](https://saldwell.com/switch/)
 
 ## E-invoicing becomes mandatory. You are ready.
 
@@ -86,6 +87,7 @@ Sending above 800,000 € revenue.
 2028
 Sending for all businesses.
 Invoices between businesses in Germany. Not tax advice. Source: [German Federal Ministry of Finance](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
+[What applies from 2025, 2027 and 2028](https://saldwell.com/guide/e-invoicing-mandate/)[Check an e-invoice for free](https://saldwell.com/e-invoice-viewer/)
 
 ## Start free. Stay fair.
 
@@ -108,7 +110,7 @@ Our pick
 For freelancers who want to save time.
 6,25 €/ month
 €74.99 per year, you save €32
-Coming soon
+[Join the waitlist](https://saldwell.com/waitlist/?plan=plus&billing=yearly)
 - Everything in Free, plus:
 Send straight by email
 See who has already paid
@@ -121,13 +123,14 @@ See who has already paid
 For teams and several businesses.
 12,50 €/ month
 €149.99 per year, you save €65
-Coming soon
+[Join the waitlist](https://saldwell.com/waitlist/?plan=pro&billing=yearly)
 - Everything in Plus, plus:
 - Up to 3 users and 3 businesses
 - Access for your tax adviser
 - Automatic payment reminders
 - We move your data over for you
 Founder price: The first 100 customers pay 4.99 € a month for Plus (billed yearly), for good.
+[Compare all features and prices](https://saldwell.com/pricing/)
 
 ## Frequently asked questions
 

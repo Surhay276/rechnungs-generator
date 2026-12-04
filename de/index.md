@@ -75,6 +75,7 @@ Bei Saldwell
 - Unbegrenzt gratis im Browser
 - Monatlich kündbar, ein Klick
 - Alte Rechnungen 8 Jahre gratis
+[So wechselst du in 3 Schritten](https://saldwell.com/de/wechseln/)
 
 ## Die E-Rechnungspflicht kommt. Du bist bereit.
 
@@ -86,6 +87,7 @@ Senden ab 800.000 € Umsatz.
 2028
 Senden für alle Firmen.
 Rechnungen zwischen Unternehmen in Deutschland. Keine Steuerberatung. Quelle: [Bundesfinanzministerium](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
+[Was ab 2025, 2027 und 2028 gilt](https://saldwell.com/de/ratgeber/e-rechnungspflicht/)[E-Rechnung kostenlos prüfen](https://saldwell.com/de/e-rechnung-lesen/)
 
 ## Kostenlos anfangen. Fair bleiben.
 
@@ -108,7 +110,7 @@ Unsere Empfehlung
 Für Selbstständige, die Zeit sparen wollen.
 6,25 €/ Monat
 74,99 € pro Jahr, du sparst 32 €
-Bald verfügbar
+[Auf die Warteliste](https://saldwell.com/de/warteliste/?plan=plus&billing=yearly)
 - Alles aus Free, plus:
 Direkt per E-Mail senden
 Sehen, wer schon bezahlt hat
@@ -121,13 +123,14 @@ Sehen, wer schon bezahlt hat
 Für Teams und mehrere Firmen.
 12,50 €/ Monat
 149,99 € pro Jahr, du sparst 65 €
-Bald verfügbar
+[Auf die Warteliste](https://saldwell.com/de/warteliste/?plan=pro&billing=yearly)
 - Alles aus Plus, plus:
 - Bis zu 3 Nutzer und 3 Firmen
 - Zugang für deinen Steuerberater
 - Mahnungen automatisch
 - Wir ziehen deine Daten für dich um
 Gründerpreis: Die ersten 100 Kunden zahlen für Plus 4,99 € im Monat (jährlich), dauerhaft.
+[Alle Funktionen und Preise im Vergleich](https://saldwell.com/de/preise/)
 
 ## Häufige Fragen
 

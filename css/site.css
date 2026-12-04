@@ -440,6 +440,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .compare-row { gap: .75rem; }
 }
 p.price-foot { display: block; }
+.section-more { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; margin-top: 1.5rem; }
 
 /* Hero zentriert (Muster aus Mobbin: Badge, Titel, ein CTA, Häkchen-Zeile, Produktbild) */
 .hero-copy { text-align: center; margin-inline: auto; max-width: 52rem; }

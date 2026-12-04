@@ -5,6 +5,17 @@ import json, re
 SRC = 'de/index.html'
 T = {
  'en': {
+ '<a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-primary" href="/waitlist/?plan=plus&amp;billing=yearly">Join the waitlist</a>',
+ '<a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-ghost" href="/waitlist/?plan=pro&amp;billing=yearly">Join the waitlist</a>',
+ '<a class="text-link" href="/de/preise/">Alle Funktionen und Preise im Vergleich</a>': '<a class="text-link" href="/pricing/">Compare all features and prices</a>',
+ '<a class="text-link" href="/de/ratgeber/e-rechnungspflicht/">Was ab 2025, 2027 und 2028 gilt</a>': '<a class="text-link" href="/guide/e-invoicing-mandate/">What applies from 2025, 2027 and 2028</a>',
+ '<a class="text-link" href="/de/e-rechnung-lesen/">E-Rechnung kostenlos prüfen</a>': '<a class="text-link" href="/e-invoice-viewer/">Check an e-invoice for free</a>',
+ '<a class="text-link" href="/de/wechseln/">So wechselst du in 3 Schritten</a>': '<a class="text-link" href="/switch/">How to switch in 3 steps</a>',
+ '<li><a href="/de/preise/">Preise</a></li>': '<li><a href="/pricing/">Pricing</a></li>',
+ '<li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>': '<li><a href="/e-invoice-viewer/">Check e-invoice</a></li>',
+ '<li><a href="/de/ratgeber/">Ratgeber</a></li>': '<li><a href="/guide/">Guide</a></li>',
+ '<li><a href="/de/wechseln/">Wechseln</a></li>': '<li><a href="/switch/">Switch</a></li>',
+
   'E-Rechnung in 2 Minuten, kostenlos im Browser | Saldwell': 'E-invoices in 2 minutes, free in your browser | Saldwell',
   'E-Rechnungen (XRechnung, ZUGFeRD) in 2 Minuten. Vor dem Versand geprüft, kostenlos im Browser, ohne Anmeldung.': 'Create German e-invoices (XRechnung, ZUGFeRD) in 2 minutes. Checked before sending, free in your browser, no sign-up.',
   'Saldwell: In 2 Minuten zur fertigen E-Rechnung': 'Saldwell: A finished e-invoice in 2 minutes',
@@ -150,6 +161,17 @@ T = {
  '>Kontakt<': '>Contact<',
  },
  'tr': {
+ '<a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-primary" href="/tr/bekleme-listesi/?plan=plus&amp;billing=yearly">Bekleme listesine katıl</a>',
+ '<a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-ghost" href="/tr/bekleme-listesi/?plan=pro&amp;billing=yearly">Bekleme listesine katıl</a>',
+ '<a class="text-link" href="/de/preise/">Alle Funktionen und Preise im Vergleich</a>': '<a class="text-link" href="/tr/fiyatlar/">Tüm özellikler ve fiyatlar</a>',
+ '<a class="text-link" href="/de/ratgeber/e-rechnungspflicht/">Was ab 2025, 2027 und 2028 gilt</a>': '<a class="text-link" href="/tr/rehber/e-fatura-zorunlulugu/">2025, 2027 ve 2028’den itibaren neler geçerli</a>',
+ '<a class="text-link" href="/de/e-rechnung-lesen/">E-Rechnung kostenlos prüfen</a>': '<a class="text-link" href="/tr/e-fatura-goruntule/">E-faturayı ücretsiz kontrol et</a>',
+ '<a class="text-link" href="/de/wechseln/">So wechselst du in 3 Schritten</a>': '<a class="text-link" href="/tr/gecis/">3 adımda geçiş</a>',
+ '<li><a href="/de/preise/">Preise</a></li>': '<li><a href="/tr/fiyatlar/">Fiyatlar</a></li>',
+ '<li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>': '<li><a href="/tr/e-fatura-goruntule/">E-fatura kontrol</a></li>',
+ '<li><a href="/de/ratgeber/">Ratgeber</a></li>': '<li><a href="/tr/rehber/">Rehber</a></li>',
+ '<li><a href="/de/wechseln/">Wechseln</a></li>': '<li><a href="/tr/gecis/">Geçiş</a></li>',
+
   'E-Rechnung in 2 Minuten, kostenlos im Browser | Saldwell': '2 dakikada e-fatura, tarayıcıda ücretsiz | Saldwell',
   'E-Rechnungen (XRechnung, ZUGFeRD) in 2 Minuten. Vor dem Versand geprüft, kostenlos im Browser, ohne Anmeldung.': 'Almanya için e-faturalar (XRechnung, ZUGFeRD) 2 dakikada. Göndermeden önce kontrol edilir, tarayıcıda ücretsiz, kayıt gerekmez.',
   'Saldwell: In 2 Minuten zur fertigen E-Rechnung': 'Saldwell: 2 dakikada hazır e-fatura',
