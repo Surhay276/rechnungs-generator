@@ -16,6 +16,7 @@ Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonne
 - Free: 0 €, unlimited invoices in the browser, e-invoice export, error check, payment QR code (GiroCode).
 - Plus: 74.99 € per year (6.25 €/month) or 8.99 € monthly, plus VAT. Email sending, payment status, quotes, reminders, 8-year online archive. Coming soon.
 - Pro: 149.99 € per year (12.50 €/month) or 17.99 € monthly, plus VAT. Everything in Plus, up to 3 users and 3 businesses, tax adviser access, automatic payment reminders. Coming soon.
+- Founder price: the first 100 customers pay 2.99 €/month for Plus (35.88 € per year) or 3.99 €/month for Pro (47.88 € per year), billed yearly, for good, plus VAT. Join the waiting list: https://saldwell.com/waitlist/
 
 ## Tools and guides
 

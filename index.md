@@ -129,7 +129,7 @@ For teams and several businesses.
 - Access for your tax adviser
 - Automatic payment reminders
 - We move your data over for you
-Founder price: The first 100 customers pay 4.99 € a month for Plus (billed yearly), for good.
+Founder price: The first 100 customers pay just €2.99 instead of €6.25 (Plus) or €3.99 instead of €12.50 (Pro) a month for good, billed yearly.
 [Compare all features and prices](https://saldwell.com/pricing/)
 
 ## Frequently asked questions

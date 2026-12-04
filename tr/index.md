@@ -129,7 +129,7 @@ Yılda 149,99 €, 65 € tasarruf
 - Mali müşavirin için erişim
 - Otomatik ödeme hatırlatmaları
 - Verilerini senin için taşırız
-Kurucu fiyatı: İlk 100 müşteri Plus için ayda 4,99 € öder (yıllık), kalıcı olarak.
+Kurucu fiyatı: İlk 100 müşteri kalıcı olarak ayda yalnızca 6,25 € yerine 2,99 € (Plus) veya 12,50 € yerine 3,99 € (Pro) öder, yıllık ödemeyle.
 [Tüm özellikler ve fiyatlar](https://saldwell.com/tr/fiyatlar/)
 
 ## Sık sorulan sorular
