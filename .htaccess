@@ -27,7 +27,7 @@ DirectoryIndex index.html
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteRule ^(tr/?.*)$ https://saldwell.com/$1 [L,R=301]
   # Interne Dateien nicht ausliefern
-  RewriteRule ^(README\.md|\.git.*|tools/.*)$ - [F,L]
+  RewriteRule ^(README\.md|\.git.*|tools/.*|kontakt-config\.php)$ - [F,L]
 </IfModule>
 
 <IfModule mod_headers.c>
