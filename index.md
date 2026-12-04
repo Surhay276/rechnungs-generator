@@ -111,8 +111,8 @@ Our pick
 ### Plus
 
 For freelancers who want to save time.
-~~€6.29~~ €2.99 / month
-Founder price: €35.89 a year
+~~€5.99~~ €2.99 / month
+Founder price: €35.99 a year
 [Reserve the founder price](https://saldwell.com/waitlist/?plan=plus&billing=yearly)
 Free and without obligation.
 - Everything in Free, plus:
@@ -125,8 +125,8 @@ See who has already paid
 ### Pro
 
 For teams or if you run several companies.
-~~€12.59~~ €3.99 / month
-Founder price: €47.89 a year
+~~€11.99~~ €3.99 / month
+Founder price: €47.99 a year
 [Reserve the founder price](https://saldwell.com/waitlist/?plan=pro&billing=yearly)
 Free and without obligation.
 - Everything in Plus, plus:
