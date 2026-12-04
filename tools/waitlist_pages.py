@@ -247,7 +247,7 @@ def head(lang, page, title, desc, index):
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=12" defer></script>
-  <script src="/js/waitlist.js?v=1" defer></script>
+  <script src="/js/waitlist.js?v=2" defer></script>
 </head>
 """
 

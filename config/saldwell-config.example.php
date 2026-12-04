@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 return [
   // Hostinger: hPanel > Datenbanken > MySQL-Datenbanken. Host ist localhost (gleicher Server).
+  // Die Tabellen legt warteliste.php beim ersten Aufruf selbst an (Schema aus sql/001_waitlist.sql);
+  // der Datenbanknutzer braucht dafür CREATE-Rechte (bei Hostinger Standard).
   'db_dsn'  => 'mysql:host=localhost;dbname=u000000000_saldwell;charset=utf8mb4',
   'db_user' => 'u000000000_saldwell',
   'db_pass' => 'HIER_DAS_DATENBANK_PASSWORT',

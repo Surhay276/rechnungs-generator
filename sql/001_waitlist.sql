@@ -1,5 +1,7 @@
 -- Warteliste mit Double-Opt-in (MySQL 5.7+ / MariaDB 10.3+, InnoDB, utf8mb4)
--- Einmal in phpMyAdmin (Hostinger hPanel > Datenbanken > phpMyAdmin) in der Saldwell-Datenbank ausführen.
+-- Einzige Quelle für das Schema: lib/waitlist.php liest diese Datei und legt die Tabellen beim ersten Aufruf
+-- selbst an (CREATE TABLE IF NOT EXISTS, INSERT IGNORE). Ausführen in phpMyAdmin ist möglich, aber nicht nötig.
+-- Regeln für die Datei: Kommentare nur mit "--", jede Anweisung endet mit ";" am Zeilenende, kein ";" in Texten.
 -- Zeiten werden als UTC gespeichert. E-Mail nur ASCII (filter_var lässt nichts anderes zu), kleingeschrieben.
 -- Klartext-Tokens werden nie gespeichert, nur ihr SHA-256. IP-Adressen nur als HMAC mit dem secret aus der Konfiguration.
 

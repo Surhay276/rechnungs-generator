@@ -4,6 +4,8 @@
 declare(strict_types=1);
 
 require dirname(__DIR__, 2) . '/lib/waitlist.php';
+ini_set('display_errors', 'stderr');
+ini_set('error_log', '/dev/null'); // erwartete Fehler- und Installationsmeldungen nicht ausgeben
 
 $failures = 0;
 $passes = 0;
@@ -14,34 +16,10 @@ function check(bool $cond, string $msg): void {
   fwrite(STDERR, "FEHLER: {$msg}\n");
 }
 
-function sqlite_schema(PDO $pdo): void {
-  // Entspricht sql/001_waitlist.sql, ENUM als CHECK, da SQLite keine ENUMs kennt.
-  $pdo->exec("CREATE TABLE waitlist (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email VARCHAR(254) NULL UNIQUE,
-    plan TEXT NOT NULL DEFAULT 'unsure' CHECK (plan IN ('free','plus','pro','unsure')),
-    billing TEXT NULL CHECK (billing IN ('monthly','yearly')),
-    lang CHAR(2) NOT NULL DEFAULT 'de',
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','unsubscribed')),
-    token_hash CHAR(64) NULL UNIQUE,
-    token_expires_at DATETIME NULL,
-    unsub_hash CHAR(64) NULL UNIQUE,
-    created_at DATETIME NOT NULL,
-    confirmed_at DATETIME NULL,
-    unsubscribed_at DATETIME NULL,
-    consent_text_version VARCHAR(32) NOT NULL,
-    ip_hash CHAR(64) NULL,
-    position INTEGER NULL UNIQUE
-  )");
-  $pdo->exec('CREATE TABLE waitlist_counter (id INTEGER PRIMARY KEY, last_position INTEGER NOT NULL DEFAULT 0)');
-  $pdo->exec('INSERT INTO waitlist_counter (id, last_position) VALUES (1, 0)');
-  $pdo->exec('CREATE TABLE waitlist_rate (id INTEGER PRIMARY KEY AUTOINCREMENT, bucket CHAR(64) NOT NULL, created_at DATETIME NOT NULL)');
-}
-
 /** Frische Umgebung: DB, Konfiguration, Postfach. */
 function env(): array {
   $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
-  sqlite_schema($pdo);
+  // Kein Schema: lib/waitlist.php legt die Tabellen beim ersten Aufruf selbst an.
   $box = new ArrayObject();
   $cfg = [
     'pdo' => $pdo,
@@ -68,6 +46,12 @@ function get(string $action, array $q = []): array {
   return ['method' => 'GET', 'action' => $action, 'get' => $q, 'post' => [], 'ip' => '203.0.113.7', 'wants_json' => false, 'origin' => '', 'referer' => ''];
 }
 
+/** Knopf auf der Bestätigungs- bzw. Abmeldeseite: POST mit t im Formular. */
+function cpost(array $fields, array $over = []): array {
+  return array_merge(['method' => 'POST', 'action' => 'confirm', 'get' => [], 'post' => $fields, 'ip' => '203.0.113.7', 'wants_json' => false, 'origin' => 'https://saldwell.com', 'referer' => ''], $over);
+}
+function upost(array $fields, array $over = []): array { return cpost($fields, ['action' => 'unsubscribe'] + $over); }
+
 function body(array $res): array { return json_decode($res['body'], true) ?? []; }
 
 function token_from(string $mailBody, string $action): ?string {
@@ -75,7 +59,7 @@ function token_from(string $mailBody, string $action): ?string {
 }
 
 function row(PDO $pdo, int $id = 1): array {
-  $st = $pdo->prepare('SELECT * FROM waitlist WHERE id = ?');
+  try { $st = $pdo->prepare('SELECT * FROM waitlist WHERE id = ?'); } catch (PDOException $e) { return []; } // noch kein Schema
   $st->execute([$id]);
   return $st->fetch() ?: [];
 }
@@ -106,13 +90,13 @@ check($r['token_hash'] === hash('sha256', (string)$token) && strpos(json_encode(
 check(!preg_match('/[\x{2013}\x{2014}]/u', $mail['body'] . $mail['subject']), 'keine Gedankenstriche in der Mail');
 
 // 2. Bestätigung: confirmed, Position 1, Weiterleitung mit p=1
-$res = wl_handle(get('confirm', ['t' => $token, 'lang' => 'de']), $cfg, $T0 + 60);
+$res = wl_handle(cpost(['t' => $token, 'lang' => 'de']), $cfg, $T0 + 60);
 check($res['status'] === 303 && $res['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'confirm leitet auf bestaetigt/?p=1 weiter: ' . ($res['headers']['Location'] ?? ''));
 $r = row($pdo);
 check($r['status'] === 'confirmed' && (int)$r['position'] === 1 && $r['confirmed_at'] !== null, 'confirmed mit Position 1');
 
 // 3. Zweiter Klick: idempotent
-$res = wl_handle(get('confirm', ['t' => $token]), $cfg, $T0 + 120);
+$res = wl_handle(cpost(['t' => $token]), $cfg, $T0 + 120);
 check($res['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'zweiter Klick gleiche Seite');
 check((int)$pdo->query('SELECT last_position FROM waitlist_counter')->fetchColumn() === 1, 'Zähler nicht doppelt erhöht');
 
@@ -138,7 +122,7 @@ check($a['headers']['Location'] === '/de/warteliste/pruefen/', 'ohne JS auf prue
 wl_handle(post(['lang' => 'en']), $cfg, $T0);
 $tok = token_from($box[0]['body'], 'confirm');
 check(strpos($box[0]['subject'], 'confirm') !== false, 'englische Mail');
-$res = wl_handle(get('confirm', ['t' => $tok]), $cfg, $T0 + WL_TOKEN_TTL + 1);
+$res = wl_handle(cpost(['t' => $tok]), $cfg, $T0 + WL_TOKEN_TTL + 1);
 check($res['headers']['Location'] === '/waitlist/error/?r=expired', 'abgelaufen leitet auf EN-Fehlerseite: ' . $res['headers']['Location']);
 check(row($pdo)['status'] === 'pending', 'abgelaufen bleibt pending');
 // Aufräumen löscht ihn bei der nächsten Anmeldung
@@ -146,9 +130,9 @@ wl_handle(post(['email' => 'other@example.org'], ['ip' => '198.51.100.9']), $cfg
 check(row($pdo) === [], 'abgelaufener pending-Eintrag aufgeräumt');
 
 // 7. Ungültiger Token
-$res = wl_handle(get('confirm', ['t' => 'abc', 'lang' => 'tr']), $cfg, $T0);
+$res = wl_handle(cpost(['t' => 'abc', 'lang' => 'tr']), $cfg, $T0);
 check($res['headers']['Location'] === '/tr/bekleme-listesi/hata/?r=invalid', 'kaputter Token, TR-Fehlerseite');
-$res = wl_handle(get('confirm', ['t' => str_repeat('A', 43)]), $cfg, $T0);
+$res = wl_handle(cpost(['t' => str_repeat('A', 43)]), $cfg, $T0);
 check($res['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'unbekannter Token');
 
 // 8. Erneute Anmeldung einer pending-Adresse: neuer Token, alter ungültig
@@ -159,22 +143,22 @@ $old = token_from($box[0]['body'], 'confirm');
 $new = token_from($box[1]['body'], 'confirm');
 check($old !== $new && token_from($box[0]['body'], 'unsubscribe') === token_from($box[1]['body'], 'unsubscribe'), 'neuer Bestätigungstoken, gleicher Abmeldelink');
 check(row($pdo)['plan'] === 'pro' && row($pdo)['billing'] === 'monthly', 'pending: Plan aktualisiert');
-check(wl_handle(get('confirm', ['t' => $old]), $cfg, $T0 + 20)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'alter Token ungültig');
-check(wl_handle(get('confirm', ['t' => $new]), $cfg, $T0 + 20)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'neuer Token gültig');
+check(wl_handle(cpost(['t' => $old]), $cfg, $T0 + 20)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'alter Token ungültig');
+check(wl_handle(cpost(['t' => $new]), $cfg, $T0 + 20)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'neuer Token gültig');
 
 // 9. Abmeldung: anonymisiert, idempotent, Zähler sinkt, Nachrücken
 $u1 = token_from($box[1]['body'], 'unsubscribe');
 wl_handle(post(['email' => 'b@example.org'], ['ip' => '198.51.100.2']), $cfg, $T0 + 30);
 $t2 = token_from($box[2]['body'], 'confirm');
-check(wl_handle(get('confirm', ['t' => $t2]), $cfg, $T0 + 40)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=2', 'zweite Person Platz 2');
-$res = wl_handle(get('unsubscribe', ['t' => $u1]), $cfg, $T0 + 50);
+check(wl_handle(cpost(['t' => $t2]), $cfg, $T0 + 40)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=2', 'zweite Person Platz 2');
+$res = wl_handle(upost(['t' => $u1]), $cfg, $T0 + 50);
 check($res['headers']['Location'] === '/de/warteliste/abgemeldet/', 'Abmeldung leitet auf abgemeldet/');
 $r = row($pdo, 1);
 check($r['status'] === 'unsubscribed' && $r['email'] === null && $r['token_hash'] === null && $r['ip_hash'] === null && $r['unsubscribed_at'] !== null, 'E-Mail, Token, IP-Hash gelöscht');
-check(wl_handle(get('unsubscribe', ['t' => $u1]), $cfg, $T0 + 60)['headers']['Location'] === '/de/warteliste/abgemeldet/', 'zweite Abmeldung idempotent');
+check(wl_handle(upost(['t' => $u1]), $cfg, $T0 + 60)['headers']['Location'] === '/de/warteliste/abgemeldet/', 'zweite Abmeldung idempotent');
 check(body(wl_handle(get('count'), $cfg, $T0))['confirmed'] === 1, 'count nach Abmeldung 1');
-check(wl_handle(get('confirm', ['t' => $t2]), $cfg, $T0 + 70)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'zweite Person rückt auf Platz 1');
-check(wl_handle(get('confirm', ['t' => $new]), $cfg, $T0 + 70)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'Bestätigungslink nach Abmeldung ungültig');
+check(wl_handle(cpost(['t' => $t2]), $cfg, $T0 + 70)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'zweite Person rückt auf Platz 1');
+check(wl_handle(cpost(['t' => $new]), $cfg, $T0 + 70)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'Bestätigungslink nach Abmeldung ungültig');
 // One-Click-Abmeldung per POST (RFC 8058)
 $u2 = token_from($box[2]['body'], 'unsubscribe');
 $res = wl_handle(['method' => 'POST', 'action' => 'unsubscribe', 'get' => ['t' => $u2], 'post' => ['List-Unsubscribe' => 'One-Click']] + get('x'), $cfg, $T0 + 80);
@@ -238,13 +222,14 @@ check((int)$pdo->query("SELECT COUNT(*) FROM waitlist_rate WHERE bucket LIKE '%2
 
 // 14. Position über 100: Weiterleitung ohne p
 [$pdo, $cfg, $box] = env();
+wl_install_schema($pdo);
 $pdo->exec('UPDATE waitlist_counter SET last_position = 100');
 for ($i = 1; $i <= 100; $i++) {
   $pdo->prepare("INSERT INTO waitlist (email, plan, lang, status, created_at, consent_text_version, position, confirmed_at) VALUES (?, 'plus', 'de', 'confirmed', '2026-12-01 00:00:00', 'x', ?, '2026-12-01 00:00:00')")->execute(["f{$i}@example.org", $i]);
 }
 check(body(wl_handle(get('count'), $cfg, $T0)) === ['confirmed' => 100, 'limit' => 100, 'remaining' => 0], 'count bei 100: remaining 0');
 wl_handle(post(['email' => 'late@example.org']), $cfg, $T0);
-$res = wl_handle(get('confirm', ['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 5);
+$res = wl_handle(cpost(['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 5);
 check($res['headers']['Location'] === '/de/warteliste/bestaetigt/', 'Platz 101 ohne Positionsangabe');
 check(body(wl_handle(get('count'), $cfg, $T0))['remaining'] === 0, 'remaining nie negativ');
 
@@ -252,7 +237,7 @@ check(body(wl_handle(get('count'), $cfg, $T0))['remaining'] === 0, 'remaining ni
 [$pdo, $cfg, $box] = env();
 $cfg['admin_to'] = 'admin@example.org';
 wl_handle(post([]), $cfg, $T0);
-wl_handle(get('confirm', ['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 5);
+wl_handle(cpost(['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 5);
 check(count($box) === 2 && $box[1]['to'] === 'admin@example.org' && strpos($box[1]['body'], 'anna@') === false, 'Admin-Info ohne Personendaten');
 
 // 16. Mailfehler wird gemeldet, DB-Fehler ergibt 503 ohne Details
@@ -261,13 +246,14 @@ $cfg['mailer'] = fn() => false;
 $res = wl_handle(post([]), $cfg, $T0);
 check($res['status'] === 500 && body($res)['code'] === 'send', 'Mailfehler: 500 send');
 $broken = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$broken->exec('CREATE TABLE waitlist (x INTEGER)'); // kaputtes Schema: kein automatisches Anlegen, sondern Fehler
 $cfgB = ['pdo' => $broken, 'secret' => str_repeat('k', 64), 'cleanup_probability' => 0];
 ini_set('error_log', '/dev/null');
 $res = wl_handle(get('count'), $cfgB, $T0);
 check($res['status'] === 503 && body($res) === ['ok' => false, 'code' => 'unavailable'], 'count bei DB-Fehler 503');
 $res = wl_handle(post([]), $cfgB, $T0);
-check($res['status'] === 503 && strpos($res['body'], 'no such table') === false, 'subscribe bei DB-Fehler 503 ohne Details');
-$res = wl_handle(get('confirm', ['t' => str_repeat('A', 43)]), $cfgB, $T0);
+check($res['status'] === 503 && strpos($res['body'], 'no such column') === false, 'subscribe bei DB-Fehler 503 ohne Details');
+$res = wl_handle(cpost(['t' => str_repeat('A', 43)]), $cfgB, $T0);
 check($res['headers']['Location'] === '/de/warteliste/fehler/?r=server', 'confirm bei DB-Fehler auf Fehlerseite');
 
 // 17. Mail-Transport "log" schreibt in Datei
@@ -294,11 +280,89 @@ try { wl_load_config([dirname(__DIR__, 2) . '/config/saldwell-config.example.php
 [$pdo, $cfg, $box] = env();
 $res = wl_handle(post(['email' => ['a@b.de'], 'lang' => ['de']]), $cfg, $T0);
 check($res['status'] === 422 && body($res)['code'] === 'email', 'Array als E-Mail abgelehnt');
-$res = wl_handle(get('confirm', ['t' => ['x'], 'lang' => ['en']]), $cfg, $T0);
+$res = wl_handle(cpost(['t' => ['x'], 'lang' => ['en']]), $cfg, $T0);
 check($res['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'Array als Token abgelehnt');
 
 // 19. GET ohne Aktion leitet aufs Formular
 check(wl_handle(get('', ['lang' => 'en']), $cfg, $T0)['headers']['Location'] === '/waitlist/', 'ohne Aktion zum Formular');
+
+// 20. Mail-Scanner: GET zeigt nur eine Knopf-Seite und ändert nichts
+[$pdo, $cfg, $box] = env();
+wl_handle(post(['lang' => 'tr']), $cfg, $T0);
+$tok = token_from($box[0]['body'], 'confirm');
+$unsubTok = token_from($box[0]['body'], 'unsubscribe');
+$res = wl_handle(get('confirm', ['t' => $tok, 'lang' => 'tr']), $cfg, $T0 + 5);
+check($res['status'] === 200 && str_starts_with($res['headers']['Content-Type'], 'text/html'), 'GET confirm: HTML-Seite');
+check($res['headers']['Cache-Control'] === 'no-store', 'Knopf-Seite nicht cachen');
+check(row($pdo)['status'] === 'pending', 'GET confirm ändert nichts');
+check(strpos($res['body'], 'Kaydı onayla') !== false && strpos($res['body'], '<html lang="tr">') !== false, 'Knopf-Seite in der Sprache des Eintrags');
+check(strpos($res['body'], 'name="t" value="' . $tok . '"') !== false && strpos($res['body'], 'name="action" value="confirm"') !== false && strpos($res['body'], 'method="post"') !== false, 'Formular sendet Token per POST');
+check(strpos($res['body'], 'noindex') !== false, 'Knopf-Seite noindex');
+check(!preg_match('/<script(?![^>]*\ssrc=)|\sstyle=|<style|\son[a-z]+=/i', $res['body']), 'Knopf-Seite ohne Inline-Skript oder -Style');
+preg_match_all('/(?:href|src)="([^"]+)"/', $res['body'], $m);
+check(count(array_filter($m[1], fn($u) => !str_starts_with($u, '/'))) === 0, 'nur eigene Ressourcen');
+for ($i = 0; $i < 3; $i++) { wl_handle(get('confirm', ['t' => $tok]), $cfg, $T0 + 6); }
+check(row($pdo)['status'] === 'pending' && (int)$pdo->query('SELECT last_position FROM waitlist_counter')->fetchColumn() === 0, 'mehrfaches Öffnen bestätigt nicht');
+// POST mit fremder Herkunft bestätigt nicht
+$res = wl_handle(cpost(['t' => $tok], ['origin' => 'https://evil.example']), $cfg, $T0 + 7);
+check($res['headers']['Location'] === '/de/warteliste/fehler/?r=origin' && row($pdo)['status'] === 'pending', 'POST confirm von fremder Seite abgelehnt');
+$res = wl_handle(cpost(['t' => $tok, 'lang' => 'tr']), $cfg, $T0 + 8);
+check($res['headers']['Location'] === '/tr/bekleme-listesi/onaylandi/?p=1' && row($pdo)['status'] === 'confirmed', 'Knopf (POST) bestätigt');
+$res = wl_handle(get('confirm', ['t' => $tok]), $cfg, $T0 + 9);
+check($res['status'] === 303 && $res['headers']['Location'] === '/tr/bekleme-listesi/onaylandi/?p=1', 'GET nach Bestätigung leitet direkt weiter');
+// Abmelden: GET zeigt Knopf, ändert nichts; POST meldet ab
+$res = wl_handle(get('unsubscribe', ['t' => $unsubTok]), $cfg, $T0 + 10);
+check($res['status'] === 200 && strpos($res['body'], 'Listeden çık') !== false && strpos($res['body'], 'name="action" value="unsubscribe"') !== false, 'GET unsubscribe: Knopf-Seite');
+check(row($pdo)['status'] === 'confirmed', 'GET unsubscribe ändert nichts');
+$res = wl_handle(upost(['t' => $unsubTok], ['origin' => '', 'referer' => 'https://evil.example/']), $cfg, $T0 + 11);
+check($res['headers']['Location'] === '/de/warteliste/fehler/?r=origin' && row($pdo)['status'] === 'confirmed', 'POST unsubscribe von fremder Seite abgelehnt');
+$res = wl_handle(upost(['t' => $unsubTok]), $cfg, $T0 + 12);
+check($res['headers']['Location'] === '/tr/bekleme-listesi/cikis/' && row($pdo)['status'] === 'unsubscribed', 'Knopf (POST) meldet ab');
+check(wl_handle(get('unsubscribe', ['t' => $unsubTok]), $cfg, $T0 + 13)['headers']['Location'] === '/tr/bekleme-listesi/cikis/', 'GET nach Abmeldung leitet direkt weiter');
+// GET mit ungültigem oder abgelaufenem Token wie bisher
+check(wl_handle(get('confirm', ['t' => 'kaputt']), $cfg, $T0)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'GET ungültiger Token');
+check(wl_handle(get('unsubscribe', ['t' => str_repeat('B', 43), 'lang' => 'en']), $cfg, $T0)['headers']['Location'] === '/waitlist/error/?r=invalid', 'GET unbekannter Abmeldetoken');
+wl_handle(post(['email' => 'late@example.org'], ['ip' => '198.51.100.77']), $cfg, $T0);
+$late = token_from($box[count($box) - 1]['body'], 'confirm');
+check(wl_handle(get('confirm', ['t' => $late]), $cfg, $T0 + WL_TOKEN_TTL + 1)['headers']['Location'] === '/de/warteliste/fehler/?r=expired', 'GET abgelaufener Token');
+// Ausgaben escaped
+$page = wl_action_page('confirm', '"><script>', 'a"<b>');
+check(strpos($page, '<script>') === false && strpos($page, 'a&quot;&lt;b&gt;') !== false && strpos($page, 'lang="de"') !== false, 'Knopf-Seite escaped Eingaben');
+
+// 21. Schema legt sich selbst an, idempotent, und entspricht sql/001_waitlist.sql
+[$pdo, $cfg, $box] = env();
+check(body(wl_handle(get('count'), $cfg, $T0)) === ['confirmed' => 0, 'limit' => 100, 'remaining' => 100], 'count auf leerer DB legt Schema an');
+wl_install_schema($pdo); wl_install_schema($pdo);
+check((int)$pdo->query('SELECT COUNT(*) FROM waitlist_counter')->fetchColumn() === 1, 'Schema-Installation idempotent');
+[$pdo2, $cfg2] = env();
+check(body(wl_handle(post([]), $cfg2, $T0))['ok'] === true, 'Anmeldung auf leerer DB legt Schema an');
+$sqlFile = (string)file_get_contents(dirname(__DIR__, 2) . '/sql/001_waitlist.sql');
+$stmts = wl_mysql_statements();
+check(count($stmts) === 4 && str_starts_with($stmts[2], 'INSERT IGNORE INTO waitlist_counter'), 'SQL-Datei: 3 Tabellen und Zähler-Zeile');
+foreach ($stmts as $st) { check(strpos($st, '--') === false, 'keine Kommentare in Anweisungen'); }
+foreach (['waitlist', 'waitlist_counter', 'waitlist_rate'] as $table) {
+  preg_match('/CREATE TABLE IF NOT EXISTS ' . $table . ' \((.*?)\n\) ENGINE/s', $sqlFile, $mm);
+  $mysqlCols = []; $mysqlUnique = [];
+  foreach (explode("\n", $mm[1] ?? '') as $line) {
+    if (preg_match('/^\s*(\w+)\s+(?:INT|TINYINT|BIGINT|VARCHAR|CHAR|ENUM|DATETIME)\b/', $line, $c)) { $mysqlCols[] = $c[1]; }
+    if (preg_match('/UNIQUE KEY \w+ \((\w+)\)/', $line, $u)) { $mysqlUnique[] = $u[1]; }
+  }
+  $liteCols = array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(), 'name');
+  check($mysqlCols !== [] && $mysqlCols === $liteCols, "Spalten {$table} gleich: " . implode(',', $mysqlCols) . ' / ' . implode(',', $liteCols));
+  $liteUnique = [];
+  foreach ($pdo->query("PRAGMA index_list($table)")->fetchAll() as $ix) {
+    if ((int)$ix['unique'] === 1 && $ix['origin'] !== 'pk') { $liteUnique[] = $pdo->query("PRAGMA index_info('" . $ix['name'] . "')")->fetch()['name']; }
+  }
+  sort($mysqlUnique); sort($liteUnique);
+  check($mysqlUnique === $liteUnique, "eindeutige Schlüssel {$table} gleich");
+}
+// Fehlende Tabelle mitten im Betrieb (z. B. gelöscht): wird neu angelegt, Anfrage einmal wiederholt
+$pdo->exec('DROP TABLE waitlist_rate');
+check(body(wl_handle(post(['email' => 'x@example.org']), $cfg, $T0))['ok'] === true, 'fehlende Tabelle wird nachgelegt');
+$e = new PDOException('x'); $e->errorInfo = ['42S02', 1146, "Table 'db.waitlist' doesn't exist"];
+check(wl_is_missing_table($e), 'MySQL 42S02 erkannt');
+$e2 = new PDOException('x'); $e2->errorInfo = ['42S22', 1054, 'Unknown column'];
+check(!wl_is_missing_table($e2), 'andere Fehler lösen keine Installation aus');
 
 echo $failures === 0 ? "OK: {$passes} Prüfungen bestanden\n" : "{$failures} Fehler, {$passes} bestanden\n";
 exit($failures === 0 ? 0 : 1);
