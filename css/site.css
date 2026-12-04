@@ -442,3 +442,11 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .compare-row { gap: .75rem; }
 }
 p.price-foot { display: block; }
+
+/* Desktop: Titel links, Text und Button rechts, damit das Produktbild früher sichtbar ist */
+@media (min-width: 1024px) {
+  .hero { padding-top: clamp(3rem, 6vw, 5rem); }
+  .hero-copy { max-width: none; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: end; margin-bottom: 3.5rem; }
+  .hero-title { margin-bottom: 0; }
+  .hero-lead { margin-bottom: 1.5rem; }
+}
