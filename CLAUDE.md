@@ -13,6 +13,8 @@ und den **Server** (Fastify + MySQL) für Konten. Node 22, `"type": "module"`.
 | `web/` | Oberfläche der Gratis-App: `index.html`, `404.html`, `version.json`, `css/`, `fonts/`, `docs/` (Bilder), `js/` mit DOM-/UI-Modulen (app, boot, ui, preview, export, settings-panel, archive-panel, address, store, originals) |
 | `shared/` | Reine Logik ohne DOM, läuft im Browser und in Node: money, tax, calc, invoice, einvoice, pdf, invoice-pdf, view, validate, checks, girocode, dates, numbering, color, fx, lock, samples, `vendor/` (QR), `assets/`, `fonts/` |
 | `server/` | Fastify-App (`index.js` Einstieg, `app.js`, `config.js` liest nur Umgebungsvariablen), Tests in `server/test/` |
+| `server/auth/`, `server/mail/`, `server/daten/`, `server/import/` | Phase D: Konto (Sitzungen, scrypt, CSRF), E-Mail (nodemailer, Vorlagen DE/EN/TR), Cloud-Daten mit Free-Grenze, Umzug (Sicherung, Kunden-CSV aus sevdesk/Lexware). `server/lib/` mit IDs und Fehlern |
+| `konto/` | Konto-Seiten unter `/konto/` (nur Server, nicht Teil der Gratis-App). `server/konto-seiten.js` fügt beim Ausliefern von `/` die Cloud-Brücke (`konto/js/cloud-bruecke.js`) ein; `web/index.html` bleibt unverändert |
 | `server/db/` | Datenbank: Verbindung (`pool.js`), `migrations/`, Runner, Tests in `server/db/test/` |
 | `tests/` | Unit-Tests mit `node:test` für App und Shared-Logik, `fixtures/` (u. a. Referenz-Hashes der Gratis-App) |
 | `scripts/` | Beispiele, KoSIT-/veraPDF-Auswertung, Versionsnummer, `build-static.mjs`, `check-app-unchanged.mjs` |

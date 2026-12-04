@@ -1,0 +1,200 @@
+// Statische Prüfung der Konto-Oberfläche (konto/): strenge CSP, keine Inline-Skripte,
+// alle Verweise vorhanden, keine Gedankenstriche, kein innerHTML.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { REPO_ROOT } from '../config.js';
+
+const KONTO = join(REPO_ROOT, 'konto');
+const WEB = join(REPO_ROOT, 'web');
+
+const htmlDateien = readdirSync(KONTO).filter((n) => n.endsWith('.html')).sort();
+const jsDateien = readdirSync(join(KONTO, 'js')).filter((n) => n.endsWith('.js')).sort();
+const lies = (pfad) => readFileSync(pfad, 'utf8');
+
+function cspMeta(html) {
+  const m = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i);
+  return m ? m[1] : null;
+}
+
+/** Sichtbarer Text grob: ohne Skripte, Styles, Kommentare und Tags; Attribute alt/title/aria-label/placeholder dazu. */
+function sichtbareTexte(html) {
+  const ohne = html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+  const attribute = [...ohne.matchAll(/\b(?:alt|title|aria-label|placeholder|content)="([^"]*)"/gi)].map((m) => m[1]);
+  const text = ohne.replace(/<[^>]*>/g, ' ');
+  return [text, ...attribute].join('\n');
+}
+
+/** Pfad aus src/href (z. B. /konto/js/x.js?v=1) auf eine Datei im Repo abbilden. */
+function dateiZu(url) {
+  const pfad = url.split(/[?#]/)[0];
+  if (pfad.startsWith('/konto/')) return join(KONTO, pfad.slice('/konto/'.length));
+  if (pfad.startsWith('/fonts/')) return join(WEB, pfad.slice(1));
+  if (pfad.startsWith('/')) return join(WEB, pfad.slice(1));
+  return join(KONTO, pfad);
+}
+
+test('es gibt die Anmelde-Seiten', () => {
+  for (const name of ['anmelden.html', 'registrieren.html', 'bestaetigen.html', 'passwort-vergessen.html', 'passwort-neu.html']) {
+    assert.ok(htmlDateien.includes(name), `${name} fehlt`);
+  }
+});
+
+test('CSP-Meta in jeder Konto-Seite identisch zu web/index.html', () => {
+  const soll = cspMeta(lies(join(WEB, 'index.html')));
+  assert.ok(soll, 'CSP in web/index.html nicht gefunden');
+  for (const name of htmlDateien) {
+    assert.equal(cspMeta(lies(join(KONTO, name))), soll, `${name}: CSP weicht ab`);
+  }
+});
+
+test('keine Inline-Skripte und keine Inline-Event-Handler', () => {
+  for (const name of htmlDateien) {
+    const html = lies(join(KONTO, name));
+    for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      assert.match(m[1], /\ssrc="[^"]+"/, `${name}: <script> ohne src`);
+      assert.equal(m[2].trim(), '', `${name}: <script src> mit Inhalt`);
+    }
+    const handler = html.match(/<[a-z][^>]*\son[a-z]+\s*=/i);
+    assert.equal(handler, null, `${name}: Inline-Handler gefunden: ${handler?.[0]}`);
+    assert.doesNotMatch(html, /javascript:/i, `${name}: javascript:-URL`);
+  }
+});
+
+test('Grundgerüst: lang, robots noindex, Titel mit Saldwell', () => {
+  for (const name of htmlDateien) {
+    const html = lies(join(KONTO, name));
+    assert.match(html, /<html lang="de">/, `${name}: lang="de" fehlt`);
+    assert.match(html, /<meta name="robots" content="noindex">/, `${name}: robots noindex fehlt`);
+    assert.match(html, /<title>[^<]+ · Saldwell<\/title>/, `${name}: Titel "… · Saldwell" fehlt`);
+  }
+});
+
+test('alle referenzierten Skripte und Stylesheets existieren', () => {
+  for (const name of htmlDateien) {
+    const html = lies(join(KONTO, name));
+    const verweise = [
+      ...[...html.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1]),
+      ...[...html.matchAll(/<link\b[^>]*\srel="(?:stylesheet|preload|modulepreload)"[^>]*\shref="([^"]+)"/gi)].map((m) => m[1]),
+    ];
+    assert.ok(verweise.length > 0, `${name}: keine Verweise gefunden`);
+    for (const url of verweise) {
+      assert.doesNotMatch(url, /^(?:https?:)?\/\//, `${name}: externe Ressource ${url}`);
+      assert.ok(existsSync(dateiZu(url)), `${name}: ${url} fehlt`);
+    }
+  }
+});
+
+test('Imports in konto/js lösen auf vorhandene Dateien auf', () => {
+  for (const name of jsDateien) {
+    const js = lies(join(KONTO, 'js', name));
+    for (const m of js.matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g)) {
+      assert.ok(existsSync(join(KONTO, 'js', m[1])), `${name}: Import ${m[1]} fehlt`);
+    }
+  }
+});
+
+test('Schriften in konto.css zeigen auf vorhandene Dateien', () => {
+  const css = lies(join(KONTO, 'css', 'konto.css'));
+  const urls = [...css.matchAll(/url\("?(\/[^")]+)"?\)/g)].map((m) => m[1]);
+  assert.ok(urls.length >= 1);
+  for (const url of urls) assert.ok(existsSync(dateiZu(url)), `konto.css: ${url} fehlt`);
+});
+
+test('keine Gedankenstriche in sichtbaren Texten und Meldungen', () => {
+  for (const name of htmlDateien) {
+    const texte = sichtbareTexte(lies(join(KONTO, name)));
+    assert.doesNotMatch(texte, /[–—]/, `${name}: Gedankenstrich im Text`);
+  }
+  for (const name of jsDateien) {
+    // Zeichenketten in Skripten landen als Meldungen im DOM
+    const strings = [...lies(join(KONTO, 'js', name)).matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]);
+    for (const s of strings) assert.doesNotMatch(s, /[–—]/, `${name}: Gedankenstrich in "${s}"`);
+  }
+});
+
+test('kein innerHTML, outerHTML, insertAdjacentHTML oder document.write in konto/js', () => {
+  for (const name of jsDateien) {
+    const js = lies(join(KONTO, 'js', name));
+    assert.doesNotMatch(js, /\.(?:innerHTML|outerHTML)\b|insertAdjacentHTML|document\.write/, `${name}: unsichere DOM-Ausgabe`);
+  }
+});
+
+test('Passwortfelder mit passendem autocomplete, Meldungen mit aria-live', () => {
+  const erwartung = {
+    'anmelden.html': ['current-password'],
+    'registrieren.html': ['new-password'],
+    'passwort-neu.html': ['new-password'],
+  };
+  for (const [name, werte] of Object.entries(erwartung)) {
+    const html = lies(join(KONTO, name));
+    for (const w of werte) assert.match(html, new RegExp(`type="password" autocomplete="${w}"`), `${name}: autocomplete ${w}`);
+    assert.match(html, /id="meldung" aria-live="polite"/, `${name}: aria-live-Meldung fehlt`);
+  }
+  for (const name of ['anmelden.html', 'registrieren.html', 'passwort-vergessen.html']) {
+    assert.match(lies(join(KONTO, name)), /type="email" autocomplete="email"/, `${name}: autocomplete email`);
+  }
+  // Jedes Eingabefeld hat ein Label
+  for (const name of htmlDateien) {
+    const html = lies(join(KONTO, name));
+    for (const m of html.matchAll(/<input\b[^>]*\sid="([^"]+)"[^>]*>/g)) {
+      const id = m[1];
+      const imLabel = new RegExp(`<label[^>]*>\\s*<input[^>]*id="${id}"`).test(html);
+      assert.ok(html.includes(`for="${id}"`) || imLabel, `${name}: Feld #${id} ohne Label`);
+    }
+  }
+});
+
+test('sicheresZiel lässt nur eigene Pfade zu, Fehlercodes haben Texte', async () => {
+  // formular.js greift erst beim Aufruf auf DOM/location zu, daher hier importierbar
+  const { sicheresZiel, fehlerText, FEHLERTEXTE } = await import('../../konto/js/formular.js');
+  assert.equal(sicheresZiel('/konto/einstellungen'), '/konto/einstellungen');
+  assert.equal(sicheresZiel('/?x=1#y'), '/?x=1#y');
+  for (const boese of ['//boese.example', '/\\boese.example', 'https://boese.example', 'javascript:alert(1)', '', null, '/\t/boese.example', ' /x']) {
+    assert.equal(sicheresZiel(boese), '/konto/', `durchgelassen: ${boese}`);
+  }
+  for (const code of ['auth_required', 'login_failed', 'weak_password', 'invalid_email', 'invalid_token', 'rate_limited', 'csrf', 'network']) {
+    assert.equal(typeof FEHLERTEXTE[code], 'string', `Text für ${code} fehlt`);
+    assert.equal(fehlerText({ code, status: 400 }), FEHLERTEXTE[code]);
+  }
+  assert.equal(fehlerText({ code: 'unbekannt', status: 409, message: 'Server sagt nein.' }), 'Server sagt nein.');
+  assert.match(fehlerText({ code: 'http_500', status: 500, message: 'Interner Serverfehler' }), /nicht geklappt/);
+  assert.match(fehlerText(new Error('x')), /nicht geklappt/);
+});
+
+test('api(): JSON, Cookies, Fehler als ApiFehler, Netzwerkfehler mit status 0', async () => {
+  const { api, ApiFehler } = await import('../../konto/js/api.js');
+  const altesFetch = globalThis.fetch;
+  const aufrufe = [];
+  try {
+    globalThis.fetch = async (url, init) => {
+      aufrufe.push({ url, init });
+      if (url === '/ok') return new Response(JSON.stringify({ a: 1 }), { status: 200 });
+      if (url === '/leer') return new Response(null, { status: 204 });
+      if (url === '/fehler') return new Response(JSON.stringify({ error: 'Nein', status: 402, code: 'free_limit', grenze: 5 }), { status: 402 });
+      if (url === '/kaputt') return new Response('<html>', { status: 502 });
+      throw new TypeError('Failed to fetch');
+    };
+    assert.deepEqual(await api('POST', '/ok', { x: 1 }), { a: 1 });
+    assert.equal(aufrufe[0].init.credentials, 'same-origin');
+    assert.equal(aufrufe[0].init.headers['Content-Type'], 'application/json');
+    assert.equal(aufrufe[0].init.body, '{"x":1}');
+
+    assert.equal(await api('DELETE', '/leer'), null);
+    assert.equal(aufrufe[1].init.body, undefined);
+
+    await api('POST', '/ok', 'a;b\n1;2', { csv: true });
+    assert.match(aufrufe[2].init.headers['Content-Type'], /^text\/csv/);
+    assert.equal(aufrufe[2].init.body, 'a;b\n1;2');
+
+    await assert.rejects(api('PUT', '/fehler', {}), (e) => e instanceof ApiFehler && e.status === 402 && e.code === 'free_limit' && e.daten.grenze === 5 && e.message === 'Nein');
+    await assert.rejects(api('GET', '/kaputt'), (e) => e instanceof ApiFehler && e.status === 502 && e.code === 'http_502');
+    await assert.rejects(api('GET', '/weg'), (e) => e instanceof ApiFehler && e.status === 0 && e.code === 'network');
+  } finally {
+    globalThis.fetch = altesFetch;
+  }
+});

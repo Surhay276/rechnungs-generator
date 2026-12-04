@@ -52,14 +52,31 @@ Nur Namen und Bedeutung. Echte Werte stehen ausschließlich in hPanel, nie im Re
 | `APP_ENV` | Art der Umgebung. Nur auf dem echten Produktionsserver `production`. Bei jedem anderen Wert oder ohne Angabe (z. B. `test` auf test.saldwell.com) sperrt der Server Suchmaschinen: Header `X-Robots-Tag: noindex, nofollow` auf jeder Antwort und `/robots.txt` mit `Disallow: /`. Unabhängig von `NODE_ENV` |
 | `PORT` | Port, auf dem der Server lauscht. Setzt Hostinger in der Regel selbst; nur eintragen, wenn die App sonst nicht erreichbar ist |
 | `HOST` | Adresse zum Lauschen. Leer lassen: in Produktion gilt `0.0.0.0` |
-| `APP_ORIGIN` | Öffentliche Adresse der App, z. B. `https://test.saldwell.com` |
+| `APP_ORIGIN` | Öffentliche Adresse der App, z. B. `https://test.saldwell.com`. **Pflicht für das Konto**: daraus entstehen die Links in den E-Mails, und die CSRF-Prüfung vergleicht damit |
 | `DB_HOST` | immer `127.0.0.1` |
 | `DB_PORT` | `3306` |
 | `DB_USER` | Datenbank-Benutzer der jeweiligen Umgebung |
 | `DB_PASSWORD` | Passwort dieses Benutzers |
 | `DB_NAME` | Name der Datenbank der jeweiligen Umgebung (nie `u351395996_surhay_admin`) |
+| `SMTP_HOST` | `smtp.hostinger.com`. Ohne Angabe sendet der Server keine E-Mails, sondern loggt nur Empfänger und Betreff |
+| `SMTP_PORT` | `465` (TLS, Standard). Alternativ `587` (STARTTLS, dann ist TLS trotzdem Pflicht) |
+| `SMTP_USER` | Adresse des Postfachs, `kontakt@saldwell.com` |
+| `SMTP_PASSWORD` | Passwort dieses Postfachs. Nur in hPanel eintragen, nie im Repository |
+| `MAIL_FROM` | Absender, Standard `Saldwell <kontakt@saldwell.com>`. Muss zum Postfach passen |
+| `SMTP_SECURE` | Optional: `1` oder `0` erzwingt den TLS-Modus, sonst ergibt er sich aus dem Port |
 
 Nach einer Änderung an den Variablen reicht ein **Restart**, ein neuer Build ist nicht nötig.
+
+## E-Mail (Konto)
+
+Für Bestätigung der E-Mail-Adresse und Passwort-Reset sendet der Server E-Mails über das Hostinger-Postfach **kontakt@saldwell.com** (SMTP, nodemailer).
+
+1. In hPanel unter E-Mails prüfen, dass das Postfach `kontakt@saldwell.com` existiert (sonst anlegen) und ein starkes Passwort hat.
+2. In den Umgebungsvariablen der Website `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` und `MAIL_FROM` eintragen. Das Passwort nur in hPanel eintragen, nie in Code, Commits oder Chats.
+3. `APP_ORIGIN` auf die öffentliche Adresse setzen (z. B. `https://test.saldwell.com`), sonst zeigen die Links in den E-Mails ins Leere.
+4. Restart, dann ein Testkonto registrieren und prüfen, ob die Bestätigungsmail ankommt (auch im Spam-Ordner nachsehen).
+
+Fehlt `SMTP_HOST`, startet der Server trotzdem: E-Mails werden dann nicht gesendet, im Log stehen nur Empfänger und Betreff (keine Links). Lokal ohne `NODE_ENV=production` erscheint der ganze Text samt Link in der Konsole.
 
 ## Migrationen (`npm run db:migrate`)
 

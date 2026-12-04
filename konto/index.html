@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Übersicht · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/uebersicht.css">
+  <script type="module" src="/konto/js/uebersicht.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="u-email" id="email"></span>
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein" id="abmelden">Abmelden</button>
+    </div>
+  </header>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Übersicht wird geladen …</p>
+
+    <div class="u-raster" id="bereiche" hidden>
+      <section class="k-karte u-begruessung" aria-labelledby="titel">
+        <div class="u-kopfzeile">
+          <div class="k-kartenkopf">
+            <h1 class="k-titel" id="titel">Deine Übersicht</h1>
+            <p class="k-unter"><span id="firma"></span> <span class="k-marke-plan" id="plan"></span></p>
+          </div>
+          <a class="k-knopf" href="/">
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Zum Editor
+          </a>
+        </div>
+      </section>
+
+      <section class="k-warnung u-bestaetigen" id="bestaetigen" role="status" hidden>
+        <p><strong>Bitte bestätige deine E-Mail-Adresse.</strong> Danach speichern wir deine Rechnungen in der Cloud. Den Link findest du in deinem Postfach.</p>
+        <div class="k-aktionen">
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="erneut-senden">Bestätigungsmail erneut senden</button>
+        </div>
+        <p class="k-klein" id="erneut-meldung" aria-live="polite"></p>
+      </section>
+
+      <section class="k-karte" id="nutzung-karte" aria-labelledby="nutzung-titel" hidden>
+        <h2 class="u-titel" id="nutzung-titel">Nutzung</h2>
+        <p class="u-nutzung" id="nutzung-text"></p>
+        <div class="u-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-text" aria-valuemin="0">
+          <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
+        </div>
+        <p class="k-klein" id="nutzung-hinweis"></p>
+        <div class="u-upgrade" id="upgrade" hidden>
+          <p><strong>Deine Rechnungen sind sicher.</strong> Du hast dein Monatskontingent genutzt. Neue Rechnungen speichert der Editor weiter in deinem Browser. Mit Plus landen sie unbegrenzt in der Cloud.</p>
+          <a class="k-knopf k-knopf--klein" href="https://saldwell.de/preise" rel="noopener" target="_blank">Plus ansehen</a>
+        </div>
+      </section>
+
+      <section class="k-karte" id="rechnungen-karte" aria-labelledby="rechnungen-titel" hidden>
+        <div class="u-kopfzeile">
+          <h2 class="u-titel" id="rechnungen-titel">Rechnungen in der Cloud</h2>
+          <span class="k-klein" id="rechnungen-anzahl"></span>
+        </div>
+        <p class="k-text" id="rechnungen-leer" hidden>Noch keine Rechnungen in der Cloud. Öffne den Editor, solange du angemeldet bist: Deine Entwürfe landen dann automatisch hier.</p>
+        <div class="u-tabelle-huelle">
+          <table class="u-tabelle" id="rechnungen-tabelle" hidden>
+            <thead>
+              <tr><th scope="col">Nummer</th><th scope="col">Kunde</th><th scope="col">Datum</th><th scope="col">Status</th><th scope="col" class="u-zahl">Betrag</th><th scope="col"><span class="k-nur-sr">Aktion</span></th></tr>
+            </thead>
+            <tbody id="rechnungen-liste"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="k-karte" id="umzug-karte" aria-labelledby="umzug-titel" hidden>
+        <div class="k-kartenkopf">
+          <h2 class="u-titel" id="umzug-titel">Umzug</h2>
+          <p class="k-text">Bring deine Daten mit: aus der Sicherung der Gratis-App oder als Kundenliste aus sevdesk, Lexware und anderen Programmen. Vorhandenes bleibt unverändert.</p>
+        </div>
+        <div class="u-umzug">
+          <div class="u-schritt">
+            <h3 class="u-untertitel">Sicherung der Gratis-App</h3>
+            <p class="k-klein">Die JSON-Datei aus „Einstellungen“ → „Sicherung herunterladen“.</p>
+            <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
+              <input type="file" id="sicherung-datei" accept=".json,application/json" class="k-nur-sr">
+              Sicherung wählen
+            </label>
+            <div class="u-ergebnis" id="sicherung-ergebnis" aria-live="polite"></div>
+          </div>
+          <div class="u-schritt">
+            <h3 class="u-untertitel">Kunden als CSV</h3>
+            <p class="k-klein">Export aus sevdesk, Lexware oder eine eigene Tabelle mit Kopfzeile.</p>
+            <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
+              <input type="file" id="csv-datei" accept=".csv,text/csv,text/plain" class="k-nur-sr">
+              CSV wählen
+            </label>
+            <div class="u-ergebnis" id="csv-ergebnis" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

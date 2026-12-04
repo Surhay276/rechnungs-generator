@@ -32,6 +32,32 @@ export function sperreSuchmaschinen(env = process.env) {
   return (env.APP_ENV || '').trim().toLowerCase() !== 'production';
 }
 
+/** Standard-Absender, falls MAIL_FROM fehlt. */
+export const MAIL_FROM_STANDARD = 'Saldwell <kontakt@saldwell.com>';
+
+/**
+ * E-Mail-Einstellungen (SMTP, z. B. Hostinger-Postfach). Ohne SMTP_HOST ist host null,
+ * dann schreibt server/mail/ die Mails nur ins Log. SMTP_PASSWORD hat keinen Standardwert.
+ * secure: Port 465 = direktes TLS; Port 587 = STARTTLS (secure false, TLS trotzdem Pflicht).
+ * SMTP_SECURE=1/0 überschreibt die Ableitung aus dem Port.
+ */
+export function mailKonfig(env = process.env) {
+  const host = (env.SMTP_HOST || '').trim() || null;
+  const port = zahl(env.SMTP_PORT, 465);
+  const sec = (env.SMTP_SECURE || '').trim().toLowerCase();
+  let secure = port === 465;
+  if (['1', 'true', 'ja', 'yes'].includes(sec)) secure = true;
+  else if (['0', 'false', 'nein', 'no'].includes(sec)) secure = false;
+  return Object.freeze({
+    host,
+    port,
+    user: (env.SMTP_USER || '').trim() || null,
+    password: env.SMTP_PASSWORD || null,
+    from: (env.MAIL_FROM || '').trim() || MAIL_FROM_STANDARD,
+    secure,
+  });
+}
+
 /** Liest die Konfiguration aus env (Standard: process.env). */
 export function loadConfig(env = process.env) {
   const nodeEnv = env.NODE_ENV || 'development';
@@ -52,5 +78,7 @@ export function loadConfig(env = process.env) {
       user: env.DB_USER || null,
       password: env.DB_PASSWORD || null,
     }),
+    // E-Mail: Verwendung in server/mail/
+    mail: mailKonfig(env),
   });
 }

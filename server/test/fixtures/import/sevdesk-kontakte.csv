@@ -1,0 +1,9 @@
+﻿Kunden-Nr.;Anrede;Titel;Nachname;Vorname;Organisation;Namenszusatz;Position;Kategorie;IBAN;BIC;Umsatzsteuer-ID;Strasse;PLZ;Ort;Land;Adress-Kategorie;Telefon;Telefon-Kategorie;Mobil;Fax;E-Mail;E-Mail-Kategorie;Webseite;Webseiten-Kategorie;Beschreibung;Geburtstag;Tags;Debitoren/Kreditoren-Nr.;Leitweg-ID / Leitwegsnummer
+1000;;;;;Müller & Söhne GmbH;;;Kunde;DE02120300000000202051;BYLADEM1001;DE123456789;Königsallee 12;40212;Düsseldorf;Deutschland;Rechnungsanschrift;0211 123456;Arbeit;;;buchhaltung@mueller-soehne.example;Arbeit;;;;;;10000;
+1001;Frau;Dr.;Schröder;Jürgen;;;;Kunde;;;;Lindenweg 3, Hinterhaus;80331;München;Deutschland;Rechnungsanschrift;;;0170 1234567;;j.schroeder@example.org;Privat;;;"Stammkunde; zahlt immer pünktlich
+zweite Zeile";;;10001;
+1002;;;;;Alpenblick Handels GmbH;;;Kunde;;;ATU12345678;Mariahilfer Straße 45/2/7;1060;Wien;Österreich;Rechnungsanschrift;;;;;office@alpenblick.example;Arbeit;;;;;;10002;
+1003;Herr;;Öztürk;Ayşe;;;;Kunde;;;;Bahnhofstraße 7;50667;Köln;;Rechnungsanschrift;;;;;ayse.oeztuerk@example.net;Privat;;;;;;10003;
+1004;;;;;"Bäckerei ""Zum Weißen Ross"" e.K.";;;Kunde;;;DE987654321;Marktplatz 1;01067;Dresden;DE;Rechnungsanschrift;;;;;info@weisses-ross.example;Arbeit;;;;;;10004;
+1005;;;;;Studio Rossi S.r.l.;;;Kunde;;;IT01234567890;Via Roma 10;20121;Milano;Italien;Rechnungsanschrift;;;;;;;;;;;;10005;
+

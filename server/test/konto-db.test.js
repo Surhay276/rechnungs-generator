@@ -1,0 +1,414 @@
+// Konto gegen eine echte Datenbank (eigene Test-DB, z. B. saldwell_test_a1).
+// Läuft nur, wenn DB_HOST gesetzt ist und DB_NAME "test" enthält.
+// Beispiel: DB_HOST=127.0.0.1 DB_USER=saldwell_dev DB_PASSWORD=... DB_NAME=saldwell_test_a1 npm run test:server
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { buildApp } from '../app.js';
+import { createPool } from '../db/pool.js';
+import { kontoPlugin } from '../auth/index.js';
+import { requireKonto } from '../auth/guard.js';
+import { sha256 } from '../lib/ids.js';
+import { createMemoryMailer } from '../mail/index.js';
+
+const env = process.env;
+const SKIP = !env.DB_HOST
+  ? 'DB_HOST nicht gesetzt, keine Datenbank-Tests'
+  : (!/test/i.test(env.DB_NAME ?? '') ? 'DB_NAME enthält nicht "test" (Schutz vor Produktionsdatenbank)' : null);
+
+const ORIGIN = 'http://localhost:3101';
+const PW = 'sehr-geheimes-passwort';
+let pool;
+const emails = new Set();
+
+before(() => { if (!SKIP) pool = createPool(env, { connectionLimit: 4 }); });
+after(async () => {
+  if (!pool) return;
+  // Aufräumen: alle Testnutzer samt Firmen (audit_log bleibt: nur INSERT)
+  for (const email of emails) {
+    const [u] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+    if (!u[0]) continue;
+    await pool.query('DELETE FROM companies WHERE owner_user_id = ?', [u[0].id]);
+    await pool.query('DELETE FROM users WHERE id = ?', [u[0].id]);
+  }
+  await pool.end();
+});
+
+function dbTest(name, fn) {
+  test(name, async (t) => {
+    if (SKIP) { t.skip(SKIP); return; }
+    await fn(t);
+  });
+}
+
+const neueEmail = () => {
+  const e = `konto-${randomBytes(6).toString('hex')}@test.example`;
+  emails.add(e);
+  return e;
+};
+
+async function neueApp(t, { production = false, drossel, appOrigin = ORIGIN } = {}) {
+  const mailer = createMemoryMailer();
+  const app = await buildApp({ logger: false, production, konto: false });
+  const hoch = { limit: 1000, fensterMs: 60_000 };
+  await app.register(kontoPlugin, {
+    pool, mailer, appOrigin, production,
+    drossel: drossel ?? { anmelden: hoch, registrieren: hoch, passwortVergessen: hoch, bestaetigungErneut: hoch },
+  });
+  app.get('/api/__geschuetzt', { preHandler: requireKonto }, async (request) => ({ firma: request.konto.company.id }));
+  await app.ready();
+  t.after(() => app.close());
+  return { app, mailer, ...hilfen(app, appOrigin) };
+}
+
+function hilfen(app, origin) {
+  const cookieAus = (res) => {
+    const sc = res.headers['set-cookie'];
+    const zeile = Array.isArray(sc) ? sc[0] : sc;
+    return zeile ? zeile.split(';')[0] : null;
+  };
+  return {
+    cookieAus,
+    post: (url, payload, { cookie, headers = {} } = {}) => app.inject({
+      method: 'POST', url, payload,
+      headers: { origin, ...(cookie ? { cookie } : {}), ...headers },
+    }),
+    get: (url, cookie) => app.inject({ method: 'GET', url, headers: cookie ? { cookie } : {} }),
+  };
+}
+
+const tokenAus = (mail) => /#token=([A-Za-z0-9_-]+)/.exec(mail.text)?.[1];
+
+async function registriereUndBestaetige(h, email, extra = {}) {
+  const r = await h.post('/api/konto/registrieren', { email, passwort: PW, ...extra });
+  assert.equal(r.statusCode, 201);
+  await h.app.kontoMailsAbwarten();
+  const mail = h.mailer.outbox.findLast((m) => m.to === email);
+  const b = await h.post('/api/konto/bestaetigen', { token: tokenAus(mail) });
+  assert.equal(b.statusCode, 200);
+  return { cookie: h.cookieAus(b), body: b.json() };
+}
+
+async function audit(userId) {
+  const [z] = await pool.query('SELECT action, details FROM audit_log WHERE user_id = ? ORDER BY id', [userId]);
+  return z;
+}
+
+dbTest('Registrieren, Mail im Postfach, Bestätigen, ich', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const r = await h.post('/api/konto/registrieren', { email: `  ${email.toUpperCase()} `, passwort: PW, firma: 'Muster GmbH', locale: 'en' });
+  assert.equal(r.statusCode, 201);
+  assert.deepEqual(r.json(), { ok: true });
+  assert.equal(r.headers['set-cookie'], undefined); // Registrierung meldet nicht an
+  await h.app.kontoMailsAbwarten();
+  assert.equal(h.mailer.outbox.length, 1);
+  const mail = h.mailer.outbox[0];
+  assert.equal(mail.to, email);
+  assert.match(mail.text, new RegExp(`${ORIGIN}/konto/bestaetigen\\.html#token=`));
+  const token = tokenAus(mail);
+
+  // In der DB: nur Hashes, Firma free, Mitglied owner
+  const [[u]] = await pool.query('SELECT id, email, locale, password_hash, email_verified_at FROM users WHERE email = ?', [email]);
+  assert.equal(u.locale, 'en');
+  assert.match(u.password_hash, /^scrypt\$32768\$8\$1\$/);
+  assert.equal(u.email_verified_at, null);
+  const [[tok]] = await pool.query('SELECT token_hash, purpose, expires_at FROM email_tokens WHERE user_id = ?', [u.id]);
+  assert.deepEqual(tok.token_hash, sha256(token));
+  assert.equal(tok.purpose, 'verify');
+  const stunden = (new Date(tok.expires_at) - Date.now()) / 3_600_000;
+  assert.ok(stunden > 47.9 && stunden <= 48);
+  const [[firma]] = await pool.query(
+    'SELECT c.name, c.plan, m.role FROM companies c JOIN company_members m ON m.company_id = c.id WHERE m.user_id = ?', [u.id]);
+  assert.deepEqual({ ...firma }, { name: 'Muster GmbH', plan: 'free', role: 'owner' });
+
+  const b = await h.post('/api/konto/bestaetigen', { token });
+  assert.equal(b.statusCode, 200);
+  const cookie = h.cookieAus(b);
+  assert.match(cookie, /^sw_sitzung=/);
+  assert.match(b.headers['set-cookie'], /HttpOnly; SameSite=Lax/);
+  assert.doesNotMatch(b.headers['set-cookie'], /Secure/);
+  assert.equal(b.json().user.emailVerified, true);
+
+  const ich = await h.get('/api/konto/ich', cookie);
+  assert.equal(ich.statusCode, 200);
+  const body = ich.json();
+  assert.deepEqual(body.user, { id: u.id, email, locale: 'en', emailVerified: true });
+  assert.equal(body.company.name, 'Muster GmbH');
+  assert.equal(body.company.plan, 'free');
+  assert.equal(body.company.role, 'owner');
+  assert.equal((await h.get('/api/__geschuetzt', cookie)).statusCode, 200);
+
+  // Sitzung: nur Hash gespeichert, IP gehasht
+  const [[s]] = await pool.query('SELECT id, ip_hash FROM sessions WHERE user_id = ?', [u.id]);
+  assert.deepEqual(s.id, sha256(cookie.split('=')[1]));
+  assert.deepEqual(s.ip_hash, sha256('127.0.0.1'));
+
+  const aktionen = (await audit(u.id)).map((z) => z.action);
+  assert.deepEqual(aktionen, ['konto.registriert', 'konto.bestaetigt']);
+});
+
+dbTest('Firmenname ohne Angabe: Teil vor dem @', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const { body } = await registriereUndBestaetige(h, email);
+  assert.equal(body.company.name, email.split('@')[0]);
+});
+
+dbTest('Gleiche Antwort bei vorhandener E-Mail, Info-Mail mit Passwort-Link', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  await registriereUndBestaetige(h, email);
+  const r = await h.post('/api/konto/registrieren', { email, passwort: 'anderes-passwort-1' });
+  assert.equal(r.statusCode, 201);
+  assert.deepEqual(r.json(), { ok: true });
+  await h.app.kontoMailsAbwarten();
+  const info = h.mailer.outbox.at(-1);
+  assert.equal(info.to, email);
+  assert.ok(info.text.includes(`${ORIGIN}/konto/passwort-vergessen.html`));
+  assert.doesNotMatch(info.text, /#token=/);
+  const [n] = await pool.query('SELECT COUNT(*) AS n FROM users WHERE email = ?', [email]);
+  assert.equal(Number(n[0].n), 1);
+});
+
+dbTest('Registrierung: ungültige E-Mail und schwaches Passwort', async (t) => {
+  const h = await neueApp(t);
+  let r = await h.post('/api/konto/registrieren', { email: 'keine-mail', passwort: PW });
+  assert.equal(r.statusCode, 400);
+  assert.equal(r.json().code, 'invalid_email');
+  r = await h.post('/api/konto/registrieren', { email: neueEmail(), passwort: 'kurz' });
+  assert.equal(r.json().code, 'weak_password');
+  r = await h.post('/api/konto/registrieren', { email: neueEmail(), passwort: 'x'.repeat(201) });
+  assert.equal(r.json().code, 'weak_password');
+});
+
+dbTest('Mailfehler: gleiche Antwort, Registrierung bleibt bestehen', async (t) => {
+  const app = await buildApp({ logger: false, konto: false });
+  const mailer = { async send() { throw new Error('SMTP kaputt'); } };
+  await app.register(kontoPlugin, { pool, mailer, appOrigin: ORIGIN });
+  await app.ready();
+  t.after(() => app.close());
+  const email = neueEmail();
+  const r = await app.inject({ method: 'POST', url: '/api/konto/registrieren', headers: { origin: ORIGIN }, payload: { email, passwort: PW } });
+  assert.equal(r.statusCode, 201);
+  await app.kontoMailsAbwarten();
+  const [z] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+  assert.equal(z.length, 1);
+});
+
+dbTest('Anmelden: falsch und richtig, Abmelden', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const { body } = await registriereUndBestaetige(h, email);
+
+  const falsch = await h.post('/api/konto/anmelden', { email, passwort: 'falsches-passwort' });
+  assert.equal(falsch.statusCode, 401);
+  assert.equal(falsch.json().code, 'login_failed');
+  const unbekannt = await h.post('/api/konto/anmelden', { email: neueEmail(), passwort: PW });
+  assert.equal(unbekannt.statusCode, 401);
+  assert.deepEqual(unbekannt.json(), falsch.json()); // gleiche Antwort
+
+  const ok = await h.post('/api/konto/anmelden', { email: email.toUpperCase(), passwort: PW, });
+  assert.equal(ok.statusCode, 200);
+  assert.equal(ok.json().user.id, body.user.id);
+  const cookie = h.cookieAus(ok);
+  assert.equal((await h.get('/api/konto/ich', cookie)).statusCode, 200);
+
+  const ab = await h.post('/api/konto/abmelden', {}, { cookie });
+  assert.equal(ab.statusCode, 200);
+  assert.match(ab.headers['set-cookie'], /Max-Age=0/);
+  const ich = await h.get('/api/konto/ich', cookie);
+  assert.equal(ich.statusCode, 401);
+  assert.equal(ich.json().code, 'auth_required');
+
+  const aktionen = (await audit(body.user.id)).map((z) => z.action);
+  assert.ok(aktionen.includes('konto.angemeldet'));
+  assert.ok(aktionen.includes('konto.abgemeldet'));
+  for (const z of await audit(body.user.id)) assert.doesNotMatch(JSON.stringify(z.details ?? {}), /passwort|token/i);
+});
+
+dbTest('Unbestätigt: anmelden geht, requireKonto liefert 403, Bestätigung erneut senden', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  await h.post('/api/konto/registrieren', { email, passwort: PW });
+  await h.app.kontoMailsAbwarten();
+  const alterToken = tokenAus(h.mailer.outbox.at(-1));
+  const an = await h.post('/api/konto/anmelden', { email, passwort: PW });
+  assert.equal(an.statusCode, 200);
+  assert.equal(an.json().user.emailVerified, false);
+  const cookie = h.cookieAus(an);
+  const g = await h.get('/api/__geschuetzt', cookie);
+  assert.equal(g.statusCode, 403);
+  assert.equal(g.json().code, 'email_unverified');
+
+  const erneut = await h.post('/api/konto/bestaetigung-erneut', {}, { cookie });
+  assert.equal(erneut.statusCode, 200);
+  await h.app.kontoMailsAbwarten();
+  const neuerToken = tokenAus(h.mailer.outbox.at(-1));
+  assert.notEqual(neuerToken, alterToken);
+  // alter Token ist entwertet
+  assert.equal((await h.post('/api/konto/bestaetigen', { token: alterToken })).json().code, 'invalid_token');
+  assert.equal((await h.post('/api/konto/bestaetigen', { token: neuerToken })).statusCode, 200);
+  assert.equal((await h.get('/api/__geschuetzt', cookie)).statusCode, 200);
+  // ohne Anmeldung: 401
+  assert.equal((await h.post('/api/konto/bestaetigung-erneut', {})).statusCode, 401);
+});
+
+dbTest('Token doppelt benutzt und abgelaufen: invalid_token', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  await h.post('/api/konto/registrieren', { email, passwort: PW });
+  await h.app.kontoMailsAbwarten();
+  const token = tokenAus(h.mailer.outbox.at(-1));
+  assert.equal((await h.post('/api/konto/bestaetigen', { token })).statusCode, 200);
+  const zweit = await h.post('/api/konto/bestaetigen', { token });
+  assert.equal(zweit.statusCode, 400);
+  assert.equal(zweit.json().code, 'invalid_token');
+  assert.equal((await h.post('/api/konto/bestaetigen', { token: 'gibt-es-nicht' })).json().code, 'invalid_token');
+
+  await h.post('/api/konto/passwort-vergessen', { email });
+  await h.app.kontoMailsAbwarten();
+  const reset = tokenAus(h.mailer.outbox.at(-1));
+  await pool.query('UPDATE email_tokens SET expires_at = ? WHERE token_hash = ?', [new Date(Date.now() - 1000), sha256(reset)]);
+  const abgelaufen = await h.post('/api/konto/passwort-neu', { token: reset, passwort: 'neues-passwort-123' });
+  assert.equal(abgelaufen.statusCode, 400);
+  assert.equal(abgelaufen.json().code, 'invalid_token');
+  // Reset-Token taugt nicht zur Bestätigung (Zweck geprüft)
+  assert.equal((await h.post('/api/konto/bestaetigen', { token: reset })).json().code, 'invalid_token');
+});
+
+dbTest('Passwort-Reset: alte Sitzungen ungültig, neues Passwort gilt, ältere Reset-Token entwertet', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const { cookie: alt, body } = await registriereUndBestaetige(h, email);
+  const zweite = h.cookieAus(await h.post('/api/konto/anmelden', { email, passwort: PW }));
+  assert.equal((await h.get('/api/konto/ich', alt)).statusCode, 200);
+
+  const vorher = h.mailer.outbox.length;
+  const unbekannt = await h.post('/api/konto/passwort-vergessen', { email: neueEmail() });
+  assert.equal(unbekannt.statusCode, 200);
+  assert.deepEqual(unbekannt.json(), { ok: true });
+  await h.app.kontoMailsAbwarten();
+  assert.equal(h.mailer.outbox.length, vorher); // keine Mail an unbekannte Adressen
+
+  await h.post('/api/konto/passwort-vergessen', { email });
+  await h.app.kontoMailsAbwarten();
+  const ersterReset = tokenAus(h.mailer.outbox.at(-1));
+  const r = await h.post('/api/konto/passwort-vergessen', { email: ` ${email.toUpperCase()}` });
+  assert.deepEqual(r.json(), { ok: true });
+  await h.app.kontoMailsAbwarten();
+  const mail = h.mailer.outbox.at(-1);
+  assert.match(mail.text, new RegExp(`${ORIGIN}/konto/passwort-neu\\.html#token=`));
+  const reset = tokenAus(mail);
+  assert.notEqual(reset, ersterReset);
+  const [[tok]] = await pool.query('SELECT expires_at FROM email_tokens WHERE token_hash = ?', [sha256(reset)]);
+  const minuten = (new Date(tok.expires_at) - Date.now()) / 60_000;
+  assert.ok(minuten > 59 && minuten <= 60);
+
+  assert.equal((await h.post('/api/konto/passwort-neu', { token: ersterReset, passwort: 'neues-passwort-123' })).json().code, 'invalid_token');
+  assert.equal((await h.post('/api/konto/passwort-neu', { token: reset, passwort: 'kurz' })).json().code, 'weak_password');
+
+  const neu = await h.post('/api/konto/passwort-neu', { token: reset, passwort: 'neues-passwort-123' });
+  assert.equal(neu.statusCode, 200);
+  assert.equal(neu.json().user.id, body.user.id);
+  const neuCookie = h.cookieAus(neu);
+  assert.equal((await h.get('/api/konto/ich', alt)).statusCode, 401);
+  assert.equal((await h.get('/api/konto/ich', zweite)).statusCode, 401);
+  assert.equal((await h.get('/api/konto/ich', neuCookie)).statusCode, 200);
+  assert.equal((await h.post('/api/konto/anmelden', { email, passwort: PW })).statusCode, 401);
+  assert.equal((await h.post('/api/konto/anmelden', { email, passwort: 'neues-passwort-123' })).statusCode, 200);
+  assert.equal((await h.post('/api/konto/passwort-neu', { token: reset, passwort: 'noch-ein-passwort' })).json().code, 'invalid_token');
+
+  const aktionen = (await audit(body.user.id)).map((z) => z.action);
+  assert.ok(aktionen.includes('konto.passwort_vergessen'));
+  assert.ok(aktionen.includes('konto.passwort_neu'));
+});
+
+dbTest('Gelöschte Nutzer können sich nicht anmelden, Sitzung endet', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const { cookie, body } = await registriereUndBestaetige(h, email);
+  await pool.query('UPDATE users SET deleted_at = ? WHERE id = ?', [new Date(), body.user.id]);
+  const r = await h.post('/api/konto/anmelden', { email, passwort: PW });
+  assert.equal(r.statusCode, 401);
+  assert.equal(r.json().code, 'login_failed');
+  const ich = await h.get('/api/konto/ich', cookie);
+  assert.equal(ich.statusCode, 401);
+  assert.match(ich.headers['set-cookie'], /Max-Age=0/);
+});
+
+dbTest('Sitzung: abgelaufen löscht Cookie, last_seen höchstens alle 10 Minuten', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const { cookie } = await registriereUndBestaetige(h, email);
+  const id = sha256(cookie.split('=')[1]);
+
+  // frisch: kein Schreiben, kein neues Cookie
+  const frisch = await h.get('/api/konto/ich', cookie);
+  assert.equal(frisch.headers['set-cookie'], undefined);
+
+  // vor 11 Minuten zuletzt gesehen: Ablauf wird verschoben, Cookie erneuert
+  const alt = new Date(Date.now() - 11 * 60_000);
+  await pool.query('UPDATE sessions SET last_seen_at = ?, expires_at = ? WHERE id = ?', [alt, new Date(Date.now() + 86_400_000), id]);
+  const erneuert = await h.get('/api/konto/ich', cookie);
+  assert.equal(erneuert.statusCode, 200);
+  assert.match(erneuert.headers['set-cookie'], /Max-Age=2592000/);
+  const [[s]] = await pool.query('SELECT last_seen_at, expires_at FROM sessions WHERE id = ?', [id]);
+  assert.ok(new Date(s.last_seen_at) > alt);
+  assert.ok((new Date(s.expires_at) - Date.now()) / 86_400_000 > 29.9);
+
+  await pool.query('UPDATE sessions SET expires_at = ? WHERE id = ?', [new Date(Date.now() - 1000), id]);
+  const weg = await h.get('/api/konto/ich', cookie);
+  assert.equal(weg.statusCode, 401);
+  assert.match(weg.headers['set-cookie'], /^sw_sitzung=; Path=\/; Max-Age=0/);
+  const [rest] = await pool.query('SELECT id FROM sessions WHERE id = ?', [id]);
+  assert.equal(rest.length, 0);
+});
+
+dbTest('CSRF: Konto-Routen ohne oder mit falschem Origin 403', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const ohne = await h.app.inject({ method: 'POST', url: '/api/konto/anmelden', payload: { email, passwort: PW } });
+  assert.equal(ohne.statusCode, 403);
+  assert.equal(ohne.json().code, 'csrf');
+  const falsch = await h.post('/api/konto/registrieren', { email, passwort: PW }, { headers: { origin: 'https://angreifer.example' } });
+  assert.equal(falsch.statusCode, 403);
+  assert.equal(falsch.json().code, 'csrf');
+  const [z] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+  assert.equal(z.length, 0);
+});
+
+dbTest('Drosselung: 429 rate_limited', async (t) => {
+  const klein = { limit: 2, fensterMs: 60_000 };
+  const h = await neueApp(t, { drossel: { anmelden: klein, passwortVergessen: klein, registrieren: klein } });
+  const email = neueEmail();
+  for (let i = 0; i < 2; i++) assert.equal((await h.post('/api/konto/anmelden', { email, passwort: 'falsch-falsch' })).statusCode, 401);
+  const r = await h.post('/api/konto/anmelden', { email, passwort: 'falsch-falsch' });
+  assert.equal(r.statusCode, 429);
+  assert.equal(r.json().code, 'rate_limited');
+  for (let i = 0; i < 2; i++) await h.post('/api/konto/passwort-vergessen', { email });
+  assert.equal((await h.post('/api/konto/passwort-vergessen', { email })).statusCode, 429);
+  for (let i = 0; i < 2; i++) await h.post('/api/konto/registrieren', { email: neueEmail(), passwort: PW });
+  assert.equal((await h.post('/api/konto/registrieren', { email: neueEmail(), passwort: PW })).statusCode, 429);
+  await h.app.kontoMailsAbwarten();
+});
+
+dbTest('Production: Cookie __Host- mit Secure, User-Agent gekürzt', async (t) => {
+  const origin = 'https://test.saldwell.com';
+  const h = await neueApp(t, { production: true, appOrigin: origin });
+  const email = neueEmail();
+  await h.post('/api/konto/registrieren', { email, passwort: PW });
+  await h.app.kontoMailsAbwarten();
+  assert.match(h.mailer.outbox.at(-1).text, /https:\/\/test\.saldwell\.com\/konto\/bestaetigen\.html#token=/);
+  const b = await h.post('/api/konto/bestaetigen', { token: tokenAus(h.mailer.outbox.at(-1)) }, { headers: { 'user-agent': 'U'.repeat(400) } });
+  assert.equal(b.statusCode, 200);
+  const sc = b.headers['set-cookie'];
+  assert.match(sc, /^__Host-sw_sitzung=[A-Za-z0-9_-]+; Path=\/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax$/);
+  assert.doesNotMatch(sc, /Domain=/);
+  const cookie = h.cookieAus(b);
+  assert.equal((await h.get('/api/konto/ich', cookie)).statusCode, 200);
+  // Cookie ohne Präfix wird in production nicht gelesen
+  assert.equal((await h.get('/api/konto/ich', cookie.replace('__Host-', ''))).statusCode, 401);
+  const [[s]] = await pool.query('SELECT user_agent FROM sessions WHERE id = ?', [sha256(cookie.split('=')[1])]);
+  assert.equal(s.user_agent.length, 255);
+});

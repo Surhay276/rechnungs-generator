@@ -45,6 +45,8 @@ jobs:
       DB_USER: saldwell_ci
       DB_PASSWORD: ci-nur-fuer-test
       DB_NAME: saldwell_ci
+      # DB-Tests laufen sonst nur, wenn DB_NAME "test" enthält
+      DB_TEST_ALLOW: "1"
     services:
       mysql:
         image: mysql:8.0.40
@@ -73,6 +75,8 @@ jobs:
       - name: Migrationen erneut ausführen (muss idempotent sein)
         run: npm run db:migrate
       - run: npm run test:db
+      - name: Server-Tests mit Datenbank
+        run: npm run test:server
 
   statisch:
     name: Statischer Build
