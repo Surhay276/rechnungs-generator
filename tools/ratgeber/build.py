@@ -251,10 +251,10 @@ def page(m: dict, body_main: str, ld: list) -> str:
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=18">
+  <link rel="stylesheet" href="/css/site.css?v=19">
   <link rel="stylesheet" href="/css/pages/ratgeber.css?v={CSS_V}">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=12" defer></script>
+  <script src="/js/site.js?v=13" defer></script>
   <script type="application/ld+json">{jsonld(ld)}</script>
 </head>
 <body>

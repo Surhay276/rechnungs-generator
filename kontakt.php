@@ -50,13 +50,40 @@ $subject = '=?UTF-8?B?' . base64_encode('Kontaktformular saldwell.com: ' . mb_su
 $body = "Neue Nachricht über das Kontaktformular auf saldwell.com\n\n"
   . "Name: {$name}\nE-Mail: {$email}\nSprache: {$lang}\nZeit: " . date('d.m.Y H:i') . "\n"
   . "Datenschutz bestätigt: ja\n\n{$message}\n";
-$headers = [
-  'From: Saldwell Kontakt <' . FROM . '>',
-  'Reply-To: ' . $email,
-  'MIME-Version: 1.0',
-  'Content-Type: text/plain; charset=UTF-8',
-  'Content-Transfer-Encoding: 8bit',
-];
+$cfgFile = __DIR__ . '/kontakt-config.php';
+$cfg = is_file($cfgFile) ? (include $cfgFile) : null;
 
-$sent = mail(TO, $subject, $body, implode("\r\n", $headers), '-f' . FROM);
+if (is_array($cfg) && !empty($cfg['smtp_user']) && !empty($cfg['smtp_pass'])) {
+  // Versand über das Hostinger-Postfach (SMTP mit Anmeldung, von Hostinger signiert)
+  $from = $cfg['smtp_user'];
+  $headers = "From: Saldwell Kontakt <{$from}>\r\nReply-To: {$email}\r\nTo: " . TO . "\r\nSubject: {$subject}\r\n"
+    . "Date: " . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@saldwell.com>\r\n"
+    . "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n";
+  $data = $headers . "\r\n" . chunk_split(base64_encode($body));
+  $sent = smtp_send($cfg['smtp_host'] ?? 'smtp.hostinger.com', (int)($cfg['smtp_port'] ?? 465), $from, $cfg['smtp_pass'], $from, TO, $data);
+} else {
+  // Ersatzweg ohne Postfach: PHP mail() (unsigniert, wird oft abgelehnt)
+  $hdr = ['From: Saldwell Kontakt <' . FROM . '>', 'Reply-To: ' . $email, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: 8bit'];
+  $sent = mail(TO, $subject, $body, implode("\r\n", $hdr), '-f' . FROM);
+}
 done($sent, $sent ? 'ok' : 'send', $sent ? 200 : 500);
+
+// Minimaler SMTP-Client über SSL (Port 465). Gibt nur true zurück, wenn der Server die Mail angenommen hat (250).
+function smtp_send(string $host, int $port, string $user, string $pass, string $from, string $to, string $data): bool {
+  $fp = @stream_socket_client("ssl://{$host}:{$port}", $errno, $err, 15);
+  if (!$fp) { return false; }
+  stream_set_timeout($fp, 15);
+  $read = function () use ($fp): string { $r = ''; while (($l = fgets($fp, 515)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') { break; } } return $r; };
+  $cmd = function (string $c, string $ok) use ($fp, $read): bool { fwrite($fp, $c . "\r\n"); return strpos($read(), $ok) === 0; };
+  $ok = strpos($read(), '220') === 0
+    && $cmd('EHLO saldwell.com', '250')
+    && $cmd('AUTH LOGIN', '334') && $cmd(base64_encode($user), '334') && $cmd(base64_encode($pass), '235')
+    && $cmd("MAIL FROM:<{$from}>", '250') && $cmd("RCPT TO:<{$to}>", '250') && $cmd('DATA', '354');
+  if ($ok) {
+    $data = preg_replace('/^\./m', '..', $data);
+    $ok = $cmd(rtrim($data, "\r\n") . "\r\n.", '250');
+  }
+  @fwrite($fp, "QUIT\r\n");
+  fclose($fp);
+  return $ok;
+}
