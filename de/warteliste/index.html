@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Warteliste für Saldwell Plus und Pro | Saldwell</title>
-  <meta name="description" content="Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung.">
+  <meta name="description" content="Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://saldwell.com/de/warteliste/">
   <link rel="alternate" hreflang="de" href="https://saldwell.com/de/warteliste/">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="Saldwell">
   <meta property="og:title" content="Warteliste für Saldwell Plus und Pro">
-  <meta property="og:description" content="Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung.">
+  <meta property="og:description" content="Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung.">
   <meta property="og:url" content="https://saldwell.com/de/warteliste/">
   <meta property="og:image" content="https://saldwell.com/assets/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,10 +26,10 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=2">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=4" defer></script>
+  <script src="/js/waitlist.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -76,13 +76,37 @@
     <section class="wl-hero" aria-labelledby="wl-h1">
       <div class="wrap wl-grid">
         <div class="wl-intro">
-          <h1 id="wl-h1" class="wl-title">Sei dabei, wenn Plus und Pro starten.</h1>
-          <p class="lead">Trag dich ein. Wir schreiben dir, sobald es losgeht.</p>
+          <h1 id="wl-h1" class="wl-title">Sichere dir den Gründerpreis.</h1>
+          <p class="lead">Die ersten 100 zahlen dauerhaft weniger. Heute eintragen, später entscheiden.</p>
           <div class="wl-founder">
-            <p class="wl-offer-label">Gründerpreis für Plus</p>
-            <p class="wl-offer-price"><span class="wl-offer-new">4,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">6,25 €</s></p>
-            <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
-            <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;{n} von 100 Gründerplätzen vergeben&quot;, &quot;full&quot;: &quot;Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.&quot;}" hidden>
+            <div class="wl-offer" data-offer="plus-yearly">
+              <p class="wl-offer-label">Gründerpreis für Plus</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">2,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">6,25 €</s></p>
+              <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
+            </div>
+            <div class="wl-offer" data-offer="plus-monthly" hidden>
+              <p class="wl-offer-label">Plus, monatlich bezahlt</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">8,99 €</span></p>
+              <p class="wl-offer-per">im Monat, monatlich kündbar.</p>
+              <p class="wl-offer-nudge">Als Gründer mit jährlicher Zahlung nur 2,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
+            </div>
+            <div class="wl-offer" data-offer="pro-yearly" hidden>
+              <p class="wl-offer-label">Gründerpreis für Pro</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">3,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">12,50 €</s></p>
+              <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
+            </div>
+            <div class="wl-offer" data-offer="pro-monthly" hidden>
+              <p class="wl-offer-label">Pro, monatlich bezahlt</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">17,99 €</span></p>
+              <p class="wl-offer-per">im Monat, monatlich kündbar.</p>
+              <p class="wl-offer-nudge">Als Gründer mit jährlicher Zahlung nur 3,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
+            </div>
+            <div class="wl-offer" data-offer="unsure" hidden>
+              <p class="wl-offer-label">Gründerpreise</p>
+              <div class="wl-offer-duo"><p class="wl-offer-price"><span class="wl-offer-plan">Plus</span> <span class="wl-offer-new">2,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">6,25 €</s></p><p class="wl-offer-price"><span class="wl-offer-plan">Pro</span> <span class="wl-offer-new">3,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">12,50 €</s></p></div>
+              <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
+            </div>
+            <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;Noch {free} von 100 Gründerplätzen frei&quot;, &quot;full&quot;: &quot;Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.&quot;}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
               <p class="wl-counter-text" data-wl-count-text></p>
             </div>
@@ -121,7 +145,7 @@
             </div>
           </fieldset>
           <label class="check"><input type="checkbox" name="consent" value="1" required><span>Ja, informiert mich per E-Mail zum Start und zum Gründerpreis. Abmelden geht jederzeit. <a href="/datenschutz.html#warteliste">Datenschutz</a></span></label>
-          <button class="btn btn-primary btn-lg" type="submit">Auf die Warteliste</button>
+          <button class="btn btn-primary btn-lg" type="submit" data-full-label="Auf die Warteliste">Gründerpreis sichern</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
       </div>
@@ -151,7 +175,7 @@
           </details>
           <details>
             <summary>Wie funktioniert der Gründerpreis?</summary>
-            <p>Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach.</p>
+            <p>Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach.</p>
           </details>
           <details>
             <summary>Was passiert mit meiner E-Mail-Adresse?</summary>

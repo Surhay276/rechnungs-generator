@@ -11,7 +11,7 @@
 .wl-founder { display: grid; gap: 1rem; padding: 1.25rem 1.35rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-m); background: var(--bg-sunk); color: var(--ink-2); max-width: 34rem; }
 .wl-offer { display: grid; gap: 1rem; }
 .wl-offer[hidden] { display: none; }
-.wl-offer-duo { display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+.wl-offer-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem 1.5rem; }
 .wl-offer-duo .wl-offer-price { margin-top: 0; }
 .wl-offer-duo .wl-offer-new { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); }
 .wl-offer-plan { flex-basis: 100%; font-weight: 600; color: var(--ink); }
