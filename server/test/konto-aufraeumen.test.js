@@ -11,6 +11,7 @@ import { kontoPlugin } from '../auth/index.js';
 import { unbestaetigteLoeschen } from '../auth/aufraeumen.js';
 import { ulid, sha256 } from '../lib/ids.js';
 import { createMemoryMailer } from '../mail/index.js';
+import { archivAufraeumen } from './archiv-aufraeumen.js';
 
 const env = process.env;
 const SKIP = !env.DB_HOST
@@ -32,7 +33,7 @@ after(async () => {
   }
   for (const id of nutzerIds) {
     const [firmen] = await pool.query('SELECT id FROM companies WHERE owner_user_id = ?', [id]);
-    for (const f of firmen) await pool.query('DELETE FROM invoices WHERE company_id = ?', [f.id]);
+    await archivAufraeumen(pool, firmen.map((f) => f.id));
     await pool.query('DELETE FROM companies WHERE owner_user_id = ?', [id]);
     await pool.query('DELETE FROM users WHERE id = ?', [id]);
   }

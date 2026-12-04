@@ -5,6 +5,7 @@ import { ladeEnvDatei, loadConfig } from './config.js';
 import { buildApp } from './app.js';
 import { createDb, isDbConfigured } from './db/pool.js';
 import { migrate } from './db/migrate.js';
+import { schutzEinrichten } from './archiv/schutz.js';
 import { createMailer } from './mail/index.js';
 
 async function main() {
@@ -26,9 +27,12 @@ async function main() {
     }
   }
 
+  // GoBD-Archiv: Datenbank-Sperre per Trigger, wo der Hoster es erlaubt (sonst nur Warnung)
+  const archivSchutz = db ? await schutzEinrichten(db.pool, { log: console }) : null;
+
   const mailer = createMailer(process.env);
   const app = await buildApp({
-    production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin,
+    production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin, archivSchutz,
   });
   if (db) app.addHook('onClose', async () => { await db.close(); });
 

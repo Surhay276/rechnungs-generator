@@ -1,0 +1,157 @@
+/* Konto-Archiv (konto/archiv.html): ergänzt konto.css, nutzt deren Tokens und Klassen. */
+
+.a-raster { display: flex; flex-direction: column; gap: 16px; }
+.a-raster > .k-karte + .k-karte { margin-top: 0; }
+.a-kopfzeile { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.a-titel { font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+.a-email { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-3); }
+
+/* ---------- Prüfstatus: eine ruhige Zeile, kein Balken ---------- */
+.a-pruefung { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+.a-pruef-zeile { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-2); }
+.a-pruef-zeichen { display: grid; place-items: center; width: 22px; height: 22px; flex: none; margin-top: -1px; border-radius: 50%; color: var(--text-3); }
+.a-pruef-zeichen .k-ikon { width: 14px; height: 14px; stroke-width: 2.5; }
+.a-pruef-zeile[data-zustand="ok"] .a-pruef-zeichen { background: var(--success-soft); color: var(--success-text); }
+.a-pruef-zeile[data-zustand="fehler"] .a-pruef-zeichen { background: var(--error-soft); color: var(--error-text); }
+.a-pruef-zeile[data-zustand="fehler"] { color: var(--text); font-weight: 500; }
+.a-pruef-zeile[data-zustand="laeuft"] .a-pruef-zeichen::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--text-3); border-right-color: transparent; animation: k-drehen .7s linear infinite;
+}
+.a-pruef-fehler { margin: 0; padding-left: 32px; font-size: 13px; color: var(--text-2); display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.a-pruef-fehler strong { font-weight: 600; color: var(--text); }
+
+/* ---------- Tabelle der abgeschlossenen Rechnungen ---------- */
+.a-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.a-tabelle th { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
+.a-tabelle td { padding: 12px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+.a-tabelle th:first-child, .a-tabelle td:first-child { padding-left: 0; }
+.a-tabelle th:last-child, .a-tabelle td:last-child { padding-right: 0; }
+.a-tabelle tbody tr:last-child td { border-bottom: 0; }
+.a-nummer { font-family: var(--mono); font-size: 13px; color: var(--text); white-space: nowrap; }
+.a-datum { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.a-kunde { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.a-zahl { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.a-zahl { color: var(--text); }
+
+.a-dateien { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.a-datei {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
+  color: var(--text-2); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.a-datei .k-ikon { width: 13px; height: 13px; }
+.a-datei:hover { background: var(--primary-soft); border-color: var(--primary-soft-2); color: var(--primary); }
+
+.a-hash { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.a-hash code { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+.a-kopieren {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; flex: none;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-3); cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.a-kopieren .k-ikon { width: 14px; height: 14px; }
+.a-kopieren:hover { background: var(--surface-2); color: var(--text); }
+.a-kopieren.ist-kopiert { color: var(--success-text); }
+
+/* ---------- Lücken ---------- */
+.a-luecken { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.a-luecke {
+  display: grid; grid-template-columns: minmax(9ch, auto) 1fr; align-items: center; gap: 6px 16px;
+  padding: 12px 0; border-top: 1px solid var(--border);
+}
+.a-luecke:first-child { border-top: 0; padding-top: 0; }
+.a-luecke-form { display: flex; gap: 8px; min-width: 0; }
+.a-luecke-form .k-eingabe { flex: 1; min-height: 36px; padding: 6px 10px; font-size: 15px; }
+.a-luecke-form .k-knopf { flex: none; }
+.a-luecke-grund { font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+.a-luecke-meldung { grid-column: 2; }
+.a-luecke-meldung:empty { display: none; }
+
+/* ---------- Export ---------- */
+.a-sprache { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.a-sprache legend { float: left; margin-right: 6px; padding: 0; }
+.a-sprache label { position: relative; cursor: pointer; }
+.a-sprache input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.a-sprache span {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: 99px; font-size: 13px; font-weight: 500; color: var(--text-2);
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.a-sprache label:hover span { background: var(--surface-2); }
+.a-sprache input:checked + span { background: var(--primary-soft); border-color: var(--primary-soft-2); color: var(--primary); }
+.a-sprache input:focus-visible + span { box-shadow: var(--ring); }
+
+/* ---------- Protokoll (einklappbar) ---------- */
+.a-protokoll { gap: 0; }
+.a-protokoll[open] { gap: 16px; }
+.a-protokoll-kopf {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; list-style: none;
+  margin: -8px; padding: 8px 8px 8px 32px; border-radius: var(--radius-md); position: relative;
+}
+.a-protokoll-kopf::-webkit-details-marker { display: none; }
+.a-protokoll-kopf::before {
+  content: ""; position: absolute; left: 12px; top: 20px; width: 7px; height: 7px; margin-top: -5px;
+  border: solid var(--text-3); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate .15s var(--ease);
+}
+.a-protokoll[open] > .a-protokoll-kopf::before { rotate: 45deg; margin-top: -6px; }
+.a-protokoll-kopf:hover { background: var(--surface-2); }
+.a-eintraege { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.a-eintrag {
+  display: grid; grid-template-columns: 17ch 1fr auto; align-items: baseline; gap: 2px 16px;
+  padding: 10px 0; border-top: 1px solid var(--border); font-size: 14px;
+}
+.a-eintrag:first-child { border-top: 0; padding-top: 0; }
+.a-eintrag-zeit { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a-eintrag-text { display: flex; flex-wrap: wrap; gap: 0 10px; min-width: 0; }
+.a-eintrag-aktion { color: var(--text); font-weight: 500; }
+.a-eintrag-detail { color: var(--text-3); overflow-wrap: anywhere; }
+.a-eintrag-seq { font-family: var(--mono); font-size: 12px; color: var(--text-3); white-space: nowrap; }
+#protokoll-status:empty { display: none; }
+
+/* ---------- Mittlere Breite: Spalte Prüfsumme ausblenden (voller Wert bleibt im title der Dateien) ---------- */
+@media (max-width: 860px) {
+  .a-tabelle th:nth-child(6), .a-tabelle td:nth-child(6) { display: none; }
+}
+
+/* ---------- Handy: Rechnungen als Karten ---------- */
+@media (max-width: 640px) {
+  .a-email { display: none; }
+  .a-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .a-tabelle, .a-tabelle tbody, .a-tabelle tr, .a-tabelle td { display: block; width: 100%; }
+  .a-tabelle tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .a-tabelle tbody tr:first-child { padding-top: 0; }
+  .a-tabelle tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  .a-tabelle td, .a-tabelle td:first-child, .a-tabelle td:last-child { padding: 0; border: 0; }
+  .a-tabelle td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .a-tabelle td:nth-child(4) { grid-column: 2; grid-row: 1; font-weight: 600; }
+  .a-tabelle td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+  .a-tabelle td:nth-child(2) { grid-column: 1 / -1; grid-row: 3; font-size: 13px; color: var(--text-3); }
+  .a-tabelle td:nth-child(5) { grid-column: 1 / -1; grid-row: 4; padding-top: 8px; }
+  .a-tabelle th:nth-child(6), .a-tabelle td:nth-child(6) { display: block; }
+  .a-tabelle td:nth-child(6) { grid-column: 1 / -1; grid-row: 5; }
+  .a-sprache legend { float: none; width: 100%; margin: 0 0 2px; }
+  .a-luecke { grid-template-columns: 1fr; }
+  .a-luecke-meldung { grid-column: 1; }
+  .a-eintrag { grid-template-columns: 1fr auto; }
+  .a-eintrag-zeit { grid-column: 1; grid-row: 1; }
+  .a-eintrag-seq { grid-column: 2; grid-row: 1; }
+  .a-eintrag-text { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Galaxy Fold zugeklappt (280 px): alles untereinander, nichts breiter als der Bildschirm */
+@media (max-width: 360px) {
+  .a-tabelle tr { grid-template-columns: minmax(0, 1fr); }
+  .a-tabelle td:nth-child(n) { grid-column: 1; grid-row: auto; text-align: left !important; }
+  .a-tabelle td:nth-child(4) { order: 0; }
+  .a-luecke-form { flex-direction: column; }
+  .a-luecke-form .k-knopf { width: 100%; }
+}
+
+@media print {
+  .a-kopieren, .a-sprache, #protokoll-mehr { display: none; }
+}

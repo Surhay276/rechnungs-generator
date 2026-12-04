@@ -8,6 +8,7 @@ import { REPO_ROOT, sperreSuchmaschinen } from './config.js';
 import { kontoPlugin } from './auth/index.js';
 import { datenPlugin } from './daten/index.js';
 import { importPlugin } from './import/index.js';
+import { archivPlugin } from './archiv/index.js';
 import { kontoSeitenPlugin } from './konto-seiten.js';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
@@ -42,6 +43,7 @@ export function leseVersion(kandidaten) {
  * @param {string} [opts.kontoRoot]  Standard: <repo>/konto (Konto-Seiten unter /konto/)
  * @param {object} [opts.mailer]     E-Mail-Versand (server/mail), für das Konto
  * @param {string} [opts.appOrigin]  öffentliche Adresse, z. B. https://test.saldwell.com
+ * @param {{aktiv: boolean}} [opts.archivSchutz] Ergebnis von schutzEinrichten (Trigger aktiv?)
  * @param {boolean} [opts.konto]     false = Konto, Konto-Seiten, Daten und Import nicht registrieren
  *                                    (Tests, die ein einzelnes Plugin selbst registrieren)
  */
@@ -122,6 +124,8 @@ export async function buildApp(opts = {}) {
     if (pool) {
       await app.register(datenPlugin, { pool });
       await app.register(importPlugin, { pool });
+      // GoBD-Archiv (TP15, TP16): Prüfung, Originale, Protokoll, Export
+      await app.register(archivPlugin, { pool, schutz: opts.archivSchutz ?? null });
     }
   }
 

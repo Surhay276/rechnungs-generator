@@ -41,7 +41,7 @@ $('abmelden').addEventListener('click', async () => {
   $('abmelden').setAttribute('aria-busy', 'true');
   try { await api('POST', '/api/konto/abmelden'); } catch { /* trotzdem weiter */ }
   // Den gemerkten Cloud-Abgleich vergessen: der nächste Nutzer fängt neu an
-  try { localStorage.removeItem('saldwell:cloud:v1'); } catch { /* egal */ }
+  try { localStorage.removeItem('saldwell:cloud:v1'); localStorage.removeItem('saldwell-archiv-hochgeladen'); } catch { /* egal */ }
   location.replace('/konto/anmelden.html');
 });
 

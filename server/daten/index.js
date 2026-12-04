@@ -13,6 +13,7 @@ import { auslagern, einsetzen, PFADE_EINSTELLUNGEN, PFADE_RECHNUNG } from './ass
 import { erstelleDrossel } from '../auth/drossel.js';
 import { CLIENT_ID_MUSTER, STATUS, istObjekt, rechnungsSpalten, kundenSpalten } from './spalten.js';
 import * as repo from './repo.js';
+import { festschreiben } from '../archiv/festschreiben.js';
 
 export const UPGRADE_URL = 'https://saldwell.de/preise';
 const MB = 1024 * 1024;
@@ -303,6 +304,8 @@ export async function datenPlugin(app, { pool, schreibDrossel = SCHREIB_DROSSEL 
       }
       if (abschluss) {
         await repo.protokoll(conn, { companyId, userId, action: 'rechnung.erstellt', entity: 'invoice', entityId: id, details: { clientId } });
+        // GoBD (TP15): Original mit Prüfsumme ablegen, Nummer eindeutig machen, Nummernkreis buchen
+        await festschreiben(conn, { companyId, userId, invoiceId: id, data: gespeichert, settings: repo.jsonLesen(firma.settings), jetzt });
       }
       return { clientId, version: neueVersion, status: data.status };
     });
