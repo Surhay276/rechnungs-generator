@@ -35,7 +35,7 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.doesNotMatch(text, /[–—]| - /);
   });
   test(`${lang}: externe Quellen mit rel="nofollow noopener"`, () => {
-    const ext = [...html.matchAll(/<a href="(https?:\/\/[^"]+)"([^>]*)>/g)].filter((m) => !/^https://saldwell.(com|de)/.test(m[1]));
+    const ext = [...html.matchAll(/<a href="(https?:\/\/[^"]+)"([^>]*)>/g)].filter((m) => !/^https:\/\/saldwell\.(com|de)/.test(m[1]));
     for (const m of ext) assert.match(m[2], /rel="nofollow noopener"/, m[1]);
   });
   test(`${lang}: JSON-LD HowTo und FAQPage passen zur Seite`, () => {
