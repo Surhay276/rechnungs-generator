@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Saldwell Plus ve Pro için bekleme listesi | Saldwell</title>
-  <meta name="description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 4,99 €, yıllık ödemeyle.">
+  <meta name="description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://saldwell.com/tr/bekleme-listesi/">
   <link rel="alternate" hreflang="de" href="https://saldwell.com/de/warteliste/">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="Saldwell">
   <meta property="og:title" content="Saldwell Plus ve Pro için bekleme listesi">
-  <meta property="og:description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 4,99 €, yıllık ödemeyle.">
+  <meta property="og:description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.">
   <meta property="og:url" content="https://saldwell.com/tr/bekleme-listesi/">
   <meta property="og:image" content="https://saldwell.com/assets/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,10 +26,10 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=2">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=4" defer></script>
+  <script src="/js/waitlist.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">İçeriğe geç</a>
@@ -76,13 +76,37 @@
     <section class="wl-hero" aria-labelledby="wl-h1">
       <div class="wrap wl-grid">
         <div class="wl-intro">
-          <h1 id="wl-h1" class="wl-title">Plus ve Pro başladığında haberin olsun.</h1>
-          <p class="lead">Listeye katıl, başladığında sana yazalım.</p>
+          <h1 id="wl-h1" class="wl-title">Kurucu fiyatını kaçırma.</h1>
+          <p class="lead">İlk 100 kişi kalıcı olarak daha az öder. Bugün katıl, sonra karar ver.</p>
           <div class="wl-founder">
-            <p class="wl-offer-label">Plus için kurucu fiyatı</p>
-            <p class="wl-offer-price"><span class="wl-offer-new">4,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">6,25 €</s></p>
-            <p class="wl-offer-per">aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.</p>
-            <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;100 kurucu yerinden {n} tanesi doldu&quot;, &quot;full&quot;: &quot;100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.&quot;}" hidden>
+            <div class="wl-offer" data-offer="plus-yearly">
+              <p class="wl-offer-label">Plus için kurucu fiyatı</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">2,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">6,25 €</s></p>
+              <p class="wl-offer-per">aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.</p>
+            </div>
+            <div class="wl-offer" data-offer="plus-monthly" hidden>
+              <p class="wl-offer-label">Plus, aylık ödeme</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">8,99 €</span></p>
+              <p class="wl-offer-per">aylık, her ay iptal edilebilir.</p>
+              <p class="wl-offer-nudge">Kurucu olarak yıllık ödemeyle ayda sadece 2,99 €. <button class="wl-offer-switch" type="button" data-wl-yearly>Yıllık seç</button></p>
+            </div>
+            <div class="wl-offer" data-offer="pro-yearly" hidden>
+              <p class="wl-offer-label">Pro için kurucu fiyatı</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">3,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">12,50 €</s></p>
+              <p class="wl-offer-per">aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.</p>
+            </div>
+            <div class="wl-offer" data-offer="pro-monthly" hidden>
+              <p class="wl-offer-label">Pro, aylık ödeme</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">17,99 €</span></p>
+              <p class="wl-offer-per">aylık, her ay iptal edilebilir.</p>
+              <p class="wl-offer-nudge">Kurucu olarak yıllık ödemeyle ayda sadece 3,99 €. <button class="wl-offer-switch" type="button" data-wl-yearly>Yıllık seç</button></p>
+            </div>
+            <div class="wl-offer" data-offer="unsure" hidden>
+              <p class="wl-offer-label">Kurucu fiyatları</p>
+              <div class="wl-offer-duo"><p class="wl-offer-price"><span class="wl-offer-plan">Plus</span> <span class="wl-offer-new">2,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">6,25 €</s></p><p class="wl-offer-price"><span class="wl-offer-plan">Pro</span> <span class="wl-offer-new">3,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">12,50 €</s></p></div>
+              <p class="wl-offer-per">aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.</p>
+            </div>
+            <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;100 kurucu yerinden {free} tanesi boş&quot;, &quot;full&quot;: &quot;100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.&quot;}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
               <p class="wl-counter-text" data-wl-count-text></p>
             </div>
@@ -121,7 +145,7 @@
             </div>
           </fieldset>
           <label class="check"><input type="checkbox" name="consent" value="1" required><span>Evet, başlangıç ve kurucu fiyatı hakkında bana e-posta gönderin. İstediğim zaman çıkabilirim. <a href="/tr/gizlilik/#warteliste">Gizlilik</a></span></label>
-          <button class="btn btn-primary btn-lg" type="submit">Listeye katıl</button>
+          <button class="btn btn-primary btn-lg" type="submit" data-full-label="Listeye katıl">Kurucu fiyatını al</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
       </div>
@@ -151,7 +175,7 @@
           </details>
           <details>
             <summary>Kurucu fiyatı nasıl işliyor?</summary>
-            <p>E-posta adresini onaylayan ilk 100 kayıt Plus’ı ayda 4,99 €’ya alır, yıllık ödemeyle, kalıcı olarak. Biri listeden çıkarsa sıradaki kayıt yer kazanır.</p>
+            <p>E-posta adresini onaylayan ilk 100 kayıt Plus’ı ayda 2,99 €’ya, Pro’yu ayda 3,99 €’ya alır, yıllık ödemeyle, kalıcı olarak. Biri listeden çıkarsa sıradaki kayıt yer kazanır.</p>
           </details>
           <details>
             <summary>E-posta adresime ne olacak?</summary>

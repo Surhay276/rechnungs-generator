@@ -77,7 +77,7 @@
     <section class="rd-hero" aria-labelledby="rd-h1">
       <div class="wrap">
         <h1 id="rd-h1" class="rd-title">E&#8209;faturayı oku ve kontrol et</h1>
-        <p class="lead rd-lead">XRechnung veya ZUGFeRD dosyasını aç, normal bir fatura gibi gör ve hemen kontrol sonucunu al. Dosyan tarayıcından çıkmaz.</p>
+        <p class="lead rd-lead">E-faturanı aç ve her şeyin doğru olup olmadığını hemen gör. Dosya cihazında kalır.</p>
       </div>
     </section>
 
@@ -87,18 +87,10 @@
           <div class="rd-drop" data-drop>
             <svg class="rd-drop-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 17v-6M10.5 13.5 13 11l2.5 2.5"/></svg>
             <p class="rd-drop-title">E-faturanı buraya sürükle</p>
-            <p class="rd-drop-hint">XML (XRechnung, UBL veya CII) ya da PDF (ZUGFeRD, Factur-X). En fazla 20 MB, birden fazla dosya art arda.</p>
+            <p class="rd-drop-hint">XML veya PDF, en fazla 20 MB.</p>
             <button type="button" class="btn btn-primary" data-pick>Dosya seç</button>
             <label class="sr-only" for="rd-file">E-fatura seç</label>
             <input id="rd-file" class="rd-file" type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf" multiple data-file tabindex="-1">
-          </div>
-          <div class="rd-samples">
-            <p class="rd-samples-label">Elinde dosya yok mu? Bir örnek dene:</p>
-            <div class="rd-sample-btns">
-              <button type="button" class="btn btn-ghost btn-sm" data-sample="ubl">Örnek XRechnung (UBL)</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-sample="cii">Örnek XRechnung (CII)</button>
-              <button type="button" class="btn btn-ghost btn-sm" data-sample="pdf">Örnek ZUGFeRD PDF</button>
-            </div>
           </div>
           <p class="rd-privacy"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg><span>Dosyan tarayıcından çıkmaz. Hiçbir şey yüklemiyor ve kaydetmiyoruz.</span></p>
           <p class="rd-live" role="status" aria-live="polite" data-live></p>
@@ -109,60 +101,8 @@
       </div>
     </section>
 
-    <section class="section section-sunk" aria-labelledby="rd-what-h">
-      <div class="wrap">
-        <div class="section-intro">
-          <h2 id="rd-what-h">XRechnung, ZUGFeRD nedir?</h2>
-          <p class="lead">E-fatura, Avrupa standardı EN 16931’e göre veri dosyası olarak hazırlanan faturadır. Bir program onu kimse bir şey yazmadan okur.</p>
-        </div>
-        <ul class="rd-cards">
-          <li class="rd-card">
-            <h3>XRechnung</h3>
-            <p>Almanya’nın standardı. Araçsız okunması zor, saf bir XML dosyası. Alman kamu kurumlarına kesilen faturalarda zorunludur. UBL ve CII olmak üzere iki yazımı vardır, içerik aynıdır.</p>
-          </li>
-          <li class="rd-card">
-            <h3>ZUGFeRD ve Factur-X</h3>
-            <p>İçine XML gömülmüş bir PDF. İnsanlar PDF’i, programlar XML’i okur. EN 16931 profilinden itibaren e-faturadır. MINIMUM ve BASIC WL profilleri yeterli değildir.</p>
-          </li>
-          <li class="rd-card">
-            <h3>Normal PDF</h3>
-            <p>XML içermeyen bir PDF e-fatura değildir. Almanya’da şirketler arasında yalnızca geçiş sürelerinde kullanılabilir (§ 27 Abs. 38 UStG).</p>
-          </li>
-        </ul>
-        <p class="source">1 Ocak 2025’ten beri Almanya’daki şirketler diğer şirketlerden gelen e-faturaları alabilmek zorundadır (§ 14 Abs. 1 UStG). Aralık 2026 itibarıyla. Hukuki veya vergi danışmanlığı değildir. Kaynak: <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Alman Maliye Bakanlığı</a> (Almanca). Daha fazlası <a href="/tr/rehber/">rehberde</a>.</p>
-      </div>
-    </section>
 
-    <section class="section" aria-labelledby="rd-checks-h">
-      <div class="wrap rd-split">
-        <div>
-          <h2 id="rd-checks-h">Neleri kontrol ediyoruz</h2>
-          <p class="lead">Her mesaj kuralı ve ilgili alanı gösterir, eksik olanı sade bir dille açıklar.</p>
-        </div>
-        <ul class="rd-checklist">
-          <li><strong>EN 16931 zorunlu bilgileri.</strong> Örneğin fatura numarası, tarih, adlar ve adresler (BR-01 ile BR-16 arası kurallar ve diğerleri).</li>
-          <li><strong>Hesaplama.</strong> Kalemler, toplamlar, oran başına KDV, brüt tutar ve ödenecek tutar. Tolerans: 1 sent.</li>
-          <li><strong>KDV.</strong> Kategori, oran ve muafiyet gerekçesi birbirine uyuyor mu, örneğin ters ibrazda veya AB içi teslimde.</li>
-          <li><strong>XRechnung.</strong> Leitweg-ID (kamu alıcıları için yönlendirme numarası), satıcı iletişim bilgisi, ödeme bilgileri ve elektronik adresler (BR-DE kuralları).</li>
-          <li><strong>Alman KDV Kanunu § 14 (4).</strong> Faturanın zorunlu bilgilerinin listesi, her biri onay işareti veya notla.</li>
-        </ul>
-      </div>
-      <div class="wrap">
-        <p class="rd-callout">Bu kontrol resmî doğrulamanın (<a href="https://github.com/itplr-kosit/validator" rel="noopener">KoSIT doğrulayıcısı</a>) yerini tutmaz. En önemli kuralları kontrol eder.</p>
-      </div>
-    </section>
 
-    <section class="section section-sunk" id="datenschutz" aria-labelledby="rd-privacy-h">
-      <div class="wrap rd-split">
-        <div>
-          <h2 id="rd-privacy-h">Dosyan tarayıcından çıkmaz.</h2>
-        </div>
-        <div class="rd-prose">
-          <p>Okuma ve kontrol tamamen senin cihazında çalışır. Sayfa faturanı hiçbir sunucuya göndermez, bize de. Hesap yok, çerez yok, takip yok.</p>
-          <p>Sayfayı kapattığında her şey silinir. Kontrol raporu yalnızca sen indirirsen kaydedilir. Ayrıntılar <a href="/datenschutz.html">gizlilik politikasında</a> (Almanca).</p>
-        </div>
-      </div>
-    </section>
 
     <section class="section" id="faq" aria-labelledby="faq-h">
       <div class="wrap faq-grid">
@@ -178,14 +118,6 @@
           <details>
             <summary>Faturam bir yere yükleniyor mu?</summary>
             <p>Hayır. Okuma ve kontrol yalnızca tarayıcında çalışır. Dosya cihazından çıkmaz ve hiçbir şey kaydetmeyiz.</p>
-          </details>
-          <details>
-            <summary>Hangi dosyaları açabilirim?</summary>
-            <p>UBL veya CII olarak XRechnung, PDF veya XML olarak ZUGFeRD 2.x ve Factur-X. ZUGFeRD 1.0 gösterilir, ancak yalnızca hesaplamalar kontrol edilir. En fazla 20 MB.</p>
-          </details>
-          <details>
-            <summary>Her şey yeşilse faturam kesin geçerli mi?</summary>
-            <p>Kesin değil. En önemli kuralları kontrol ediyoruz. XRechnung için resmî kontrol KoSIT doğrulayıcısıdır.</p>
           </details>
           <details>
             <summary>Hata bulunursa ne yapmalıyım?</summary>

@@ -157,7 +157,7 @@ test('Formular: Zähler, Vorauswahl aus der Adresse, Senden per fetch', async ()
   const problems = watch(page);
   await page.goto(`${BASE}/de/warteliste/?plan=pro&billing=monthly`, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('[data-wl-counter]').isVisible(), true);
-  assert.equal((await page.locator('[data-wl-count-text]').textContent()).trim(), '17 von 100 Gründerplätzen vergeben');
+  assert.equal((await page.locator('[data-wl-count-text]').textContent()).trim(), 'Noch 83 von 100 Gründerplätzen frei');
   assert.equal(await page.locator('input[name=plan][value=pro]').isChecked(), true);
   assert.equal(await page.locator('input[name=billing][value=monthly]').isChecked(), true);
 

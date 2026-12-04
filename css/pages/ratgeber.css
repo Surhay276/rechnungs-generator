@@ -154,3 +154,9 @@
   .data tbody tr { padding: .7rem .8rem; }
   .callout { padding: .85rem 1rem; }
 }
+
+/* Kurzfassung (Surhay-Vorgabe 04.12.2026): eine Spalte, Quellen eingeklappt */
+.g-short { max-width: 44rem; }
+details.g-sources { padding: 0; border-top: 1px solid var(--line); }
+details.g-sources > summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; font-weight: 600; color: var(--ink-2); }
+details.g-sources[open] > summary { margin-bottom: .5rem; }

@@ -128,12 +128,15 @@ test('Browser: Theme-Umschalter, Sprachumschalter und Inhaltsverzeichnis funktio
     assert.equal(en, 'https://saldwell.com/guide/e-invoicing-mandate/');
     const tocLinks = await page.$$eval('.toc a', (as) => as.map((a) => a.getAttribute('href')));
     for (const h of tocLinks) assert.ok(await page.$(h), `Anker fehlt: ${h}`);
-    // Tabelle bei 280 px gestapelt und lesbar
+    // Tabelle (falls vorhanden) bei 280 px gestapelt und lesbar
     await page.setViewportSize({ width: 280, height: 800 });
+    if (await page.$('.data tbody tr')) {
     const display = await page.$eval('.data tbody tr', (tr) => getComputedStyle(tr).display);
     assert.equal(display, 'block');
     const label = await page.$eval('.data td', (td) => getComputedStyle(td, '::before').content);
     assert.notEqual(label, 'none');
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 280), 'kein seitliches Scrollen bei 280 px');
   } finally {
     await browser.close();
   }
