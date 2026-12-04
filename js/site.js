@@ -101,3 +101,30 @@ if (year) year.textContent = String(new Date().getFullYear());
 const langBox = document.querySelector('[data-lang]');
 document.addEventListener('click', (e) => { if (langBox?.open && !langBox.contains(e.target)) langBox.open = false; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && langBox?.open) langBox.open = false; });
+
+// Kontaktformular: per fetch senden, ohne JS klassisch per Weiterleitung
+const form = document.querySelector('[data-contact]');
+if (form) {
+  const status = form.querySelector('[data-status]');
+  const t = JSON.parse(form.dataset.msgs || '{}');
+  const show = (txt, ok) => { status.textContent = txt; status.className = 'form-status ' + (ok ? 'ok' : 'err'); };
+  const q = new URLSearchParams(location.search).get('kontakt');
+  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let firstBad = null;
+    form.querySelectorAll('input[required], textarea[required]').forEach((el) => {
+      const bad = el.type === 'checkbox' ? !el.checked : !el.value.trim() || (el.type === 'email' && !el.checkValidity());
+      el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      if (bad && !firstBad) firstBad = el;
+    });
+    if (firstBad) { show(firstBad.type === 'checkbox' ? t.consent : t.fields, false); firstBad.focus(); return; }
+    const btn = form.querySelector('button[type="submit"]'); btn.disabled = true; show(t.sending, true);
+    try {
+      const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const j = await r.json().catch(() => ({}));
+      if (j.ok) { form.reset(); show(t.ok, true); } else { show(j.code === 'rate' ? t.rate : t.err, false); }
+    } catch { show(t.err, false); }
+    btn.disabled = false;
+  });
+}

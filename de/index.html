@@ -25,9 +25,9 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=11">
-  <link rel="stylesheet" href="/css/site.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=16">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=11" defer></script>
+  <script src="/js/site.js?v=12" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Saldwell", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://saldwell.com/", "description": "Rechnungen und E-Rechnungen (XRechnung, ZUGFeRD) nach deutschem Recht und EU-Norm, kostenlos im Browser.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz (Surhay)", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist Saldwell wirklich kostenlos?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Im Browser unbegrenzt, ohne Anmeldung und ohne Werbung auf deinen Rechnungen."}}, {"@type": "Question", "name": "Wo liegen meine Daten?", "acceptedAnswer": {"@type": "Answer", "text": "Nur in deinem Browser. Eine Sicherung lädst du jederzeit als Datei herunter."}}, {"@type": "Question", "name": "Welche Formate erstellt Saldwell?", "acceptedAnswer": {"@type": "Answer", "text": "PDF und E-Rechnung nach EN 16931: XRechnung 3.0 oder ZUGFeRD (PDF/A-3)."}}, {"@type": "Question", "name": "Kann ich Plus und Pro jederzeit kündigen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, monatlich mit einem Klick. Dein Archiv bleibt 8 Jahre kostenlos lesbar."}}, {"@type": "Question", "name": "Wann kommen Plus und Pro?", "acceptedAnswer": {"@type": "Answer", "text": "Beide sind in Vorbereitung. Deine Daten aus der kostenlosen Version nimmst du mit."}}]}]</script>
 </head>
 <body>
@@ -42,10 +42,10 @@
       <nav class="main-nav" id="main-nav" aria-label="Hauptnavigation" data-nav>
         <ul>
           <li><a href="#funktionen">Funktionen</a></li>
-          <li><a href="#wechseln">Wechseln</a></li>
           <li><a href="#e-rechnung">E-Rechnung</a></li>
           <li><a href="#preise">Preise</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
           <li class="nav-cta"><a class="btn btn-primary" href="/app/">Kostenlos Rechnung schreiben</a></li>
         </ul>
       </nav>
@@ -74,7 +74,6 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-copy">
-          <p class="hero-pill"><span class="pill-dot" aria-hidden="true"></span>Bereit für die E-Rechnungspflicht</p>
           <h1 class="hero-title">In 2 Minuten zur fertigen E&#8209;Rechnung.</h1>
           <p class="hero-lead">Geprüft vor dem Versand, damit sie beim ersten Mal stimmt.</p>
           <div class="hero-actions">
@@ -104,16 +103,10 @@
       </div>
     </section>
 
-    <section class="facts" aria-label="Formate und Standards">
-      <div class="wrap">
-        <ul class="facts-list">
-          <li><span class="mono">XRechnung 3.0</span></li>
-          <li><span class="mono">ZUGFeRD</span></li>
-          <li>KoSIT-Validator</li>
-          <li><span class="mono">PDF/A-3</span></li>
-          <li>GoBD</li>
-          <li>Ohne Tracking</li>
-        </ul>
+    <section class="ticker" aria-label="Kurz gesagt">
+      <div class="ticker-track">
+        <ul class="ticker-list"><li>XRechnung</li><li>ZUGFeRD</li><li>PDF</li><li>QR-Code zum Bezahlen</li><li>Ohne Anmeldung</li><li>Ohne Werbung</li><li>Daten bleiben auf deinem Gerät</li><li>Gemacht in Berlin</li></ul>
+        <ul class="ticker-list" aria-hidden="true"><li>XRechnung</li><li>ZUGFeRD</li><li>PDF</li><li>QR-Code zum Bezahlen</li><li>Ohne Anmeldung</li><li>Ohne Werbung</li><li>Daten bleiben auf deinem Gerät</li><li>Gemacht in Berlin</li></ul>
       </div>
     </section>
 
@@ -137,12 +130,12 @@
           <p class="lead">Und nichts, was du nicht brauchst.</p>
         </div>
         <ul class="features">
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 3l7 3v5.5c0 4.2-2.9 7.7-7 9.5-4.1-1.8-7-5.3-7-9.5V6z"/></svg></span><h3>Prüfung vor dem Versand</h3><p>Fehlt eine Pflichtangabe nach § 14 UStG, sagt Saldwell es dir in einem Satz.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><h3>XRechnung und ZUGFeRD</h3><p>Beide E-Rechnungsformate, geprüft mit dem amtlichen KoSIT-Validator.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>Jeder Steuerfall</h3><p>19 %, 7 %, Reverse-Charge und Kleinunternehmer nach § 19.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><h3>GiroCode auf der Rechnung</h3><p>Dein Kunde scannt und überweist. Ohne Tippfehler.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>Festschreibung nach GoBD</h3><p>Versendete Rechnungen sind gesperrt. Änderungen nur per Korrektur.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Daten bleiben bei dir</h3><p>Gespeichert in deinem Browser. Kein Konto, kein Tracking.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 3l7 3v5.5c0 4.2-2.9 7.7-7 9.5-4.1-1.8-7-5.3-7-9.5V6z"/></svg></span><h3>Fehler-Check vor dem Senden</h3><p>Fehlt etwas Wichtiges, sagt Saldwell es dir sofort.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><h3>Die neue E-Rechnung</h3><p>Die digitale Rechnung, die Firmen jetzt annehmen müssen. Fertig mit einem Klick.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>Steuer automatisch richtig</h3><p>Normaler Satz, ermäßigter Satz oder ganz ohne Steuer. Saldwell rechnet.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><h3>QR-Code zum Bezahlen</h3><p>Dein Kunde scannt mit der Banking-App und zahlt. Ohne Abtippen.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>Sicher wie beim Finanzamt verlangt</h3><p>Verschickte Rechnungen lassen sich nicht mehr heimlich ändern.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Deine Daten bleiben bei dir</h3><p>Alles bleibt auf deinem Gerät. Kein Konto, keine Werbung.</p></li>
         </ul>
         <p class="section-cta reveal"><a class="btn btn-primary btn-lg" href="/app/">Kostenlos Rechnung schreiben <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a></p>
       </div>
@@ -153,16 +146,9 @@
         <div class="section-intro reveal">
           <h2 id="wechseln-h">Genervt von Preiserhöhungen und Laufzeiten?</h2>
         </div>
-        <div class="compare reveal" role="table" aria-label="Vergleich">
-          <div class="compare-row compare-head" role="row">
-            <span role="columnheader"></span>
-            <span role="columnheader">Oft woanders</span>
-            <span role="columnheader">Bei Saldwell</span>
-          </div>
-          <div class="compare-row" role="row"><span role="rowheader">Preis</span><span role="cell">steigt nach einem Jahr</span><span role="cell">24 Monate garantiert</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Kostenlos</span><span role="cell">3 bis 4 Rechnungen</span><span role="cell">unbegrenzt im Browser</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Kündigen</span><span role="cell">Laufzeit und Formular</span><span role="cell">monatlich, ein Klick</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Archiv danach</span><span role="cell">kostet extra</span><span role="cell">8 Jahre kostenlos</span></div>
+        <div class="vs reveal">
+          <div class="vs-card vs-them"><p class="vs-label">Oft woanders</p><ul><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Preis steigt nach einem Jahr</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Nur 3 bis 4 Rechnungen gratis</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Lange Laufzeit, Kündigung per Brief</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Alte Rechnungen kosten extra</li></ul></div>
+          <div class="vs-card vs-us"><p class="vs-label">Bei Saldwell</p><ul><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Preis 24 Monate fest</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Unbegrenzt gratis im Browser</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Monatlich kündbar, ein Klick</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Alte Rechnungen 8 Jahre gratis</li></ul></div>
         </div>
       </div>
     </section>
@@ -200,46 +186,47 @@
         <div class="plans reveal">
           <article class="plan">
             <h3>Free</h3>
-            <p class="plan-for">Für alle, die einfach Rechnungen schreiben.</p>
+            <p class="plan-for">Zum Ausprobieren und für wenige Rechnungen.</p>
             <p class="plan-price"><span class="amount mono">0 €</span></p>
             <p class="plan-note">für immer</p>
             <a class="btn btn-ghost" href="/app/">Kostenlos starten</a>
             <ul class="plan-list">
-              <li>Unbegrenzt Rechnungen im Browser</li>
-              <li>XRechnung und ZUGFeRD</li>
-              <li>Prüfung vor dem Versand</li>
-              <li>E-Rechnungen lesen</li>
+              <li>Unbegrenzt Rechnungen</li>
+              <li>E-Rechnung mit einem Klick</li>
+              <li>Fehler-Check vor dem Senden</li>
+              <li>QR-Code zum Bezahlen</li>
             </ul>
           </article>
 
           <article class="plan plan-main">
-            <p class="plan-flag">Beliebt</p>
+            <p class="plan-flag">Am beliebtesten</p>
             <h3>Plus</h3>
-            <p class="plan-for">Für Selbstständige mit Archiv und Versand.</p>
+            <p class="plan-for">Für Selbstständige, die Zeit sparen wollen.</p>
             <p class="plan-price"><span class="amount mono" data-monthly="8,99 €" data-yearly="6,25 €">6,25 €</span><span class="per">/ Monat</span></p>
-            <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="74,99 € pro Jahr">74,99 € pro Jahr</p>
+            <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="74,99 € pro Jahr, du sparst 32 €">74,99 € pro Jahr, du sparst 32 €</p>
             <span class="btn btn-soon" aria-disabled="true">Bald verfügbar</span>
             <ul class="plan-list">
-              <li class="plan-plus">Alles aus Free, dazu:</li>
-              <li>Archiv in der Cloud, 8 Jahre nach GoBD</li>
-              <li>Versand per E-Mail mit Zahlstatus</li>
-              <li>Angebote, Serienrechnungen, Erinnerungen</li>
-              <li>Antwort von Menschen am nächsten Werktag</li>
+              <li class="plan-plus">Alles aus Free, plus:</li>
+              <li><strong>Direkt per E-Mail senden</strong></li>
+              <li><strong>Sehen, wer schon bezahlt hat</strong></li>
+              <li>Angebote und automatische Erinnerungen</li>
+              <li>Sicheres Online-Archiv für 8 Jahre</li>
+              <li>Hilfe von echten Menschen</li>
             </ul>
           </article>
 
           <article class="plan">
             <h3>Pro</h3>
-            <p class="plan-for">Für Teams und Steuerberatung.</p>
+            <p class="plan-for">Für Teams und mehrere Firmen.</p>
             <p class="plan-price"><span class="amount mono" data-monthly="17,99 €" data-yearly="12,50 €">12,50 €</span><span class="per">/ Monat</span></p>
-            <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="149,99 € pro Jahr">149,99 € pro Jahr</p>
+            <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="149,99 € pro Jahr, du sparst 65 €">149,99 € pro Jahr, du sparst 65 €</p>
             <span class="btn btn-soon" aria-disabled="true">Bald verfügbar</span>
             <ul class="plan-list">
-              <li class="plan-plus">Alles aus Plus, dazu:</li>
-              <li>3 Nutzer, bis zu 3 Firmen</li>
-              <li>Zugang für Steuerberatung, DATEV-Export</li>
-              <li>Mahnungen mit Verzugszinsen</li>
-              <li>Persönlicher Umzug aus deinem alten Programm</li>
+              <li class="plan-plus">Alles aus Plus, plus:</li>
+              <li>Bis zu 3 Nutzer und 3 Firmen</li>
+              <li>Zugang für deinen Steuerberater</li>
+              <li>Mahnungen automatisch</li>
+              <li>Wir ziehen deine Daten für dich um</li>
             </ul>
           </article>
         </div>
@@ -279,6 +266,26 @@
       </div>
     </section>
 
+    <section class="section section-sunk" id="kontakt" aria-labelledby="kontakt-h">
+      <div class="wrap contact-grid">
+        <div class="reveal">
+          <h2 id="kontakt-h">Schreib uns.</h2>
+          <p class="lead">Wir antworten persönlich, meist am nächsten Werktag.</p>
+          <p class="contact-alt">Lieber direkt? <a href="mailto:service@surhay.de">service@surhay.de</a></p>
+        </div>
+        <form class="contact-form reveal" action="/kontakt.php" method="post" data-contact novalidate data-msgs='{"ok": "Danke! Deine Nachricht ist angekommen. Wir melden uns bald.", "err": "Das hat leider nicht geklappt. Schreib uns bitte direkt an service@surhay.de.", "fields": "Bitte fülle Name, E-Mail und Nachricht aus.", "consent": "Bitte bestätige noch die Datenschutzerklärung.", "sending": "Wird gesendet …", "rate": "Zu viele Nachrichten in kurzer Zeit. Bitte versuch es später noch einmal."}'>
+          <input type="hidden" name="lang" value="de">
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
+          <div class="field"><label for="c-mail">E-Mail</label><input id="c-mail" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+          <div class="field"><label for="c-msg">Nachricht</label><textarea id="c-msg" name="message" rows="5" required maxlength="5000"></textarea></div>
+          <label class="check"><input type="checkbox" name="consent" value="1" required><span>Ich habe die <a href="/datenschutz.html#kontakt">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verarbeitet werden.</span></label>
+          <button class="btn btn-primary" type="submit">Nachricht senden</button>
+          <p class="form-status" role="status" aria-live="polite" data-status></p>
+        </form>
+      </div>
+    </section>
+
     <section class="closing" aria-labelledby="closing-h">
       <div class="wrap closing-inner reveal">
         <h2 id="closing-h">Rechnung raus. Kopf frei.</h2>
@@ -301,6 +308,7 @@
           <li><a href="#funktionen">Funktionen</a></li>
           <li><a href="#preise">Preise</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
           <li><a href="/app/">Zur App</a></li>
         </ul>
       </nav>

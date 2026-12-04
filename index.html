@@ -25,9 +25,9 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=11">
-  <link rel="stylesheet" href="/css/site.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=16">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=11" defer></script>
+  <script src="/js/site.js?v=12" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Saldwell", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://saldwell.com/", "description": "Invoices and e-invoices (XRechnung, ZUGFeRD) under German law and EU standard, free in your browser.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz (Surhay)", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Saldwell really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Unlimited in the browser, no sign-up and no ads on your invoices."}}, {"@type": "Question", "name": "Where is my data stored?", "acceptedAnswer": {"@type": "Answer", "text": "Only in your browser. You can download a backup file at any time."}}, {"@type": "Question", "name": "Which formats does Saldwell create?", "acceptedAnswer": {"@type": "Answer", "text": "PDF and e-invoice under EN 16931: XRechnung 3.0 or ZUGFeRD (PDF/A-3)."}}, {"@type": "Question", "name": "Can I cancel Plus and Pro at any time?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, monthly with one click. Your archive stays readable for free for 8 years."}}, {"@type": "Question", "name": "When will Plus and Pro launch?", "acceptedAnswer": {"@type": "Answer", "text": "Both are in the works. You can take your data from the free version with you."}}]}]</script>
 </head>
 <body>
@@ -42,10 +42,10 @@
       <nav class="main-nav" id="main-nav" aria-label="Main navigation" data-nav>
         <ul>
           <li><a href="#funktionen">Features</a></li>
-          <li><a href="#wechseln">Switch</a></li>
           <li><a href="#e-rechnung">E-invoicing</a></li>
           <li><a href="#preise">Pricing</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="#kontakt">Contact</a></li>
           <li class="nav-cta"><a class="btn btn-primary" href="/app/">Write an invoice for free</a></li>
         </ul>
       </nav>
@@ -74,7 +74,6 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-copy">
-          <p class="hero-pill"><span class="pill-dot" aria-hidden="true"></span>Ready for mandatory e-invoicing</p>
           <h1 class="hero-title">A finished e‑invoice in 2 minutes.</h1>
           <p class="hero-lead">Checked before sending, so it is right the first time.</p>
           <div class="hero-actions">
@@ -104,16 +103,10 @@
       </div>
     </section>
 
-    <section class="facts" aria-label="Formats and standards">
-      <div class="wrap">
-        <ul class="facts-list">
-          <li><span class="mono">XRechnung 3.0</span></li>
-          <li><span class="mono">ZUGFeRD</span></li>
-          <li>KoSIT-Validator</li>
-          <li><span class="mono">PDF/A-3</span></li>
-          <li>GoBD</li>
-          <li>No tracking</li>
-        </ul>
+    <section class="ticker" aria-label="In short">
+      <div class="ticker-track">
+        <ul class="ticker-list"><li>XRechnung</li><li>ZUGFeRD</li><li>PDF</li><li>QR code for payment</li><li>No sign-up</li><li>No ads</li><li>Your data stays on your device</li><li>Made in Berlin</li></ul>
+        <ul class="ticker-list" aria-hidden="true"><li>XRechnung</li><li>ZUGFeRD</li><li>PDF</li><li>QR code for payment</li><li>No sign-up</li><li>No ads</li><li>Your data stays on your device</li><li>Made in Berlin</li></ul>
       </div>
     </section>
 
@@ -137,12 +130,12 @@
           <p class="lead">And nothing you do not.</p>
         </div>
         <ul class="features">
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 3l7 3v5.5c0 4.2-2.9 7.7-7 9.5-4.1-1.8-7-5.3-7-9.5V6z"/></svg></span><h3>Check before sending</h3><p>If a mandatory detail under German VAT law is missing, Saldwell tells you in one sentence.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><h3>XRechnung and ZUGFeRD</h3><p>Both e-invoice formats, checked with the official KoSIT validator.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>Every tax case</h3><p>19 %, 7 %, reverse charge and small business exemption.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><h3>GiroCode on the invoice</h3><p>Your customer scans and pays. No typos.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>Locked under GoBD</h3><p>Sent invoices are locked. Changes only by correction.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Your data stays with you</h3><p>Stored in your browser. No account, no tracking.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 3l7 3v5.5c0 4.2-2.9 7.7-7 9.5-4.1-1.8-7-5.3-7-9.5V6z"/></svg></span><h3>Error check before sending</h3><p>If something important is missing, Saldwell tells you right away.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><h3>The new e-invoice</h3><p>The digital invoice German businesses must now accept. Done in one click.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>VAT done right, automatically</h3><p>Standard rate, reduced rate or no VAT at all. Saldwell does the maths.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><h3>QR code for payment</h3><p>Your customer scans it with their banking app and pays. No typing.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>Tamper-proof, as the tax office requires</h3><p>Sent invoices can’t be quietly changed later.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Your data stays with you</h3><p>Everything stays on your device. No account, no ads.</p></li>
         </ul>
         <p class="section-cta reveal"><a class="btn btn-primary btn-lg" href="/app/">Write an invoice for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a></p>
       </div>
@@ -153,16 +146,9 @@
         <div class="section-intro reveal">
           <h2 id="wechseln-h">Tired of price hikes and lock-in contracts?</h2>
         </div>
-        <div class="compare reveal" role="table" aria-label="Comparison">
-          <div class="compare-row compare-head" role="row">
-            <span role="columnheader"></span>
-            <span role="columnheader">Often elsewhere</span>
-            <span role="columnheader">With Saldwell</span>
-          </div>
-          <div class="compare-row" role="row"><span role="rowheader">Price</span><span role="cell">goes up after a year</span><span role="cell">guaranteed for 24 months</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Free plan</span><span role="cell">3 to 4 invoices</span><span role="cell">unlimited in the browser</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Cancel</span><span role="cell">minimum term and paperwork</span><span role="cell">monthly, one click</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Archive after</span><span role="cell">costs extra</span><span role="cell">8 years free</span></div>
+        <div class="vs reveal">
+          <div class="vs-card vs-them"><p class="vs-label">Often elsewhere</p><ul><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Price goes up after a year</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Only 3 or 4 free invoices</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Long contracts, cancel by letter</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Old invoices cost extra</li></ul></div>
+          <div class="vs-card vs-us"><p class="vs-label">With Saldwell</p><ul><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Price fixed for 24 months</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Unlimited and free in your browser</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Cancel monthly, in one click</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Old invoices free for 8 years</li></ul></div>
         </div>
       </div>
     </section>
@@ -200,46 +186,47 @@
         <div class="plans reveal">
           <article class="plan">
             <h3>Free</h3>
-            <p class="plan-for">For everyone who simply writes invoices.</p>
+            <p class="plan-for">To try it out and for a few invoices.</p>
             <p class="plan-price"><span class="amount mono">0 €</span></p>
             <p class="plan-note">forever</p>
             <a class="btn btn-ghost" href="/app/">Start for free</a>
             <ul class="plan-list">
-              <li>Unlimited invoices in the browser</li>
-              <li>XRechnung and ZUGFeRD</li>
-              <li>Check before sending</li>
-              <li>Read e-invoices</li>
+              <li>Unlimited invoices</li>
+              <li>E-invoice in one click</li>
+              <li>Error check before sending</li>
+              <li>QR code for payment</li>
             </ul>
           </article>
 
           <article class="plan plan-main">
-            <p class="plan-flag">Popular</p>
+            <p class="plan-flag">Most popular</p>
             <h3>Plus</h3>
-            <p class="plan-for">For freelancers who want archive and sending.</p>
+            <p class="plan-for">For freelancers who want to save time.</p>
             <p class="plan-price"><span class="amount mono" data-monthly="8,99 €" data-yearly="6,25 €">6,25 €</span><span class="per">/ month</span></p>
-            <p class="plan-note" data-monthly="billed monthly" data-yearly="74,99 € per year">74,99 € per year</p>
+            <p class="plan-note" data-monthly="billed monthly" data-yearly="€74.99 per year, you save €32">€74.99 per year, you save €32</p>
             <span class="btn btn-soon" aria-disabled="true">Coming soon</span>
             <ul class="plan-list">
               <li class="plan-plus">Everything in Free, plus:</li>
-              <li>Cloud archive, 8 years under GoBD</li>
-              <li>Send by email with payment status</li>
-              <li>Quotes, recurring invoices, reminders</li>
-              <li>Reply from real people the next working day</li>
+              <li><strong>Send straight by email</strong></li>
+              <li><strong>See who has already paid</strong></li>
+              <li>Quotes and automatic reminders</li>
+              <li>Secure online archive for 8 years</li>
+              <li>Help from real people</li>
             </ul>
           </article>
 
           <article class="plan">
             <h3>Pro</h3>
-            <p class="plan-for">For teams and tax advisers.</p>
+            <p class="plan-for">For teams and several businesses.</p>
             <p class="plan-price"><span class="amount mono" data-monthly="17,99 €" data-yearly="12,50 €">12,50 €</span><span class="per">/ month</span></p>
-            <p class="plan-note" data-monthly="billed monthly" data-yearly="149,99 € per year">149,99 € per year</p>
+            <p class="plan-note" data-monthly="billed monthly" data-yearly="€149.99 per year, you save €65">€149.99 per year, you save €65</p>
             <span class="btn btn-soon" aria-disabled="true">Coming soon</span>
             <ul class="plan-list">
               <li class="plan-plus">Everything in Plus, plus:</li>
-              <li>3 users, up to 3 companies</li>
-              <li>Access for your tax adviser, DATEV export</li>
-              <li>Dunning with late payment interest</li>
-              <li>Personal move from your old software</li>
+              <li>Up to 3 users and 3 businesses</li>
+              <li>Access for your tax adviser</li>
+              <li>Automatic payment reminders</li>
+              <li>We move your data over for you</li>
             </ul>
           </article>
         </div>
@@ -279,6 +266,26 @@
       </div>
     </section>
 
+    <section class="section section-sunk" id="kontakt" aria-labelledby="kontakt-h">
+      <div class="wrap contact-grid">
+        <div class="reveal">
+          <h2 id="kontakt-h">Write to us.</h2>
+          <p class="lead">A real person replies, usually the next working day.</p>
+          <p class="contact-alt">Prefer email? <a href="mailto:service@surhay.de">service@surhay.de</a></p>
+        </div>
+        <form class="contact-form reveal" action="/kontakt.php" method="post" data-contact novalidate data-msgs='{"ok": "Thank you! Your message has arrived. We’ll be in touch soon.", "err": "Sorry, that didn’t work. Please email us at service@surhay.de.", "fields": "Please fill in your name, email and message.", "consent": "Please confirm the privacy policy.", "sending": "Sending …", "rate": "Too many messages in a short time. Please try again later."}'>
+          <input type="hidden" name="lang" value="en">
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
+          <div class="field"><label for="c-mail">Email</label><input id="c-mail" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+          <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="5" required maxlength="5000"></textarea></div>
+          <label class="check"><input type="checkbox" name="consent" value="1" required><span>I have read the <a href="/datenschutz.html#kontakt">privacy policy (German)</a> and agree that my details are processed to answer my request.</span></label>
+          <button class="btn btn-primary" type="submit">Send message</button>
+          <p class="form-status" role="status" aria-live="polite" data-status></p>
+        </form>
+      </div>
+    </section>
+
     <section class="closing" aria-labelledby="closing-h">
       <div class="wrap closing-inner reveal">
         <h2 id="closing-h">Invoice sent. Mind clear.</h2>
@@ -301,6 +308,7 @@
           <li><a href="#funktionen">Features</a></li>
           <li><a href="#preise">Pricing</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="#kontakt">Contact</a></li>
           <li><a href="/app/">Open the app</a></li>
         </ul>
       </nav>

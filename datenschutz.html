@@ -13,12 +13,12 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=11">
-  <link rel="stylesheet" href="/css/site.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=16">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=11" defer></script>
+  <script src="/js/site.js?v=12" defer></script>
   </head>
 <body>
-  <a class="skip-link" href="/#main">Zum Inhalt springen</a>
+  <a class="skip-link" href="/de/#main">Zum Inhalt springen</a>
 
   <header class="site-header" data-header>
     <div class="wrap header-inner">
@@ -28,15 +28,23 @@
       </a>
       <nav class="main-nav" id="main-nav" aria-label="Hauptnavigation" data-nav>
         <ul>
-          <li><a href="/#funktionen">Funktionen</a></li>
-          <li><a href="/#wechseln">Wechseln</a></li>
-          <li><a href="/#e-rechnung">E-Rechnung</a></li>
-          <li><a href="/#preise">Preise</a></li>
-          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/de/#funktionen">Funktionen</a></li>
+          <li><a href="/de/#e-rechnung">E-Rechnung</a></li>
+          <li><a href="/de/#preise">Preise</a></li>
+          <li><a href="/de/#faq">FAQ</a></li>
+          <li><a href="/de/#kontakt">Kontakt</a></li>
           <li class="nav-cta"><a class="btn btn-primary" href="/app/">Kostenlos Rechnung schreiben</a></li>
         </ul>
       </nav>
       <div class="header-actions">
+        <details class="lang" data-lang>
+          <summary aria-label="Sprache wählen: Deutsch"><img src="/assets/img/flag-de.svg" alt="" width="20" height="14"><span class="lang-code">DE</span></summary>
+          <ul class="lang-menu">
+            <li><a href="https://saldwell.com/de/" hreflang="de" lang="de" aria-current="true"><img src="/assets/img/flag-de.svg" alt="" width="20" height="14">Deutsch</a></li>
+            <li><a href="https://saldwell.com/" hreflang="en" lang="en"><img src="/assets/img/flag-gb.svg" alt="" width="20" height="14">English</a></li>
+            <li><a href="https://saldwell.com/tr/" hreflang="tr" lang="tr"><img src="/assets/img/flag-tr.svg" alt="" width="20" height="14">Türkçe</a></li>
+          </ul>
+        </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Dunkles Design einschalten">
           <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
           <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
@@ -71,8 +79,12 @@
       <h2>5. Gespeicherte Einstellung im Browser</h2>
       <p>Wenn du das Design über den Schalter auf hell oder dunkel stellst, speichern wir diese Wahl im lokalen Speicher deines Browsers (Local Storage, Schlüssel „saldwell-theme“). Sie wird nicht an uns übertragen. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.</p>
 
-      <h2>6. Kontakt per E-Mail oder Telefon</h2>
-      <p>Wenn du uns kontaktierst, verarbeiten wir deine Angaben (zum Beispiel Name, E-Mail-Adresse, Telefonnummer und Inhalt der Anfrage), um dein Anliegen zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn deine Anfrage mit einem Vertrag zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO. Wir löschen die Daten, sobald sie nicht mehr erforderlich sind, sofern keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
+      <h2 id="kontakt">6. Kontaktformular, E-Mail und Telefon</h2>
+      <p><strong>Kontaktformular:</strong> Wenn du uns über das Formular auf dieser Website schreibst, verarbeiten wir deinen Namen, deine E-Mail-Adresse, deine Nachricht, die gewählte Sprache und den Zeitpunkt. Die Angaben werden über den Server unseres Hosters Hostinger (siehe Abschnitt 2) als E-Mail an unser Postfach service@surhay.de weitergeleitet. Auf der Website selbst speichern wir die Nachricht nicht.</p>
+      <p>Zum Schutz vor Missbrauch zählt der Server, wie viele Nachrichten pro Stunde von einer Verbindung kommen. Dafür wird nur ein nicht rückrechenbarer Zahlenwert (Hash) aus IP-Adresse und Stunde für höchstens zwei Stunden gespeichert. Ein unsichtbares Feld hilft zusätzlich, automatische Spam-Nachrichten zu erkennen. Rechtsgrundlage dafür ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist ein sicherer, spamfreier Betrieb.</p>
+      <p><strong>E-Mail und Telefon:</strong> Wenn du uns direkt kontaktierst, verarbeiten wir deine Angaben (zum Beispiel Name, E-Mail-Adresse, Telefonnummer und Inhalt der Anfrage) auf dieselbe Weise.</p>
+      <p><strong>Rechtsgrundlage und Speicherdauer:</strong> Hängt deine Anfrage mit einem Vertrag oder vorvertraglichen Maßnahmen zusammen, ist Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO. In allen anderen Fällen beruht die Verarbeitung auf deiner Einwilligung über die Checkbox im Formular (Art. 6 Abs. 1 lit. a DSGVO) und auf unserem berechtigten Interesse an der Beantwortung von Anfragen (Art. 6 Abs. 1 lit. f DSGVO). Deine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen, etwa per E-Mail an service@surhay.de. Wir löschen deine Anfrage, sobald sie erledigt ist und keine gesetzlichen Aufbewahrungspflichten (zum Beispiel für Geschäftsbriefe nach Handels- und Steuerrecht) entgegenstehen.</p>
+      <p>Die Angabe von Name, E-Mail-Adresse und Nachricht ist nötig, damit wir antworten können. Ohne diese Angaben können wir deine Anfrage über das Formular nicht bearbeiten.</p>
 
       <h2>7. Kostenlose Rechnungs-App unter saldwell.com/app</h2>
       <p>Die Rechnungs-App läuft vollständig in deinem Browser und wird über denselben Server wie diese Website ausgeliefert (siehe Abschnitt 2). Deine Rechnungen, Kunden und Einstellungen speichert die App nur lokal in deinem Browser (Local Storage). Sie werden nicht an uns übertragen. Du kannst sie jederzeit löschen, indem du die Websitedaten für saldwell.com in deinem Browser entfernst. Rechtsgrundlage für die lokale Speicherung ist § 25 Abs. 2 Nr. 2 TDDDG, weil sie für die von dir gewünschte Funktion unbedingt erforderlich ist.</p>
@@ -117,9 +129,9 @@
       </div>
       <nav aria-label="Seiten">
         <ul>
-          <li><a href="/#funktionen">Funktionen</a></li>
-          <li><a href="/#preise">Preise</a></li>
-          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/de/#funktionen">Funktionen</a></li>
+          <li><a href="/de/#preise">Preise</a></li>
+          <li><a href="/de/#faq">FAQ</a></li>
           <li><a href="/app/">Zur App</a></li>
         </ul>
       </nav>

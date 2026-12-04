@@ -25,9 +25,9 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=11">
-  <link rel="stylesheet" href="/css/site.css?v=14">
+  <link rel="stylesheet" href="/css/site.css?v=16">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=11" defer></script>
+  <script src="/js/site.js?v=12" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Saldwell", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://saldwell.com/tr/", "description": "Alman hukuku ve AB standardına uygun faturalar ve e-faturalar (XRechnung, ZUGFeRD), tarayıcıda ücretsiz.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz (Surhay)", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Saldwell gerçekten ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Tarayıcıda sınırsız, kayıt olmadan ve faturalarında reklam olmadan."}}, {"@type": "Question", "name": "Verilerim nerede saklanıyor?", "acceptedAnswer": {"@type": "Answer", "text": "Sadece tarayıcında. İstediğin zaman yedek dosyası indirebilirsin."}}, {"@type": "Question", "name": "Saldwell hangi formatları oluşturur?", "acceptedAnswer": {"@type": "Answer", "text": "PDF ve EN 16931’e göre e-fatura: XRechnung 3.0 veya ZUGFeRD (PDF/A-3)."}}, {"@type": "Question", "name": "Plus ve Pro’yu istediğim zaman iptal edebilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Evet, aylık ve tek tıkla. Arşivin 8 yıl boyunca ücretsiz okunabilir kalır."}}, {"@type": "Question", "name": "Plus ve Pro ne zaman geliyor?", "acceptedAnswer": {"@type": "Answer", "text": "İkisi de hazırlanıyor. Ücretsiz sürümdeki verilerini yanında götürürsün."}}]}]</script>
 </head>
 <body>
@@ -42,10 +42,10 @@
       <nav class="main-nav" id="main-nav" aria-label="Ana menü" data-nav>
         <ul>
           <li><a href="#funktionen">Özellikler</a></li>
-          <li><a href="#wechseln">Geçiş</a></li>
           <li><a href="#e-rechnung">E-fatura</a></li>
           <li><a href="#preise">Fiyatlar</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="#kontakt">İletişim</a></li>
           <li class="nav-cta"><a class="btn btn-primary" href="/app/">Ücretsiz fatura oluştur</a></li>
         </ul>
       </nav>
@@ -74,7 +74,6 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-copy">
-          <p class="hero-pill"><span class="pill-dot" aria-hidden="true"></span>E-fatura zorunluluğuna hazır</p>
           <h1 class="hero-title">2 dakikada hazır e‑fatura.</h1>
           <p class="hero-lead">Göndermeden önce kontrol edilir, ilk seferde doğru olur.</p>
           <div class="hero-actions">
@@ -104,16 +103,10 @@
       </div>
     </section>
 
-    <section class="facts" aria-label="Formatlar ve standartlar">
-      <div class="wrap">
-        <ul class="facts-list">
-          <li><span class="mono">XRechnung 3.0</span></li>
-          <li><span class="mono">ZUGFeRD</span></li>
-          <li>KoSIT-Validator</li>
-          <li><span class="mono">PDF/A-3</span></li>
-          <li>GoBD</li>
-          <li>Takip yok</li>
-        </ul>
+    <section class="ticker" aria-label="Kısaca">
+      <div class="ticker-track">
+        <ul class="ticker-list"><li>XRechnung</li><li>ZUGFeRD</li><li>PDF</li><li>Ödeme için QR kod</li><li>Kayıt gerekmez</li><li>Reklamsız</li><li>Veriler cihazında kalır</li><li>Berlin’de yapıldı</li></ul>
+        <ul class="ticker-list" aria-hidden="true"><li>XRechnung</li><li>ZUGFeRD</li><li>PDF</li><li>Ödeme için QR kod</li><li>Kayıt gerekmez</li><li>Reklamsız</li><li>Veriler cihazında kalır</li><li>Berlin’de yapıldı</li></ul>
       </div>
     </section>
 
@@ -137,12 +130,12 @@
           <p class="lead">Ve ihtiyacın olmayan hiçbir şey.</p>
         </div>
         <ul class="features">
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 3l7 3v5.5c0 4.2-2.9 7.7-7 9.5-4.1-1.8-7-5.3-7-9.5V6z"/></svg></span><h3>Göndermeden önce kontrol</h3><p>Alman KDV kanununa göre zorunlu bir bilgi eksikse, Saldwell bunu tek cümleyle söyler.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><h3>XRechnung ve ZUGFeRD</h3><p>İki e-fatura formatı, resmi KoSIT doğrulayıcısıyla kontrol edilir.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>Her vergi durumu</h3><p>%19, %7, ters ibraz (reverse charge) ve küçük işletme muafiyeti.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><h3>Faturada GiroCode</h3><p>Müşterin tarar ve öder. Yazım hatası olmadan.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>GoBD’ye göre kilitleme</h3><p>Gönderilen faturalar kilitlenir. Değişiklik sadece düzeltme faturasıyla.</p></li>
-          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Verilerin sende kalır</h3><p>Tarayıcında saklanır. Hesap yok, takip yok.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 12.5l2 2 4-4.5"/><path d="M12 3l7 3v5.5c0 4.2-2.9 7.7-7 9.5-4.1-1.8-7-5.3-7-9.5V6z"/></svg></span><h3>Göndermeden önce hata kontrolü</h3><p>Önemli bir şey eksikse Saldwell sana hemen söyler.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><h3>Yeni e-fatura</h3><p>Almanya’da firmaların artık kabul etmesi gereken dijital fatura. Tek tıkla hazır.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><h3>KDV otomatik doğru</h3><p>Normal oran, indirimli oran ya da KDV’siz. Hesabı Saldwell yapar.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></span><h3>Ödeme için QR kod</h3><p>Müşterin banka uygulamasıyla tarar ve öder. Elle yazmadan.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><h3>Vergi dairesinin istediği gibi güvenli</h3><p>Gönderilen faturalar sonradan gizlice değiştirilemez.</p></li>
+          <li class="feature reveal"><span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Verilerin sende kalır</h3><p>Her şey cihazında kalır. Hesap yok, reklam yok.</p></li>
         </ul>
         <p class="section-cta reveal"><a class="btn btn-primary btn-lg" href="/app/">Ücretsiz fatura oluştur <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a></p>
       </div>
@@ -153,16 +146,9 @@
         <div class="section-intro reveal">
           <h2 id="wechseln-h">Zamlardan ve uzun sözleşmelerden bıktın mı?</h2>
         </div>
-        <div class="compare reveal" role="table" aria-label="Karşılaştırma">
-          <div class="compare-row compare-head" role="row">
-            <span role="columnheader"></span>
-            <span role="columnheader">Çoğu yerde</span>
-            <span role="columnheader">Saldwell’de</span>
-          </div>
-          <div class="compare-row" role="row"><span role="rowheader">Fiyat</span><span role="cell">bir yıl sonra artar</span><span role="cell">24 ay garantili</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Ücretsiz plan</span><span role="cell">3 ila 4 fatura</span><span role="cell">tarayıcıda sınırsız</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">İptal</span><span role="cell">süre ve form</span><span role="cell">aylık, tek tıkla</span></div>
-          <div class="compare-row" role="row"><span role="rowheader">Sonrasında arşiv</span><span role="cell">ek ücretli</span><span role="cell">8 yıl ücretsiz</span></div>
+        <div class="vs reveal">
+          <div class="vs-card vs-them"><p class="vs-label">Çoğu yerde</p><ul><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Fiyat bir yıl sonra artar</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Sadece 3 ila 4 ücretsiz fatura</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Uzun sözleşme, mektupla iptal</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Eski faturalar ekstra ücretli</li></ul></div>
+          <div class="vs-card vs-us"><p class="vs-label">Saldwell’de</p><ul><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Fiyat 24 ay sabit</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Tarayıcıda sınırsız ücretsiz</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Aylık iptal, tek tık</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Eski faturalar 8 yıl ücretsiz</li></ul></div>
         </div>
       </div>
     </section>
@@ -200,46 +186,47 @@
         <div class="plans reveal">
           <article class="plan">
             <h3>Free</h3>
-            <p class="plan-for">Sadece fatura yazmak isteyen herkes için.</p>
+            <p class="plan-for">Denemek ve az sayıda fatura için.</p>
             <p class="plan-price"><span class="amount mono">0 €</span></p>
             <p class="plan-note">süresiz</p>
             <a class="btn btn-ghost" href="/app/">Ücretsiz başla</a>
             <ul class="plan-list">
-              <li>Tarayıcıda sınırsız fatura</li>
-              <li>XRechnung ve ZUGFeRD</li>
-              <li>Göndermeden önce kontrol</li>
-              <li>E-fatura okuma</li>
+              <li>Sınırsız fatura</li>
+              <li>Tek tıkla e-fatura</li>
+              <li>Göndermeden önce hata kontrolü</li>
+              <li>Ödeme için QR kod</li>
             </ul>
           </article>
 
           <article class="plan plan-main">
-            <p class="plan-flag">Popüler</p>
+            <p class="plan-flag">En popüler</p>
             <h3>Plus</h3>
-            <p class="plan-for">Arşiv ve gönderim isteyen serbest çalışanlar için.</p>
+            <p class="plan-for">Zaman kazanmak isteyen serbest çalışanlar için.</p>
             <p class="plan-price"><span class="amount mono" data-monthly="8,99 €" data-yearly="6,25 €">6,25 €</span><span class="per">/ ay</span></p>
-            <p class="plan-note" data-monthly="aylık faturalandırılır" data-yearly="74,99 € yıllık">74,99 € yıllık</p>
+            <p class="plan-note" data-monthly="aylık faturalandırılır" data-yearly="Yılda 74,99 €, 32 € tasarruf">Yılda 74,99 €, 32 € tasarruf</p>
             <span class="btn btn-soon" aria-disabled="true">Yakında</span>
             <ul class="plan-list">
               <li class="plan-plus">Free’deki her şey, ayrıca:</li>
-              <li>Bulutta arşiv, GoBD’ye göre 8 yıl</li>
-              <li>Ödeme durumuyla e-posta gönderimi</li>
-              <li>Teklifler, tekrarlayan faturalar, hatırlatmalar</li>
-              <li>Ertesi iş günü gerçek insanlardan yanıt</li>
+              <li><strong>Doğrudan e-postayla gönder</strong></li>
+              <li><strong>Kimin ödediğini gör</strong></li>
+              <li>Teklifler ve otomatik hatırlatmalar</li>
+              <li>8 yıl güvenli çevrimiçi arşiv</li>
+              <li>Gerçek insanlardan destek</li>
             </ul>
           </article>
 
           <article class="plan">
             <h3>Pro</h3>
-            <p class="plan-for">Ekipler ve mali müşavirler için.</p>
+            <p class="plan-for">Ekipler ve birden fazla firma için.</p>
             <p class="plan-price"><span class="amount mono" data-monthly="17,99 €" data-yearly="12,50 €">12,50 €</span><span class="per">/ ay</span></p>
-            <p class="plan-note" data-monthly="aylık faturalandırılır" data-yearly="149,99 € yıllık">149,99 € yıllık</p>
+            <p class="plan-note" data-monthly="aylık faturalandırılır" data-yearly="Yılda 149,99 €, 65 € tasarruf">Yılda 149,99 €, 65 € tasarruf</p>
             <span class="btn btn-soon" aria-disabled="true">Yakında</span>
             <ul class="plan-list">
               <li class="plan-plus">Plus’taki her şey, ayrıca:</li>
-              <li>3 kullanıcı, en fazla 3 firma</li>
-              <li>Mali müşavir erişimi, DATEV aktarımı</li>
-              <li>Gecikme faizli ihtarlar</li>
-              <li>Eski programından kişisel taşıma</li>
+              <li>3 kullanıcıya ve 3 firmaya kadar</li>
+              <li>Mali müşavirin için erişim</li>
+              <li>Otomatik ödeme hatırlatmaları</li>
+              <li>Verilerini senin için taşırız</li>
             </ul>
           </article>
         </div>
@@ -279,6 +266,26 @@
       </div>
     </section>
 
+    <section class="section section-sunk" id="kontakt" aria-labelledby="kontakt-h">
+      <div class="wrap contact-grid">
+        <div class="reveal">
+          <h2 id="kontakt-h">Bize yaz.</h2>
+          <p class="lead">Gerçek bir insan cevap verir, genelde ertesi iş günü.</p>
+          <p class="contact-alt">Doğrudan mı yazmak istersin? <a href="mailto:service@surhay.de">service@surhay.de</a></p>
+        </div>
+        <form class="contact-form reveal" action="/kontakt.php" method="post" data-contact novalidate data-msgs='{"ok": "Teşekkürler! Mesajın ulaştı. Yakında dönüş yapacağız.", "err": "Maalesef olmadı. Lütfen doğrudan service@surhay.de adresine yaz.", "fields": "Lütfen ad, e-posta ve mesajı doldur.", "consent": "Lütfen gizlilik politikasını onayla.", "sending": "Gönderiliyor …", "rate": "Kısa sürede çok fazla mesaj. Lütfen daha sonra tekrar dene."}'>
+          <input type="hidden" name="lang" value="tr">
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="c-name">Ad Soyad</label><input id="c-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
+          <div class="field"><label for="c-mail">E-posta</label><input id="c-mail" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+          <div class="field"><label for="c-msg">Mesaj</label><textarea id="c-msg" name="message" rows="5" required maxlength="5000"></textarea></div>
+          <label class="check"><input type="checkbox" name="consent" value="1" required><span><a href="/datenschutz.html#kontakt">Gizlilik politikasını (Almanca)</a> okudum ve bilgilerimin talebimi yanıtlamak için işlenmesini kabul ediyorum.</span></label>
+          <button class="btn btn-primary" type="submit">Mesajı gönder</button>
+          <p class="form-status" role="status" aria-live="polite" data-status></p>
+        </form>
+      </div>
+    </section>
+
     <section class="closing" aria-labelledby="closing-h">
       <div class="wrap closing-inner reveal">
         <h2 id="closing-h">Fatura gitti. Kafa rahat.</h2>
@@ -301,6 +308,7 @@
           <li><a href="#funktionen">Özellikler</a></li>
           <li><a href="#preise">Fiyatlar</a></li>
           <li><a href="#faq">FAQ</a></li>
+          <li><a href="#kontakt">İletişim</a></li>
           <li><a href="/app/">Uygulamaya git</a></li>
         </ul>
       </nav>
