@@ -129,7 +129,7 @@ Für Teams und mehrere Firmen.
 - Zugang für deinen Steuerberater
 - Mahnungen automatisch
 - Wir ziehen deine Daten für dich um
-Gründerpreis: Die ersten 100 Kunden zahlen für Plus 4,99 € im Monat (jährlich), dauerhaft.
+Gründerpreis: Die ersten 100 Kunden zahlen dauerhaft nur 2,99 € statt 6,25 € (Plus) oder 3,99 € statt 12,50 € (Pro) im Monat, jährlich bezahlt.
 [Alle Funktionen und Preise im Vergleich](https://saldwell.com/de/preise/)
 
 ## Häufige Fragen
