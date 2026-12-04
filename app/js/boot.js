@@ -5,6 +5,10 @@
 document.documentElement.dataset.theme = 'light';
 try { if (localStorage.getItem('rechnungen:theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* ignorieren */ }
 
+// Erster Besuch (noch nichts gespeichert): Der Hinweis „Firmendaten eintragen“ steht gleich da (CSS .first-run),
+// damit das Formular nicht nach unten springt, wenn app.js ihn einblendet. app.js nimmt die Klasse wieder weg.
+try { if (localStorage.getItem('rechnungen:v3') === null) document.documentElement.classList.add('first-run'); } catch { /* ignorieren */ }
+
 // Immer die aktuelle Version zeigen: GitHub Pages erlaubt keine eigenen Cache-Regeln, und manche
 // Browser (z. B. In-App-Browser) halten alte Seiten lange vor. Daher: aktuelle Versionsnummer am
 // Cache vorbei abfragen und bei Abweichung die Seite einmal frisch laden.
