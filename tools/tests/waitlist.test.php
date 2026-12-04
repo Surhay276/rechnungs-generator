@@ -515,7 +515,8 @@ wla_delete($pdo, 1);
 check((int)$pdo->query('SELECT COUNT(*) FROM waitlist_mailing_sent WHERE entry_id = 1')->fetchColumn() === 0, 'Entfernen löscht auch das Versandprotokoll');
 $html = wla_mail_preview_html('tok', 2, 'Betreff <i>', 'Text', "Text <script>", '', null);
 check(strpos($html, '&lt;script&gt;') !== false && strpos($html, '<script>') === false && strpos($html, 'Jetzt an 2 Personen senden') !== false, 'Vorschau escaped');
-check(strpos(wla_mail_preview_html('tok', 2, 'B', 'T', 'T', '', ['id' => 1]), 'gibt es schon') !== false, 'Vorschau warnt bei schon gesendeter Rundmail');
+check(strpos(wla_mail_preview_html('tok', 2, 'B', 'T', 'T', '', ['sent' => 1, 'open' => 1]), 'gibt es schon') !== false, 'Vorschau warnt bei schon gesendeter Rundmail');
+check(strpos($h = wla_mail_preview_html('tok', 2, 'B', 'T', 'T', '', ['sent' => 2, 'open' => 0]), 'schon an alle') !== false && strpos($h, 'mail-start') === false, 'Fertige Rundmail ohne Senden-Knopf');
 
 echo $failures === 0 ? "OK: {$passes} Prüfungen bestanden\n" : "{$failures} Fehler, {$passes} bestanden\n";
 exit($failures === 0 ? 0 : 1);

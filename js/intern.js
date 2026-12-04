@@ -5,6 +5,7 @@
   const form = box.querySelector('[data-mail-form]');
   const btn = box.querySelector('[data-mail-next]');
   const state = box.querySelector('[data-mail-state]');
+  const title = box.querySelector('[data-mail-title]');
   const out = {
     sent: box.querySelector('[data-mail-sent]'),
     open: box.querySelector('[data-mail-open]'),
@@ -29,6 +30,7 @@
       out.open.textContent = data.open;
       if (data.open === 0) {
         state.textContent = 'Fertig. Alle Mails sind raus.';
+        if (title) title.textContent = 'Rundmail gesendet';
         return;
       }
       if (data.stopped) {

@@ -345,7 +345,7 @@ function wla_csv(array $rows): string {
 /** Seitengerüst. $main ist bereits escaptes HTML. */
 function wla_page(string $title, string $main, bool $script = false): string {
   $t = wl_e($title);
-  $js = $script ? "\n  <script src=\"/js/intern.js?v=2\" defer></script>" : '';
+  $js = $script ? "\n  <script src=\"/js/intern.js?v=3\" defer></script>" : '';
   return <<<HTML
 <!doctype html>
 <html lang="de">
@@ -357,7 +357,7 @@ function wla_page(string $title, string $main, bool $script = false): string {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=26">
-  <link rel="stylesheet" href="/css/pages/intern.css?v=2">
+  <link rel="stylesheet" href="/css/pages/intern.css?v=3">
   <script src="/js/theme.js?v=11"></script>{$js}
 </head>
 <body>
@@ -573,16 +573,20 @@ function wla_mail_preview_html(string $csrf, int $count, string $subject, string
   $pre = wl_e($previewText);
   $msg = $notice !== '' ? wla_notice_html($notice, $notice === 'test-failed') : '';
   $hidden = '<input type="hidden" name="csrf" value="' . $c . '"><input type="hidden" name="subject" value="' . $sub . '"><input type="hidden" name="body" value="' . $bod . '">';
-  if ($done !== null) {
+  if ($done !== null && (int)($done['open'] ?? 0) === 0) {
+    $send = '<p class="form-status err" role="alert">Diese Rundmail ist schon an alle verschickt. Für neu Bestätigte bitte Betreff oder Text ändern.</p>';
+    $label = '';
+    $count = 0;
+  } elseif ($done !== null) {
     $send = '<p class="form-status err" role="alert">Diese Rundmail mit genau diesem Betreff und Text gibt es schon. Senden geht nur noch an Personen von damals, die sie noch nicht bekommen haben. Für neu Bestätigte bitte Betreff oder Text ändern.</p>';
     $label = 'Restliche Empfänger senden';
   } else {
     $send = '';
     $label = "Jetzt an {$count} Personen senden";
   }
-  $sendForm = $count > 0
+  $sendForm = $count > 0 && $label !== ''
     ? '<form method="post" action="/intern/warteliste/">' . $hidden . '<input type="hidden" name="do" value="mail-start"><button class="btn btn-primary" type="submit">' . wl_e($label) . '</button></form>'
-    : '<p>Noch niemand bestätigt, es gibt keine Empfänger.</p>';
+    : ($done !== null ? '' : '<p>Noch niemand bestätigt, es gibt keine Empfänger.</p>');
   $main = <<<HTML
       <div class="wla-mail">
         <h1>Vorschau</h1>
@@ -609,13 +613,14 @@ function wla_mail_send_html(string $csrf, array $m, array $p): string {
   $id = (int)$m['id'];
   $sub = wl_e((string)$m['subject']);
   $open = $p['open'];
-  $doneText = $open === 0 ? 'Fertig.' : 'Wird gesendet. Bitte die Seite offen lassen.';
+  $doneText = $open === 0 ? 'Fertig. Alle Mails sind raus.' : 'Wird gesendet. Bitte die Seite offen lassen.';
+  $title = $open === 0 ? 'Rundmail gesendet' : 'Rundmail wird gesendet';
   $pause = WLA_MAIL_PAUSE_MS;
   $btn = $open > 0 ? '<button class="btn btn-primary" type="submit" data-mail-next>Nächste senden</button>' : '';
   $main = <<<HTML
       <div class="wla-mail" data-mail-run="{$id}" data-pause="{$pause}">
         <p class="wla-small"><a href="/intern/warteliste/">Zurück zur Liste</a></p>
-        <h1>Rundmail wird gesendet</h1>
+        <h1 data-mail-title>{$title}</h1>
         <p><strong>{$sub}</strong></p>
         <ul class="wla-stats">
           <li><strong data-mail-sent>{$p['sent']}</strong> gesendet</li>

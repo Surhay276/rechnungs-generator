@@ -143,7 +143,8 @@ try {
         $id = wla_mailing_start($pdo, $subject, $body, $now);
         wla_go('send=' . $id);
       }
-      echo wla_mail_preview_html($csrf, $count, $subject, $body, $previewText, $notice, wla_mailing_find($pdo, $subject, $body));
+      $existing = wla_mailing_find($pdo, $subject, $body);
+      echo wla_mail_preview_html($csrf, $count, $subject, $body, $previewText, $notice, $existing !== null ? wla_mailing_progress($pdo, $existing) : null);
       exit;
     }
 
