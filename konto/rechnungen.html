@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Rechnungen · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <script type="module" src="/konto/js/rechnungen.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="r-email" id="email"></span>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
+    </div>
+  </header>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Rechnungen werden geladen …</p>
+
+    <div class="r-raster" id="bereiche" hidden>
+      <section class="k-karte r-kopf-karte" aria-labelledby="titel">
+        <div class="r-kopfzeile">
+          <div class="k-kartenkopf">
+            <h1 class="k-titel" id="titel">Rechnungen</h1>
+            <p class="k-unter">Versenden, Zahlungen erfassen und sehen, was noch offen ist.</p>
+          </div>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein r-neu" href="/">
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Neue Rechnung
+          </a>
+        </div>
+        <dl class="r-summen" id="summen">
+          <div class="r-summe">
+            <dt>Offen</dt>
+            <dd id="summe-offen">…</dd>
+          </div>
+          <div class="r-summe r-summe--ueberfaellig">
+            <dt>Überfällig</dt>
+            <dd id="summe-ueberfaellig">…</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="k-karte" aria-labelledby="liste-titel">
+        <h2 class="k-nur-sr" id="liste-titel">Abgeschlossene Rechnungen</h2>
+        <div class="r-werkzeuge" id="werkzeuge">
+          <fieldset class="r-filter" id="filter">
+            <legend class="k-nur-sr">Zeigen</legend>
+            <label><input type="radio" name="filter" value="alle" checked><span>Alle <span class="r-filter-zahl" id="zahl-alle"></span></span></label>
+            <label><input type="radio" name="filter" value="offen"><span>Offen <span class="r-filter-zahl" id="zahl-offen"></span></span></label>
+            <label><input type="radio" name="filter" value="ueberfaellig"><span>Überfällig <span class="r-filter-zahl" id="zahl-ueberfaellig"></span></span></label>
+            <label><input type="radio" name="filter" value="bezahlt"><span>Bezahlt <span class="r-filter-zahl" id="zahl-bezahlt"></span></span></label>
+          </fieldset>
+          <div class="r-suche">
+            <label class="k-nur-sr" for="suche">Suchen nach Kunde oder Nummer</label>
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input class="k-eingabe" id="suche" type="search" placeholder="Kunde oder Nummer" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <p class="k-laden" id="liste-laden">Wird geladen …</p>
+        <div class="r-leer" id="liste-leer" hidden>
+          <p class="k-text">Noch keine abgeschlossene Rechnung. Sobald du eine abschließt, kannst du sie hier versenden und ihren Zahlstatus verfolgen.</p>
+          <a class="k-knopf k-knopf--klein" href="/">Neue Rechnung schreiben</a>
+        </div>
+        <p class="k-text r-keine" id="liste-keine" hidden>Dazu passt gerade keine Rechnung.</p>
+        <div class="r-plan" id="liste-plan" hidden>
+          <p id="liste-plan-text">Der Zahlstatus geht mit Saldwell Plus.</p>
+          <a class="k-link" id="liste-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Plus ansehen</a>
+        </div>
+        <p class="k-text" id="liste-fehler" hidden></p>
+
+        <table class="r-tabelle" id="liste-tabelle" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Rechnung</th>
+              <th scope="col">Fällig</th>
+              <th scope="col" class="r-zahl">Betrag</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="k-nur-sr">Aktionen</span></th>
+            </tr>
+          </thead>
+          <tbody id="liste"></tbody>
+        </table>
+      </section>
+
+      <section class="k-karte" id="erinnerungen-karte" aria-labelledby="er-titel">
+        <div class="k-kartenkopf">
+          <h2 class="r-titel" id="er-titel">Automatische Erinnerungen
+            <button type="button" class="r-info" aria-label="Info: Automatische Erinnerungen" data-tip="Saldwell schickt deinen Kunden eine freundliche Erinnerung, wenn eine versendete Rechnung überfällig ist. Ohne Gebühren und ohne Zinsen. Je Rechnung kannst du die Erinnerungen pausieren."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+          </h2>
+          <p class="k-text">Freundlich und ohne Gebühren. Du musst nicht mehr selbst nachhaken.</p>
+        </div>
+
+        <p class="k-laden" id="er-laden">Wird geladen …</p>
+        <div class="r-plan" id="er-plan" hidden>
+          <p>Automatische Erinnerungen gibt es mit Saldwell Plus.</p>
+          <a class="k-link" id="er-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Plus ansehen</a>
+        </div>
+        <p class="k-text" id="er-fehler" hidden></p>
+
+        <form class="r-er-form" id="er-form" novalidate hidden>
+          <div class="r-schalter-zeile">
+            <label class="r-schalter-text" for="er-aktiv">
+              <span class="r-schalter-titel">Erinnerungen automatisch schicken</span>
+              <span class="k-klein">Nur für versendete Rechnungen, die überfällig sind.</span>
+            </label>
+            <input class="r-schalter" id="er-aktiv" type="checkbox" role="switch">
+          </div>
+
+          <div class="r-er-felder" id="er-felder">
+            <div class="r-zahl-feld">
+              <label class="k-label" for="er-erste">Erste Erinnerung</label>
+              <div class="r-zahl-eingabe">
+                <input class="k-eingabe" id="er-erste" type="number" inputmode="numeric" min="1" max="90" step="1">
+                <span class="k-klein">Tage nach Fälligkeit</span>
+              </div>
+            </div>
+            <div class="r-zahl-feld">
+              <label class="k-label" for="er-abstand">Danach alle</label>
+              <div class="r-zahl-eingabe">
+                <input class="k-eingabe" id="er-abstand" type="number" inputmode="numeric" min="1" max="60" step="1">
+                <span class="k-klein">Tage</span>
+              </div>
+            </div>
+            <div class="r-zahl-feld">
+              <label class="k-label" for="er-max">Höchstens</label>
+              <div class="r-zahl-eingabe">
+                <input class="k-eingabe" id="er-max" type="number" inputmode="numeric" min="1" max="10" step="1">
+                <span class="k-klein">Erinnerungen</span>
+              </div>
+            </div>
+            <label class="k-haken r-er-kopie"><input id="er-kopie" type="checkbox"><span>Kopie an mich</span></label>
+          </div>
+
+          <div class="r-er-fuss">
+            <p class="k-klein r-bald-zeile">Mahnstufen mit Gebühren und Zinsen <span class="r-bald">bald mit Pro</span></p>
+            <p class="k-klein r-er-status" id="er-status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+
+  <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+
+  <!-- Senden: zuerst die Prüf-Ampel, dann die E-Mail -->
+  <dialog class="r-dialog r-dialog--breit" id="dlg-senden" aria-labelledby="senden-titel">
+    <form class="r-dialog-form" id="senden-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="senden-titel">Rechnung senden</h2>
+          <p class="k-klein" id="senden-unter"></p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <section class="r-ampel" id="ampel" data-stufe="laeuft" aria-labelledby="ampel-titel" aria-live="polite">
+          <div class="r-ampel-kopf">
+            <span class="r-ampel-licht" aria-hidden="true"><span class="r-licht r-licht--rot"></span><span class="r-licht r-licht--gelb"></span><span class="r-licht r-licht--gruen"></span></span>
+            <div class="r-ampel-text">
+              <h3 class="r-ampel-titel" id="ampel-titel">Wird geprüft …</h3>
+              <p class="k-klein" id="ampel-unter"></p>
+            </div>
+          </div>
+          <ul class="r-ampel-punkte" id="ampel-punkte" hidden></ul>
+          <p class="r-ampel-sperre" id="ampel-sperre" hidden>Senden geht erst, wenn die Pflichtangaben stimmen. Eine abgeschlossene Rechnung änderst du nicht mehr: Storniere sie und schreib eine neue.</p>
+        </section>
+
+        <div class="r-felder" id="senden-felder">
+          <div class="k-feld">
+            <label class="k-label" for="senden-an">An</label>
+            <input class="k-eingabe" id="senden-an" type="email" autocomplete="off" spellcheck="false" required>
+          </div>
+          <div class="k-feld">
+            <label class="k-label" for="senden-betreff">Betreff</label>
+            <input class="k-eingabe" id="senden-betreff" type="text" maxlength="250" required>
+          </div>
+          <div class="k-feld">
+            <label class="k-label" for="senden-nachricht">Nachricht</label>
+            <textarea class="k-eingabe r-textfeld" id="senden-nachricht" rows="6"></textarea>
+          </div>
+          <fieldset class="r-anhang">
+            <legend class="k-label">Anhang
+              <button type="button" class="r-info" aria-label="Info: Anhang" data-tip="Empfohlen: ein PDF mit eingebetteter E-Rechnung (ZUGFeRD). Jeder kann es öffnen, und Buchhaltungsprogramme lesen die Daten direkt aus. Nur XML (XRechnung) brauchen vor allem Behörden."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+            </legend>
+            <div class="r-optionen">
+              <label class="r-option"><input type="radio" name="anhang" value="pdf" id="anhang-pdf" checked><span>PDF mit E-Rechnung</span></label>
+              <label class="r-option"><input type="radio" name="anhang" value="xml" id="anhang-xml"><span>Nur XML</span></label>
+              <label class="r-option"><input type="radio" name="anhang" value="beide" id="anhang-beide"><span>Beides</span></label>
+            </div>
+          </fieldset>
+          <label class="k-haken"><input id="senden-kopie" type="checkbox"><span>Kopie an mich</span></label>
+        </div>
+
+        <div class="r-plan" id="senden-plan" hidden>
+          <p id="senden-plan-text">Das geht mit Saldwell Plus.</p>
+          <a class="k-link" id="senden-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Plus ansehen</a>
+        </div>
+        <p class="r-dialog-fehler" id="senden-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" id="senden-abbrechen" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf" id="senden-knopf" disabled>Senden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Zahlung erfassen -->
+  <dialog class="r-dialog" id="dlg-zahlung" aria-labelledby="zahlung-titel">
+    <form class="r-dialog-form" id="zahlung-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="zahlung-titel">Zahlung erfassen</h2>
+          <p class="k-klein" id="zahlung-unter"></p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <div class="k-feld">
+          <label class="k-label" for="zahlung-betrag">Betrag</label>
+          <div class="r-betrag">
+            <input class="k-eingabe" id="zahlung-betrag" type="text" inputmode="decimal" autocomplete="off" aria-describedby="zahlung-hinweis">
+            <span class="r-betrag-waehrung" id="zahlung-waehrung" aria-hidden="true">€</span>
+          </div>
+          <p class="k-feld-hinweis" id="zahlung-hinweis"></p>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="zahlung-datum">Eingegangen am</label>
+          <input class="k-eingabe" id="zahlung-datum" type="date">
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="zahlung-notiz">Notiz <span class="k-optional">(optional)</span></label>
+          <input class="k-eingabe" id="zahlung-notiz" type="text" maxlength="200" autocomplete="off" placeholder="z. B. Überweisung Sparkasse">
+        </div>
+        <p class="r-dialog-fehler" id="zahlung-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf" id="zahlung-knopf">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Rückfrage: als bezahlt markieren, Erinnerung senden -->
+  <dialog class="r-dialog" id="dlg-frage" aria-labelledby="frage-titel" aria-describedby="frage-text">
+    <form class="r-dialog-form" id="frage-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="frage-titel"></h2>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <p class="k-text" id="frage-text"></p>
+        <div class="k-feld" id="frage-datum-feld" hidden>
+          <label class="k-label" for="frage-datum">Bezahlt am</label>
+          <input class="k-eingabe" id="frage-datum" type="date">
+        </div>
+        <div class="r-plan" id="frage-plan" hidden>
+          <p id="frage-plan-text">Das geht mit Saldwell Plus.</p>
+          <a class="k-link" id="frage-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Plus ansehen</a>
+        </div>
+        <p class="r-dialog-fehler" id="frage-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf" id="frage-knopf">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Verlauf: Versand und Zahlungen -->
+  <dialog class="r-dialog r-dialog--breit" id="dlg-verlauf" aria-labelledby="verlauf-titel">
+    <div class="r-dialog-form">
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="verlauf-titel">Verlauf</h2>
+          <p class="k-klein" id="verlauf-unter"></p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <section class="r-verlauf-teil" aria-labelledby="verlauf-zahlungen-titel">
+          <h3 class="r-verlauf-titel" id="verlauf-zahlungen-titel">Zahlungen</h3>
+          <ul class="r-verlauf-liste" id="verlauf-zahlungen"></ul>
+          <p class="k-klein" id="verlauf-zahlungen-leer" hidden>Noch keine Zahlung erfasst.</p>
+        </section>
+        <section class="r-verlauf-teil" aria-labelledby="verlauf-versand-titel">
+          <h3 class="r-verlauf-titel" id="verlauf-versand-titel">E-Mails</h3>
+          <ul class="r-verlauf-liste" id="verlauf-versand"></ul>
+          <p class="k-klein" id="verlauf-versand-leer" hidden>Noch nichts versendet.</p>
+        </section>
+        <p class="k-klein" id="verlauf-status" aria-live="polite"></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Schließen</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
