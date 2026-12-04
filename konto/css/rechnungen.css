@@ -4,7 +4,7 @@
 .r-raster { display: flex; flex-direction: column; gap: 16px; }
 .r-raster > .k-karte + .k-karte { margin-top: 0; }
 .r-email { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-3); }
-.r-titel { display: flex; align-items: center; gap: 2px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+.r-titel { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
 .r-zahl { text-align: right !important; font-variant-numeric: tabular-nums; }
 
 /* ---------- Kopf mit Summen ---------- */
@@ -14,7 +14,7 @@
 .r-summen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .r-summe { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface-2); }
 .r-summe dt { font-size: 13px; font-weight: 500; color: var(--text-3); }
-.r-summe dd { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
+.r-summe dd { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
 .r-summen.hat-ueberfaellige .r-summe--ueberfaellig dd { color: var(--error-text); }
 .r-summen:not(.hat-ueberfaellige) .r-summe--ueberfaellig dd { color: var(--text-3); }
 
@@ -68,8 +68,8 @@
 .r-faellig { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .r-faellig-label { display: none; }
 .r-betrag-zelle { white-space: nowrap; }
-.r-betrag-haupt { display: block; color: var(--text); font-weight: 550; }
-.r-betrag-rest { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); }
+.r-betrag-haupt { display: block; color: var(--text); font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.r-betrag-rest { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .r-status { min-width: 170px; }
 .r-zusatz { display: block; margin-top: 4px; font-size: 13px; color: var(--text-3); }
 .r-zusatz--pausiert { font-style: italic; }
@@ -275,7 +275,7 @@
 
 /* Betrag mit Währung */
 .r-betrag { position: relative; display: flex; }
-.r-betrag .k-eingabe { padding-right: 36px; text-align: right; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 550; }
+.r-betrag .k-eingabe { padding-right: 36px; text-align: right; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
 .r-betrag-waehrung { position: absolute; right: 12px; top: 50%; translate: 0 -50%; color: var(--text-3); font-size: 15px; pointer-events: none; }
 
 /* Verlauf */
@@ -286,7 +286,7 @@
 .r-verlauf-eintrag { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
 .r-verlauf-eintrag:first-child { border-top: 0; padding-top: 2px; }
 .r-verlauf-haupt { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
-.r-verlauf-betrag, .r-verlauf-was { font-size: 14px; font-weight: 550; color: var(--text); font-variant-numeric: tabular-nums; }
+.r-verlauf-betrag, .r-verlauf-was { font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .r-verlauf-fehler { margin-left: 8px; font-weight: 500; color: var(--error-text); }
 .r-mini-knopf {
   flex: none; min-height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
@@ -298,23 +298,31 @@
 .r-mini-knopf:disabled { opacity: .6; cursor: progress; }
 #verlauf-status:empty { display: none; }
 
+/* ---------- Touch und Handy: Trefferflächen mindestens 44 px ---------- */
+@media (pointer: coarse), (max-width: 640px) {
+  .r-schnell { min-height: 44px; }
+  .r-mehr { width: 44px; height: 44px; }
+  .r-filter label > span { min-height: 44px; }
+  .r-suche .k-eingabe { min-height: 44px; font-size: 16px; }
+  .r-menue-punkt { min-height: 44px; font-size: 15px; }
+  .r-schliessen { width: 44px; height: 44px; margin: -8px -10px 0 0; }
+  .r-mini-knopf { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .r-option span { min-height: 44px; padding: 0 14px; }
+  /* Schalter: das Label daneben ist mit antippbar, der Schalter selbst etwas größer */
+  .r-schalter { width: 48px; height: 28px; }
+  .r-schalter::after { width: 22px; height: 22px; }
+  .r-schalter:checked::after { translate: 20px 0; }
+}
+
 /* ---------- Mittlere Breite ---------- */
 @media (max-width: 860px) {
   .r-schnell span { display: none; }
-  .r-schnell { width: 34px; padding: 0; }
+  .r-schnell { width: max(34px, var(--tap)); padding: 0; }
   .r-status { min-width: 0; }
 }
 
-/* ---------- Handy: Rechnungen als Karten ---------- */
-@media (max-width: 640px) {
-  .r-email { display: none; }
-  .r-werkzeuge { flex-direction: column; align-items: stretch; }
-  .r-filter { display: grid; grid-template-columns: repeat(4, auto); justify-content: stretch; }
-  .r-filter label > span { justify-content: center; width: 100%; padding: 0 8px; }
-  .r-suche { flex: none; }
-  .r-summe dd { font-size: 19px; }
-  .r-er-felder { grid-template-columns: 1fr; gap: 14px; }
-
+/* ---------- Handy: Rechnungen als Karten (bis 760 px, fünf Spalten werden darunter zu eng) ---------- */
+@media (max-width: 760px) {
   .r-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .r-tabelle, .r-tabelle tbody { display: block; width: 100%; }
   .r-tabelle tr {
@@ -332,11 +340,41 @@
   .r-faellig-label { display: inline; }
   .r-aktionen-zelle { grid-column: 2; grid-row: 3; width: auto; }
   .r-schnell span { display: inline; }
-  .r-schnell { width: auto; padding: 4px 10px; }
-  .r-dialog-kopf { padding: 18px 16px 4px 20px; }
-  .r-dialog-inhalt { padding: 14px 20px 8px; }
-  .r-dialog-fuss { padding: 14px 20px 20px; }
+  .r-schnell { width: auto; padding: 4px 14px; }
 }
+
+@media (max-width: 640px) {
+  .r-email { display: none; }
+  .r-werkzeuge { flex-direction: column; align-items: stretch; }
+  .r-filter { display: grid; grid-template-columns: repeat(4, auto); justify-content: stretch; }
+  .r-filter label > span { justify-content: center; width: 100%; padding: 0 6px; }
+  .r-suche { flex: none; }
+  .r-summe dd { font-size: 19px; }
+  .r-er-felder { grid-template-columns: 1fr; gap: 14px; }
+
+  /* Dialoge: als Blatt von unten, Knöpfe fest unten und gleich breit */
+  .r-dialog, .r-dialog--breit {
+    width: 100%; max-width: 100%; margin: auto 0 0; max-height: calc(100dvh - 16px);
+    border-radius: 20px 20px 0 0; box-shadow: 0 -8px 32px -8px rgb(16 24 40 / .25);
+  }
+  .r-dialog-form { max-height: calc(100dvh - 16px); }
+  .r-dialog-kopf { padding: 18px 12px 4px 20px; }
+  .r-dialog-inhalt { padding: 14px 20px 16px; }
+  .r-dialog-fuss {
+    flex-wrap: nowrap; padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border); background: var(--surface);
+  }
+  .r-dialog-fuss .k-knopf { flex: 1 1 0; min-width: 0; }
+  .r-dialog-fuss .k-knopf:only-child { flex-basis: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .r-dialog[open] { animation: r-blatt-auf .24s var(--ease); }
+  }
+
+  /* Verlauf: Knopf unter den Text, wenn es eng wird */
+  .r-verlauf-eintrag { flex-wrap: wrap; gap: 8px 12px; }
+  .r-verlauf-haupt { flex: 1 1 180px; }
+}
+@keyframes r-blatt-auf { from { translate: 0 24px; opacity: .4; } }
 
 /* Galaxy Fold zugeklappt (280 px): alles untereinander */
 @media (max-width: 360px) {
@@ -350,10 +388,17 @@
   .r-betrag-zelle { text-align: left !important; }
   .r-betrag-haupt, .r-betrag-rest { display: inline; margin-right: 8px; }
   .r-aktionen { justify-content: flex-start; }
-  .r-menue { right: auto; left: auto; right: 0; min-width: min(220px, calc(100vw - 32px)); }
+  /* Menü über die ganze Kartenbreite, damit es nicht links aus dem Bild ragt */
+  .r-aktionen-zelle { position: relative; }
+  .r-menue-huelle { position: static; }
+  .r-menue { left: 0; right: 0; min-width: 0; }
+  .r-menue-punkt { white-space: normal; }
   .r-zahl-eingabe { flex-wrap: wrap; }
   .r-dialog-fuss { flex-direction: column-reverse; flex-wrap: nowrap; }
-  .r-dialog-fuss .k-knopf { width: 100%; }
+  .r-dialog-fuss .k-knopf { width: 100%; flex: none; }
+  .r-dialog-kopf { padding-left: 16px; }
+  .r-dialog-inhalt { padding-left: 16px; padding-right: 16px; }
+  .r-dialog-fuss { padding-left: 16px; padding-right: 16px; }
   .r-ampel { padding: 12px; }
   .r-ampel-kopf { gap: 10px; }
   .r-punkt { gap: 6px; }
