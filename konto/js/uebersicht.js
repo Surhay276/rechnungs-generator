@@ -153,7 +153,7 @@ function zeigeRechnungen(liste) {
   $('rechnungen-tabelle').hidden = zeilen.length === 0;
   $('rechnungen-liste').replaceChildren(...zeilen.map((r) => {
     const betrag = r.totalGrossCents == null ? '' : centZuText(r.totalGrossCents, r.currency || 'EUR');
-    const link = el('a', { klasse: 'k-link u-oeffnen', href: `/?rechnung=${encodeURIComponent(r.clientId)}`, text: 'Im Editor öffnen' });
+    const link = el('a', { klasse: 'k-link u-oeffnen', href: `/?rechnung=${encodeURIComponent(r.clientId)}`, text: 'Im Editor öffnen', 'data-schreibt': '' });
     link.setAttribute('aria-label', `Rechnung ${r.number || 'ohne Nummer'} im Editor öffnen`);
     return el('tr', {}, [
       el('td', { klasse: 'u-nummer', 'data-label': 'Nummer', text: r.number || 'ohne Nummer' }),
@@ -361,6 +361,8 @@ async function start() {
   $('firma').textContent = ich.company?.name || 'Deine Firma';
   $('plan').textContent = planName(ich.company?.plan);
   $('plan').hidden = !planName(ich.company?.plan);
+  // Steuerberater: Export ist der Hauptweg (schreibende Knöpfe blendet konto.css über data-schreibt aus)
+  if (ich.company?.role === 'accountant') $('export-link').classList.remove('k-knopf--zweit');
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');
