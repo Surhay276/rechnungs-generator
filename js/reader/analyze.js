@@ -1,6 +1,6 @@
 // E-Rechnungs-Leser: Ablauf von der Datei bis zum Prüfergebnis. Läuft ohne Netz, nur im Speicher.
 import { MAX_BYTES, sniffType, decodeXml, rootKind } from './detect.js?v=1';
-import { extractEmbeddedFiles, pickInvoiceXml, PdfError } from './pdf-extract.js?v=1';
+import { extractEmbeddedFiles, pickInvoiceXml, PdfError } from './pdf-extract.js?v=2';
 import { parseUBL } from './parse-ubl.js?v=1';
 import { parseCII } from './parse-cii.js?v=1';
 import { validate } from './rules.js?v=1';
@@ -36,7 +36,7 @@ export async function analyze(bytes, { name = '', parseXml }) {
     };
     if (!chosen) {
       if (info.encrypted) return fail(base, 'pdf-encrypted');
-      return fail(base, info.files.length ? 'pdf-no-invoice-xml' : 'pdf-no-xml');
+      return fail(base, info.files.length ? 'pdf-no-invoice-xml' : (info.intact === false ? 'pdf-broken' : 'pdf-no-xml'));
     }
     xmlBytes = chosen.data;
   } else if (type === 'xml') {

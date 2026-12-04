@@ -114,10 +114,12 @@ test('Leser im Browser', { skip, timeout: 240000 }, async (t) => {
       const txt = fs.readFileSync(await dl.path(), 'utf8');
       assert.match(txt, /RE-2026-0043/);
       assert.match(txt, /KoSIT/);
-      const [dj] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="report-json"]')]);
-      const json = JSON.parse(fs.readFileSync(await dj.path(), 'utf8'));
-      assert.equal(json.result.status, 'ok');
-      assert.equal(json.invoice.number, 'RE-2026-0043');
+      // Einfache Übersicht: das Wichtigste sichtbar, Details eingeklappt
+      assert.match(await page.textContent('.rd-summary'), /RE-2026-0043/);
+      assert.equal(await page.locator('.rd-more').getAttribute('open'), null);
+      assert.equal(await page.locator('.rd-doc').isVisible(), false);
+      await page.click('.rd-more > summary');
+      assert.equal(await page.locator('.rd-doc').isVisible(), true);
 
       assert.deepEqual(problems, []);
       await ctx.close();
@@ -126,6 +128,7 @@ test('Leser im Browser', { skip, timeout: 240000 }, async (t) => {
 
   await t.test('Tastatur: Dateiauswahl über Fokus und Enter erreichbar', async () => {
     const { ctx, page, problems } = await open(browser, '/de/e-rechnung-lesen/');
+    await page.bringToFront();
     await page.focus('[data-pick]');
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
     await chooser.setFiles(path.join(ROOT, 'assets/samples/muster-xrechnung-cii.xml'));

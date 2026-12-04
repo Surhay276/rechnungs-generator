@@ -25,26 +25,34 @@ try {
 
 session_name('sw_admin');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/intern/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
-session_start();
-if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }
-$csrf = (string)$_SESSION['csrf'];
-$loggedIn = !empty($_SESSION['admin']) && (int)($_SESSION['since'] ?? 0) > $now - WLA_SESSION_TTL;
 
 $origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
 $req = ['origin' => $origin === 'null' ? '' : $origin, 'referer' => (string)($_SERVER['HTTP_REFERER'] ?? '')];
 $error = '';
+$do = $method === 'POST' ? wl_str($_POST['do'] ?? '') : '';
+
+// Das Sitzungs-Cookie entsteht erst beim Anmelden (so steht es in der Datenschutzerklärung).
+// Ohne Cookie: keine Sitzung, das Login-Formular kommt ohne CSRF-Token aus. Der Login prüft
+// stattdessen streng die Herkunft (Origin oder Referer muss da sein und zu saldwell passen).
+$hasSession = isset($_COOKIE['sw_admin']) && preg_match('/^[A-Za-z0-9,-]{20,128}$/', (string)$_COOKIE['sw_admin']);
+if ($hasSession) { session_start(); }
+$csrf = $hasSession ? (string)($_SESSION['csrf'] ?? '') : '';
+$loggedIn = $hasSession && !empty($_SESSION['admin']) && (int)($_SESSION['since'] ?? 0) > $now - WLA_SESSION_TTL;
 
 try {
   if ($method === 'POST') {
-    $do = wl_str($_POST['do'] ?? '');
-    if (!hash_equals($csrf, wl_str($_POST['csrf'] ?? '')) || !wl_origin_ok($req, $cfg)) {
+    $originSeen = $req['origin'] !== '' || $req['referer'] !== '';
+    $okLogin = $do === 'login' && $originSeen && wl_origin_ok($req, $cfg);
+    $okOther = $csrf !== '' && hash_equals($csrf, wl_str($_POST['csrf'] ?? '')) && wl_origin_ok($req, $cfg);
+    if (!($okLogin || $okOther)) {
       http_response_code(403);
       echo wla_login_html($csrf, 'Sitzung abgelaufen. Bitte lade die Seite neu.', wla_configured($cfg));
       exit;
     }
     if ($do === 'logout') {
       $_SESSION = [];
-      session_regenerate_id(true);
+      session_destroy();
+      setcookie('sw_admin', '', ['expires' => time() - 3600, 'path' => '/intern/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
       header('Location: /intern/warteliste/', true, 303);
       exit;
     }
@@ -54,6 +62,7 @@ try {
       if (!$ok) {
         $error = 'Zu viele Versuche. Bitte warte eine Stunde.';
       } elseif (wla_password_ok($cfg, wl_str($_POST['password'] ?? ''))) {
+        if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
         session_regenerate_id(true);
         $_SESSION['admin'] = true;
         $_SESSION['since'] = $now;

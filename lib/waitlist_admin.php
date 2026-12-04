@@ -121,7 +121,8 @@ HTML;
 
 function wla_login_html(string $csrf, string $error, bool $configured): string {
   if (!$configured) {
-    $main = '<h1>Warteliste intern</h1><p class="lead">Der Zugang ist noch nicht eingerichtet. Trag in <code>saldwell-config.php</code> eine Zeile <code>\'admin_password\' => \'…\',</code> mit mindestens 12 Zeichen ein.</p>';
+    // Bewusst ohne Datei- oder Schlüsselnamen (öffentlich erreichbar). Anleitung: Kopf dieser Datei.
+    $main = '<h1>Warteliste intern</h1><p class="lead">Der Zugang ist noch nicht eingerichtet.</p>';
     return wla_page('Warteliste', $main);
   }
   $err = $error !== '' ? '<p class="form-status err" role="alert">' . wl_e($error) . '</p>' : '';
