@@ -17,6 +17,7 @@ Göndermeden önce kontrol edilir, ilk seferde doğru olur.
 - Ödeme için QR kod
 - Kayıt gerekmez
 - Reklamsız
+- Resmi doğrulama aracıyla test edildi
 - Veriler cihazında kalır
 - Berlin’de yapıldı
 
@@ -44,7 +45,7 @@ Ve ihtiyacın olmayan hiçbir şey.
 
 ### Yeni e-fatura
 
-Almanya’da firmaların artık kabul etmesi gereken dijital fatura. Tek tıkla hazır.
+Almanya’da firmaların artık kabul etmesi gereken dijital fatura. Tek tıkla hazır, resmi doğrulama aracıyla test edildi.
 
 ### KDV otomatik doğru
 
@@ -62,6 +63,7 @@ Gönderilen faturalar sonradan gizlice değiştirilemez.
 
 Her şey cihazında kalır. Hesap yok, reklam yok.
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
+Kayıt yok. Ücret yok.
 
 ## Zamlardan ve uzun sözleşmelerden bıktın mı?
 
@@ -108,8 +110,8 @@ süresiz
 ### Plus
 
 Zaman kazanmak isteyen serbest çalışanlar için.
-6,25 €/ ay
-Yılda 74,99 €, 32 € tasarruf
+6,25 €2,99 €/ ay
+Kurucu fiyatı: yılda 35,88 €
 [Bekleme listesine katıl](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
 - Free’deki her şey, ayrıca:
 Doğrudan e-postayla gönder
@@ -121,15 +123,15 @@ Kimin ödediğini gör
 ### Pro
 
 Ekipler ve birden fazla firma için.
-12,50 €/ ay
-Yılda 149,99 €, 65 € tasarruf
+12,50 €3,99 €/ ay
+Kurucu fiyatı: yılda 47,88 €
 [Bekleme listesine katıl](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
 - Plus’taki her şey, ayrıca:
 - 3 kullanıcıya ve 3 firmaya kadar
 - Mali müşavirin için erişim
 - Otomatik ödeme hatırlatmaları
 - Verilerini senin için taşırız
-Kurucu fiyatı: İlk 100 müşteri kalıcı olarak ayda yalnızca 6,25 € yerine 2,99 € (Plus) veya 12,50 € yerine 3,99 € (Pro) öder, yıllık ödemeyle.
+İlk 100 müşteri için kurucu fiyatı. Yeni başladığımız için bu fiyat kalıcı olarak senin. Sonrasında üstü çizili normal fiyat geçerli olur, 24 ay sabit.
 [Tüm özellikler ve fiyatlar](https://saldwell.com/tr/fiyatlar/)
 
 ## Sık sorulan sorular
@@ -152,6 +154,10 @@ PDF ve EN 16931’e göre e-fatura: XRechnung 3.0 veya ZUGFeRD (PDF/A-3).
 
 Evet, aylık ve tek tıkla. Arşivin 8 yıl boyunca ücretsiz okunabilir kalır.
 
+**Saldwell bana uymazsa ne olur?**
+
+O zaman sadece bırakırsın. Hesap yok, sözleşme yok, iptal edilecek bir şey yok. Verilerini dosya olarak indirirsin.
+
 **Plus ve Pro ne zaman geliyor?**
 
 İkisi de hazırlanıyor. Ücretsiz sürümdeki verilerini yanında götürürsün.
@@ -164,6 +170,7 @@ Doğrudan mı yazmak istersin? [kontakt@saldwell.com](mailto:kontakt@saldwell.co
 ## Fatura gitti. Kafa rahat.
 
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
+Kayıt yok. Ücret yok.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html

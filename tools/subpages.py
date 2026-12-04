@@ -99,6 +99,20 @@ def nav_ul(lang: str, url: str) -> str:
             "        </ul>")
 
 
+LANGS = {
+    "de": {"label": "Sprache", "city": "Berlin"},
+    "en": {"label": "Language", "city": "Berlin, Germany"},
+    "tr": {"label": "Dil", "city": "Berlin, Almanya"},
+}
+
+
+def lang_links(lang: str) -> str:
+    links = [("de", "https://saldwell.com/de/", "Deutsch"), ("en", "https://saldwell.com/", "English"), ("tr", "https://saldwell.com/tr/", "Türkçe")]
+    return "".join(
+        f'<li><a href="{h}" hreflang="{c}" lang="{c}"{" aria-current=\"true\"" if c == lang else ""}>{t}</a></li>'
+        for c, h, t in links)
+
+
 def footer(lang: str) -> str:
     n = NAV[lang]
     pages = "\n".join(f'          <li><a href="{h}">{t}</a></li>' for h, t in n["pages"])
@@ -125,7 +139,8 @@ def footer(lang: str) -> str:
       </nav>
     </div>
     <div class="wrap footer-bottom">
-      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay), {LANGS[lang]["city"]}</p>
+      <ul class="footer-lang" aria-label="{LANGS[lang]["label"]}">{lang_links(lang)}</ul>
     </div>
   </footer>'''
 

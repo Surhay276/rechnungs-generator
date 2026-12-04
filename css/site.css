@@ -633,3 +633,22 @@ p.price-foot { display: block; }
   .theme-spin { animation: spin-in 360ms var(--ease-out); }
   @keyframes spin-in { from { transform: rotate(-90deg) scale(.7); opacity: 0; } }
 }
+
+/* Neuro-Webdesign (12/2026): Ankerpreis, Sicherheitssignal am CTA, Sprachen im Footer, Nach oben */
+.anchor { align-self: center; color: var(--muted); font-size: 1.125rem; letter-spacing: -.02em; text-decoration-thickness: 1.5px; }
+.cta-note { margin-top: .75rem; color: var(--muted); font-size: var(--fs-small); }
+.section-cta + .cta-note { margin-top: .75rem; }
+.closing-cta { display: grid; justify-items: center; gap: .1rem; }
+.closing .cta-note { color: var(--on-band); opacity: .85; }
+@media (max-width: 699px) { .closing-cta { width: 100%; } }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; }
+.site-footer .footer-lang { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.footer-lang a { color: var(--ink-2); text-decoration: none; }
+.footer-lang a:hover, .footer-lang a[aria-current="true"] { color: var(--ink); text-decoration: underline; }
+.to-top { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); box-shadow: var(--shadow-card); cursor: pointer; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 200ms ease, transform 200ms var(--ease-out); }
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { border-color: var(--accent); color: var(--accent); }
+.to-top:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.to-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+@media print { .to-top { display: none; } }

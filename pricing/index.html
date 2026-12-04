@@ -25,10 +25,10 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=20">
+  <link rel="stylesheet" href="/css/site.css?v=21">
   <link rel="stylesheet" href="/css/pages/preise.css?v=1">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=13" defer></script>
+  <script src="/js/site.js?v=14" defer></script>
   <script src="/js/pricing.js?v=1" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Product", "name": "Saldwell", "description": "Invoices and e-invoices (XRechnung, ZUGFeRD) under German law and EU standard. Free in the browser, Plus and Pro in the works.", "url": "https://saldwell.com/pricing/", "image": "https://saldwell.com/assets/img/og.png", "brand": {"@type": "Brand", "name": "Saldwell"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://saldwell.com/app/"}, {"@type": "Offer", "name": "Plus, billed monthly", "price": "8.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "8.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=plus&billing=monthly"}, {"@type": "Offer", "name": "Plus, billed yearly", "price": "74.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "74.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=plus&billing=yearly"}, {"@type": "Offer", "name": "Pro, billed monthly", "price": "17.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "17.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=pro&billing=monthly"}, {"@type": "Offer", "name": "Pro, billed yearly", "price": "149.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "149.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=pro&billing=yearly"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Free really free for good?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Unlimited in the browser, no sign-up and no ads on your invoices. Plus and Pro are added on top, Free stays."}}, {"@type": "Question", "name": "Can I cancel Plus and Pro at any time?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, monthly with one click. Your archive then stays readable for free for 8 years. The exact terms for the yearly plan will be in the contract terms before launch. You will see them before you book anything."}}, {"@type": "Question", "name": "Are prices net or gross?", "acceptedAnswer": {"@type": "Answer", "text": "All prices are net, plus German VAT, currently 19 %. Gross that means: Plus €10.70 a month or €89.24 a year, Pro €21.41 a month or €178.49 a year."}}, {"@type": "Question", "name": "What happens when I join the waiting list?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing costs anything. As soon as Plus or Pro launches, you get an email. Only then do you decide whether to book. You can unsubscribe at any time."}}]}]</script>
 </head>
@@ -85,10 +85,10 @@
           <fieldset class="pr-billing">
             <legend class="sr-only">Choose billing</legend>
             <label><input type="radio" name="period" value="monthly"><span>Monthly</span></label>
-            <label><input type="radio" name="period" value="yearly" checked><span>Yearly <span class="save">about 30 % less</span></span></label>
+            <label><input type="radio" name="period" value="yearly" checked><span>Yearly <span class="save">up to 30 % less</span></span></label>
           </fieldset>
         </div>
-        <p class="pr-save-hint">Billed yearly, you save €32 a year with Plus and €65 with Pro.</p>
+        <p class="pr-save-hint">Billed yearly, you save €12 a year at the founder price, or €32 (Plus) and €65 (Pro) at the regular price.</p>
 
         <div class="plans pr-plans">
           <article class="plan" aria-labelledby="plan-free-h">
@@ -117,13 +117,13 @@
             <div class="pr-price">
               <div class="pr-opt" data-for="yearly">
                 <p class="pr-opt-label">Billed yearly</p>
-                <p class="plan-price"><span class="amount mono">€6.25</span><span class="per">/ month</span></p>
-                <p class="pr-opt-note">€74.99 a year instead of 12 × €8.99. You save €32.</p>
+                <p class="plan-price"><s class="anchor mono">€6.25</s><span class="amount mono">€2.99</span><span class="per">/ month</span></p>
+                <p class="pr-opt-note">Founder price: €35.88 a year. Regular price €74.99 a year.</p>
               </div>
               <div class="pr-opt" data-for="monthly">
                 <p class="pr-opt-label">Billed monthly</p>
-                <p class="plan-price"><span class="amount mono">€8.99</span><span class="per">/ month</span></p>
-                <p class="pr-opt-note">Cancel monthly.</p>
+                <p class="plan-price"><s class="anchor mono">€8.99</s><span class="amount mono">€3.99</span><span class="per">/ month</span></p>
+                <p class="pr-opt-note">Founder price. Cancel monthly.</p>
               </div>
             </div>
             <a class="btn btn-primary" href="/waitlist/?plan=plus&amp;billing=yearly" data-waitlist data-base="/waitlist/?plan=plus">Join the waiting list</a>
@@ -144,13 +144,13 @@
             <div class="pr-price">
               <div class="pr-opt" data-for="yearly">
                 <p class="pr-opt-label">Billed yearly</p>
-                <p class="plan-price"><span class="amount mono">€12.50</span><span class="per">/ month</span></p>
-                <p class="pr-opt-note">€149.99 a year instead of 12 × €17.99. You save €65.</p>
+                <p class="plan-price"><s class="anchor mono">€12.50</s><span class="amount mono">€3.99</span><span class="per">/ month</span></p>
+                <p class="pr-opt-note">Founder price: €47.88 a year. Regular price €149.99 a year.</p>
               </div>
               <div class="pr-opt" data-for="monthly">
                 <p class="pr-opt-label">Billed monthly</p>
-                <p class="plan-price"><span class="amount mono">€17.99</span><span class="per">/ month</span></p>
-                <p class="pr-opt-note">Cancel monthly.</p>
+                <p class="plan-price"><s class="anchor mono">€17.99</s><span class="amount mono">€4.99</span><span class="per">/ month</span></p>
+                <p class="pr-opt-note">Founder price. Cancel monthly.</p>
               </div>
             </div>
             <a class="btn btn-ghost" href="/waitlist/?plan=pro&amp;billing=yearly" data-waitlist data-base="/waitlist/?plan=pro">Join the waiting list</a>
@@ -249,7 +249,8 @@
       </nav>
     </div>
     <div class="wrap footer-bottom">
-      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay), Berlin, Germany</p>
+      <ul class="footer-lang" aria-label="Language"><li><a href="https://saldwell.com/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="https://saldwell.com/tr/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </div>
   </footer>
 </body>

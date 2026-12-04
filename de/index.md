@@ -17,6 +17,7 @@ Geprüft vor dem Versand, damit sie beim ersten Mal stimmt.
 - QR-Code zum Bezahlen
 - Ohne Anmeldung
 - Ohne Werbung
+- Getestet mit dem offiziellen Prüfprogramm
 - Daten bleiben auf deinem Gerät
 - Gemacht in Berlin
 
@@ -44,7 +45,7 @@ Fehlt etwas Wichtiges, sagt Saldwell es dir sofort.
 
 ### Die neue E-Rechnung
 
-Die digitale Rechnung, die Firmen jetzt annehmen müssen. Fertig mit einem Klick.
+Die digitale Rechnung, die Firmen jetzt annehmen müssen. Fertig mit einem Klick, getestet mit dem offiziellen Prüfprogramm.
 
 ### Steuer automatisch richtig
 
@@ -62,6 +63,7 @@ Verschickte Rechnungen lassen sich nicht mehr heimlich ändern.
 
 Alles bleibt auf deinem Gerät. Kein Konto, keine Werbung.
 [Kostenlos Rechnung schreiben](https://saldwell.com/app/)
+Ohne Anmeldung. Ohne Kosten.
 
 ## Genervt von Preiserhöhungen und Laufzeiten?
 
@@ -108,8 +110,8 @@ Unsere Empfehlung
 ### Plus
 
 Für Selbstständige, die Zeit sparen wollen.
-6,25 €/ Monat
-74,99 € pro Jahr, du sparst 32 €
+6,25 €2,99 €/ Monat
+Gründerpreis: 35,88 € im Jahr
 [Auf die Warteliste](https://saldwell.com/de/warteliste/?plan=plus&billing=yearly)
 - Alles aus Free, plus:
 Direkt per E-Mail senden
@@ -121,15 +123,15 @@ Sehen, wer schon bezahlt hat
 ### Pro
 
 Für Teams und mehrere Firmen.
-12,50 €/ Monat
-149,99 € pro Jahr, du sparst 65 €
+12,50 €3,99 €/ Monat
+Gründerpreis: 47,88 € im Jahr
 [Auf die Warteliste](https://saldwell.com/de/warteliste/?plan=pro&billing=yearly)
 - Alles aus Plus, plus:
 - Bis zu 3 Nutzer und 3 Firmen
 - Zugang für deinen Steuerberater
 - Mahnungen automatisch
 - Wir ziehen deine Daten für dich um
-Gründerpreis: Die ersten 100 Kunden zahlen dauerhaft nur 2,99 € statt 6,25 € (Plus) oder 3,99 € statt 12,50 € (Pro) im Monat, jährlich bezahlt.
+Gründerpreis für die ersten 100 Kunden. Weil wir gerade starten, behältst du ihn dauerhaft. Danach gilt der durchgestrichene Normalpreis, 24 Monate fest.
 [Alle Funktionen und Preise im Vergleich](https://saldwell.com/de/preise/)
 
 ## Häufige Fragen
@@ -152,6 +154,10 @@ PDF und E-Rechnung nach EN 16931: XRechnung 3.0 oder ZUGFeRD (PDF/A-3).
 
 Ja, monatlich mit einem Klick. Dein Archiv bleibt 8 Jahre kostenlos lesbar.
 
+**Was, wenn Saldwell nicht zu mir passt?**
+
+Dann gehst du einfach. Kein Konto, kein Vertrag, nichts zu kündigen. Deine Daten lädst du als Datei herunter.
+
 **Wann kommen Plus und Pro?**
 
 Beide sind in Vorbereitung. Deine Daten aus der kostenlosen Version nimmst du mit.
@@ -164,6 +170,7 @@ Lieber direkt? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 ## Rechnung raus. Kopf frei.
 
 [Kostenlos Rechnung schreiben](https://saldwell.com/app/)
+Ohne Anmeldung. Ohne Kosten.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html

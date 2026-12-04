@@ -17,6 +17,7 @@ Checked before sending, so it is right the first time.
 - QR code for payment
 - No sign-up
 - No ads
+- Tested with the official validator
 - Your data stays on your device
 - Made in Berlin
 
@@ -44,7 +45,7 @@ If something important is missing, Saldwell tells you right away.
 
 ### The new e-invoice
 
-The digital invoice German businesses must now accept. Done in one click.
+The digital invoice German businesses must now accept. Done in one click, tested with the official validator.
 
 ### VAT done right, automatically
 
@@ -62,6 +63,7 @@ Sent invoices can’t be quietly changed later.
 
 Everything stays on your device. No account, no ads.
 [Write an invoice for free](https://saldwell.com/app/)
+No sign-up. No cost.
 
 ## Tired of price hikes and lock-in contracts?
 
@@ -108,8 +110,8 @@ Our pick
 ### Plus
 
 For freelancers who want to save time.
-6,25 €/ month
-€74.99 per year, you save €32
+€6.25€2.99/ month
+Founder price: €35.88 a year
 [Join the waitlist](https://saldwell.com/waitlist/?plan=plus&billing=yearly)
 - Everything in Free, plus:
 Send straight by email
@@ -121,15 +123,15 @@ See who has already paid
 ### Pro
 
 For teams and several businesses.
-12,50 €/ month
-€149.99 per year, you save €65
+€12.50€3.99/ month
+Founder price: €47.88 a year
 [Join the waitlist](https://saldwell.com/waitlist/?plan=pro&billing=yearly)
 - Everything in Plus, plus:
 - Up to 3 users and 3 businesses
 - Access for your tax adviser
 - Automatic payment reminders
 - We move your data over for you
-Founder price: The first 100 customers pay just €2.99 instead of €6.25 (Plus) or €3.99 instead of €12.50 (Pro) a month for good, billed yearly.
+Founder price for the first 100 customers. Because we are just starting out, you keep it for good. After that, the crossed-out regular price applies, fixed for 24 months.
 [Compare all features and prices](https://saldwell.com/pricing/)
 
 ## Frequently asked questions
@@ -152,6 +154,10 @@ PDF and e-invoice under EN 16931: XRechnung 3.0 or ZUGFeRD (PDF/A-3).
 
 Yes, monthly with one click. Your archive stays readable for free for 8 years.
 
+**What if Saldwell is not right for me?**
+
+Then you simply leave. No account, no contract, nothing to cancel. You download your data as a file.
+
 **When will Plus and Pro launch?**
 
 Both are in the works. You can take your data from the free version with you.
@@ -164,6 +170,7 @@ Prefer email? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 ## Invoice sent. Mind clear.
 
 [Write an invoice for free](https://saldwell.com/app/)
+No sign-up. No cost.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
