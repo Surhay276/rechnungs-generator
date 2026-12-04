@@ -63,3 +63,126 @@
 .sw-cloud-dialog-plus { border: 1px solid var(--primary, #107569); background: var(--primary, #107569); color: var(--on-primary, #FFFFFF); }
 .sw-cloud-dialog-ok:focus-visible, .sw-cloud-dialog-plus:focus-visible { outline: none; box-shadow: var(--ring, 0 0 0 4px #CCFBEF); }
 @media (max-width: 360px) { .sw-cloud-dialog-knoepfe > * { flex: 1 1 100%; } }
+
+/* ==========================================================================
+   Phase F (bruecke-plus.js): Prüf-Ampel und Menü in der Kopfzeile, Angebots-Modus,
+   Dialog „Als wiederkehrende Rechnung“, kurze Meldung. Nutzt die Klassen der App
+   (icon-btn, btn, modal, field, input, info-btn) und ihre Farben, mit Ersatzwerten.
+   ========================================================================== */
+
+/* Ampel: kleiner Knopf mit Punkt; breit mit kurzem Text */
+.sw-ampel { width: auto; min-width: var(--tap, 40px); padding: 0 10px; gap: 7px; display: inline-flex; align-items: center; justify-content: center; font: 500 13px/1 var(--font, system-ui, sans-serif); white-space: nowrap; }
+.sw-ampel-punkt { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--border-strong, #D0D5DD); transition: background-color .3s, box-shadow .3s; }
+.sw-ampel[data-stufe="gruen"] .sw-ampel-punkt, .sw-ampel-punkt[data-stufe="gruen"] { background: var(--success-text, #067647); box-shadow: 0 0 0 3px var(--success-soft, #ECFDF3); }
+.sw-ampel[data-stufe="gelb"] .sw-ampel-punkt, .sw-ampel-punkt[data-stufe="gelb"] { background: #F79009; box-shadow: 0 0 0 3px var(--warning-soft, #FFFAEB); }
+.sw-ampel[data-stufe="rot"] .sw-ampel-punkt, .sw-ampel-punkt[data-stufe="rot"] { background: var(--error, #D92D20); box-shadow: 0 0 0 3px var(--error-soft, #FEF3F2); }
+.sw-ampel[data-stufe="laeuft"] .sw-ampel-punkt { background: var(--primary, #107569); animation: sw-cloud-puls 1.2s ease-in-out infinite; }
+.sw-ampel[data-stufe="leer"] .sw-ampel-punkt, .sw-ampel[data-stufe="fehler"] .sw-ampel-punkt { background: var(--border-strong, #D0D5DD); }
+.sw-ampel[aria-expanded="true"], .sw-mehr[aria-expanded="true"] { background: var(--surface-2, #F2F4F7); color: var(--text, #101828); }
+.sw-mehr .icon { stroke-width: 3; }
+@media (max-width: 1100px) {
+  .sw-ampel { padding: 0; width: var(--tap, 40px); }
+  .sw-ampel-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 360px) { .topbar-actions .sw-ampel, .topbar-actions .sw-mehr { width: 32px; } }
+
+/* Schwebende Fenster unter der Kopfzeile (Menü, Ampel) */
+.sw-fenster {
+  position: fixed; z-index: 45; width: max-content; max-width: calc(100vw - 16px);
+  padding: 6px; border: 1px solid var(--border, #EAECF0); border-radius: var(--radius-lg, 12px);
+  background: var(--surface, #FFFFFF); color: var(--text, #101828);
+  box-shadow: 0 12px 16px -4px rgb(16 24 40 / .08), 0 4px 6px -2px rgb(16 24 40 / .03);
+  font: 400 14px/1.45 var(--font, system-ui, sans-serif); transform-origin: top right;
+}
+@media (prefers-reduced-motion: no-preference) { .sw-fenster:not([hidden]) { animation: sw-auf .14s cubic-bezier(.2, .8, .2, 1); } }
+@keyframes sw-auf { from { opacity: 0; scale: .97; translate: 0 -4px; } }
+.sw-menue { min-width: 250px; display: flex; flex-direction: column; }
+.sw-menue-punkt {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px 0 10px; border: 0; border-radius: var(--radius-sm, 6px);
+  background: none; color: var(--text-2, #344054); font: 500 14px/1.2 var(--font, system-ui, sans-serif); text-align: left; text-decoration: none; cursor: pointer;
+}
+.sw-menue-punkt .icon { width: 17px; height: 17px; color: var(--text-3, #667085); }
+.sw-menue-punkt:hover, .sw-menue-punkt:focus-visible { outline: none; background: var(--surface-2, #F2F4F7); color: var(--text, #101828); }
+.sw-trenner { height: 1px; margin: 6px 4px; background: var(--border, #EAECF0); }
+
+.sw-ampel-fenster { width: min(380px, calc(100vw - 16px)); padding: 0; }
+.sw-ampel-kopf { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 16px; border-bottom: 1px solid var(--border, #EAECF0); }
+.sw-ampel-kopf h2 { flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; }
+.sw-ampel-schliessen { width: 36px; height: 36px; }
+.sw-ampel-schliessen .icon { width: 18px; height: 18px; }
+.sw-ampel-leer { margin: 0; padding: 14px 16px 16px; color: var(--text-2, #344054); }
+.sw-ampel-liste { list-style: none; margin: 0; padding: 6px; max-height: min(60vh, 420px); overflow: auto; }
+.sw-ampel-punkt-knopf {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: var(--radius-md, 8px);
+  background: none; color: inherit; font: inherit; text-align: left;
+}
+button.sw-ampel-punkt-knopf { cursor: pointer; }
+button.sw-ampel-punkt-knopf:hover, button.sw-ampel-punkt-knopf:focus-visible { outline: none; background: var(--surface-2, #F2F4F7); }
+.sw-ampel-punkt-knopf > .sw-ampel-punkt { margin-top: 6px; }
+.sw-ampel-punkt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.sw-ampel-punkt-text strong { font-weight: 600; color: var(--text, #101828); }
+.sw-ampel-punkt-text span { color: var(--text-2, #344054); font-size: 13px; }
+.sw-ampel-punkt-text small { color: var(--text-3, #667085); font-size: 12px; }
+
+/* Gesuchtes Feld kurz sanft hervorheben */
+.sw-gesucht { box-shadow: var(--ring, 0 0 0 4px #CCFBEF) !important; transition: box-shadow .3s; }
+
+/* Angebots-Modus: ruhige Zeile unter der Kopfzeile, kein farbiger Balken */
+.sw-leiste {
+  display: flex; align-items: center; gap: 12px; padding: 10px 24px;
+  background: var(--surface, #FFFFFF); border-bottom: 1px solid var(--border, #EAECF0); color: var(--text-2, #344054);
+  font: 400 13px/1.4 var(--font, system-ui, sans-serif);
+}
+@media (prefers-reduced-motion: no-preference) { .sw-leiste:not([hidden]) { animation: sw-auf .2s cubic-bezier(.2, .8, .2, 1); } }
+.sw-leiste-zeichen { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--surface-2, #F2F4F7); color: var(--text-2, #344054); }
+.sw-leiste-zeichen .icon { width: 16px; height: 16px; }
+.sw-leiste-text { flex: 1; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; column-gap: 6px; }
+.sw-leiste-text strong { color: var(--text, #101828); font-weight: 600; }
+.sw-leiste-nummer { font-family: var(--mono, ui-monospace, monospace); color: var(--text, #101828); }
+.sw-leiste-erklaerung { color: var(--text-3, #667085); flex-basis: 100%; }
+.sw-leiste-fertig { flex: none; }
+@media (max-width: 1100px) { .sw-leiste { padding: 8px 16px; } }
+@media (max-width: 400px) {
+  .sw-leiste { padding: 8px 12px; gap: 8px; }
+  .sw-leiste-zeichen { display: none; }
+  .sw-leiste-erklaerung { display: none; }
+}
+
+/* Dialog „Als wiederkehrende Rechnung“ (Rahmen: dialog.modal der App) */
+.sw-serie { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.sw-serie-form .field-hint:empty { display: none; }
+.sw-hinweis.ist-fehler { color: var(--error-text, #B42318); }
+.sw-zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px; }
+.sw-modi { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.sw-modi legend { margin-bottom: 6px; padding: 0; }
+.sw-modus-wahl {
+  flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; min-width: 0;
+  border: 1px solid var(--border-strong, #D0D5DD); border-radius: var(--radius-md, 8px); cursor: pointer; font-size: 14px; color: var(--text-2, #344054);
+  transition: border-color .15s, background-color .15s;
+}
+.sw-modus { display: flex; align-items: center; gap: 4px; }
+.sw-modus-wahl:hover { background: var(--surface-2, #F2F4F7); }
+.sw-modus-wahl input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--primary, #107569); }
+.sw-modus-wahl:has(input:checked) { border-color: var(--primary, #107569); background: var(--primary-soft, #F0FDF9); color: var(--text, #101828); }
+.sw-modus-wahl:has(input:focus-visible) { box-shadow: var(--ring, 0 0 0 4px #CCFBEF); }
+.sw-platzhalter { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
+.sw-platzhalter .info-btn { margin: 0; vertical-align: 0; }
+.sw-dialog-meldung:empty { display: none; }
+.sw-serie .modal-body p.field-hint { font-size: 13px; color: var(--text-3, #667085); }
+.sw-serie .btn[aria-busy="true"] { cursor: progress; opacity: .8; }
+
+/* Kurze Meldung (über der Aktionsleiste) */
+.sw-meldung {
+  position: fixed; z-index: 1000; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: max-content; max-width: calc(100vw - 24px);
+  padding: 10px 16px; border-radius: var(--radius-lg, 12px); background: #101828; color: #fff;
+  box-shadow: 0 12px 16px -4px rgb(16 24 40 / .2); font: 500 14px/1.4 var(--font, system-ui, sans-serif);
+  translate: -50% 16px; opacity: 0; pointer-events: none; transition: translate .22s cubic-bezier(.2, .8, .2, 1), opacity .22s;
+}
+.sw-meldung.ist-sichtbar { translate: -50% 0; opacity: 1; pointer-events: auto; }
+.sw-meldung a { color: #5FE9D0; font-weight: 600; }
+[data-theme="dark"] .sw-meldung { background: #F4F4F5; color: #101828; }
+[data-theme="dark"] .sw-meldung a { color: #107569; }
+@media (max-width: 1100px) { .sw-meldung { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .sw-ampel-punkt { animation: none !important; } }
+@media print { .sw-ampel, .sw-mehr, .sw-fenster, .sw-leiste, .sw-meldung, .sw-serie { display: none !important; } }

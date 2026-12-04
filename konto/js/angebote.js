@@ -1,0 +1,230 @@
+// Angebote im Konto (konto/angebote.html): Liste mit Status, Senden, Angenommen/Abgelehnt,
+// „Zur Rechnung machen“, PDF, Löschen. Felder der API: nur über angebote-felder.js.
+// Ausgabe ins DOM nur über textContent (strenge CSP).
+import { api, ApiFehler } from './api.js';
+import { centZuText } from './sync-logik.js';
+import {
+  ROUTEN, mapAngebotsListe, angebotAnzeige, angebotAktionen, angebotZusammenfassung, versandZuBody, rechnungIdAus,
+  heuteBerlin, fehlerText,
+} from './angebote-felder.js';
+import {
+  $, el, ikon, IKON, datum, istAbgemeldet, zurAnmeldung, menue, frage, meldung, zeigeFehlerMeldung, planBlock,
+  oeffneDialog, mitLadekreis,
+} from './angebote-ui.js';
+
+const SEITE = ROUTEN.seiteAngebote;
+let angebote = [];
+
+// ---------- Liste ----------
+function chip(a) {
+  const { schluessel, text } = angebotAnzeige(a, heuteBerlin());
+  return el('span', { klasse: `an-chip an-chip--${schluessel}`, text });
+}
+
+function eintrag(a) {
+  const ak = angebotAktionen(a, heuteBerlin());
+  const nummer = a.nummer || 'Ohne Nummer';
+  const betrag = a.bruttoCent == null ? '' : centZuText(a.bruttoCent, a.waehrung);
+  const meta = [a.datum ? `vom ${datum(a.datum)}` : '', a.gueltigBis ? `gültig bis ${datum(a.gueltigBis)}` : ''].filter(Boolean).join(' · ');
+
+  const knopf = {
+    rechnungOeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorRechnung(a.rechnungId) }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung öffnen' })]),
+    oeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorAngebot(a.id), 'aria-label': `${nummer} im Editor öffnen` }, [ikon(IKON.editor), el('span', { text: 'Im Editor öffnen' })]),
+    senden: (haupt) => {
+      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} senden` }, [ikon(IKON.senden), el('span', { text: 'Senden' })]);
+      k.addEventListener('click', () => oeffneVersand(a));
+      return k;
+    },
+    umwandeln: (haupt) => {
+      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} zur Rechnung machen` }, [ikon(IKON.pfeil), el('span', { text: 'Zur Rechnung machen' })]);
+      k.addEventListener('click', () => umwandeln(a, k));
+      return k;
+    },
+  };
+  // Hauptknopf nur, wenn der nächste Schritt klar ist (angenommen: zur Rechnung machen)
+  const knoepfe = ak.sichtbar.map((name, i) => knopf[name](i === 0 && a.status === 'angenommen'));
+  const imMenue = (name) => ak[name] && !ak.sichtbar.includes(name);
+  const mehr = menue(`Mehr zu ${nummer}`, [
+    imMenue('oeffnen') ? { text: 'Im Editor öffnen', ikon: IKON.editor, href: ROUTEN.editorAngebot(a.id) } : null,
+    imMenue('senden') ? { text: 'Senden', ikon: IKON.senden, aktion: () => oeffneVersand(a) } : null,
+    imMenue('umwandeln') ? { text: 'Zur Rechnung machen', ikon: IKON.pfeil, aktion: () => umwandeln(a, null) } : null,
+    { text: 'PDF herunterladen', ikon: IKON.pdf, href: ROUTEN.angebotPdf(a.id), download: true },
+    ak.angenommen ? { text: 'Als angenommen markieren', ikon: IKON.haken, aktion: () => setzeStatus(a, 'angenommen') } : null,
+    ak.abgelehnt ? { text: 'Als abgelehnt markieren', ikon: IKON.x, aktion: () => setzeStatus(a, 'abgelehnt') } : null,
+    ak.loeschen ? { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(a) } : null,
+  ]);
+
+  return el('li', { klasse: 'an-eintrag an-eintrag--zeile', 'data-id': a.id }, [
+    el('div', { klasse: 'an-eintrag-info' }, [
+      el('div', { klasse: 'an-eintrag-kopf' }, [el('span', { klasse: 'an-nummer', text: nummer }), chip(a)]),
+      el('p', { klasse: 'an-kunde', text: a.kunde || 'Noch kein Kunde' }),
+      meta ? el('p', { klasse: 'k-klein an-meta', text: meta }) : null,
+    ]),
+    el('span', { klasse: 'an-betrag', text: betrag }),
+    el('div', { klasse: 'an-eintrag-aktionen' }, [...knoepfe, mehr]),
+  ]);
+}
+
+function zeige() {
+  const leer = angebote.length === 0;
+  $('leer').hidden = !leer;
+  $('liste').hidden = leer;
+  $('liste').replaceChildren(...angebote.map(eintrag));
+  const zus = angebotZusammenfassung(angebote, heuteBerlin());
+  if (zus) $('zusammenfassung').textContent = zus;
+}
+
+async function lade() {
+  try {
+    angebote = mapAngebotsListe(await api('GET', ROUTEN.angebote));
+    zeige();
+  } catch (err) {
+    if (istAbgemeldet(err, SEITE)) return;
+    $('liste').replaceChildren();
+    if (err instanceof ApiFehler && err.status === 402) {
+      $('plan').replaceChildren(planBlock(err));
+      $('plan').hidden = false;
+      $('leer').hidden = true;
+    } else if (err instanceof ApiFehler && err.status === 404) {
+      $('leer').hidden = false;
+      $('leer-text').textContent = 'Angebote kommen bald. Sobald es so weit ist, findest du sie hier.';
+    } else {
+      $('leer').hidden = false;
+      $('leer-text').textContent = 'Deine Angebote konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
+    }
+  }
+}
+
+/** Eine Zeile nach einer Änderung kurz hervorheben (dezent). */
+function hebeHervor(id) {
+  const li = document.querySelector(`.an-eintrag[data-id="${CSS.escape(id)}"]`);
+  li?.classList.add('ist-neu');
+}
+
+// ---------- Aktionen ----------
+async function setzeStatus(a, status) {
+  try {
+    await api('POST', ROUTEN.angebotStatus(a.id), { status });
+    await lade();
+    hebeHervor(a.id);
+    meldung(status === 'angenommen' ? 'Schön! Als angenommen markiert.' : 'Als abgelehnt markiert.');
+  } catch (err) {
+    if (!istAbgemeldet(err, SEITE)) zeigeFehlerMeldung(err);
+  }
+}
+
+async function loeschen(a) {
+  const ok = await frage({
+    titel: 'Angebot löschen?',
+    text: `${a.nummer || 'Dieses Angebot'}${a.kunde ? ` für ${a.kunde}` : ''} ist danach weg.`,
+    ja: 'Löschen',
+    gefahr: true,
+  });
+  if (!ok) return;
+  try {
+    await api('DELETE', ROUTEN.angebot(a.id));
+    angebote = angebote.filter((x) => x.id !== a.id);
+    zeige();
+    meldung('Angebot gelöscht.');
+  } catch (err) {
+    if (!istAbgemeldet(err, SEITE)) zeigeFehlerMeldung(err);
+  }
+}
+
+/** Ein Klick: Rechnung anlegen, kurz bestätigen, dann im Editor öffnen. */
+async function umwandeln(a, knopfOderNull) {
+  let rechnungId = null;
+  const knopf = knopfOderNull ?? document.createElement('button');
+  await mitLadekreis(knopf, async () => {
+    try {
+      rechnungId = rechnungIdAus(await api('POST', ROUTEN.angebotUmwandeln(a.id)));
+    } catch (err) {
+      if (istAbgemeldet(err, SEITE)) return;
+      if (err instanceof ApiFehler && err.status === 409 && err.code === 'already_converted') {
+        rechnungId = rechnungIdAus(err.daten);
+        if (rechnungId) { meldung('Daraus gibt es schon eine Rechnung. Sie öffnet sich gleich.'); }
+        return;
+      }
+      zeigeFehlerMeldung(err);
+    }
+  });
+  if (!rechnungId) return;
+  const ziel = ROUTEN.editorRechnung(rechnungId);
+  knopf.replaceChildren(ikon(IKON.haken), el('span', { text: 'Rechnung angelegt' }));
+  knopf.classList.add('ist-fertig');
+  knopf.disabled = true;
+  meldung('Rechnung angelegt. Sie öffnet sich im Editor.', { href: ziel, text: 'Jetzt öffnen' });
+  setTimeout(() => location.assign(ziel), 1200);
+}
+
+// ---------- Senden ----------
+let versandAngebot = null;
+const E_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function oeffneVersand(a) {
+  versandAngebot = a;
+  $('versand-unter').textContent = [a.nummer, a.kunde].filter(Boolean).join(' · ');
+  $('versand-an').value = a.email;
+  $('versand-an').removeAttribute('aria-invalid');
+  $('versand-an-hinweis').textContent = '';
+  $('versand-betreff').value = a.nummer ? `Angebot ${a.nummer}` : 'Dein Angebot';
+  $('versand-nachricht').value = '';
+  $('versand-kopie').checked = false;
+  $('versand-meldung').textContent = '';
+  oeffneDialog($('versand'));
+  (a.email ? $('versand-nachricht') : $('versand-an')).focus();
+}
+
+$('versand-abbrechen').addEventListener('click', () => $('versand').close());
+$('versand-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const a = versandAngebot;
+  if (!a) return;
+  const an = $('versand-an').value.trim();
+  if (!E_MAIL.test(an)) {
+    $('versand-an').setAttribute('aria-invalid', 'true');
+    $('versand-an-hinweis').textContent = 'Gib eine E-Mail-Adresse ein.';
+    $('versand-an').focus();
+    return;
+  }
+  $('versand-an').removeAttribute('aria-invalid');
+  $('versand-an-hinweis').textContent = '';
+  $('versand-meldung').textContent = '';
+  await mitLadekreis($('versand-los'), async () => {
+    try {
+      await api('POST', ROUTEN.angebotVersand(a.id), versandZuBody({
+        an, betreff: $('versand-betreff').value, nachricht: $('versand-nachricht').value, kopieAnMich: $('versand-kopie').checked,
+      }));
+      $('versand').close();
+      meldung(`Gesendet an ${an}.`);
+      await lade();
+      hebeHervor(a.id);
+    } catch (err) {
+      if (istAbgemeldet(err, SEITE)) return;
+      if (err instanceof ApiFehler && err.status === 402) { $('versand').close(); zeigeFehlerMeldung(err); return; }
+      $('versand-meldung').textContent = fehlerText(err);
+    }
+  });
+});
+
+// ---------- Start ----------
+async function start() {
+  let ich;
+  try {
+    ich = await api('GET', ROUTEN.ich);
+  } catch (err) {
+    if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(SEITE); return; }
+    $('laden').hidden = true;
+    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
+    $('fehler').hidden = false;
+    return;
+  }
+  if (!ich?.user) { zurAnmeldung(SEITE); return; }
+  $('email').textContent = ich.user.email ?? '';
+  await lade();
+  $('laden').hidden = true;
+  $('bereich').hidden = false;
+  $('inhalt').removeAttribute('aria-busy');
+}
+
+start();

@@ -1,0 +1,202 @@
+/* Angebote und wiederkehrende Rechnungen (konto/angebote.html, konto/serien.html).
+   Ergänzt konto.css und nutzt deren Tokens. Ruhig: keine farbigen Balken, Farbe nur in kleinen Chips. */
+
+.an-email { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-3); }
+.an-karte { gap: 24px; }
+.an-kopfzeile { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.an-kopfzeile .k-kartenkopf { flex: 1 1 280px; min-width: 0; }
+.an-neu { flex: none; }
+
+/* ---------- Leerer Zustand ---------- */
+.an-leer { display: flex; align-items: center; gap: 16px; padding: 20px 0 4px; border-top: 1px solid var(--border); }
+.an-leer-zeichen { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--surface-2); color: var(--text-3); }
+.an-leer .k-text { max-width: 60ch; }
+.an-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+/* ---------- Liste ---------- */
+.an-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.an-liste:empty { display: none; }
+.an-eintrag {
+  display: flex; flex-direction: column; gap: 4px; padding: 18px 0; border-bottom: 1px solid var(--border);
+  transition: background-color .6s var(--ease);
+}
+.an-eintrag:last-child { border-bottom: 0; padding-bottom: 0; }
+.an-eintrag-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.an-nummer { font-family: var(--mono); font-size: 14px; color: var(--text); white-space: nowrap; }
+.an-name { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+.an-betrag { margin-left: auto; font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-kunde { font-size: 15px; font-weight: 500; color: var(--text-2); overflow-wrap: anywhere; }
+.an-meta { overflow-wrap: anywhere; }
+.an-modus-zeile { display: block; }
+.an-eintrag-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.an-eintrag-aktionen .k-knopf .k-ikon { width: 16px; height: 16px; }
+/* Angebot: links Angaben, rechts Betrag und Aktionen */
+.an-eintrag--zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "info betrag" "info aktionen"; gap: 4px 24px; align-items: start; }
+.an-eintrag--zeile .an-eintrag-info { grid-area: info; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.an-eintrag--zeile .an-betrag { grid-area: betrag; justify-self: end; margin-left: 0; }
+.an-eintrag--zeile .an-eintrag-aktionen { grid-area: aktionen; justify-content: flex-end; align-self: end; margin-top: 8px; }
+.an-eintrag.ist-pausiert .an-name, .an-eintrag.ist-pausiert .an-kunde { color: var(--text-3); }
+.k-knopf.ist-fertig { background: var(--success-soft); color: var(--success-text); border-color: var(--success-border); opacity: 1; }
+
+/* Nach einer Änderung: kurz sanft hinterlegt */
+@keyframes an-hervor { from { background: var(--primary-soft); } }
+.an-eintrag.ist-neu { animation: an-hervor 1.6s var(--ease); border-radius: var(--radius-md); }
+
+/* ---------- Status-Chips ---------- */
+.an-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 8px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text-3);
+}
+.an-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.an-chip--gesendet { background: var(--primary-soft); color: var(--primary); }
+.an-chip--angenommen, .an-chip--aktiv { background: var(--success-soft); color: var(--success-text); }
+.an-chip--abgelehnt { background: var(--error-soft); color: var(--error-text); }
+.an-chip--abgelaufen { background: var(--warning-soft); color: var(--warning-text); }
+.an-chip--umgewandelt { background: var(--surface-2); color: var(--text-2); }
+.an-chip--umgewandelt::before { width: 8px; height: 5px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; margin-top: -2px; }
+
+/* ---------- Ruhiger Fehler (kein Balken) ---------- */
+.an-ruhig-fehler { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.an-ruhig-fehler .k-ikon { width: 15px; height: 15px; margin-top: 2px; color: var(--warning-text); }
+
+/* ---------- Verlauf einer Serie ---------- */
+.an-verlauf { font-size: 13px; color: var(--text-3); }
+.an-verlauf-kopf { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; border-radius: var(--radius-sm); }
+.an-verlauf-kopf::-webkit-details-marker { display: none; }
+.an-verlauf-kopf::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .15s var(--ease); }
+.an-verlauf[open] > .an-verlauf-kopf::after { rotate: 225deg; margin-top: 3px; }
+.an-verlauf-kopf:hover { color: var(--text); }
+.an-laeufe { list-style: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+.an-lauf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.an-lauf-datum { font-variant-numeric: tabular-nums; color: var(--text-3); min-width: 10ch; }
+.an-lauf-status { color: var(--text-2); overflow-wrap: anywhere; }
+.an-lauf-status.ist-fehler { color: var(--warning-text); }
+.an-lauf-link { font-size: 13px; }
+
+/* ---------- „i“-Knopf und Sprechblase (wie in der App) ---------- */
+.an-info {
+  position: relative; flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0;
+  margin: 0 0 0 4px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
+}
+.an-info .k-ikon { width: 17px; height: 17px; }
+.an-info:hover, .an-info[aria-describedby] { color: var(--primary); }
+.an-info::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
+.an-tipp {
+  position: fixed; z-index: 1000; max-width: min(260px, calc(100vw - 16px)); padding: 8px 11px; margin: 0;
+  border-radius: 8px; background: #1D2939; color: #fff; box-shadow: 0 6px 20px rgb(16 24 40 / .2);
+  font: 500 13px/1.45 var(--font); pointer-events: none;
+}
+.an-tipp::after {
+  content: ""; position: absolute; left: calc(var(--pfeil-x, 50%) - 6px); width: 12px; height: 12px;
+  background: inherit; transform: rotate(45deg); border-radius: 2px;
+}
+.an-tipp[data-seite="oben"]::after { bottom: -5px; }
+.an-tipp[data-seite="unten"]::after { top: -5px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .an-tipp { background: #F4F4F5; color: #18181B; } }
+
+/* ---------- Menü (drei Punkte) ---------- */
+.an-menue { position: relative; }
+.an-menue-knopf {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent;
+  border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer; transition: background-color .15s, color .15s;
+}
+.an-menue-knopf:hover, .an-menue-knopf[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
+.an-menue-knopf .k-ikon { width: 18px; height: 18px; fill: currentColor; }
+.an-menue-liste {
+  position: absolute; z-index: 40; right: 0; top: calc(100% + 6px); min-width: 230px; max-width: calc(100vw - 2 * var(--rand));
+  display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .an-menue-liste:not([hidden]) { animation: an-auf .14s var(--ease); }
+}
+@keyframes an-auf { from { opacity: 0; scale: .97; translate: 0 -4px; } }
+.an-menue-punkt {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-2); font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.an-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); }
+.an-menue-punkt:hover, .an-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); }
+.an-menue-punkt.ist-gefahr, .an-menue-punkt.ist-gefahr .k-ikon { color: var(--error-text); }
+.an-menue-punkt.ist-gefahr:hover { background: var(--error-soft); }
+
+/* ---------- Dialoge ---------- */
+.an-dialog {
+  width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 28px; overflow: auto;
+  border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+.an-dialog--klein { width: min(400px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 10px; }
+.an-dialog::backdrop { background: rgb(16 24 40 / .35); }
+@media (prefers-reduced-motion: no-preference) {
+  .an-dialog[open] { animation: an-auf .18s var(--ease); }
+}
+.an-dialog-titel { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.an-dialog-knoepfe { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.an-dialog-meldung { color: var(--error-text); }
+.an-dialog-meldung:empty { display: none; }
+.an-textfeld { resize: vertical; min-height: 96px; line-height: 1.45; }
+.an-zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px; }
+select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+
+/* Modus-Auswahl */
+.an-modi { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.an-modi legend { margin-bottom: 6px; padding: 0; }
+.an-modus { display: flex; align-items: center; gap: 4px; }
+.an-modus-wahl {
+  flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; min-width: 0;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); cursor: pointer; font-size: 15px; color: var(--text-2);
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+.an-modus-wahl:hover { background: var(--surface-2); }
+.an-modus-wahl input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--primary); }
+.an-modus-wahl:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--text); }
+.an-modus-wahl:has(input:focus-visible) { box-shadow: var(--ring); }
+.an-platzhalter { display: flex; align-items: flex-start; gap: 6px; }
+.an-platzhalter .an-info { margin: 0; vertical-align: 0; }
+
+/* ---------- Kurze Meldung ---------- */
+.an-meldung {
+  position: fixed; z-index: 60; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: calc(100vw - 24px);
+  padding: 10px 16px; border-radius: var(--radius-lg); background: #101828; color: #fff; box-shadow: var(--shadow-lg);
+  font-size: 14px; font-weight: 500; translate: -50% 16px; opacity: 0; pointer-events: none;
+  transition: translate .22s var(--ease), opacity .22s var(--ease);
+}
+.an-meldung.ist-sichtbar { translate: -50% 0; opacity: 1; pointer-events: auto; }
+.an-meldung a { color: #5FE9D0; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .an-meldung { background: #F4F4F5; color: #101828; }
+  :root:not([data-theme="light"]) .an-meldung a { color: #107569; }
+}
+
+/* ---------- Kleine Bildschirme ---------- */
+@media (max-width: 760px) {
+  .an-eintrag--zeile { grid-template-areas: "info betrag" "aktionen aktionen"; gap: 4px 16px; }
+  .an-eintrag--zeile .an-eintrag-aktionen { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .an-email { display: none; }
+  .an-neu { width: 100%; }
+}
+/* Galaxy Fold zugeklappt (280 px) */
+@media (max-width: 360px) {
+  .an-eintrag--zeile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "betrag" "aktionen"; }
+  .an-eintrag--zeile .an-betrag { justify-self: start; }
+  .an-eintrag-aktionen { gap: 6px; }
+  .an-eintrag-aktionen > .k-knopf { flex: 1 1 100%; }
+  .an-eintrag-aktionen > .an-menue { margin-left: auto; }
+  .an-menue-liste { min-width: 0; width: calc(100vw - 2 * var(--rand) - 4px); }
+  .an-dialog { padding: 20px 14px; }
+  .an-dialog-knoepfe > .k-knopf { flex: 1 1 100%; }
+  .an-leer { align-items: flex-start; }
+  .an-leer-zeichen { width: 36px; height: 36px; }
+  .an-plan .k-knopf { width: 100%; }
+}
+
+@media print {
+  .an-eintrag-aktionen, .an-menue, .an-info { display: none; }
+}
