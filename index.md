@@ -94,7 +94,7 @@ Invoices between businesses in Germany. Not tax advice. Source: [German Federal 
 
 ## Start free. Stay fair.
 
-Plus and Pro are coming soon. All prices plus VAT.
+Plus and Pro are coming soon. All prices incl. VAT.
 
 ### Free
 
