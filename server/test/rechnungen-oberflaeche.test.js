@@ -62,7 +62,6 @@ test('rechnungen.html: Verweise und Imports existieren, gleiche Stile wie die an
   for (const soll of ['/konto/css/konto.css', '/konto/css/rechnungen.css', '/fonts/inter-var.woff2']) assert.ok(verweise.includes(soll), soll);
   for (const url of verweise) {
     assert.doesNotMatch(url, /^(?:https?:)?\/\//);
-    if (url === '/konto/js/firmenwahl.js' && !existsSync(dateiZu(url))) continue; // kommt aus Teil 5
     assert.ok(existsSync(dateiZu(url)), `${url} fehlt`);
   }
   for (const name of JS) {
@@ -430,12 +429,12 @@ test('Mahnung: Anfragekörper senden und pausieren', () => {
 test('Mahnung: Einstellungen lesen, prüfen und schreiben (Gebühr in Cent, ohne Gleitkomma)', () => {
   const e = M.mapEinstellungen({ mahnungen: { aktiv: 1, stufen: [{ tage: 10, gebuehrCents: 0 }, { tage: '20', gebuehrCents: 250 }, { tage: 999, gebuehrCents: 99999 }], zinsen: false, zahlungszielTage: 0, kopieAnMich: true, sprache: 'tr' }, funktionen: { mahnungen: false } });
   assert.deepEqual(e, {
-    aktiv: true, stufen: [{ tage: 10, gebuehrCents: 0 }, { tage: 20, gebuehrCents: 250 }, { tage: 180, gebuehrCents: 10000 }],
+    aktiv: true, stufen: [{ tage: 10, gebuehrCents: 0 }, { tage: 20, gebuehrCents: 250 }, { tage: 90, gebuehrCents: 2500 }],
     zinsen: false, pauschale: true, zahlungszielTage: 1, kopieAnMich: true, sprache: 'tr', erlaubt: false,
   });
   const leer = M.mapEinstellungen({});
   assert.equal(leer.aktiv, false, 'Standard aus');
-  assert.deepEqual(leer.stufen.map((s) => s.tage), [14, 28, 42]);
+  assert.deepEqual(leer.stufen.map((s) => s.tage), [7, 14, 14]);
   assert.equal(leer.zahlungszielTage, 7);
   assert.equal(leer.erlaubt, true);
 
@@ -446,15 +445,16 @@ test('Mahnung: Einstellungen lesen, prüfen und schreiben (Gebühr in Cent, ohne
     zinsen: true, pauschale: false, zahlungszielTage: 10, sprache: 'de', kopieAnMich: false,
   } });
   const fall = (stufen, ziel = '7') => M.pruefeEinstellungen({ stufen, zahlungsziel: ziel });
-  assert.equal(fall([{ tage: '14' }, { tage: '10' }, { tage: '42' }]).feld, 'tage-2', 'Stufen aufsteigend');
+  assert.ok(fall([{ tage: '14' }, { tage: '10' }, { tage: '14' }]).werte, 'Abstände dürfen gleich oder kleiner sein');
+  assert.equal(fall([{ tage: '14' }, { tage: '91' }, { tage: '42' }]).feld, 'tage-2');
   assert.equal(fall([{ tage: '0' }, { tage: '10' }, { tage: '42' }]).feld, 'tage-1');
-  assert.equal(fall([{ tage: '14', gebuehr: '100,01' }, { tage: '28' }, { tage: '42' }]).feld, 'gebuehr-1');
+  assert.equal(fall([{ tage: '14', gebuehr: '25,01' }, { tage: '28' }, { tage: '42' }]).feld, 'gebuehr-1');
   assert.equal(fall([{ tage: '14', gebuehr: 'abc' }, { tage: '28' }, { tage: '42' }]).feld, 'gebuehr-1');
   assert.equal(fall([{ tage: '14' }, { tage: '28' }, { tage: '42' }], '0').feld, 'ziel');
   assert.equal(M.gebuehrAlsEingabe(0), '');
   assert.equal(M.gebuehrAlsEingabe(250), '2,50');
   assert.equal(M.einstellungenKurz(leer), 'Automatische Mahnungen sind aus.');
-  assert.equal(M.einstellungenKurz({ ...leer, aktiv: true }), 'Automatisch nach 14, 28 und 42 Tagen.');
+  assert.equal(M.einstellungenKurz({ ...leer, aktiv: true }), 'Automatisch, im Abstand von 7, 14 und 14 Tagen.');
 });
 
 test('kannMahnen: nur versendete, überfällige Rechnungen mit offenem Betrag', () => {

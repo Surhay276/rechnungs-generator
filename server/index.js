@@ -10,6 +10,7 @@ import { createMailer } from './mail/index.js';
 import { erstelleZeitplan } from './plus/zeitplan.js';
 import { erinnerungenLauf } from './zahlung/index.js';
 import { serienLauf } from './serien/index.js';
+import { mahnungenLauf } from './mahnung/index.js';
 
 async function main() {
   ladeEnvDatei();
@@ -35,7 +36,7 @@ async function main() {
 
   const mailer = createMailer(process.env);
 
-  // Plus-Funktionen: Erinnerungen und wiederkehrende Rechnungen im Hintergrund (alle 15 Minuten,
+  // Plus- und Pro-Funktionen: Erinnerungen, Mahnungen und wiederkehrende Rechnungen im Hintergrund (alle 15 Minuten,
   // nach Anfragen und per POST /api/intern/zeitplan mit ZEITPLAN_TOKEN). ZEITPLAN_AUS=1 schaltet ab.
   let zeitplan = null;
   if (db && process.env.ZEITPLAN_AUS !== '1') {
@@ -45,6 +46,7 @@ async function main() {
       jobs: [
         { name: 'serien', lauf: (pool, ctx) => serienLauf(pool, { ...ctx, versenden }) },
         { name: 'erinnerungen', lauf: (pool, ctx) => erinnerungenLauf(pool, { ...ctx, mailer }) },
+        { name: 'mahnungen', lauf: (pool, ctx) => mahnungenLauf(pool, { ...ctx, mailer }) },
       ],
     });
   }

@@ -116,15 +116,15 @@ test('einladung.html: Passwort wie bei der Registrierung, Anmeldelink mit Rücks
   assert.match(e, /location\.replace\('\/konto\/'\)/);
 });
 
-test('Firmenwahl: im Kopf von index, angebote, serien, archiv, team; nicht in rechnungen.html', () => {
+test('Firmenwahl: im Kopf aller angemeldeten Konto-Seiten, nicht auf Einladung und Anmelden', () => {
   const zeile = '<script type="module" src="/konto/js/firmenwahl.js"></script>';
-  for (const name of ['index.html', 'angebote.html', 'serien.html', 'archiv.html', 'team.html']) {
+  for (const name of ['index.html', 'angebote.html', 'serien.html', 'archiv.html', 'team.html', 'rechnungen.html', 'export.html']) {
     const H = html(name);
     assert.equal(H.split(zeile).length - 1, 1, name);
     assert.ok(H.indexOf(zeile) < H.indexOf('</head>'), name);
     assert.match(H, /class="k-kopf-aktionen"/, name);
   }
-  for (const name of ['rechnungen.html', 'einladung.html', 'anmelden.html']) assert.ok(!html(name).includes(zeile), name);
+  for (const name of ['einladung.html', 'anmelden.html']) assert.ok(!html(name).includes(zeile), name);
   const f = js('firmenwahl.js');
   assert.match(f, /querySelector\('\.k-kopf-aktionen'\)/);
   assert.match(f, /dataset\.rolle/);
@@ -147,8 +147,8 @@ test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe si
   assert.ok((js('serien.js').match(/data-schreibt/g) ?? []).length >= 4);
   assert.match(js('archiv.js'), /a-luecke-form', novalidate: '', 'data-schreibt'/);
   assert.match(js('uebersicht.js'), /'data-schreibt'/);
-  // rechnungen.html und export.html gehören Teil 6
-  assert.doesNotMatch(html('rechnungen.html'), /data-schreibt|firmenwahl/);
+  // rechnungen.html und export.html markieren ihre schreibenden Knöpfe ebenfalls
+  assert.match(html('rechnungen.html'), /data-schreibt/);
 });
 
 test('Skripte: kein innerHTML, keine Gedankenstriche, API über api.js, Pfade nur in team-logik.js', () => {

@@ -15,6 +15,10 @@ import { versandPlugin, versendeRechnung } from './versand/index.js';
 import { zahlungPlugin } from './zahlung/index.js';
 import { angebotePlugin } from './angebote/index.js';
 import { serienPlugin } from './serien/index.js';
+import { firmenPlugin, rollenPlugin } from './firmen/index.js';
+import { teamPlugin } from './team/index.js';
+import { datevPlugin } from './datev/index.js';
+import { mahnungPlugin } from './mahnung/index.js';
 import { timingSafeEqual } from 'node:crypto';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
@@ -142,6 +146,9 @@ export async function buildApp(opts = {}) {
     await app.register(kontoPlugin, {
       pool, mailer: opts.mailer ?? null, appOrigin: opts.appOrigin ?? null, production,
     });
+    // Rollen (Phase G): Steuerberater nur lesend. Muss direkt nach dem Konto-Plugin stehen,
+    // damit der Hook für alle danach registrierten Routen gilt.
+    await app.register(rollenPlugin);
     // Konto-Seiten unter /konto/ und Cloud-Brücke im Editor (nur auf dem Server, web/ bleibt unverändert)
     await app.register(kontoSeitenPlugin, { kontoRoot, webRoot });
     // Cloud-Daten (TP13) und Umzug (TP14) brauchen die Datenbank
@@ -157,6 +164,11 @@ export async function buildApp(opts = {}) {
       await app.register(zahlungPlugin, { pool, mailer });
       await app.register(angebotePlugin, { pool, mailer });
       await app.register(serienPlugin, { pool, versenden: plusVersenden(pool, mailer) });
+      // Pro-Funktionen (Phase G): Firmen, Team, DATEV-Export, Mahnungen
+      await app.register(firmenPlugin, { pool });
+      await app.register(teamPlugin, { pool, mailer, appOrigin: opts.appOrigin ?? null, production });
+      await app.register(datevPlugin, { pool });
+      await app.register(mahnungPlugin, { pool, mailer });
     }
   }
 

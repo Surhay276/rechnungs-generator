@@ -194,8 +194,8 @@ export async function teamPlugin(app, opts = {}) {
     const konto = sitzung?.konto ?? {
       user: { id: user.id, email: user.email, locale: user.locale, emailVerified: true }, company: null,
     };
-    // Solange ladeKonto die aktive Firma der Sitzung noch nicht kennt, hier setzen
-    if (konto.company?.id !== firma.id) konto.company = firma;
+    // ladeKonto liest die aktive Firma aus der Sitzung; nur ohne Sitzung hier setzen
+    if (!sitzung) konto.company = firma;
     return konto;
   }
 

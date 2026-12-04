@@ -153,17 +153,19 @@ export function mapEinstellungen(antwort) {
   };
 }
 
-/** Körper für PUT /api/datev/einstellungen: unbekannte Felder bleiben, unsere werden gesetzt. */
-export function einstellungenKoerper(roh, e) {
+/**
+ * Körper für PUT /api/datev/einstellungen (server/datev/README.md): flach, nur die Felder dieser Seite.
+ * Der Server ändert nur die geschickten Felder, Erlöskonten und Co. bleiben also erhalten.
+ * debitoren heißt dort 'sammel' | 'kunde', die Nummern sind Zahlen (leer = null).
+ */
+export function einstellungenKoerper(_roh, e) {
+  const zahl = (v) => { const z = nurZiffern(v); return z ? Number(z) : null; };
   return {
-    datev: {
-      ...(roh && typeof roh === 'object' ? roh : {}),
-      beraternummer: nurZiffern(e.beraternummer),
-      mandantennummer: nurZiffern(e.mandantennummer),
-      kontenrahmen: KONTENRAHMEN.includes(e.kontenrahmen) ? e.kontenrahmen : 'SKR03',
-      debitoren: DEBITOREN.includes(e.debitoren) ? e.debitoren : 'sammelkonto',
-      zahlungen: Boolean(e.zahlungen),
-    },
+    beraternummer: zahl(e.beraternummer),
+    mandantennummer: zahl(e.mandantennummer),
+    kontenrahmen: KONTENRAHMEN.includes(e.kontenrahmen) ? e.kontenrahmen : 'SKR03',
+    debitoren: e.debitoren === 'jeKunde' ? 'kunde' : 'sammel',
+    zahlungen: Boolean(e.zahlungen),
   };
 }
 

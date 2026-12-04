@@ -14,6 +14,7 @@ und den **Server** (Fastify + MySQL) für Konten. Node 22, `"type": "module"`.
 | `shared/` | Reine Logik ohne DOM, läuft im Browser und in Node: money, tax, calc, invoice, einvoice, pdf, invoice-pdf, view, validate, checks, girocode, dates, numbering, color, fx, lock, samples, `vendor/` (QR), `assets/`, `fonts/` |
 | `server/` | Fastify-App (`index.js` Einstieg, `app.js`, `config.js` liest nur Umgebungsvariablen), Tests in `server/test/` |
 | `server/auth/`, `server/mail/`, `server/daten/`, `server/import/` | Phase D: Konto (Sitzungen, scrypt, CSRF), E-Mail (nodemailer, Vorlagen DE/EN/TR), Cloud-Daten mit Free-Grenze, Umzug (Sicherung, Kunden-CSV aus sevdesk/Lexware). `server/lib/` mit IDs und Fehlern |
+| `server/firmen/`, `server/team/`, `server/datev/`, `server/mahnung/` | Phase G (Pro): aktive Firma und Rollen-Hook (Steuerberater nur lesend), Team-Einladungen, DATEV-Export, Mahnstufen mit Verzugszinsen. Vertrag: `server/pro/README.md`. Basiszinssatz in `server/mahnung/zinsen.js` jeweils zum 1.1. und 1.7. nachtragen |
 | `konto/` | Konto-Seiten unter `/konto/` (nur Server, nicht Teil der Gratis-App). `server/konto-seiten.js` fügt beim Ausliefern von `/` die Cloud-Brücke (`konto/js/cloud-bruecke.js`) ein; `web/index.html` bleibt unverändert |
 | `server/db/` | Datenbank: Verbindung (`pool.js`), `migrations/`, Runner, Tests in `server/db/test/` |
 | `tests/` | Unit-Tests mit `node:test` für App und Shared-Logik, `fixtures/` (u. a. Referenz-Hashes der Gratis-App) |

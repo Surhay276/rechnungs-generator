@@ -119,12 +119,13 @@ export const pauseKoerper = (pausiert) => ({ pausiert: Boolean(pausiert) });
 
 // ---------- Mapping: Einstellungen ----------
 export const GRENZEN = Object.freeze({
-  tage: { min: 1, max: 180 },
-  zahlungszielTage: { min: 1, max: 60, standard: 7 },
-  gebuehrCents: { min: 0, max: 10000 }, // höchstens 100 €: nur echte Kosten
+  // wie server/mahnung (README): tage 1 bis 90, Zahlungsziel 1 bis 30, Gebühr bis 25 €
+  tage: { min: 1, max: 90 },
+  zahlungszielTage: { min: 1, max: 30, standard: 7 },
+  gebuehrCents: { min: 0, max: 2500 }, // höchstens 25 €: nur echte Kosten
 });
 export const STANDARD_STUFEN = Object.freeze([
-  { tage: 14, gebuehrCents: 0 }, { tage: 28, gebuehrCents: 0 }, { tage: 42, gebuehrCents: 0 },
+  { tage: 7, gebuehrCents: 0 }, { tage: 14, gebuehrCents: 0 }, { tage: 14, gebuehrCents: 0 },
 ]);
 
 const begrenzt = (v, { min, max }, ersatz) => Math.min(max, Math.max(min, ganz(v, ersatz)));
@@ -173,22 +174,19 @@ export function einstellungenKoerper(e) {
  */
 export function pruefeEinstellungen(eingabe) {
   const stufen = [];
-  let vorher = 0;
   for (let i = 0; i < eingabe.stufen.length; i += 1) {
     const s = eingabe.stufen[i];
     const tageText = text(s.tage).trim();
     const tage = /^\d+$/.test(tageText) ? Number(tageText) : NaN;
-    if (!(tage >= GRENZEN.tage.min && tage <= GRENZEN.tage.max)) return { fehler: `Bitte für die ${i + 1}. Mahnung eine Zahl von 1 bis 180.`, feld: `tage-${i + 1}` };
-    if (tage <= vorher) return { fehler: `Die ${i + 1}. Mahnung braucht mehr Tage als die Stufe davor.`, feld: `tage-${i + 1}` };
-    vorher = tage;
+    if (!(tage >= GRENZEN.tage.min && tage <= GRENZEN.tage.max)) return { fehler: `Bitte für die ${i + 1}. Mahnung eine Zahl von 1 bis 90.`, feld: `tage-${i + 1}` };
     const gebuehrText = text(s.gebuehr).trim();
     const cent = gebuehrText === '' ? 0 : centAusText(gebuehrText);
-    if (cent == null || cent > GRENZEN.gebuehrCents.max) return { fehler: 'Die Gebühr darf höchstens 100,00 € sein.', feld: `gebuehr-${i + 1}` };
+    if (cent == null || cent > GRENZEN.gebuehrCents.max) return { fehler: 'Die Gebühr darf höchstens 25,00 € sein.', feld: `gebuehr-${i + 1}` };
     stufen.push({ tage, gebuehrCents: cent });
   }
   const zielText = text(eingabe.zahlungsziel).trim();
   const ziel = /^\d+$/.test(zielText) ? Number(zielText) : NaN;
-  if (!(ziel >= GRENZEN.zahlungszielTage.min && ziel <= GRENZEN.zahlungszielTage.max)) return { fehler: 'Bitte ein Zahlungsziel von 1 bis 60 Tagen.', feld: 'ziel' };
+  if (!(ziel >= GRENZEN.zahlungszielTage.min && ziel <= GRENZEN.zahlungszielTage.max)) return { fehler: 'Bitte ein Zahlungsziel von 1 bis 30 Tagen.', feld: 'ziel' };
   return {
     werte: {
       aktiv: Boolean(eingabe.aktiv), stufen, zinsen: Boolean(eingabe.zinsen), pauschale: Boolean(eingabe.pauschale),
@@ -204,7 +202,8 @@ export const gebuehrAlsEingabe = (cent) => (cent > 0 ? centAlsEingabe(cent) : ''
 export function einstellungenKurz(e) {
   if (!e?.aktiv) return 'Automatische Mahnungen sind aus.';
   const t = e.stufen.map((s) => s.tage);
-  return `Automatisch nach ${t.slice(0, -1).join(', ')} und ${t[t.length - 1]} Tagen.`;
+  // tage zählen ab der letzten Erinnerung bzw. der Mahnung davor (server/mahnung/README.md)
+  return `Automatisch, im Abstand von ${t.slice(0, -1).join(', ')} und ${t[t.length - 1]} Tagen.`;
 }
 
 /** Darf diese Rechnung gemahnt werden? Versendet, etwas offen, überfällig. */

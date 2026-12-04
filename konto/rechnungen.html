@@ -354,7 +354,7 @@
           </div>
           <div class="r-posten" id="mahnung-zinsen-zeile">
             <dt>Verzugszinsen
-              <button type="button" class="r-info" id="mahnung-zinsen-info" aria-label="Info: Verzugszinsen" data-tip="Nach § 288 BGB: Basiszinssatz plus 9 Prozentpunkte bei Firmen, plus 5 bei Privatkunden. Gerechnet taggenau ab dem Tag nach der Fälligkeit."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+              <button type="button" class="r-info" id="mahnung-zinsen-info" aria-label="Info: Verzugszinsen" data-tip="Nach § 288 BGB: Basiszinssatz plus 9 Prozentpunkte bei Firmen, plus 5 bei Privatkunden. Gerechnet taggenau, bei Firmen ab dem Tag nach der Fälligkeit, bei Privatkunden ab der ersten Mahnung."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
               <span class="r-posten-zusatz" id="mahnung-zinssatz"></span>
             </dt>
             <dd id="mahnung-zinsen"></dd>
@@ -432,7 +432,7 @@
               <tr>
                 <th scope="col">Stufe</th>
                 <th scope="col">Nach Tagen
-                  <button type="button" class="r-info" aria-label="Info: Nach Tagen" data-tip="Tage nach der Fälligkeit, ab denen die Stufe frühestens rausgeht."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+                  <button type="button" class="r-info" aria-label="Info: Nach Tagen" data-tip="So viele Tage nach der letzten Erinnerung oder der Mahnung davor geht die Stufe frühestens raus."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
                 </th>
                 <th scope="col">Gebühr
                   <button type="button" class="r-info" aria-label="Info: Gebühr" data-tip="Erlaubt sind nur echte Kosten wie Porto und Druck, meist 1 bis 3 €. Für die erste Mahnung, die den Verzug erst auslöst, besser keine Gebühr."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
@@ -442,17 +442,17 @@
             <tbody>
               <tr>
                 <th scope="row">1. Mahnung</th>
-                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-1">1. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-1" type="number" inputmode="numeric" min="1" max="180" step="1"></td>
+                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-1">1. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-1" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
                 <td><span class="r-stufe-label" aria-hidden="true">Gebühr</span><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-1">Gebühr 1. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-1" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
               </tr>
               <tr>
                 <th scope="row">2. Mahnung</th>
-                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-2">2. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-2" type="number" inputmode="numeric" min="1" max="180" step="1"></td>
+                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-2">2. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-2" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
                 <td><span class="r-stufe-label" aria-hidden="true">Gebühr</span><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-2">Gebühr 2. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-2" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
               </tr>
               <tr>
                 <th scope="row">3. Mahnung</th>
-                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-3">3. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-3" type="number" inputmode="numeric" min="1" max="180" step="1"></td>
+                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-3">3. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-3" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
                 <td><span class="r-stufe-label" aria-hidden="true">Gebühr</span><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-3">Gebühr 3. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-3" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
               </tr>
             </tbody>
@@ -467,7 +467,7 @@
           <div class="r-zahl-feld">
             <label class="k-label" for="me-ziel">Zahlungsziel der Mahnung</label>
             <div class="r-zahl-eingabe">
-              <input class="k-eingabe" id="me-ziel" type="number" inputmode="numeric" min="1" max="60" step="1">
+              <input class="k-eingabe" id="me-ziel" type="number" inputmode="numeric" min="1" max="30" step="1">
               <span class="k-klein">Tage</span>
             </div>
           </div>

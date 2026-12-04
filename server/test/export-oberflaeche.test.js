@@ -53,7 +53,6 @@ test('export.html: Verweise und Imports existieren', () => {
   for (const soll of ['/konto/css/konto.css', '/konto/css/rechnungen.css', '/konto/css/export.css']) assert.ok(verweise.includes(soll), soll);
   for (const url of verweise) {
     assert.doesNotMatch(url, /^(?:https?:)?\/\//);
-    if (url === '/konto/js/firmenwahl.js' && !existsSync(dateiZu(url))) continue; // kommt aus Teil 5
     assert.ok(existsSync(dateiZu(url)), `${url} fehlt`);
   }
   for (const name of JS) {
@@ -178,7 +177,7 @@ test('Pfade: Vorschau, Export, Exporte, Einstellungen', () => {
 });
 
 test('mapEinstellungen und einstellungenKoerper: eigene Felder setzen, fremde behalten', () => {
-  const e = X.mapEinstellungen({ datev: { beraternummer: '1234567', mandantennummer: 42, kontenrahmen: 'skr04', debitoren: 'personenkonten', zahlungen: 1, erloeskonten: { '19': 8400 } } });
+  const e = X.mapEinstellungen({ einstellungen: { beraternummer: '1234567', mandantennummer: 42, kontenrahmen: 'skr04', debitoren: 'personenkonten', zahlungen: 1, erloeskonten: { '19': 8400 } } });
   assert.equal(e.beraternummer, '1234567');
   assert.equal(e.mandantennummer, '42');
   assert.equal(e.kontenrahmen, 'SKR04');
@@ -188,9 +187,10 @@ test('mapEinstellungen und einstellungenKoerper: eigene Felder setzen, fremde be
   const leer = X.mapEinstellungen({});
   assert.deepEqual([leer.kontenrahmen, leer.debitoren, leer.zahlungen, leer.vollstaendig], ['SKR03', 'sammelkonto', false, false]);
   assert.equal(X.mapEinstellungen({ beraternummer: '1001' }).vollstaendig, false, 'ohne Mandantennummer');
-  const k = X.einstellungenKoerper(e.roh, { beraternummer: ' 12 345 ', mandantennummer: '7', kontenrahmen: 'SKR03', debitoren: 'sammelkonto', zahlungen: false });
-  assert.deepEqual(k, { datev: { beraternummer: '12345', mandantennummer: '7', kontenrahmen: 'SKR03', debitoren: 'sammelkonto', zahlungen: false, erloeskonten: { '19': 8400 } } });
-  assert.equal(X.einstellungenKoerper(null, { kontenrahmen: 'SKR99', debitoren: 'x' }).datev.kontenrahmen, 'SKR03');
+  const k = X.einstellungenKoerper(e.roh, { beraternummer: ' 12 345 ', mandantennummer: '7', kontenrahmen: 'SKR03', debitoren: 'jeKunde', zahlungen: false });
+  assert.deepEqual(k, { beraternummer: 12345, mandantennummer: 7, kontenrahmen: 'SKR03', debitoren: 'kunde', zahlungen: false });
+  const k2 = X.einstellungenKoerper(null, { kontenrahmen: 'SKR99', debitoren: 'x', beraternummer: '' });
+  assert.deepEqual([k2.kontenrahmen, k2.debitoren, k2.beraternummer], ['SKR03', 'sammel', null]);
   assert.deepEqual(X.pruefeNummern({ beraternummer: '1234', mandantennummer: '1' }), {});
   assert.deepEqual(X.pruefeNummern({ beraternummer: '', mandantennummer: '' }), {}, 'leer darf gespeichert werden');
   assert.ok(X.pruefeNummern({ beraternummer: '123' }).beraternummer);
