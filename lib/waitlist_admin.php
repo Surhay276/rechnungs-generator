@@ -143,6 +143,7 @@ function wla_entry(PDO $pdo, int $id): ?array {
 function wla_delete(PDO $pdo, int $id): bool {
   $st = $pdo->prepare('DELETE FROM waitlist WHERE id = ?');
   $st->execute([$id]);
+  $pdo->prepare('DELETE FROM waitlist_mailing_sent WHERE entry_id = ?')->execute([$id]); // auch das Versandprotokoll
   return $st->rowCount() === 1;
 }
 

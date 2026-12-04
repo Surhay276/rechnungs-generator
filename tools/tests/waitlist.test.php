@@ -495,6 +495,8 @@ $id2 = wla_mailing_start($pdo, 'Zweite', 'Text', $T0 + 30);
 $p = wla_mailing_batch($pdo, $cfg, $id2, $T0 + 31);
 check($p['sent'] === 0 && $p['failed'] === 2 && $p['open'] === 0, 'Fehlgeschlagene Mails gezählt, nicht wiederholt');
 check(count(wla_mailings($pdo)) === 2, 'Verlauf der Rundmails');
+wla_delete($pdo, 1);
+check((int)$pdo->query('SELECT COUNT(*) FROM waitlist_mailing_sent WHERE entry_id = 1')->fetchColumn() === 0, 'Entfernen löscht auch das Versandprotokoll');
 $html = wla_mail_preview_html('tok', 2, 'Betreff <i>', 'Text', "Text <script>", '', null);
 check(strpos($html, '&lt;script&gt;') !== false && strpos($html, '<script>') === false && strpos($html, 'Jetzt an 2 Personen senden') !== false, 'Vorschau escaped');
 check(strpos(wla_mail_preview_html('tok', 2, 'B', 'T', 'T', '', ['id' => 1]), 'gibt es schon') !== false, 'Vorschau warnt bei schon gesendeter Rundmail');
