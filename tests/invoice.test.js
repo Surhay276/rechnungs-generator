@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toXRechnung, toCII, xmlText, invoiceTotals, finalizeInvoice, isLocked, settingsFor, copyAsDraft, createStorno, formatAddress, taxInEUR,
-} from '../js/invoice.js';
-import { sampleSettings, sampleInvoice } from '../scripts/samples.mjs';
+} from '../shared/invoice.js';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs';
 
 const ctx = { context: { today: '2026-11-27' } };
 const xml = (inv = sampleInvoice(), s = sampleSettings(), profile = 'xrechnung') => toCII(inv, s, { profile, ...ctx });

@@ -4,8 +4,8 @@ import {
   checkInvoice, validateInvoiceFields, validateXRechnungFields, checkName, checkStreet, checkZip, checkCity, nameError,
   vatIdError, isValidTaxNumber, leitwegIdError, isValidIBAN, formatIBAN, nextInvoiceNumber, numberPatternError, sequenceOf,
   addDays, dueDate, isValidIsoDate, guessLegalForm, epcPayload,
-} from '../js/invoice.js';
-import { sampleSettings, sampleInvoice } from '../scripts/samples.mjs';
+} from '../shared/invoice.js';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs';
 
 const ctx = { today: '2026-11-27' };
 const fields = (issues) => issues.map((e) => e.field);

@@ -2,13 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { calculateTotals, invoiceTotals, toCII } from '../js/invoice.js';
-import { buildInvoiceView, pdfFileName } from '../js/view.js';
-import { createInvoicePdf } from '../js/invoice-pdf.js';
-import { parseFont, wrapText, Font } from '../js/pdf.js';
-import { sampleSettings, sampleInvoice } from '../scripts/samples.mjs';
+import { calculateTotals, invoiceTotals, toCII } from '../shared/invoice.js';
+import { buildInvoiceView, pdfFileName } from '../shared/view.js';
+import { createInvoicePdf } from '../shared/invoice-pdf.js';
+import { parseFont, wrapText, Font } from '../shared/pdf.js';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs';
 
-const font = (w) => readFileSync(new URL(`../fonts/inter-pdf-${w}.ttf`, import.meta.url));
+const font = (w) => readFileSync(new URL(`../shared/fonts/inter-pdf-${w}.ttf`, import.meta.url));
 const fonts = { regular: font(400), semibold: font(600), bold: font(700) };
 
 async function render(mutate = () => {}) {
@@ -97,7 +97,7 @@ test('Dateiname des PDFs: nur unproblematische Zeichen', () => {
   assert.equal(pdfFileName({ number: '', customer: { name: '' } }), 'Rechnung');
 });
 
-const icc = readFileSync(new URL('../assets/sRGB.icc', import.meta.url));
+const icc = readFileSync(new URL('../shared/assets/sRGB.icc', import.meta.url));
 
 test('ZUGFeRD: PDF/A-3 mit eingebetteter E-Rechnung und passenden Metadaten', async () => {
   const settings = sampleSettings();

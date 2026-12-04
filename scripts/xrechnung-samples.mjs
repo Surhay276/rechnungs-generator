@@ -6,8 +6,8 @@
  */
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { toCII, invoiceTotals, createStorno } from '../js/invoice.js';
-import { sampleSettings, sampleInvoice } from './samples.mjs';
+import { toCII, invoiceTotals, createStorno } from '../shared/invoice.js';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs';
 
 const out = process.argv[2] ?? 'xrechnung-out';
 const withPdf = process.argv.includes('--pdf');
@@ -108,16 +108,16 @@ export const variants = {
 };
 
 const context = { today: '2026-11-27' };
-const fonts = withPdf ? Object.fromEntries([['regular', 400], ['semibold', 600], ['bold', 700]].map(([k, w]) => [k, readFileSync(new URL(`../fonts/inter-pdf-${w}.ttf`, import.meta.url))])) : null;
-const { buildInvoiceView } = withPdf ? await import('../js/view.js') : {};
-const { createInvoicePdf } = withPdf ? await import('../js/invoice-pdf.js') : {};
+const fonts = withPdf ? Object.fromEntries([['regular', 400], ['semibold', 600], ['bold', 700]].map(([k, w]) => [k, readFileSync(new URL(`../shared/fonts/inter-pdf-${w}.ttf`, import.meta.url))])) : null;
+const { buildInvoiceView } = withPdf ? await import('../shared/view.js') : {};
+const { createInvoicePdf } = withPdf ? await import('../shared/invoice-pdf.js') : {};
 
 for (const [name, [settings, invoice]] of Object.entries(variants)) {
   writeFileSync(join(out, `${name}.xml`), toCII(invoice, settings, { profile: 'xrechnung', context }));
   if (withPdf) {
     const xml = toCII(invoice, settings, { profile: 'en16931', context });
     const view = buildInvoiceView(invoice, settings, invoiceTotals(invoice, settings), { color: '#1D2939', head: 'filled' });
-    const pdf = await createInvoicePdf(view, { fonts, iccProfile: readFileSync(new URL('../assets/sRGB.icc', import.meta.url)), einvoice: { xml, conformance: 'EN 16931' } });
+    const pdf = await createInvoicePdf(view, { fonts, iccProfile: readFileSync(new URL('../shared/assets/sRGB.icc', import.meta.url)), einvoice: { xml, conformance: 'EN 16931' } });
     mkdirSync(join(out, 'zugferd'), { recursive: true });
     writeFileSync(join(out, 'zugferd', `${name}.pdf`), pdf);
   }

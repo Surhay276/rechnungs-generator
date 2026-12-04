@@ -1,0 +1,74 @@
+# CLAUDE.md
+
+Hinweise für künftige Claude-Sitzungen in diesem Repository.
+
+Saldwell: Rechnungen und E-Rechnungen (XRechnung, ZUGFeRD) für DE/EU, nach §14 UStG und GoBD.
+Es gibt zwei Teile: die **Gratis-App** im Browser (Vanilla-JS, ES-Module, ohne Abhängigkeiten)
+und den **Server** (Fastify + MySQL) für Konten. Node 22, `"type": "module"`.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `web/` | Oberfläche der Gratis-App: `index.html`, `404.html`, `version.json`, `css/`, `fonts/`, `docs/` (Bilder), `js/` mit DOM-/UI-Modulen (app, boot, ui, preview, export, settings-panel, archive-panel, address, store, originals) |
+| `shared/` | Reine Logik ohne DOM, läuft im Browser und in Node: money, tax, calc, invoice, einvoice, pdf, invoice-pdf, view, validate, checks, girocode, dates, numbering, color, fx, lock, samples, `vendor/` (QR), `assets/`, `fonts/` |
+| `server/` | Fastify-App (`index.js` Einstieg, `app.js`, `config.js` liest nur Umgebungsvariablen), Tests in `server/test/` |
+| `server/db/` | Datenbank: Verbindung (`pool.js`), `migrations/`, Runner, Tests in `server/db/test/` |
+| `tests/` | Unit-Tests mit `node:test` für App und Shared-Logik, `fixtures/` (u. a. Referenz-Hashes der Gratis-App) |
+| `scripts/` | Beispiele, KoSIT-/veraPDF-Auswertung, Versionsnummer, `build-static.mjs`, `check-app-unchanged.mjs` |
+
+### Import-Regel
+
+- Module in `web/js/` importieren Shared-Module immer mit `../../shared/<name>.js`.
+  Das löst im Dateisystem und im Browser gleich auf: unter GitHub Pages (`/web/js/../../shared` → `/shared`)
+  und am Server (liefert `web/` unter `/` und `shared/` unter `/shared/` aus).
+- Shared-Module untereinander: `./<name>.js`. Shared-Module importieren nie aus `web/` oder `server/`.
+- Tests importieren aus `../shared/` bzw. `../web/js/`.
+- Für statische Kopien schreibt `scripts/build-static.mjs` die Pfade um (siehe unten). Nie von Hand.
+
+## Befehle
+
+```bash
+npm install
+npm start                 # Server: http://127.0.0.1:3000 (liest optional .env)
+npm run dev               # Server mit --watch
+npm test                  # Unit-Tests (tests/*.test.js)
+npm run test:server       # Server-Tests
+npm run test:db           # Datenbank-Tests
+npm run db:migrate        # Migrationen ausführen (braucht DB_* Variablen)
+npm run build:static      # statische Gratis-App nach dist/
+npm run check:app         # Gratis-App unverändert? (SHA-256 der Beispiel-XML/PDFs gegen Referenz)
+```
+
+E-Rechnungen prüfen wie in der CI (`.github/workflows/ci.yml`):
+
+```bash
+# KoSIT-Validator (XRechnung 3.0), braucht Java 21 und Validator + Konfiguration aus ci.yml
+node scripts/xrechnung-samples.mjs xrechnung-out
+java -jar validationtool-1.5.0-standalone.jar -s config/scenarios.xml -r config -o reports xrechnung-out/*.xml
+node scripts/check-kosit-reports.mjs reports "$(ls xrechnung-out/*.xml | wc -l)"
+
+# veraPDF (PDF/A-3b), Image-Prüfsumme wie in ci.yml
+node scripts/xrechnung-samples.mjs zugferd-out --pdf
+docker run --rm -v "$PWD/zugferd-out/zugferd:/data" verapdf/cli@sha256:<siehe ci.yml> --flavour 3b --format text /data/ > verapdf.txt
+node scripts/check-verapdf.mjs verapdf.txt "$(ls zugferd-out/zugferd/*.pdf | wc -l)"
+```
+
+## Regeln
+
+- **Keine Secrets** in Code, Tests, Commits oder Doku. Nur Umgebungsvariablen; `.env.example` enthält nur Platzhalter, `.env` wird nie committet.
+- **Datenbank `u351395996_surhay_admin` nie anfassen**: nicht lesen, nicht migrieren, nicht als Test-DB nutzen. Test und Produktion haben jeweils eine eigene Datenbank. Aus der App immer `DB_HOST=127.0.0.1`.
+- **Strenge CSP** bleibt: keine Inline-Skripte, keine Inline-Event-Handler, keine externen Skripte; Ausgabe ins DOM nur über `textContent`.
+- **Geld in Cent** (ganze Zahlen), Preise und Mengen in Zehntausendsteln, Produkte als `BigInt`. Nie mit Gleitkomma rechnen.
+- **Gratis-App bleibt byte-gleich**: gleiche Optik, gleiche PDFs und XML bis aufs Byte. Vor jedem Commit, der `web/` oder `shared/` berührt: `npm test` und `npm run check:app`.
+- **Texte** auf Deutsch, Nutzer in der Du-Form, **keine Gedankenstriche** (lieber Punkt, Komma oder Doppelpunkt). Code-Kommentare auf Deutsch wie im Bestand.
+- `package.json` nur bewusst ändern; der Browser-Teil bekommt keine Abhängigkeiten.
+- Deploy des Servers: siehe `DEPLOY.md`.
+
+## Gratis-App auf saldwell.com/app aktualisieren
+
+1. `npm run build:static` erzeugt `dist/` = Inhalt von `web/` plus `shared/` als `dist/shared/`; `../../shared/` in `dist/js/*.js` wird zu `../shared/`.
+2. `npm run check:app` muss grün sein.
+3. Inhalt von `dist/` in den Website-Branch `claude/project-thread-tkxmhf` unter `app/` kopieren (alten Inhalt von `app/` vorher ersetzen).
+4. Dort in `app/index.html` die Adressen anpassen: `canonical`, `og:url`, `og:image`, `og:image:secure_url`, `twitter:image` und `image_src` zeigen auf `https://surhay276.github.io/rechnungs-generator/…` und müssen auf `https://saldwell.com/app/…` umgestellt werden.
+5. Lokal prüfen (z. B. statischen Server im Website-Ordner starten, `/app/` öffnen, PDF und XML exportieren), dann über den Website-Branch veröffentlichen.

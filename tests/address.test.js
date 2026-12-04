@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { matchScore, splitStreet, searchStreets } from '../js/address.js';
+import { matchScore, splitStreet, searchStreets } from '../web/js/address.js';
 
 test('Adresse: Straße und Hausnummer trennen', () => {
   assert.deepEqual(splitStreet('Sonnenallee 18'), { name: 'Sonnenallee', number: '18' });

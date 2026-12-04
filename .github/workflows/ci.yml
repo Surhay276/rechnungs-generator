@@ -22,6 +22,91 @@ jobs:
           node-version: 22
       - run: npm test
 
+  server:
+    name: Server-Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run test:server
+
+  datenbank:
+    name: Datenbank (MySQL 8)
+    runs-on: ubuntu-latest
+    # Nur Testwerte für den Wegwerf-Container dieses Jobs, keine echten Zugangsdaten
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: saldwell_ci
+      DB_PASSWORD: ci-nur-fuer-test
+      DB_NAME: saldwell_ci
+    services:
+      mysql:
+        image: mysql:8.0.40
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-nur-fuer-test
+          MYSQL_DATABASE: saldwell_ci
+          MYSQL_USER: saldwell_ci
+          MYSQL_PASSWORD: ci-nur-fuer-test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -u root -pci-root-nur-fuer-test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Migrationen ausführen
+        run: npm run db:migrate
+      - name: Migrationen erneut ausführen (muss idempotent sein)
+        run: npm run db:migrate
+      - run: npm run test:db
+
+  statisch:
+    name: Statischer Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run build:static
+      - name: Ergebnis prüfen
+        run: |
+          test -f dist/index.html
+          test -d dist/shared
+          if grep -rn '\.\./\.\./shared/' dist/js; then
+            echo "dist/js enthält noch ../../shared/" >&2
+            exit 1
+          fi
+
+  gratis-app:
+    name: Gratis-App unverändert
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check:app
+
   e-rechnung:
     name: E-Rechnung prüfen (KoSIT-Validator, XRechnung 3.0 / EN 16931)
     runs-on: ubuntu-latest

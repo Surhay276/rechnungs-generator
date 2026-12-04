@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchRate } from '../js/fx.js';
-import { invoiceTotals, centsInEUR } from '../js/invoice.js';
-import { buildInvoiceView } from '../js/view.js';
-import { sampleSettings, sampleInvoice } from '../scripts/samples.mjs';
+import { fetchRate } from '../shared/fx.js';
+import { invoiceTotals, centsInEUR } from '../shared/invoice.js';
+import { buildInvoiceView } from '../shared/view.js';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs';
 
 test('Kurs: EZB-Referenzkurs zum Rechnungsdatum, Zukunft → aktueller Kurs, Ausfall wird gemeldet', async (t) => {
   const calls = [];
