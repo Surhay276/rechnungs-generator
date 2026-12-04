@@ -202,7 +202,7 @@ def footer(lang: str, path: str) -> str:
       <nav aria-label="{esc(c['f_legal'])}">
         <ul>
           {legal}
-          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+          <li><a href="mailto:contact@saldwell.com">contact@saldwell.com</a></li>
         </ul>
       </nav>
     </div>
@@ -251,7 +251,7 @@ def page(m: dict, body_main: str, ld: list) -> str:
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=19">
+  <link rel="stylesheet" href="/css/site.css?v=20">
   <link rel="stylesheet" href="/css/pages/ratgeber.css?v={CSS_V}">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>

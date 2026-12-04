@@ -6,6 +6,7 @@ SRC = 'de/index.html'
 T = {
  'en': {
  '<a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-primary" href="/waitlist/?plan=plus&amp;billing=yearly">Join the waitlist</a>',
+ '<a class="btn btn-ghost btn-sm" href="/de/warteliste/">Warteliste</a>': '<a class="btn btn-ghost btn-sm" href="/waitlist/">Waitlist</a>',
  '<a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-ghost" href="/waitlist/?plan=pro&amp;billing=yearly">Join the waitlist</a>',
  '<a class="text-link" href="/de/preise/">Alle Funktionen und Preise im Vergleich</a>': '<a class="text-link" href="/pricing/">Compare all features and prices</a>',
  '<a class="text-link" href="/de/ratgeber/e-rechnungspflicht/">Was ab 2025, 2027 und 2028 gilt</a>': '<a class="text-link" href="/guide/e-invoicing-mandate/">What applies from 2025, 2027 and 2028</a>',
@@ -153,7 +154,7 @@ T = {
  'Ich habe die <a href="/datenschutz.html#kontakt">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verarbeitet werden.': 'I have read the <a href="/datenschutz.html#kontakt">privacy policy (German)</a> and agree that my details are processed to answer my request.',
  'Nachricht senden': 'Send message',
  'Danke! Deine Nachricht ist angekommen. Wir melden uns bald.': 'Thank you! Your message has arrived. We’ll be in touch soon.',
- 'Das hat leider nicht geklappt. Schreib uns bitte direkt an service@surhay.de.': 'Sorry, that didn’t work. Please email us at service@surhay.de.',
+ 'Das hat leider nicht geklappt. Schreib uns bitte direkt an contact@saldwell.com.': 'Sorry, that didn’t work. Please email us at contact@saldwell.com.',
  'Bitte fülle Name, E-Mail und Nachricht aus.': 'Please fill in your name, email and message.',
  'Bitte bestätige noch die Datenschutzerklärung.': 'Please confirm the privacy policy.',
  'Wird gesendet …': 'Sending …',
@@ -162,6 +163,7 @@ T = {
  },
  'tr': {
  '<a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-primary" href="/tr/bekleme-listesi/?plan=plus&amp;billing=yearly">Bekleme listesine katıl</a>',
+ '<a class="btn btn-ghost btn-sm" href="/de/warteliste/">Warteliste</a>': '<a class="btn btn-ghost btn-sm" href="/tr/bekleme-listesi/">Bekleme listesi</a>',
  '<a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly">Auf die Warteliste</a>': '<a class="btn btn-ghost" href="/tr/bekleme-listesi/?plan=pro&amp;billing=yearly">Bekleme listesine katıl</a>',
  '<a class="text-link" href="/de/preise/">Alle Funktionen und Preise im Vergleich</a>': '<a class="text-link" href="/tr/fiyatlar/">Tüm özellikler ve fiyatlar</a>',
  '<a class="text-link" href="/de/ratgeber/e-rechnungspflicht/">Was ab 2025, 2027 und 2028 gilt</a>': '<a class="text-link" href="/tr/rehber/e-fatura-zorunlulugu/">2025, 2027 ve 2028’den itibaren neler geçerli</a>',
@@ -309,7 +311,7 @@ T = {
  'Ich habe die <a href="/datenschutz.html#kontakt">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verarbeitet werden.': '<a href="/datenschutz.html#kontakt">Gizlilik politikasını (Almanca)</a> okudum ve bilgilerimin talebimi yanıtlamak için işlenmesini kabul ediyorum.',
  'Nachricht senden': 'Mesajı gönder',
  'Danke! Deine Nachricht ist angekommen. Wir melden uns bald.': 'Teşekkürler! Mesajın ulaştı. Yakında dönüş yapacağız.',
- 'Das hat leider nicht geklappt. Schreib uns bitte direkt an service@surhay.de.': 'Maalesef olmadı. Lütfen doğrudan service@surhay.de adresine yaz.',
+ 'Das hat leider nicht geklappt. Schreib uns bitte direkt an contact@saldwell.com.': 'Maalesef olmadı. Lütfen doğrudan contact@saldwell.com adresine yaz.',
  'Bitte fülle Name, E-Mail und Nachricht aus.': 'Lütfen ad, e-posta ve mesajı doldur.',
  'Bitte bestätige noch die Datenschutzerklärung.': 'Lütfen gizlilik politikasını onayla.',
  'Wird gesendet …': 'Gönderiliyor …',

@@ -25,11 +25,11 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=19">
+  <link rel="stylesheet" href="/css/site.css?v=20">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=2" defer></script>
+  <script src="/js/waitlist.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -47,6 +47,7 @@
           <li><a href="/guide/">Guide</a></li>
           <li><a href="/switch/">Switch</a></li>
           <li><a href="/#kontakt">Contact</a></li>
+          <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/waitlist/" aria-current="page">Waitlist</a></li>
           <li class="nav-cta"><a class="btn btn-primary" href="/app/">Write an invoice for free</a></li>
         </ul>
       </nav>
@@ -86,16 +87,16 @@
           </div>
         </div>
 
-        <form class="contact-form wl-form" id="anmelden" action="/warteliste.php?action=subscribe" method="post" data-waitlist novalidate data-msgs="{&quot;ok&quot;: &quot;Almost done! Please confirm the link in your email.&quot;, &quot;email&quot;: &quot;Please enter a valid email address.&quot;, &quot;consent&quot;: &quot;Please tick the consent box.&quot;, &quot;rate&quot;: &quot;Too many attempts in a short time. Please try again later.&quot;, &quot;err&quot;: &quot;Sorry, that didn’t work. Please try again later or email us at service@surhay.de.&quot;, &quot;sending&quot;: &quot;Sending …&quot;}" aria-labelledby="wl-form-h">
+        <form class="contact-form wl-form" id="anmelden" action="/warteliste.php?action=subscribe" method="post" data-waitlist novalidate data-msgs="{&quot;ok&quot;: &quot;Almost done! Please confirm the link in your email.&quot;, &quot;email&quot;: &quot;Please enter a valid email address.&quot;, &quot;consent&quot;: &quot;Please tick the consent box.&quot;, &quot;rate&quot;: &quot;Too many attempts in a short time. Please try again later.&quot;, &quot;err&quot;: &quot;Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.&quot;, &quot;sending&quot;: &quot;Sending …&quot;}" aria-labelledby="wl-form-h">
           <h2 id="wl-form-h" class="wl-form-h">Join the waitlist</h2>
           <p class="wl-nojs-error" id="fehler-email" role="alert">Please enter a valid email address.</p>
           <p class="wl-nojs-error" id="fehler-consent" role="alert">Please tick the consent box.</p>
           <p class="wl-nojs-error" id="fehler-rate" role="alert">Too many attempts in a short time. Please try again later.</p>
-          <p class="wl-nojs-error" id="fehler-plan" role="alert">Sorry, that didn’t work. Please try again later or email us at service@surhay.de.</p>
-          <p class="wl-nojs-error" id="fehler-send" role="alert">Sorry, that didn’t work. Please try again later or email us at service@surhay.de.</p>
-          <p class="wl-nojs-error" id="fehler-server" role="alert">Sorry, that didn’t work. Please try again later or email us at service@surhay.de.</p>
-          <p class="wl-nojs-error" id="fehler-origin" role="alert">Sorry, that didn’t work. Please try again later or email us at service@surhay.de.</p>
-          <p class="wl-nojs-error" id="fehler-method" role="alert">Sorry, that didn’t work. Please try again later or email us at service@surhay.de.</p>
+          <p class="wl-nojs-error" id="fehler-plan" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-send" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-server" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-origin" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-method" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
           <input type="hidden" name="lang" value="en">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="field"><label for="wl-mail">Email</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
@@ -116,7 +117,6 @@
           </fieldset>
           <label class="check"><input type="checkbox" name="consent" value="1" required><span>I want to join the waitlist. I agree that Saldwell stores my email address to tell me about the launch of Plus and Pro and the founder price. I can unsubscribe at any time with the link in every email. Details in the <a href="/datenschutz.html#warteliste">privacy policy (German)</a>.</span></label>
           <button class="btn btn-primary btn-lg" type="submit">Join the waitlist</button>
-          <p class="wl-note">We will send you an email with a link. You are only on the list after you click it.</p>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
       </div>
@@ -188,7 +188,7 @@
           <li><a href="/impressum.html">Legal notice (German)</a></li>
           <li><a href="/datenschutz.html">Privacy policy (German)</a></li>
           <li><a href="/nutzungsbedingungen.html">Terms of use (German)</a></li>
-          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+          <li><a href="mailto:contact@saldwell.com">contact@saldwell.com</a></li>
         </ul>
       </nav>
     </div>

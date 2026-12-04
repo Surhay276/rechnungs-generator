@@ -134,7 +134,7 @@ Gründerpreis: Die ersten 100 Kunden zahlen für Plus 4,99 € im Monat (jährli
 
 ## Häufige Fragen
 
-Noch etwas offen? [service@surhay.de](mailto:service@surhay.de)
+Noch etwas offen? [contact@saldwell.com](mailto:contact@saldwell.com)
 
 **Ist Saldwell wirklich kostenlos?**
 
@@ -159,11 +159,11 @@ Beide sind in Vorbereitung. Deine Daten aus der kostenlosen Version nimmst du mi
 ## Schreib uns.
 
 Wir antworten persönlich, meist am nächsten Werktag.
-Lieber direkt? [service@surhay.de](mailto:service@surhay.de)
+Lieber direkt? [contact@saldwell.com](mailto:contact@saldwell.com)
 
 ## Rechnung raus. Kopf frei.
 
 [Kostenlos Rechnung schreiben](https://saldwell.com/app/)
 
 ---
-Contact: service@surhay.de · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
+Contact: contact@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html

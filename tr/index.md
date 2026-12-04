@@ -134,7 +134,7 @@ Kurucu fiyatı: İlk 100 müşteri Plus için ayda 4,99 € öder (yıllık), ka
 
 ## Sık sorulan sorular
 
-Başka sorun mu var? [service@surhay.de](mailto:service@surhay.de)
+Başka sorun mu var? [contact@saldwell.com](mailto:contact@saldwell.com)
 
 **Saldwell gerçekten ücretsiz mi?**
 
@@ -159,11 +159,11 @@ Evet, aylık ve tek tıkla. Arşivin 8 yıl boyunca ücretsiz okunabilir kalır.
 ## Bize yaz.
 
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
-Doğrudan mı yazmak istersin? [service@surhay.de](mailto:service@surhay.de)
+Doğrudan mı yazmak istersin? [contact@saldwell.com](mailto:contact@saldwell.com)
 
 ## Fatura gitti. Kafa rahat.
 
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
 
 ---
-Contact: service@surhay.de · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
+Contact: contact@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
