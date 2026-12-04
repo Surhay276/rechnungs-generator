@@ -39,11 +39,12 @@ NAV = {
                   ("/de/ratgeber/", "Ratgeber"), ("/de/wechseln/", "Wechseln"), ("/de/#kontakt", "Kontakt")],
         "wait": ("/de/warteliste/", "Warteliste"),
         "cta": "Kostenlos Rechnung schreiben",
-        "claim": "Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.",
+        "claim": "E&#8209;Rechnungen in 2 Minuten, vor dem Versand geprüft. Nach deutschem Recht und EU&#8209;Norm, gemacht in Berlin.",
+        "reply": "Antwort meist am nächsten Werktag.",
         "pages_label": "Seiten", "legal_label": "Rechtliches", "home_label": "Saldwell Startseite",
-        "pages": [("/de/", "Startseite"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
-                  ("/de/ratgeber/", "Ratgeber"), ("/de/wechseln/", "Wechseln"), ("/de/warteliste/", "Warteliste"),
-                  ("/ueber-uns.html", "Über uns"), ("/kontakt.html", "Kontakt"), ("/app/", "Zur App")],
+        "pages": [("/app/", "Kostenlos starten"), ("/de/", "Startseite"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
+                  ("/de/ratgeber/", "Ratgeber"), ("/de/wechseln/", "Wechseln"),
+                  ("/ueber-uns.html", "Über uns"), ("/kontakt.html", "Kontakt"), ("/de/warteliste/", "Warteliste für Plus und Pro")],
         "legal": [("/impressum.html", "Impressum"), ("/datenschutz.html", "Datenschutz"),
                   ("/nutzungsbedingungen.html", "Nutzungsbedingungen")],
     },
@@ -53,11 +54,12 @@ NAV = {
                   ("/guide/", "Guide"), ("/switch/", "Switch"), ("/#kontakt", "Contact")],
         "wait": ("/waitlist/", "Waitlist"),
         "cta": "Write an invoice for free",
-        "claim": "Invoices under German law and EU standard. Made in Berlin.",
+        "claim": "E&#8209;invoices in 2 minutes, checked before you send. Under German law and EU standard, made in Berlin.",
+        "reply": "Reply usually the next working day.",
         "pages_label": "Pages", "legal_label": "Legal", "home_label": "Saldwell home",
-        "pages": [("/", "Home"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
-                  ("/guide/", "Guide"), ("/switch/", "Switch"), ("/waitlist/", "Waitlist"),
-                  ("/about/", "About us"), ("/contact/", "Contact"), ("/app/", "Open the app")],
+        "pages": [("/app/", "Start for free"), ("/", "Home"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
+                  ("/guide/", "Guide"), ("/switch/", "Switch"),
+                  ("/about/", "About us"), ("/contact/", "Contact"), ("/waitlist/", "Waitlist for Plus and Pro")],
         "legal": [("/imprint/", "Legal notice"), ("/privacy/", "Privacy policy"),
                   ("/terms/", "Terms of use")],
     },
@@ -67,11 +69,12 @@ NAV = {
                   ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"), ("/tr/#kontakt", "İletişim")],
         "wait": ("/tr/bekleme-listesi/", "Bekleme listesi"),
         "cta": "Ücretsiz fatura oluştur",
-        "claim": "Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.",
+        "claim": "2 dakikada e&#8209;faturalar, göndermeden önce kontrol edilir. Alman hukuku ve AB standardına uygun, Berlin’de yapıldı.",
+        "reply": "Cevap genelde bir sonraki iş günü.",
         "pages_label": "Sayfalar", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
-        "pages": [("/tr/", "Ana sayfa"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
-                  ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi"),
-                  ("/tr/hakkimizda/", "Hakkımızda"), ("/tr/iletisim/", "İletişim"), ("/app/", "Uygulamaya git")],
+        "pages": [("/app/", "Ücretsiz başla"), ("/tr/", "Ana sayfa"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
+                  ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"),
+                  ("/tr/hakkimizda/", "Hakkımızda"), ("/tr/iletisim/", "İletişim"), ("/tr/bekleme-listesi/", "Plus ve Pro için bekleme listesi")],
         "legal": [("/tr/kunye/", "Künye"), ("/tr/gizlilik/", "Gizlilik"),
                   ("/tr/kullanim-kosullari/", "Kullanım koşulları")],
     },
@@ -125,6 +128,7 @@ def footer(lang: str) -> str:
           <span>Saldwell</span>
         </a>
         <p class="footer-claim">{n["claim"]}</p>
+        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>{n["reply"]}</p>
       </div>
       <nav aria-label="{n["pages_label"]}">
         <ul>
@@ -134,7 +138,6 @@ def footer(lang: str) -> str:
       <nav aria-label="{n["legal_label"]}">
         <ul>
 {legal}
-          <li><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a></li>
         </ul>
       </nav>
     </div>
