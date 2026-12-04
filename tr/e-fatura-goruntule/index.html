@@ -25,12 +25,12 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=26">
-  <link rel="stylesheet" href="/css/pages/reader.css?v=3">
+  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/pages/reader.css?v=4">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=17" defer></script>
+  <script src="/js/site.js?v=18" defer></script>
   <script type="module" src="/js/reader/main.js?v=2"></script>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saldwell e-fatura görüntüleyici", "url": "https://saldwell.com/tr/e-fatura-goruntule/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "browserRequirements": "JavaScript destekli güncel tarayıcı", "inLanguage": "tr", "isAccessibleForFree": true, "description": "XRechnung (UBL, CII) ve ZUGFeRD/Factur-X dosyalarını tarayıcıda oku ve kontrol et. Dosya cihazında kalır.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz (Surhay)", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "E-fatura görüntüleyici ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Kayıt yok, sınır yok, reklam yok."}}, {"@type": "Question", "name": "Faturam bir yere yükleniyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Okuma ve kontrol yalnızca tarayıcında çalışır. Dosya cihazından çıkmaz ve hiçbir şey kaydetmeyiz."}}, {"@type": "Question", "name": "Hangi dosyaları açabilirim?", "acceptedAnswer": {"@type": "Answer", "text": "UBL veya CII olarak XRechnung, PDF veya XML olarak ZUGFeRD 2.x ve Factur-X. ZUGFeRD 1.0 gösterilir, ancak yalnızca hesaplamalar kontrol edilir. En fazla 20 MB."}}, {"@type": "Question", "name": "Her şey yeşilse faturam kesin geçerli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Kesin değil. En önemli kuralları kontrol ediyoruz. XRechnung için resmî kontrol KoSIT doğrulayıcısıdır."}}, {"@type": "Question", "name": "Hata bulunursa ne yapmalıyım?", "acceptedAnswer": {"@type": "Answer", "text": "Gönderene haber ver ve kontrol raporunu ekle. Fatura böylece düzeltilebilir."}}]}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saldwell e-fatura görüntüleyici", "url": "https://saldwell.com/tr/e-fatura-goruntule/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "browserRequirements": "JavaScript destekli güncel tarayıcı", "inLanguage": "tr", "isAccessibleForFree": true, "description": "XRechnung (UBL, CII) ve ZUGFeRD/Factur-X dosyalarını tarayıcıda oku ve kontrol et. Dosya cihazında kalır.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz - Surhay", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "E-fatura görüntüleyici ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Kayıt yok, sınır yok, reklam yok."}}, {"@type": "Question", "name": "Faturam bir yere yükleniyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Okuma ve kontrol yalnızca tarayıcında çalışır. Dosya cihazından çıkmaz ve hiçbir şey kaydetmeyiz."}}, {"@type": "Question", "name": "Hangi dosyaları açabilirim?", "acceptedAnswer": {"@type": "Answer", "text": "UBL veya CII olarak XRechnung, PDF veya XML olarak ZUGFeRD 2.x ve Factur-X. ZUGFeRD 1.0 gösterilir, ancak yalnızca hesaplamalar kontrol edilir. En fazla 20 MB."}}, {"@type": "Question", "name": "Her şey yeşilse faturam kesin geçerli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Kesin değil. En önemli kuralları kontrol ediyoruz. XRechnung için resmî kontrol KoSIT doğrulayıcısıdır."}}, {"@type": "Question", "name": "Hata bulunursa ne yapmalıyım?", "acceptedAnswer": {"@type": "Answer", "text": "Gönderene haber ver ve kontrol raporunu ekle. Fatura böylece düzeltilebilir."}}]}]</script>
 </head>
 <body>
   <a class="skip-link" href="#main">İçeriğe geç</a>
@@ -153,7 +153,7 @@
           <li><a href="/app/">Ücretsiz başla</a></li>
           <li><a href="/tr/">Ana sayfa</a></li>
           <li><a href="/tr/fiyatlar/">Fiyatlar</a></li>
-          <li><a href="/tr/e-fatura-goruntule/">E-fatura kontrol</a></li>
+          <li><a href="/tr/e-fatura-goruntule/" aria-current="page">E-fatura kontrol</a></li>
           <li><a href="/tr/rehber/">Rehber</a></li>
           <li><a href="/tr/gecis/">Geçiş</a></li>
           <li><a href="/tr/hakkimizda/">Hakkımızda</a></li>
@@ -170,8 +170,8 @@
       </nav>
     </div>
     <div class="wrap footer-bottom">
-      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay), Berlin, Almanya</p>
-      <ul class="footer-lang" aria-label="Dil"><li><a href="https://saldwell.de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/" hreflang="en" lang="en">English</a></li><li><a href="https://saldwell.com/tr/" hreflang="tr" lang="tr" aria-current="true">Türkçe</a></li></ul>
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin, Almanya</p>
+      <ul class="footer-lang" aria-label="Dil"><li><a href="https://saldwell.de/e-rechnung-lesen/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/e-invoice-viewer/" hreflang="en" lang="en">English</a></li><li><a href="https://saldwell.com/tr/e-fatura-goruntule/" hreflang="tr" lang="tr" aria-current="true">Türkçe</a></li></ul>
     </div>
   </footer>
 </body>

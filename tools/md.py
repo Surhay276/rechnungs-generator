@@ -49,6 +49,9 @@ class MD(HTMLParser):
             self._prefix = ''
         if tag == 'a' and a.get('href'):
             h = a['href']
+            # saldwell.de zeigt die deutschen Seiten selbst: /de/warteliste/ heißt dort /warteliste/
+            if self.base == 'https://saldwell.de' and h.startswith('/de/'):
+                h = h[3:]
             self.href = (self.base + h) if h.startswith('/') else h
             self.buf += '['
         if tag == 'br':

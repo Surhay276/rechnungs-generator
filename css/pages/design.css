@@ -73,6 +73,8 @@
 .ds-swatch { display: grid; gap: .15rem; padding-bottom: .5rem; font-size: var(--fs-small); }
 .ds-chip { display: block; height: 4rem; border-radius: var(--radius-m); box-shadow: inset 0 0 0 1px rgb(18 26 25 / .1); margin-bottom: .4rem; }
 .ds-chip-s { display: inline-block; vertical-align: -3px; width: 1rem; height: 1rem; margin: 0 .5rem 0 0; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* Token-Namen und Farbwerte sind Code: hier bleibt Mono (.mono selbst setzt nur tabular-nums) */
+.ds-swatch .mono, .table .mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.01em; }
 .ds-swatch-name { color: var(--ink); font-size: .8125rem; }
 .ds-swatch-hex { color: var(--ink-2); font-size: .8125rem; }
 .ds-swatch-meta { color: var(--muted); font-size: var(--fs-micro); }

@@ -100,7 +100,7 @@ a.card:hover h3 { color: var(--accent); }
 .table thead th { font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; background: var(--bg-sunk); white-space: nowrap; }
 .table tbody th { color: var(--ink); font-weight: 600; }
 .table tbody tr:last-child > * { border-bottom: 0; }
-.table .num { text-align: right; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table-compact th, .table-compact td { padding: .5rem .75rem; }
 /* Gestapelt: unter 560 px wird jede Zeile zur Karte. Jede Zelle braucht data-label. */
 @media (max-width: 559px) {

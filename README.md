@@ -48,7 +48,7 @@ python3 -m http.server 5180
 | `/de/warteliste/`, `/waitlist/`, `/tr/bekleme-listesi/` | Warteliste mit Double-Opt-in (erzeugt mit `python3 tools/waitlist_pages.py`, Backend `warteliste.php` + `lib/waitlist.php`) |
 | `/design/` | Designsystem (intern, noindex), Tokens in `design/tokens.json`, Prüfung `node tools/tokens-check.mjs` |
 
-saldwell.de und saldwell.eu leiten mit 301 auf denselben Pfad unter saldwell.com weiter (z. B. saldwell.de/app → saldwell.com/app).
+saldwell.de zeigt die deutschen Seiten selbst, ohne /de/ im Pfad (saldwell.de/ ist die deutsche Startseite, saldwell.de/preise/ liefert /de/preise/). Aufrufe von /de/… auf saldwell.de oder saldwell.com leiten mit 301 auf saldwell.de/… um, /tr/… auf saldwell.de geht nach saldwell.com/tr/…. saldwell.eu leitet mit 301 auf denselben Pfad unter saldwell.com weiter.
 
 App aktualisieren: `git archive origin/main index.html css fonts js assets version.json LICENSE docs/preview.jpg scripts/samples.mjs | tar -x -C app`, danach in `app/index.html` die Adresse `surhay276.github.io/rechnungs-generator/` durch `saldwell.com/app/` ersetzen. `app/.htaccess` enthält die eigene Sicherheitsrichtlinie der App.
 

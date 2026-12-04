@@ -31,7 +31,8 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.doesNotMatch(html, /<(link|script|img)[^>]+(src|href)="https?:\/\/(?!saldwell\.(com|de))/);
   });
   test(`${lang}: keine Gedankenstriche`, () => {
-    const text = html.replace(/<script[\s\S]*?<\/script>/g, '');
+    // Der Bindestrich im Firmennamen „Hüseyin Surhay Yilmaz - Surhay“ gehört zum Namen
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replaceAll('Hüseyin Surhay Yilmaz - Surhay', '');
     assert.doesNotMatch(text, /[–—]| - /);
   });
   test(`${lang}: externe Quellen mit rel="nofollow noopener"`, () => {

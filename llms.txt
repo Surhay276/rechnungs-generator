@@ -1,8 +1,8 @@
 # Saldwell
 
-> Saldwell is a browser-based invoicing app from Berlin, Germany. It creates invoices and German e-invoices (XRechnung 3.0 and ZUGFeRD, EN 16931) in about five minutes, checks them for missing mandatory details before sending, and stores all data locally in the user's browser. The basic version is free, unlimited and needs no sign-up. Paid plans Plus and Pro are in preparation.
+> Saldwell is a browser-based invoicing app from Berlin, Germany. It creates invoices and German e-invoices (XRechnung 3.0 and ZUGFeRD, EN 16931) in about five minutes, checks them for missing mandatory details before sending, and stores all data locally in the user's browser. The basic version is free, unlimited and needs no sign-up. Paid plans Plus and Pro are coming soon.
 
-Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonnenstraße 8, 10827 Berlin, Germany. Contact: kontakt@saldwell.com. The website is available in English (saldwell.com), German (saldwell.de) and Turkish (saldwell.com/tr/). Legal pages are in German and the German version is binding.
+Saldwell is run by Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Germany. Contact: kontakt@saldwell.com. The website is available in English (saldwell.com), German (saldwell.de) and Turkish (saldwell.com/tr/). Legal pages are in German and the German version is binding.
 
 ## Main pages
 
@@ -13,9 +13,9 @@ Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonne
 
 ## Pricing
 
-- Free: 0 €, unlimited invoices in the browser, e-invoice export, error check, payment QR code (GiroCode).
-- Plus: 71.99 € per year (5.99 €/month) or 8.99 € monthly, incl. VAT. Email sending, payment status, quotes, reminders, 8-year online archive. Coming soon.
-- Pro: 143.99 € per year (11.99 €/month) or 17.99 € monthly, incl. VAT. Everything in Plus, up to 3 users and 3 businesses, tax adviser access, automatic payment reminders. Coming soon.
+- Free: 0 €, unlimited invoices in the browser, e-invoice export, checked before you send, payment QR code (GiroCode).
+- Plus: 71.99 € per year (5.99 €/month) or 8.99 € monthly, incl. VAT. Email sending, payment status, quotes, reminders, 8-year online archive, help from real people. Coming soon.
+- Pro: 143.99 € per year (11.99 €/month) or 17.99 € monthly, incl. VAT. Everything in Plus, up to 3 users and 3 businesses, tax adviser access, automatic dunning, we move your data over for you. Coming soon.
 - Founder price: the first 100 confirmed sign-ups on the waitlist pay 2.99 €/month for Plus (35.99 € per year) or 3.99 €/month for Pro (47.99 € per year) billed yearly, or 3.99 €/month (Plus) and 4.99 €/month (Pro) billed monthly, for good, incl. VAT. A sign-up counts once the email address is confirmed (double opt-in). Join the waitlist: https://saldwell.com/waitlist/
 - All prices are final prices including 19 % German VAT.
 

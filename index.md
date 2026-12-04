@@ -100,7 +100,7 @@ Plus and Pro are coming soon. All prices incl. VAT.
 
 Write invoices and send them yourself.
 €0
-forever
+Forever. No sign-up.
 [Start for free](https://saldwell.com/app/)
 - Unlimited invoices
 - E-invoice in one click
@@ -113,8 +113,8 @@ Our pick
 For freelancers who want to save time.
 ~~€5.99~~ €2.99 / month
 Founder price: €35.99 a year
-[Reserve the founder price](https://saldwell.com/waitlist/?plan=plus&billing=yearly)
-Free and without obligation.
+[Claim founder price](https://saldwell.com/waitlist/?plan=plus&billing=yearly)
+Free and non-binding.
 - Everything in Free, plus:
 Send straight by email
 See who has already paid
@@ -124,15 +124,15 @@ See who has already paid
 
 ### Pro
 
-For teams or if you run several companies.
+For teams and several businesses.
 ~~€11.99~~ €3.99 / month
 Founder price: €47.99 a year
-[Reserve the founder price](https://saldwell.com/waitlist/?plan=pro&billing=yearly)
-Free and without obligation.
+[Claim founder price](https://saldwell.com/waitlist/?plan=pro&billing=yearly)
+Free and non-binding.
 - Everything in Plus, plus:
 - Up to 3 users and 3 businesses
 - Access for your tax adviser
-- Automatic payment reminders
+- Automatic dunning
 - We move your data over for you
 Founder price for the first 100 confirmed sign-ups on the waitlist. Because we are just starting out, you keep it for good. Everyone after that pays the crossed-out regular price, fixed for 24 months.
 [Compare all features and prices](https://saldwell.com/pricing/)
@@ -159,7 +159,7 @@ Only in your browser. Download a backup file now and then, so everything stays s
 
 **When will Plus and Pro launch?**
 
-Both are in preparation, there is no fixed date yet. Join the [waitlist](https://saldwell.com/waitlist/) to hear first, with no obligation. The plan: you take your invoices from Free with you.
+Plus and Pro are coming soon, there is no fixed date yet. Join the [waitlist](https://saldwell.com/waitlist/) to hear first, with no obligation. The plan: you take your invoices from Free with you.
 
 **Can I cancel Plus and Pro at any time?**
 

@@ -12,11 +12,11 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=26">
-  <link rel="stylesheet" href="/css/components.css?v=1">
-  <link rel="stylesheet" href="/css/pages/design.css?v=1">
+  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/components.css?v=2">
+  <link rel="stylesheet" href="/css/pages/design.css?v=2">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=17" defer></script>
+  <script src="/js/site.js?v=18" defer></script>
   <script src="/js/design.js?v=1" defer></script>
 </head>
 <body>
@@ -222,7 +222,7 @@
           <div class="ds-grid-3">
             <div class="card ds-font ds-font-display"><p class="ds-font-sample">Aa</p><h3>Schibsted Grotesk</h3><p>Überschriften, Logo. Gewicht 650 bis 750. <code>--font-display</code></p></div>
             <div class="card ds-font ds-font-body"><p class="ds-font-sample">Aa</p><h3>Inter</h3><p>Fließtext, Buttons, Formulare. Gewicht 400 bis 600. <code>--font-body</code></p></div>
-            <div class="card ds-font ds-font-mono"><p class="ds-font-sample">1,99 €</p><h3>JetBrains Mono</h3><p>Preise, Beträge, Jahreszahlen, Codes. Gewicht 500. <code>--font-mono</code></p></div>
+            <div class="card ds-font ds-font-mono"><p class="ds-font-sample">BR-DE-15</p><h3>JetBrains Mono</h3><p>Nur Code, IDs, Regel- und Token-Namen. Nie für Preise, Zahlen, Labels oder Text. Gewicht 500. <code>--font-mono</code></p></div>
           </div>
           <p class="ds-note">Alle drei Schriften stehen unter der SIL Open Font License 1.1 (siehe <code>assets/fonts/OFL-*.txt</code>).</p>
 
@@ -234,13 +234,13 @@
             <li><span class="ds-scale-meta"><code>--fs-lead</code> 17 bis 20 px</span><span class="ds-t-lead">Geprüft vor dem Versand, damit sie beim ersten Mal stimmt.</span></li>
             <li><span class="ds-scale-meta"><code>--fs-body</code> 16 px, Zeilenhöhe 1,6</span><span class="ds-t-body">Name und Adresse. Die PLZ füllt den Ort aus. Saldwell rechnet Steuer und Summe.</span></li>
             <li><span class="ds-scale-meta"><code>--fs-small</code> 14 px</span><span class="ds-t-small">Monatlich kündbar. Alle Preise inkl. USt.</span></li>
-            <li><span class="ds-scale-meta"><code>--fs-micro</code> 12 px</span><span class="ds-t-micro">© 2026 Hüseyin Surhay Yilmaz (Surhay)</span></li>
+            <li><span class="ds-scale-meta"><code>--fs-micro</code> 12 px</span><span class="ds-t-micro">© 2026 Hüseyin Surhay Yilmaz - Surhay</span></li>
           </ol>
           <ul class="ds-rules">
             <li>Fließtext nie kleiner als 16 px. 12 px nur für Fußzeile und Labels.</li>
             <li>Zeilen höchstens 60 Zeichen breit (<code>--measure</code>), in Artikeln 42 rem.</li>
             <li>Überschriften mit <code>text-wrap: balance</code>, enge Laufweite (minus 2 bis 3,5 %).</li>
-            <li>Beträge immer in Mono und deutsch formatiert: <span class="mono">1.495,99 €</span>.</li>
+            <li>Beträge in der Display-Schrift (Gewicht 700) und deutsch formatiert: <span class="mono">1.495,99 €</span>. Zahlen in Tabellen und Listen mit <code>.mono</code> bzw. <code>.num</code>: gleiche Ziffernbreite (tabular-nums), keine Monospace-Schrift.</li>
           </ul>
         </section>
 
@@ -347,7 +347,7 @@
                 <article class="plan">
                   <h4 class="ds-plan-h">Free</h4>
                   <p class="plan-for">Zum Ausprobieren und für wenige Rechnungen.</p>
-                  <p class="plan-price"><span class="amount mono">0 €</span></p>
+                  <p class="plan-price"><span class="amount">0</span><span class="cur">€</span></p>
                   <p class="plan-note">für immer</p>
                   <a class="btn btn-ghost" href="/app/">Kostenlos starten</a>
                   <ul class="plan-list"><li>Unbegrenzt Rechnungen</li><li>E-Rechnung mit einem Klick</li></ul>
@@ -356,7 +356,7 @@
                   <p class="plan-flag">Am beliebtesten</p>
                   <h4 class="ds-plan-h">Plus</h4>
                   <p class="plan-for">Für Selbstständige, die Zeit sparen wollen.</p>
-                  <p class="plan-price"><span class="amount mono" data-monthly="8,99 €" data-yearly="5,99 €">5,99 €</span><span class="per">/ Monat</span></p>
+                  <p class="plan-price"><span class="amount" data-monthly="8,99" data-yearly="5,99">5,99</span><span class="cur">€</span><span class="per">/ Monat</span></p>
                   <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="71,99 € pro Jahr, du sparst fast 36 €">71,99 € pro Jahr, du sparst fast 36 €</p>
                   <a class="btn btn-primary" href="/de/warteliste/">Auf die Warteliste</a>
                   <ul class="plan-list"><li class="plan-plus">Alles aus Free, plus:</li><li><strong>Direkt per E-Mail senden</strong></li></ul>
@@ -364,7 +364,7 @@
                 <article class="plan">
                   <h4 class="ds-plan-h">Pro</h4>
                   <p class="plan-for">Für Teams und mehrere Firmen.</p>
-                  <p class="plan-price"><span class="amount mono" data-monthly="17,99 €" data-yearly="11,99 €">11,99 €</span><span class="per">/ Monat</span></p>
+                  <p class="plan-price"><span class="amount" data-monthly="17,99" data-yearly="11,99">11,99</span><span class="cur">€</span><span class="per">/ Monat</span></p>
                   <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="143,99 € pro Jahr, du sparst fast 72 €">143,99 € pro Jahr, du sparst fast 72 €</p>
                   <a class="btn btn-ghost" href="/de/warteliste/">Auf die Warteliste</a>
                   <ul class="plan-list"><li class="plan-plus">Alles aus Plus, plus:</li><li>Bis zu 3 Nutzer und 3 Firmen</li></ul>
@@ -465,7 +465,7 @@
               <span class="tag">Neu</span>
               <span class="hero-pill"><span class="pill-dot"></span>Pill aus der Startseite</span>
             </div>
-            <p class="ds-classes">Neu: <code>.badge</code> mit <code>.badge-ok</code>, <code>.badge-warn</code>, <code>.badge-error</code>, ohne Punkt <code>.badge-plain</code>. Aus site.css: <code>.tag</code> (Mono, klein), <code>.hero-pill</code>. Badges sind Text, keine Buttons.</p>
+            <p class="ds-classes">Neu: <code>.badge</code> mit <code>.badge-ok</code>, <code>.badge-warn</code>, <code>.badge-error</code>, ohne Punkt <code>.badge-plain</code>. Aus site.css: <code>.tag</code> (klein, Großbuchstaben), <code>.hero-pill</code>. Badges sind Text, keine Buttons.</p>
           </article>
 
           <!-- Tabellen -->
@@ -495,7 +495,7 @@
                 </table>
               </div>
             </div>
-            <p class="ds-classes"><code>.table-wrap</code> (scrollt waagerecht in sich, mit <code>role="region"</code>, <code>aria-label</code>, <code>tabindex="0"</code>) um <code>table.table</code>. Zahlen mit <code>.num</code> (rechtsbündig, Mono). Varianten: <code>.table-compact</code>, <code>.table-stack</code> (jede Zelle mit <code>data-label</code>, erste Zelle als <code>th scope="row"</code>).</p>
+            <p class="ds-classes"><code>.table-wrap</code> (scrollt waagerecht in sich, mit <code>role="region"</code>, <code>aria-label</code>, <code>tabindex="0"</code>) um <code>table.table</code>. Zahlen mit <code>.num</code> (rechtsbündig, Ziffern gleich breit). Varianten: <code>.table-compact</code>, <code>.table-stack</code> (jede Zelle mit <code>data-label</code>, erste Zelle als <code>th scope="row"</code>).</p>
           </article>
 
           <!-- Unterseiten-Hero und Breadcrumb -->
@@ -603,7 +603,7 @@
                 <li>Einfache Wörter. Fachbegriffe kurz erklären.</li>
                 <li>Nur wahre Aussagen. Keine erfundenen Zahlen, Siegel oder Bewertungen.</li>
                 <li>Recht mit Quelle (Gesetz, Paragraf) und Stand-Datum.</li>
-                <li>Zahlen deutsch: <span class="mono">1.495,99 €</span>, <span class="mono">04.12.2026</span>.</li>
+                <li>Zahlen deutsch: <span class="mono">1.495,99 €</span>, <span class="mono">04.12.2026</span>. Ziffern gleich breit, Schrift wie der Text.</li>
                 <li>Buttons sagen, was passiert: „Kostenlos Rechnung schreiben“.</li>
               </ul>
             </div>
@@ -708,7 +708,7 @@
       </nav>
     </div>
     <div class="wrap footer-bottom">
-      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay), Berlin</p>
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin</p>
       <ul class="footer-lang" aria-label="Sprache"><li><a href="https://saldwell.de/" hreflang="de" lang="de" aria-current="true">Deutsch</a></li><li><a href="https://saldwell.com/" hreflang="en" lang="en">English</a></li><li><a href="https://saldwell.com/tr/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </div>
   </footer>

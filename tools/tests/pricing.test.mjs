@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGES = {
-  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 Monate gratis', vat: '/ Monat inkl. USt.', b2b: 'nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
-  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€5.99', '€8.99'], pro: ['€11.99', '€17.99'], save: '2 months free', vat: '/ month incl. VAT', b2b: 'businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
-  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 ay bedava', vat: '/ ay, KDV dahil', b2b: 'yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
+  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: 'bis zu 4 Monate gratis', vat: '/ Monat inkl. USt.', b2b: 'nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
+  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€5.99', '€8.99'], pro: ['€11.99', '€17.99'], save: 'up to 4 months free', vat: '/ month incl. VAT', b2b: 'businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
+  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '4 aya kadar bedava', vat: '/ ay, KDV dahil', b2b: 'yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
 };
 const read = (p) => readFileSync(join(ROOT, p, 'index.html'), 'utf8');
 
@@ -32,8 +32,12 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
 
   test(`${lang}: Gründerpreis-Bedingung, B2B-Hinweis, Ersparnis, Landmarken`, () => {
     const html = read(cfg.path);
-    assert.ok(html.includes(`<span class="save">${cfg.save}</span>`), 'Umschalter nennt 2 Monate gratis');
+    assert.ok(html.includes(`<span class="save">${cfg.save}</span>`), 'Umschalter nennt bis zu 4 Monate gratis');
     assert.ok(html.includes(`<span class="per">${cfg.vat}</span>`), 'Preise als inkl. USt. gekennzeichnet');
+    for (const name of ['period', 'period-cmp']) {
+      assert.ok(html.indexOf(`name="${name}" value="yearly"`) < html.indexOf(`name="${name}" value="monthly"`), `${name}: jährlich steht vor monatlich`);
+    }
+    assert.doesNotMatch(html, /class="(?:amount|cur|anchor) mono"/, 'Preise ohne mono wie auf der Startseite');
     assert.ok(!html.includes(cfg.b2b), 'kein Hinweis "nur für Unternehmen" mehr');
     assert.ok(!html.includes('pr-save-hint'), 'Spar-Satz über den Karten entfernt');
     assert.ok(!html.includes('"valueAddedTaxIncluded": false'), 'JSON-LD: Preise inkl. USt.');
@@ -106,9 +110,9 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       assert.ok(await plus.getByText(cfg.plus[1], { exact: true }).isVisible());
       assert.match(await page.locator('.pr-hero [data-period-live]').textContent(), cfg.live, `${lang}: Preiswechsel wird angesagt`);
       assert.equal(await page.getAttribute('#plan-pro-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=pro&billing=monthly`);
-      // Tastatur: Pfeiltaste wechselt zurück auf jährlich
+      // Tastatur: Pfeiltaste wechselt zurück auf jährlich (jährlich steht zuerst)
       await page.locator('input[name="period"][value="monthly"]').focus();
-      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('ArrowLeft');
       assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'yearly');
       assert.equal(await page.getAttribute('#plan-plus-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=yearly`);
       assert.ok(await page.locator('[data-founder-count]').isVisible(), `${lang}: Zähler sichtbar`);

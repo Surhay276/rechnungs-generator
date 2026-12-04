@@ -9,7 +9,7 @@ require_once __DIR__ . '/mail_signature.php';
 
 const WL_LIMIT = 100;                       // Gründerplätze
 const WL_TOKEN_TTL = 7 * 86400;             // Bestätigungslink gilt 7 Tage
-const WL_CONSENT_VERSION = '2026-12-04-kurz'; // Stand des Einwilligungstextes auf der Formularseite (kurz, mit Namensfeld)
+const WL_CONSENT_VERSION = '2026-12-04-ich'; // Stand des Einwilligungstextes auf der Formularseite (Ich-Form, mit Namensfeld)
 const WL_RATE_IP_PER_HOUR = 5;
 const WL_RATE_MAIL_PER_DAY = 3;
 const WL_PLANS = ['free', 'plus', 'pro', 'unsure'];
@@ -555,7 +555,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=26">
+  <link rel="stylesheet" href="/css/site.css?v=27">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
 </head>

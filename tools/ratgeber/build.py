@@ -21,7 +21,7 @@ CONTENT = Path(__file__).resolve().parent / 'content'
 SITE = 'https://saldwell.com'
 SITE_DE = 'https://saldwell.de'  # deutsche Seiten laufen unter saldwell.de ohne /de/
 DATE = '2026-12-04'
-CSS_V = 5
+CSS_V = 6
 
 L = {
   'de': {
@@ -215,7 +215,7 @@ def footer(lang: str, path: str) -> str:
       </nav>
     </div>
     <div class="wrap footer-bottom">
-      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay</p>
     </div>
   </footer>'''
 
@@ -259,10 +259,10 @@ def page(m: dict, body_main: str, ld: list) -> str:
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=20">
+  <link rel="stylesheet" href="/css/site.css?v=27">
   <link rel="stylesheet" href="/css/pages/ratgeber.css?v={CSS_V}">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=13" defer></script>
+  <script src="/js/site.js?v=18" defer></script>
   <script type="application/ld+json">{jsonld(ld)}</script>
 </head>
 <body>

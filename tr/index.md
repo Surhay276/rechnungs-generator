@@ -100,7 +100,7 @@ Plus ve Pro yakında geliyor. Tüm fiyatlara KDV dahildir.
 
 Fatura yaz ve kendin gönder.
 0 €
-süresiz
+Süresiz. Kayıt gerekmez.
 [Ücretsiz başla](https://saldwell.com/app/)
 - Sınırsız fatura
 - Tek tıkla e-fatura
@@ -113,7 +113,7 @@ süresiz
 Zaman kazanmak isteyen serbest çalışanlar için.
 ~~5,99 €~~ 2,99 € / ay
 Kurucu fiyatı: yılda 35,99 €
-[Kurucu fiyatını ayır](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
+[Kurucu fiyatını al](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Free’deki her şey, ayrıca:
 Doğrudan e-postayla gönder
@@ -124,15 +124,15 @@ Kimin ödediğini gör
 
 ### Pro
 
-Ekip olarak çalışıyorsanız veya birden fazla firmanız varsa.
+Ekipler ve birden fazla firma için.
 ~~11,99 €~~ 3,99 € / ay
 Kurucu fiyatı: yılda 47,99 €
-[Kurucu fiyatını ayır](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
+[Kurucu fiyatını al](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Plus’taki her şey, ayrıca:
 - 3 kullanıcıya ve 3 firmaya kadar
 - Mali müşavirin için erişim
-- Otomatik ödeme hatırlatmaları
+- Otomatik ihtarlar
 - Verilerini senin için taşırız
 Bekleme listesindeki ilk 100 onaylı kayıt için kurucu fiyatı. Yeni başladığımız için bu fiyat kalıcı olarak senin. Sonrakiler için üstü çizili normal fiyat geçerli, 24 ay sabit.
 [Tüm özellikler ve fiyatlar](https://saldwell.com/tr/fiyatlar/)
@@ -159,7 +159,7 @@ Sadece tarayıcında. Arada bir yedek dosyası indir, böylece cihaz değiştirs
 
 **Plus ve Pro ne zaman geliyor?**
 
-İkisi de hazırlanıyor, henüz kesin bir tarih yok. [Bekleme listesinde](https://saldwell.com/tr/bekleme-listesi/) ilk sen öğrenirsin, bağlayıcı değil. Plan şu: Free’deki faturalarını yanına alırsın.
+Plus ve Pro yakında geliyor, henüz kesin bir tarih yok. [Bekleme listesinde](https://saldwell.com/tr/bekleme-listesi/) ilk sen öğrenirsin, bağlayıcı değil. Plan şu: Free’deki faturalarını yanına alırsın.
 
 **Plus ve Pro’yu istediğim zaman iptal edebilir miyim?**
 
@@ -174,7 +174,7 @@ O zaman gidersin. Hesap yok, sözleşme yok, iptal yok. Verilerini dosya olarak 
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
 Doğrudan mı yazmak istersin? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Fatura gitti. Kafa rahat.
-5 dakikada hazır. Göndermeden önce kontrol edildi.
+5 dakikada hazır. Göndermeden önce kontrol edilir.
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
 Kayıt yok. Sınırsız ücretsiz.
 Kolaylaştırın, zorlaştırmayın.
