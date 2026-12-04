@@ -7,6 +7,19 @@ ladeEnvDatei();
 const config = loadConfig();
 // Datenbank nur, wenn DB_* gesetzt sind; sonst meldet /api/ready "not-configured".
 const db = isDbConfigured() ? createDb() : undefined;
+
+// Auf Hostinger gibt es keinen eigenen Migrationsschritt: mit DB_MIGRATE_ON_START=1
+// läuft vor dem Start `migrate` (idempotent, mit Sperre gegen parallele Läufe).
+if (db && process.env.DB_MIGRATE_ON_START === '1') {
+  const { migrate } = await import('./db/migrate.js');
+  try {
+    const r = await migrate(db.pool, { log: (m) => console.log(m) });
+    console.log(`Migrationen: ${r.applied.length} neu, ${r.alreadyApplied} bereits angewandt.`);
+  } catch (err) {
+    console.error(`Migration beim Start fehlgeschlagen: ${err.message}`);
+    process.exit(1);
+  }
+}
 const app = await buildApp({ production: config.production, db });
 if (db) app.addHook('onClose', async () => { await db.close(); });
 
