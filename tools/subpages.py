@@ -118,7 +118,7 @@ def footer(lang: str) -> str:
       <nav aria-label="{n["legal_label"]}">
         <ul>
 {legal}
-          <li><a href="mailto:contact@saldwell.com">contact@saldwell.com</a></li>
+          <li><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a></li>
         </ul>
       </nav>
     </div>

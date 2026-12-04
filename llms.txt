@@ -2,7 +2,7 @@
 
 > Saldwell is a browser-based invoicing app from Berlin, Germany. It creates invoices and German e-invoices (XRechnung 3.0 and ZUGFeRD, EN 16931) in about two minutes, checks them for missing mandatory details before sending, and stores all data locally in the user's browser. The basic version is free, unlimited and needs no sign-up. Paid plans Plus and Pro are in preparation.
 
-Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonnenstraße 8, 10827 Berlin, Germany. Contact: contact@saldwell.com. The website is available in English (saldwell.com), German (saldwell.de and saldwell.com/de/) and Turkish (saldwell.com/tr/). Legal pages are in German and the German version is binding.
+Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonnenstraße 8, 10827 Berlin, Germany. Contact: kontakt@saldwell.com. The website is available in English (saldwell.com), German (saldwell.de and saldwell.com/de/) and Turkish (saldwell.com/tr/). Legal pages are in German and the German version is binding.
 
 ## Main pages
 
@@ -28,7 +28,7 @@ Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonne
 ## Company and legal
 
 - [About us](https://saldwell.com/ueber-uns.html) (German)
-- [Contact form](https://saldwell.com/#kontakt) or email contact@saldwell.com
+- [Contact form](https://saldwell.com/#kontakt) or email kontakt@saldwell.com
 - [Legal notice / Impressum](https://saldwell.com/impressum.html) (German)
 - [Privacy policy / Datenschutz](https://saldwell.com/datenschutz.html) (German)
 - [Terms of use / Nutzungsbedingungen](https://saldwell.com/nutzungsbedingungen.html) (German)

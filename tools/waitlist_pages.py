@@ -85,7 +85,7 @@ FORM = {
             "email": "Bitte gib eine gültige E-Mail-Adresse ein.",
             "consent": "Bitte bestätige noch die Einwilligung.",
             "rate": "Zu viele Versuche in kurzer Zeit. Bitte versuch es später noch einmal.",
-            "err": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an contact@saldwell.com.",
+            "err": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an kontakt@saldwell.com.",
             "sending": "Wird gesendet …",
         },
         "faq_h": "Gut zu wissen",
@@ -125,7 +125,7 @@ FORM = {
             "email": "Please enter a valid email address.",
             "consent": "Please tick the consent box.",
             "rate": "Too many attempts in a short time. Please try again later.",
-            "err": "Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.",
+            "err": "Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.",
             "sending": "Sending …",
         },
         "faq_h": "Good to know",
@@ -165,7 +165,7 @@ FORM = {
             "email": "Lütfen geçerli bir e-posta adresi gir.",
             "consent": "Lütfen onay kutusunu işaretle.",
             "rate": "Kısa sürede çok fazla deneme. Lütfen daha sonra tekrar dene.",
-            "err": "Maalesef olmadı. Lütfen daha sonra tekrar dene ya da contact@saldwell.com adresine yaz.",
+            "err": "Maalesef olmadı. Lütfen daha sonra tekrar dene ya da kontakt@saldwell.com adresine yaz.",
             "sending": "Gönderiliyor …",
         },
         "faq_h": "Bilmekte fayda var",
@@ -319,7 +319,7 @@ def footer(lang):
         <ul>
           <li><a href="/impressum.html">{escape(u['imprint'])}</a></li>
           <li><a href="/datenschutz.html">{escape(u['privacy'])}</a></li>
-          <li><a href="mailto:contact@saldwell.com">contact@saldwell.com</a></li>
+          <li><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a></li>
         </ul>
       </nav>
     </div>

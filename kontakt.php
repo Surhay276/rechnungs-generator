@@ -1,8 +1,8 @@
 <?php
-// Kontaktformular: leitet die Nachricht per E-Mail an contact@saldwell.com weiter. Es wird nichts gespeichert.
+// Kontaktformular: leitet die Nachricht per E-Mail an kontakt@saldwell.com weiter. Es wird nichts gespeichert.
 declare(strict_types=1);
 
-const TO = 'contact@saldwell.com';
+const TO = 'kontakt@saldwell.com';
 const FROM = 'no-reply@saldwell.com';
 
 $lang = in_array($_POST['lang'] ?? '', ['de', 'en', 'tr'], true) ? $_POST['lang'] : 'de';

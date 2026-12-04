@@ -134,7 +134,7 @@ Kurucu fiyatı: İlk 100 müşteri Plus için ayda 4,99 € öder (yıllık), ka
 
 ## Sık sorulan sorular
 
-Başka sorun mu var? [contact@saldwell.com](mailto:contact@saldwell.com)
+Başka sorun mu var? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 
 **Saldwell gerçekten ücretsiz mi?**
 
@@ -159,11 +159,11 @@ Evet, aylık ve tek tıkla. Arşivin 8 yıl boyunca ücretsiz okunabilir kalır.
 ## Bize yaz.
 
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
-Doğrudan mı yazmak istersin? [contact@saldwell.com](mailto:contact@saldwell.com)
+Doğrudan mı yazmak istersin? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 
 ## Fatura gitti. Kafa rahat.
 
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
 
 ---
-Contact: contact@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
+Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html

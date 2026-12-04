@@ -576,7 +576,7 @@ function wl_send_mail(array $cfg, string $to, string $subject, string $body, arr
   $from = (string)($cfg['mail_from'] ?? 'no-reply@saldwell.com');
   $headers = array_merge([
     'From: Saldwell <' . $from . '>',
-    'Reply-To: ' . (string)($cfg['reply_to'] ?? 'contact@saldwell.com'),
+    'Reply-To: ' . (string)($cfg['reply_to'] ?? 'kontakt@saldwell.com'),
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: 8bit',

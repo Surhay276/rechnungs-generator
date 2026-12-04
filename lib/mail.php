@@ -1,7 +1,7 @@
 <?php
-// Gemeinsamer Mailversand für saldwell.com über die Hostinger Mail API (Postfach kontakt@saldwell.com, Alias contact@saldwell.com).
+// Gemeinsamer Mailversand für saldwell.com über die Hostinger Mail API (Postfach kontakt@saldwell.com, Alias kontakt@saldwell.com).
 // Zugangsdaten liegen nur auf dem Server in public_html/kontakt-config.php (nicht im Repository, per .htaccess gesperrt):
-//   return ['mail_api_token' => '...', 'mailbox_id' => 'AC...', 'to' => 'contact@saldwell.com'];
+//   return ['mail_api_token' => '...', 'mailbox_id' => 'AC...', 'to' => 'kontakt@saldwell.com'];
 declare(strict_types=1);
 
 function saldwell_mail_config(): ?array {
@@ -46,5 +46,5 @@ function saldwell_mail_send(string $to, string $subject, string $text, ?string $
 // Empfänger für interne Benachrichtigungen (Kontaktformular, Warteliste).
 function saldwell_inbox(): string {
   $cfg = saldwell_mail_config();
-  return (string)($cfg['to'] ?? 'contact@saldwell.com');
+  return (string)($cfg['to'] ?? 'kontakt@saldwell.com');
 }
