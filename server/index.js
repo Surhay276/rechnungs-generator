@@ -1,38 +1,56 @@
 // Einstiegspunkt (Hostinger startet die Einstiegsdatei server/index.js, lokal `npm start`).
+// Wichtig: kein Top-Level-await. Hostinger (LiteSpeed lsnode) lädt die Datei per require(),
+// und Node verweigert require() für ES-Module mit Top-Level-await (ERR_REQUIRE_ASYNC_MODULE).
 import { ladeEnvDatei, loadConfig } from './config.js';
 import { buildApp } from './app.js';
 import { createDb, isDbConfigured } from './db/pool.js';
+import { migrate } from './db/migrate.js';
 
-ladeEnvDatei();
-const config = loadConfig();
-// Datenbank nur, wenn DB_* gesetzt sind; sonst meldet /api/ready "not-configured".
-const db = isDbConfigured() ? createDb() : undefined;
-const app = await buildApp({ production: config.production, db });
-if (db) app.addHook('onClose', async () => { await db.close(); });
+async function main() {
+  ladeEnvDatei();
+  const config = loadConfig();
 
-let beendet = false;
-async function herunterfahren(signal) {
-  if (beendet) return;
-  beendet = true;
-  app.log.info(`${signal} empfangen, fahre herunter …`);
-  const notaus = setTimeout(() => process.exit(1), 10_000);
-  notaus.unref();
-  try {
-    await app.close();
-    process.exit(0);
-  } catch (err) {
-    app.log.error({ err }, 'Fehler beim Herunterfahren');
-    process.exit(1);
+  // Datenbank nur, wenn DB_* gesetzt sind; sonst meldet /api/ready "not-configured".
+  const db = isDbConfigured() ? createDb() : undefined;
+
+  // Auf Hostinger gibt es keinen eigenen Migrationsschritt: mit DB_MIGRATE_ON_START=1
+  // läuft vor dem Start `migrate` (idempotent, mit Sperre gegen parallele Läufe).
+  if (db && process.env.DB_MIGRATE_ON_START === '1') {
+    try {
+      const r = await migrate(db.pool, { log: (m) => console.log(m) });
+      console.log(`Migrationen: ${r.applied.length} neu, ${r.alreadyApplied} bereits angewandt.`);
+    } catch (err) {
+      console.error(`Migration beim Start fehlgeschlagen: ${err.message}`);
+      process.exit(1);
+    }
   }
-}
-process.on('SIGTERM', () => herunterfahren('SIGTERM'));
-process.on('SIGINT', () => herunterfahren('SIGINT'));
 
-try {
+  const app = await buildApp({ production: config.production, db });
+  if (db) app.addHook('onClose', async () => { await db.close(); });
+
+  let beendet = false;
+  async function herunterfahren(signal) {
+    if (beendet) return;
+    beendet = true;
+    app.log.info(`${signal} empfangen, fahre herunter …`);
+    const notaus = setTimeout(() => process.exit(1), 10_000);
+    notaus.unref();
+    try {
+      await app.close();
+      process.exit(0);
+    } catch (err) {
+      app.log.error({ err }, 'Fehler beim Herunterfahren');
+      process.exit(1);
+    }
+  }
+  process.on('SIGTERM', () => herunterfahren('SIGTERM'));
+  process.on('SIGINT', () => herunterfahren('SIGINT'));
+
   const adresse = await app.listen({ port: config.port, host: config.host });
   if (!config.production) console.log(`Saldwell-Server läuft auf ${adresse}`);
-} catch (err) {
-  app.log.error({ err }, 'Server konnte nicht starten');
-  console.error(err.message);
-  process.exit(1);
 }
+
+main().catch((err) => {
+  console.error(`Server konnte nicht starten: ${err.message}`);
+  process.exit(1);
+});

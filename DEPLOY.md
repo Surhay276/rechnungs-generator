@@ -64,7 +64,9 @@ Nach einer Änderung an den Variablen reicht ein **Restart**, ein neuer Build is
 
 Die Migrationen liegen in `server/db/` und laufen mit `npm run db:migrate`. Bereits ausgeführte Migrationen werden übersprungen, ein zweiter Aufruf schadet also nicht.
 
-Empfohlen: **per SSH** nach jedem Deploy, der neue Migrationen enthält.
+Einfachster Weg (so läuft test.saldwell.com): Umgebungsvariable `DB_MIGRATE_ON_START=1` setzen. Dann prüft der Server bei jedem Start die Migrationen und wendet neue an, bevor er Anfragen annimmt. Schlägt eine Migration fehl, startet der Server nicht.
+
+Alternativ **per SSH** nach jedem Deploy, der neue Migrationen enthält:
 
 1. In hPanel SSH-Zugang aktivieren (Erweitert → SSH-Zugang) und verbinden.
 2. In den App-Ordner wechseln, meist `domains/test.saldwell.com/public_html` (genauen Pfad im Dateimanager prüfen).
