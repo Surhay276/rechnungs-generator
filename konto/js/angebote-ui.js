@@ -158,7 +158,8 @@ document.addEventListener('click', (e) => {
 });
 
 /**
- * eintraege: [{ text, ikon?, aktion?() | href?, download?, gefahr? }]
+ * eintraege: [{ text, ikon?, aktion?() | href?, download?, gefahr?, schreibt? }]
+ * schreibt: Eintrag ändert etwas (für Steuerberater per data-schreibt ausgeblendet).
  */
 export function menue(beschriftung, eintraege) {
   const id = `menue-${Math.random().toString(36).slice(2, 9)}`;
@@ -169,14 +170,16 @@ export function menue(beschriftung, eintraege) {
   const punkte = eintraege.filter(Boolean).map((p) => {
     const kinder = [p.ikon ? ikon(p.ikon) : null, el('span', { text: p.text })];
     const k = p.href
-      ? el('a', { klasse: `an-menue-punkt${p.gefahr ? ' ist-gefahr' : ''}`, role: 'menuitem', href: p.href, download: p.download ? '' : null, tabindex: '-1' }, kinder)
-      : el('button', { type: 'button', klasse: `an-menue-punkt${p.gefahr ? ' ist-gefahr' : ''}`, role: 'menuitem', tabindex: '-1' }, kinder);
+      ? el('a', { klasse: `an-menue-punkt${p.gefahr ? ' ist-gefahr' : ''}`, role: 'menuitem', href: p.href, download: p.download ? '' : null, tabindex: '-1', 'data-schreibt': p.schreibt || null }, kinder)
+      : el('button', { type: 'button', klasse: `an-menue-punkt${p.gefahr ? ' ist-gefahr' : ''}`, role: 'menuitem', tabindex: '-1', 'data-schreibt': p.schreibt || null }, kinder);
     k.addEventListener('click', () => { schliesseMenue(!p.href); if (p.aktion) p.aktion(); });
     return k;
   });
   const liste = el('div', { klasse: 'an-menue-liste', role: 'menu', id, 'aria-label': beschriftung, hidden: true }, punkte);
   const huelle = el('div', { klasse: 'an-menue' }, [knopf, liste]);
-  const fokus = (i) => punkte[(i + punkte.length) % punkte.length]?.focus();
+  // Nur sichtbare Einträge anspringen (für Steuerberater sind schreibende ausgeblendet)
+  const sichtbar = () => punkte.filter((p) => p.getClientRects().length > 0);
+  const fokus = (i) => { const s = sichtbar(); s[(i + s.length) % s.length]?.focus(); };
   knopf.addEventListener('click', () => {
     if (offenesMenue?.liste === liste) { schliesseMenue(); return; }
     schliesseMenue();
@@ -189,11 +192,11 @@ export function menue(beschriftung, eintraege) {
     if (e.key === 'ArrowDown' && liste.hidden) { e.preventDefault(); knopf.click(); }
   });
   liste.addEventListener('keydown', (e) => {
-    const i = punkte.indexOf(document.activeElement);
+    const i = sichtbar().indexOf(document.activeElement);
     if (e.key === 'ArrowDown') { e.preventDefault(); fokus(i + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); fokus(i - 1); }
     else if (e.key === 'Home') { e.preventDefault(); fokus(0); }
-    else if (e.key === 'End') { e.preventDefault(); fokus(punkte.length - 1); }
+    else if (e.key === 'End') { e.preventDefault(); fokus(-1); }
     else if (e.key === 'Escape') { e.preventDefault(); schliesseMenue(true); }
     else if (e.key === 'Tab') schliesseMenue();
   });

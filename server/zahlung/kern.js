@@ -22,7 +22,7 @@ const nichtGefunden = () => anfragefehler(404, 'not_found', 'Diese Rechnung gibt
 const ungueltig = (meldung, extra) => anfragefehler(400, 'invalid_data', meldung, extra);
 
 const SPALTEN = `id, client_id, number, final_number, kind, status, issue_date, due_date, customer_name, currency,
-  total_gross_cents, paid_cents, payment_status, paid_at, sent_at, reminder_count, last_reminder_at, reminders_paused`;
+  total_gross_cents, paid_cents, payment_status, paid_at, sent_at, reminder_count, last_reminder_at, reminders_paused, dunning_level, dunning_paused`;
 
 const zahl = (v) => (v === null || v === undefined ? null : Number(v));
 const dateText = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v ?? null);
@@ -69,8 +69,10 @@ export function eintrag(z, werte, { heute, einstellungen, tarifErinnerungen }) {
   const s = zahlstatusBerechnen({ kind: werte.kind, betragCent: werte.betragCent, bezahltCent, dueDate: werte.dueDate, heute });
   const anzahl = Number(z.reminder_count ?? 0);
   const pausiert = Boolean(Number(z.reminders_paused));
+  const mahnstufe = Number(z.dunning_level ?? 0);
   let naechste = null;
-  if (['offen', 'teilweise', 'ueberfaellig'].includes(s.zahlstatus) && !pausiert && einstellungen.aktiv && tarifErinnerungen && z.sent_at) {
+  // Nach der ersten Mahnung (Phase G) gehen keine automatischen Erinnerungen mehr raus
+  if (['offen', 'teilweise', 'ueberfaellig'].includes(s.zahlstatus) && !pausiert && einstellungen.aktiv && tarifErinnerungen && z.sent_at && mahnstufe === 0) {
     const ab = erinnerungAbTag({
       dueDate: werte.dueDate, anzahl, letzteTag: z.last_reminder_at ? berlinerTag(z.last_reminder_at) : null, einstellungen,
     });
@@ -92,6 +94,8 @@ export function eintrag(z, werte, { heute, einstellungen, tarifErinnerungen }) {
     tageUeberfaellig: s.tageUeberfaellig,
     paidAt: dateText(z.paid_at),
     erinnerungen: { anzahl, letzte: iso(z.last_reminder_at), pausiert, naechste },
+    mahnstufe,
+    mahnungPausiert: Boolean(Number(z.dunning_paused ?? 0)),
     sentAt: iso(z.sent_at),
   };
 }

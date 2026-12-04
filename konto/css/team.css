@@ -1,0 +1,83 @@
+/* Konto-Seiten „Team“ und „Einladung“: ergänzt konto.css und rechnungen.css (Dialoge, Menü, Info-Knopf). */
+
+.r-summe dt { display: flex; align-items: center; }
+.t-einladen { flex: none; }
+
+/* ---------- Liste der Personen und Einladungen ---------- */
+.t-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.t-liste:empty { display: none; }
+.t-eintrag {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px;
+  padding: 14px 0; border-top: 1px solid var(--border);
+}
+.t-eintrag:first-child { border-top: 0; padding-top: 2px; }
+.t-eintrag:last-child { padding-bottom: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .t-eintrag { animation: k-einblenden .22s var(--ease) both; }
+}
+.t-avatar {
+  display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%;
+  background: var(--surface-2); color: var(--text-2); font-size: 15px; font-weight: 650;
+}
+.t-avatar--owner { background: var(--primary-soft); color: var(--primary); }
+.t-avatar--offen { background: none; border: 1px dashed var(--border-strong); color: var(--text-3); }
+.t-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.t-email { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; color: var(--text); font-weight: 550; font-size: 15px; }
+.t-email > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.t-du {
+  display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 99px;
+  background: var(--surface-2); color: var(--text-3); font-size: 12px; font-weight: 600;
+}
+.t-rechts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+.t-rechts .r-menue-huelle { margin-left: 6px; }
+.t-knoepfe { flex-wrap: wrap; gap: 6px; }
+
+/* Rollen-Chip: ruhig, nur der Inhaber in Teal */
+.t-rolle-chip {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 99px;
+  background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap;
+}
+.t-rolle-chip--owner { background: var(--primary-soft); color: var(--primary); }
+.t-rolle-chip--accountant { background: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.t-rechts .r-info { margin-left: 2px; }
+
+.r-menue-punkt.t-gefahr { color: var(--error-text); }
+
+.t-verlassen {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding-top: 16px; border-top: 1px solid var(--border);
+}
+
+/* ---------- Rollenwahl im Dialog (runde Auswahl, Erklärung per i-Knopf) ---------- */
+.t-rollen { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.t-rollen legend { padding: 0; margin-bottom: 8px; }
+.t-rolle { display: flex; align-items: center; gap: 2px; }
+.t-rolle-wahl { align-items: center; font-size: 15px; color: var(--text); }
+.t-rolle-wahl input { border-radius: 50%; margin: 0; }
+.t-rolle-wahl input::after { width: 8px; height: 8px; margin: 0; border: 0; border-radius: 50%; background: var(--on-primary); rotate: none; }
+#einladen-grenze:empty { display: none; }
+/* Eingeladene Adresse steht fest */
+#reg-email { background: var(--surface-2); color: var(--text-2); text-overflow: ellipsis; }
+
+/* ---------- Einladung annehmen ---------- */
+.t-einladung-kopf { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.t-einladung-rolle { display: inline-flex; align-items: center; gap: 2px; }
+.t-feste-mail {
+  display: flex; align-items: center; min-height: var(--tap); padding: 8px 12px; border-radius: var(--radius-md);
+  background: var(--surface-2); color: var(--text-2); font-size: 15px; overflow-wrap: anywhere;
+}
+
+/* ---------- Kleine Bildschirme ---------- */
+@media (max-width: 640px) {
+  .t-eintrag { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .t-avatar { margin-top: 2px; }
+  .t-rechts { grid-column: 2; justify-content: flex-start; }
+  .t-rechts .r-menue-huelle { margin-left: auto; }
+}
+@media (max-width: 360px) {
+  .t-einladen { width: 100%; }
+  .t-eintrag { gap: 6px 10px; }
+  .t-avatar { width: 32px; height: 32px; font-size: 14px; }
+  .t-knoepfe > .k-knopf { flex: 1 1 auto; }
+  .t-verlassen > .k-knopf { width: 100%; }
+}

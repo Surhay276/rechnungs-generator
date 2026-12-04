@@ -1,6 +1,8 @@
 // Zugriffsschutz für API-Routen. Das Konto-Plugin (server/auth/index.js) setzt
 // bei jeder Anfrage request.konto: null (nicht angemeldet) oder
-//   { user: { id, email, locale, emailVerified }, company: { id, name, plan, role } }
+//   { user: { id, email, locale, emailVerified }, company: { id, name, plan, role },
+//     firmen: [{ id, name, plan, role }], rechte: { schreiben, teamVerwalten, exportieren } }
+// company ist die in der Sitzung gewählte Firma (server/firmen/), Rollen siehe server/firmen/rollen.js.
 import { anfragefehler } from '../lib/fehler.js';
 
 /**

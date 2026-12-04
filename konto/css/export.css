@@ -1,0 +1,68 @@
+/* Konto-Seite „Export für den Steuerberater“ (konto/export.html): ergänzt konto.css und rechnungen.css.
+   Ruhig: keine farbigen Hinweisbalken, Warnungen nur mit kleinem Punkt. */
+
+/* ---------- Zeitraum ---------- */
+.x-zeitraum { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.x-zeitraum legend { padding: 0; margin-bottom: 8px; }
+.x-arten { align-self: flex-start; }
+.x-wahl { display: flex; flex-wrap: wrap; gap: 12px; }
+.x-feld { flex: 0 1 180px; }
+.x-auswahl { appearance: auto; cursor: pointer; }
+.x-spanne { font-variant-numeric: tabular-nums; }
+.x-spanne:empty { display: none; }
+
+/* ---------- Vorschau ---------- */
+.x-vorschau { display: flex; flex-direction: column; gap: 12px; }
+.x-vorschau[aria-busy="true"] .x-zahlen dd { opacity: .5; transition: opacity .2s; }
+.x-zahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.x-zahlen .r-summe dd { font-size: 20px; }
+.x-warnungen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.x-warnung { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+.x-warnung-punkt { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #F79009; translate: 0 -1px; }
+
+/* ---------- Laden ---------- */
+.x-laden-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.x-laden-zeile .k-knopf[aria-disabled="true"] { pointer-events: none; }
+.x-status { min-width: 0; overflow-wrap: anywhere; }
+.x-status:empty { display: none; }
+.x-archiv { padding-top: 16px; border-top: 1px solid var(--border); }
+.x-archiv .k-link { font-weight: 500; }
+
+/* ---------- Einstellungen ---------- */
+.x-form { display: flex; flex-direction: column; gap: 18px; }
+.x-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 640px; }
+.x-label { display: inline-flex; align-items: center; }
+.x-nummer { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.x-haken-zeile { display: flex; align-items: center; gap: 2px; }
+.x-form-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.x-form-fuss .k-klein:empty { display: none; }
+#ein-lesen { align-self: flex-start; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 99px; font-size: 12px; font-weight: 500; }
+
+/* ---------- Letzte Exporte ---------- */
+.x-exporte .r-verlauf-was { font-variant-numeric: tabular-nums; }
+
+/* ---------- Mittlere und kleine Breite ---------- */
+@media (max-width: 760px) {
+  .x-zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .x-arten { align-self: stretch; }
+  .x-feld { flex: 1 1 140px; }
+  .x-zahlen .r-summe dd { font-size: 18px; }
+}
+/* Galaxy Fold zugeklappt (280 px) */
+@media (max-width: 360px) {
+  .x-arten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .x-wahl { flex-direction: column; gap: 10px; }
+  .x-feld { flex: none; }
+  .x-zahlen { grid-template-columns: 1fr; gap: 8px; }
+  .x-zahlen .r-summe { padding: 10px 12px; flex-direction: row; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
+  .x-zahlen .r-summe dd { font-size: 16px; }
+  .x-zwei { grid-template-columns: 1fr; gap: 14px; }
+  .x-laden-zeile .k-knopf { width: 100%; }
+  .x-exporte .r-verlauf-eintrag { flex-wrap: wrap; }
+}
+
+@media print {
+  .x-laden-zeile, #einstellungen-karte, .r-meldung { display: none; }
+}

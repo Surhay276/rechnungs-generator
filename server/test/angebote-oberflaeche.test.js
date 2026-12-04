@@ -46,9 +46,11 @@ for (const [datei, [titel, skript]] of Object.entries(SEITEN)) {
     assert.match(HTML, /<meta name="robots" content="noindex">/);
     assert.ok(HTML.includes(`<title>${titel} · Saldwell</title>`));
     const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-    assert.equal(skripte.length, 1);
+    // Seiten-Skript plus Firmenwahl im Kopf (Phase G)
+    assert.equal(skripte.length, 2);
     assert.ok(skripte[0][1].includes(`type="module" src="/konto/js/${skript}"`));
-    assert.equal(skripte[0][2].trim(), '');
+    assert.ok(skripte[1][1].includes('type="module" src="/konto/js/firmenwahl.js"'));
+    for (const s of skripte) assert.equal(s[2].trim(), '');
     assert.equal(HTML.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
     assert.doesNotMatch(HTML, /javascript:/i);
     assert.doesNotMatch(HTML, /\sstyle="/i);

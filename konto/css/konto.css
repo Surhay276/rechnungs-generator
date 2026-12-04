@@ -49,6 +49,7 @@
    Hilfen
      .k-nur-sr                 nur für Screenreader sichtbar
      [hidden]                  bleibt immer verborgen
+     [data-schreibt]           schreibender Knopf/Bereich: für Steuerberater (html[data-rolle="accountant"]) verborgen
    ========================================================================== */
 
 @font-face { font-family: "Inter"; src: url("/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -170,6 +171,8 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 a { color: var(--primary); text-underline-offset: 2px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+/* Steuerberater sehen nur lesend: firmenwahl.js setzt <html data-rolle> */
+[data-rolle="accountant"] [data-schreibt] { display: none !important; }
 :focus-visible { outline: none; box-shadow: var(--ring); }
 /* Überschriften, die per Skript den Fokus bekommen (Ansichtswechsel), ohne Ring */
 [tabindex="-1"]:focus { outline: none; box-shadow: none; }
