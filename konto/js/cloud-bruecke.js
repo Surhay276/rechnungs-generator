@@ -3,6 +3,7 @@
 // Angemeldet: gleicht den Speicherstand der App (localStorage 'rechnungen:v3') mit der Cloud ab.
 // Nicht angemeldet: kleiner Link "Anmelden" unten rechts.
 import { api, ApiFehler } from './api.js';
+import { originaleHochladen } from './originale-upload.js';
 import {
   STORE_KEY, CLOUD_KEY, ladeZustand, brauchtDetails, mischeCloud, ermittleAenderungen,
 } from './sync-logik.js';
@@ -377,6 +378,26 @@ async function abgleich() {
   }
 }
 
+// ---------- Originale ins GoBD-Archiv ----------
+// PDF und XML entstehen oft erst nach dem Abschluss (beim Export). Deshalb eigener, ruhiger Takt,
+// unabhängig davon, ob sich der Store geändert hat. Nur Rechnungen, die der Server als abgeschlossen kennt.
+const ORIGINALE_TAKT_MS = 30_000;
+let laeuftUpload = false;
+
+async function originaleAbgleich() {
+  if (laeuftUpload || gestoppt || pausiert() || !gemerkt) return;
+  const fertig = Object.entries(gemerkt.rechnungen).filter(([, g]) => g?.status === 'erstellt').map(([id]) => id);
+  if (!fertig.length) return;
+  laeuftUpload = true;
+  try {
+    await originaleHochladen({ abgeschlossen: fertig });
+  } catch {
+    // nächster Versuch im nächsten Takt
+  } finally {
+    laeuftUpload = false;
+  }
+}
+
 // ---------- Start ----------
 async function start() {
   ladeStil();
@@ -404,6 +425,8 @@ async function start() {
   }
   await abgleich();
   setInterval(abgleich, TAKT_MS);
+  originaleAbgleich();
+  setInterval(originaleAbgleich, ORIGINALE_TAKT_MS);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') abgleich(); });
   addEventListener('pagehide', () => { abgleich(); });
 }

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Archiv · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/archiv.css">
+  <script type="module" src="/konto/js/archiv.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="a-email" id="email"></span>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
+    </div>
+  </header>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Archiv wird geladen …</p>
+
+    <div class="a-raster" id="bereiche" hidden>
+      <section class="k-karte" aria-labelledby="titel">
+        <div class="k-kartenkopf">
+          <h1 class="k-titel" id="titel">Archiv</h1>
+          <p class="k-unter">Abgeschlossene Rechnungen bleiben unverändert und 8 Jahre gespeichert.</p>
+        </div>
+        <div class="a-pruefung" id="pruefung" aria-live="polite">
+          <p class="a-pruef-zeile" id="pruef-zeile" data-zustand="laeuft">
+            <span class="a-pruef-zeichen" aria-hidden="true"></span>
+            <span id="pruef-text">Wird geprüft …</span>
+          </p>
+          <ul class="a-pruef-fehler" id="pruef-fehler" hidden></ul>
+        </div>
+      </section>
+
+      <section class="k-karte" aria-labelledby="rechnungen-titel">
+        <div class="a-kopfzeile">
+          <h2 class="a-titel" id="rechnungen-titel">Abgeschlossene Rechnungen</h2>
+          <span class="k-klein" id="rechnungen-anzahl"></span>
+        </div>
+        <p class="k-text" id="rechnungen-leer" hidden>Noch nichts im Archiv. Sobald du eine Rechnung abschließt, liegt sie hier.</p>
+        <table class="a-tabelle" id="rechnungen-tabelle" hidden>
+          <thead>
+            <tr><th scope="col">Nummer</th><th scope="col">Datum</th><th scope="col">Kunde</th><th scope="col" class="a-zahl">Betrag</th><th scope="col">Dateien</th><th scope="col">Prüfsumme</th></tr>
+          </thead>
+          <tbody id="rechnungen-liste"></tbody>
+        </table>
+      </section>
+
+      <section class="k-karte" id="luecken-karte" aria-labelledby="luecken-titel" hidden>
+        <div class="k-kartenkopf">
+          <h2 class="a-titel" id="luecken-titel">Lücken im Nummernkreis</h2>
+          <p class="k-text">Schreib kurz dazu, warum die Nummer fehlt. Zum Beispiel: vor dem Versand verworfen.</p>
+        </div>
+        <ul class="a-luecken" id="luecken-liste"></ul>
+      </section>
+
+      <section class="k-karte" aria-labelledby="export-titel">
+        <div class="k-kartenkopf">
+          <h2 class="a-titel" id="export-titel">Export</h2>
+          <p class="k-text">Für deine Steuerberatung oder eine Prüfung. Die Verfahrensdokumentation ist ein Muster: Lass sie von deiner Steuerberatung prüfen.</p>
+        </div>
+        <fieldset class="a-sprache">
+          <legend class="k-klein">Sprache der Dokumentation</legend>
+          <label><input type="radio" name="sprache" value="de" checked><span>Deutsch</span></label>
+          <label><input type="radio" name="sprache" value="en"><span>English</span></label>
+          <label><input type="radio" name="sprache" value="tr"><span>Türkçe</span></label>
+        </fieldset>
+        <div class="k-aktionen">
+          <a class="k-knopf k-knopf--klein" id="export-zip" href="/api/archiv/export.zip?lang=de" download>Alles als ZIP</a>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/api/archiv/rechnungen.csv" download>Rechnungen als CSV</a>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/api/archiv/protokoll.csv" download>Protokoll als CSV</a>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" id="export-doku" href="/api/archiv/verfahrensdokumentation?lang=de" download>Verfahrensdokumentation</a>
+        </div>
+      </section>
+
+      <details class="k-karte a-protokoll" id="protokoll">
+        <summary class="a-protokoll-kopf">
+          <span class="a-titel">Änderungsprotokoll</span>
+          <span class="k-klein">Jeder Schritt, lückenlos verkettet</span>
+        </summary>
+        <ol class="a-eintraege" id="protokoll-liste"></ol>
+        <p class="k-klein" id="protokoll-status" aria-live="polite"></p>
+        <div class="k-aktionen">
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="protokoll-mehr" hidden>Ältere Einträge laden</button>
+        </div>
+      </details>
+    </div>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

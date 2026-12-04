@@ -70,6 +70,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      # MySQL mit Binärlog: ohne diese Einstellung dürfen nur SUPER-Nutzer Trigger anlegen (GoBD-Schutz, server/archiv/schutz.js)
+      - name: Trigger für den Testnutzer erlauben
+        run: mysql -h 127.0.0.1 -u root -pci-root-nur-fuer-test -e "SET GLOBAL log_bin_trust_function_creators = 1"
       - name: Migrationen ausführen
         run: npm run db:migrate
       - name: Migrationen erneut ausführen (muss idempotent sein)

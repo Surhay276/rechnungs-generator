@@ -2,6 +2,7 @@
 
 .u-raster { display: flex; flex-direction: column; gap: 16px; }
 .u-raster > .k-karte + .k-karte { margin-top: 0; }
+.u-kopf-knoepfe { margin: 0; }
 .u-kopfzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .u-titel { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .u-untertitel { font-size: 15px; font-weight: 600; color: var(--text); }
@@ -59,6 +60,8 @@
 @media (max-width: 640px) {
   .u-email { display: none; }
   .u-kopfzeile > .k-knopf { width: 100%; }
+  .u-kopf-knoepfe { width: 100%; }
+  .u-kopf-knoepfe > .k-knopf { flex: 1 1 auto; }
   .u-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .u-tabelle, .u-tabelle tbody, .u-tabelle tr, .u-tabelle td { display: block; width: 100%; }
   .u-tabelle tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 4px; border-bottom: 1px solid var(--border); }

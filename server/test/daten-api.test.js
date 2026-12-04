@@ -9,6 +9,7 @@ import { buildApp } from '../app.js';
 import { createPool } from '../db/pool.js';
 import { ulid } from '../lib/ids.js';
 import { datenPlugin } from '../daten/index.js';
+import { archivAufraeumen } from './archiv-aufraeumen.js';
 
 const env = process.env;
 const SKIP = !env.DB_HOST
@@ -41,7 +42,7 @@ after(async () => {
   await app.close();
   if (firmen.length) {
     const f = firmen;
-    await pool.query('DELETE FROM invoices WHERE company_id IN (?)', [f]);
+    await archivAufraeumen(pool, f);
     await pool.query('DELETE FROM customers WHERE company_id IN (?)', [f]);
     await pool.query('DELETE FROM audit_log WHERE company_id IN (?)', [f]);
     await pool.query('DELETE FROM company_members WHERE company_id IN (?)', [f]);
