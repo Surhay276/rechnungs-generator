@@ -3,7 +3,15 @@
 (() => {
   // Laufband (WCAG 2.2.2): hält bei Hover und Tastaturfokus per CSS an, Tippen hält es an oder lässt es weiterlaufen
   const ticker = document.querySelector('.ticker');
-  if (ticker) ticker.addEventListener('click', () => ticker.classList.toggle('paused'));
+  if (ticker) {
+    ticker.addEventListener('click', () => ticker.classList.toggle('paused'));
+    // Tastatur wie Tippen: Enter oder Leertaste hält das Laufband dauerhaft an (auch nach Verlassen des Fokus)
+    ticker.addEventListener('keydown', (e) => {
+      if (e.target !== ticker || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      ticker.classList.toggle('paused');
+    });
+  }
 
   // Handy: Button "Kostenlos starten" oben einblenden, sobald der Hero-Button aus dem Bild ist
   const header = document.querySelector('[data-header]');

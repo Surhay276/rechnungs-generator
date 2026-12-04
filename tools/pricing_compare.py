@@ -24,18 +24,18 @@ PRICE = {
 T = {
     "de": {
         "h": "Alle Funktionen im Vergleich",
-        "lead": "Free kannst du heute nutzen. Plus und Pro starten bald.",
-        "legend": "Abrechnung wählen", "monthly": "Monatlich", "yearly": "Jährlich", "save": "2 Monate gratis",
+        "lead": "Free kannst du heute nutzen. Plus und Pro kommen bald.",
+        "legend": "Abrechnung wählen", "monthly": "Monatlich", "yearly": "Jährlich", "save": "bis zu 4 Monate gratis",
         "caption": "Funktionen von Free, Plus und Pro im Vergleich",
         "feature": "Funktion",
-        "free_for": "Zum Ausprobieren und für wenige Rechnungen.",
+        "free_for": "Rechnungen schreiben und selbst versenden.",
         "plus_for": "Für Selbstständige, die Zeit sparen wollen.",
         "pro_for": "Für Teams und mehrere Firmen.",
         "pick": "Unsere Empfehlung", "soon": "bald",
         "free_note": "Für immer. Ohne Anmeldung.",
         "per": "/ Monat inkl. USt.", "normal": "Normalpreis", "founder": "Gründerpreis",
         "y_note": "Gründerpreis: {t} im Jahr", "m_note": "Gründerpreis. Monatlich kündbar.",
-        "free_btn": "Kostenlos starten", "wait_btn": "Auf die Warteliste",
+        "free_btn": "Kostenlos starten", "wait_btn": "Gründerpreis sichern",
         "wait": "/de/warteliste/",
         "yes": "Enthalten", "no": "Nicht enthalten",
         "unlimited": "Unbegrenzt", "b3": "3 Rechnungen im Monat", "b200": "200 Rechnungen im Monat", "b800": "800 Rechnungen im Monat", "info": "Erklärung",
@@ -57,7 +57,7 @@ T = {
                 ("Automatische Mahnungen", 0, 0, 1),
             ]),
             ("Daten und Archiv", [
-                ("Backup im Konto", "b3*", "b200", "b800"),
+                ("Sicherung im Konto", "b3*", "b200", "b800"),
                 ("Sicherung als Datei", 1, 1, 1),
                 ("Online-Archiv für 8 Jahre", 0, 1, 1),
                 ("Keine Werbung", 1, 1, 1),
@@ -73,18 +73,18 @@ T = {
     },
     "en": {
         "h": "Compare every feature",
-        "lead": "Free works today. Plus and Pro launch soon.",
-        "legend": "Choose billing", "monthly": "Monthly", "yearly": "Yearly", "save": "2 months free",
+        "lead": "Free works today. Plus and Pro are coming soon.",
+        "legend": "Choose billing", "monthly": "Monthly", "yearly": "Yearly", "save": "up to 4 months free",
         "caption": "Features of Free, Plus and Pro compared",
         "feature": "Feature",
-        "free_for": "To try it out and for a few invoices.",
+        "free_for": "Write invoices and send them yourself.",
         "plus_for": "For freelancers who want to save time.",
         "pro_for": "For teams and several businesses.",
         "pick": "Our pick", "soon": "soon",
         "free_note": "Forever. No sign-up.",
         "per": "/ month incl. VAT", "normal": "Regular price", "founder": "founder price",
         "y_note": "Founder price: {t} a year", "m_note": "Founder price. Cancel monthly.",
-        "free_btn": "Start for free", "wait_btn": "Join the waiting list",
+        "free_btn": "Start for free", "wait_btn": "Claim founder price",
         "wait": "/waitlist/",
         "yes": "Included", "no": "Not included",
         "unlimited": "Unlimited", "b3": "3 invoices a month", "b200": "200 invoices a month", "b800": "800 invoices a month", "info": "Explanation",
@@ -116,24 +116,24 @@ T = {
                 ("Businesses", "one", "one", "three"),
                 ("Access for your tax adviser", 0, 0, 1),
                 ("Help", "mail_help", "personal", "personal"),
-                ("We move your data for you", 0, 0, 1),
+                ("We move your data over for you", 0, 0, 1),
             ]),
         ],
     },
     "tr": {
         "h": "Tüm özellikler karşılaştırmalı",
         "lead": "Free bugün kullanılabilir. Plus ve Pro yakında geliyor.",
-        "legend": "Ödeme şeklini seç", "monthly": "Aylık", "yearly": "Yıllık", "save": "2 ay bedava",
+        "legend": "Ödeme şeklini seç", "monthly": "Aylık", "yearly": "Yıllık", "save": "4 aya kadar bedava",
         "caption": "Free, Plus ve Pro özelliklerinin karşılaştırması",
         "feature": "Özellik",
-        "free_for": "Denemek ve az sayıda fatura için.",
+        "free_for": "Fatura yaz ve kendin gönder.",
         "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.",
         "pro_for": "Ekipler ve birden fazla firma için.",
         "pick": "Önerimiz", "soon": "yakında",
         "free_note": "Süresiz. Kayıt gerekmez.",
         "per": "/ ay, KDV dahil", "normal": "Normal fiyat", "founder": "kurucu fiyatı",
         "y_note": "Kurucu fiyatı: yılda {t}", "m_note": "Kurucu fiyatı. Aylık iptal edilebilir.",
-        "free_btn": "Ücretsiz başla", "wait_btn": "Bekleme listesine katıl",
+        "free_btn": "Ücretsiz başla", "wait_btn": "Kurucu fiyatını al",
         "wait": "/tr/bekleme-listesi/",
         "yes": "Dahil", "no": "Dahil değil",
         "unlimited": "Sınırsız", "b3": "Ayda 3 fatura", "b200": "Ayda 200 fatura", "b800": "Ayda 800 fatura", "info": "Açıklama",
@@ -182,7 +182,7 @@ INFO = {
         "QR-Code zum Bezahlen": "Dein Kunde scannt den Code mit seiner Banking-App. Betrag und IBAN sind schon ausgefüllt.",
         "Automatische Zahlungserinnerungen": "Ist eine Rechnung fällig und noch offen, schickt Saldwell deinem Kunden eine freundliche Erinnerung.",
         "Automatische Mahnungen": "Bleibt die Zahlung auch nach der Erinnerung aus, verschickt Saldwell die Mahnungen für dich.",
-        "Backup im Konto": "Eine Kopie deiner Rechnungen in deinem Saldwell-Konto. So sind sie sicher, auch wenn dein Gerät kaputtgeht. Ohne Konto speichert Saldwell nur in deinem Browser.",
+        "Sicherung im Konto": "Eine Kopie deiner Rechnungen in deinem Saldwell-Konto. So sind sie sicher, auch wenn dein Gerät kaputtgeht. Ohne Konto speichert Saldwell nur in deinem Browser.",
         "Sicherung als Datei": "Du lädst alle Daten als eine Datei herunter und kannst sie jederzeit wieder einspielen, auch auf einem anderen Gerät.",
         "Online-Archiv für 8 Jahre": "Rechnungen musst du 8 Jahre aufbewahren. Saldwell hebt sie für dich sicher auf, auf Servern in Deutschland.",
         "Zugang für deinen Steuerberater": "Dein Steuerberater bekommt einen eigenen Zugang und sieht deine Rechnungen, ohne dass du etwas schicken musst.",
@@ -200,7 +200,7 @@ INFO = {
         "Backup as a file": "Download all your data as one file and restore it any time, even on another device.",
         "8-year online archive": "You have to keep invoices for 8 years. Saldwell keeps them safe for you, on servers in Germany.",
         "Access for your tax adviser": "Your tax adviser gets their own access and sees your invoices without you sending anything.",
-        "We move your data for you": "Coming from another program? We transfer your customers and invoices for you.",
+        "We move your data over for you": "Coming from another program? We transfer your customers and invoices for you.",
     },
     "tr": {
         "E-fatura (XRechnung, ZUGFeRD) ve PDF": "E-fatura, programların okuyabildiği dosya biçiminde bir faturadır. Almanya’daki firmalar 2025’ten beri bunu kabul etmek zorunda. Ayrıca bir PDF de alırsın.",
@@ -225,6 +225,14 @@ PLANS = ("free", "plus", "pro")
 
 def eur(lang, x):
     return f"€{x}" if lang == "en" else x.replace(".", ",") + " €"
+
+
+def amount(lang, x):
+    """Betrag wie auf der Startseite: Zahl und Währung getrennt, in EN steht € vorn."""
+    num = x if lang == "en" else x.replace(".", ",")
+    if lang == "en":
+        return f'<span class="cur">€</span><span class="amount">{num}</span>'
+    return f'<span class="amount">{num}</span><span class="cur">€</span>'
 
 
 def e(s):
@@ -269,7 +277,7 @@ def head(lang, t, plan, tag):
     out.append("</div>")
     out.append(f'<p class="cmp-for">{e(t[plan + "_for"])}</p>')
     if plan == "free":
-        out.append(f'<div class="cmp-price"><p class="plan-price"><span class="amount mono">{eur(lang, "0")}</span></p><p class="cmp-note">{e(t["free_note"])}</p></div>')
+        out.append(f'<div class="cmp-price"><p class="plan-price">{amount(lang, "0")}</p><p class="cmp-note">{e(t["free_note"])}</p></div>')
         out.append(f'<a class="btn btn-ghost" href="/app/">{e(t["free_btn"])}</a>')
     else:
         p = PRICE[plan]
@@ -279,8 +287,8 @@ def head(lang, t, plan, tag):
             note = t["y_note"].format(t=eur(lang, p["year_total"])) if mode == "yearly" else t["m_note"]
             out.append(
                 f'<div class="pr-opt" data-for="{mode}"><p class="plan-price"><span class="sr-only">{e(t["normal"])}</span>'
-                f'<s class="anchor mono">{eur(lang, normal)}</s><span class="sr-only">, {e(t["founder"])}</span>'
-                f'<span class="amount mono">{eur(lang, founder)}</span><span class="per">{e(t["per"])}</span></p>'
+                f'<s class="anchor">{eur(lang, normal)}</s><span class="sr-only">, {e(t["founder"])}</span>'
+                f'{amount(lang, founder)}<span class="per">{e(t["per"])}</span></p>'
                 f'<p class="cmp-note">{e(note)}</p></div>')
         out.append("</div>")
         cls = "btn-primary" if plan == "plus" else "btn-ghost"
@@ -309,8 +317,8 @@ def build(lang):
          '        <div class="pr-switch" data-period-switch hidden>',
          '          <fieldset class="pr-billing">',
          f'            <legend class="sr-only">{e(t["legend"])}</legend>',
-         f'            <label><input type="radio" name="period-cmp" value="monthly"><span>{e(t["monthly"])}</span></label>',
          f'            <label><input type="radio" name="period-cmp" value="yearly" checked><span>{e(t["yearly"])} <span class="save">{e(t["save"])}</span></span></label>',
+         f'            <label><input type="radio" name="period-cmp" value="monthly"><span>{e(t["monthly"])}</span></label>',
          '          </fieldset>',
          '          <p class="sr-only" aria-live="polite" data-period-live></p>',
          '        </div>',

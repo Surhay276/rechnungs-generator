@@ -33,8 +33,8 @@ NOTE = {
     "tr": '<p class="hint">Bu metin kolaylık sağlamak için yapılmış bir çeviridir. Yalnızca <a href="{de}">Almanca metin</a> hukuken bağlayıcıdır.</p>',
 }
 
-ADDR_EN = "Hüseyin Surhay Yilmaz<br>Surhay (sole proprietorship)<br>Kolonnenstraße 8<br>10827 Berlin<br>Germany"
-ADDR_TR = "Hüseyin Surhay Yilmaz<br>Surhay (şahıs işletmesi)<br>Kolonnenstraße 8<br>10827 Berlin<br>Almanya"
+ADDR_EN = "Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8<br>10827 Berlin<br>Germany"
+ADDR_TR = "Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8<br>10827 Berlin<br>Almanya"
 TEL = '<a href="tel:+4915251780665">+49 152 51780665</a>'
 MAIL = '<a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a>'
 
@@ -44,7 +44,7 @@ TEXT = {
       <h1>Legal notice</h1>
       <h2>Information according to § 5 of the German Digital Services Act (DDG)</h2>
       <p>{ADDR_EN}</p>
-      <p>Saldwell is a product of Hüseyin Surhay Yilmaz (Surhay).</p>
+      <p>Saldwell is a product of Hüseyin Surhay Yilmaz - Surhay.</p>
       <h2>Contact</h2>
       <p>Phone: {TEL}<br>Email: {MAIL}</p>
       <h2>VAT ID</h2>
@@ -63,7 +63,7 @@ TEXT = {
       <p class="hint">Last updated: 4 December 2026</p>"""),
 "privacy": ("Privacy policy", "Privacy policy of Saldwell: no cookies, no tracking, what we process and your rights.", f"""
       <h1>Privacy policy</h1>
-      <p class="lead">In short: this website sets no cookies, uses no tracking and loads nothing from third parties. We only process what is technically necessary to run it and what you send us yourself, for example through the contact form or the waiting list.</p>
+      <p class="lead">In short: this website sets no cookies, uses no tracking and loads nothing from third parties. We only process what is technically necessary to run it and what you send us yourself, for example through the contact form or the waitlist.</p>
 
       <h2>1. Controller</h2>
       <p>{ADDR_EN}<br>Phone: {TEL}<br>Email: {MAIL}</p>
@@ -112,7 +112,7 @@ TEXT = {
         <li>restriction of processing (Art. 18 GDPR)</li>
         <li>data portability (Art. 20 GDPR)</li>
         <li>object to processing based on Art. 6 (1) (f) GDPR (Art. 21 GDPR)</li>
-        <li>withdraw consent with effect for the future (Art. 7 (3) GDPR), for example for the waiting list</li>
+        <li>withdraw consent with effect for the future (Art. 7 (3) GDPR), for example for the waitlist</li>
       </ul>
       <p>Just write to us at {MAIL}.</p>
       <p>You can also lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is the Berlin Commissioner for Data Protection and Freedom of Information (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59-61, 10555 Berlin, Germany.</p>
@@ -121,7 +121,7 @@ TEXT = {
       <p>You are not obliged to provide us with personal data. Without the technically necessary connection data, however, the website cannot be displayed. There is no automated decision-making or profiling.</p>
 
       <h2 id="warteliste">10. Waiting list for Plus and Pro (with email confirmation)</h2>
-      <p><strong>Purpose:</strong> If you join the waiting list, we write to you as soon as Plus or Pro launches and keep your place in the order for the founder price. We do not use your details for any other purpose, such as general advertising.</p>
+      <p><strong>Purpose:</strong> If you join the waitlist, we write to you as soon as Plus or Pro launches and keep your place in the order for the founder price. We do not use your details for any other purpose, such as general advertising.</p>
       <p><strong>Which data:</strong> your name, your email address, the selected plan (Plus, Pro or "not sure yet") and, if given, whether you want to pay monthly or yearly, the language, the times of sign-up, confirmation and, where applicable, unsubscription, the version of the consent text, your position on the list and a pseudonymised check value of your IP address. We create the check value with a secret key (HMAC); we do not store the IP address itself for this.</p>
       <p><strong>Confirmation (double opt-in):</strong> After signing up, you get an email with a confirmation link. Only when you click it are you on the list. The link is valid for 7 days. Of the code in the link, we only store a non-reversible hash.</p>
       <p><strong>Protection against misuse:</strong> The server counts sign-up attempts per connection and per email address. For this it stores only pseudonymised check values, which are deleted after one day at the latest. An invisible field also helps to recognise automated sign-ups.</p>
@@ -141,7 +141,7 @@ TEXT = {
       <h1>Terms of use</h1>
       <p class="lead">For the free use of the Saldwell app at saldwell.com/app and saldwell.de/app.</p>
       <h2>1. Provider and scope</h2>
-      <p>The provider is Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonnenstraße 8, 10827 Berlin, Germany, see <a href="/imprint/">legal notice</a>. These terms apply to the free web app. The planned paid plans Plus and Pro will have their own terms, which we will publish before they launch.</p>
+      <p>The provider is Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Germany, see <a href="/imprint/">legal notice</a>. These terms apply to the free web app. The planned paid plans Plus and Pro will have their own terms, which we will publish before they launch.</p>
       <h2>2. What the app does</h2>
       <p>With the app you create invoices as PDF and as e-invoices (XRechnung, ZUGFeRD). Use is free and needs no sign-up. Your data is stored only in your browser on your device, not on our servers. We aim to keep the app available at all times but cannot guarantee it. We may develop, change or discontinue features.</p>
       <h2>3. Your responsibility</h2>
@@ -171,7 +171,7 @@ TEXT = {
         <li>Answers come from a person, usually on the next working day.</li>
       </ul>
       <h2>Contact</h2>
-      <p>Hüseyin Surhay Yilmaz (Surhay, sole proprietorship)<br>Kolonnenstraße 8, 10827 Berlin, Germany<br>Email: {MAIL}<br>Or use the <a href="/#kontakt">contact form</a>.</p>
+      <p>Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8, 10827 Berlin, Germany<br>Email: {MAIL}<br>Or use the <a href="/#kontakt">contact form</a>.</p>
       <p>All provider details are in the <a href="/imprint/">legal notice</a>.</p>"""),
 "contact": ("Contact", "How to reach Saldwell: email kontakt@saldwell.com, phone, address in Berlin and a link to the contact form. Usually an answer on the next working day.", f"""
       <h1>Contact</h1>
@@ -183,7 +183,7 @@ TEXT = {
       <h2>Phone</h2>
       <p>{TEL}</p>
       <h2>Address</h2>
-      <p>Hüseyin Surhay Yilmaz (Surhay, sole proprietorship)<br>Kolonnenstraße 8<br>10827 Berlin<br>Germany</p>
+      <p>Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8<br>10827 Berlin<br>Germany</p>
       <p>More about us is on <a href="/about/">About us</a>, all provider details in the <a href="/imprint/">legal notice</a>.</p>"""),
 },
 "tr": {
@@ -191,7 +191,7 @@ TEXT = {
       <h1>Künye</h1>
       <h2>Alman Dijital Hizmetler Yasası (DDG) § 5 uyarınca bilgiler</h2>
       <p>{ADDR_TR}</p>
-      <p>Saldwell, Hüseyin Surhay Yilmaz’ın (Surhay) bir ürünüdür.</p>
+      <p>Saldwell, Hüseyin Surhay Yilmaz - Surhay firmasının bir ürünüdür.</p>
       <h2>İletişim</h2>
       <p>Telefon: {TEL}<br>E-posta: {MAIL}</p>
       <h2>KDV kimlik numarası</h2>
@@ -288,7 +288,7 @@ TEXT = {
       <h1>Kullanım koşulları</h1>
       <p class="lead">saldwell.com/app ve saldwell.de/app adresindeki Saldwell uygulamasının ücretsiz kullanımı için.</p>
       <h2>1. Sağlayıcı ve kapsam</h2>
-      <p>Sağlayıcı Hüseyin Surhay Yilmaz’dır (Surhay, şahıs işletmesi), Kolonnenstraße 8, 10827 Berlin, Almanya, bkz. <a href="/tr/kunye/">künye</a>. Bu koşullar ücretsiz web uygulaması için geçerlidir. Planlanan ücretli Plus ve Pro planları için, başlamadan önce yayımlayacağımız ayrı koşullar geçerli olacaktır.</p>
+      <p>Sağlayıcı: Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Almanya, bkz. <a href="/tr/kunye/">künye</a>. Bu koşullar ücretsiz web uygulaması için geçerlidir. Planlanan ücretli Plus ve Pro planları için, başlamadan önce yayımlayacağımız ayrı koşullar geçerli olacaktır.</p>
       <h2>2. Uygulamanın sundukları</h2>
       <p>Uygulamayla faturaları PDF ve e-fatura (XRechnung, ZUGFeRD) olarak oluşturursun. Kullanım ücretsizdir ve kayıt gerektirmez. Verilerin sunucularımızda değil, yalnızca cihazındaki tarayıcıda saklanır. Uygulamanın sürekli erişilebilir olması için çaba gösteririz, ancak bunu garanti edemeyiz. İşlevleri geliştirebilir, değiştirebilir veya sonlandırabiliriz.</p>
       <h2>3. Senin sorumluluğun</h2>
@@ -318,7 +318,7 @@ TEXT = {
         <li>Yanıtları bir insan verir, genellikle bir sonraki iş günü.</li>
       </ul>
       <h2>İletişim</h2>
-      <p>Hüseyin Surhay Yilmaz (Surhay, şahıs işletmesi)<br>Kolonnenstraße 8, 10827 Berlin, Almanya<br>E-posta: {MAIL}<br>Ya da <a href="/tr/#kontakt">iletişim formunu</a> kullan.</p>
+      <p>Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8, 10827 Berlin, Almanya<br>E-posta: {MAIL}<br>Ya da <a href="/tr/#kontakt">iletişim formunu</a> kullan.</p>
       <p>Sağlayıcıya ilişkin tüm bilgiler <a href="/tr/kunye/">künyede</a> yer alır.</p>"""),
 "contact": ("İletişim", "Saldwell’e nasıl ulaşırsın: e-posta kontakt@saldwell.com, telefon, Berlin’deki adres ve iletişim formuna bağlantı. Genellikle bir sonraki iş günü yanıt.", f"""
       <h1>İletişim</h1>
@@ -330,7 +330,7 @@ TEXT = {
       <h2>Telefon</h2>
       <p>{TEL}</p>
       <h2>Adres</h2>
-      <p>Hüseyin Surhay Yilmaz (Surhay, şahıs işletmesi)<br>Kolonnenstraße 8<br>10827 Berlin<br>Almanya</p>
+      <p>Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8<br>10827 Berlin<br>Almanya</p>
       <p>Hakkımızda daha fazlası <a href="/tr/hakkimizda/">Hakkımızda</a> sayfasında, sağlayıcıya ilişkin tüm bilgiler <a href="/tr/kunye/">künyede</a>.</p>"""),
 },
 }

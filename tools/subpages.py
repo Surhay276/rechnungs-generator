@@ -109,17 +109,34 @@ LANGS = {
 }
 
 
-def lang_links(lang: str) -> str:
-    links = [("de", "https://saldwell.de/", "Deutsch"), ("en", "https://saldwell.com/", "English"), ("tr", "https://saldwell.com/tr/", "Türkçe")]
+LANG_HOME = [("de", "https://saldwell.de/", "Deutsch"), ("en", "https://saldwell.com/", "English"), ("tr", "https://saldwell.com/tr/", "Türkçe")]
+
+
+def alternates(html: str) -> dict[str, str]:
+    """hreflang-Adressen der Seite (de/en/tr) aus den <link rel="alternate">-Tags im Kopf."""
+    alt = {}
+    for tag in re.findall(r'<link\b[^>]*\brel="alternate"[^>]*>', html):
+        c = re.search(r'\bhreflang="([a-z]{2})"', tag)
+        h = re.search(r'\bhref="([^"]+)"', tag)
+        if c and h and c.group(1) in NAV:
+            alt[c.group(1)] = h.group(1)
+    return alt
+
+
+def lang_links(lang: str, alt: dict[str, str] | None = None) -> str:
+    # Wie der Sprachumschalter im Kopf: gleiche Seite in der anderen Sprache (absolute hreflang-Adressen,
+    # denn auf saldwell.de zeigt "/" Deutsch). Ohne Gegenstück (404, Design) die jeweilige Startseite.
+    alt = alt or {}
     return "".join(
-        f'<li><a href="{h}" hreflang="{c}" lang="{c}"{" aria-current=\"true\"" if c == lang else ""}>{t}</a></li>'
-        for c, h, t in links)
+        f'<li><a href="{alt.get(c, h)}" hreflang="{c}" lang="{c}"{" aria-current=\"true\"" if c == lang else ""}>{t}</a></li>'
+        for c, h, t in LANG_HOME)
 
 
-def footer(lang: str) -> str:
+def footer(lang: str, url: str = "", alt: dict[str, str] | None = None) -> str:
     n = NAV[lang]
-    pages = "\n".join(f'          <li><a href="{h}">{t}</a></li>' for h, t in n["pages"])
-    legal = "\n".join(f'          <li><a href="{h}">{t}</a></li>' for h, t in n["legal"])
+    # Aktuelle Seite wie im Kopf mit aria-current="page" markieren
+    pages = "\n".join(f'          <li><a href="{h}"{current(url, h)}>{t}</a></li>' for h, t in n["pages"])
+    legal = "\n".join(f'          <li><a href="{h}"{current(url, h)}>{t}</a></li>' for h, t in n["legal"])
     return f'''<footer class="site-footer">
     <div class="wrap footer-grid">
       <div>
@@ -142,8 +159,8 @@ def footer(lang: str) -> str:
       </nav>
     </div>
     <div class="wrap footer-bottom">
-      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay), {LANGS[lang]["city"]}</p>
-      <ul class="footer-lang" aria-label="{LANGS[lang]["label"]}">{lang_links(lang)}</ul>
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, {LANGS[lang]["city"]}</p>
+      <ul class="footer-lang" aria-label="{LANGS[lang]["label"]}">{lang_links(lang, alt)}</ul>
     </div>
   </footer>'''
 
@@ -176,7 +193,7 @@ def main() -> int:
         new = re.sub(r'(<a class="skip-link" href=")[^"#]*(#main")', r"\1\2", new)
         new = re.sub(r'(<nav class="main-nav"[^>]*>\s*)<ul>.*?</ul>', lambda mm: mm.group(1) + nav_ul(lang, url),
                      new, count=1, flags=re.S)
-        new = re.sub(r'<footer class="site-footer">.*?</footer>', lambda _: footer(lang), new, count=1, flags=re.S)
+        new = re.sub(r'<footer class="site-footer">.*?</footer>', lambda _: footer(lang, url, alternates(html)), new, count=1, flags=re.S)
         if new != html:
             f.write_text(new, encoding="utf-8")
             changed += 1

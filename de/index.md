@@ -76,8 +76,8 @@ Oft woanders
 - Nur 3 bis 4 Rechnungen gratis
 - Lange Laufzeit
 - Alte Rechnungen kosten extra
-Plus startet bald. [Vormerken kostet nichts.](https://saldwell.de/de/warteliste/)
-[So wechselst du in 3 Schritten](https://saldwell.de/de/wechseln/)
+Plus startet bald. [Vormerken kostet nichts.](https://saldwell.de/warteliste/)
+[So wechselst du in 3 Schritten](https://saldwell.de/wechseln/)
 
 ## Die E-Rechnung ist da. Du bist bereit.
 
@@ -90,7 +90,7 @@ Senden ab 800.000 € Vorjahresumsatz.
 2028
 Senden für alle Firmen.
 Rechnungen zwischen Unternehmen in Deutschland. Keine Steuerberatung. Quelle: [Bundesfinanzministerium](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
-[Was ab 2025, 2027 und 2028 gilt](https://saldwell.de/de/ratgeber/e-rechnungspflicht/)[E-Rechnung kostenlos prüfen](https://saldwell.de/de/e-rechnung-lesen/)
+[Was ab 2025, 2027 und 2028 gilt](https://saldwell.de/ratgeber/e-rechnungspflicht/)[E-Rechnung kostenlos prüfen](https://saldwell.de/e-rechnung-lesen/)
 
 ## Kostenlos anfangen. Fair bleiben.
 
@@ -100,7 +100,7 @@ Plus und Pro kommen bald. Alle Preise inkl. USt.
 
 Rechnungen schreiben und selbst versenden.
 0 €
-für immer
+Für immer. Ohne Anmeldung.
 [Kostenlos starten](https://saldwell.de/app/)
 - Unbegrenzt Rechnungen
 - E-Rechnung mit einem Klick
@@ -113,7 +113,7 @@ Unsere Empfehlung
 Für Selbstständige, die Zeit sparen wollen.
 ~~5,99 €~~ 2,99 € / Monat
 Gründerpreis: 35,99 € im Jahr
-[Gründerpreis vormerken](https://saldwell.de/de/warteliste/?plan=plus&billing=yearly)
+[Gründerpreis sichern](https://saldwell.de/warteliste/?plan=plus&billing=yearly)
 Kostenlos und unverbindlich.
 - Alles aus Free, plus:
 Direkt per E-Mail senden
@@ -124,10 +124,10 @@ Sehen, wer schon bezahlt hat
 
 ### Pro
 
-Wenn ihr zu mehreren seid oder mehrere Firmen habt.
+Für Teams und mehrere Firmen.
 ~~11,99 €~~ 3,99 € / Monat
 Gründerpreis: 47,99 € im Jahr
-[Gründerpreis vormerken](https://saldwell.de/de/warteliste/?plan=pro&billing=yearly)
+[Gründerpreis sichern](https://saldwell.de/warteliste/?plan=pro&billing=yearly)
 Kostenlos und unverbindlich.
 - Alles aus Plus, plus:
 - Bis zu 3 Nutzer und 3 Firmen
@@ -135,7 +135,7 @@ Kostenlos und unverbindlich.
 - Mahnungen automatisch
 - Wir ziehen deine Daten für dich um
 Gründerpreis für die ersten 100 bestätigten Anmeldungen auf der Warteliste. Weil wir gerade starten, behältst du ihn dauerhaft. Für alle danach gilt der durchgestrichene Normalpreis, 24 Monate fest.
-[Alle Funktionen und Preise im Vergleich](https://saldwell.de/de/preise/)
+[Alle Funktionen und Preise im Vergleich](https://saldwell.de/preise/)
 
 ## Häufige Fragen
 
@@ -159,7 +159,7 @@ Nur in deinem Browser. Lade ab und zu eine Sicherung als Datei herunter, dann bl
 
 **Wann kommen Plus und Pro?**
 
-Beide sind in Vorbereitung, einen festen Termin gibt es noch nicht. Auf der [Warteliste](https://saldwell.de/de/warteliste/) erfährst du es zuerst, unverbindlich. Geplant ist: Deine Rechnungen aus Free nimmst du mit.
+Plus und Pro kommen bald, einen festen Termin gibt es noch nicht. Auf der [Warteliste](https://saldwell.de/warteliste/) erfährst du es zuerst, unverbindlich. Geplant ist: Deine Rechnungen aus Free nimmst du mit.
 
 **Kann ich Plus und Pro jederzeit kündigen?**
 

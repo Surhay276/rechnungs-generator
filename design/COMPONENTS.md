@@ -218,7 +218,7 @@ Gestapelt: unter 560 px wird jede Zeile zur Karte. Jede `td` braucht `data-label
 </div>
 ```
 
-`.num`: rechtsbündig, Mono, Ziffern gleich breit. `.table-compact`: weniger Innenabstand.
+`.num`: rechtsbündig, Ziffern gleich breit (tabular-nums), Schrift wie der Text. Beträge (`.amount`) stehen in der Display-Schrift, Gewicht 700; Währung (`.cur`) und Ankerpreis (`.anchor`) in der Body-Schrift. Mono (`--font-mono`) nur für Code, IDs und Token-Namen. `.table-compact`: weniger Innenabstand.
 
 ## Artikel und Ratgeber
 

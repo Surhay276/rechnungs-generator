@@ -101,7 +101,7 @@
 .timeline .tl-today::before { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .timeline .tl-today { padding: .75rem 1rem; margin: 0 0 1.5rem; border-radius: var(--radius-m); background: var(--accent-soft); }
 .timeline .tl-today::before { left: -2rem; top: 1.05rem; }
-.tl-date { margin: 0; font-family: var(--font-mono); font-size: .8125rem; font-weight: 500; color: var(--accent); }
+.tl-date { margin: 0; font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
 .prose .timeline .tl-date { margin-top: 0; }
 .timeline h3 { margin: .15rem 0 .25rem; font-size: 1.0625rem; }
 .prose .timeline li p:not(.tl-date) { margin-top: 0; }

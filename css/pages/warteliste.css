@@ -21,7 +21,7 @@
 .wl-offer-label { font-weight: 600; color: var(--ink); }
 .wl-offer-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; margin-top: -.5rem; }
 .wl-offer-new { font: 750 clamp(2.5rem, 1.8rem + 2.5vw, 3.5rem)/1 var(--font-display); letter-spacing: -.03em; color: var(--accent); }
-.wl-offer-old { font-family: var(--font-mono); font-size: 1.125rem; color: var(--muted); text-decoration-thickness: 2px; }
+.wl-offer-old { font-weight: 500; font-variant-numeric: tabular-nums; font-size: 1.125rem; color: var(--muted); text-decoration-thickness: 2px; }
 .wl-offer-per { margin-top: -.5rem; color: var(--ink-2); }
 .wl-perks { display: grid; gap: .45rem; padding-top: .25rem; }
 .wl-perks li { display: flex; align-items: flex-start; gap: .55rem; color: var(--ink); font-weight: 500; }
@@ -33,7 +33,7 @@
 .wl-counter progress::-webkit-progress-bar { background: var(--line); border-radius: 999px; }
 .wl-counter progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
 .wl-counter progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
-.wl-counter-text { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--ink); }
+.wl-counter-text { font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 
 /* Formular */
 .wl-form { gap: 1.25rem; }
@@ -50,10 +50,9 @@
 .wl-form .form-status { overflow-wrap: anywhere; }
 
 /* Fehlermeldungen ohne JavaScript: Weiterleitung auf #fehler-…, sichtbar per :target */
-.wl-nojs-error { display: none; margin: 0; padding: .75rem 1rem; border-radius: var(--radius-s); border: 1px solid #A3453A; color: #A3453A; font-size: .9375rem; overflow-wrap: anywhere; }
+.wl-nojs-error { display: none; margin: 0; padding: .75rem 1rem; border-radius: var(--radius-s); border: 1px solid var(--status-error); color: var(--status-error); font-size: .9375rem; overflow-wrap: anywhere; }
 .wl-nojs-error:target { display: block; }
 .wl-js .wl-nojs-error:target { display: none; }
-:root[data-theme="dark"] .wl-nojs-error, :root[data-theme="dark"] .wl-form .form-status.err { color: #F0A59B; border-color: #F0A59B; }
 
 /* Pläne */
 .wl-h2 { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
@@ -61,7 +60,7 @@
 .wl-plan { padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--bg); }
 .wl-plan-main { border-color: var(--accent); box-shadow: var(--shadow-card); }
 .wl-plan h3 { font-size: 1.375rem; margin-bottom: .35rem; }
-.wl-plan-price { font-family: var(--font-mono); font-size: .9375rem; color: var(--ink); margin-bottom: .35rem; }
+.wl-plan-price { font: 700 1.0625rem/1.3 var(--font-display); color: var(--ink); margin-bottom: .35rem; }
 .wl-plan-for { color: var(--muted); font-size: .9375rem; margin-bottom: 1.25rem; }
 .wl-plan .plan-list { padding-bottom: 0; }
 .wl-vat { margin-top: 1.25rem; font-size: var(--fs-small); color: var(--muted); }
@@ -76,8 +75,7 @@
 .wl-done-inner .wl-title { margin-bottom: .25rem; }
 .wl-done-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); margin-bottom: .5rem; }
 .wl-done-icon svg path, .wl-done-icon svg circle { stroke-width: 2; }
-.wl-done-error .wl-done-icon { background: rgb(163 69 58 / .1); color: #A3453A; }
-:root[data-theme="dark"] .wl-done-error .wl-done-icon { color: #F0A59B; }
+.wl-done-error .wl-done-icon { background: var(--status-error-soft); color: var(--status-error); }
 .wl-rank { padding: 1rem 1.25rem; border-left: 3px solid var(--accent); border-radius: var(--radius-s); background: var(--accent-soft); color: var(--ink); font-weight: 600; max-width: 38rem; }
 .wl-rank[hidden], .wl-server[hidden] { display: none; }
 .wl-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }

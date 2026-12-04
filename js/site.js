@@ -5,7 +5,13 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 // Design hell/dunkel
 const themeBtn = document.querySelector('[data-theme-toggle]');
 const isDark = () => root.getAttribute('data-theme') === 'dark';
-const syncThemeLabel = () => themeBtn?.setAttribute('aria-label', isDark() ? 'Helles Design einschalten' : 'Dunkles Design einschalten');
+// Beschriftung nach Seitensprache, gleicher Wortlaut wie im HTML: [hell einschalten, dunkel einschalten]
+const themeLabels = {
+  de: ['Helles Design einschalten', 'Dunkles Design einschalten'],
+  en: ['Switch to light mode', 'Switch to dark mode'],
+  tr: ['Açık temayı aç', 'Koyu temayı aç'],
+}[(root.lang || 'de').slice(0, 2)] || ['Helles Design einschalten', 'Dunkles Design einschalten'];
+const syncThemeLabel = () => themeBtn?.setAttribute('aria-label', themeLabels[isDark() ? 0 : 1]);
 syncThemeLabel();
 themeBtn?.addEventListener('click', () => {
   if (isDark()) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'dark');
@@ -42,6 +48,16 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('click', (e) => {
   if (menuOpen() && !nav.contains(e.target) && !menuBtn?.contains(e.target)) setMenu(false);
 });
+// Verlässt der Fokus Menü und Knopf (z. B. per Tab), schließt das Menü
+const onMenuFocusOut = (e) => {
+  if (!menuOpen()) return;
+  const next = e.relatedTarget;
+  // Ohne neues Ziel (Klick ins Leere, Fenster verlassen) entscheidet der Klick-Handler
+  if (!next || nav.contains(next) || menuBtn?.contains(next)) return;
+  setMenu(false);
+};
+nav?.addEventListener('focusout', onMenuFocusOut);
+menuBtn?.addEventListener('focusout', onMenuFocusOut);
 // Tab vom letzten Menülink zurück zum Knopf, Shift+Tab vom ersten Link ebenfalls
 nav?.addEventListener('keydown', (e) => {
   if (e.key !== 'Tab' || !menuOpen() || !menuBtn || menuBtn.offsetParent === null) return;
