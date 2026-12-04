@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = Path(__file__).resolve().parent / 'content'
 SITE = 'https://saldwell.com'
 DATE = '2026-12-04'
-CSS_V = 1
+CSS_V = 4
 
 L = {
   'de': {
@@ -353,23 +353,17 @@ def build_article(m: dict, by_slug: dict) -> str:
         <header class="g-head">
           <h1>{m['h1']}</h1>
           <p class="lead">{m['lead']}</p>
-          <p class="g-meta"><span>{esc(c['stand'])}</span><span>{esc(c['read'].format(n=minutes))}</span></p>
+          <p class="g-meta"><span>{esc(c['stand'])}</span></p>
         </header>
-        <div class="g-layout">
-          <nav class="toc" aria-labelledby="toc-h">
-            <h2 id="toc-h" class="toc-title">{esc(c['toc'])}</h2>
-            <ol>{toc_html}</ol>
-          </nav>
-          <div class="prose">
+        <div class="prose g-short">
 {body}
-            {faq_html}
-            <section class="g-sources" aria-labelledby="quellen">
-              <h2 id="quellen">{esc(c['sources'])}</h2>
-              <ol>{src}</ol>
-              <p class="hint">{esc(c['sources_note'])}</p>
-            </section>
-            <p class="g-disclaimer">{c['disclaimer']}</p>
-          </div>
+          {faq_html}
+          <details class="g-sources" id="quellen">
+            <summary>{esc(c['sources'])}</summary>
+            <ol>{src}</ol>
+            <p class="hint">{esc(c['sources_note'])}</p>
+          </details>
+          <p class="g-disclaimer">{c['disclaimer']}</p>
         </div>
       </article>
       {cta(lang)}
@@ -405,7 +399,6 @@ def build_hub(m: dict, articles: list[dict]) -> str:
       {cards(lang, articles)}
       </section>
       <div class="g-hub-more prose">
-{body}
         <p class="g-disclaimer">{c['disclaimer']}</p>
       </div>
       {cta(lang)}

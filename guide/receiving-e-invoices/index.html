@@ -25,7 +25,7 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=1">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=4">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Receiving e-invoices: open, check and store", "description": "How to receive e-invoices in Germany: what you need, how to open and check XRechnung and ZUGFeRD, and why you keep the original XML for 8 years. As of December 2026.", "inLanguage": "en", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "url": "https://saldwell.com/guide/receiving-e-invoices/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.com/guide/receiving-e-invoices/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saldwell.com/"}, {"@type": "ListItem", "position": 2, "name": "Guide", "item": "https://saldwell.com/guide/"}, {"@type": "ListItem", "position": 3, "name": "Receiving e-invoices", "item": "https://saldwell.com/guide/receiving-e-invoices/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I refuse an e-invoice?", "acceptedAnswer": {"@type": "Answer", "text": "No. Since 1 January 2025, businesses in Germany no longer need to give consent to receive an e-invoice. You must be able to accept it."}}, {"@type": "Question", "name": "Is printing the e-invoice enough?", "acceptedAnswer": {"@type": "Answer", "text": "No. You must keep the e-invoice in the format you received it, which means the unchanged XML file. A printout or an image does not replace the original."}}, {"@type": "Question", "name": "How do I open an XRechnung without software?", "acceptedAnswer": {"@type": "Answer", "text": "With a viewer. Saldwell's free e-invoice viewer shows XRechnung and ZUGFeRD as a readable invoice. The file stays in your browser."}}]}]</script>
@@ -76,14 +76,9 @@
         <header class="g-head">
           <h1>Receiving e-invoices: open, check and store</h1>
           <p class="lead">Since 2025, you must accept e-invoices. It is easier than it sounds: an email inbox is enough, and you can read them for free in your browser. Here is what to check and how to store them.</p>
-          <p class="g-meta"><span>Last updated: December 2026</span><span>Reading time: 3 min</span></p>
+          <p class="g-meta"><span>Last updated: December 2026</span></p>
         </header>
-        <div class="g-layout">
-          <nav class="toc" aria-labelledby="toc-h">
-            <h2 id="toc-h" class="toc-title">Contents</h2>
-            <ol><li><a href="#short">In short</a></li><li><a href="#need">What do you need to receive e-invoices?</a></li><li><a href="#open">How do you open an e-invoice?</a></li><li><a href="#check">What should you check?</a></li><li><a href="#store">How do you store e-invoices correctly?</a></li><li><a href="#faq">Frequently asked questions</a></li><li><a href="#quellen">Sources</a></li></ol>
-          </nav>
-          <div class="prose">
+        <div class="prose g-short">
 <section aria-labelledby="short">
               <h2 id="short">In short</h2>
               <p class="answer">An email inbox is enough to receive e-invoices. After that, you read and check them and keep the XML file unchanged for 8 years.</p>
@@ -94,60 +89,34 @@
                 <li><strong>Store:</strong> the original XML, unchanged, for 8 years.</li>
               </ol>
             </section>
-
             <section aria-labelledby="need">
               <h2 id="need">What do you need to receive e-invoices?</h2>
               <p class="answer">You only need an address where suppliers can send invoices. According to the <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Federal Ministry of Finance</a>, an email inbox is enough.</p>
-              <p>A separate address just for invoices helps you keep track. Other channels such as a customer portal or the Peppol network are possible but not required. Peppol is a European network that sends invoices directly between software systems.</p>
             </section>
-
             <section aria-labelledby="open">
               <h2 id="open">How do you open an e-invoice?</h2>
               <p class="answer">An XRechnung is an XML file that shows up as code in a browser or text editor. With a viewer you see it as a normal invoice with sender, line items and totals.</p>
-              <p>With <strong>ZUGFeRD</strong> you open the PDF as usual. The actual e-invoice, however, is the XML file inside the PDF. A good viewer shows you both.</p>
-              <div class="callout">
-                <p><strong>Read for free:</strong> our <a href="/e-invoice-viewer/">e-invoice viewer</a> opens XRechnung and ZUGFeRD directly in your browser. The file is not uploaded and not stored.</p>
-              </div>
             </section>
-
-            <section aria-labelledby="check">
-              <h2 id="check">What should you check?</h2>
-              <p class="answer">Check three things: is it a real e-invoice, are the mandatory details complete, and do the amounts match your order. Only a proper invoice lets you deduct input VAT.</p>
-              <ul class="checks">
-                <li><strong>Format:</strong> XRechnung, or ZUGFeRD from the BASIC profile. MINIMUM and BASIC WL are not e-invoices.</li>
-                <li><strong>Sender and recipient:</strong> full name and address. Is your company named correctly?</li>
-                <li><strong>Tax number or VAT ID</strong> of the sender.</li>
-                <li><strong>Invoice number and date</strong>, plus the date of supply.</li>
-                <li><strong>Goods or services, quantity, price</strong>, as ordered.</li>
-                <li><strong>VAT rate and VAT amount</strong>, correctly calculated.</li>
-                <li><strong>Bank details:</strong> does the IBAN match the one you know? If it's new, call to confirm.</li>
-              </ul>
-              <p>If the format is wrong, it is not an e-invoice but an other invoice. If the content is wrong, such as the VAT rate, you need a corrected invoice. This distinction comes from the <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.html" rel="noopener">letter of 15 October 2025</a>.</p>
-            </section>
-
             <section aria-labelledby="store">
               <h2 id="store">How do you store e-invoices correctly?</h2>
               <p class="answer">Keep the e-invoice in the format you received it: the XML file, unchanged. The retention period is 8 years from the end of the year in which the invoice was issued.</p>
-              <p>The 8 years are set out in <a href="https://www.gesetze-im-internet.de/ustg_1980/__14b.html" rel="noopener">§ 14b (1) UStG</a> and, for accounting vouchers, in <a href="https://www.gesetze-im-internet.de/ao_1977/__147.html" rel="noopener">§ 147 (3) AO</a>. It used to be 10 years until the Fourth Bureaucracy Relief Act shortened it from 2025.</p>
               <ul class="checks">
                 <li><strong>Keep the XML:</strong> don't lose it through a conversion, for example into an image or a new PDF.</li>
                 <li><strong>ZUGFeRD:</strong> under the GoBD as amended on 14 July 2025, keeping the XML is enough. Keep the PDF as well only if it contains extra tax-relevant information, such as your booking notes.</li>
                 <li><strong>Find it again:</strong> use a fixed structure, for example by year and supplier.</li>
                 <li><strong>Back up:</strong> make regular backups to a second location.</li>
               </ul>
-              <p>GoBD are the German rules for proper digital bookkeeping and record keeping, published by the Federal Ministry of Finance. A detailed German article is available: <a href="/de/ratgeber/gobd/" hreflang="de" lang="de">GoBD einfach erklärt</a>.</p>
             </section>
-            <section class="g-faq" aria-labelledby="faq">
+          <section class="g-faq" aria-labelledby="faq">
           <h2 id="faq">Frequently asked questions</h2>
           <div class="faq"><details><summary>Can I refuse an e-invoice?</summary><p>No. Since 1 January 2025, businesses in Germany no longer need to give consent to receive an e-invoice. You must be able to accept it.</p></details><details><summary>Is printing the e-invoice enough?</summary><p>No. You must keep the e-invoice in the format you received it, which means the unchanged XML file. A printout or an image does not replace the original.</p></details><details><summary>How do I open an XRechnung without software?</summary><p>With a viewer. Saldwell's free e-invoice viewer shows XRechnung and ZUGFeRD as a readable invoice. The file stays in your browser.</p></details></div>
         </section>
-            <section class="g-sources" aria-labelledby="quellen">
-              <h2 id="quellen">Sources</h2>
-              <ol><li><a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Federal Ministry of Finance: FAQ on e-invoicing (as of 30 Nov 2026, German)</a></li><li><a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.html" rel="noopener">BMF letter of 15 Oct 2025: second application letter (German)</a></li><li><a href="https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerverwaltungu-Steuerrecht/Betriebspruefung/BMF_Schreiben_Allgemeines/bmf_schreiben_allgemeines.html" rel="noopener">BMF: GoBD, second amendment of 14 July 2025 (overview, German)</a></li><li><a href="https://www.gesetze-im-internet.de/ustg_1980/__14b.html" rel="noopener">§ 14b UStG: retention of invoices (German VAT Act)</a></li><li><a href="https://www.gesetze-im-internet.de/ao_1977/__147.html" rel="noopener">§ 147 AO: rules on retaining records (Fiscal Code)</a></li></ol>
-              <p class="hint">All links last checked on 4 December 2026. Most sources are in German.</p>
-            </section>
-            <p class="g-disclaimer"><strong>Not legal or tax advice.</strong> This guide is general information to the best of our knowledge, as of December 2026. Laws and tax authority guidance can change. For your own case, please ask a tax adviser or your tax office.</p>
-          </div>
+          <details class="g-sources" id="quellen">
+            <summary>Sources</summary>
+            <ol><li><a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Federal Ministry of Finance: FAQ on e-invoicing (as of 30 Nov 2026, German)</a></li><li><a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.html" rel="noopener">BMF letter of 15 Oct 2025: second application letter (German)</a></li><li><a href="https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerverwaltungu-Steuerrecht/Betriebspruefung/BMF_Schreiben_Allgemeines/bmf_schreiben_allgemeines.html" rel="noopener">BMF: GoBD, second amendment of 14 July 2025 (overview, German)</a></li><li><a href="https://www.gesetze-im-internet.de/ustg_1980/__14b.html" rel="noopener">§ 14b UStG: retention of invoices (German VAT Act)</a></li><li><a href="https://www.gesetze-im-internet.de/ao_1977/__147.html" rel="noopener">§ 147 AO: rules on retaining records (Fiscal Code)</a></li></ol>
+            <p class="hint">All links last checked on 4 December 2026. Most sources are in German.</p>
+          </details>
+          <p class="g-disclaimer"><strong>Not legal or tax advice.</strong> This guide is general information to the best of our knowledge, as of December 2026. Laws and tax authority guidance can change. For your own case, please ask a tax adviser or your tax office.</p>
         </div>
       </article>
       <section class="g-cta" aria-labelledby="cta-h">

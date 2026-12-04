@@ -77,14 +77,15 @@ test('Leser im Browser', { skip, timeout: 240000 }, async (t) => {
   t.after(() => browser.close());
 
   for (const pg of PAGES) {
-    await t.test(`${pg.lang}: Beispiele, Upload, Fehler, Bericht`, async () => {
+    await t.test(`${pg.lang}: Beispieldateien, Upload, Fehler, Bericht`, async () => {
       const { ctx, page, problems } = await open(browser, pg.url);
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.getAttribute('html', 'lang'), pg.lang);
 
-      // Beispiel per Knopf
+      // Beispieldateien nacheinander öffnen (die Beispiel-Knöpfe gibt es nicht mehr, Surhay-Vorgabe 04.12.2026)
+      const SAMPLE = { ubl: 'muster-xrechnung-ubl.xml', cii: 'muster-xrechnung-cii.xml', pdf: 'muster-zugferd.pdf' };
       for (const s of ['ubl', 'cii', 'pdf']) {
-        await page.click(`[data-sample="${s}"]`);
+        await page.setInputFiles('[data-file]', path.join(ROOT, 'assets/samples', SAMPLE[s]));
         await page.waitForSelector('.rd-status', { timeout: 15000 });
         // Der Verlauf erscheint ab zwei Dateien
         const n = ['ubl', 'cii', 'pdf'].indexOf(s) + 1;
@@ -140,7 +141,7 @@ test('Leser im Browser', { skip, timeout: 240000 }, async (t) => {
         for (const width of WIDTHS) {
           const { ctx, page, problems } = await open(browser, pg.url, { width, dark });
           if (dark) assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
-          await page.click('[data-sample="ubl"]');
+          await page.setInputFiles('[data-file]', path.join(ROOT, 'assets/samples/muster-xrechnung-ubl.xml'));
           await page.waitForSelector('.rd-status');
           const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
           assert.ok(sw <= iw, `${pg.url} ${width}px: scrollWidth ${sw} > ${iw}`);
