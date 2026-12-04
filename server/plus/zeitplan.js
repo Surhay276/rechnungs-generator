@@ -28,7 +28,8 @@ export function erstelleZeitplan({ pool, jobs, intervallMs = STANDARD_INTERVALL_
     const conn = await pool.getConnection();
     try {
       const [[{ ok }]] = await conn.query('SELECT GET_LOCK(?, 0) AS ok', [SPERRE]);
-      if (ok !== 1) return { uebersprungen: 'sperre' };
+      // MySQL 8 liefert BIGINT, der Pool gibt das als Text zurück ('1'), MariaDB als Zahl
+      if (Number(ok) !== 1) return { uebersprungen: 'sperre' };
       try {
         const ergebnis = {};
         for (const job of jobs) {
