@@ -135,10 +135,10 @@ dbTest('Phase F von Anfang bis Ende', async () => {
   assert.equal(ohneToken.statusCode, 404);
   const lauf = await app.inject({ method: 'POST', url: '/api/intern/zeitplan', headers: { authorization: `Bearer ${TOKEN}` } });
   assert.equal(lauf.statusCode, 200, lauf.body);
-  assert.equal(lauf.json().ergebnis.erinnerungen.gesendet, 1, lauf.body);
+  assert.equal(lauf.json().ergebnis?.erinnerungen?.gesendet, 1, lauf.body);
   assert.equal(mailer.outbox.length, 2);
   const nochmal = await app.inject({ method: 'POST', url: '/api/intern/zeitplan', headers: { authorization: `Bearer ${TOKEN}` } });
-  assert.equal(nochmal.json().ergebnis.erinnerungen.gesendet, 0);
+  assert.equal(nochmal.json().ergebnis?.erinnerungen?.gesendet, 0, nochmal.body);
 
   // Bezahlt: keine weiteren Erinnerungen
   const b = await anfrage('POST', `/api/zahlstatus/${inv.id}/bezahlt`, { datum: '2026-12-02' });
@@ -162,7 +162,7 @@ dbTest('Phase F von Anfang bis Ende', async () => {
   assert.equal(s.statusCode, 200, s.body);
   uhr = new Date('2026-12-10T11:00:00Z');
   const sl = await app.inject({ method: 'POST', url: '/api/intern/zeitplan', headers: { authorization: `Bearer ${TOKEN}` } });
-  assert.equal(sl.json().ergebnis.serien.erstellt, 1, sl.body);
+  assert.equal(sl.json().ergebnis?.serien?.erstellt, 1, sl.body);
   const serie = (await anfrage('GET', '/api/serien')).json().serien[0];
   assert.equal(serie.naechstesDatum, '2027-01-10');
   const erstellt = serie.laeufe[0];
