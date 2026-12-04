@@ -8,6 +8,7 @@ import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -41,6 +42,11 @@ async function newContext(opts = {}, api = { count: 'ok', confirmed: 17, posts: 
         const n = api.confirmed;
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ confirmed: n, limit: 100, remaining: Math.max(0, 100 - n) }) });
       }
+      if (req.method() === 'GET' && (action === 'confirm' || action === 'unsubscribe')) {
+        // Knopf-Seite wird vom echten PHP-Code erzeugt
+        const html = execFileSync('php', ['-r', `require ${JSON.stringify(ROOT + '/lib/waitlist.php')}; echo wl_action_page($argv[1], $argv[2], $argv[3]);`, action, url.searchParams.get('lang') || 'de', url.searchParams.get('t') || '']);
+        return route.fulfill({ status: 200, headers: { 'Content-Type': TYPES['.html'], 'Content-Security-Policy': CSP }, body: html });
+      }
       if (req.method() === 'POST') {
         const raw = req.postData() || '';
         const ctype = req.headers()['content-type'] || '';
@@ -57,7 +63,10 @@ async function newContext(opts = {}, api = { count: 'ok', confirmed: 17, posts: 
         if (json) return route.fulfill({ status: code === 'pending' ? 200 : 422, contentType: 'application/json', body: JSON.stringify({ ok: code === 'pending', code }) });
         // Der echte Server antwortet mit 303 (siehe waitlist.test.php). Playwright folgt Weiterleitungen aus route.fulfill
         // nicht über die Route, daher liefern wir hier direkt die Zielseite aus und merken uns das Ziel.
-        api.redirect = code === 'pending' ? PAGES[lang].check : `${PAGES[lang].form}#fehler-${code}`;
+        const act = form.get('action');
+        if (act === 'confirm') api.redirect = PAGES[lang].confirmed;
+        else if (act === 'unsubscribe') api.redirect = PAGES[lang].unsubscribed;
+        else api.redirect = code === 'pending' ? PAGES[lang].check : `${PAGES[lang].form}#fehler-${code}`;
         const target = path.join(ROOT, api.redirect.split('#')[0], 'index.html');
         return route.fulfill({ status: 200, headers: { 'Content-Type': TYPES['.html'], 'Content-Security-Policy': CSP }, body: await readFile(target) });
       }
@@ -230,5 +239,43 @@ test('Unterseiten: Platz, Fehlerart', async () => {
   // Sprachumschalter zeigt auf die passende Unterseite
   const hrefs = await page.locator('.lang-menu a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   assert.deepEqual(hrefs, ['https://saldwell.com/de/warteliste/fehler/', 'https://saldwell.com/waitlist/error/', 'https://saldwell.com/tr/bekleme-listesi/hata/']);
+  await ctx.close();
+});
+
+test('Knopf-Seiten aus PHP (Bestätigen, Abmelden): Breiten, hell/dunkel, CSP, POST beim Klick', async () => {
+  const api = { count: 'ok', confirmed: 1, posts: [] };
+  const ctx = await newContext({}, api);
+  const page = await ctx.newPage();
+  const problems = watch(page);
+  const token = 'A'.repeat(20) + '_-' + 'b'.repeat(21);
+  for (const lang of ['de', 'en', 'tr']) {
+    for (const action of ['confirm', 'unsubscribe']) {
+      const url = `${BASE}/warteliste.php?action=${action}&t=${token}&lang=${lang}`;
+      for (const w of WIDTHS) {
+        await page.setViewportSize({ width: w, height: 800 });
+        await page.goto(url, { waitUntil: 'networkidle' });
+        for (const theme of ['light', 'dark']) {
+          await setTheme(page, theme);
+          const rep = await overflowReport(page);
+          assert.deepEqual(rep, [], `${action} ${lang} ${w}px ${theme}: ${rep.join(', ')}`);
+        }
+      }
+      const info = await page.evaluate(() => ({
+        lang: document.documentElement.lang, h1: document.querySelectorAll('h1').length,
+        robots: document.querySelector('meta[name=robots]')?.content, inline: document.querySelectorAll('[style]').length,
+        btn: document.querySelector('form button[type=submit]').getBoundingClientRect().height,
+      }));
+      assert.equal(info.lang, lang);
+      assert.equal(info.h1, 1);
+      assert.equal(info.robots, 'noindex, nofollow');
+      assert.equal(info.inline, 0);
+      assert.ok(info.btn >= 44);
+      api.posts.length = 0;
+      await Promise.all([page.waitForNavigation(), page.click('form button[type=submit]')]);
+      assert.deepEqual(api.posts[0].form, { action, t: token, lang });
+      assert.equal(api.redirect, action === 'confirm' ? PAGES[lang].confirmed : PAGES[lang].unsubscribed);
+    }
+  }
+  assert.deepEqual(problems, []);
   await ctx.close();
 });

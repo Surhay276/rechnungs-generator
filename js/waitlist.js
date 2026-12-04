@@ -93,7 +93,7 @@
 
   // Fehlerseite: technischer Fehler statt abgelaufener Link
   const server = document.querySelector('[data-wl-server]');
-  if (server && params.get('r') === 'server') {
+  if (server && ['server', 'origin'].includes(params.get('r'))) {
     server.hidden = false;
     server.nextElementSibling?.setAttribute('hidden', '');
   }
