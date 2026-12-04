@@ -55,6 +55,7 @@ after(async () => {
     await pool.query('DELETE FROM invoices WHERE company_id = ?', [id]);
     await pool.query('DELETE FROM customers WHERE company_id = ?', [id]);
     await pool.query('DELETE FROM audit_log WHERE company_id = ?', [id]);
+    await pool.query('DELETE FROM company_assets WHERE company_id = ?', [id]);
     await pool.query('DELETE FROM companies WHERE id = ?', [id]);
   }
   for (const id of nutzer) await pool.query('DELETE FROM users WHERE id = ?', [id]);
@@ -62,17 +63,17 @@ after(async () => {
 });
 
 /** Nutzer + Firma per SQL anlegen; gibt den Kopf für request.konto zurück. */
-async function neuesKonto({ settings = null } = {}) {
+async function neuesKonto({ settings = null, plan = 'free' } = {}) {
   const userId = ulid();
   const companyId = ulid();
   await pool.query('INSERT INTO users (id, email, email_verified_at, password_hash) VALUES (?, ?, NOW(3), ?)',
     [userId, `import-${randomBytes(6).toString('hex')}@example.test`, 'x']);
-  await pool.query('INSERT INTO companies (id, owner_user_id, name, settings, settings_version) VALUES (?, ?, ?, ?, ?)',
-    [companyId, userId, 'Testfirma', settings ? JSON.stringify(settings) : null, settings ? 3 : 0]);
+  await pool.query('INSERT INTO companies (id, owner_user_id, name, plan, settings, settings_version) VALUES (?, ?, ?, ?, ?, ?)',
+    [companyId, userId, 'Testfirma', plan, settings ? JSON.stringify(settings) : null, settings ? 3 : 0]);
   await pool.query('INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, ?)', [companyId, userId, 'owner']);
   nutzer.push(userId);
   firmen.unshift(companyId);
-  const konto = { user: { id: userId, email: 'x', locale: 'de', emailVerified: true }, company: { id: companyId, name: 'Testfirma', plan: 'free', role: 'owner' } };
+  const konto = { user: { id: userId, email: 'x', locale: 'de', emailVerified: true }, company: { id: companyId, name: 'Testfirma', plan, role: 'owner' } };
   return { companyId, userId, kopf: { 'x-test-konto': JSON.stringify(konto) } };
 }
 
@@ -89,7 +90,10 @@ dbTest('sevdesk-CSV: Vorschau schreibt nichts, Import legt alle 6 Kunden an, zwe
   const { companyId, kopf } = await neuesKonto();
   const vorschau = await csvSenden(kopf, 'sevdesk-kontakte.csv', true);
   assert.equal(vorschau.statusCode, 200, vorschau.body);
-  assert.deepEqual({ ...vorschau.json(), kunden: undefined }, { vorschau: true, format: 'sevdesk', zeilen: 6, neu: 6, vorhanden: 0, kunden: undefined, fehler: [] });
+  assert.deepEqual({ ...vorschau.json(), kunden: undefined }, {
+    vorschau: true, format: 'sevdesk', zeilen: 6, neu: 6, vorhanden: 0, kunden: undefined, fehler: [],
+    plan: 'free', grenzeUeberschritten: false, grenze: 200, anzahl: 0,
+  });
   assert.equal(vorschau.json().kunden.length, 6);
   assert.equal(await anzahl('customers', companyId), 0);
   assert.equal(await anzahl('audit_log', companyId), 0);
@@ -169,6 +173,12 @@ dbTest('Sicherung: Entwurf + erstellte Rechnung + Kunden + Einstellungen; zweite
     einstellungen: 'uebernommen',
     originaleUebersprungen: 1,
     fehler: [],
+    plan: 'free',
+    grenzeUeberschritten: false,
+    grenze: {
+      rechnungen: { anzahl: 0, grenze: 100, ueberschritten: false },
+      kunden: { anzahl: 0, grenze: 200, ueberschritten: false },
+    },
   });
   assert.equal(await anzahl('invoices', companyId), 0);
   assert.equal(await anzahl('customers', companyId), 0);
@@ -258,4 +268,135 @@ dbTest('Ohne bestätigte E-Mail: 403, nichts geschrieben', async () => {
   const r = await app.inject({ method: 'POST', url: '/api/import/kunden', headers: { 'x-test-konto': JSON.stringify(konto), 'content-type': 'text/csv' }, payload: datei('sevdesk-kontakte.csv') });
   assert.equal(r.statusCode, 403);
   assert.equal(await anzahl('customers', companyId), 0);
+});
+
+// ---------- Grenzen je Tarif und Logos (Schutz gegen Überflutung) ----------
+
+/** Logo als data:-URL, groß genug zum Auslagern (≥ 1 KB). */
+const LOGO = `data:image/png;base64,${randomBytes(3000).toString('base64')}`;
+
+/** Sicherung mit n erstellten Rechnungen (alle mit demselben Logo im Snapshot) und m Kunden. */
+function grosseSicherung(n, m = 0) {
+  const basis = JSON.parse(datei('sicherung-beispiel.json'));
+  const vorlage = basis.store.invoices[0];
+  const settings = { ...basis.store.settings, company: { ...basis.store.settings.company, logo: LOGO } };
+  const invoices = Array.from({ length: n }, (_, i) => ({
+    ...structuredClone(vorlage),
+    id: `imp-rech-${i}`,
+    number: `RE-2026-${String(i + 1).padStart(4, '0')}`,
+    snapshot: { ...structuredClone(vorlage.snapshot ?? {}), company: { ...(vorlage.snapshot?.company ?? {}), logo: LOGO } },
+  }));
+  const customers = Array.from({ length: m }, (_, i) => ({ id: `imp-kunde-${i}`, name: `Kunde ${i}` }));
+  return { ...basis, store: { ...basis.store, settings, invoices, customers }, originals: [] };
+}
+
+const sicherungSenden = (kopf, payload, vorschau = false) => app.inject({
+  method: 'POST', url: `/api/import/sicherung${vorschau ? '?vorschau=1' : ''}`, headers: kopf, payload,
+});
+
+dbTest('Grenze: Free-Firma mit 101 Rechnungen in der Sicherung: Vorschau meldet es, Import 402, nichts gespeichert', async () => {
+  const { companyId, kopf } = await neuesKonto();
+  const sicherung = grosseSicherung(101, 3);
+
+  const vorschau = await sicherungSenden(kopf, sicherung, true);
+  assert.equal(vorschau.statusCode, 200, vorschau.body);
+  assert.equal(vorschau.json().grenzeUeberschritten, true);
+  assert.deepEqual(vorschau.json().grenze.rechnungen, { anzahl: 0, grenze: 100, ueberschritten: true });
+  assert.equal(vorschau.json().grenze.kunden.ueberschritten, false);
+
+  const r = await sicherungSenden(kopf, sicherung);
+  assert.equal(r.statusCode, 402, r.body);
+  const b = r.json();
+  assert.equal(b.code, 'import_limit');
+  assert.equal(b.plan, 'free');
+  assert.equal(b.grenze, 100);
+  assert.equal(b.anzahl, 0);
+  assert.equal(b.neu, 101);
+  assert.equal(b.upgradeUrl, 'https://saldwell.de/preise');
+  assert.match(b.error, /Saldwell Plus/);
+  assert.doesNotMatch(b.error, /[–—]/);
+  for (const t of ['invoices', 'customers', 'company_assets', 'audit_log']) assert.equal(await anzahl(t, companyId), 0, t);
+  const [[f]] = await pool.query('SELECT settings FROM companies WHERE id = ?', [companyId]);
+  assert.equal(f.settings, null);
+
+  // Genau 100 gehen, danach ist die Grenze erreicht (auch über mehrere Importe)
+  const r100 = await sicherungSenden(kopf, grosseSicherung(100));
+  assert.equal(r100.statusCode, 200, r100.body);
+  assert.equal(await anzahl('invoices', companyId), 100);
+  const noch = grosseSicherung(101);
+  const r2 = await sicherungSenden(kopf, noch);
+  assert.equal(r2.statusCode, 402, r2.body);
+  assert.equal(r2.json().anzahl, 100);
+  assert.equal(r2.json().neu, 1);
+  assert.equal(await anzahl('invoices', companyId), 100);
+});
+
+dbTest('Grenze: Plus-Firma darf 101 Rechnungen importieren', async () => {
+  const { companyId, kopf } = await neuesKonto({ plan: 'plus' });
+  const r = await sicherungSenden(kopf, grosseSicherung(101));
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(r.json().plan, 'plus');
+  assert.equal(r.json().grenze.rechnungen.grenze, 10_000);
+  assert.equal(await anzahl('invoices', companyId), 101);
+});
+
+dbTest('Grenze: Kunden aus der Sicherung über der Grenze: 402 customer_limit, nichts gespeichert', async () => {
+  const { companyId, kopf } = await neuesKonto();
+  await pool.query("INSERT INTO customers (id, company_id, client_id, name, data, source) VALUES (?, ?, 'schon-da', 'Schon da', '{}', 'app')",
+    [ulid(), companyId]);
+  const r = await sicherungSenden(kopf, grosseSicherung(2, 200));
+  assert.equal(r.statusCode, 402, r.body);
+  assert.equal(r.json().code, 'customer_limit');
+  assert.equal(r.json().anzahl, 1);
+  assert.equal(r.json().neu, 200);
+  assert.equal(await anzahl('invoices', companyId), 0);
+  assert.equal(await anzahl('customers', companyId), 1);
+});
+
+dbTest('Grenze: Kunden-CSV über der Grenze: Vorschau meldet es, Import 402 customer_limit, nichts gespeichert', async () => {
+  const { companyId, kopf } = await neuesKonto();
+  // 197 Kunden vorhanden, gelöschte zählen nicht mit
+  const werte = Array.from({ length: 198 }, (_, i) => [ulid(), companyId, `vorh-${i}`, `Vorhanden ${i}`, '{}', 'app', i === 0 ? new Date() : null]);
+  await pool.query('INSERT INTO customers (id, company_id, client_id, name, data, source, deleted_at) VALUES ?', [werte]);
+
+  const vorschau = await csvSenden(kopf, 'sevdesk-kontakte.csv', true);
+  assert.equal(vorschau.statusCode, 200, vorschau.body);
+  assert.equal(vorschau.json().grenzeUeberschritten, true);
+  assert.equal(vorschau.json().grenze, 200);
+  assert.equal(vorschau.json().anzahl, 197);
+
+  const r = await csvSenden(kopf, 'sevdesk-kontakte.csv');
+  assert.equal(r.statusCode, 402, r.body);
+  const b = r.json();
+  assert.equal(b.code, 'customer_limit');
+  assert.deepEqual({ plan: b.plan, grenze: b.grenze, anzahl: b.anzahl, neu: b.neu, upgradeUrl: b.upgradeUrl },
+    { plan: 'free', grenze: 200, anzahl: 197, neu: 6, upgradeUrl: 'https://saldwell.de/preise' });
+  assert.doesNotMatch(b.error, /[–—]/);
+  assert.equal(await anzahl('customers', companyId), 198);
+  assert.equal(await anzahl('audit_log', companyId), 0);
+});
+
+dbTest('Logos: dasselbe Logo in 50 importierten Rechnungen und den Einstellungen liegt nur einmal in company_assets', async () => {
+  const { companyId, kopf } = await neuesKonto();
+  const r = await sicherungSenden(kopf, grosseSicherung(50));
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(r.json().einstellungen, 'uebernommen');
+
+  const [assets] = await pool.query('SELECT sha256, data, bytes FROM company_assets WHERE company_id = ?', [companyId]);
+  assert.equal(assets.length, 1);
+  assert.equal(assets[0].data, LOGO);
+  assert.equal(assets[0].bytes, LOGO.length);
+  const ref = `asset:sha256:${assets[0].sha256}`;
+
+  const [rech] = await pool.query('SELECT data FROM invoices WHERE company_id = ?', [companyId]);
+  assert.equal(rech.length, 50);
+  for (const z of rech) {
+    const roh = typeof z.data === 'string' ? z.data : JSON.stringify(z.data);
+    assert.ok(roh.includes('asset:sha256:'));
+    assert.ok(!roh.includes('data:image/'));
+    assert.equal(JSON.parse(roh).snapshot.company.logo, ref);
+  }
+  const [[f]] = await pool.query('SELECT settings FROM companies WHERE id = ?', [companyId]);
+  const st = typeof f.settings === 'string' ? JSON.parse(f.settings) : f.settings;
+  assert.equal(st.company.logo, ref);
 });

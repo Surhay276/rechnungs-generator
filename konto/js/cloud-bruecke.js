@@ -10,12 +10,19 @@ import {
 const NEU_GELADEN_KEY = 'saldwell:cloud:neu-geladen';
 const PREISE_URL = 'https://saldwell.de/preise';
 const TAKT_MS = 3000;
+// Nach 429 (zu viele Schreibzugriffe) so lange nichts senden
+const DROSSEL_PAUSE_MS = 30000;
+// Tarife mit ihrer Monatsgrenze (wie server/daten/grenze.js) für die Hinweise
+const TARIFE = { free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } };
+const NAECHSTER = { free: 'plus', plus: 'pro' };
+const KONTAKT = 'kontakt@saldwell.com';
 
 let gemerkt = null;
 let letzterText = null;
 let laeuft = false;
 let gestoppt = false;
 let konflikt = false;
+let pauseBis = 0;
 
 // ---------- kleine DOM-Hilfen (nur textContent, keine Inline-Handler) ----------
 function el(tag, eigenschaften = {}, kinder = []) {
@@ -45,6 +52,7 @@ function zeigeAbzeichen(zustand) {
     konflikt: 'Cloud: neuere Fassung da',
     bestaetigen: 'Cloud: E-Mail bestätigen',
     lokal: 'Cloud: nur im Browser',
+    wartet: 'Cloud: speichert gleich',
   };
   if (!abzeichen) {
     abzeichen = el('div', { klasse: 'sw-cloud', role: 'status', 'aria-live': 'polite' });
@@ -73,9 +81,7 @@ function zeigeAnmelden() {
 }
 
 let dialog = null;
-function zeigeGrenzeHinweis(daten) {
-  const grenze = Number.isInteger(daten?.grenze) ? daten.grenze : 5;
-  const url = typeof daten?.upgradeUrl === 'string' && daten.upgradeUrl.startsWith('https://') ? daten.upgradeUrl : PREISE_URL;
+function zeigeDialog(titel, text, aktion) {
   if (!dialog) {
     dialog = el('dialog', { klasse: 'sw-cloud-dialog', 'aria-labelledby': 'sw-cloud-dialog-titel' });
     document.body.append(dialog);
@@ -83,17 +89,56 @@ function zeigeGrenzeHinweis(daten) {
   const ok = el('button', { type: 'button', klasse: 'sw-cloud-dialog-ok', text: 'Alles klar' });
   ok.addEventListener('click', () => dialog.close());
   dialog.replaceChildren(
-    el('h2', { id: 'sw-cloud-dialog-titel', text: 'Deine Rechnung ist sicher' }),
-    el('p', { text: `Du hast diesen Monat ${grenze} Rechnungen in der Cloud erstellt. Die Rechnung ist in deinem Browser gespeichert. Mit Plus speicherst du unbegrenzt.` }),
-    el('div', { klasse: 'sw-cloud-dialog-knoepfe' }, [
-      ok,
-      el('a', { klasse: 'sw-cloud-dialog-plus', href: url, target: '_blank', rel: 'noopener', text: 'Plus ansehen' }),
-    ]),
+    el('h2', { id: 'sw-cloud-dialog-titel', text: titel }),
+    el('p', { text }),
+    el('div', { klasse: 'sw-cloud-dialog-knoepfe' }, [ok, aktion]),
   );
   if (!dialog.open) {
     try { dialog.showModal(); } catch { dialog.setAttribute('open', ''); }
   }
 }
+
+/** Monatsgrenze erreicht (free_limit bei Free, plan_limit bei Plus und Pro): Hinweis je Tarif. */
+function zeigeGrenzeHinweis(daten, code) {
+  const plan = TARIFE[daten?.plan] ? daten.plan : (code === 'plan_limit' ? 'plus' : 'free');
+  const grenze = Number.isInteger(daten?.grenze) ? daten.grenze : TARIFE[plan].grenze;
+  const url = typeof daten?.upgradeUrl === 'string' && daten.upgradeUrl.startsWith('https://') ? daten.upgradeUrl : PREISE_URL;
+  const anfang = `Du hast diesen Monat ${grenze} Rechnungen in der Cloud erstellt. Die Rechnung ist in deinem Browser gespeichert.`;
+  const naechster = NAECHSTER[plan];
+  if (naechster) {
+    const n = TARIFE[naechster];
+    zeigeDialog('Deine Rechnung ist sicher',
+      `${anfang} Mit ${n.name} speicherst du bis zu ${n.grenze} Rechnungen im Monat in der Cloud.`,
+      el('a', { klasse: 'sw-cloud-dialog-plus', href: url, target: '_blank', rel: 'noopener', text: `${n.name} ansehen` }));
+  } else {
+    zeigeDialog('Deine Rechnung ist sicher',
+      `${anfang} Wenn du mehr brauchst, schreib uns an ${KONTAKT}.`,
+      el('a', { klasse: 'sw-cloud-dialog-plus', href: `mailto:${KONTAKT}`, text: 'E-Mail schreiben' }));
+  }
+}
+
+/** Zu viele offene Entwürfe in der Cloud: neuer Entwurf bleibt im Browser. */
+function zeigeEntwurfHinweis(daten) {
+  const grenze = Number.isInteger(daten?.grenze) ? daten.grenze : null;
+  const zahl = grenze === null ? 'sehr viele' : String(grenze);
+  zeigeDialog('Deine Rechnung ist sicher',
+    `In der Cloud liegen schon ${zahl} offene Entwürfe. Diese Rechnung bleibt in deinem Browser gespeichert. Schließe oder lösche ein paar Entwürfe, dann landet sie beim nächsten Öffnen des Editors in der Cloud.`,
+    null);
+}
+
+/**
+ * Vorübergehender Fehler (offline, Serverfehler, 429 gedrosselt): später erneut versuchen.
+ * Bei 429 pausiert der Abgleich eine Weile, damit nicht weiter im Takt gesendet wird.
+ */
+function voruebergehend(err) {
+  if (err.status === 429) {
+    pauseBis = Date.now() + DROSSEL_PAUSE_MS;
+    return true;
+  }
+  return err.status === 0 || err.status >= 500;
+}
+
+const pausiert = () => Date.now() < pauseBis;
 
 // ---------- Speicher ----------
 function leseStore() {
@@ -220,16 +265,18 @@ async function ladeRechnungHoch(r, zweiterVersuch = false) {
       }
       return ladeRechnungHoch({ ...r, version: aktuell.version }, true);
     }
-    if (err.status === 402 && err.code === 'free_limit') {
+    if (err.status === 402 && (err.code === 'free_limit' || err.code === 'plan_limit' || err.code === 'draft_limit')) {
+      // Rechnung bleibt im Browser; beim nächsten Seitenaufruf neuer Versuch (siehe start)
       gemerkt.rechnungen[r.id] = { ...alt, h: r.hash, limit: true };
       if (!gemerkt.hinweis[r.id]) {
         gemerkt.hinweis[r.id] = true;
-        zeigeGrenzeHinweis(err.daten);
+        if (err.code === 'draft_limit') zeigeEntwurfHinweis(err.daten);
+        else zeigeGrenzeHinweis(err.daten, err.code);
       }
       return true;
     }
     if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
-    if (err.status === 0 || err.status >= 500) return false;
+    if (voruebergehend(err)) return false;
     // Sonstige Ablehnung (z. B. ungültige Daten): nicht im Takt wiederholen
     gemerkt.rechnungen[r.id] = { ...alt, h: r.hash };
     return true;
@@ -254,7 +301,7 @@ async function ladeKundeHoch(k, zweiterVersuch = false) {
       if (version != null) return ladeKundeHoch({ ...k, version }, true);
     }
     if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
-    if (err.status === 0 || err.status >= 500) return false;
+    if (voruebergehend(err)) return false;
     gemerkt.kunden[k.id] = { v: gemerkt.kunden[k.id]?.v ?? null, h: k.hash };
     return true;
   }
@@ -268,7 +315,7 @@ async function loesche(art, id) {
     if (!(err instanceof ApiFehler)) throw err;
     if (err.status === 409 && art === 'rechnungen') { bereich[id] = { ...bereich[id], status: 'erstellt' }; return true; }
     if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
-    if (err.status === 0 || err.status >= 500) return false;
+    if (voruebergehend(err)) return false;
     // 404 und andere: nicht weiter nachverfolgen
   }
   delete bereich[id];
@@ -288,14 +335,14 @@ async function ladeEinstellungenHoch(e, zweiterVersuch = false) {
       if (version != null) return ladeEinstellungenHoch({ ...e, version }, true);
     }
     if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
-    if (err.status === 0 || err.status >= 500) return false;
+    if (voruebergehend(err)) return false;
     gemerkt.einstellungen = { v: gemerkt.einstellungen?.v ?? null, h: e.hash };
     return true;
   }
 }
 
 async function abgleich() {
-  if (laeuft || gestoppt) return;
+  if (laeuft || gestoppt || pausiert()) return;
   const { text, store } = leseStore();
   if (!store || text === letzterText) return;
   laeuft = true;
@@ -305,15 +352,23 @@ async function abgleich() {
     if (anzahl) zeigeAbzeichen('speichert');
     let alles = true;
     // Einstellungen und Kunden zuerst, dann Rechnungen
-    if (a.einstellungen) alles = (await ladeEinstellungenHoch(a.einstellungen)) && alles;
-    for (const k of a.kunden) alles = (await ladeKundeHoch(k)) && alles;
-    for (const r of a.rechnungen) alles = (await ladeRechnungHoch(r)) && alles;
-    for (const id of a.loeschen.kunden) alles = (await loesche('kunden', id)) && alles;
-    for (const id of a.loeschen.rechnungen) alles = (await loesche('rechnungen', id)) && alles;
+    // Nach 429 nichts mehr senden: der Rest kommt nach der Pause dran
+    const schritte = [
+      ...(a.einstellungen ? [() => ladeEinstellungenHoch(a.einstellungen)] : []),
+      ...a.kunden.map((k) => () => ladeKundeHoch(k)),
+      ...a.rechnungen.map((r) => () => ladeRechnungHoch(r)),
+      ...a.loeschen.kunden.map((id) => () => loesche('kunden', id)),
+      ...a.loeschen.rechnungen.map((id) => () => loesche('rechnungen', id)),
+    ];
+    for (const schritt of schritte) {
+      if (gestoppt || pausiert()) { alles = false; break; }
+      alles = (await schritt()) && alles;
+    }
     merke();
     if (alles) letzterText = text;
     if (gestoppt) zeigeAbzeichen('lokal');
     else if (konflikt) zeigeAbzeichen('konflikt');
+    else if (pausiert()) zeigeAbzeichen('wartet');
     else zeigeAbzeichen(alles ? 'gespeichert' : 'offline');
   } catch {
     zeigeAbzeichen('offline');
@@ -338,7 +393,7 @@ async function start() {
 
   if (!(await warteAufStore())) { zeigeAbzeichen('offline'); return; }
   try { gemerkt = ladeZustand(localStorage.getItem(CLOUD_KEY), ich.user.id); } catch { gemerkt = ladeZustand(null, ich.user.id); }
-  // Wegen der Free-Grenze abgelehnte Rechnungen bei jedem Seitenaufruf einmal neu versuchen
+  // Wegen einer Grenze (Monat oder Entwürfe) abgelehnte Rechnungen bei jedem Seitenaufruf einmal neu versuchen
   for (const g of Object.values(gemerkt.rechnungen)) if (g.limit) { g.h = null; delete g.limit; }
 
   try {

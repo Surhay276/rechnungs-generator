@@ -4,12 +4,15 @@
 //
 // Registrierung im Koordinator (server/app.js), vor allen anderen API-Plugins:
 //   await app.register(kontoPlugin, { pool, mailer, appOrigin, production });
+// Mit Datenbank räumt das Plugin regelmäßig auf (siehe aufraeumen.js); abschalten mit
+// aufraeumen: false, einstellen mit aufraeumen: { ersterLaufMs, intervallMs, aelterAlsTage }.
 import { anfragefehler } from '../lib/fehler.js';
 import { ulid, neuerToken, sha256 } from '../lib/ids.js';
 import { requireAnmeldung } from './guard.js';
 import { hashPasswort, pruefePasswort, passwortLaengeOk, PASSWORT_MAX } from './passwort.js';
 import { leseCookies, baueCookie } from './cookies.js';
 import { erstelleDrossel } from './drossel.js';
+import { starteAufraeumen } from './aufraeumen.js';
 import {
   erstelleSitzung, ladeSitzung, ladeKonto, loescheSitzung, loescheAlleSitzungen, raeumeSitzungenAuf,
   SITZUNG_DAUER_MS,
@@ -27,6 +30,8 @@ const MINUTE = 60 * 1000;
 export const DROSSEL_STANDARD = Object.freeze({
   anmelden: { limit: 10, fensterMs: 15 * MINUTE },
   registrieren: { limit: 5, fensterMs: 60 * MINUTE },
+  // Obergrenze für alle Registrierungen zusammen (gegen verteilte Bots mit vielen IPs)
+  registrierenGesamt: { limit: 200, fensterMs: 60 * MINUTE },
   passwortVergessen: { limit: 5, fensterMs: 60 * MINUTE },
   bestaetigungErneut: { limit: 3, fensterMs: 60 * MINUTE },
 });
@@ -80,7 +85,7 @@ const SCHWACH_FEHLER = () => anfragefehler(400, 'weak_password',
 /**
  * @param {import('fastify').FastifyInstance} app
  * @param {{ pool: import('mysql2/promise').Pool|null, mailer: { send: Function }, appOrigin?: string|null,
- *           production?: boolean, drossel?: object }} opts
+ *           production?: boolean, drossel?: object, aufraeumen?: false|object }} opts
  */
 export async function kontoPlugin(app, opts = {}) {
   const { pool = null, mailer = null, production = false } = opts;
@@ -104,6 +109,13 @@ export async function kontoPlugin(app, opts = {}) {
   }
   app.decorate('kontoMailsAbwarten', async () => { while (ausstehend.size) await Promise.all([...ausstehend]); });
   app.addHook('onClose', async () => { await Promise.all([...ausstehend]); });
+
+  // Regelmäßiges Aufräumen (unbestätigte Konten, alte Sitzungen und Token)
+  if (pool && opts.aufraeumen !== false) {
+    const aufraeumer = starteAufraeumen(pool, app.log, opts.aufraeumen || {});
+    app.decorate('kontoAufraeumen', aufraeumer.lauf);
+    app.addHook('onClose', async () => { await aufraeumer.stopp(); });
+  }
 
   app.decorateRequest('konto', null);
   app.decorateRequest('kontoSitzung', null); // SHA-256 der aktuellen Sitzung (intern)
@@ -222,9 +234,11 @@ export async function kontoPlugin(app, opts = {}) {
     pruefeValidierung(request);
     brauchtDb();
     const email = normalisiereEmail(request.body.email);
-    drossle('registrieren', `ip:${request.ip}`);
+    drossle('registrieren', `ip:${request.ip}`, email && `mail:${email}`);
     if (!email) throw anfragefehler(400, 'invalid_email', 'Bitte gib eine gültige E-Mail-Adresse ein.');
     if (!passwortLaengeOk(request.body.passwort)) throw SCHWACH_FEHLER();
+    // Erst nach der Prüfung zählen, damit kaputte Anfragen die gemeinsame Grenze nicht aufbrauchen
+    drossle('registrierenGesamt', 'gesamt');
     const locale = LOCALES.includes(request.body.locale) ? request.body.locale : 'de';
     const firma = (request.body.firma ?? '').trim() || email.split('@')[0];
     const hash = await hashPasswort(request.body.passwort);

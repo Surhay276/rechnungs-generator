@@ -180,3 +180,30 @@ export async function rechnungLoeschen(conn, companyId, clientId) {
   );
   return r.affectedRows === 1;
 }
+
+// ---------- Zählen für die Grenzen ----------
+
+/** Offene (nicht gelöschte) Entwürfe der Firma. */
+export async function entwuerfeAnzahl(conn, companyId) {
+  const [[z]] = await conn.query(
+    "SELECT COUNT(*) AS n FROM invoices WHERE company_id = ? AND status = 'entwurf' AND deleted_at IS NULL",
+    [companyId],
+  );
+  return Number(z.n);
+}
+
+/** Nicht gelöschte Kunden der Firma. */
+export async function kundenAnzahl(conn, companyId) {
+  const [[z]] = await conn.query(
+    'SELECT COUNT(*) AS n FROM customers WHERE company_id = ? AND deleted_at IS NULL', [companyId],
+  );
+  return Number(z.n);
+}
+
+/** Importierte Rechnungen der Firma (alle Zeiten). */
+export async function importierteRechnungen(conn, companyId) {
+  const [[z]] = await conn.query(
+    "SELECT COUNT(*) AS n FROM invoices WHERE company_id = ? AND source = 'import'", [companyId],
+  );
+  return Number(z.n);
+}

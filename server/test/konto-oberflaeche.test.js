@@ -198,3 +198,36 @@ test('api(): JSON, Cookies, Fehler als ApiFehler, Netzwerkfehler mit status 0', 
     globalThis.fetch = altesFetch;
   }
 });
+
+test('Cloud-Brücke: Grenzen je Tarif, Entwürfe und Drosselung', () => {
+  const js = lies(join(KONTO, 'js', 'cloud-bruecke.js'));
+  // Monatsgrenze für alle Tarife, Entwurfsgrenze mit eigenem Hinweis
+  for (const code of ['free_limit', 'plan_limit', 'draft_limit']) assert.match(js, new RegExp(`'${code}'`), `${code} fehlt`);
+  assert.match(js, /zeigeEntwurfHinweis/);
+  // 429 gilt als vorübergehend (wie Netzfehler), mit Pause statt endgültiger Ablehnung
+  assert.match(js, /err\.status === 429/);
+  assert.match(js, /pausiert\(\)/);
+  assert.doesNotMatch(js, /err\.status === 0 \|\| err\.status >= 500\) return false/, 'Netzfehler ohne 429-Behandlung');
+  // Neue Grenzen: Free 3, Plus 200, Pro 800; kein "unbegrenzt" mehr
+  assert.match(js, /free: \{ name: 'Free', grenze: 3 \}/);
+  assert.match(js, /plus: \{ name: 'Plus', grenze: 200 \}/);
+  assert.match(js, /pro: \{ name: 'Pro', grenze: 800 \}/);
+  assert.match(js, /kontakt@saldwell\.com/);
+  assert.doesNotMatch(js, /unbegrenzt/);
+});
+
+test('Übersicht: Tarifnamen Free, Plus, Pro und Grenzen wie auf dem Server', async () => {
+  const js = lies(join(KONTO, 'js', 'uebersicht.js'));
+  const { GRENZEN } = await import('../daten/grenze.js');
+  for (const datei of ['uebersicht.js', 'cloud-bruecke.js']) {
+    const text = lies(join(KONTO, 'js', datei));
+    for (const [plan, g] of Object.entries(GRENZEN)) {
+      const m = new RegExp(`${plan}: \\{ name: '[A-Za-z]+', grenze: (\\d+) \\}`).exec(text);
+      assert.ok(m, `${datei}: Tarif ${plan} fehlt`);
+      assert.equal(Number(m[1]), g.rechnungenMonat, `${datei}: Grenze ${plan} weicht vom Server ab`);
+    }
+  }
+  assert.match(js, /Rechnungen diesen Monat/);
+  assert.doesNotMatch(js, /unbegrenzt/);
+  assert.doesNotMatch(js, /'Free' : \(/, 'alte Planlogik free/Plus');
+});

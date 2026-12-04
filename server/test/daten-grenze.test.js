@@ -1,7 +1,9 @@
 // Reine Funktionen der Cloud-Daten: Monatsgrenzen (Europe/Berlin) und Spalten. Ohne Datenbank.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { berlinerMonat, istSommerzeit, monatsanfangUtc, grenzeFuer, berlinVersatz } from '../daten/grenze.js';
+import {
+  berlinerMonat, istSommerzeit, monatsanfangUtc, grenzeFuer, grenzenFuer, naechsterTarif, berlinVersatz, GRENZEN, FREE_GRENZE,
+} from '../daten/grenze.js';
 import { rechnungsSpalten, kundenSpalten, bruttoCent } from '../daten/spalten.js';
 
 test('Monatsanfang Berlin in UTC: Winter und Sommer', () => {
@@ -47,10 +49,37 @@ test('Versatz stimmt mit Intl (Europe/Berlin) überein, stündlich über zwei Ja
   }
 });
 
-test('grenzeFuer: free 5, sonst keine', () => {
-  assert.equal(grenzeFuer('free'), 5);
-  assert.equal(grenzeFuer('plus'), null);
-  assert.equal(grenzeFuer('pro'), null);
+test('grenzeFuer: Free 3, Plus 200, Pro 800, unbekannt wie Free', () => {
+  assert.equal(grenzeFuer('free'), 3);
+  assert.equal(grenzeFuer('plus'), 200);
+  assert.equal(grenzeFuer('pro'), 800);
+  assert.equal(grenzeFuer('gold'), 3);
+  assert.equal(grenzeFuer(undefined), 3);
+  assert.equal(FREE_GRENZE, 3);
+});
+
+test('grenzenFuer: alle Grenzen je Tarif, unbekannter Tarif = free', () => {
+  assert.deepEqual({ ...grenzenFuer('free') }, { rechnungenMonat: 3, entwuerfe: 20, kunden: 200, importRechnungen: 100 });
+  assert.deepEqual({ ...grenzenFuer('plus') }, { rechnungenMonat: 200, entwuerfe: 500, kunden: 5000, importRechnungen: 10_000 });
+  assert.deepEqual({ ...grenzenFuer('pro') }, { rechnungenMonat: 800, entwuerfe: 2000, kunden: 20_000, importRechnungen: 50_000 });
+  assert.equal(grenzenFuer('gibtsnicht'), GRENZEN.free);
+  assert.equal(grenzenFuer(null), GRENZEN.free);
+  assert.equal(grenzenFuer('__proto__'), GRENZEN.free);
+  assert.equal(grenzenFuer('toString'), GRENZEN.free);
+  assert.ok(Object.isFrozen(GRENZEN) && Object.isFrozen(GRENZEN.free));
+  // Jeder höhere Tarif hat überall mehr
+  for (const k of Object.keys(GRENZEN.free)) {
+    assert.ok(GRENZEN.free[k] < GRENZEN.plus[k] && GRENZEN.plus[k] < GRENZEN.pro[k], k);
+  }
+});
+
+test('naechsterTarif: free → plus → pro → null', () => {
+  assert.equal(naechsterTarif('free'), 'plus');
+  assert.equal(naechsterTarif('plus'), 'pro');
+  assert.equal(naechsterTarif('pro'), null);
+  assert.equal(naechsterTarif('gibtsnicht'), null);
+  assert.equal(naechsterTarif('__proto__'), null);
+  assert.equal(naechsterTarif('toString'), null);
 });
 
 test('Spalten aus der Rechnung, Brutto in Cent', () => {

@@ -78,6 +78,11 @@ Für Bestätigung der E-Mail-Adresse und Passwort-Reset sendet der Server E-Mail
 
 Fehlt `SMTP_HOST`, startet der Server trotzdem: E-Mails werden dann nicht gesendet, im Log stehen nur Empfänger und Betreff (keine Links). Lokal ohne `NODE_ENV=production` erscheint der ganze Text samt Link in der Konsole.
 
+## Automatisches Aufräumen (Konto)
+
+Der Server räumt selbst auf: eine Minute nach dem Start und dann alle 6 Stunden (`server/auth/aufraeumen.js`). Gelöscht werden Konten, deren E-Mail nach 7 Tagen noch nicht bestätigt ist, samt Sitzungen, Token und eigener Firma, aber nur, wenn die Firma weder Rechnungen noch Kunden noch weitere Mitglieder hat. Dazu abgelaufene Sitzungen sowie abgelaufene oder benutzte E-Mail-Token (älter als 3 Tage).
+Nichts einzurichten. Jeder Lauf steht als `konto.unbestaetigt_geloescht` in `audit_log`, Fehler nur im Log. Registrierungen sind zusätzlich begrenzt: 5 pro Stunde je IP und je E-Mail, 200 pro Stunde insgesamt (danach `429 rate_limited`).
+
 ## Migrationen (`npm run db:migrate`)
 
 Die Migrationen liegen in `server/db/` und laufen mit `npm run db:migrate`. Bereits ausgeführte Migrationen werden übersprungen, ein zweiter Aufruf schadet also nicht.
