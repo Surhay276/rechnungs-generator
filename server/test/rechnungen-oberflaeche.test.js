@@ -1,0 +1,316 @@
+// Seite „Rechnungen“ im Konto (konto/rechnungen.html): statische Prüfungen wie archiv-oberflaeche.test.js
+// und Tests der reinen Hilfsfunktionen in konto/js/rechnungen-logik.js (Cent, Datum, Filter, Mapping).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { REPO_ROOT } from '../config.js';
+
+const KONTO = join(REPO_ROOT, 'konto');
+const WEB = join(REPO_ROOT, 'web');
+const lies = (pfad) => readFileSync(pfad, 'utf8');
+const HTML = lies(join(KONTO, 'rechnungen.html'));
+const JS = ['rechnungen.js', 'rechnungen-logik.js', 'rechnungen-dialoge.js', 'rechnungen-tipp.js'];
+const jsText = (name) => lies(join(KONTO, 'js', name));
+
+const cspMeta = (html) => html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1] ?? null;
+
+function sichtbareTexte(html) {
+  const ohne = html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
+  const attribute = [...ohne.matchAll(/\b(?:alt|title|aria-label|placeholder|content|data-tip)="([^"]*)"/gi)].map((m) => m[1]);
+  return [ohne.replace(/<[^>]*>/g, ' '), ...attribute].join('\n');
+}
+
+function dateiZu(url) {
+  const pfad = url.split(/[?#]/)[0];
+  if (pfad.startsWith('/konto/')) return join(KONTO, pfad.slice('/konto/'.length));
+  return join(WEB, pfad.replace(/^\//, ''));
+}
+
+// ---------- statisch ----------
+test('rechnungen.html: CSP-Meta identisch zu web/index.html und konto/archiv.html', () => {
+  const soll = cspMeta(lies(join(WEB, 'index.html')));
+  assert.ok(soll);
+  assert.equal(cspMeta(HTML), soll);
+  assert.equal(cspMeta(lies(join(KONTO, 'archiv.html'))), soll);
+});
+
+test('rechnungen.html: Grundgerüst, ein Modul-Skript, keine Inline-Skripte, Handler oder Styles', () => {
+  assert.match(HTML, /<html lang="de">/);
+  assert.match(HTML, /<meta name="robots" content="noindex">/);
+  assert.match(HTML, /<title>Rechnungen · Saldwell<\/title>/);
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  assert.equal(skripte.length, 1);
+  assert.match(skripte[0][1], /type="module"/);
+  assert.match(skripte[0][1], /\ssrc="\/konto\/js\/rechnungen\.js"/);
+  assert.equal(skripte[0][2].trim(), '');
+  assert.equal(HTML.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
+  assert.doesNotMatch(HTML, /javascript:/i);
+  assert.doesNotMatch(HTML, /\sstyle="/i, 'keine Inline-Styles');
+});
+
+test('rechnungen.html: Verweise und Imports existieren, gleiche Stile wie die anderen Konto-Seiten', () => {
+  const verweise = [
+    ...[...HTML.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1]),
+    ...[...HTML.matchAll(/<link\b[^>]*\srel="(?:stylesheet|preload)"[^>]*\shref="([^"]+)"/gi)].map((m) => m[1]),
+  ];
+  for (const soll of ['/konto/css/konto.css', '/konto/css/rechnungen.css', '/fonts/inter-var.woff2']) assert.ok(verweise.includes(soll), soll);
+  for (const url of verweise) {
+    assert.doesNotMatch(url, /^(?:https?:)?\/\//);
+    assert.ok(existsSync(dateiZu(url)), `${url} fehlt`);
+  }
+  for (const name of JS) {
+    for (const m of jsText(name).matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g)) {
+      assert.ok(existsSync(join(KONTO, 'js', m[1])), `${name}: Import ${m[1]} fehlt`);
+    }
+  }
+});
+
+test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', () => {
+  const idsImHtml = [...HTML.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(idsImHtml).size, idsImHtml.length, 'doppelte IDs im HTML');
+  const html = new Set(idsImHtml);
+  for (const name of ['rechnungen.js', 'rechnungen-dialoge.js']) {
+    const js = jsText(name);
+    const feste = [...js.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1]);
+    assert.ok(feste.length > 10, `${name}: keine IDs gefunden`);
+    for (const id of feste) assert.ok(html.has(id), `${name}: #${id} fehlt im HTML`);
+  }
+  // zusammengesetzte IDs: Plan-Hinweise und Filterzahlen
+  for (const praefix of ['senden', 'frage']) {
+    for (const teil of ['plan', 'plan-text', 'plan-link', 'fehler']) assert.ok(html.has(`${praefix}-${teil}`), `${praefix}-${teil}`);
+  }
+  assert.ok(html.has('zahlung-fehler'));
+  for (const f of ['alle', 'offen', 'ueberfaellig', 'bezahlt']) {
+    assert.ok(html.has(`zahl-${f}`), `zahl-${f}`);
+    assert.match(HTML, new RegExp(`name="filter" value="${f}"`));
+  }
+  for (const a of ['pdf', 'xml', 'beide']) assert.match(HTML, new RegExp(`name="anhang" value="${a}"`));
+  assert.match(HTML, /value="pdf" id="anhang-pdf" checked/, 'Standard-Anhang ist das PDF mit E-Rechnung');
+});
+
+test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Link zum Editor', () => {
+  for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
+  assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
+  assert.match(HTML, /id="ampel"[^>]*aria-live="polite"/);
+  assert.match(HTML, /<div class="r-leer" id="liste-leer" hidden>[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/">Neue Rechnung schreiben<\/a>/);
+  assert.match(HTML, /type="checkbox" role="switch"/);
+  assert.match(HTML, /bald mit Pro/);
+  // Info-Knopf: gleiches Symbol wie in der App (Kreis mit i)
+  assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/><path d="M12 16v-4M12 8h\.01"\/><\/svg>/);
+});
+
+test('Skripte: Anmeldung, API über api.js, Berliner Zeit', () => {
+  const haupt = jsText('rechnungen.js');
+  assert.match(haupt, /anmelden\.html\?weiter=\/konto\/rechnungen\.html/);
+  for (const name of ['rechnungen.js', 'rechnungen-dialoge.js']) {
+    assert.match(jsText(name), /import \{ api \} from '\.\/api\.js'/, `${name}: schreibt nicht über api.js`);
+    assert.doesNotMatch(jsText(name), /\bfetch\(/, `${name}: fetch direkt statt api.js`);
+    assert.doesNotMatch(jsText(name), /'\/api\//, `${name}: API-Pfade gehören in rechnungen-logik.js`);
+  }
+  assert.match(jsText('rechnungen-logik.js'), /timeZone: 'Europe\/Berlin'/);
+});
+
+test('keine Gedankenstriche in sichtbaren Texten und Meldungen', () => {
+  assert.doesNotMatch(sichtbareTexte(HTML), /[–—]/);
+  for (const name of JS) {
+    const strings = [...jsText(name).matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]);
+    for (const s of strings) assert.doesNotMatch(s, /[–—]/, `${name}: Gedankenstrich in "${s}"`);
+  }
+  assert.doesNotMatch(lies(join(KONTO, 'css', 'rechnungen.css')), /content:\s*"[^"]*[–—]/);
+});
+
+test('kein innerHTML, outerHTML, insertAdjacentHTML oder document.write', () => {
+  for (const name of JS) {
+    assert.doesNotMatch(jsText(name), /\.(?:innerHTML|outerHTML)\b|insertAdjacentHTML|document\.write/, name);
+  }
+});
+
+test('Logik-Modul ist frei von DOM und Gleitkomma-Rechnung mit Geld', () => {
+  const js = jsText('rechnungen-logik.js');
+  assert.doesNotMatch(js, /\bdocument\b|\bwindow\b|\blocalStorage\b/);
+  assert.doesNotMatch(js, /parseFloat|toFixed/);
+});
+
+// ---------- Logik ----------
+const L = await import('../../konto/js/rechnungen-logik.js');
+
+test('centAusText: deutsche Eingaben ohne Gleitkomma', () => {
+  const faelle = {
+    '1.234,56': 123456, '1234,56': 123456, '1234,5': 123450, '1234': 123400, '1.234': 123400,
+    '12.50': 1250, '12.5': 1250, '0,01': 1, ',99': 99, '1.234.567,89': 123456789, ' 99 € ': 9900,
+    '1 234,56': 123456, '1 234,56': 123456, '0': 0, '007,10': 710, '+5': 500, '19,99 EUR': 1999,
+    '999999999999,99': 99999999999999,
+  };
+  for (const [ein, soll] of Object.entries(faelle)) assert.equal(L.centAusText(ein), soll, ein);
+  for (const kaputt of ['', '-5', 'abc', '1,2,3', '1,234', '12.3456', '1.23.4', '12,', '1e5', '0x10', '1.2345,00', '1234567890123', null, undefined]) {
+    // „12,“ zählt als 12 Euro: Komma ohne Cent ist eine übliche Eingabe
+    if (kaputt === '12,') { assert.equal(L.centAusText(kaputt), 1200); continue; }
+    assert.equal(L.centAusText(kaputt), null, String(kaputt));
+  }
+});
+
+test('centAlsEingabe und geld', () => {
+  assert.equal(L.centAlsEingabe(123456), '1.234,56');
+  assert.equal(L.centAlsEingabe(5), '0,05');
+  assert.equal(L.centAlsEingabe(0), '0,00');
+  assert.equal(L.centAlsEingabe(123456789), '1.234.567,89');
+  assert.equal(L.centAlsEingabe(-150), '-1,50');
+  for (const c of [0, 1, 99, 100, 123456, 99999999]) assert.equal(L.centAusText(L.centAlsEingabe(c)), c);
+  assert.equal(L.geld(123456).replace(/\s/g, ' '), '1.234,56 €');
+  assert.equal(L.geld(100, 'USD').replace(/\s/g, ' '), '1,00 $');
+  assert.equal(L.summenText([]).replace(/\s/g, ' '), '0,00 €');
+  assert.equal(L.summenText([{ waehrung: 'EUR', cent: 100 }, { waehrung: 'CHF', cent: 250 }]).replace(/\s/g, ' '), '1,00 € · 2,50 CHF');
+});
+
+test('Datum: Berliner Kalendertag, Anzeige TT.MM.JJJJ', () => {
+  assert.equal(L.heuteBerlin(new Date('2026-12-31T23:30:00Z')), '2027-01-01');
+  assert.equal(L.heuteBerlin(new Date('2026-06-30T22:30:00Z')), '2026-07-01');
+  assert.equal(L.datumText('2026-12-04'), '04.12.2026');
+  assert.equal(L.datumText('2026-11-30T23:30:00Z'), '01.12.2026');
+  assert.equal(L.datumText(''), '');
+  assert.equal(L.datumText('kaputt'), '');
+  assert.ok(L.istTag('2026-02-28'));
+  assert.ok(!L.istTag('2026-02-30'));
+  assert.ok(!L.istTag('04.12.2026'));
+});
+
+const API_RECHNUNG = {
+  clientId: 'c/1', number: 'RE-2026-0042', customerName: 'Bäckerei Hoffmann', issueDate: '2026-11-02', dueDate: '2026-11-16',
+  totalGrossCents: 119000, paidCents: 19000, offenCents: 100000, currency: 'EUR', zahlstatus: 'ueberfaellig', tageUeberfaellig: 18,
+  erinnerungen: { anzahl: 2, letzte: '2026-11-30', pausiert: false, naechste: '2026-12-07' }, sentAt: '2026-11-02T09:14:00.000Z',
+};
+
+test('mapZahlstatus: Felder der API auf feste Namen, Summen je Währung', () => {
+  const d = L.mapZahlstatus({ rechnungen: [API_RECHNUNG, { clientId: 'x', zahlstatus: 'quatsch', totalGrossCents: '500' }], summen: { offen: { EUR: 100000, USD: 0 }, ueberfaellig: { EUR: '100000' } } });
+  assert.deepEqual(d.rechnungen[0], {
+    clientId: 'c/1', nummer: 'RE-2026-0042', kunde: 'Bäckerei Hoffmann', datum: '2026-11-02', faellig: '2026-11-16',
+    bruttoCent: 119000, bezahltCent: 19000, offenCent: 100000, waehrung: 'EUR', status: 'ueberfaellig', tageUeberfaellig: 18,
+    erinnerungen: { anzahl: 2, letzte: '2026-11-30', naechste: '2026-12-07', pausiert: false }, versendetAm: '2026-11-02T09:14:00.000Z',
+  });
+  const zweite = d.rechnungen[1];
+  assert.equal(zweite.status, 'keiner');
+  assert.equal(zweite.bruttoCent, 500);
+  assert.equal(zweite.offenCent, 500, 'ohne offenCents: brutto minus bezahlt');
+  assert.equal(zweite.waehrung, 'EUR');
+  assert.deepEqual(d.summen.offen, [{ waehrung: 'EUR', cent: 100000 }]);
+  assert.deepEqual(d.summen.ueberfaellig, [{ waehrung: 'EUR', cent: 100000 }]);
+  assert.deepEqual(L.mapZahlstatus(null), { rechnungen: [], summen: { offen: [], ueberfaellig: [] } });
+});
+
+test('Filter, Suche, Sortierung und Zählung', () => {
+  const r = (nummer, kunde, status, datum, tage = 0) => L.mapRechnung({ number: nummer, customerName: kunde, zahlstatus: status, issueDate: datum, tageUeberfaellig: tage, totalGrossCents: 100 });
+  const liste = [
+    r('RE-1', 'Café Müller', 'bezahlt', '2026-10-01'),
+    r('RE-2', 'Studio Nord', 'offen', '2026-11-20'),
+    r('RE-3', 'Kaya GmbH', 'teilweise', '2026-11-25'),
+    r('RE-4', 'Bäckerei', 'ueberfaellig', '2026-11-01', 5),
+    r('RE-5', 'Grünfeld', 'ueberfaellig', '2026-10-15', 20),
+    r('RE-6', 'Storno', 'keiner', '2026-11-30'),
+  ];
+  assert.deepEqual(L.zaehle(liste), { alle: 6, offen: 4, ueberfaellig: 2, bezahlt: 1 });
+  assert.deepEqual(L.filtere(liste, 'alle', '').map((x) => x.nummer), ['RE-5', 'RE-4', 'RE-6', 'RE-3', 'RE-2', 'RE-1']);
+  assert.deepEqual(L.filtere(liste, 'offen', '').map((x) => x.nummer), ['RE-5', 'RE-4', 'RE-3', 'RE-2']);
+  assert.deepEqual(L.filtere(liste, 'ueberfaellig', '').map((x) => x.nummer), ['RE-5', 'RE-4']);
+  assert.deepEqual(L.filtere(liste, 'bezahlt', '').map((x) => x.nummer), ['RE-1']);
+  assert.deepEqual(L.filtere(liste, 'alle', 'cafe').map((x) => x.nummer), ['RE-1'], 'ohne Akzente');
+  assert.deepEqual(L.filtere(liste, 'alle', 'GRUNFELD').map((x) => x.nummer), ['RE-5']);
+  assert.deepEqual(L.filtere(liste, 'alle', 're-3').map((x) => x.nummer), ['RE-3']);
+  assert.deepEqual(L.filtere(liste, 'offen', 'kaya re-3').map((x) => x.nummer), ['RE-3']);
+  assert.deepEqual(L.filtere(liste, 'bezahlt', 'kaya').map((x) => x.nummer), []);
+});
+
+test('Texte: Status-Chip, Versand, Erinnerungen', () => {
+  const basis = L.mapRechnung(API_RECHNUNG);
+  assert.equal(L.statusText(basis), '18 Tage überfällig');
+  assert.equal(L.statusText({ ...basis, tageUeberfaellig: 1 }), '1 Tag überfällig');
+  assert.equal(L.statusText({ ...basis, tageUeberfaellig: 0 }), 'Überfällig');
+  assert.equal(L.statusText({ ...basis, status: 'teilweise' }), 'Teilweise bezahlt');
+  assert.equal(L.statusText({ ...basis, status: 'bezahlt' }), 'Bezahlt');
+  assert.equal(L.statusText({ ...basis, status: 'offen' }), 'Offen');
+  assert.equal(L.versandText(basis), 'Versendet am 02.11.2026');
+  assert.equal(L.versandText({ ...basis, versendetAm: '' }), 'Noch nicht versendet');
+  assert.equal(L.erinnerungText(basis), '2 Erinnerungen, nächste am 07.12.2026');
+  const e = (over, status = 'offen') => L.erinnerungText({ ...basis, status, erinnerungen: { ...basis.erinnerungen, ...over } });
+  assert.equal(e({ anzahl: 0 }), 'Nächste Erinnerung am 07.12.2026');
+  assert.equal(e({ anzahl: 1, pausiert: true }), '1 Erinnerung, Erinnerungen pausiert');
+  assert.equal(e({ anzahl: 0, naechste: '' }), '');
+  assert.equal(e({ anzahl: 1 }, 'bezahlt'), '1 Erinnerung');
+  assert.equal(L.anzahlText(1), '1 Rechnung');
+  assert.equal(L.anzahlText(3), '3 Rechnungen');
+  assert.ok(L.hatOffenes(basis));
+  assert.ok(!L.hatOffenes({ ...basis, status: 'bezahlt', offenCent: 0 }));
+});
+
+test('Mapping Einstellungen, Ampel, Vorlage, Verlauf, Zahlungen und Anfragekörper', () => {
+  const e = L.mapEinstellungen({ erinnerungen: { aktiv: 1, tageNachFaelligkeit: 500, abstandTage: '5', maxAnzahl: 0, kopieAnMich: true }, funktionen: { erinnerungen: false } });
+  assert.deepEqual(e, { aktiv: true, tageNachFaelligkeit: 90, abstandTage: 5, maxAnzahl: 1, kopieAnMich: true, funktionen: { versand: true, zahlstatus: true, erinnerungen: false } });
+  assert.equal(L.mapEinstellungen({}).tageNachFaelligkeit, 7);
+  assert.deepEqual(L.einstellungenKoerper({ aktiv: true, tageNachFaelligkeit: 3, abstandTage: 7, maxAnzahl: 2, kopieAnMich: false }),
+    { erinnerungen: { aktiv: true, tageNachFaelligkeit: 3, abstandTage: 7, maxAnzahl: 2, kopieAnMich: false } });
+
+  const a = L.mapAmpel({ stufe: 'gelb', titel: 'Zwei Hinweise', punkte: [
+    { stufe: 'gelb', feld: 'a', titel: 'A', erklaerung: 'x', regel: null },
+    { stufe: 'rot', feld: 'b', titel: 'B', erklaerung: 'y', regel: 'BR-DE-1' },
+  ] });
+  assert.equal(a.stufe, 'gelb');
+  assert.deepEqual(a.punkte.map((p) => p.titel), ['B', 'A'], 'rot zuerst');
+  assert.equal(a.punkte[1].regel, '');
+  assert.equal(L.mapAmpel({ punkte: [{ stufe: 'rot' }] }).stufe, 'rot');
+  assert.equal(L.mapAmpel({}).stufe, 'gruen');
+  assert.equal(L.mapAmpel({ stufe: 'gruen' }).titel, 'Alles bereit zum Senden');
+  assert.equal(L.ampelAusFehler({ code: 'ampel_rot', ampel: { stufe: 'rot', punkte: [{ stufe: 'rot', titel: 'X' }] } }).punkte[0].titel, 'X');
+  assert.equal(L.ampelAusFehler({ code: 'ampel_rot', stufe: 'rot', titel: 'T', punkte: [] }).titel, 'T');
+  assert.equal(L.ampelAusFehler(null).stufe, 'rot');
+
+  assert.deepEqual(L.mapVorlage({ an: 'a@b.de', betreff: 'B', nachricht: 'N' }), { an: 'a@b.de', betreff: 'B', nachricht: 'N' });
+  assert.deepEqual(L.versandKoerper({ an: ' a@b.de ', kopieAnMich: 1, betreff: ' B ', nachricht: 'N', anhang: 'zip' }),
+    { an: 'a@b.de', kopieAnMich: true, betreff: 'B', nachricht: 'N', anhang: 'pdf' });
+  assert.equal(L.versandKoerper({ anhang: 'beide' }).anhang, 'beide');
+
+  const v = L.mapVerlauf({ verlauf: [
+    { id: '1', kind: 'rechnung', recipient: 'a@b.de', subject: 'S', status: 'gesendet', createdAt: '2026-11-01T10:00:00Z', automatic: 0 },
+    { id: '2', kind: 'erinnerung', recipient: 'a@b.de', subject: 'E', status: 'fehler', createdAt: '2026-11-20T10:00:00Z', automatic: 1 },
+  ] });
+  assert.deepEqual(v.map((x) => [x.id, x.art, x.ok, x.automatisch]), [['2', 'erinnerung', false, true], ['1', 'rechnung', true, false]]);
+
+  assert.deepEqual(L.mapZahlungen({ zahlungen: [{ id: 'z', betragCent: 500, datum: '2026-12-01', notiz: null }] }), [{ id: 'z', cent: 500, datum: '2026-12-01', notiz: '' }]);
+  assert.deepEqual(L.zahlungKoerper({ cent: 500, datum: '2026-12-01', notiz: '' }), { betragCent: 500, datum: '2026-12-01' });
+  assert.deepEqual(L.zahlungKoerper({ cent: 500, datum: '2026-12-01', notiz: 'Bar' }), { betragCent: 500, datum: '2026-12-01', notiz: 'Bar' });
+  assert.deepEqual(L.bezahltKoerper('2026-12-01'), { datum: '2026-12-01' });
+  assert.deepEqual(L.bezahltKoerper(''), {});
+  assert.deepEqual(L.pausierenKoerper(1), { pausiert: true });
+});
+
+test('API-Pfade kodieren die clientId', () => {
+  assert.equal(L.PFADE.zahlstatus, '/api/zahlstatus');
+  assert.equal(L.PFADE.einstellungen, '/api/erinnerungen/einstellungen');
+  assert.equal(L.PFADE.zahlungen('a/b'), '/api/zahlstatus/a%2Fb/zahlungen');
+  assert.equal(L.PFADE.zahlung('a', 'z 1'), '/api/zahlstatus/a/zahlungen/z%201');
+  assert.equal(L.PFADE.bezahlt('a'), '/api/zahlstatus/a/bezahlt');
+  assert.equal(L.PFADE.pausieren('a'), '/api/zahlstatus/a/erinnerungen');
+  assert.equal(L.PFADE.erinnerung('a'), '/api/zahlstatus/a/erinnerung');
+  assert.equal(L.PFADE.ampel('a'), '/api/ampel/rechnung/a');
+  assert.equal(L.PFADE.vorlage('a'), '/api/versand/vorlage/a');
+  assert.equal(L.PFADE.versand('a'), '/api/versand/rechnung/a');
+});
+
+test('Fehler einordnen: 401, 402, 422 Ampel, 502 Mail, Netz', () => {
+  const f = (status, code, message = '', daten = null) => ({ status, code, message, daten });
+  assert.equal(L.fehlerArt(f(401, 'auth_required')), 'abgemeldet');
+  assert.equal(L.fehlerArt(f(402, 'plan_required')), 'plan');
+  assert.equal(L.fehlerArt(f(402, 'plan_limit')), 'plan');
+  assert.equal(L.fehlerArt(f(422, 'ampel_rot')), 'ampel');
+  assert.equal(L.fehlerArt(f(422, 'invalid')), 'sonst');
+  assert.equal(L.fehlerArt(f(502, 'mail_failed')), 'mail');
+  assert.equal(L.fehlerArt(f(0, 'network')), 'netz');
+  assert.equal(L.fehlerText(f(409, 'not_finalized', 'Die Rechnung ist noch nicht abgeschlossen.')), 'Die Rechnung ist noch nicht abgeschlossen.');
+  assert.match(L.fehlerText(f(500, 'x', 'intern')), /nicht geklappt/);
+  assert.match(L.fehlerText(f(502, 'mail_failed')), /E-Mail/);
+  assert.equal(L.upgradeUrl({ upgradeUrl: 'https://saldwell.de/preise?x=1' }), 'https://saldwell.de/preise?x=1');
+  assert.equal(L.upgradeUrl({ upgradeUrl: 'javascript:alert(1)' }), L.UPGRADE_URL_STANDARD);
+  assert.equal(L.upgradeUrl(null), L.UPGRADE_URL_STANDARD);
+});
