@@ -30,6 +30,8 @@ const WL_PATHS = [
 function wl_load_config(array $candidates): array {
   foreach ($candidates as $file) {
     if (is_string($file) && $file !== '' && is_file($file) && is_readable($file)) {
+      // Änderungen an der Konfiguration sofort wirksam machen, auch wenn OPcache die alte Fassung hält.
+      if (function_exists('opcache_invalidate')) { @opcache_invalidate($file, true); }
       $cfg = require $file;
       if (!is_array($cfg)) { throw new RuntimeException('Konfiguration ist kein Array: ' . $file); }
       foreach (['db_dsn', 'secret'] as $k) {
