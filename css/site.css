@@ -457,3 +457,6 @@ p.price-foot { display: block; }
 /* Lange Wörter in Überschriften (z. B. Datenschutzerklärung) auf schmalen Geräten trennen */
 h1, h2, h3 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 @media (max-width: 359px) { .legal h1 { font-size: 1.9rem; } }
+.menu-btn .i-x { display: none; }
+.menu-btn[aria-expanded="true"] .i-x { display: inline; }
+.menu-btn[aria-expanded="true"] .i-bars { display: none; }
