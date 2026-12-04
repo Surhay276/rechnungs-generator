@@ -38,6 +38,17 @@
   --band: var(--petrol-900);
   --on-band: #F2F7F5;
   --stamp: var(--petrol-600);
+  /* Status und Formularfelder (Kontrast geprüft mit tools/tokens-check.mjs) */
+  --field-border: #848F8C;
+  --status-ok: var(--accent);
+  --status-ok-soft: var(--accent-soft);
+  --status-warn: #8A5A0A;
+  --status-warn-ink: #5B3B0C;
+  --status-warn-soft: #FFF6E5;
+  --status-error: #A3453A;
+  --status-error-soft: #FBEEEC;
+  --status-info: var(--muted);
+  --status-info-soft: var(--bg-sunk);
   --focus: var(--petrol-600);
   --header-bg: rgb(255 255 255 / .82);
 
@@ -84,6 +95,12 @@
   --muted: #98A4A1;
   --line: #24302E;
   --line-strong: #344341;
+  --field-border: #62706D;
+  --status-warn: #F0B860;
+  --status-warn-ink: #F2D6A9;
+  --status-warn-soft: rgb(240 184 96 / .12);
+  --status-error: #EE8F84;
+  --status-error-soft: rgb(238 143 132 / .12);
   --accent: var(--petrol-400);
   --accent-hover: #6BD8C1;
   --accent-soft: rgb(60 196 168 / .12);

@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Gleicht Navigation, Footer und Cache-Versionen aller Unterseiten an.
+
+Die Startseiten (index.html, de/index.html, tr/index.html) bleiben unberührt.
+Nach tools/ratgeber/build.py und tools/waitlist_pages.py immer erneut ausführen:
+
+    python3 tools/subpages.py
+
+Der Sprachumschalter jeder Seite bleibt, wie er ist (er verlinkt seitenbezogen).
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+# Aktuelle Versionen der gemeinsamen Dateien (wie auf de/index.html)
+VERSIONS = {"tokens.css": None, "site.css": None, "theme.js": None, "site.js": None}
+
+SUBPAGE_DIRS = [
+    "de/preise", "de/wechseln", "de/ratgeber", "de/warteliste", "de/e-rechnung-lesen",
+    "pricing", "switch", "guide", "waitlist", "e-invoice-viewer",
+    "tr/fiyatlar", "tr/gecis", "tr/rehber", "tr/bekleme-listesi", "tr/e-fatura-goruntule",
+    "design",
+]
+
+NAV = {
+    "de": {
+        "home": "/de/",
+        "items": [("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
+                  ("/de/ratgeber/", "Ratgeber"), ("/de/wechseln/", "Wechseln"), ("/de/#kontakt", "Kontakt")],
+        "cta": "Kostenlos Rechnung schreiben",
+        "claim": "Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.",
+        "pages_label": "Seiten", "legal_label": "Rechtliches", "home_label": "Saldwell Startseite",
+        "pages": [("/de/", "Startseite"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
+                  ("/de/ratgeber/", "Ratgeber"), ("/de/wechseln/", "Wechseln"), ("/de/warteliste/", "Warteliste"),
+                  ("/ueber-uns.html", "Über uns"), ("/de/#kontakt", "Kontakt"), ("/app/", "Zur App")],
+        "legal": [("/impressum.html", "Impressum"), ("/datenschutz.html", "Datenschutz"),
+                  ("/nutzungsbedingungen.html", "Nutzungsbedingungen")],
+    },
+    "en": {
+        "home": "/",
+        "items": [("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
+                  ("/guide/", "Guide"), ("/switch/", "Switch"), ("/#kontakt", "Contact")],
+        "cta": "Write an invoice for free",
+        "claim": "Invoices under German law and EU standard. Made in Berlin.",
+        "pages_label": "Pages", "legal_label": "Legal", "home_label": "Saldwell home",
+        "pages": [("/", "Home"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
+                  ("/guide/", "Guide"), ("/switch/", "Switch"), ("/waitlist/", "Waitlist"),
+                  ("/ueber-uns.html", "About us (German)"), ("/#kontakt", "Contact"), ("/app/", "Open the app")],
+        "legal": [("/impressum.html", "Legal notice (German)"), ("/datenschutz.html", "Privacy policy (German)"),
+                  ("/nutzungsbedingungen.html", "Terms of use (German)")],
+    },
+    "tr": {
+        "home": "/tr/",
+        "items": [("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
+                  ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"), ("/tr/#kontakt", "İletişim")],
+        "cta": "Ücretsiz fatura oluştur",
+        "claim": "Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.",
+        "pages_label": "Sayfalar", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
+        "pages": [("/tr/", "Ana sayfa"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
+                  ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi"),
+                  ("/ueber-uns.html", "Hakkımızda (Almanca)"), ("/tr/#kontakt", "İletişim"), ("/app/", "Uygulamaya git")],
+        "legal": [("/impressum.html", "Künye (Almanca)"), ("/datenschutz.html", "Gizlilik (Almanca)"),
+                  ("/nutzungsbedingungen.html", "Kullanım koşulları (Almanca)")],
+    },
+}
+
+
+def page_url(path: pathlib.Path) -> str:
+    rel = path.relative_to(ROOT).as_posix()
+    return "/" + rel[: -len("index.html")] if rel.endswith("index.html") else "/" + rel
+
+
+def current(url: str, href: str) -> str:
+    if href.startswith("/app/") or "#" in href or href in ("/", "/de/", "/tr/"):
+        return ""
+    return ' aria-current="page"' if url.startswith(href) else ""
+
+
+def nav_ul(lang: str, url: str) -> str:
+    n = NAV[lang]
+    items = "\n".join(f'          <li><a href="{h}"{current(url, h)}>{t}</a></li>' for h, t in n["items"])
+    return (f"<ul>\n{items}\n"
+            f'          <li class="nav-cta"><a class="btn btn-primary" href="/app/">{n["cta"]}</a></li>\n'
+            "        </ul>")
+
+
+def footer(lang: str) -> str:
+    n = NAV[lang]
+    pages = "\n".join(f'          <li><a href="{h}">{t}</a></li>' for h, t in n["pages"])
+    legal = "\n".join(f'          <li><a href="{h}">{t}</a></li>' for h, t in n["legal"])
+    return f'''<footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a href="{n["home"]}" class="logo" aria-label="{n["home_label"]}">
+          <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
+          <span>Saldwell</span>
+        </a>
+        <p class="footer-claim">{n["claim"]}</p>
+      </div>
+      <nav aria-label="{n["pages_label"]}">
+        <ul>
+{pages}
+        </ul>
+      </nav>
+      <nav aria-label="{n["legal_label"]}">
+        <ul>
+{legal}
+          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+    </div>
+  </footer>'''
+
+
+def main() -> int:
+    home = (ROOT / "de/index.html").read_text(encoding="utf-8")
+    for name in VERSIONS:
+        m = re.search(re.escape(name) + r"\?v=(\d+)", home)
+        if not m:
+            print(f"Version von {name} nicht gefunden", file=sys.stderr)
+            return 1
+        VERSIONS[name] = m.group(1)
+
+    changed = 0
+    files = []
+    for d in SUBPAGE_DIRS:
+        base = ROOT / d
+        if base.exists():
+            files += sorted(base.rglob("index.html"))
+    for f in files:
+        html = f.read_text(encoding="utf-8")
+        m = re.search(r'<html[^>]*\blang="([a-z]{2})', html)
+        lang = m.group(1) if m and m.group(1) in NAV else "de"
+        url = page_url(f)
+        new = html
+        for name, v in VERSIONS.items():
+            new = re.sub(r'(/(?:css|js)/' + re.escape(name) + r')\?v=\d+', rf"\1?v={v}", new)
+        new = re.sub(r'(<nav class="main-nav"[^>]*>\s*)<ul>.*?</ul>', lambda mm: mm.group(1) + nav_ul(lang, url),
+                     new, count=1, flags=re.S)
+        new = re.sub(r'<footer class="site-footer">.*?</footer>', lambda _: footer(lang), new, count=1, flags=re.S)
+        if new != html:
+            f.write_text(new, encoding="utf-8")
+            changed += 1
+    # Die Knopf-Seiten der Warteliste rendert PHP, dort nur die Versionen angleichen
+    lib = ROOT / "lib/waitlist.php"
+    if lib.exists():
+        src = lib.read_text(encoding="utf-8")
+        new = src
+        for name, v in VERSIONS.items():
+            new = re.sub(r'(/(?:css|js)/' + re.escape(name) + r')\?v=\d+', rf"\1?v={v}", new)
+        if new != src:
+            lib.write_text(new, encoding="utf-8")
+            changed += 1
+    print(f"{len(files)} Unterseiten geprüft, {changed} aktualisiert")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

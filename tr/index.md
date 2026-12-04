@@ -75,6 +75,7 @@ Saldwell’de
 - Tarayıcıda sınırsız ücretsiz
 - Aylık iptal, tek tık
 - Eski faturalar 8 yıl ücretsiz
+[3 adımda geçiş](https://saldwell.com/tr/gecis/)
 
 ## E-fatura zorunlu oluyor. Sen hazırsın.
 
@@ -86,6 +87,7 @@ Tüm firmalar e-fatura alabilmeli.
 2028
 Tüm firmalar için gönderim.
 Almanya’da firmalar arası faturalar. Vergi danışmanlığı değildir. Kaynak: [Alman Maliye Bakanlığı](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
+[2025, 2027 ve 2028’den itibaren neler geçerli](https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/)[E-faturayı ücretsiz kontrol et](https://saldwell.com/tr/e-fatura-goruntule/)
 
 ## Ücretsiz başla. Adil kal.
 
@@ -101,14 +103,14 @@ süresiz
 - Tek tıkla e-fatura
 - Göndermeden önce hata kontrolü
 - Ödeme için QR kod
-En popüler
+Önerimiz
 
 ### Plus
 
 Zaman kazanmak isteyen serbest çalışanlar için.
 6,25 €/ ay
 Yılda 74,99 €, 32 € tasarruf
-Yakında
+[Bekleme listesine katıl](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
 - Free’deki her şey, ayrıca:
 Doğrudan e-postayla gönder
 Kimin ödediğini gör
@@ -121,13 +123,14 @@ Kimin ödediğini gör
 Ekipler ve birden fazla firma için.
 12,50 €/ ay
 Yılda 149,99 €, 65 € tasarruf
-Yakında
+[Bekleme listesine katıl](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
 - Plus’taki her şey, ayrıca:
 - 3 kullanıcıya ve 3 firmaya kadar
 - Mali müşavirin için erişim
 - Otomatik ödeme hatırlatmaları
 - Verilerini senin için taşırız
 Kurucu fiyatı: İlk 100 müşteri Plus için ayda 4,99 € öder (yıllık), kalıcı olarak.
+[Tüm özellikler ve fiyatlar](https://saldwell.com/tr/fiyatlar/)
 
 ## Sık sorulan sorular
 

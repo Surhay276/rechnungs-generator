@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Designsystem | Saldwell</title>
+  <meta name="description" content="Internes Designsystem von Saldwell: Marke, Farben, Schrift, Abstände, Bausteine und Regeln für Texte und Barrierefreiheit.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0F6E63">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css?v=12">
+  <link rel="stylesheet" href="/css/site.css?v=19">
+  <link rel="stylesheet" href="/css/components.css?v=1">
+  <link rel="stylesheet" href="/css/pages/design.css?v=1">
+  <script src="/js/theme.js?v=11"></script>
+  <script src="/js/site.js?v=13" defer></script>
+  <script src="/js/design.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a href="/de/" class="logo" aria-label="Saldwell Startseite">
+        <img src="/assets/img/logo-mark.svg" alt="" width="28" height="28">
+        <span>Saldwell</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Hauptnavigation" data-nav>
+        <ul>
+          <li><a href="/de/preise/">Preise</a></li>
+          <li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>
+          <li><a href="/de/ratgeber/">Ratgeber</a></li>
+          <li><a href="/de/wechseln/">Wechseln</a></li>
+          <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="/app/">Kostenlos Rechnung schreiben</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <details class="lang" data-lang>
+          <summary aria-label="Sprache wählen: Deutsch"><img src="/assets/img/flag-de.svg" alt="" width="20" height="14"><span class="lang-code">DE</span></summary>
+          <ul class="lang-menu">
+            <li><a href="https://saldwell.com/de/" hreflang="de" lang="de" aria-current="true"><img src="/assets/img/flag-de.svg" alt="" width="20" height="14">Deutsch</a></li>
+            <li><a href="https://saldwell.com/" hreflang="en" lang="en"><img src="/assets/img/flag-gb.svg" alt="" width="20" height="14">English</a></li>
+            <li><a href="https://saldwell.com/tr/" hreflang="tr" lang="tr"><img src="/assets/img/flag-tr.svg" alt="" width="20" height="14">Türkçe</a></li>
+          </ul>
+        </details>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Dunkles Design einschalten">
+          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="/app/">Kostenlos starten</a>
+        <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menü öffnen">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero" aria-labelledby="ds-title">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Brotkrumen">
+          <ol>
+            <li><a href="/de/">Startseite</a></li>
+            <li><span aria-current="page">Designsystem</span></li>
+          </ol>
+        </nav>
+        <h1 class="page-hero-title" id="ds-title">Saldwell Designsystem</h1>
+        <p class="page-hero-lead">Alles, was Website und App gleich aussehen und gleich klingen lässt. Farben, Schrift, Logo, Bausteine und Regeln an einem Ort. Diese Seite ist intern und nicht für Suchmaschinen gedacht.</p>
+        <p class="page-hero-meta"><span>Stand: 04.12.2026</span><span>Tokens v2</span><span>Bausteine <code class="mono">components.css</code> v1</span></p>
+      </div>
+    </section>
+
+    <div class="wrap ds-layout">
+      <nav class="ds-toc" aria-label="Inhalt dieser Seite">
+        <p class="ds-toc-title">Inhalt</p>
+        <ol>
+          <li><a href="#marke">Marke und Logo</a></li>
+          <li><a href="#farben">Farben</a></li>
+          <li><a href="#typografie">Typografie</a></li>
+          <li><a href="#raum">Raum, Form, Tiefe</a></li>
+          <li><a href="#bewegung">Bewegung</a></li>
+          <li><a href="#komponenten">Bausteine</a></li>
+          <li><a href="#stimme">Stimme und Ton</a></li>
+          <li><a href="#barrierefreiheit">Barrierefreiheit</a></li>
+          <li><a href="#pflege">Dateien und Pflege</a></li>
+        </ol>
+      </nav>
+
+      <div class="ds-content">
+
+        <!-- ================= MARKE ================= -->
+        <section class="ds-section" id="marke" aria-labelledby="marke-h">
+          <h2 id="marke-h">Marke und Logo</h2>
+          <p class="lead">Saldwell macht Rechnungen und E-Rechnungen nach deutschem Recht einfach. Der Auftritt ist ruhig, klar und sachlich. Modern und professionell, nicht verspielt.</p>
+
+          <div class="ds-grid-3">
+            <div class="card"><h3>Klar</h3><p>Eine Aussage pro Satz. Viel Weißraum, eine Akzentfarbe, keine Deko ohne Zweck.</p></div>
+            <div class="card"><h3>Verlässlich</h3><p>Geprüft vor dem Versand. Feste Preise. Das Logo zeigt die doppelte Linie unter einer Summe.</p></div>
+            <div class="card"><h3>Fair</h3><p>Nur wahre Aussagen. Keine künstliche Knappheit, keine erfundenen Zahlen.</p></div>
+          </div>
+          <p class="ds-note">Markenwerte abgeleitet aus der Startseite und Surhays Vorgaben (modern, professionell, nicht verspielt).</p>
+
+          <h3 class="ds-h3">Logo-Varianten</h3>
+          <p>Die Wortmarke ist aus der Schibsted Grotesk (Bold, Laufweite minus 3 %) gesetzt und in Pfade umgewandelt. Die Dateien brauchen keine Schrift. Die Bildmarke zeigt zwei Linien wie die doppelte Summenlinie unter einem Saldo.</p>
+          <ul class="ds-logos">
+            <li class="ds-logo-tile ds-tile-paper"><img src="/assets/brand/saldwell-logo-light.svg" alt="Saldwell Logo, hell" width="195" height="48"><span class="ds-logo-cap">Hell: auf Weiß und hellen Flächen</span></li>
+            <li class="ds-logo-tile ds-tile-ink"><img src="/assets/brand/saldwell-logo-dark.svg" alt="Saldwell Logo, dunkel" width="195" height="48"><span class="ds-logo-cap">Dunkel: auf dunklen Flächen</span></li>
+            <li class="ds-logo-tile ds-tile-sunk"><img src="/assets/brand/saldwell-logo-mono-ink.svg" alt="Saldwell Logo, einfarbig dunkel" width="195" height="48"><span class="ds-logo-cap">Einfarbig Tinte: Fax, Stempel, Graustufen</span></li>
+            <li class="ds-logo-tile ds-tile-band"><img src="/assets/brand/saldwell-logo-mono-white.svg" alt="Saldwell Logo, einfarbig weiß" width="195" height="48"><span class="ds-logo-cap">Einfarbig Weiß: auf Fotos und Petrol</span></li>
+          </ul>
+
+          <div class="ds-grid-2">
+            <div>
+              <h3 class="ds-h3">Bildmarke</h3>
+              <ul class="ds-marks">
+                <li class="ds-tile-paper"><img src="/assets/brand/saldwell-mark-light.svg" alt="Bildmarke hell" width="48" height="48"></li>
+                <li class="ds-tile-ink"><img src="/assets/brand/saldwell-mark-dark.svg" alt="Bildmarke dunkel" width="48" height="48"></li>
+                <li class="ds-tile-sunk"><img src="/assets/brand/saldwell-mark-mono-ink.svg" alt="Bildmarke einfarbig dunkel" width="48" height="48"></li>
+                <li class="ds-tile-band"><img src="/assets/brand/saldwell-mark-mono-white.svg" alt="Bildmarke einfarbig weiß" width="48" height="48"></li>
+              </ul>
+              <p class="ds-note">Einfarbig: Die Linien sind ausgestanzt, der Hintergrund scheint durch.</p>
+            </div>
+            <div>
+              <h3 class="ds-h3">Wortmarke</h3>
+              <ul class="ds-marks ds-marks-word">
+                <li class="ds-tile-paper"><img src="/assets/brand/saldwell-wordmark-light.svg" alt="Wortmarke hell" width="132" height="25"></li>
+                <li class="ds-tile-ink"><img src="/assets/brand/saldwell-wordmark-dark.svg" alt="Wortmarke dunkel" width="132" height="25"></li>
+              </ul>
+              <p class="ds-note">Nur, wo die Bildmarke schon in der Nähe steht, etwa in der App-Kopfzeile.</p>
+            </div>
+          </div>
+
+          <h3 class="ds-h3">Schutzraum und Mindestgröße</h3>
+          <div class="ds-grid-2">
+            <figure class="ds-figure">
+              <div class="ds-clearspace" aria-hidden="true">
+                <img src="/assets/brand/saldwell-logo-light.svg" alt="" width="195" height="48">
+              </div>
+              <figcaption>Schutzraum <strong>x</strong> = ein Viertel der Höhe der Bildmarke, rundum. Bei 48 px Höhe sind das 12 px. In diesem Raum steht nichts anderes.</figcaption>
+            </figure>
+            <div>
+              <div class="table-wrap" role="region" aria-label="Mindestgrößen" tabindex="0">
+                <table class="table table-compact">
+                  <thead><tr><th scope="col">Variante</th><th scope="col" class="num">Bildschirm</th><th scope="col" class="num">Druck</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Bildmarke</th><td class="num">16 px</td><td class="num">5 mm</td></tr>
+                    <tr><th scope="row">Logo horizontal</th><td class="num">20 px hoch</td><td class="num">25 mm breit</td></tr>
+                    <tr><th scope="row">Wortmarke</th><td class="num">72 px breit</td><td class="num">20 mm breit</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="ds-minsizes" role="group" aria-label="Beispiele in Mindestgröße">
+                <img src="/assets/brand/saldwell-mark-light.svg" alt="Bildmarke in 16 px" width="16" height="16">
+                <img src="/assets/brand/saldwell-logo-light.svg" alt="Logo in 20 px Höhe" width="81" height="20">
+                <img src="/assets/brand/saldwell-wordmark-light.svg" alt="Wortmarke in 72 px Breite" width="72" height="13">
+              </div>
+              <p class="ds-note">Auf der Website steht das Logo im Header mit 28 px Bildmarke und 19 px Schrift (Klasse <code>.logo</code>).</p>
+            </div>
+          </div>
+
+          <h3 class="ds-h3">Bitte nicht</h3>
+          <ul class="ds-donts">
+            <li><span class="ds-dont-img ds-tile-paper"><img class="dont-stretch" src="/assets/brand/saldwell-logo-light.svg" alt="" width="130" height="32"></span><span class="badge badge-error">Nicht</span> verzerren oder stauchen</li>
+            <li><span class="ds-dont-img ds-tile-paper"><img class="dont-rotate" src="/assets/brand/saldwell-logo-light.svg" alt="" width="130" height="32"></span><span class="badge badge-error">Nicht</span> drehen oder schräg stellen</li>
+            <li><span class="ds-dont-img ds-tile-paper"><img class="dont-recolor" src="/assets/brand/saldwell-logo-light.svg" alt="" width="130" height="32"></span><span class="badge badge-error">Nicht</span> umfärben, keine Verläufe</li>
+            <li><span class="ds-dont-img ds-tile-paper"><img class="dont-shadow" src="/assets/brand/saldwell-logo-light.svg" alt="" width="130" height="32"></span><span class="badge badge-error">Nicht</span> mit Schatten oder Effekten</li>
+            <li><span class="ds-dont-img ds-tile-accent"><img src="/assets/brand/saldwell-logo-light.svg" alt="" width="130" height="32"></span><span class="badge badge-error">Nicht</span> die helle Variante auf Petrol</li>
+            <li><span class="ds-dont-img ds-tile-paper ds-dont-text"><img src="/assets/brand/saldwell-mark-light.svg" alt="" width="32" height="32"><span>Saldwell</span></span><span class="badge badge-error">Nicht</span> neu setzen mit anderer Schrift</li>
+          </ul>
+
+          <h3 class="ds-h3">App-Icons und Favicon</h3>
+          <ul class="ds-icons">
+            <li><img src="/assets/brand/icon-512.png" alt="App-Icon mit runden Ecken" width="96" height="96"><span><code>icon-192.png</code>, <code>icon-512.png</code></span></li>
+            <li><img src="/assets/brand/icon-maskable-512.png" alt="App-Icon randlos für Android" width="96" height="96"><span><code>icon-maskable-*.png</code> (Android, randlos)</span></li>
+            <li><img src="/assets/brand/apple-touch-icon-180.png" alt="Icon für iPhone und iPad" width="90" height="90"><span><code>apple-touch-icon-180.png</code> (randlos, Apple rundet selbst)</span></li>
+            <li><img src="/favicon.svg" alt="Favicon" width="32" height="32"><span><code>/favicon.svg</code>, <code>favicon.ico</code></span></li>
+          </ul>
+        </section>
+
+        <!-- ================= FARBEN ================= -->
+        <section class="ds-section" id="farben" aria-labelledby="farben-h">
+          <h2 id="farben-h">Farben</h2>
+          <p class="lead">Petrol als einzige Akzentfarbe. Alles andere ist ruhig: Tinte statt Schwarz, Stein statt Grau. Im Code nur die semantischen Namen nutzen, dann klappt Hell und Dunkel von allein.</p>
+
+          <h3 class="ds-h3">Grundfarben</h3>
+          <p>Feste Werte, gleich in Hell und Dunkel. Nur in Ausnahmen direkt nutzen (Logo, Band, Papier). Kontrast jeweils zu Weiß und zu Tinte (<code>#121A19</code>).</p>
+          <!--PRIM--><ul class="ds-swatches"><li class="ds-swatch"><span class="ds-chip sw-petrol-50"></span><span class="ds-swatch-name mono">--petrol-50</span><span class="ds-swatch-hex mono">#E9F4F0</span><span class="ds-swatch-meta">Weiß 1,13:1 · Tinte 15,72:1</span></li><li class="ds-swatch"><span class="ds-chip sw-petrol-100"></span><span class="ds-swatch-name mono">--petrol-100</span><span class="ds-swatch-hex mono">#D3EAE2</span><span class="ds-swatch-meta">Weiß 1,26:1 · Tinte 14,01:1</span></li><li class="ds-swatch"><span class="ds-chip sw-petrol-400"></span><span class="ds-swatch-name mono">--petrol-400</span><span class="ds-swatch-hex mono">#3CC4A8</span><span class="ds-swatch-meta">Weiß 2,18:1 · Tinte 8,13:1</span></li><li class="ds-swatch"><span class="ds-chip sw-petrol-600"></span><span class="ds-swatch-name mono">--petrol-600</span><span class="ds-swatch-hex mono">#0F6E63</span><span class="ds-swatch-meta">Weiß 6,12:1 · Tinte 2,89:1</span></li><li class="ds-swatch"><span class="ds-chip sw-petrol-700"></span><span class="ds-swatch-name mono">--petrol-700</span><span class="ds-swatch-hex mono">#0B5A51</span><span class="ds-swatch-meta">Weiß 8,09:1 · Tinte 2,19:1</span></li><li class="ds-swatch"><span class="ds-chip sw-petrol-900"></span><span class="ds-swatch-name mono">--petrol-900</span><span class="ds-swatch-hex mono">#07332E</span><span class="ds-swatch-meta">Weiß 13,80:1 · Tinte 1,28:1</span></li><li class="ds-swatch"><span class="ds-chip sw-ink-950"></span><span class="ds-swatch-name mono">--ink-950</span><span class="ds-swatch-hex mono">#121A19</span><span class="ds-swatch-meta">Weiß 17,68:1 · Tinte 1,00:1</span></li><li class="ds-swatch"><span class="ds-chip sw-ink-700"></span><span class="ds-swatch-name mono">--ink-700</span><span class="ds-swatch-hex mono">#3B4644</span><span class="ds-swatch-meta">Weiß 9,79:1 · Tinte 1,81:1</span></li><li class="ds-swatch"><span class="ds-chip sw-ink-500"></span><span class="ds-swatch-name mono">--ink-500</span><span class="ds-swatch-hex mono">#5F6B68</span><span class="ds-swatch-meta">Weiß 5,54:1 · Tinte 3,19:1</span></li><li class="ds-swatch"><span class="ds-chip sw-stone-50"></span><span class="ds-swatch-name mono">--stone-50</span><span class="ds-swatch-hex mono">#F6F7F5</span><span class="ds-swatch-meta">Weiß 1,07:1 · Tinte 16,46:1</span></li><li class="ds-swatch"><span class="ds-chip sw-stone-100"></span><span class="ds-swatch-name mono">--stone-100</span><span class="ds-swatch-hex mono">#EEF0ED</span><span class="ds-swatch-meta">Weiß 1,15:1 · Tinte 15,43:1</span></li><li class="ds-swatch"><span class="ds-chip sw-stone-200"></span><span class="ds-swatch-name mono">--stone-200</span><span class="ds-swatch-hex mono">#E1E5E2</span><span class="ds-swatch-meta">Weiß 1,27:1 · Tinte 13,90:1</span></li><li class="ds-swatch"><span class="ds-chip sw-stone-300"></span><span class="ds-swatch-name mono">--stone-300</span><span class="ds-swatch-hex mono">#CBD1CD</span><span class="ds-swatch-meta">Weiß 1,55:1 · Tinte 11,40:1</span></li></ul><!--/PRIM-->
+
+          <h3 class="ds-h3">Semantische Farben</h3>
+          <p>Die Farbfelder zeigen den aktuellen Modus. Schalte oben auf Dunkel um, um die zweite Spalte live zu sehen. Kontrast jeweils zum Seitenhintergrund <code>--bg</code>.</p>
+          <!--SEM--><div class="table-wrap" role="region" aria-label="Farbtabelle" tabindex="0"><table class="table table-compact table-stack"><thead><tr><th scope="col">Token</th><th scope="col">Rolle</th><th scope="col" class="num">Hell</th><th scope="col" class="num">Dunkel</th><th scope="col" class="num">Kontrast hell / dunkel</th></tr></thead><tbody><tr><th scope="row"><span class="ds-chip ds-chip-s sw-bg" aria-hidden="true"></span><code>--bg</code></th><td data-label="Rolle">Seitenhintergrund</td><td class="num" data-label="Hell">#FFFFFF</td><td class="num" data-label="Dunkel">#0D1312</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-bg-sunk" aria-hidden="true"></span><code>--bg-sunk</code></th><td data-label="Rolle">Abgesenkte Fläche (Sektionen, Hover, Fußleisten)</td><td class="num" data-label="Hell">#F6F7F5</td><td class="num" data-label="Dunkel">#121A19</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-paper" aria-hidden="true"></span><code>--paper</code></th><td data-label="Rolle">Papier der Rechnungsvorschau (bleibt auch dunkel hell)</td><td class="num" data-label="Hell">#FFFFFF</td><td class="num" data-label="Dunkel">#F7F8F6</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-ink" aria-hidden="true"></span><code>--ink</code></th><td data-label="Rolle">Haupttext und Überschriften</td><td class="num" data-label="Hell">#121A19</td><td class="num" data-label="Dunkel">#EEF2F0</td><td class="num" data-label="Kontrast zu --bg">17,68 / 16,62</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-ink-2" aria-hidden="true"></span><code>--ink-2</code></th><td data-label="Rolle">Zweiter Text (Listen, Absätze in Karten)</td><td class="num" data-label="Hell">#3B4644</td><td class="num" data-label="Dunkel">#C6CFCC</td><td class="num" data-label="Kontrast zu --bg">9,79 / 11,79</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-muted" aria-hidden="true"></span><code>--muted</code></th><td data-label="Rolle">Nebentext, Hinweise, Beschriftungen</td><td class="num" data-label="Hell">#5F6B68</td><td class="num" data-label="Dunkel">#98A4A1</td><td class="num" data-label="Kontrast zu --bg">5,54 / 7,29</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-line" aria-hidden="true"></span><code>--line</code></th><td data-label="Rolle">Feine Trennlinie, Kartenrand</td><td class="num" data-label="Hell">#E1E5E2</td><td class="num" data-label="Dunkel">#24302E</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-line-strong" aria-hidden="true"></span><code>--line-strong</code></th><td data-label="Rolle">Kräftigere Linie (FAQ, Ghost-Button). Kein Feldrand: unter 3:1</td><td class="num" data-label="Hell">#CBD1CD</td><td class="num" data-label="Dunkel">#344341</td><td class="num" data-label="Kontrast zu --bg">1,55 / 1,81</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-accent" aria-hidden="true"></span><code>--accent</code></th><td data-label="Rolle">Markenfarbe für Links, Primär-Button, Häkchen</td><td class="num" data-label="Hell">#0F6E63</td><td class="num" data-label="Dunkel">#3CC4A8</td><td class="num" data-label="Kontrast zu --bg">6,12 / 8,63</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-accent-hover" aria-hidden="true"></span><code>--accent-hover</code></th><td data-label="Rolle">Akzent beim Überfahren</td><td class="num" data-label="Hell">#0B5A51</td><td class="num" data-label="Dunkel">#6BD8C1</td><td class="num" data-label="Kontrast zu --bg">8,09 / 10,92</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-accent-soft" aria-hidden="true"></span><code>--accent-soft</code></th><td data-label="Rolle">Zarte Akzentfläche (Icon-Kacheln, Pills)</td><td class="num" data-label="Hell">#E9F4F0</td><td class="num" data-label="Dunkel">#3CC4A8 · 12 %</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-on-accent" aria-hidden="true"></span><code>--on-accent</code></th><td data-label="Rolle">Text auf Akzentfläche</td><td class="num" data-label="Hell">#FFFFFF</td><td class="num" data-label="Dunkel">#06201C</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-band" aria-hidden="true"></span><code>--band</code></th><td data-label="Rolle">Dunkles Band (Abschluss-Sektion)</td><td class="num" data-label="Hell">#07332E</td><td class="num" data-label="Dunkel">#0A2925</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-on-band" aria-hidden="true"></span><code>--on-band</code></th><td data-label="Rolle">Text auf dem Band</td><td class="num" data-label="Hell">#F2F7F5</td><td class="num" data-label="Dunkel">#EEF2F0</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-stamp" aria-hidden="true"></span><code>--stamp</code></th><td data-label="Rolle">Farbe des Prüfstempels</td><td class="num" data-label="Hell">#0F6E63</td><td class="num" data-label="Dunkel">#0F6E63</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-focus" aria-hidden="true"></span><code>--focus</code></th><td data-label="Rolle">Fokusring</td><td class="num" data-label="Hell">#0F6E63</td><td class="num" data-label="Dunkel">#3CC4A8</td><td class="num" data-label="Kontrast zu --bg">6,12 / 8,63</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-header-bg" aria-hidden="true"></span><code>--header-bg</code></th><td data-label="Rolle">Halbtransparenter Header (mit Unschärfe)</td><td class="num" data-label="Hell">#FFFFFF · 82 %</td><td class="num" data-label="Dunkel">#0D1312 · 82 %</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr></tbody></table></div><!--/SEM-->
+
+          <h3 class="ds-h3">Status- und Feldfarben</h3>
+          <p>Neu in <code>components.css</code>. Vorschlag: später in <code>tokens.css</code> übernehmen.</p>
+          <!--COMP--><div class="table-wrap" role="region" aria-label="Farbtabelle" tabindex="0"><table class="table table-compact table-stack"><thead><tr><th scope="col">Token</th><th scope="col">Rolle</th><th scope="col" class="num">Hell</th><th scope="col" class="num">Dunkel</th><th scope="col" class="num">Kontrast hell / dunkel</th></tr></thead><tbody><tr><th scope="row"><span class="ds-chip ds-chip-s sw-field-border" aria-hidden="true"></span><code>--field-border</code></th><td data-label="Rolle">Rand von Eingabefeldern (mind. 3:1 zum Hintergrund, WCAG 1.4.11)</td><td class="num" data-label="Hell">#848F8C</td><td class="num" data-label="Dunkel">#62706D</td><td class="num" data-label="Kontrast zu --bg">3,34 / 3,63</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-ok" aria-hidden="true"></span><code>--status-ok</code></th><td data-label="Rolle">Status gültig: Text und Icon</td><td class="num" data-label="Hell">#0F6E63</td><td class="num" data-label="Dunkel">#3CC4A8</td><td class="num" data-label="Kontrast zu --bg">6,12 / 8,63</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-ok-soft" aria-hidden="true"></span><code>--status-ok-soft</code></th><td data-label="Rolle">Status gültig: Fläche</td><td class="num" data-label="Hell">#E9F4F0</td><td class="num" data-label="Dunkel">#3CC4A8 · 12 %</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-warn" aria-hidden="true"></span><code>--status-warn</code></th><td data-label="Rolle">Status Warnung: Text und Icon</td><td class="num" data-label="Hell">#8A5A0A</td><td class="num" data-label="Dunkel">#F0B860</td><td class="num" data-label="Kontrast zu --bg">5,92 / 10,48</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-warn-ink" aria-hidden="true"></span><code>--status-warn-ink</code></th><td data-label="Rolle">Status Warnung: Fließtext in der Hinweis-Box</td><td class="num" data-label="Hell">#5B3B0C</td><td class="num" data-label="Dunkel">#F2D6A9</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-warn-soft" aria-hidden="true"></span><code>--status-warn-soft</code></th><td data-label="Rolle">Status Warnung: Fläche</td><td class="num" data-label="Hell">#FFF6E5</td><td class="num" data-label="Dunkel">#F0B860 · 12 %</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-error" aria-hidden="true"></span><code>--status-error</code></th><td data-label="Rolle">Status Fehler: Text, Icon, Feldrand bei Fehler</td><td class="num" data-label="Hell">#A3453A</td><td class="num" data-label="Dunkel">#EE8F84</td><td class="num" data-label="Kontrast zu --bg">6,05 / 7,95</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-error-soft" aria-hidden="true"></span><code>--status-error-soft</code></th><td data-label="Rolle">Status Fehler: Fläche</td><td class="num" data-label="Hell">#FBEEEC</td><td class="num" data-label="Dunkel">#EE8F84 · 12 %</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-info" aria-hidden="true"></span><code>--status-info</code></th><td data-label="Rolle">Hinweis neutral: Icon und Rand</td><td class="num" data-label="Hell">#5F6B68</td><td class="num" data-label="Dunkel">#98A4A1</td><td class="num" data-label="Kontrast zu --bg">5,54 / 7,29</td></tr><tr><th scope="row"><span class="ds-chip ds-chip-s sw-status-info-soft" aria-hidden="true"></span><code>--status-info-soft</code></th><td data-label="Rolle">Hinweis neutral: Fläche</td><td class="num" data-label="Hell">#F6F7F5</td><td class="num" data-label="Dunkel">#121A19</td><td class="num" data-label="Kontrast zu --bg"><span class="muted">Fläche</span></td></tr></tbody></table></div><!--/COMP-->
+
+          <h3 class="ds-h3">Alle geprüften Paare</h3>
+          <p><!--PAIRSUM-->65 Paare geprüft, 0 Pflicht-Paare unter AA, 4 Hinweise<!--/PAIRSUM-->. Text braucht mindestens 4,5:1, Linien, Ränder, Icons und große Schrift 3:1. Neu prüfen mit <code>node tools/tokens-check.mjs</code>.</p>
+          <details class="ds-details">
+            <summary>Tabelle aller Paare zeigen</summary>
+            <!--PAIRS--><div class="table-wrap" role="region" aria-label="Alle geprüften Farbpaare" tabindex="0"><table class="table table-compact table-stack"><thead><tr><th scope="col">Modus</th><th scope="col">Vordergrund</th><th scope="col">Hintergrund</th><th scope="col">Verwendung</th><th scope="col" class="num">Kontrast</th><th scope="col">Ergebnis</th></tr></thead><tbody><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--ink</code> <span class="mono muted">#121A19</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Text auf Seite</td><td class="num" data-label="Kontrast">17,68:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--ink</code> <span class="mono muted">#121A19</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Text auf abgesenkter Fläche</td><td class="num" data-label="Kontrast">16,46:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--ink</code> <span class="mono muted">#121A19</span></td><td data-label="Hintergrund"><code>--header-bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Navigation im Header</td><td class="num" data-label="Kontrast">17,68:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--ink-2</code> <span class="mono muted">#3B4644</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Zweiter Text</td><td class="num" data-label="Kontrast">9,79:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--ink-2</code> <span class="mono muted">#3B4644</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Zweiter Text auf Fläche</td><td class="num" data-label="Kontrast">9,11:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--muted</code> <span class="mono muted">#5F6B68</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Nebentext</td><td class="num" data-label="Kontrast">5,54:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--muted</code> <span class="mono muted">#5F6B68</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Nebentext auf Fläche, Button &quot;Bald verfügbar&quot;</td><td class="num" data-label="Kontrast">5,16:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--accent</code> <span class="mono muted">#0F6E63</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Link, Preis-Hinweis, Plan-Flag</td><td class="num" data-label="Kontrast">6,12:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--accent</code> <span class="mono muted">#0F6E63</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Link auf Fläche, Spar-Hinweis</td><td class="num" data-label="Kontrast">5,70:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--accent</code> <span class="mono muted">#0F6E63</span></td><td data-label="Hintergrund"><code>--accent-soft</code> <span class="mono muted">#E9F4F0</span></td><td data-label="Verwendung">Pill, Badge &quot;heute&quot;</td><td class="num" data-label="Kontrast">5,44:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--accent-hover</code> <span class="mono muted">#0B5A51</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Link beim Überfahren</td><td class="num" data-label="Kontrast">8,09:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--on-accent</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Hintergrund"><code>--accent</code> <span class="mono muted">#0F6E63</span></td><td data-label="Verwendung">Primär-Button</td><td class="num" data-label="Kontrast">6,12:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--on-accent</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Hintergrund"><code>--accent-hover</code> <span class="mono muted">#0B5A51</span></td><td data-label="Verwendung">Primär-Button beim Überfahren</td><td class="num" data-label="Kontrast">8,09:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--on-band</code> <span class="mono muted">#F2F7F5</span></td><td data-label="Hintergrund"><code>--band</code> <span class="mono muted">#07332E</span></td><td data-label="Verwendung">Text auf dem dunklen Band</td><td class="num" data-label="Kontrast">12,75:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>#07332E</code></td><td data-label="Hintergrund"><code>--on-band</code> <span class="mono muted">#F2F7F5</span></td><td data-label="Verwendung">Heller Button auf dem Band (.btn-light)</td><td class="num" data-label="Kontrast">12,75:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--focus</code> <span class="mono muted">#0F6E63</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Fokusring auf Seite</td><td class="num" data-label="Kontrast">6,12:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--focus</code> <span class="mono muted">#0F6E63</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Fokusring auf Fläche</td><td class="num" data-label="Kontrast">5,70:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--field-border</code> <span class="mono muted">#848F8C</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Rand Eingabefeld (components.css)</td><td class="num" data-label="Kontrast">3,34:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--field-border</code> <span class="mono muted">#848F8C</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Rand Eingabefeld auf Fläche</td><td class="num" data-label="Kontrast">3,11:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-ok</code> <span class="mono muted">#0F6E63</span></td><td data-label="Hintergrund"><code>--status-ok-soft</code> <span class="mono muted">#E9F4F0</span></td><td data-label="Verwendung">Badge/Hinweis gültig</td><td class="num" data-label="Kontrast">5,44:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-ok</code> <span class="mono muted">#0F6E63</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Erfolgsmeldung</td><td class="num" data-label="Kontrast">6,12:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-warn</code> <span class="mono muted">#8A5A0A</span></td><td data-label="Hintergrund"><code>--status-warn-soft</code> <span class="mono muted">#FFF6E5</span></td><td data-label="Verwendung">Badge Warnung</td><td class="num" data-label="Kontrast">5,52:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-warn</code> <span class="mono muted">#8A5A0A</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Warnung als Text</td><td class="num" data-label="Kontrast">5,92:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-warn-ink</code> <span class="mono muted">#5B3B0C</span></td><td data-label="Hintergrund"><code>--status-warn-soft</code> <span class="mono muted">#FFF6E5</span></td><td data-label="Verwendung">Text in Warn-Box</td><td class="num" data-label="Kontrast">9,43:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-error</code> <span class="mono muted">#A3453A</span></td><td data-label="Hintergrund"><code>--status-error-soft</code> <span class="mono muted">#FBEEEC</span></td><td data-label="Verwendung">Badge/Hinweis Fehler</td><td class="num" data-label="Kontrast">5,34:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-error</code> <span class="mono muted">#A3453A</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Fehlertext unter Feld</td><td class="num" data-label="Kontrast">6,05:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-error</code> <span class="mono muted">#A3453A</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Fehlertext auf Fläche</td><td class="num" data-label="Kontrast">5,63:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--ink-2</code> <span class="mono muted">#3B4644</span></td><td data-label="Hintergrund"><code>--status-info-soft</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Text in Info-Box</td><td class="num" data-label="Kontrast">9,11:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--status-info</code> <span class="mono muted">#5F6B68</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Info-Icon und Rand</td><td class="num" data-label="Kontrast">5,54:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>--line-strong</code> <span class="mono muted">#CBD1CD</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Linie als Feldrand (nur Info, nicht dafür gedacht)</td><td class="num" data-label="Kontrast">1,55:1</td><td data-label="Ergebnis"><span class="badge badge-warn">Hinweis</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>#A3453A</code></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#FFFFFF</span></td><td data-label="Verwendung">Fehlertext und Vergleichs-X in site.css (fest)</td><td class="num" data-label="Kontrast">6,05:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>#A0650C</code></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#F6F7F5</span></td><td data-label="Verwendung">Warnzahl im Prüfbericht in site.css (fest, nur hell)</td><td class="num" data-label="Kontrast">4,48:1</td><td data-label="Ergebnis"><span class="badge badge-warn">Hinweis</span></td></tr><tr><td data-label="Modus">hell</td><td data-label="Vordergrund"><code>#5B3B0C</code></td><td data-label="Hintergrund"><code>#FFF8EC</code></td><td data-label="Verwendung">Warn-Zeile im Prüfbericht in site.css (fest, nur hell)</td><td class="num" data-label="Kontrast">9,58:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--ink</code> <span class="mono muted">#EEF2F0</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Text auf Seite</td><td class="num" data-label="Kontrast">16,62:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--ink</code> <span class="mono muted">#EEF2F0</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Text auf abgesenkter Fläche</td><td class="num" data-label="Kontrast">15,66:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--ink</code> <span class="mono muted">#EEF2F0</span></td><td data-label="Hintergrund"><code>--header-bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Navigation im Header</td><td class="num" data-label="Kontrast">16,62:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--ink-2</code> <span class="mono muted">#C6CFCC</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Zweiter Text</td><td class="num" data-label="Kontrast">11,79:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--ink-2</code> <span class="mono muted">#C6CFCC</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Zweiter Text auf Fläche</td><td class="num" data-label="Kontrast">11,11:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--muted</code> <span class="mono muted">#98A4A1</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Nebentext</td><td class="num" data-label="Kontrast">7,29:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--muted</code> <span class="mono muted">#98A4A1</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Nebentext auf Fläche, Button &quot;Bald verfügbar&quot;</td><td class="num" data-label="Kontrast">6,87:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--accent</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Link, Preis-Hinweis, Plan-Flag</td><td class="num" data-label="Kontrast">8,63:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--accent</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Link auf Fläche, Spar-Hinweis</td><td class="num" data-label="Kontrast">8,13:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--accent</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Hintergrund"><code>--accent-soft</code> <span class="mono muted">#132824</span></td><td data-label="Verwendung">Pill, Badge &quot;heute&quot;</td><td class="num" data-label="Kontrast">7,10:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--accent-hover</code> <span class="mono muted">#6BD8C1</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Link beim Überfahren</td><td class="num" data-label="Kontrast">10,92:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--on-accent</code> <span class="mono muted">#06201C</span></td><td data-label="Hintergrund"><code>--accent</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Verwendung">Primär-Button</td><td class="num" data-label="Kontrast">7,84:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--on-accent</code> <span class="mono muted">#06201C</span></td><td data-label="Hintergrund"><code>--accent-hover</code> <span class="mono muted">#6BD8C1</span></td><td data-label="Verwendung">Primär-Button beim Überfahren</td><td class="num" data-label="Kontrast">9,92:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--on-band</code> <span class="mono muted">#EEF2F0</span></td><td data-label="Hintergrund"><code>--band</code> <span class="mono muted">#0A2925</span></td><td data-label="Verwendung">Text auf dem dunklen Band</td><td class="num" data-label="Kontrast">13,70:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>#07332E</code></td><td data-label="Hintergrund"><code>--on-band</code> <span class="mono muted">#EEF2F0</span></td><td data-label="Verwendung">Heller Button auf dem Band (.btn-light)</td><td class="num" data-label="Kontrast">12,22:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--focus</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Fokusring auf Seite</td><td class="num" data-label="Kontrast">8,63:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--focus</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Fokusring auf Fläche</td><td class="num" data-label="Kontrast">8,13:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--field-border</code> <span class="mono muted">#62706D</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Rand Eingabefeld (components.css)</td><td class="num" data-label="Kontrast">3,63:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--field-border</code> <span class="mono muted">#62706D</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Rand Eingabefeld auf Fläche</td><td class="num" data-label="Kontrast">3,42:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-ok</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Hintergrund"><code>--status-ok-soft</code> <span class="mono muted">#132824</span></td><td data-label="Verwendung">Badge/Hinweis gültig</td><td class="num" data-label="Kontrast">7,10:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-ok</code> <span class="mono muted">#3CC4A8</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Erfolgsmeldung</td><td class="num" data-label="Kontrast">8,63:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-warn</code> <span class="mono muted">#F0B860</span></td><td data-label="Hintergrund"><code>--status-warn-soft</code> <span class="mono muted">#28271B</span></td><td data-label="Verwendung">Badge Warnung</td><td class="num" data-label="Kontrast">8,41:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-warn</code> <span class="mono muted">#F0B860</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Warnung als Text</td><td class="num" data-label="Kontrast">10,48:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-warn-ink</code> <span class="mono muted">#F2D6A9</span></td><td data-label="Hintergrund"><code>--status-warn-soft</code> <span class="mono muted">#28271B</span></td><td data-label="Verwendung">Text in Warn-Box</td><td class="num" data-label="Kontrast">10,73:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-error</code> <span class="mono muted">#EE8F84</span></td><td data-label="Hintergrund"><code>--status-error-soft</code> <span class="mono muted">#282220</span></td><td data-label="Verwendung">Badge/Hinweis Fehler</td><td class="num" data-label="Kontrast">6,65:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-error</code> <span class="mono muted">#EE8F84</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Fehlertext unter Feld</td><td class="num" data-label="Kontrast">7,95:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-error</code> <span class="mono muted">#EE8F84</span></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Fehlertext auf Fläche</td><td class="num" data-label="Kontrast">7,49:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--ink-2</code> <span class="mono muted">#C6CFCC</span></td><td data-label="Hintergrund"><code>--status-info-soft</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Text in Info-Box</td><td class="num" data-label="Kontrast">11,11:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--status-info</code> <span class="mono muted">#98A4A1</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Info-Icon und Rand</td><td class="num" data-label="Kontrast">7,29:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA (3:1)</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>--line-strong</code> <span class="mono muted">#344341</span></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Linie als Feldrand (nur Info, nicht dafür gedacht)</td><td class="num" data-label="Kontrast">1,81:1</td><td data-label="Ergebnis"><span class="badge badge-warn">Hinweis</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>#A3453A</code></td><td data-label="Hintergrund"><code>--bg</code> <span class="mono muted">#0D1312</span></td><td data-label="Verwendung">Fehlertext und Vergleichs-X in site.css (fest)</td><td class="num" data-label="Kontrast">3,10:1</td><td data-label="Ergebnis"><span class="badge badge-warn">Hinweis</span></td></tr><tr><td data-label="Modus">dunkel</td><td data-label="Vordergrund"><code>#F0B860</code></td><td data-label="Hintergrund"><code>--bg-sunk</code> <span class="mono muted">#121A19</span></td><td data-label="Verwendung">Warnzahl im Prüfbericht in site.css (fest, nur dunkel)</td><td class="num" data-label="Kontrast">9,88:1</td><td data-label="Ergebnis"><span class="badge badge-ok">AA</span></td></tr></tbody></table></div><!--/PAIRS-->
+          </details>
+          <div class="callout callout-warn ds-mt">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>
+            <div>
+              <p class="callout-title">Offene Punkte in site.css</p>
+              <p>Die feste Fehlerfarbe <code>#A3453A</code> erreicht im Dunkelmodus nur 3,1:1. Die Warnzahl <code>#A0650C</code> im Prüfbericht liegt hell bei 4,48:1. Beide stehen fest in <code>site.css</code>. Für neue Seiten gelten die Status-Tokens oben.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TYPOGRAFIE ================= -->
+        <section class="ds-section" id="typografie" aria-labelledby="typo-h">
+          <h2 id="typo-h">Typografie</h2>
+          <p class="lead">Zwei Schriften und eine für Zahlen. Alle lokal eingebunden, keine Anfrage an fremde Server.</p>
+
+          <div class="ds-grid-3">
+            <div class="card ds-font ds-font-display"><p class="ds-font-sample">Aa</p><h3>Schibsted Grotesk</h3><p>Überschriften, Logo. Gewicht 650 bis 750. <code>--font-display</code></p></div>
+            <div class="card ds-font ds-font-body"><p class="ds-font-sample">Aa</p><h3>Inter</h3><p>Fließtext, Buttons, Formulare. Gewicht 400 bis 600. <code>--font-body</code></p></div>
+            <div class="card ds-font ds-font-mono"><p class="ds-font-sample">1,99 €</p><h3>JetBrains Mono</h3><p>Preise, Beträge, Jahreszahlen, Codes. Gewicht 500. <code>--font-mono</code></p></div>
+          </div>
+          <p class="ds-note">Alle drei Schriften stehen unter der SIL Open Font License 1.1 (siehe <code>assets/fonts/OFL-*.txt</code>).</p>
+
+          <h3 class="ds-h3">Größen</h3>
+          <ol class="ds-scale">
+            <li><span class="ds-scale-meta"><code>--fs-hero</code> 40 bis 76 px</span><span class="ds-t-hero">Rechnung raus.</span></li>
+            <li><span class="ds-scale-meta"><code>--fs-h2</code> 30 bis 48 px</span><span class="ds-t-h2">Kostenlos anfangen.</span></li>
+            <li><span class="ds-scale-meta"><code>--fs-h3</code> 19 px</span><span class="ds-t-h3">Fehler-Check vor dem Senden</span></li>
+            <li><span class="ds-scale-meta"><code>--fs-lead</code> 17 bis 20 px</span><span class="ds-t-lead">Geprüft vor dem Versand, damit sie beim ersten Mal stimmt.</span></li>
+            <li><span class="ds-scale-meta"><code>--fs-body</code> 16 px, Zeilenhöhe 1,6</span><span class="ds-t-body">Name und Adresse. Die PLZ füllt den Ort aus. Saldwell rechnet Steuer und Summe.</span></li>
+            <li><span class="ds-scale-meta"><code>--fs-small</code> 14 px</span><span class="ds-t-small">Monatlich kündbar. Alle Preise zzgl. USt.</span></li>
+            <li><span class="ds-scale-meta"><code>--fs-micro</code> 12 px</span><span class="ds-t-micro">© 2026 Hüseyin Surhay Yilmaz (Surhay)</span></li>
+          </ol>
+          <ul class="ds-rules">
+            <li>Fließtext nie kleiner als 16 px. 12 px nur für Fußzeile und Labels.</li>
+            <li>Zeilen höchstens 60 Zeichen breit (<code>--measure</code>), in Artikeln 42 rem.</li>
+            <li>Überschriften mit <code>text-wrap: balance</code>, enge Laufweite (minus 2 bis 3,5 %).</li>
+            <li>Beträge immer in Mono und deutsch formatiert: <span class="mono">1.495,99 €</span>.</li>
+          </ul>
+        </section>
+
+        <!-- ================= RAUM ================= -->
+        <section class="ds-section" id="raum" aria-labelledby="raum-h">
+          <h2 id="raum-h">Raum, Form, Tiefe</h2>
+
+          <h3 class="ds-h3">Abstände und Layout</h3>
+          <ul class="ds-space">
+            <li><span class="ds-space-bar ds-w-gutter"></span><code>--gutter</code> 20 bis 32 px: Seitenrand</li>
+            <li><span class="ds-space-bar ds-w-section"></span><code>--section-y</code> 64 bis 104 px: Abstand je Sektion</li>
+            <li><span class="ds-space-bar ds-w-tap"></span><code>--tap</code> 44 px: kleinstes Klickziel</li>
+            <li><span class="ds-space-bar ds-w-container"></span><code>--container</code> 72 rem (1152 px): Inhaltsbreite</li>
+          </ul>
+          <p>Kleine Abstände in rem: 0,25 / 0,5 / 0,75 / 1 / 1,25 / 1,75 / 2,5 rem. Wichtige Umbrüche in <code>site.css</code>: 359, 400, 480, 520, 640, 699, 760, 880, 960, 1023 px. Getestet ab 280 px (Galaxy Fold zugeklappt).</p>
+
+          <h3 class="ds-h3">Radien</h3>
+          <ul class="ds-radii">
+            <li><span class="ds-radius ds-r-s"></span><code>--radius-s</code> 6 px<br><span class="muted">Felder, Menüpunkte</span></li>
+            <li><span class="ds-radius ds-r-m"></span><code>--radius-m</code> 10 px<br><span class="muted">Buttons, Hinweise</span></li>
+            <li><span class="ds-radius ds-r-l"></span><code>--radius-l</code> 16 px<br><span class="muted">Karten, Formulare</span></li>
+            <li><span class="ds-radius ds-r-pill"></span>999 px<br><span class="muted">Badges, Pills</span></li>
+          </ul>
+
+          <h3 class="ds-h3">Schatten</h3>
+          <ul class="ds-shadows">
+            <li class="ds-shadow ds-shadow-card"><code>--shadow-card</code><span>Karten, Menüs, hervorgehobener Plan</span></li>
+            <li class="ds-shadow ds-shadow-paper"><code>--shadow-paper</code><span>Papier, Produktbild</span></li>
+          </ul>
+        </section>
+
+        <!-- ================= BEWEGUNG ================= -->
+        <section class="ds-section" id="bewegung" aria-labelledby="bewegung-h">
+          <h2 id="bewegung-h">Bewegung</h2>
+          <p>Bewegung erklärt, sie schmückt nicht. Wer in den Systemeinstellungen weniger Bewegung wählt, bekommt 0 ms (<code>prefers-reduced-motion</code>).</p>
+          <div class="table-wrap" role="region" aria-label="Bewegungs-Tokens" tabindex="0">
+            <table class="table table-stack">
+              <thead><tr><th scope="col">Token</th><th scope="col">Wert</th><th scope="col">Wofür</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>--dur-fast</code></th><td data-label="Wert"><code>160 ms</code></td><td data-label="Wofür">Hover, Farbe, kleine Wechsel</td></tr>
+                <tr><th scope="row"><code>--dur</code></th><td data-label="Wert"><code>420 ms</code></td><td data-label="Wofür">Theme-Wechsel, Einblenden</td></tr>
+                <tr><th scope="row"><code>--ease-out</code></th><td data-label="Wert"><code>cubic-bezier(.22, 1, .36, 1)</code></td><td data-label="Wofür">Standard für alles</td></tr>
+                <tr><th scope="row"><code>--ease-stamp</code></th><td data-label="Wert"><code>cubic-bezier(.34, 1.56, .64, 1)</code></td><td data-label="Wofür">Nur für den Prüfstempel</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ds-motion">
+            <button type="button" class="ds-motion-track ds-ease-out"><span class="ds-ball" aria-hidden="true"></span><span class="ds-motion-label">--ease-out, --dur (überfahren oder fokussieren)</span></button>
+            <button type="button" class="ds-motion-track ds-ease-stamp"><span class="ds-ball" aria-hidden="true"></span><span class="ds-motion-label">--ease-stamp, --dur</span></button>
+          </div>
+        </section>
+
+        <!-- ================= KOMPONENTEN ================= -->
+        <section class="ds-section" id="komponenten" aria-labelledby="komp-h">
+          <h2 id="komp-h">Bausteine</h2>
+          <p class="lead">Alles hier ist live: echte Klassen aus <code>site.css</code> (S) und neue aus <code>components.css</code> (C). Code-Beispiele stehen in <code>design/COMPONENTS.md</code>.</p>
+
+          <!-- Buttons -->
+          <article class="ds-comp" id="k-buttons" aria-labelledby="k-buttons-h">
+            <h3 id="k-buttons-h">Buttons <span class="tag">S</span></h3>
+            <div class="ds-demo ds-row">
+              <a class="btn btn-primary" href="/app/">Primär</a>
+              <a class="btn btn-ghost" href="/de/#preise">Ghost</a>
+              <span class="btn btn-soon" aria-disabled="true">Bald verfügbar</span>
+              <a class="btn btn-primary btn-sm" href="/app/">Klein</a>
+              <a class="btn btn-primary btn-lg" href="/app/">Groß mit Pfeil <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+              <a class="text-link" href="/de/#faq">Textlink</a>
+            </div>
+            <div class="ds-demo ds-demo-band ds-row"><a class="btn btn-light" href="/app/">Hell auf dem Band</a></div>
+            <p class="ds-classes"><code>.btn</code> mit <code>.btn-primary</code>, <code>.btn-ghost</code>, <code>.btn-soon</code> (mit <code>aria-disabled="true"</code>), <code>.btn-light</code> (nur auf <code>.closing</code>), Größen <code>.btn-sm</code>, <code>.btn-lg</code>, Pfeil <code>svg.arr</code>, <code>.text-link</code>. Ein Primär-Button pro Bereich.</p>
+          </article>
+
+          <!-- Karten -->
+          <article class="ds-comp" id="k-karten" aria-labelledby="k-karten-h">
+            <h3 id="k-karten-h">Karten <span class="tag">S</span> <span class="tag">C</span></h3>
+            <div class="ds-demo">
+              <div class="cards">
+                <div class="card"><h3>Karte</h3><p>Rahmen, keine Schatten. Für ruhige Inhalte.</p></div>
+                <div class="card card-raised"><h3>Erhöht</h3><p>Mit <code>.card-raised</code>. Für das Wichtigste.</p></div>
+                <a class="card" href="/de/#funktionen"><h3>Als Link</h3><p>Die ganze Karte ist klickbar.</p></a>
+              </div>
+            </div>
+            <div class="ds-demo">
+              <ol class="steps">
+                <li class="step"><span class="step-n" aria-hidden="true">1</span><h3>Kunde eintragen</h3><p>Name und Adresse.</p></li>
+                <li class="step"><span class="step-n" aria-hidden="true">2</span><h3>Leistung erfassen</h3><p>Menge, Preis, Steuersatz.</p></li>
+                <li class="step"><span class="step-n" aria-hidden="true">3</span><h3>Prüfen und senden</h3><p>Als PDF oder E-Rechnung.</p></li>
+              </ol>
+            </div>
+            <p class="ds-classes">Neu: <code>.cards</code> (Raster, passt sich an), <code>.card</code>, <code>.card-raised</code>, <code>a.card</code>. Aus site.css: <code>.steps</code> mit <code>.step</code> und <code>.step-n</code>, <code>.vs</code> mit <code>.vs-card</code>, <code>.features</code> mit <code>.feature</code> und <code>.f-icon</code>.</p>
+          </article>
+
+          <!-- Preis-Karten -->
+          <article class="ds-comp" id="k-preise" aria-labelledby="k-preise-h">
+            <h3 id="k-preise-h">Preis-Karten <span class="tag">S</span></h3>
+            <div class="ds-demo ds-demo-sunk">
+              <div class="price-intro">
+                <div class="billing" role="group" aria-label="Abrechnung">
+                  <button type="button" data-billing="monthly" aria-pressed="false">Monatlich</button>
+                  <button type="button" data-billing="yearly" aria-pressed="true">Jährlich <span class="save">−30 %</span></button>
+                </div>
+              </div>
+              <div class="plans">
+                <article class="plan">
+                  <h4 class="ds-plan-h">Free</h4>
+                  <p class="plan-for">Zum Ausprobieren und für wenige Rechnungen.</p>
+                  <p class="plan-price"><span class="amount mono">0 €</span></p>
+                  <p class="plan-note">für immer</p>
+                  <a class="btn btn-ghost" href="/app/">Kostenlos starten</a>
+                  <ul class="plan-list"><li>Unbegrenzt Rechnungen</li><li>E-Rechnung mit einem Klick</li></ul>
+                </article>
+                <article class="plan plan-main">
+                  <p class="plan-flag">Am beliebtesten</p>
+                  <h4 class="ds-plan-h">Plus</h4>
+                  <p class="plan-for">Für Selbstständige, die Zeit sparen wollen.</p>
+                  <p class="plan-price"><span class="amount mono" data-monthly="8,99 €" data-yearly="6,25 €">6,25 €</span><span class="per">/ Monat</span></p>
+                  <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="74,99 € pro Jahr, du sparst 32 €">74,99 € pro Jahr, du sparst 32 €</p>
+                  <a class="btn btn-primary" href="/de/warteliste/">Auf die Warteliste</a>
+                  <ul class="plan-list"><li class="plan-plus">Alles aus Free, plus:</li><li><strong>Direkt per E-Mail senden</strong></li></ul>
+                </article>
+                <article class="plan">
+                  <h4 class="ds-plan-h">Pro</h4>
+                  <p class="plan-for">Für Teams und mehrere Firmen.</p>
+                  <p class="plan-price"><span class="amount mono" data-monthly="17,99 €" data-yearly="12,50 €">12,50 €</span><span class="per">/ Monat</span></p>
+                  <p class="plan-note" data-monthly="monatlich abgerechnet" data-yearly="149,99 € pro Jahr, du sparst 65 €">149,99 € pro Jahr, du sparst 65 €</p>
+                  <a class="btn btn-ghost" href="/de/warteliste/">Auf die Warteliste</a>
+                  <ul class="plan-list"><li class="plan-plus">Alles aus Plus, plus:</li><li>Bis zu 3 Nutzer und 3 Firmen</li></ul>
+                </article>
+              </div>
+            </div>
+            <p class="ds-classes"><code>.billing</code> mit <code>button[data-billing]</code> und <code>aria-pressed</code>, <code>.plans</code>, <code>.plan</code>, <code>.plan-main</code>, <code>.plan-flag</code>, <code>.plan-price</code> mit <code>.amount[data-monthly][data-yearly]</code>, <code>.plan-note</code>, <code>.plan-list</code>. Der Umschalter läuft über <code>site.js</code>. Plus und Pro führen vorerst zur Warteliste.</p>
+          </article>
+
+          <!-- FAQ -->
+          <article class="ds-comp" id="k-faq" aria-labelledby="k-faq-h">
+            <h3 id="k-faq-h">FAQ <span class="tag">S</span></h3>
+            <div class="ds-demo">
+              <div class="faq">
+                <details><summary>Ist Saldwell wirklich kostenlos?</summary><p>Ja. Im Browser unbegrenzt, ohne Anmeldung und ohne Werbung auf deinen Rechnungen.</p></details>
+                <details><summary>Wo liegen meine Daten?</summary><p>Nur in deinem Browser. Eine Sicherung lädst du jederzeit als Datei herunter.</p></details>
+              </div>
+            </div>
+            <p class="ds-classes"><code>.faq</code> mit <code>details</code> und <code>summary</code>. Kein JS nötig. Fragen zusätzlich als <code>FAQPage</code> in JSON-LD auszeichnen.</p>
+          </article>
+
+          <!-- Formulare -->
+          <article class="ds-comp" id="k-formular" aria-labelledby="k-formular-h">
+            <h3 id="k-formular-h">Formularfelder <span class="tag">S</span> <span class="tag">C</span></h3>
+            <div class="ds-demo">
+              <form class="form-stack ds-form" action="/de/warteliste/" method="post" novalidate data-ds-form>
+                <div class="form-row">
+                  <div class="field"><label for="ds-name">Name <span class="field-label-opt">(freiwillig)</span></label><input id="ds-name" name="name" type="text" autocomplete="name"></div>
+                  <div class="field">
+                    <label for="ds-mail">E-Mail</label>
+                    <input id="ds-mail" name="email" type="email" autocomplete="email" value="anna@beispiel" aria-invalid="true" aria-describedby="ds-mail-err">
+                    <p class="field-error" id="ds-mail-err"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.8v3.6M8 10.9v.2"/></svg>Bitte gib eine gültige E-Mail-Adresse ein.</p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="ds-plan">Tarif</label>
+                  <div class="select-wrap">
+                    <select id="ds-plan" name="plan" aria-describedby="ds-plan-help">
+                      <option>Plus</option>
+                      <option>Pro</option>
+                    </select>
+                  </div>
+                  <p class="field-help" id="ds-plan-help">Du kannst später noch wechseln.</p>
+                </div>
+                <fieldset class="fieldset">
+                  <legend>Abrechnung</legend>
+                  <label class="check"><input type="radio" name="ds-billing" value="year" checked><span>Jährlich</span></label>
+                  <label class="check"><input type="radio" name="ds-billing" value="month"><span>Monatlich</span></label>
+                </fieldset>
+                <div class="field"><label for="ds-msg">Nachricht</label><textarea id="ds-msg" name="message" rows="3" placeholder="Was brauchst du?"></textarea></div>
+                <label class="check"><input type="checkbox" name="consent" value="1"><span>Ich habe die <a href="/datenschutz.html">Datenschutzerklärung</a> gelesen.</span></label>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="button" data-ds-submit>Beispiel prüfen</button>
+                  <p class="form-status" role="status" aria-live="polite" data-ds-status></p>
+                </div>
+                <div class="callout callout-ok" data-ds-success hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>
+                  <div><p class="callout-title">Danke, du stehst auf der Warteliste.</p><p>Wir schreiben dir, sobald Plus startet. Nur dieses Beispiel, nichts wurde gesendet.</p></div>
+                </div>
+              </form>
+            </div>
+            <p class="ds-classes">Aus site.css: <code>.field</code> (Label über Feld), <code>.check</code> (Checkbox oder Radio mit Text), <code>.form-status</code> mit <code>.ok</code> oder <code>.err</code>, <code>.hp</code> (Honigtopf gegen Spam). Neu: <code>.form-stack</code>, <code>.form-row</code> (zwei Spalten, bricht von allein um), <code>.select-wrap</code> um <code>select</code>, <code>.field-help</code>, <code>.field-error</code> mit <code>aria-invalid="true"</code> und <code>aria-describedby</code>, <code>.field-label-opt</code>, <code>.fieldset</code> mit <code>legend</code>, <code>.form-actions</code>. Feldränder nutzen <code>--field-border</code> (3:1).</p>
+          </article>
+
+          <!-- Hinweise -->
+          <article class="ds-comp" id="k-hinweise" aria-labelledby="k-hinweise-h">
+            <h3 id="k-hinweise-h">Hinweis-Boxen <span class="tag">C</span></h3>
+            <div class="ds-demo ds-stack">
+              <div class="callout callout-info">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.2"/></svg>
+                <div><p class="callout-title">Gut zu wissen</p><p>Keine Rechts- oder Steuerberatung. Stand: 04.12.2026.</p></div>
+              </div>
+              <div class="callout callout-ok">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>
+                <div><p class="callout-title">Alles in Ordnung</p><p>Die E-Rechnung ist gültig nach EN 16931.</p></div>
+              </div>
+              <div class="callout callout-warn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></svg>
+                <div><p class="callout-title">Bitte prüfen</p><p>Das Leistungsdatum fehlt. Die Rechnung ist trotzdem lesbar.</p></div>
+              </div>
+              <div class="callout callout-error" role="alert">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+                <div><p class="callout-title">Datei nicht lesbar</p><p>Das ist keine XRechnung und kein ZUGFeRD. Versuch eine andere Datei.</p></div>
+              </div>
+            </div>
+            <p class="ds-classes"><code>.callout</code> mit <code>.callout-info</code>, <code>.callout-ok</code>, <code>.callout-warn</code>, <code>.callout-error</code>. Aufbau: <code>svg</code> (aria-hidden) plus <code>div</code> mit <code>.callout-title</code> und Text. Farbe nie allein: Titel und Icon sagen dasselbe. <code>role="alert"</code> nur für Fehler, die gerade passiert sind.</p>
+          </article>
+
+          <!-- Badges -->
+          <article class="ds-comp" id="k-badges" aria-labelledby="k-badges-h">
+            <h3 id="k-badges-h">Status-Badges <span class="tag">C</span> <span class="tag">S</span></h3>
+            <div class="ds-demo ds-row">
+              <span class="badge badge-ok">Gültig</span>
+              <span class="badge badge-warn">Warnung</span>
+              <span class="badge badge-error">Fehler</span>
+              <span class="badge">Entwurf</span>
+              <span class="badge badge-plain">XRechnung 3.0</span>
+              <span class="tag">Neu</span>
+              <span class="hero-pill"><span class="pill-dot"></span>Pill aus der Startseite</span>
+            </div>
+            <p class="ds-classes">Neu: <code>.badge</code> mit <code>.badge-ok</code>, <code>.badge-warn</code>, <code>.badge-error</code>, ohne Punkt <code>.badge-plain</code>. Aus site.css: <code>.tag</code> (Mono, klein), <code>.hero-pill</code>. Badges sind Text, keine Buttons.</p>
+          </article>
+
+          <!-- Tabellen -->
+          <article class="ds-comp" id="k-tabellen" aria-labelledby="k-tabellen-h">
+            <h3 id="k-tabellen-h">Tabellen <span class="tag">C</span></h3>
+            <div class="ds-demo">
+              <div class="table-wrap" role="region" aria-label="Rechnungspositionen" tabindex="0">
+                <table class="table">
+                  <caption>Rechnungspositionen (scrollt bei Platzmangel)</caption>
+                  <thead><tr><th scope="col">Pos.</th><th scope="col">Leistung</th><th scope="col" class="num">Menge</th><th scope="col" class="num">Einzelpreis</th><th scope="col" class="num">Summe</th><th scope="col">Status</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">1</td><td>Webdesign Startseite</td><td class="num">12</td><td class="num">85,00 €</td><td class="num">1.020,00 €</td><td><span class="badge badge-ok">Gültig</span></td></tr>
+                    <tr><td class="num">2</td><td>Hosting Jahrespaket</td><td class="num">1</td><td class="num">120,00 €</td><td class="num">120,00 €</td><td><span class="badge badge-warn">Warnung</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="ds-demo">
+              <div class="table-wrap" role="region" aria-label="Formate im Vergleich" tabindex="0">
+                <table class="table table-stack">
+                  <caption>Gestapelt (unter 560 px wird jede Zeile zur Karte)</caption>
+                  <thead><tr><th scope="col">Format</th><th scope="col">Art</th><th scope="col">Für wen</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">XRechnung</th><td data-label="Art">Reine XML-Datei</td><td data-label="Für wen">Behörden und Firmen</td></tr>
+                    <tr><th scope="row">ZUGFeRD</th><td data-label="Art">PDF mit XML darin</td><td data-label="Für wen">Firmen, die auch ein PDF sehen wollen</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p class="ds-classes"><code>.table-wrap</code> (scrollt waagerecht in sich, mit <code>role="region"</code>, <code>aria-label</code>, <code>tabindex="0"</code>) um <code>table.table</code>. Zahlen mit <code>.num</code> (rechtsbündig, Mono). Varianten: <code>.table-compact</code>, <code>.table-stack</code> (jede Zelle mit <code>data-label</code>, erste Zelle als <code>th scope="row"</code>).</p>
+          </article>
+
+          <!-- Unterseiten-Hero und Breadcrumb -->
+          <article class="ds-comp" id="k-hero" aria-labelledby="k-hero-h">
+            <h3 id="k-hero-h">Unterseiten-Hero und Breadcrumb <span class="tag">C</span></h3>
+            <div class="ds-demo ds-demo-flush">
+              <div class="page-hero ds-hero-demo">
+                <div class="ds-hero-inner">
+                  <nav class="breadcrumb" aria-label="Brotkrumen (Beispiel)">
+                    <ol><li><a href="/de/">Startseite</a></li><li><a href="/de/ratgeber/">Ratgeber</a></li><li><span aria-current="page">E-Rechnung erklärt</span></li></ol>
+                  </nav>
+                  <p class="page-hero-title">E-Rechnung erklärt</p>
+                  <p class="page-hero-lead">Was ab 2025 gilt und was du jetzt tun musst. In fünf Minuten gelesen.</p>
+                  <div class="page-hero-actions"><a class="btn btn-primary" href="/app/">Kostenlos Rechnung schreiben</a><a class="btn btn-ghost" href="/de/e-rechnung-lesen/">E-Rechnung lesen</a></div>
+                  <p class="page-hero-meta"><span>Stand: 04.12.2026</span><span>5 Minuten</span></p>
+                </div>
+              </div>
+            </div>
+            <p class="ds-classes"><code>section.page-hero</code> mit <code>.wrap</code>, darin <code>nav.breadcrumb</code> (<code>ol</code>, letzter Punkt mit <code>aria-current="page"</code>), <code>h1.page-hero-title</code>, <code>.page-hero-lead</code>, <code>.page-hero-actions</code>, <code>.page-hero-meta</code>. Zentriert mit <code>.page-hero-center</code>. Kleiner als der Startseiten-Hero. Diese Seite nutzt ihn oben selbst.</p>
+          </article>
+
+          <!-- Prosa -->
+          <article class="ds-comp" id="k-prose" aria-labelledby="k-prose-h">
+            <h3 id="k-prose-h">Artikel und Ratgeber <span class="tag">C</span></h3>
+            <div class="ds-demo">
+              <p class="article-meta"><span>Stand: 04.12.2026</span><span>Lesezeit 4 Minuten</span></p>
+              <nav class="toc ds-mt" aria-label="Inhalt des Artikels">
+                <p class="toc-title">Inhalt</p>
+                <ol><li><a href="#ds-prose-a">Was ist eine E-Rechnung?</a></li><li><a href="#ds-prose-b">Ab wann gilt die Pflicht?</a></li></ol>
+              </nav>
+              <div class="prose ds-mt">
+                <h2 id="ds-prose-a">Was ist eine E-Rechnung?</h2>
+                <p>Eine E-Rechnung ist eine Rechnung als <strong>Datei mit festem Aufbau</strong>. Ein Programm kann sie ohne Abtippen lesen. Ein PDF allein ist keine E-Rechnung.</p>
+                <ul><li>XRechnung: reine XML-Datei</li><li>ZUGFeRD: PDF mit XML darin</li></ul>
+                <h2 id="ds-prose-b">Ab wann gilt die Pflicht?</h2>
+                <p>Seit 2025 müssen alle Firmen in Deutschland E-Rechnungen <em>empfangen</em> können. Das regelt <abbr title="Umsatzsteuergesetz">UStG</abbr> § 14.</p>
+                <blockquote><p>Zwischen Firmen in Deutschland reicht ein PDF per E-Mail ab 2028 in der Regel nicht mehr.</p></blockquote>
+                <p>Beispiel im Code: <code>urn:cen.eu:en16931:2017</code></p>
+                <div class="callout callout-info">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.2"/></svg>
+                  <div><p>Keine Rechts- oder Steuerberatung.</p></div>
+                </div>
+                <hr>
+                <ol class="source-list"><li>Quelle: <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Bundesfinanzministerium, FAQ E-Rechnung</a></li></ol>
+              </div>
+            </div>
+            <p class="ds-classes"><code>.prose</code> (max. 42 rem, 17 px, Zeilenhöhe 1,7) setzt <code>h2</code>, <code>h3</code>, Listen, <code>blockquote</code>, <code>code</code>, <code>pre</code>, <code>hr</code>, <code>figure</code> automatisch. Dazu <code>.article-meta</code>, <code>.toc</code> mit <code>.toc-title</code>, <code>.source-list</code>, <code>.stand</code>. Überschriften springen mit Abstand zum Header an.</p>
+          </article>
+
+          <!-- Dropzone -->
+          <article class="ds-comp" id="k-dropzone" aria-labelledby="k-dropzone-h">
+            <h3 id="k-dropzone-h">Datei-Dropzone <span class="tag">C</span></h3>
+            <div class="ds-demo">
+              <label class="dropzone" data-ds-dropzone>
+                <input class="dropzone-input" type="file" accept=".xml,.pdf,application/xml,application/pdf" aria-describedby="ds-drop-help">
+                <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></span>
+                <span class="dropzone-title">Datei hierher ziehen oder <u>auswählen</u></span>
+                <span class="dropzone-help" id="ds-drop-help">XRechnung (XML) oder ZUGFeRD (PDF). Die Datei bleibt auf deinem Gerät.</span>
+              </label>
+              <p class="form-status" role="status" aria-live="polite" data-ds-drop-status></p>
+            </div>
+            <p class="ds-classes"><code>label.dropzone</code> mit <code>input.dropzone-input</code> (unsichtbar, aber fokussierbar), <code>.dropzone-icon</code>, <code>.dropzone-title</code>, <code>.dropzone-help</code>. Zustände: <code>.is-dragover</code> (beim Ziehen per JS), <code>.is-error</code>, <code>.is-disabled</code>. Tastatur: Tab und Leertaste öffnen die Dateiauswahl.</p>
+          </article>
+
+          <!-- Schritt-Liste -->
+          <article class="ds-comp" id="k-schritte" aria-labelledby="k-schritte-h">
+            <h3 id="k-schritte-h">Schritt-Liste <span class="tag">C</span></h3>
+            <div class="ds-demo">
+              <ol class="step-list">
+                <li><p class="step-list-title">Daten sichern</p><div class="step-list-body"><p>Lade deine Kunden aus dem alten Programm als CSV herunter.</p></div></li>
+                <li><p class="step-list-title">In Saldwell öffnen</p><div class="step-list-body"><p>Öffne die App und wähle Kunden importieren.</p></div></li>
+                <li><p class="step-list-title">Erste Rechnung schreiben</p><div class="step-list-body"><p>Fertig. Dein altes Abo kannst du jetzt kündigen.</p></div></li>
+              </ol>
+            </div>
+            <p class="ds-classes"><code>ol.step-list</code> mit <code>li</code>, darin <code>.step-list-title</code> und <code>.step-list-body</code>. Senkrecht mit Verbindungslinie, Nummern per CSS-Zähler. Für Anleitungen (Wechseln, Ratgeber). Für drei kurze Schritte nebeneinander gibt es <code>.steps</code>.</p>
+          </article>
+
+          <!-- Stempel -->
+          <article class="ds-comp" id="k-stempel" aria-labelledby="k-stempel-h">
+            <h3 id="k-stempel-h">Prüfstempel <span class="tag">S</span></h3>
+            <div class="ds-demo ds-stamp-demo">
+              <div class="stamp" aria-hidden="true"><span class="stamp-top">Geprüft</span><span class="stamp-mid">0 Fehler</span><span class="stamp-bot">XRechnung 3.0</span></div>
+            </div>
+            <p class="ds-classes"><code>.stamp</code> mit <code>.stamp-top</code>, <code>.stamp-mid</code>, <code>.stamp-bot</code>. Das Signaturelement der Marke: nur ein Stempel pro Seite, nur wo wirklich etwas geprüft wird. Immer <code>aria-hidden="true"</code>, die Aussage steht zusätzlich als Text.</p>
+          </article>
+
+          <!-- Header und Footer -->
+          <article class="ds-comp" id="k-rahmen" aria-labelledby="k-rahmen-h">
+            <h3 id="k-rahmen-h">Header und Footer <span class="tag">S</span></h3>
+            <div class="ds-demo ds-row"><a href="/de/" class="logo" aria-label="Saldwell Startseite (Beispiel)"><img src="/assets/img/logo-mark.svg" alt="" width="28" height="28"><span>Saldwell</span></a></div>
+            <p class="ds-classes">Header und Footer dieser Seite sind die echten Bausteine. Header: <code>.site-header[data-header]</code>, <code>.header-inner</code>, <code>.logo</code>, <code>.main-nav[data-nav]</code> mit <code>.nav-cta</code> (nur mobil), <code>.header-actions</code> mit <code>details.lang[data-lang]</code>, <code>.icon-btn[data-theme-toggle]</code>, <code>.header-cta</code>, <code>.menu-btn[data-menu-toggle]</code>. Footer: <code>.site-footer</code>, <code>.footer-grid</code>, <code>.footer-claim</code>, <code>.footer-bottom</code> mit <code>[data-year]</code>. Immer aus <code>de/index.html</code> kopieren, Anker als <code>/de/#…</code>.</p>
+          </article>
+        </section>
+
+        <!-- ================= STIMME ================= -->
+        <section class="ds-section" id="stimme" aria-labelledby="stimme-h">
+          <h2 id="stimme-h">Stimme und Ton</h2>
+          <p class="lead">Wir reden wie ein guter Kollege: freundlich, direkt, ohne Fachchinesisch.</p>
+          <div class="ds-grid-2">
+            <div class="card">
+              <h3>So schreiben wir</h3>
+              <ul class="ds-rules">
+                <li>Du-Form, überall.</li>
+                <li>Kurze Sätze. Eine Aussage pro Satz.</li>
+                <li>Einfache Wörter. Fachbegriffe kurz erklären.</li>
+                <li>Nur wahre Aussagen. Keine erfundenen Zahlen, Siegel oder Bewertungen.</li>
+                <li>Recht mit Quelle (Gesetz, Paragraf) und Stand-Datum.</li>
+                <li>Zahlen deutsch: <span class="mono">1.495,99 €</span>, <span class="mono">04.12.2026</span>.</li>
+                <li>Buttons sagen, was passiert: „Kostenlos Rechnung schreiben“.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Das lassen wir</h3>
+              <ul class="ds-rules ds-rules-no">
+                <li>Keine Gedankenstriche, weder kurz noch lang, auch nicht als Bindestrich mit Leerzeichen. Lieber Punkt oder Doppelpunkt.</li>
+                <li>Keine künstliche Knappheit („Nur noch heute!“).</li>
+                <li>Kein Sie, kein Behördendeutsch.</li>
+                <li>Keine Versprechen, die wir nicht prüfen können.</li>
+                <li>Kein Hinweis-Badge zur Textentstehung.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="table-wrap ds-mt" role="region" aria-label="Beispiele für Texte" tabindex="0">
+            <table class="table table-stack">
+              <thead><tr><th scope="col">Statt</th><th scope="col">Besser</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Statt">Bitte füllen Sie alle Pflichtfelder aus.</td><td data-label="Besser">Bitte fülle Name und E-Mail aus.</td></tr>
+                <tr><td data-label="Statt">Validierung fehlgeschlagen (Fehler 422).</td><td data-label="Besser">Das Leistungsdatum fehlt. Trag es oben ein.</td></tr>
+                <tr><td data-label="Statt">Tausende zufriedene Kunden!</td><td data-label="Besser">Kostenlos im Browser, ohne Anmeldung.</td></tr>
+                <tr><td data-label="Statt">Jetzt zugreifen, bevor es zu spät ist!</td><td data-label="Besser">Die ersten 100 Kunden zahlen für Plus 4,99 € im Monat (jährlich).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================= BARRIEREFREIHEIT ================= -->
+        <section class="ds-section" id="barrierefreiheit" aria-labelledby="a11y-h">
+          <h2 id="a11y-h">Barrierefreiheit</h2>
+          <p class="lead">Ziel ist WCAG 2.2 AA auf jeder Seite, hell und dunkel.</p>
+          <ol class="step-list">
+            <li><p class="step-list-title">Kontrast</p><div class="step-list-body"><p>Text mindestens 4,5:1, große Schrift, Icons, Feldränder und Fokus mindestens 3:1. Prüfen mit <code>node tools/tokens-check.mjs</code>.</p></div></li>
+            <li><p class="step-list-title">Tastatur und Fokus</p><div class="step-list-body"><p>Alles per Tab erreichbar, Fokus immer sichtbar (<code>--focus</code>, 2 px). Skip-Link als erstes Element. Escape schließt Menü und Sprachwahl.</p></div></li>
+            <li><p class="step-list-title">Klickziele</p><div class="step-list-body"><p>Mindestens 44 px (<code>--tap</code>). Kleine Buttons nur, wenn genug Abstand drumherum ist.</p></div></li>
+            <li><p class="step-list-title">Struktur</p><div class="step-list-body"><p>Eine <code>h1</code> pro Seite, Überschriften ohne Sprünge, Landmarken (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>), Listen als Listen.</p></div></li>
+            <li><p class="step-list-title">Formulare</p><div class="step-list-body"><p>Jedes Feld mit sichtbarem Label. Fehler am Feld mit Text, <code>aria-invalid</code> und <code>aria-describedby</code>. Meldungen in einem <code>role="status"</code>-Bereich.</p></div></li>
+            <li><p class="step-list-title">Farbe nie allein</p><div class="step-list-body"><p>Status immer mit Wort und Icon, nicht nur mit Farbe.</p></div></li>
+            <li><p class="step-list-title">Bilder und Icons</p><div class="step-list-body"><p>Inhaltsbilder mit Alt-Text, Deko-Icons mit <code>aria-hidden="true"</code> und leerem Alt.</p></div></li>
+            <li><p class="step-list-title">Bewegung und Größe</p><div class="step-list-body"><p><code>prefers-reduced-motion</code> beachten. Kein waagerechtes Scrollen von 280 bis 1920 px. Zoom auf 200 % ohne Verlust.</p></div></li>
+            <li><p class="step-list-title">Sprache</p><div class="step-list-body"><p><code>lang</code> am <code>html</code> und an fremdsprachigen Links (z. B. Sprachwahl).</p></div></li>
+          </ol>
+        </section>
+
+        <!-- ================= PFLEGE ================= -->
+        <section class="ds-section" id="pflege" aria-labelledby="pflege-h">
+          <h2 id="pflege-h">Dateien und Pflege</h2>
+          <div class="table-wrap" role="region" aria-label="Dateien des Designsystems" tabindex="0">
+            <table class="table table-stack">
+              <thead><tr><th scope="col">Datei</th><th scope="col">Inhalt</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>css/tokens.css</code></th><td data-label="Inhalt">Quelle der Wahrheit für Farben, Schrift, Raum, Bewegung</td></tr>
+                <tr><th scope="row"><code>css/site.css</code></th><td data-label="Inhalt">Layout und Bausteine der Startseite</td></tr>
+                <tr><th scope="row"><code>css/components.css</code></th><td data-label="Inhalt">Bausteine für Unterseiten, Status- und Feldfarben</td></tr>
+                <tr><th scope="row"><code>design/tokens.json</code></th><td data-label="Inhalt">Alle Tokens maschinenlesbar (W3C Design Tokens Format)</td></tr>
+                <tr><th scope="row"><code>design/COMPONENTS.md</code></th><td data-label="Inhalt">Klassen mit HTML-Beispielen zum Kopieren</td></tr>
+                <tr><th scope="row"><code>assets/brand/</code></th><td data-label="Inhalt">Logo-Set (SVG), App-Icons (PNG), Favicon (ICO)</td></tr>
+                <tr><th scope="row"><code>tools/tokens-check.mjs</code></th><td data-label="Inhalt">Abgleich JSON mit CSS und Kontrastprüfung</td></tr>
+                <tr><th scope="row"><code>tools/brand/</code></th><td data-label="Inhalt">Logo aus der Schrift bauen, Icons rendern</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ol class="step-list ds-mt">
+            <li><p class="step-list-title">Farbe oder Größe ändern</p><div class="step-list-body"><p>Nur in <code>css/tokens.css</code>. Danach <code>node tools/tokens-check.mjs --write</code> und den <code>?v=</code>-Parameter in allen HTML-Dateien erhöhen.</p></div></li>
+            <li><p class="step-list-title">Neuen Baustein anlegen</p><div class="step-list-body"><p>Erst in <code>site.css</code> und <code>components.css</code> suchen. Neu nur mit Tokens, dann hier und in <code>COMPONENTS.md</code> zeigen.</p></div></li>
+            <li><p class="step-list-title">Logo neu bauen</p><div class="step-list-body"><p><code>python3 tools/brand/build-logo.py</code>, dann <code>node tools/brand/render-icons.mjs</code>.</p></div></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a href="/de/" class="logo" aria-label="Saldwell Startseite">
+          <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
+          <span>Saldwell</span>
+        </a>
+        <p class="footer-claim">Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.</p>
+      </div>
+      <nav aria-label="Seiten">
+        <ul>
+          <li><a href="/de/">Startseite</a></li>
+          <li><a href="/de/preise/">Preise</a></li>
+          <li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>
+          <li><a href="/de/ratgeber/">Ratgeber</a></li>
+          <li><a href="/de/wechseln/">Wechseln</a></li>
+          <li><a href="/de/warteliste/">Warteliste</a></li>
+          <li><a href="/ueber-uns.html">Über uns</a></li>
+          <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li><a href="/app/">Zur App</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Rechtliches">
+        <ul>
+          <li><a href="/impressum.html">Impressum</a></li>
+          <li><a href="/datenschutz.html">Datenschutz</a></li>
+          <li><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a></li>
+          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -192,7 +192,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 :root[data-theme="dark"] .report-list .warn { background: rgb(192 122 18 / .12); color: #F2D6A9; }
 :root[data-theme="dark"] .report-list .warn strong { color: #FBE6C2; }
 .report-foot { display: flex; gap: .75rem; align-items: center; padding: .9rem 1.4rem; border-top: 1px solid var(--line); background: var(--bg-sunk); font-size: .8125rem; color: var(--muted); }
-.report-foot .mono { color: #A0650C; font-size: .75rem; white-space: nowrap; }
+.report-foot .mono { color: var(--status-warn); font-size: .75rem; white-space: nowrap; }
 :root[data-theme="dark"] .report-foot .mono { color: #F0B860; }
 @media (max-width: 880px) { .split { grid-template-columns: minmax(0, 1fr); } .report { position: static; } }
 
@@ -246,7 +246,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 .billing { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--radius-m); background: var(--bg-sunk); border: 1px solid var(--line); }
 .billing button { display: inline-flex; align-items: center; gap: .45rem; min-height: 38px; padding: 0 1rem; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: 600 .875rem var(--font-body); cursor: pointer; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
 .billing button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgb(18 26 25 / .08), 0 0 0 1px var(--line); }
-.save { font-family: var(--font-mono); font-size: .75rem; color: var(--accent); }
+.save { font-family: var(--font-mono); font-size: .75rem; color: var(--accent); white-space: nowrap; }
 
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; border-top: 1px solid var(--line); }
 .plan { padding: 2rem 2rem 0 0; display: flex; flex-direction: column; }
@@ -285,6 +285,11 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .plan-flag { top: 2rem; right: 1.75rem; }
   .plan-for { min-height: 0; }
   .plan-list { padding-bottom: 0; }
+}
+/* Fold 3 zugeklappt und kleiner: Hinweis über den Titel statt daneben, Umschalter enger */
+@media (max-width: 359px) {
+  .plans .plan-flag { position: static; display: block; margin-bottom: .5rem; }
+  .billing button { padding: 0 .7rem; }
 }
 
 /* FAQ */
@@ -435,6 +440,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .compare-row { gap: .75rem; }
 }
 p.price-foot { display: block; }
+.section-more { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; margin-top: 1.5rem; }
 
 /* Hero zentriert (Muster aus Mobbin: Badge, Titel, ein CTA, Häkchen-Zeile, Produktbild) */
 .hero-copy { text-align: center; margin-inline: auto; max-width: 52rem; }
@@ -520,7 +526,7 @@ p.price-foot { display: block; }
 .vs li { display: flex; gap: .75rem; align-items: flex-start; font-size: 1rem; line-height: 1.45; }
 .vs svg { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: .05rem; }
 .vs-them li { color: var(--muted); }
-.vs-them svg { stroke: #A3453A; background: rgb(163 69 58 / .1); }
+.vs-them svg { stroke: var(--status-error); background: var(--status-error-soft); }
 .vs-us li { color: var(--ink); font-weight: 500; }
 .vs-us svg { stroke: var(--on-accent); background: var(--accent); }
 @media (max-width: 640px) { .vs { grid-template-columns: minmax(0, 1fr); } }
@@ -538,10 +544,10 @@ p.price-foot { display: block; }
 .contact-form { display: grid; gap: 1.1rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-l); padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--shadow-card); }
 .field { display: grid; gap: .4rem; }
 .field label { font-weight: 600; font-size: .9375rem; color: var(--ink); }
-.field input, .field textarea { width: 100%; min-height: 46px; padding: .7rem .85rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius-s); transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+.field input, .field textarea { width: 100%; min-height: 46px; padding: .7rem .85rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--field-border); border-radius: var(--radius-s); transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
 .field textarea { resize: vertical; min-height: 130px; }
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.field [aria-invalid="true"] { border-color: #A3453A; }
+.field [aria-invalid="true"] { border-color: var(--status-error); }
 .check { display: flex; gap: .7rem; align-items: flex-start; font-size: .875rem; color: var(--ink-2); line-height: 1.5; cursor: pointer; }
 .check input { flex: none; width: 20px; height: 20px; margin: .1rem 0 0; accent-color: var(--accent); }
 .check a { color: var(--accent); }
@@ -549,11 +555,11 @@ p.price-foot { display: block; }
 .form-status { margin: 0; font-size: .9375rem; }
 .form-status:empty { display: none; }
 .form-status.ok { color: var(--accent); font-weight: 600; }
-.form-status.err { color: #A3453A; }
+.form-status.err { color: var(--status-error); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 880px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } .contact-form .btn { justify-self: stretch; } }
 .vs-us svg path { stroke: var(--on-accent); }
-.vs-them svg path { stroke: #A3453A; }
+.vs-them svg path { stroke: var(--status-error); }
 @media (max-width: 699px) { .hero-shot .stamp { top: 10rem; left: auto; right: 3%; --stamp-s: .78; } }
 
 /* Mikroanimationen: dezent, nur ohne „Bewegung reduzieren“ */

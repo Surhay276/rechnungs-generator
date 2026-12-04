@@ -1,0 +1,86 @@
+<!--meta
+{
+  "slug": "xrechnung-vs-zugferd", "lang": "en", "type": "article",
+  "path": "/guide/xrechnung-vs-zugferd/",
+  "alt": {"de": "/de/ratgeber/xrechnung-zugferd/", "en": "/guide/xrechnung-vs-zugferd/"},
+  "title": "XRechnung vs. ZUGFeRD: the difference explained | Saldwell",
+  "description": "XRechnung and ZUGFeRD compared: structure, profiles, which ones count as an e-invoice in Germany and when to use which. In plain English, as of December 2026.",
+  "h1": "XRechnung vs. ZUGFeRD: what's the difference?",
+  "lead": "Both formats are e-invoices under the European standard EN 16931. XRechnung is a pure data file, ZUGFeRD is a PDF with data inside. Here is when to use which.",
+  "kicker": "Formats", "crumb": "XRechnung vs. ZUGFeRD",
+  "card_title": "XRechnung vs. ZUGFeRD",
+  "teaser": "The difference in plain words, all ZUGFeRD profiles and which of them really count as an e-invoice.",
+  "faq": [
+    ["Is ZUGFeRD a valid e-invoice in Germany?", "Yes, from version 2.0.1 and with a suitable profile. According to the Federal Ministry of Finance, the MINIMUM and BASIC WL profiles do not count as e-invoices."],
+    ["Which format do public authorities require?", "Many public authorities in Germany require XRechnung, often with a Leitweg-ID. This is a routing ID the authority gives you for the invoice."],
+    ["What is Factur-X?", "Factur-X is the French name for the same format. ZUGFeRD 2.5 and Factur-X 1.09 are technically identical and were published together on 10 June 2026."]
+  ],
+  "sources": [
+    ["Federal Ministry of Finance: FAQ on e-invoicing (as of 30 Nov 2026, German)", "https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html"],
+    ["§ 14 UStG: issuing invoices (German VAT Act)", "https://www.gesetze-im-internet.de/ustg_1980/__14.html"],
+    ["KoSIT / xeinkauf.de: XRechnung versions and bundles (German)", "https://xeinkauf.de/xrechnung/versionen-und-bundles/"],
+    ["FeRD: press release ZUGFeRD 2.5 and Factur-X 1.09, 10 June 2026 (PDF, German)", "https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf"]
+  ],
+  "related": ["e-invoicing-mandate", "receiving-e-invoices"]
+}
+-->
+            <section aria-labelledby="short">
+              <h2 id="short">In short</h2>
+              <p class="answer">XRechnung is a pure XML file without a visual layout, ZUGFeRD is a PDF with the same data embedded as XML. Both count as e-invoices in Germany, ZUGFeRD only from the BASIC profile upwards.</p>
+              <ul class="checks">
+                <li><strong>To public authorities:</strong> usually XRechnung.</li>
+                <li><strong>To businesses that still look at PDFs:</strong> ZUGFeRD, because the PDF opens as usual.</li>
+                <li><strong>If your customer asks for a format:</strong> use that format.</li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="xrechnung">
+              <h2 id="xrechnung">What is XRechnung?</h2>
+              <p class="answer">XRechnung is the German e-invoicing standard, published by the Coordination Office for IT Standards (KoSIT). The invoice is a pure XML file that software can import directly.</p>
+              <p>Without software, an XRechnung looks like a long list of technical terms. To read it, you need software or a viewer such as our free <a href="/e-invoice-viewer/">e-invoice viewer</a>.</p>
+              <p>According to <a href="https://xeinkauf.de/xrechnung/versionen-und-bundles/" rel="noopener">xeinkauf.de</a>, version 3.0 has applied since 1 February 2024, with 3.0.2 as the current technical release. A preview of XRechnung 4.0 appeared in September 2026, and the final 4.0 is expected in spring 2027. Until then, 3.0 remains valid.</p>
+            </section>
+
+            <section aria-labelledby="zugferd">
+              <h2 id="zugferd">What is ZUGFeRD?</h2>
+              <p class="answer">ZUGFeRD is a PDF invoice with the invoice data embedded as an XML file. People read the PDF, software reads the XML.</p>
+              <p>The format comes from the German Forum for Electronic Invoicing (FeRD). In France it is called Factur-X. The current versions are <a href="https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf" rel="noopener">ZUGFeRD 2.5 and Factur-X 1.09</a>, published on 10 June 2026. The PDF is a PDF/A-3, a long-term archiving format that allows embedded files.</p>
+              <p><strong>Important:</strong> for tax purposes, the XML counts. According to FeRD, only the XML part entitles your customer to deduct input VAT. Make sure your software creates the PDF and the XML from the same data.</p>
+            </section>
+
+            <section aria-labelledby="compare">
+              <h2 id="compare">XRechnung and ZUGFeRD compared</h2>
+              <p class="answer">The biggest difference is the visual layout: ZUGFeRD has a readable PDF, XRechnung does not. For tax purposes they are equal, as long as the right profile is used.</p>
+              <div class="table-wrap">
+                <table class="data">
+                  <caption>XRechnung and ZUGFeRD at a glance</caption>
+                  <thead><tr><th scope="col">Feature</th><th scope="col">XRechnung</th><th scope="col">ZUGFeRD</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Structure</th><td>XML file only</td><td>PDF/A-3 with embedded XML</td></tr>
+                    <tr><th scope="row">Readable without software</th><td>No</td><td>Yes, as a PDF</td></tr>
+                    <tr><th scope="row">Publisher</th><td>KoSIT (Germany)</td><td>FeRD (Germany) with FNFE-MPE (France)</td></tr>
+                    <tr><th scope="row">Current version</th><td>3.0 (bundle 3.0.2)</td><td>2.5 (Factur-X 1.09)</td></tr>
+                    <tr><th scope="row">E-invoice under § 14 UStG</th><td>Yes</td><td>Yes, from the BASIC profile</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section aria-labelledby="profiles">
+              <h2 id="profiles">Which ZUGFeRD profiles count as an e-invoice?</h2>
+              <p class="answer">ZUGFeRD comes in several profiles, levels with different amounts of detail. According to the <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Federal Ministry of Finance</a>, MINIMUM and BASIC WL do not count as e-invoices, all others do.</p>
+              <ul class="profiles">
+                <li class="p-no"><strong>MINIMUM:</strong> only a few header details, no line items. <em>Not an e-invoice under § 14 UStG.</em></li>
+                <li class="p-no"><strong>BASIC WL</strong> (without lines): <em>Not an e-invoice under § 14 UStG.</em></li>
+                <li class="p-yes"><strong>BASIC:</strong> simple invoices with line items. Counts as an e-invoice.</li>
+                <li class="p-yes"><strong>EN 16931</strong> (formerly COMFORT): all details of the European standard. Counts, and is the best choice for most businesses.</li>
+                <li class="p-yes"><strong>EXTENDED:</strong> extra fields for complex cases. Counts as an e-invoice.</li>
+                <li class="p-yes"><strong>XRECHNUNG:</strong> a ZUGFeRD PDF whose XML follows the XRechnung rules. Counts as an e-invoice.</li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="which">
+              <h2 id="which">When should you use which format?</h2>
+              <p class="answer">Use the format your customer asks for. If they don't specify one, ZUGFeRD with the EN 16931 profile is a safe choice because anyone can open the PDF.</p>
+              <p>With <a href="/app/">Saldwell</a> you create both formats for free: XRechnung 3.0 and ZUGFeRD with the EN 16931 profile. Before you download, the app checks whether mandatory details are missing.</p>
+            </section>

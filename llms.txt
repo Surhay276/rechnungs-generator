@@ -17,6 +17,14 @@ Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonne
 - Plus: 74.99 € per year (6.25 €/month) or 8.99 € monthly, plus VAT. Email sending, payment status, quotes, reminders, 8-year online archive. Coming soon.
 - Pro: 149.99 € per year (12.50 €/month) or 17.99 € monthly, plus VAT. Everything in Plus, up to 3 users and 3 businesses, tax adviser access, automatic payment reminders. Coming soon.
 
+## Tools and guides
+
+- [Pricing](https://saldwell.com/pricing/): Free, Plus and Pro in detail, feature table, market comparison, payment methods, FAQ. German: [Preise](https://saldwell.com/de/preise/)
+- [E-invoice viewer](https://saldwell.com/e-invoice-viewer/): Free tool. Open an XRechnung (UBL or CII) or ZUGFeRD/Factur-X PDF, read it as a normal invoice and get a check against the main EN 16931, XRechnung and § 14 UStG rules. Runs locally in the browser, files are not uploaded. German: [E-Rechnung lesen](https://saldwell.com/de/e-rechnung-lesen/)
+- [Guide](https://saldwell.com/guide/): German e-invoicing mandate 2025 to 2028, XRechnung vs. ZUGFeRD, receiving e-invoices. German guide with more articles (mandatory invoice details, small business rule, GoBD): [Ratgeber](https://saldwell.com/de/ratgeber/)
+- [Switch](https://saldwell.com/switch/): How to move from Lexware Office, sevdesk, Billomat, FastBill, SumUp or spreadsheets to Saldwell. German: [Wechseln](https://saldwell.com/de/wechseln/)
+- [Waitlist](https://saldwell.com/waitlist/): Join the waitlist for Plus and Pro (double opt-in). German: [Warteliste](https://saldwell.com/de/warteliste/)
+
 ## Company and legal
 
 - [About us](https://saldwell.com/ueber-uns.html) (German)
