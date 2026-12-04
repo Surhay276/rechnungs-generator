@@ -22,7 +22,10 @@
         bar.max = limit;
         bar.value = taken;
         bar.textContent = `${taken}/${limit}`;
-        const text = taken >= limit ? t.full : String(t.count || '').replace('{n}', fmt(taken));
+        const text = taken >= limit ? t.full : String(t.count || '').replace('{n}', fmt(taken)).replace('{free}', fmt(limit - taken));
+        // Alle Plätze weg: Knopf verspricht keinen Gründerpreis mehr
+        const btn = document.querySelector('[data-waitlist] button[data-full-label]');
+        if (btn && taken >= limit) btn.textContent = btn.dataset.fullLabel;
         counter.querySelector('[data-wl-count-text]').textContent = text;
         bar.setAttribute('aria-label', text);
         counter.hidden = false;
@@ -45,6 +48,18 @@
     };
     pick('plan', params.get('plan'));
     pick('billing', params.get('billing'));
+
+    // Angebot links passend zu Plan und Zahlweise
+    const offers = Array.from(document.querySelectorAll('[data-offer]'));
+    const syncOffer = () => {
+      const plan = form.querySelector('input[name="plan"]:checked')?.value || 'plus';
+      const billing = form.querySelector('input[name="billing"]:checked')?.value || 'yearly';
+      const key = plan === 'unsure' ? 'unsure' : `${plan}-${billing}`;
+      offers.forEach((el) => { el.hidden = el.dataset.offer !== key; });
+    };
+    form.addEventListener('change', (e) => { if (['plan', 'billing'].includes(e.target.name)) syncOffer(); });
+    document.querySelectorAll('[data-wl-yearly]').forEach((b) => b.addEventListener('click', () => { pick('billing', 'yearly'); syncOffer(); }));
+    syncOffer();
 
     // Fehler nach Weiterleitung ohne fetch (#fehler-code): in der Statuszeile zeigen, statt der Box für ohne JavaScript
     form.classList.add('wl-js');

@@ -52,22 +52,31 @@ UI = {
 }
 
 ARROW = '<svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>'
+# Preise netto pro Monat. Gründerpreis gilt bei jährlicher Zahlung, dauerhaft für die ersten 100 (Surhay, 04.12.2026).
+PRICES = {"plus": {"founder": 2.99, "yearly": 6.25, "monthly": 8.99}, "pro": {"founder": 3.99, "yearly": 12.50, "monthly": 17.99}}
+
+
+def eur(lang, x):
+    return f"€{x:.2f}" if lang == "en" else f"{x:.2f}".replace(".", ",") + " €"
+
+
 CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>'
 
 # --- Texte der Formularseite -------------------------------------------------------------------
 FORM = {
     "de": {
         "title": "Warteliste für Saldwell Plus und Pro | Saldwell",
-        "desc": "Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung.",
+        "desc": "Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung.",
         "ogtitle": "Warteliste für Saldwell Plus und Pro",
         "pill": "Plus und Pro sind in Vorbereitung",
-        "h1": "Sei dabei, wenn Plus und Pro starten.",
-        "lead": "Trag dich ein. Wir schreiben dir, sobald es losgeht.",
+        "h1": "Sichere dir den Gründerpreis.",
+        "lead": "Die ersten 100 zahlen dauerhaft weniger. Heute eintragen, später entscheiden.",
         "founder_label": "Gründerpreis",
-        "offer_label": "Gründerpreis für Plus", "offer_new": "4,99 €", "offer_old": "6,25 €", "offer_instead": "statt", "offer_per": "im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.", "perks": ["Jetzt nichts bezahlen", "Kein Abo, keine Verpflichtung", "Abmelden mit einem Klick"],
+        "offer_label": {"plus": "Gründerpreis für Plus", "pro": "Gründerpreis für Pro", "unsure": "Gründerpreise"}, "offer_instead": "statt", "offer_per": "im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.",
+        "offer_monthly": {"plus": "Plus, monatlich bezahlt", "pro": "Pro, monatlich bezahlt"}, "offer_per_monthly": "im Monat, monatlich kündbar.", "offer_nudge": "Als Gründer mit jährlicher Zahlung nur {price} im Monat.", "offer_switch": "Jährlich wählen", "perks": ["Jetzt nichts bezahlen", "Kein Abo, keine Verpflichtung", "Abmelden mit einem Klick"],
         # FREIGABE durch Surhay: Formulierung Gründerpreis
-        "founder": "Die ersten 100 bestätigten Einträge sichern sich den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
-        "count": "{n} von 100 Gründerplätzen vergeben", "count_full": "Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.",
+        "founder": "Die ersten 100 bestätigten Einträge sichern sich den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
+        "count": "Noch {free} von 100 Gründerplätzen frei", "count_full": "Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.",
         "plans_h": "Was dich erwartet",
         "plus_price": "8,99 € im Monat oder 74,99 € im Jahr", "pro_price": "17,99 € im Monat oder 149,99 € im Jahr",
         "plus_for": "Für Selbstständige, die Zeit sparen wollen.", "pro_for": "Für Teams und mehrere Firmen.",
@@ -79,7 +88,7 @@ FORM = {
         "plan_q": "Welcher Plan interessiert dich?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Noch unsicher")],
         "bill_q": "Wie möchtest du zahlen?", "bill_opts": [("yearly", "Jährlich"), ("monthly", "Monatlich")],
         "consent": 'Ja, informiert mich per E-Mail zum Start und zum Gründerpreis. Abmelden geht jederzeit. <a href="/datenschutz.html#warteliste">Datenschutz</a>',
-        "submit": "Auf die Warteliste",
+        "submit": "Gründerpreis sichern", "submit_full": "Auf die Warteliste",
         "note": "Du bekommst gleich eine E-Mail mit einem Link. Erst nach dem Klick stehst du auf der Liste.",
         "msgs": {
             "ok": "Fast geschafft! Bitte bestätige den Link in deiner E-Mail.",
@@ -93,7 +102,7 @@ FORM = {
         "faq_h": "Gut zu wissen",
         "faq": [
             ("Kostet die Warteliste etwas?", "Nein. Du gehst keine Verpflichtung ein. Ein Abo schließt du später nur ab, wenn du es selbst möchtest."),
-            ("Wie funktioniert der Gründerpreis?", "Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach."),
+            ("Wie funktioniert der Gründerpreis?", "Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach."),
             ("Was passiert mit meiner E-Mail-Adresse?", "Wir nutzen sie nur für Nachrichten zum Start von Plus und Pro. Mit einem Klick auf den Abmeldelink in jeder Mail löschen wir sie."),
             ("Kann ich Saldwell schon jetzt nutzen?", "Ja. Die kostenlose Version läuft im Browser, ohne Anmeldung. Deine Daten nimmst du später mit."),
         ],
@@ -101,15 +110,16 @@ FORM = {
     },
     "en": {
         "title": "Waitlist for Saldwell Plus and Pro | Saldwell",
-        "desc": "Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups get the founder price: Plus for €4.99 a month, billed yearly.",
+        "desc": "Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly.",
         "ogtitle": "Waitlist for Saldwell Plus and Pro",
         "pill": "Plus and Pro are in preparation",
-        "h1": "Be there when Plus and Pro launch.",
-        "lead": "Join the list and we will email you when they launch.",
+        "h1": "Lock in the founder price.",
+        "lead": "The first 100 pay less, for good. Join today, decide later.",
         "founder_label": "Founder price",
-        "offer_label": "Founder price for Plus", "offer_new": "€4.99", "offer_old": "€6.25", "offer_instead": "instead of", "offer_per": "a month, billed yearly. For good, for the first 100.", "perks": ["Pay nothing now", "No subscription, no commitment", "Unsubscribe with one click"],
-        "founder": "The first 100 confirmed sign-ups get the founder price: Plus for €4.99 a month, billed yearly, for good.",
-        "count": "{n} of 100 founder spots taken", "count_full": "All 100 founder spots are taken. You can still join the waitlist.",
+        "offer_label": {"plus": "Founder price for Plus", "pro": "Founder price for Pro", "unsure": "Founder prices"}, "offer_instead": "instead of", "offer_per": "a month, billed yearly. For good, for the first 100.",
+        "offer_monthly": {"plus": "Plus, billed monthly", "pro": "Pro, billed monthly"}, "offer_per_monthly": "a month, cancel any month.", "offer_nudge": "As a founder, billed yearly: only {price} a month.", "offer_switch": "Choose yearly", "perks": ["Pay nothing now", "No subscription, no commitment", "Unsubscribe with one click"],
+        "founder": "The first 100 confirmed sign-ups get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly, for good.",
+        "count": "{free} of 100 founder spots left", "count_full": "All 100 founder spots are taken. You can still join the waitlist.",
         "plans_h": "What to expect",
         "plus_price": "€8.99 a month or €74.99 a year", "pro_price": "€17.99 a month or €149.99 a year",
         "plus_for": "For freelancers who want to save time.", "pro_for": "For teams and several businesses.",
@@ -121,7 +131,7 @@ FORM = {
         "plan_q": "Which plan are you interested in?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Not sure yet")],
         "bill_q": "How would you like to pay?", "bill_opts": [("yearly", "Yearly"), ("monthly", "Monthly")],
         "consent": 'Yes, email me about the launch and the founder price. Unsubscribe any time. <a href="/privacy/#warteliste">Privacy</a>',
-        "submit": "Join the waitlist",
+        "submit": "Claim the founder price", "submit_full": "Join the waitlist",
         "note": "We will send you an email with a link. You are only on the list after you click it.",
         "msgs": {
             "ok": "Almost done! Please confirm the link in your email.",
@@ -135,7 +145,7 @@ FORM = {
         "faq_h": "Good to know",
         "faq": [
             ("Does the waitlist cost anything?", "No. You are not committing to anything. You only take out a subscription later if you want to."),
-            ("How does the founder price work?", "The first 100 sign-ups with a confirmed email address get Plus for €4.99 a month, billed yearly, for good. If someone unsubscribes, the next sign-up moves up."),
+            ("How does the founder price work?", "The first 100 sign-ups with a confirmed email address get Plus for €2.99 or Pro for €3.99 a month, billed yearly, for good. If someone unsubscribes, the next sign-up moves up."),
             ("What happens to my email address?", "We only use it for news about the launch of Plus and Pro. One click on the unsubscribe link in any email deletes it."),
             ("Can I use Saldwell now?", "Yes. The free version runs in your browser, no sign-up needed. You can take your data with you later."),
         ],
@@ -143,15 +153,16 @@ FORM = {
     },
     "tr": {
         "title": "Saldwell Plus ve Pro için bekleme listesi | Saldwell",
-        "desc": "Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 4,99 €, yıllık ödemeyle.",
+        "desc": "Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.",
         "ogtitle": "Saldwell Plus ve Pro için bekleme listesi",
         "pill": "Plus ve Pro hazırlanıyor",
-        "h1": "Plus ve Pro başladığında haberin olsun.",
-        "lead": "Listeye katıl, başladığında sana yazalım.",
+        "h1": "Kurucu fiyatını kaçırma.",
+        "lead": "İlk 100 kişi kalıcı olarak daha az öder. Bugün katıl, sonra karar ver.",
         "founder_label": "Kurucu fiyatı",
-        "offer_label": "Plus için kurucu fiyatı", "offer_new": "4,99 €", "offer_old": "6,25 €", "offer_instead": "yerine", "offer_per": "aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.", "perks": ["Şimdi hiçbir şey ödeme", "Abonelik yok, yükümlülük yok", "Tek tıkla listeden çık"],
-        "founder": "Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 4,99 €, yıllık ödemeyle, kalıcı olarak.",
-        "count": "100 kurucu yerinden {n} tanesi doldu", "count_full": "100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.",
+        "offer_label": {"plus": "Plus için kurucu fiyatı", "pro": "Pro için kurucu fiyatı", "unsure": "Kurucu fiyatları"}, "offer_instead": "yerine", "offer_per": "aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.",
+        "offer_monthly": {"plus": "Plus, aylık ödeme", "pro": "Pro, aylık ödeme"}, "offer_per_monthly": "aylık, her ay iptal edilebilir.", "offer_nudge": "Kurucu olarak yıllık ödemeyle ayda sadece {price}.", "offer_switch": "Yıllık seç", "perks": ["Şimdi hiçbir şey ödeme", "Abonelik yok, yükümlülük yok", "Tek tıkla listeden çık"],
+        "founder": "Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle, kalıcı olarak.",
+        "count": "100 kurucu yerinden {free} tanesi boş", "count_full": "100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.",
         "plans_h": "Seni neler bekliyor",
         "plus_price": "Ayda 8,99 € ya da yılda 74,99 €", "pro_price": "Ayda 17,99 € ya da yılda 149,99 €",
         "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.", "pro_for": "Ekipler ve birden fazla firma için.",
@@ -163,7 +174,7 @@ FORM = {
         "plan_q": "Hangi plan ilgini çekiyor?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Henüz emin değilim")],
         "bill_q": "Nasıl ödemek istersin?", "bill_opts": [("yearly", "Yıllık"), ("monthly", "Aylık")],
         "consent": 'Evet, başlangıç ve kurucu fiyatı hakkında bana e-posta gönderin. İstediğim zaman çıkabilirim. <a href="/tr/gizlilik/#warteliste">Gizlilik</a>',
-        "submit": "Listeye katıl",
+        "submit": "Kurucu fiyatını al", "submit_full": "Listeye katıl",
         "note": "Sana bir bağlantı içeren bir e-posta göndereceğiz. Listeye ancak tıkladıktan sonra eklenirsin.",
         "msgs": {
             "ok": "Neredeyse bitti! Lütfen e-postandaki bağlantıyı onayla.",
@@ -177,7 +188,7 @@ FORM = {
         "faq_h": "Bilmekte fayda var",
         "faq": [
             ("Bekleme listesi ücretli mi?", "Hayır. Hiçbir yükümlülüğe girmiyorsun. Abonelik ancak sonra sen istersen başlar."),
-            ("Kurucu fiyatı nasıl işliyor?", "E-posta adresini onaylayan ilk 100 kayıt Plus’ı ayda 4,99 €’ya alır, yıllık ödemeyle, kalıcı olarak. Biri listeden çıkarsa sıradaki kayıt yer kazanır."),
+            ("Kurucu fiyatı nasıl işliyor?", "E-posta adresini onaylayan ilk 100 kayıt Plus’ı ayda 2,99 €’ya, Pro’yu ayda 3,99 €’ya alır, yıllık ödemeyle, kalıcı olarak. Biri listeden çıkarsa sıradaki kayıt yer kazanır."),
             ("E-posta adresime ne olacak?", "Onu yalnızca Plus ve Pro’nun başlangıcıyla ilgili haberler için kullanırız. Her e-postadaki çıkış bağlantısına tek tıkla onu sileriz."),
             ("Saldwell’i şimdiden kullanabilir miyim?", "Evet. Ücretsiz sürüm tarayıcıda, kayıt olmadan çalışır. Verilerini daha sonra yanında götürürsün."),
         ],
@@ -194,7 +205,7 @@ SUB = {
         "check": ("Bitte prüfe dein Postfach | Saldwell", "Fast geschafft.", ["Bitte bestätige den Link in deiner E-Mail. Erst dann stehst du auf der Warteliste.", "Keine Mail da? Schau im Spam-Ordner nach. Der Link gilt 7 Tage."]),
         "confirmed": ("Du bist auf der Warteliste | Saldwell", "Du bist auf der Warteliste.", ["Wir schreiben dir, sobald Plus und Pro starten. Bis dahin kannst du Saldwell kostenlos nutzen."]),
         # FREIGABE durch Surhay: Formulierung Gründerplatz
-        "rank": "Du bist Nummer {n} von 100. Damit hast du dir den Gründerpreis gesichert: Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
+        "rank": "Du bist Nummer {n} von 100. Damit hast du dir den Gründerpreis gesichert: Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
         "unsubscribed": ("Du bist abgemeldet | Saldwell", "Du bist abgemeldet.", ["Wir haben deine E-Mail-Adresse von der Warteliste gelöscht. Du bekommst dazu keine Mails mehr von uns."]),
         "error": ("Link funktioniert nicht | Saldwell", "Dieser Link funktioniert nicht.", ["Vielleicht ist er abgelaufen (Bestätigungslinks gelten 7 Tage) oder wurde nicht vollständig kopiert. Trag dich einfach noch einmal ein."]),
         "server": "Gerade gibt es ein technisches Problem. Bitte versuch es später noch einmal.",
@@ -203,7 +214,7 @@ SUB = {
     "en": {
         "check": ("Please check your inbox | Saldwell", "Almost done.", ["Please confirm the link in your email. Only then are you on the waitlist.", "No email? Check your spam folder. The link is valid for 7 days."]),
         "confirmed": ("You are on the waitlist | Saldwell", "You are on the waitlist.", ["We will email you as soon as Plus and Pro launch. Until then you can use Saldwell for free."]),
-        "rank": "You are number {n} of 100. That means you have secured the founder price: Plus for €4.99 a month, billed yearly, for good.",
+        "rank": "You are number {n} of 100. That means you have secured the founder price: Plus for €2.99 or Pro for €3.99 a month, billed yearly, for good.",
         "unsubscribed": ("You have unsubscribed | Saldwell", "You have unsubscribed.", ["We have deleted your email address from the waitlist. You will not get any more emails from us about it."]),
         "error": ("This link does not work | Saldwell", "This link does not work.", ["It may have expired (confirmation links are valid for 7 days) or was not copied completely. Just sign up again."]),
         "server": "There is a technical problem right now. Please try again later.",
@@ -212,7 +223,7 @@ SUB = {
     "tr": {
         "check": ("Lütfen e-postanı kontrol et | Saldwell", "Neredeyse bitti.", ["Lütfen e-postandaki bağlantıyı onayla. Ancak o zaman bekleme listesinde olursun.", "E-posta gelmedi mi? Spam klasörüne bak. Bağlantı 7 gün geçerlidir."]),
         "confirmed": ("Bekleme listesindesin | Saldwell", "Bekleme listesindesin.", ["Plus ve Pro başlar başlamaz sana yazacağız. O zamana kadar Saldwell’i ücretsiz kullanabilirsin."]),
-        "rank": "Sıran: {n} / 100. Böylece kurucu fiyatını güvenceye aldın: Plus ayda 4,99 €, yıllık ödemeyle, kalıcı olarak.",
+        "rank": "Sıran: {n} / 100. Böylece kurucu fiyatını güvenceye aldın: Plus ayda 2,99 € ya da Pro ayda 3,99 €, yıllık ödemeyle, kalıcı olarak.",
         "unsubscribed": ("Listeden çıktın | Saldwell", "Listeden çıktın.", ["E-posta adresini bekleme listesinden sildik. Bu konuda bizden artık e-posta almayacaksın."]),
         "error": ("Bu bağlantı çalışmıyor | Saldwell", "Bu bağlantı çalışmıyor.", ["Süresi dolmuş olabilir (onay bağlantıları 7 gün geçerlidir) ya da eksik kopyalanmış olabilir. Listeye yeniden katılabilirsin."]),
         "server": "Şu anda teknik bir sorun var. Lütfen daha sonra tekrar dene.",
@@ -250,10 +261,10 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=2">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=4" defer></script>
+  <script src="/js/waitlist.js?v=5" defer></script>
 </head>
 """
 
@@ -356,6 +367,34 @@ def radios(name, opts, checked, legend):
           </fieldset>"""
 
 
+def offer_blocks(lang, t):
+    """Angebot je Auswahl (Plan und Zahlweise). Ohne JavaScript sichtbar: Plus jährlich."""
+    def price(plan, new, old=None):
+        o = f' <span class="sr-only">{escape(t["offer_instead"])}</span> <s class="wl-offer-old">{escape(eur(lang, old))}</s>' if old else ""
+        return f'<span class="wl-offer-new">{escape(eur(lang, new))}</span>{o}'
+    out = []
+    for plan in ("plus", "pro"):
+        pr = PRICES[plan]
+        out.append(f"""            <div class="wl-offer" data-offer="{plan}-yearly"{"" if plan == "plus" else " hidden"}>
+              <p class="wl-offer-label">{escape(t['offer_label'][plan])}</p>
+              <p class="wl-offer-price">{price(plan, pr['founder'], pr['yearly'])}</p>
+              <p class="wl-offer-per">{escape(t['offer_per'])}</p>
+            </div>""")
+        out.append(f"""            <div class="wl-offer" data-offer="{plan}-monthly" hidden>
+              <p class="wl-offer-label">{escape(t['offer_monthly'][plan])}</p>
+              <p class="wl-offer-price">{price(plan, pr['monthly'])}</p>
+              <p class="wl-offer-per">{escape(t['offer_per_monthly'])}</p>
+              <p class="wl-offer-nudge">{escape(t['offer_nudge'].replace('{price}', eur(lang, pr['founder'])))} <button class="wl-offer-switch" type="button" data-wl-yearly>{escape(t['offer_switch'])}</button></p>
+            </div>""")
+    duo = "".join(f'<p class="wl-offer-price"><span class="wl-offer-plan">{name}</span> {price(plan, PRICES[plan]["founder"], PRICES[plan]["yearly"])}</p>' for plan, name in (("plus", "Plus"), ("pro", "Pro")))
+    out.append(f"""            <div class="wl-offer" data-offer="unsure" hidden>
+              <p class="wl-offer-label">{escape(t['offer_label']['unsure'])}</p>
+              <div class="wl-offer-duo">{duo}</div>
+              <p class="wl-offer-per">{escape(t['offer_per'])}</p>
+            </div>""")
+    return "\n".join(out)
+
+
 def form_page(lang):
     t = FORM[lang]
     msgs = t["msgs"]
@@ -366,6 +405,7 @@ def form_page(lang):
             <summary>{escape(q)}</summary>
             <p>{escape(a)}</p>
           </details>""" for q, a in t["faq"])
+    offers = offer_blocks(lang, t)
     body = f"""
   <main id="main">
     <section class="wl-hero" aria-labelledby="wl-h1">
@@ -374,9 +414,7 @@ def form_page(lang):
           <h1 id="wl-h1" class="wl-title">{escape(t['h1'])}</h1>
           <p class="lead">{escape(t['lead'])}</p>
           <div class="wl-founder">
-            <p class="wl-offer-label">{escape(t['offer_label'])}</p>
-            <p class="wl-offer-price"><span class="wl-offer-new">{escape(t['offer_new'])}</span> <span class="sr-only">{escape(t['offer_instead'])}</span> <s class="wl-offer-old">{escape(t['offer_old'])}</s></p>
-            <p class="wl-offer-per">{escape(t['offer_per'])}</p>
+{offers}
             <div class="wl-counter" data-wl-counter data-msgs="{escape(json.dumps(count_msgs, ensure_ascii=False))}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
               <p class="wl-counter-text" data-wl-count-text></p>
@@ -395,7 +433,7 @@ def form_page(lang):
 {radios('plan', t['plan_opts'], 'plus', t['plan_q'])}
 {radios('billing', t['bill_opts'], 'yearly', t['bill_q'])}
           <label class="check"><input type="checkbox" name="consent" value="1" required><span>{t['consent']}</span></label>
-          <button class="btn btn-primary btn-lg" type="submit">{escape(t['submit'])}</button>
+          <button class="btn btn-primary btn-lg" type="submit" data-full-label="{escape(t['submit_full'])}">{escape(t['submit'])}</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
       </div>
