@@ -909,6 +909,7 @@ $('#open-settings').addEventListener('click', () => settingsPanel.open());
 function renderOnboarding() {
   const missing = companyMissing().length > 0;
   $('#onboarding').hidden = !missing;
+  document.documentElement.classList.remove('first-run'); // ab jetzt entscheidet nur noch hidden (siehe boot.js)
   $('#open-settings').classList.toggle('needs-setup', missing);
 }
 $('#onboarding-btn').addEventListener('click', () => settingsPanel.open(companyMissing()[0]?.field ?? 'company.name'));
