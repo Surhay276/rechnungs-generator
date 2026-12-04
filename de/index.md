@@ -177,6 +177,7 @@ Rechnung raus. Kopf frei.
 In 2 Minuten fertig. Vor dem Versand geprüft.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 Ohne Anmeldung. Unbegrenzt kostenlos.
+Mach es leicht, nicht schwer.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.de/impressum.html · Privacy: https://saldwell.de/datenschutz.html · Terms: https://saldwell.de/nutzungsbedingungen.html

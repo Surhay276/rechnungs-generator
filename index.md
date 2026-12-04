@@ -99,7 +99,7 @@ Plus and Pro are coming soon. All prices plus VAT.
 ### Free
 
 Write invoices and send them yourself.
-0 €
+€0
 forever
 [Start for free](https://saldwell.com/app/)
 - Unlimited invoices
@@ -177,6 +177,7 @@ Invoice sent. Mind clear.
 Done in 2 minutes. Checked before you send.
 [Write an invoice for free](https://saldwell.com/app/)
 No sign-up. Free without limits.
+Make it easy, not hard.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
