@@ -2,9 +2,9 @@
  * Seitenfenster „Rechnungen“: Liste aller Rechnungen mit Status, Download der Originale,
  * Duplizieren, Stornieren und Löschen von Entwürfen.
  */
-import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from './invoice.js?v=28';
-import { $, el, icon, toast } from './ui.js?v=28';
-import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=28';
+import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../shared/invoice.js?v=29';
+import { $, el, icon, toast } from './ui.js?v=29';
+import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=29';
 
 /** @param app  { openInvoice(id), resetEditor(), openDrawer(dialog), downloadPdf(inv), downloadXml(inv) } */
 export function initArchivePanel(app) {
@@ -21,10 +21,10 @@ export function initArchivePanel(app) {
       const stornoed = stornos.some(isLocked); // erst die abgeschlossene Stornorechnung storniert wirklich
       return el('li', { className: `invoice-row${inv.id === state.store.currentId ? ' is-current' : ''}` },
         el('button', { type: 'button', className: 'invoice-open', onclick: () => open(inv.id) },
-          el('span', { className: 'invoice-number mono', textContent: inv.number || 'Ohne Nummer' }),
+          el('span', { className: 'invoice-number', textContent: inv.number || 'Ohne Nummer' }),
           el('span', { className: 'invoice-customer', textContent: [kind.key !== 'invoice' && kind.title, inv.customer.name || 'Kein Kunde'].filter(Boolean).join(' · ') }),
           el('span', { className: 'invoice-date', textContent: formatDate(inv.date) })),
-        el('span', { className: 'invoice-amount mono', textContent: totals ? formatMoney(sign * totals.total, inv.currency || 'EUR') : '-' }),
+        el('span', { className: 'invoice-amount mono', textContent: totals ? formatMoney(sign * totals.total, inv.currency || 'EUR').replace(/^-/, '\u2212') : '-' }),
         el('span', { className: `badge badge-${stornoed ? 'storno' : inv.status}` }, locked ? icon('lock') : '', stornoed ? 'Storniert' : locked ? 'Abgeschlossen' : 'Entwurf'),
         el('div', { className: 'invoice-actions' },
           locked && el('button', { type: 'button', className: 'icon-btn', title: 'PDF herunterladen', ariaLabel: `${inv.number} als PDF herunterladen`, onclick: () => app.downloadPdf(inv) }, icon('download')),

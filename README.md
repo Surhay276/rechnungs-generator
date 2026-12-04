@@ -39,7 +39,7 @@ python3 -m http.server 5180
 | Pfad | Inhalt |
 |---|---|
 | `/` | Startseite (One-Pager) |
-| `/app/` | Kostenlose Rechnungs-App (Kopie der App-Dateien aus `main`, Version 28) |
+| `/app/` | Kostenlose Rechnungs-App (Kopie der App-Dateien aus `main`, Version 29) |
 | `/impressum.html`, `/datenschutz.html` | Rechtsseiten |
 | `/de/preise/`, `/pricing/`, `/tr/fiyatlar/` | Preisseite (Umschalter, Funktionstabelle, Marktvergleich, Zahlungsarten, FAQ) |
 | `/de/e-rechnung-lesen/`, `/e-invoice-viewer/`, `/tr/e-fatura-goruntule/` | E-Rechnungs-Leser und -Prüfer, läuft nur im Browser (`js/reader/`) |
@@ -50,7 +50,7 @@ python3 -m http.server 5180
 
 saldwell.de zeigt die deutschen Seiten selbst, ohne /de/ im Pfad (saldwell.de/ ist die deutsche Startseite, saldwell.de/preise/ liefert /de/preise/). Aufrufe von /de/… auf saldwell.de oder saldwell.com leiten mit 301 auf saldwell.de/… um, /tr/… auf saldwell.de geht nach saldwell.com/tr/…. saldwell.eu leitet mit 301 auf denselben Pfad unter saldwell.com weiter.
 
-App aktualisieren: `git archive origin/main index.html css fonts js assets version.json LICENSE docs/preview.jpg scripts/samples.mjs | tar -x -C app`, danach in `app/index.html` die Adresse `surhay276.github.io/rechnungs-generator/` durch `saldwell.com/app/` ersetzen. `app/.htaccess` enthält die eigene Sicherheitsrichtlinie der App.
+App aktualisieren: in `main` `npm run build:static` ausführen und `dist/` nach `app/` kopieren (ohne `404.html`). Behalten bzw. wieder einsetzen: `app/.htaccess` (eigene Sicherheitsrichtlinie), `app/LICENSE`, `app/js/lang.js` (Englisch, neue Texte dort ergänzen). In `app/index.html` per 3-Wege-Abgleich mit dem alten Stand: Saldwell-Adressen (`saldwell.com/app/` statt `surhay276.github.io/rechnungs-generator/`), `<script src="js/lang.js?v=N" defer>` nach `boot.js`, Footer mit relativen Rechtslinks und Sprachumschalter. In `app/css/style.css` die Regeln für `.first-run`, `.paper` (Zoom) und `.footer p` behalten.
 
 ## Unterseiten pflegen
 - Navigation, Footer und Cache-Versionen aller Unterseiten gleicht `python3 tools/subpages.py` an (liest die Versionen aus `de/index.html`). Nach `tools/ratgeber/build.py` und `tools/waitlist_pages.py` immer ausführen.
