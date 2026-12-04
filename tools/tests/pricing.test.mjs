@@ -1,0 +1,122 @@
+// Tests für die Preisseite (DE, EN, TR). Aufruf: node --test tools/tests/pricing.test.mjs
+// Prüft statisch (CSP-Regeln, Preise, Links, JSON-LD) und mit Playwright (Umschalter, Breiten, ohne JS).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const PAGES = {
+  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['6,25 €', '8,99 €'], pro: ['12,50 €', '17,99 €'] },
+  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€6.25', '€8.99'], pro: ['€12.50', '€17.99'] },
+  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['6,25 €', '8,99 €'], pro: ['12,50 €', '17,99 €'] },
+};
+const read = (p) => readFileSync(join(ROOT, p, 'index.html'), 'utf8');
+
+for (const [lang, cfg] of Object.entries(PAGES)) {
+  test(`${lang}: CSP-tauglich, keine Gedankenstriche, Grundangaben`, () => {
+    const html = read(cfg.path);
+    assert.doesNotMatch(html, /\sstyle=|<style|\son[a-z]+=/i, 'keine Inline-Styles oder Event-Handler');
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]);
+    for (const attrs of scripts) assert.match(attrs, /src="\/js\/|type="application\/ld\+json"/, 'nur eigene Skripte oder JSON-LD');
+    assert.doesNotMatch(html, /https?:\/\/(?!saldwell\.com|schema\.org|lexware\.de|sevdesk\.de|www\.sumup\.com|www\.fastbill\.com|www\.billomat\.com)[^"\s]*"/, 'keine fremden Ressourcen');
+    assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ''), /[–—]/, 'keine Gedankenstriche');
+    assert.match(html, new RegExp(`<html lang="${lang}">`));
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, 'genau eine h1');
+    for (const hl of ['de', 'en', 'tr', 'x-default']) assert.match(html, new RegExp(`hreflang="${hl}"`));
+    assert.match(html, /<link rel="stylesheet" href="\/css\/pages\/preise\.css\?v=\d+">/);
+    assert.match(html, /<script src="\/js\/pricing\.js\?v=\d+" defer><\/script>/);
+  });
+
+  test(`${lang}: Preise, Wartelisten-Links und JSON-LD`, () => {
+    const html = read(cfg.path);
+    for (const p of [...cfg.plus, ...cfg.pro]) assert.ok(html.includes(p), `Preis ${p} vorhanden`);
+    assert.ok(html.includes(`href="${cfg.waitlist}?plan=plus&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=plus"`));
+    assert.ok(html.includes(`href="${cfg.waitlist}?plan=pro&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=pro"`));
+    assert.match(html, /<a class="btn btn-ghost" href="\/app\/">/, 'Free führt zur App');
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const product = ld.find((x) => x['@type'] === 'Product');
+    const faq = ld.find((x) => x['@type'] === 'FAQPage');
+    assert.deepEqual(product.offers.map((o) => o.price), ['0', '8.99', '74.99', '17.99', '149.99']);
+    const shown = [...html.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1]);
+    assert.deepEqual(faq.mainEntity.map((q) => q.name), shown, 'FAQ-JSON-LD passt zum sichtbaren FAQ');
+    for (const a of html.matchAll(/<a href="https:\/\/(?!saldwell)[^"]*"([^>]*)>/g)) assert.match(a[1], /rel="nofollow noopener"/);
+  });
+}
+
+test('Ersparnis stimmt (rund 30 %, 32 € und 65 €)', () => {
+  const save = (m, y) => ({ eur: Math.floor(m * 12 - y), pct: Math.round((1 - y / (m * 12)) * 100) });
+  assert.deepEqual(save(8.99, 74.99), { eur: 32, pct: 30 });
+  assert.deepEqual(save(17.99, 149.99), { eur: 65, pct: 31 });
+});
+
+// Browser-Tests nur, wenn Playwright vorhanden ist
+let chromium = null;
+try { chromium = createRequire(import.meta.url)('playwright').chromium; } catch { /* ohne Playwright übersprungen */ }
+const csp = readFileSync(join(ROOT, '.htaccess'), 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
+
+async function open(browser, path, { width = 390, js = true, count = '{"confirmed":12,"limit":100}' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: js });
+  await ctx.route('https://saldwell.test/**', (route) => {
+    const u = new URL(route.request().url());
+    if (u.pathname === '/warteliste.php') return route.fulfill({ status: count ? 200 : 500, contentType: 'application/json', body: count || '' });
+    let p = decodeURIComponent(u.pathname); if (p.endsWith('/')) p += 'index.html';
+    const f = join(ROOT, p);
+    if (!existsSync(f)) return route.fulfill({ status: 404, body: '' });
+    const headers = { 'content-type': TYPES[extname(f)] || 'application/octet-stream' };
+    if (extname(f) === '.html') headers['content-security-policy'] = csp;
+    return route.fulfill({ status: 200, headers, body: readFileSync(f) });
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/status of 500/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('https://saldwell.test' + path, { waitUntil: 'networkidle' });
+  return { ctx, page, errors };
+}
+
+test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium && 'Playwright fehlt' }, async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const [lang, cfg] of Object.entries(PAGES)) {
+      const { ctx, page, errors } = await open(browser, cfg.path);
+      const plus = page.locator('#plan-plus-h').locator('..');
+      assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'yearly', `${lang}: Standard jährlich`);
+      assert.ok(await plus.getByText(cfg.plus[0], { exact: true }).isVisible());
+      assert.ok(!(await plus.getByText(cfg.plus[1], { exact: true }).isVisible()));
+      await page.locator('input[name="period"][value="monthly"]').check();
+      assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'monthly');
+      assert.ok(await plus.getByText(cfg.plus[1], { exact: true }).isVisible());
+      assert.equal(await page.getAttribute('#plan-pro-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=pro&billing=monthly`);
+      // Tastatur: Pfeiltaste wechselt zurück auf jährlich
+      await page.locator('input[name="period"][value="monthly"]').focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'yearly');
+      assert.equal(await page.getAttribute('#plan-plus-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=yearly`);
+      assert.ok(await page.locator('[data-founder-count]').isVisible(), `${lang}: Zähler sichtbar`);
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
+    // Ohne JS: beide Preise sichtbar, Umschalter versteckt
+    const nojs = await open(browser, '/de/preise/', { js: false });
+    assert.ok(await nojs.page.getByText('8,99 €', { exact: true }).first().isVisible());
+    assert.ok(await nojs.page.getByText('6,25 €', { exact: true }).first().isVisible());
+    assert.ok(!(await nojs.page.locator('[data-period-switch]').isVisible()));
+    await nojs.ctx.close();
+    // Zähler-Fehler: nichts anzeigen
+    const fail = await open(browser, '/de/preise/', { count: '' });
+    assert.ok(!(await fail.page.locator('[data-founder-count]').isVisible()));
+    assert.deepEqual(fail.errors, []);
+    await fail.ctx.close();
+    // Breiten
+    for (const cfg of Object.values(PAGES)) for (const width of [280, 320, 360, 390, 717, 820, 1180, 1280, 1920]) {
+      const { ctx, page } = await open(browser, cfg.path, { width });
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(sw <= width, `${cfg.path} @${width}: scrollWidth ${sw}`);
+      await ctx.close();
+    }
+  } finally { await browser.close(); }
+});

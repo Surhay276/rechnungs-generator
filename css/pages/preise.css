@@ -1,0 +1,132 @@
+/* Preisseite (/de/preise/, /pricing/, /tr/fiyatlar/). Nutzt nur Tokens aus tokens.css und Komponenten aus site.css. */
+
+/* Kopf mit Umschalter */
+.pr-hero { padding: clamp(2.5rem, 6vw, 4.5rem) 0 var(--section-y); }
+.pr-intro { max-width: 44rem; margin: 0 auto 1.75rem; text-align: center; }
+.pr-intro h1 { font-size: clamp(2.1rem, 1.2rem + 4vw, 3.75rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 750; margin-bottom: 1rem; hyphens: manual; }
+.pr-intro .lead { margin-inline: auto; }
+
+.pr-switch { display: flex; justify-content: center; margin-bottom: .75rem; }
+.pr-switch[hidden] { display: none; }
+.pr-billing { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin: 0; padding: 3px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg-sunk); }
+.pr-billing label { position: relative; display: inline-flex; }
+.pr-billing input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pr-billing label > span { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .15rem .5rem; min-height: var(--tap); padding: .35rem 1rem; border-radius: 7px; color: var(--muted); font: 600 .9375rem/1.2 var(--font-body); text-align: center; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+.pr-billing input:checked + span { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgb(18 26 25 / .08), 0 0 0 1px var(--line); }
+.pr-billing input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pr-billing label:hover input:not(:checked) + span { color: var(--ink); }
+.pr-billing .save { font-family: var(--font-mono); font-size: .75rem; color: var(--accent); }
+.pr-save-hint { text-align: center; color: var(--muted); font-size: var(--fs-small); margin: 0 auto clamp(2rem, 4vw, 3rem); max-width: 36rem; }
+
+/* Karten: Grundlayout aus site.css (.plans, .plan, .plan-main) */
+.pr-plans { margin-inline: auto; }
+.plan h2 { font-size: 1.375rem; line-height: 1.3; letter-spacing: -.012em; font-weight: 650; margin-bottom: .4rem; }
+.pr-price { display: grid; gap: .9rem; margin-bottom: 1.5rem; }
+.pr-opt-label { font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
+.pr-opt-note { color: var(--muted); font-size: var(--fs-small); margin-top: .45rem; }
+.plans .plan-main .pr-opt[data-for="yearly"] .pr-opt-note { color: var(--accent); font-weight: 600; }
+.plan .btn + .pr-btn-note { margin: -1.2rem 0 1.6rem; font-size: var(--fs-micro); color: var(--muted); text-align: center; }
+
+/* Ohne JS (kein data-period): beide Preise sichtbar, monatlich etwas kleiner */
+[data-pricing]:not([data-period]) .pr-opt[data-for="monthly"] { padding-top: .8rem; border-top: 1px dashed var(--line-strong); }
+[data-pricing]:not([data-period]) .pr-opt[data-for="monthly"] .amount { font-size: 1.75rem; }
+/* Mit JS: nur die gewählte Abrechnung */
+[data-period="yearly"] .pr-opt[data-for="monthly"],
+[data-period="monthly"] .pr-opt[data-for="yearly"] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-period] .pr-opt[data-for] { animation: pr-in 220ms var(--ease-out); }
+}
+@keyframes pr-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* Gründerpreis */
+.pr-founder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-top: clamp(2rem, 4vw, 3rem); padding: clamp(1.25rem, 3vw, 1.75rem); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-l); background: var(--bg-sunk); }
+.pr-founder > div { flex: 1 1 22rem; min-width: 0; }
+.pr-founder h2 { font-size: 1.25rem; line-height: 1.3; letter-spacing: -.012em; margin-bottom: .4rem; }
+.pr-founder p { color: var(--ink-2); max-width: 46rem; }
+.pr-founder .pr-founder-count { margin-top: .5rem; font-size: var(--fs-small); color: var(--muted); }
+.pr-founder .btn { flex: none; }
+
+/* Tabellen */
+.pr-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--bg); }
+.pr-table-wrap:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.pr-table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.pr-table th, .pr-table td { padding: .8rem 1rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.pr-table tbody tr:last-child > * { border-bottom: 0; }
+.pr-table thead th { font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; background: var(--bg-sunk); }
+.pr-table tbody th { font-weight: 500; color: var(--ink); }
+.pr-table td { color: var(--ink-2); }
+.pr-table a { font-weight: 600; }
+
+.pr-features { table-layout: fixed; }
+.pr-features th:not(:first-child), .pr-features td { text-align: center; width: 6.5rem; }
+.pr-features tbody th { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.pr-features .pr-group th { padding-top: 1.1rem; font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--accent); text-align: left; background: transparent; }
+.ok, .no { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; vertical-align: middle; }
+.ok { background: var(--accent); color: var(--on-accent); }
+.ok svg path { stroke-width: 2.2; }
+.no { color: var(--muted); }
+.no svg path { stroke-width: 2; }
+.soon { display: inline-block; padding: .1rem .45rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .75rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.pr-table tbody th .soon { margin-left: .35rem; vertical-align: 1px; }
+
+.pr-market { min-width: 40rem; }
+.pr-market td.mono { white-space: nowrap; color: var(--ink); }
+.pr-market .pr-us > * { background: var(--accent-soft); }
+.pr-market .pr-us th { font-weight: 650; }
+.pr-notes { display: grid; gap: .6rem; margin-top: 1.25rem; max-width: 52rem; font-size: var(--fs-small); color: var(--muted); }
+.pr-notes strong { color: var(--ink-2); }
+
+/* Marktvergleich auf schmalen Geräten: jede Zeile als Karte */
+@media (max-width: 699px) {
+  .pr-table-wrap:has(.pr-market) { overflow: visible; border: 0; background: transparent; }
+  .pr-market { min-width: 0; }
+  .pr-market thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pr-market, .pr-market tbody, .pr-market tr, .pr-market th, .pr-market td { display: block; }
+  .pr-market tbody { display: grid; gap: .75rem; }
+  .pr-market tr { border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--bg); overflow: hidden; }
+  .pr-market tbody th { padding: .9rem 1rem .5rem; border-bottom: 0; }
+  .pr-market td { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .45rem 1rem; border-bottom: 0; border-top: 1px solid var(--line); white-space: normal; }
+  .pr-market td.mono { white-space: normal; }
+  .pr-market td::before { content: attr(data-label); font-family: var(--font-body); font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .pr-market tbody tr:last-child > * { border-bottom: 0; }
+  .pr-market tbody tr > td:last-child { padding-bottom: .8rem; }
+}
+
+/* Zahlungsarten */
+.pr-pay { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.pr-pay li { display: flex; align-items: center; gap: .85rem; min-height: 64px; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg); color: var(--ink); font-weight: 500; }
+.pay-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.pay-icon svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pay-icon svg rect { fill: none; stroke: currentColor; }
+.pay-note { display: block; font-size: var(--fs-small); font-weight: 400; color: var(--muted); }
+
+/* Abschluss */
+.pr-closing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+.pr-closing-link { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--on-band); font-weight: 600; text-underline-offset: 4px; }
+.pr-closing-link:hover { color: var(--on-band); text-decoration-thickness: 2px; }
+.closing .pr-closing-link:focus-visible { outline-color: var(--on-band); }
+
+/* Schmale Geräte */
+@media (max-width: 699px) {
+  .plan .btn + .pr-btn-note { margin-top: -1.2rem; }
+  .pr-founder .btn { width: 100%; }
+}
+@media (max-width: 400px) {
+  .pr-table th, .pr-table td { padding: .65rem .5rem; }
+  .pr-features { font-size: .875rem; }
+  .pr-features th:not(:first-child), .pr-features td { width: 3.4rem; padding-inline: .2rem; }
+  .pr-features .ok, .pr-features .no { width: 20px; height: 20px; }
+  .pr-features .ok svg, .pr-features .no svg { width: 14px; height: 14px; }
+  .soon { font-size: .6875rem; padding: .05rem .3rem; }
+  .pr-billing label > span { padding: .35rem .75rem; font-size: .875rem; }
+  .pr-closing-actions { width: 100%; }
+  .pr-closing-actions .btn { width: 100%; }
+}
+@media (max-width: 359px) {
+  .pr-features { font-size: .8125rem; }
+  .pr-features th:not(:first-child), .pr-features td { width: 2.85rem; padding-inline: .1rem; }
+  .pr-features thead th { letter-spacing: 0; font-size: .6875rem; }
+  .pr-features thead th:first-child { padding-left: .6rem; }
+  .pr-features tbody th { padding-left: .6rem; padding-right: .3rem; }
+  .pr-features .soon { font-size: .625rem; padding: .05rem .2rem; letter-spacing: -.01em; }
+}
