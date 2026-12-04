@@ -53,6 +53,10 @@ class MD(HTMLParser):
             self.buf += '['
         if tag == 'br':
             self.buf += ' '
+        if tag == 's':
+            self.buf += ' ~~'
+        if tag == 'span' and 'per' in (a.get('class') or '').split():
+            self.buf += ' '
 
     _prefix = ''
 
@@ -67,6 +71,8 @@ class MD(HTMLParser):
             if tag == self.skip_tag:
                 self.skip -= 1
             return
+        if tag == 's':
+            self.buf = self.buf.rstrip() + '~~ '
         if tag == 'a' and self.href:
             self.buf = self.buf.rstrip() + f']({self.href})'
             self.href = None
