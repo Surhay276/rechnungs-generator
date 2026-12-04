@@ -262,8 +262,8 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 .plan-flag { position: absolute; top: 2.15rem; right: 2rem; font-family: var(--font-mono); font-size: .6875rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
 .plan h3 { font-size: 1.375rem; margin-bottom: .4rem; }
 .plan-for { color: var(--muted); font-size: .9375rem; min-height: 3em; margin-bottom: 1.75rem; }
-.plan-price { display: flex; align-items: baseline; gap: .4rem; }
-.amount { display: inline-block; font-size: 2.75rem; letter-spacing: -.05em; line-height: 1; color: var(--ink); transition: opacity 180ms ease, transform 180ms var(--ease-out); }
+.plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4rem; }
+.amount { display: inline-block; white-space: nowrap; font-size: 2.75rem; letter-spacing: -.05em; line-height: 1; color: var(--ink); transition: opacity 180ms ease, transform 180ms var(--ease-out); }
 .amount.swap { opacity: 0; transform: translateY(-6px); }
 .per { color: var(--muted); font-size: .9375rem; }
 .plan-note { color: var(--muted); font-size: var(--fs-small); margin: .5rem 0 1.5rem; min-height: 1.5em; }
@@ -275,10 +275,20 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 .plan-list li.plan-plus::before { display: none; }
 .price-foot { margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); display: grid; gap: .6rem; font-size: .9375rem; color: var(--ink-2); max-width: 52rem; }
 .price-foot .pay { color: var(--muted); font-size: var(--fs-small); }
-@media (max-width: 920px) {
+/* Tablet und Fold aufgeklappt: drei Spalten bleiben, Reihenfolge Free, Plus, Pro */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .plans { gap: .75rem; border-top: 0; }
+  .plans .plan, .plans .plan + .plan { padding: 1.4rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-l); }
+  .plans .plan-main { margin-top: 0; border-top: 3px solid var(--accent); }
+  .plan-flag { position: static; display: block; margin-bottom: .5rem; }
+  .amount { font-size: 2rem; }
+  .plan-for { font-size: .875rem; min-height: 4.5em; }
+  .plan-list { font-size: .875rem; padding-bottom: 0; }
+}
+@media (max-width: 699px) {
   .plans { grid-template-columns: minmax(0, 1fr); border-top: 0; gap: 1rem; }
   .plans .plan, .plans .plan + .plan { padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius-l); }
-  .plans .plan-main { order: -1; margin-top: 0; border-top: 3px solid var(--accent); border-radius: var(--radius-l); }
+  .plans .plan-main { margin-top: 0; border-top: 3px solid var(--accent); border-radius: var(--radius-l); }
   .plan-flag { top: 2rem; right: 1.75rem; }
   .plan-for { min-height: 0; }
   .plan-list { padding-bottom: 0; }
@@ -366,4 +376,45 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   0% { opacity: 0; transform: rotate(-16deg) scale(calc(1.9 * var(--stamp-s))); }
   55% { opacity: .95; transform: rotate(-8deg) scale(calc(.95 * var(--stamp-s))); }
   100% { opacity: .92; transform: rotate(-9deg) scale(var(--stamp-s)); }
+}
+
+/* Produktbilder */
+.shots { position: relative; margin: clamp(3rem, 7vw, 5rem) 0 0; padding-right: clamp(0px, 9vw, 7.5rem); }
+.shot-browser { border-radius: 12px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow-paper); }
+.shot-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg-sunk); }
+.shot-bar span { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
+.shot-bar em { margin-left: 12px; padding: 2px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font: 500 .6875rem var(--font-mono); font-style: normal; color: var(--muted); }
+.shot-browser img, .shot-phone img { display: block; width: 100%; height: auto; }
+.shot-phone { position: absolute; right: 0; bottom: -2.5rem; width: clamp(150px, 19vw, 220px); padding: 7px; border-radius: 30px; background: #121A19; box-shadow: var(--shadow-paper); }
+.shot-phone img { border-radius: 23px; }
+.shots figcaption { margin-top: 1.5rem; font-size: var(--fs-small); color: var(--muted); max-width: min(40rem, calc(100% - clamp(150px, 19vw, 220px) - 2rem)); min-height: 3rem; }
+@media (max-width: 699px) {
+  .shots { padding-right: 0; }
+  .shot-browser { display: none; }
+  .shot-phone { position: relative; right: auto; bottom: auto; width: min(280px, 78vw); margin-inline: auto; }
+  .shots figcaption { margin-top: 1.5rem; text-align: center; margin-inline: auto; max-width: 30rem; min-height: 0; }
+}
+
+/* Hero auf Tablet und Fold aufgeklappt: Rechnung breiter */
+@media (min-width: 600px) and (max-width: 960px) {
+  .doc { max-width: 34rem; font-size: .84rem; }
+  .hero .lead { max-width: 36rem; }
+}
+
+/* Kleine Phones und Fold zugeklappt (unter 360 px) */
+@media (max-width: 400px) {
+  .btn-lg { white-space: normal; text-align: center; line-height: 1.25; padding: .7rem 1rem; }
+  .closing .btn { width: 100%; }
+}
+@media (max-width: 359px) {
+  :root { --gutter: 1rem; }
+  .doc { padding: 1rem; font-size: .66rem; }
+  .doc-row { grid-template-columns: minmax(0, 1fr) 1rem 3.9rem; }
+  .doc-sum { width: 100%; }
+  .stamp { position: relative; right: auto; top: auto; left: auto; bottom: auto; width: max-content; margin: 1rem 0 0 auto; --stamp-s: .8; }
+  .amount { font-size: 2.25rem; }
+  .facts-list li { flex-basis: 100%; }
+  .hero-title { font-size: 2.15rem; }
+  h2 { font-size: 1.65rem; }
+  .compare-row { gap: .75rem; }
 }
