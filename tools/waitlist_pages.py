@@ -78,7 +78,7 @@ FORM = {
         "email": "E-Mail", "name": "Name", "name_ac": "name",
         "plan_q": "Welcher Plan interessiert dich?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Noch unsicher")],
         "bill_q": "Wie möchtest du zahlen?", "bill_opts": [("yearly", "Jährlich"), ("monthly", "Monatlich")],
-        "consent": 'Ich möchte auf die Warteliste. Ich bin einverstanden, dass Saldwell meinen Namen und meine E-Mail-Adresse speichert, um mich über den Start von Plus und Pro und den Gründerpreis zu informieren. Abmelden geht jederzeit über den Link in jeder E-Mail. Mehr in der <a href="/datenschutz.html#warteliste">Datenschutzerklärung</a>.',
+        "consent": 'Ja, informiert mich per E-Mail zum Start und zum Gründerpreis. Abmelden geht jederzeit. <a href="/datenschutz.html#warteliste">Datenschutz</a>',
         "submit": "Auf die Warteliste",
         "note": "Du bekommst gleich eine E-Mail mit einem Link. Erst nach dem Klick stehst du auf der Liste.",
         "msgs": {
@@ -120,7 +120,7 @@ FORM = {
         "email": "Email", "name": "Name", "name_ac": "name",
         "plan_q": "Which plan are you interested in?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Not sure yet")],
         "bill_q": "How would you like to pay?", "bill_opts": [("yearly", "Yearly"), ("monthly", "Monthly")],
-        "consent": 'I want to join the waitlist. I agree that Saldwell stores my name and email address to tell me about the launch of Plus and Pro and the founder price. I can unsubscribe at any time with the link in every email. Details in the <a href="/datenschutz.html#warteliste">privacy policy (German)</a>.',
+        "consent": 'Yes, email me about the launch and the founder price. Unsubscribe any time. <a href="/datenschutz.html#warteliste">Privacy (German)</a>',
         "submit": "Join the waitlist",
         "note": "We will send you an email with a link. You are only on the list after you click it.",
         "msgs": {
@@ -162,7 +162,7 @@ FORM = {
         "email": "E-posta", "name": "Ad soyad", "name_ac": "name",
         "plan_q": "Hangi plan ilgini çekiyor?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Henüz emin değilim")],
         "bill_q": "Nasıl ödemek istersin?", "bill_opts": [("yearly", "Yıllık"), ("monthly", "Aylık")],
-        "consent": 'Bekleme listesine katılmak istiyorum. Saldwell’in Plus ve Pro’nun başlangıcı ve kurucu fiyatı hakkında bilgi vermek için adımı ve e-posta adresimi saklamasını kabul ediyorum. Her e-postadaki bağlantıyla istediğim zaman listeden çıkabilirim. Ayrıntılar <a href="/datenschutz.html#warteliste">gizlilik politikasında (Almanca)</a>.',
+        "consent": 'Evet, başlangıç ve kurucu fiyatı hakkında bana e-posta gönderin. İstediğim zaman çıkabilirim. <a href="/datenschutz.html#warteliste">Gizlilik (Almanca)</a>',
         "submit": "Listeye katıl",
         "note": "Sana bir bağlantı içeren bir e-posta göndereceğiz. Listeye ancak tıkladıktan sonra eklenirsin.",
         "msgs": {

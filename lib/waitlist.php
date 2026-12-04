@@ -9,7 +9,7 @@ require_once __DIR__ . '/mail_signature.php';
 
 const WL_LIMIT = 100;                       // Gründerplätze
 const WL_TOKEN_TTL = 7 * 86400;             // Bestätigungslink gilt 7 Tage
-const WL_CONSENT_VERSION = '2026-12-04-name'; // Stand des Einwilligungstextes auf der Formularseite (mit Namensfeld)
+const WL_CONSENT_VERSION = '2026-12-04-kurz'; // Stand des Einwilligungstextes auf der Formularseite (kurz, mit Namensfeld)
 const WL_RATE_IP_PER_HOUR = 5;
 const WL_RATE_MAIL_PER_DAY = 3;
 const WL_PLANS = ['free', 'plus', 'pro', 'unsure'];

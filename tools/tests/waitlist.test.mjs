@@ -165,6 +165,9 @@ test('Formular: Zähler, Vorauswahl aus der Adresse, Senden per fetch', async ()
   for (const box of await page.locator('.wl-opt').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) assert.ok(box >= 44, `Option ${box}px hoch`);
 
   // ungültige Eingaben werden im Browser abgefangen
+  await page.click('button[type=submit]');
+  assert.match(await page.locator('[data-status]').textContent(), /deinen Namen/);
+  await page.fill('#wl-name', 'Anna Beispiel');
   await page.fill('#wl-mail', 'kein-at');
   await page.click('button[type=submit]');
   assert.match(await page.locator('[data-status]').textContent(), /gültige E-Mail/);
@@ -177,8 +180,9 @@ test('Formular: Zähler, Vorauswahl aus der Adresse, Senden per fetch', async ()
   await page.click('button[type=submit]');
   await page.waitForFunction(() => document.querySelector('[data-status]').classList.contains('ok') && /Fast geschafft/.test(document.querySelector('[data-status]').textContent));
   assert.equal(api.posts.length, 1);
-  assert.deepEqual(api.posts[0].form, { lang: 'de', website: '', email: 'anna@example.org', plan: 'pro', billing: 'monthly', consent: '1' });
+  assert.deepEqual(api.posts[0].form, { lang: 'de', website: '', name: 'Anna Beispiel', email: 'anna@example.org', plan: 'pro', billing: 'monthly', consent: '1' });
   assert.match(api.posts[0].accept, /application\/json/);
+  assert.equal(await page.inputValue('#wl-mail'), 'anna@example.org', 'E-Mail bleibt nach dem Senden stehen');
 
   assert.deepEqual(problems, []);
 
@@ -211,6 +215,7 @@ test('Ohne JavaScript: Weiterleitung auf "Mail prüfen" und Fehleranker', async 
   const page = await ctx.newPage();
   await page.goto(`${BASE}/waitlist/`);
   assert.equal(await page.locator('[data-wl-counter]').isVisible(), false);
+  await page.fill('#wl-name', 'X');
   await page.fill('#wl-mail', 'x@example.org');
   await page.check('input[name=consent]');
   await Promise.all([page.waitForNavigation(), page.click('button[type=submit]')]);
