@@ -62,7 +62,7 @@ UI = {
 ARROW = '<svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>'
 # Preise netto pro Monat. Gründerpreis gilt bei jährlicher Zahlung, dauerhaft für die ersten 100 (Surhay, 04.12.2026).
 # Monatlich zahlen: Gründerpreis 1 € mehr als jährlich (Surhay, 04.12.2026).
-PRICES = {"plus": {"founder": 2.99, "founder_m": 3.99, "yearly": 6.29, "monthly": 8.99}, "pro": {"founder": 3.99, "founder_m": 4.99, "yearly": 12.59, "monthly": 17.99}}
+PRICES = {"plus": {"founder": 2.99, "founder_m": 3.99, "yearly": 5.99, "monthly": 8.99}, "pro": {"founder": 3.99, "founder_m": 4.99, "yearly": 11.99, "monthly": 17.99}}
 
 
 def eur(lang, x):
@@ -87,7 +87,7 @@ FORM = {
         "founder": "Die ersten 100 bestätigten Anmeldungen auf der Warteliste sichern sich den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
         "count": "Noch {free} von 100 Gründerplätzen frei", "count_full": "Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.",
         "plans_h": "Was dich erwartet",
-        "plus_price": "8,99 € im Monat oder 75,49 € im Jahr", "pro_price": "17,99 € im Monat oder 151,09 € im Jahr",
+        "plus_price": "8,99 € im Monat oder 71,99 € im Jahr", "pro_price": "17,99 € im Monat oder 143,99 € im Jahr",
         "plus_for": "Für Selbstständige, die Zeit sparen wollen.", "pro_for": "Für Teams und mehrere Firmen.",
         "plus_list": ["Direkt per E-Mail senden", "Sehen, wer schon bezahlt hat", "Angebote und automatische Erinnerungen", "Sicheres Online-Archiv für 8 Jahre"],
         "pro_list": ["Alles aus Plus", "Bis zu 3 Nutzer und 3 Firmen", "Zugang für deinen Steuerberater", "Mahnungen automatisch"],
@@ -130,7 +130,7 @@ FORM = {
         "founder": "The first 100 confirmed sign-ups on the waitlist get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly, for good.",
         "count": "{free} of 100 founder spots left", "count_full": "All 100 founder spots are taken. You can still join the waitlist.",
         "plans_h": "What to expect",
-        "plus_price": "€8.99 a month or €75.49 a year", "pro_price": "€17.99 a month or €151.09 a year",
+        "plus_price": "€8.99 a month or €71.99 a year", "pro_price": "€17.99 a month or €143.99 a year",
         "plus_for": "For freelancers who want to save time.", "pro_for": "For teams and several businesses.",
         "plus_list": ["Send straight by email", "See who has already paid", "Quotes and automatic reminders", "Secure online archive for 8 years"],
         "pro_list": ["Everything in Plus", "Up to 3 users and 3 businesses", "Access for your tax adviser", "Automatic payment reminders"],
@@ -173,7 +173,7 @@ FORM = {
         "founder": "Bekleme listesindeki ilk 100 onaylı kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle, kalıcı olarak.",
         "count": "100 kurucu yerinden {free} tanesi boş", "count_full": "100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.",
         "plans_h": "Seni neler bekliyor",
-        "plus_price": "Ayda 8,99 € ya da yılda 75,49 €", "pro_price": "Ayda 17,99 € ya da yılda 151,09 €",
+        "plus_price": "Ayda 8,99 € ya da yılda 71,99 €", "pro_price": "Ayda 17,99 € ya da yılda 143,99 €",
         "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.", "pro_for": "Ekipler ve birden fazla firma için.",
         "plus_list": ["Doğrudan e-postayla gönder", "Kimin ödediğini gör", "Teklifler ve otomatik hatırlatmalar", "8 yıl güvenli çevrimiçi arşiv"],
         "pro_list": ["Plus’taki her şey", "3 kullanıcıya ve 3 firmaya kadar", "Mali müşavirin için erişim", "Otomatik ödeme hatırlatmaları"],

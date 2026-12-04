@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGES = {
-  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['6,29 €', '8,99 €'], pro: ['12,59 €', '17,99 €'], save: '2 Monate gratis', b2b: 'zzgl. USt. · Angebot nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
-  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€6.29', '€8.99'], pro: ['€12.59', '€17.99'], save: '2 months free', b2b: 'Plus VAT · For businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
-  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['6,29 €', '8,99 €'], pro: ['12,59 €', '17,99 €'], save: '2 ay bedava', b2b: 'KDV hariç · Teklif yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
+  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 Monate gratis', b2b: 'zzgl. USt. · Angebot nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
+  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€5.99', '€8.99'], pro: ['€11.99', '€17.99'], save: '2 months free', b2b: 'Plus VAT · For businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
+  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 ay bedava', b2b: 'KDV hariç · Teklif yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
 };
 const read = (p) => readFileSync(join(ROOT, p, 'index.html'), 'utf8');
 
@@ -50,17 +50,17 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const product = ld.find((x) => x['@type'] === 'Product');
     const faq = ld.find((x) => x['@type'] === 'FAQPage');
-    assert.deepEqual(product.offers.map((o) => o.price), ['0', '8.99', '75.49', '17.99', '151.09']);
+    assert.deepEqual(product.offers.map((o) => o.price), ['0', '8.99', '71.99', '17.99', '143.99']);
     const shown = [...html.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1]);
     assert.deepEqual(faq.mainEntity.map((q) => q.name), shown, 'FAQ-JSON-LD passt zum sichtbaren FAQ');
     for (const a of html.matchAll(/<a href="https:\/\/(?!saldwell)[^"]*"([^>]*)>/g)) assert.match(a[1], /rel="nofollow noopener"/);
   });
 }
 
-test('Ersparnis stimmt (rund 30 %, 32 € und 64 €)', () => {
+test('Ersparnis stimmt (rund 33 %, 35 € und 71 €)', () => {
   const save = (m, y) => ({ eur: Math.floor(m * 12 - y), pct: Math.round((1 - y / (m * 12)) * 100) });
-  assert.deepEqual(save(8.99, 75.49), { eur: 32, pct: 30 });
-  assert.deepEqual(save(17.99, 151.09), { eur: 64, pct: 30 });
+  assert.deepEqual(save(8.99, 71.99), { eur: 35, pct: 33 });
+  assert.deepEqual(save(17.99, 143.99), { eur: 71, pct: 33 });
 });
 
 // Browser-Tests nur, wenn Playwright vorhanden ist
@@ -115,7 +115,7 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
     // Ohne JS: beide Preise sichtbar, Umschalter versteckt
     const nojs = await open(browser, '/de/preise/', { js: false });
     assert.ok(await nojs.page.getByText('8,99 €', { exact: true }).first().isVisible());
-    assert.ok(await nojs.page.getByText('6,29 €', { exact: true }).first().isVisible());
+    assert.ok(await nojs.page.getByText('5,99 €', { exact: true }).first().isVisible());
     assert.ok(!(await nojs.page.locator('[data-period-switch]').isVisible()));
     await nojs.ctx.close();
     // Zähler bei genau einer Anmeldung: Einzahl
