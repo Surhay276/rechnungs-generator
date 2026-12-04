@@ -27,7 +27,16 @@ DirectoryIndex index.html
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteRule ^(tr/?.*)$ https://saldwell.com/$1 [L,R=301]
   # Interne Dateien nicht ausliefern
-  RewriteRule ^(README\.md|\.git.*|tools/.*)$ - [F,L]
+  RewriteRule ^(README\.md|\.git.*|tools/.*|lib/.*|sql/.*|config/.*)$ - [F,L]
+</IfModule>
+
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "^/(index\.(html|md))?$" SW_HOME SW_HOME_EN
+  SetEnvIf Request_URI "^/de/(index\.(html|md))?$" SW_HOME SW_HOME_DE
+  SetEnvIf Request_URI "^/tr/(index\.(html|md))?$" SW_HOME SW_HOME_TR
+  # saldwell.de/ zeigt die deutsche Startseite: dort keinen Verweis auf die englische Markdown-Fassung
+  SetEnvIf Host "^saldwell\.de$" !SW_HOME_EN
+  SetEnvIf Request_URI "^/design/" SW_NOINDEX
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -43,11 +52,14 @@ DirectoryIndex index.html
   <FilesMatch "\.(html|xml|txt|md)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  # Startseite: auf llms.txt und die Markdown-Fassung verweisen (RFC 8288)
-  <FilesMatch "^index\.(html|md)$">
-    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\""
-    Header merge Vary "Accept"
-  </FilesMatch>
+  # Nur die Startseiten: auf llms.txt und die Markdown-Fassung verweisen (RFC 8288).
+  # Per Umgebungsvariable statt FilesMatch, damit Unterseiten wie /de/preise/index.html den Header nicht erben.
+  Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=SW_HOME_EN
+  Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </de/index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=SW_HOME_DE
+  Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </tr/index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=SW_HOME_TR
+  Header merge Vary "Accept" env=SW_HOME
+  # Interne Designsystem-Seite nicht in Suchmaschinen
+  Header set X-Robots-Tag "noindex, nofollow" env=SW_NOINDEX
 </IfModule>
 
 <IfModule mod_deflate.c>

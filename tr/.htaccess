@@ -1,7 +1,0 @@
-# Startseite TR: Verweis auf llms.txt und die Markdown-Fassung
-<IfModule mod_headers.c>
-  <FilesMatch "^index\.(html|md)$">
-    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </tr/index.md>; rel=\"alternate\"; type=\"text/markdown\""
-    Header merge Vary "Accept"
-  </FilesMatch>
-</IfModule>
