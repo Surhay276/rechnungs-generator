@@ -134,7 +134,7 @@ Founder price: The first 100 customers pay 4.99 € a month for Plus (billed yea
 
 ## Frequently asked questions
 
-Anything else? [contact@saldwell.com](mailto:contact@saldwell.com)
+Anything else? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 
 **Is Saldwell really free?**
 
@@ -159,11 +159,11 @@ Both are in the works. You can take your data from the free version with you.
 ## Write to us.
 
 A real person replies, usually the next working day.
-Prefer email? [contact@saldwell.com](mailto:contact@saldwell.com)
+Prefer email? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 
 ## Invoice sent. Mind clear.
 
 [Write an invoice for free](https://saldwell.com/app/)
 
 ---
-Contact: contact@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
+Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
