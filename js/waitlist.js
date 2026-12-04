@@ -54,7 +54,7 @@
     const syncOffer = () => {
       const plan = form.querySelector('input[name="plan"]:checked')?.value || 'plus';
       const billing = form.querySelector('input[name="billing"]:checked')?.value || 'yearly';
-      const key = plan === 'unsure' ? 'unsure' : `${plan}-${billing}`;
+      const key = `${plan}-${billing}`;
       offers.forEach((el) => { el.hidden = el.dataset.offer !== key; });
     };
     form.addEventListener('change', (e) => { if (['plan', 'billing'].includes(e.target.name)) syncOffer(); });
