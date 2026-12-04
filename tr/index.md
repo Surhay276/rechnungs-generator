@@ -1,0 +1,166 @@
+# 2 dakikada e-fatura, tarayıcıda ücretsiz | Saldwell
+
+> Almanya için e-faturalar (XRechnung, ZUGFeRD) 2 dakikada. Göndermeden önce kontrol edilir, tarayıcıda ücretsiz, kayıt gerekmez.
+
+Language: tr · Canonical: https://saldwell.com/tr/ · App: https://saldwell.com/app/
+
+## 2 dakikada hazır e‑fatura.
+
+Göndermeden önce kontrol edilir, ilk seferde doğru olur.
+[Ücretsiz fatura oluştur](https://saldwell.com/app/)
+- Kayıt gerekmez
+- XRechnung ve ZUGFeRD
+- Sınırsız ücretsiz
+- XRechnung
+- ZUGFeRD
+- PDF
+- Ödeme için QR kod
+- Kayıt gerekmez
+- Reklamsız
+- Veriler cihazında kalır
+- Berlin’de yapıldı
+
+## Faturaya üç adımda.
+
+### Müşteriyi gir
+
+Ad ve adres. Posta kodu şehri otomatik doldurur.
+
+### Hizmeti ekle
+
+Miktar, fiyat, KDV oranı. Hesabı Saldwell yapar.
+
+### Kontrol et ve gönder
+
+PDF, XRechnung veya ZUGFeRD olarak indir.
+
+## Bir faturanın ihtiyacı olan her şey.
+
+Ve ihtiyacın olmayan hiçbir şey.
+
+### Göndermeden önce hata kontrolü
+
+Önemli bir şey eksikse Saldwell sana hemen söyler.
+
+### Yeni e-fatura
+
+Almanya’da firmaların artık kabul etmesi gereken dijital fatura. Tek tıkla hazır.
+
+### KDV otomatik doğru
+
+Normal oran, indirimli oran ya da KDV’siz. Hesabı Saldwell yapar.
+
+### Ödeme için QR kod
+
+Müşterin banka uygulamasıyla tarar ve öder. Elle yazmadan.
+
+### Vergi dairesinin istediği gibi güvenli
+
+Gönderilen faturalar sonradan gizlice değiştirilemez.
+
+### Verilerin sende kalır
+
+Her şey cihazında kalır. Hesap yok, reklam yok.
+[Ücretsiz fatura oluştur](https://saldwell.com/app/)
+
+## Zamlardan ve uzun sözleşmelerden bıktın mı?
+
+Çoğu yerde
+- Fiyat bir yıl sonra artar
+- Sadece 3 ila 4 ücretsiz fatura
+- Uzun sözleşme, mektupla iptal
+- Eski faturalar ekstra ücretli
+Saldwell’de
+- Fiyat 24 ay sabit
+- Tarayıcıda sınırsız ücretsiz
+- Aylık iptal, tek tık
+- Eski faturalar 8 yıl ücretsiz
+
+## E-fatura zorunlu oluyor. Sen hazırsın.
+
+bugün
+2025
+Tüm firmalar e-fatura alabilmeli.
+2027
+800.000 € ciro üzeri gönderim.
+2028
+Tüm firmalar için gönderim.
+Almanya’da firmalar arası faturalar. Vergi danışmanlığı değildir. Kaynak: [Alman Maliye Bakanlığı](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
+
+## Ücretsiz başla. Adil kal.
+
+Aylık iptal edilebilir. Tüm fiyatlara KDV eklenir.
+
+### Free
+
+Denemek ve az sayıda fatura için.
+0 €
+süresiz
+[Ücretsiz başla](https://saldwell.com/app/)
+- Sınırsız fatura
+- Tek tıkla e-fatura
+- Göndermeden önce hata kontrolü
+- Ödeme için QR kod
+En popüler
+
+### Plus
+
+Zaman kazanmak isteyen serbest çalışanlar için.
+6,25 €/ ay
+Yılda 74,99 €, 32 € tasarruf
+Yakında
+- Free’deki her şey, ayrıca:
+Doğrudan e-postayla gönder
+Kimin ödediğini gör
+- Teklifler ve otomatik hatırlatmalar
+- 8 yıl güvenli çevrimiçi arşiv
+- Gerçek insanlardan destek
+
+### Pro
+
+Ekipler ve birden fazla firma için.
+12,50 €/ ay
+Yılda 149,99 €, 65 € tasarruf
+Yakında
+- Plus’taki her şey, ayrıca:
+- 3 kullanıcıya ve 3 firmaya kadar
+- Mali müşavirin için erişim
+- Otomatik ödeme hatırlatmaları
+- Verilerini senin için taşırız
+Kurucu fiyatı: İlk 100 müşteri Plus için ayda 4,99 € öder (yıllık), kalıcı olarak.
+
+## Sık sorulan sorular
+
+Başka sorun mu var? [service@surhay.de](mailto:service@surhay.de)
+
+**Saldwell gerçekten ücretsiz mi?**
+
+Evet. Tarayıcıda sınırsız, kayıt olmadan ve faturalarında reklam olmadan.
+
+**Verilerim nerede saklanıyor?**
+
+Sadece tarayıcında. İstediğin zaman yedek dosyası indirebilirsin.
+
+**Saldwell hangi formatları oluşturur?**
+
+PDF ve EN 16931’e göre e-fatura: XRechnung 3.0 veya ZUGFeRD (PDF/A-3).
+
+**Plus ve Pro’yu istediğim zaman iptal edebilir miyim?**
+
+Evet, aylık ve tek tıkla. Arşivin 8 yıl boyunca ücretsiz okunabilir kalır.
+
+**Plus ve Pro ne zaman geliyor?**
+
+İkisi de hazırlanıyor. Ücretsiz sürümdeki verilerini yanında götürürsün.
+
+## Bize yaz.
+
+Gerçek bir insan cevap verir, genelde ertesi iş günü.
+Doğrudan mı yazmak istersin? [service@surhay.de](mailto:service@surhay.de)
+
+## Fatura gitti. Kafa rahat.
+
+[Ücretsiz fatura oluştur](https://saldwell.com/app/)
+
+---
+Contact: service@surhay.de · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html

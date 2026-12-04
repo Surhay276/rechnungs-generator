@@ -554,3 +554,51 @@ p.price-foot { display: block; }
 .vs-us svg path { stroke: var(--on-accent); }
 .vs-them svg path { stroke: #A3453A; }
 @media (max-width: 699px) { .hero-shot .stamp { top: 10rem; left: auto; right: 3%; --stamp-s: .78; } }
+
+/* Mikroanimationen: dezent, nur ohne „Bewegung reduzieren“ */
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform 160ms var(--ease-out), box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 8px 18px -8px rgb(7 51 46 / .55); }
+  .btn:active { transform: translateY(0) scale(.97); transition-duration: 80ms; }
+  .btn-ghost:hover { border-color: var(--ink); }
+
+  .main-nav a { position: relative; }
+  @media (min-width: 881px) {
+    .main-nav a::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: 5px; height: 1.5px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-out); }
+    .main-nav a:hover::after { transform: scaleX(1); }
+  }
+
+  .feature .f-icon { transition: transform 260ms var(--ease-out), background-color 260ms ease; }
+  .feature:hover .f-icon { transform: translateY(-3px) rotate(-4deg); background: var(--petrol-100); }
+
+  .step, .vs-card, .plans .plan-main { transition: transform 240ms var(--ease-out), box-shadow 240ms ease; }
+  .step:hover, .vs-us:hover { transform: translateY(-3px); box-shadow: var(--shadow-card); }
+  .step .step-n { transition: transform 300ms var(--ease-stamp, var(--ease-out)); }
+  .step:hover .step-n { transform: scale(1.12); }
+  .vs li { transition: transform 200ms var(--ease-out); }
+  .vs-us li:hover { transform: translateX(3px); }
+
+  .faq details[open] p { animation: faq-in 280ms var(--ease-out); }
+  @keyframes faq-in { from { opacity: 0; transform: translateY(-6px); } }
+
+  .lang[open] .lang-menu { animation: pop-in 180ms var(--ease-out); transform-origin: top right; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+
+  .billing button { transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 120ms ease; }
+  .billing button:active { transform: scale(.96); }
+
+  .field input, .field textarea { transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+  .field input[aria-invalid="true"], .field textarea[aria-invalid="true"], .check input[aria-invalid="true"] { animation: shake 320ms ease; }
+  @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+  .check input { transition: transform 150ms ease; }
+  .check input:checked { animation: tick 260ms var(--ease-out); }
+  @keyframes tick { 50% { transform: scale(1.18); } }
+  .form-status.ok, .form-status.err { animation: faq-in 260ms var(--ease-out); }
+  .contact-form button[disabled] { opacity: .75; cursor: progress; }
+
+  .menu-btn svg path { transition: opacity 160ms ease; }
+  .icon-btn:active { transform: scale(.92); }
+  .icon-btn { transition: background-color 160ms ease, color 160ms ease, transform 120ms ease; }
+  .theme-spin { animation: spin-in 360ms var(--ease-out); }
+  @keyframes spin-in { from { transform: rotate(-90deg) scale(.7); opacity: 0; } }
+}

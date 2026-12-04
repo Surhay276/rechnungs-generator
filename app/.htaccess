@@ -11,3 +11,8 @@
 AddType application/vnd.iccprofile .icc
 AddType font/ttf .ttf
 AddType text/javascript .mjs
+
+# Kein Verweis auf die Markdown-Fassung der Startseite
+<IfModule mod_headers.c>
+  Header unset Link
+</IfModule>

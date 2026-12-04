@@ -84,12 +84,12 @@ T = {
   'Rechnung raus. Kopf frei.': 'Invoice sent. Mind clear.',
   'Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.': 'Invoices under German law and EU standard. Made in Berlin.',
   'aria-label="Seiten"': 'aria-label="Pages"', 'aria-label="Rechtliches"': 'aria-label="Legal"',
-  'Zur App': 'Open the app', '>Impressum<': '>Legal notice (German)<', '>Datenschutz<': '>Privacy policy (German)<',
+  'Zur App': 'Open the app', '>Impressum<': '>Legal notice (German)<', '>Datenschutz<': '>Privacy policy (German)<', '>Über uns<': '>About us (German)<', '>Nutzungsbedingungen<': '>Terms of use (German)<',
  'Drei Schritte bis zur Rechnung.': 'Three steps to your invoice.',
   'Kunde eintragen': 'Add your customer', 'Name und Adresse. Die PLZ füllt den Ort aus.': 'Name and address. The postcode fills in the city.',
   'Leistung erfassen': 'Add your work', 'Menge, Preis, Steuersatz. Saldwell rechnet.': 'Quantity, price, VAT rate. Saldwell does the maths.',
   'Prüfen und senden': 'Check and send', 'Als PDF, XRechnung oder ZUGFeRD herunterladen.': 'Download as PDF, XRechnung or ZUGFeRD.',
- 'aria-label="Kurz gesagt"': 'aria-label="In short"',
+ 'aria-label="Kurz gesagt"': 'aria-label="In short"', 'In 2 Minuten zur fertigen E-Rechnung': 'A finished e-invoice in 2 minutes',
  'QR-Code zum Bezahlen': 'QR code for payment',
  'Ohne Werbung': 'No ads',
  'Daten bleiben auf deinem Gerät': 'Your data stays on your device',
@@ -229,12 +229,12 @@ T = {
   'Rechnung raus. Kopf frei.': 'Fatura gitti. Kafa rahat.',
   'Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.': 'Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.',
   'aria-label="Seiten"': 'aria-label="Sayfalar"', 'aria-label="Rechtliches"': 'aria-label="Yasal"',
-  'Zur App': 'Uygulamaya git', '>Impressum<': '>Künye (Almanca)<', '>Datenschutz<': '>Gizlilik (Almanca)<',
+  'Zur App': 'Uygulamaya git', '>Impressum<': '>Künye (Almanca)<', '>Datenschutz<': '>Gizlilik (Almanca)<', '>Über uns<': '>Hakkımızda (Almanca)<', '>Nutzungsbedingungen<': '>Kullanım koşulları (Almanca)<',
  'Drei Schritte bis zur Rechnung.': 'Faturaya üç adımda.',
   'Kunde eintragen': 'Müşteriyi gir', 'Name und Adresse. Die PLZ füllt den Ort aus.': 'Ad ve adres. Posta kodu şehri otomatik doldurur.',
   'Leistung erfassen': 'Hizmeti ekle', 'Menge, Preis, Steuersatz. Saldwell rechnet.': 'Miktar, fiyat, KDV oranı. Hesabı Saldwell yapar.',
   'Prüfen und senden': 'Kontrol et ve gönder', 'Als PDF, XRechnung oder ZUGFeRD herunterladen.': 'PDF, XRechnung veya ZUGFeRD olarak indir.',
- 'aria-label="Kurz gesagt"': 'aria-label="Kısaca"',
+ 'aria-label="Kurz gesagt"': 'aria-label="Kısaca"', 'In 2 Minuten zur fertigen E-Rechnung': '2 dakikada hazır e-fatura',
  'QR-Code zum Bezahlen': 'Ödeme için QR kod',
  'Ohne Werbung': 'Reklamsız',
  'Daten bleiben auf deinem Gerät': 'Veriler cihazında kalır',
@@ -307,9 +307,19 @@ for lang, table in T.items():
     ld = json.loads(ld_m.group(1))
     def tr(x):
         return table.get(x, x)
-    ld[0]['description'] = tr(ld[0]['description']); ld[0]['url'] = m['url']
-    for q in ld[1]['mainEntity']:
-        q['name'] = tr(q['name']); q['acceptedAnswer']['text'] = tr(q['acceptedAnswer']['text'])
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == 'url' and v == 'https://saldwell.com/de/': o[k] = m['url']
+                elif k == 'inLanguage' and v == 'de': o[k] = m['lang']
+                elif k == 'unitText' and v == 'Jahr': o[k] = 'year' if lang == 'en' else 'yıl'
+                elif isinstance(v, str): o[k] = tr(v)
+                else: walk(v)
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                if isinstance(v, str): o[i] = tr(v)
+                else: walk(v)
+    walk(ld)
     s = s[:ld_m.start(1)] + '\x00LD\x00' + s[ld_m.end(1):]
     for de in sorted(table, key=len, reverse=True):
         s = s.replace(de, table[de])
@@ -325,6 +335,7 @@ for lang, table in T.items():
     s = re.sub(r'(<summary[^>]*>)<img src="/assets/img/flag-de.svg" alt="" width="20" height="14"><span class="lang-code">DE</span>',
                rf'\1<img src="/assets/img/flag-{m["flag"]}.svg" alt="" width="20" height="14"><span class="lang-code">{m["code"]}</span>', s)
     s = s.replace('<a href="/de/" class="logo"', '<a href="%s" class="logo"' % ('/' if lang == 'en' else '/tr/'))
+    s = s.replace('href="/de/index.md"', 'href="%s"' % ('/index.md' if lang == 'en' else '/tr/index.md'))
     out = 'index.html' if lang == 'en' else 'tr/index.html'
     import os; os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     open(out, 'w', encoding='utf-8').write(s)

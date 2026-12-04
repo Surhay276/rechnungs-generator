@@ -4,7 +4,7 @@ ErrorDocument 404 /404.html
 DirectoryIndex index.html
 
 # HTTPS erzwingen, www entfernen. Sprachen: saldwell.com = Englisch (/), Deutsch (/de/), Türkisch (/tr/).
-# saldwell.de zeigt Deutsch, sobald die Domain aktiv und als Alias eingetragen ist.
+# saldwell.de (Alias) zeigt Deutsch.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^www\.(saldwell\.(com|de))$ [NC]
@@ -13,6 +13,12 @@ DirectoryIndex index.html
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
   RewriteCond %{HTTP_HOST} ^(www\.)?saldwell\.eu$ [NC]
   RewriteRule ^(.*)$ https://saldwell.com/$1 [L,R=301]
+  # KI-Agenten: Markdown-Fassung der Startseiten bei Accept: text/markdown
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
+  RewriteRule ^(index\.html)?$ /de/index.md [L]
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^((de|tr)/)?(index\.html)?$ /$1index.md [L]
   # saldwell.de: Startseite auf Deutsch, Englisch und Türkisch liegen auf saldwell.com
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteRule ^$ /de/index.html [L]
@@ -34,8 +40,13 @@ DirectoryIndex index.html
   <FilesMatch "\.(css|js|woff2|svg|png|jpg|webp|avif|ico)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(html|xml|txt)$">
+  <FilesMatch "\.(html|xml|txt|md)$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Startseite: auf llms.txt und die Markdown-Fassung verweisen (RFC 8288)
+  <FilesMatch "^index\.(html|md)$">
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    Header merge Vary "Accept"
   </FilesMatch>
 </IfModule>
 
@@ -46,3 +57,5 @@ DirectoryIndex index.html
 AddType font/woff2 .woff2
 AddType image/svg+xml .svg
 AddType image/webp .webp
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt

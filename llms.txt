@@ -1,0 +1,30 @@
+# Saldwell
+
+> Saldwell is a browser-based invoicing app from Berlin, Germany. It creates invoices and German e-invoices (XRechnung 3.0 and ZUGFeRD, EN 16931) in about two minutes, checks them for missing mandatory details before sending, and stores all data locally in the user's browser. The basic version is free, unlimited and needs no sign-up. Paid plans Plus and Pro are in preparation.
+
+Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonnenstraße 8, 10827 Berlin, Germany. Contact: service@surhay.de. The website is available in English (saldwell.com), German (saldwell.de and saldwell.com/de/) and Turkish (saldwell.com/tr/). Legal pages are in German and the German version is binding.
+
+## Main pages
+
+- [Home (English)](https://saldwell.com/): Overview, features, pricing and FAQ. Markdown: [index.md](https://saldwell.com/index.md)
+- [Startseite (Deutsch)](https://saldwell.com/de/): German homepage. Markdown: [de/index.md](https://saldwell.com/de/index.md)
+- [Ana sayfa (Türkçe)](https://saldwell.com/tr/): Turkish homepage. Markdown: [tr/index.md](https://saldwell.com/tr/index.md)
+- [Invoice app](https://saldwell.com/app/): The free web app. English UI on saldwell.com, German UI on saldwell.de.
+
+## Pricing
+
+- Free: 0 €, unlimited invoices in the browser, e-invoice export, error check, payment QR code (GiroCode).
+- Plus: 74.99 € per year (6.25 €/month) or 8.99 € monthly, plus VAT. Email sending, payment status, quotes, reminders, 8-year online archive. Coming soon.
+- Pro: 149.99 € per year (12.50 €/month) or 17.99 € monthly, plus VAT. Everything in Plus, up to 3 users and 3 businesses, tax adviser access, automatic payment reminders. Coming soon.
+
+## Company and legal
+
+- [About us](https://saldwell.com/ueber-uns.html) (German)
+- [Contact form](https://saldwell.com/#kontakt) or email service@surhay.de
+- [Legal notice / Impressum](https://saldwell.com/impressum.html) (German)
+- [Privacy policy / Datenschutz](https://saldwell.com/datenschutz.html) (German)
+- [Terms of use / Nutzungsbedingungen](https://saldwell.com/nutzungsbedingungen.html) (German)
+
+## Optional
+
+- [Sitemap](https://saldwell.com/sitemap.xml)
