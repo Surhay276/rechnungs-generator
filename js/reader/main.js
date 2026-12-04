@@ -1,10 +1,10 @@
 // E-Rechnungs-Leser: Bedienung der Seite. Alles passiert im Browser, nichts wird hochgeladen.
-import { analyze } from './analyze.js?v=1';
+import { analyze } from './analyze.js?v=2';
 import { parseXmlBrowser } from './xml.js?v=1';
 import { MAX_BYTES } from './detect.js?v=1';
-import { pageLang, ui, fill } from './i18n.js?v=1';
-import { Renderer, h, safeFileName } from './render.js?v=1';
-import { reportText, reportObject } from './report.js?v=1';
+import { pageLang, ui, fill } from './i18n.js?v=2';
+import { Renderer, h, safeFileName } from './render.js?v=2';
+import { reportText, reportObject } from './report.js?v=2';
 
 const SAMPLES = {
   ubl: '/assets/samples/muster-xrechnung-ubl.xml',
