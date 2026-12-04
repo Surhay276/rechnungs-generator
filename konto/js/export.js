@@ -1,0 +1,330 @@
+// Konto-Seite „Export für den Steuerberater“ (konto/export.html): Zeitraum wählen, Vorschau,
+// DATEV-Export laden, DATEV-Einstellungen und letzte Exporte (TP21).
+// Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in export-logik.js.
+// Rolle accountant: Vorschau und Export ja, Einstellungen nur lesen (schreibende Knöpfe mit data-schreibt).
+import { api, ApiFehler } from './api.js';
+import { geld, fehlerArt, fehlerText, upgradeUrl, heuteBerlin, nurLesen } from './rechnungen-logik.js';
+import {
+  PFADE, MONATE, zeitraumAus, zeitraumText, letzterMonat, quartalVon, jahreFuer, mapVorschau,
+  mapEinstellungen, einstellungenKoerper, pruefeNummern, nurZiffern, mapExporte, dateiname, exportFehlerArt, datumText,
+} from './export-logik.js';
+import { tippsAktivieren } from './rechnungen-tipp.js';
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, eigenschaften = {}, kinder = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(eigenschaften)) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'klasse') e.className = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kind of kinder) if (kind != null) e.append(kind);
+  return e;
+}
+
+const zustand = { zeitraum: null, einstellungen: null, nurLesen: false, vorschauLauf: 0 };
+
+function zurAnmeldung() {
+  location.replace('/konto/anmelden.html?weiter=/konto/export.html');
+}
+
+let meldungZeit;
+function melde(textInhalt) {
+  const m = $('meldung');
+  m.textContent = textInhalt;
+  m.hidden = false;
+  m.classList.remove('ist-weg');
+  clearTimeout(meldungZeit);
+  meldungZeit = setTimeout(() => {
+    m.classList.add('ist-weg');
+    meldungZeit = setTimeout(() => { m.hidden = true; m.textContent = ''; }, 250);
+  }, 3600);
+}
+
+function zeigePlan(err) {
+  $('plan-text').textContent = err?.message && /Saldwell/.test(err.message) ? err.message : 'Der DATEV-Export geht mit Saldwell Pro.';
+  $('plan-link').href = upgradeUrl(err?.daten);
+  $('plan').hidden = false;
+}
+
+// ---------- Zeitraum ----------
+function fuelleAuswahl() {
+  const heute = heuteBerlin();
+  const vor = letzterMonat(heute);
+  $('monat').replaceChildren(...MONATE.map((name, i) => el('option', { value: String(i + 1), text: name })));
+  const jahre = jahreFuer(heute);
+  if (!jahre.includes(vor.jahr)) jahre.push(vor.jahr);
+  $('jahr').replaceChildren(...jahre.map((j) => el('option', { value: String(j), text: String(j) })));
+  $('monat').value = String(vor.monat);
+  $('quartal').value = String(quartalVon(vor.monat));
+  $('jahr').value = String(vor.jahr);
+  const start = zeitraumAus({ art: 'monat', jahr: vor.jahr, monat: vor.monat });
+  $('von').value = start.von;
+  $('bis').value = start.bis;
+  $('von').max = heute;
+  $('bis').max = heute;
+}
+
+const art = () => document.querySelector('input[name="art"]:checked')?.value ?? 'monat';
+
+function zeigeFelder() {
+  const a = art();
+  $('feld-monat').hidden = a !== 'monat';
+  $('feld-quartal').hidden = a !== 'quartal';
+  $('feld-jahr').hidden = a === 'frei';
+  $('feld-von').hidden = a !== 'frei';
+  $('feld-bis').hidden = a !== 'frei';
+}
+
+let vorschauZeit;
+function zeitraumGeaendert({ sofort = false } = {}) {
+  zeigeFelder();
+  const z = zeitraumAus({ art: art(), jahr: $('jahr').value, monat: $('monat').value, quartal: $('quartal').value, von: $('von').value, bis: $('bis').value });
+  for (const id of ['von', 'bis']) $(id).removeAttribute('aria-invalid');
+  const knopf = $('export-laden');
+  if (!z.ok) {
+    zustand.zeitraum = null;
+    $('spanne').textContent = z.fehler;
+    if (art() === 'frei') for (const id of ['von', 'bis']) if (!$(id).value || z.fehler.includes('Enddatum')) $(id).setAttribute('aria-invalid', 'true');
+    knopf.setAttribute('aria-disabled', 'true');
+    knopf.removeAttribute('href');
+    zeigeVorschauLeer();
+    return;
+  }
+  zustand.zeitraum = { von: z.von, bis: z.bis };
+  $('spanne').textContent = zeitraumText(z);
+  knopf.removeAttribute('aria-disabled');
+  knopf.href = PFADE.export(z.von, z.bis);
+  clearTimeout(vorschauZeit);
+  vorschauZeit = setTimeout(ladeVorschau, sofort ? 0 : 250);
+}
+
+// ---------- Vorschau ----------
+function zeigeVorschauLeer(zeichen = '·') {
+  for (const id of ['v-anzahl', 'v-netto', 'v-steuer', 'v-brutto']) $(id).textContent = zeichen;
+  $('warnungen').hidden = true;
+}
+
+async function ladeVorschau() {
+  const z = zustand.zeitraum;
+  if (!z) return;
+  const lauf = ++zustand.vorschauLauf;
+  $('vorschau').setAttribute('aria-busy', 'true');
+  $('vorschau-fehler').hidden = true;
+  try {
+    const v = mapVorschau(await api('GET', PFADE.vorschau(z.von, z.bis)));
+    if (lauf !== zustand.vorschauLauf) return;
+    $('plan').hidden = true;
+    $('v-anzahl').textContent = String(v.anzahl);
+    $('v-netto').textContent = geld(v.netto);
+    $('v-steuer').textContent = geld(v.steuer);
+    $('v-brutto').textContent = geld(v.brutto);
+    $('warnungen').replaceChildren(...v.warnungen.map((w) => el('li', { klasse: 'x-warnung' }, [
+      el('span', { klasse: 'x-warnung-punkt', 'aria-hidden': 'true' }),
+      el('span', { text: w }),
+    ])));
+    $('warnungen').hidden = v.warnungen.length === 0;
+  } catch (err) {
+    if (lauf !== zustand.vorschauLauf) return;
+    const a = fehlerArt(err);
+    if (a === 'abgemeldet') { zurAnmeldung(); return; }
+    zeigeVorschauLeer();
+    if (a === 'plan') { zeigePlan(err); return; }
+    $('vorschau-fehler').textContent = 'Die Vorschau hat gerade nicht geklappt. Der Export geht trotzdem.';
+    $('vorschau-fehler').hidden = false;
+  } finally {
+    if (lauf === zustand.vorschauLauf) $('vorschau').removeAttribute('aria-busy');
+  }
+}
+
+// ---------- Export laden ----------
+/** Fehlen Berater- oder Mandantennummer: sanft zu den Einstellungen. */
+function zuDenEinstellungen() {
+  $('export-status').textContent = zustand.nurLesen
+    ? 'Für den Export fehlen noch Berater- und Mandantennummer. Gib sie deinem Mandanten, er trägt sie hier ein.'
+    : 'Trag zuerst Berater- und Mandantennummer ein.';
+  $('einstellungen-karte').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const leer = ['beraternummer', 'mandantennummer'].find((id) => !$(id).value.trim());
+  if (!zustand.nurLesen && leer) {
+    $(leer).setAttribute('aria-invalid', 'true');
+    setTimeout(() => $(leer).focus({ preventScroll: true }), 300);
+  }
+}
+
+async function ladeExport(e) {
+  const knopf = $('export-laden');
+  const z = zustand.zeitraum;
+  if (!z) { e.preventDefault(); return; }
+  if (zustand.einstellungen && !zustand.einstellungen.vollstaendig) { e.preventDefault(); zuDenEinstellungen(); return; }
+  // Laden per fetch, damit ein Fehler (z. B. 422) als Hinweis erscheint und nicht als Datei
+  if (typeof fetch !== 'function' || typeof URL.createObjectURL !== 'function') return;
+  e.preventDefault();
+  if (knopf.getAttribute('aria-busy') === 'true') return;
+  knopf.setAttribute('aria-busy', 'true');
+  $('export-status').textContent = 'Export wird erstellt …';
+  try {
+    const antwort = await fetch(PFADE.export(z.von, z.bis), { credentials: 'same-origin', cache: 'no-store' });
+    if (!antwort.ok) {
+      let daten = null;
+      try { daten = await antwort.json(); } catch { daten = null; }
+      throw new ApiFehler(daten?.error ?? `Fehler ${antwort.status}`, antwort.status, daten?.code ?? `http_${antwort.status}`, daten);
+    }
+    const blob = await antwort.blob();
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: dateiname(antwort.headers.get('Content-Disposition'), z), hidden: true });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    $('export-status').textContent = `Geladen: ${zeitraumText(z)}.`;
+    ladeExporte();
+  } catch (err) {
+    const fa = exportFehlerArt(err);
+    if (fa === 'abgemeldet') { zurAnmeldung(); return; }
+    if (fa === 'einstellungen') { zuDenEinstellungen(); return; }
+    if (fa === 'plan') { $('export-status').textContent = ''; zeigePlan(err); return; }
+    $('export-status').textContent = err?.status === 0 || err instanceof TypeError ? fehlerText({ status: 0 }) : fehlerText(err);
+  } finally {
+    knopf.removeAttribute('aria-busy');
+  }
+}
+
+// ---------- Einstellungen ----------
+function zeigeEinstellungen(e) {
+  zustand.einstellungen = e;
+  $('ein-laden').hidden = true;
+  $('ein-form').hidden = false;
+  $('beraternummer').value = e.beraternummer;
+  $('mandantennummer').value = e.mandantennummer;
+  for (const r of document.querySelectorAll('input[name="kontenrahmen"]')) r.checked = r.value === e.kontenrahmen;
+  for (const r of document.querySelectorAll('input[name="debitoren"]')) r.checked = r.value === e.debitoren;
+  $('zahlungen').checked = e.zahlungen;
+  const nurL = zustand.nurLesen;
+  for (const f of $('ein-form').querySelectorAll('input')) f.disabled = nurL;
+  $('ein-lesen').hidden = !nurL;
+}
+
+async function ladeEinstellungen() {
+  try {
+    zeigeEinstellungen(mapEinstellungen(await api('GET', PFADE.einstellungen)));
+  } catch (err) {
+    const a = fehlerArt(err);
+    if (a === 'abgemeldet') { zurAnmeldung(); return; }
+    $('ein-laden').hidden = true;
+    if (a === 'plan') { zeigePlan(err); $('einstellungen-karte').hidden = true; return; }
+    $('ein-fehler-laden').textContent = 'Die Einstellungen konnten gerade nicht geladen werden.';
+    $('ein-fehler-laden').hidden = false;
+  }
+}
+
+async function speichereEinstellungen(e) {
+  e.preventDefault();
+  if (zustand.nurLesen) return;
+  const f = $('ein-fehler');
+  f.hidden = true;
+  const werte = {
+    beraternummer: $('beraternummer').value,
+    mandantennummer: $('mandantennummer').value,
+    kontenrahmen: document.querySelector('input[name="kontenrahmen"]:checked')?.value,
+    debitoren: document.querySelector('input[name="debitoren"]:checked')?.value,
+    zahlungen: $('zahlungen').checked,
+  };
+  const fehler = pruefeNummern(werte);
+  for (const id of ['beraternummer', 'mandantennummer']) $(id).setAttribute('aria-invalid', fehler[id] ? 'true' : 'false');
+  const erster = Object.keys(fehler)[0];
+  if (erster) {
+    f.textContent = fehler[erster];
+    f.hidden = false;
+    $(erster).focus();
+    return;
+  }
+  const knopf = $('ein-knopf');
+  knopf.disabled = true;
+  knopf.setAttribute('aria-busy', 'true');
+  $('ein-status').textContent = '';
+  try {
+    const antwort = await api('PUT', PFADE.einstellungen, einstellungenKoerper(zustand.einstellungen?.roh, werte));
+    const neu = antwort ? mapEinstellungen(antwort) : mapEinstellungen(einstellungenKoerper(zustand.einstellungen?.roh, werte));
+    zeigeEinstellungen(neu);
+    $('ein-status').textContent = 'Gespeichert.';
+    if (neu.vollstaendig) $('export-status').textContent = '';
+  } catch (err) {
+    const a = fehlerArt(err);
+    if (a === 'abgemeldet') { zurAnmeldung(); return; }
+    if (a === 'plan') { zeigePlan(err); return; }
+    f.textContent = fehlerText(err);
+    f.hidden = false;
+  } finally {
+    knopf.disabled = false;
+    knopf.removeAttribute('aria-busy');
+  }
+}
+
+// ---------- Letzte Exporte ----------
+function zeitText(iso) {
+  const d = new Date(String(iso ?? ''));
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+}
+
+async function ladeExporte() {
+  try {
+    const liste = mapExporte(await api('GET', PFADE.exporte));
+    $('exporte-laden').hidden = true;
+    $('exporte-leer').hidden = liste.length > 0;
+    $('exporte').replaceChildren(...liste.slice(0, 10).map((x) => el('li', { klasse: 'r-verlauf-eintrag' }, [
+      el('span', { klasse: 'r-verlauf-haupt' }, [
+        el('span', { klasse: 'r-verlauf-was', text: x.von && x.bis ? `${datumText(x.von)} bis ${datumText(x.bis)}` : 'Export' }),
+        el('span', { klasse: 'k-klein', text: [zeitText(x.zeit), `${x.anzahl} ${x.anzahl === 1 ? 'Rechnung' : 'Rechnungen'}`, x.wer].filter(Boolean).join(' · ') }),
+      ]),
+      x.von && x.bis ? el('a', { klasse: 'r-mini-knopf r-mini-link', href: PFADE.export(x.von, x.bis), download: true, text: 'Erneut laden', 'aria-label': `Export ${datumText(x.von)} bis ${datumText(x.bis)} erneut laden` }) : null,
+    ])));
+  } catch (err) {
+    const a = fehlerArt(err);
+    if (a === 'abgemeldet') { zurAnmeldung(); return; }
+    $('exporte-laden').hidden = true;
+    $('exporte-leer').textContent = a === 'plan' ? 'Mit Saldwell Pro siehst du hier deine Exporte.' : 'Die Liste konnte gerade nicht geladen werden.';
+    $('exporte-leer').hidden = false;
+  }
+}
+
+// ---------- Start ----------
+for (const r of document.querySelectorAll('input[name="art"]')) r.addEventListener('change', () => zeitraumGeaendert({ sofort: true }));
+for (const id of ['monat', 'quartal', 'jahr', 'von', 'bis']) $(id).addEventListener('change', () => zeitraumGeaendert());
+$('export-laden').addEventListener('click', ladeExport);
+$('ein-form').addEventListener('submit', speichereEinstellungen);
+for (const id of ['beraternummer', 'mandantennummer']) {
+  $(id).addEventListener('input', () => {
+    const sauber = nurZiffern($(id).value).replace(/\D/g, '');
+    if (sauber !== $(id).value) $(id).value = sauber;
+    $(id).removeAttribute('aria-invalid');
+    $('ein-status').textContent = '';
+  });
+}
+
+async function start() {
+  tippsAktivieren();
+  fuelleAuswahl();
+  let ich;
+  try {
+    ich = await api('GET', PFADE.ich);
+  } catch (err) {
+    if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
+    $('laden').hidden = true;
+    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
+    $('fehler').hidden = false;
+    return;
+  }
+  if (!ich?.user) { zurAnmeldung(); return; }
+  $('email').textContent = ich.user.email ?? '';
+  zustand.nurLesen = nurLesen(ich) || document.documentElement.dataset.rolle === 'accountant';
+  $('laden').hidden = true;
+  $('bereiche').hidden = false;
+  $('inhalt').removeAttribute('aria-busy');
+  zeitraumGeaendert({ sofort: true });
+  await Promise.all([ladeEinstellungen(), ladeExporte()]);
+}
+
+start();

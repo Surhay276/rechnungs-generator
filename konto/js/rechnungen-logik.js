@@ -62,6 +62,9 @@ export function mapRechnung(r) {
       pausiert: ja(e.pausiert),
     },
     versendetAm: r?.sentAt ? text(r.sentAt) : '',
+    // Mahnungen (Pro): zuletzt verschickte Stufe 0 bis 3, automatische Mahnungen pausiert?
+    mahnstufe: Math.min(3, Math.max(0, ganz(r?.mahnstufe ?? r?.dunningLevel))),
+    mahnungPausiert: ja(r?.mahnungPausiert ?? r?.mahnungen?.pausiert ?? r?.dunningPaused),
   };
 }
 
@@ -201,9 +204,10 @@ export function versandKoerper({ an, kopieAnMich, betreff, nachricht, anhang }) 
 export function mapVerlauf(antwort) {
   // Server: { versand: [{ id, art, an, cc, betreff, ampel, status, fehler, automatisch, zeit }] }
   const liste = Array.isArray(antwort?.versand) ? antwort.versand : (Array.isArray(antwort?.verlauf) ? antwort.verlauf : []);
+  const arten = ['erinnerung', 'mahnung'];
   return liste.map((v) => ({
     id: text(v?.id),
-    art: (v?.art ?? v?.kind) === 'erinnerung' ? 'erinnerung' : 'rechnung',
+    art: arten.includes(v?.art ?? v?.kind) ? (v?.art ?? v?.kind) : 'rechnung',
     an: text(v?.an ?? v?.recipient),
     betreff: text(v?.betreff ?? v?.subject),
     ok: v?.status !== 'fehler',
@@ -419,3 +423,15 @@ export const hatOffenes = (r) => r.offenCent > 0 && r.status !== 'bezahlt' && r.
 
 /** „1 Rechnung“, „3 Rechnungen“. */
 export const anzahlText = (n) => `${n} ${n === 1 ? 'Rechnung' : 'Rechnungen'}`;
+
+// ---------- Rolle ----------
+/**
+ * Nur lesen (Steuerberater)? Aus GET /api/konto/ich: rechte.schreiben (Teil 1), sonst die Rolle der
+ * aktiven Firma. Fehlt beides, darf geschrieben werden (wie bisher).
+ */
+export function nurLesen(ich) {
+  if (ich?.rechte && typeof ich.rechte === 'object' && 'schreiben' in ich.rechte) return ich.rechte.schreiben === false;
+  const firmaId = ich?.company?.id;
+  const rolle = ich?.company?.role ?? ich?.rolle ?? (Array.isArray(ich?.firmen) ? ich.firmen.find((f) => f?.id === firmaId)?.role : undefined);
+  return rolle === 'accountant';
+}

@@ -10,7 +10,7 @@ const KONTO = join(REPO_ROOT, 'konto');
 const WEB = join(REPO_ROOT, 'web');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
 const HTML = lies(join(KONTO, 'rechnungen.html'));
-const JS = ['rechnungen.js', 'rechnungen-logik.js', 'rechnungen-dialoge.js', 'rechnungen-tipp.js'];
+const JS = ['rechnungen.js', 'rechnungen-logik.js', 'rechnungen-dialoge.js', 'rechnungen-tipp.js', 'rechnungen-mahnung.js', 'mahnung-logik.js'];
 const jsText = (name) => lies(join(KONTO, 'js', name));
 
 const cspMeta = (html) => html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1] ?? null;
@@ -38,15 +38,17 @@ test('rechnungen.html: CSP-Meta identisch zu web/index.html und konto/archiv.htm
   assert.equal(cspMeta(lies(join(KONTO, 'archiv.html'))), soll);
 });
 
-test('rechnungen.html: Grundgerüst, ein Modul-Skript, keine Inline-Skripte, Handler oder Styles', () => {
+test('rechnungen.html: Grundgerüst, Modul-Skripte (Firmenwahl und Seite), keine Inline-Skripte, Handler oder Styles', () => {
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Rechnungen · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-  assert.equal(skripte.length, 1);
-  assert.match(skripte[0][1], /type="module"/);
-  assert.match(skripte[0][1], /\ssrc="\/konto\/js\/rechnungen\.js"/);
-  assert.equal(skripte[0][2].trim(), '');
+  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/rechnungen.js']);
+  for (const m of skripte) {
+    assert.match(m[1], /type="module"/);
+    assert.equal(m[2].trim(), '');
+  }
+  assert.ok(HTML.indexOf('firmenwahl.js') < HTML.indexOf('</head>'), 'firmenwahl.js im head');
   assert.equal(HTML.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
   assert.doesNotMatch(HTML, /javascript:/i);
   assert.doesNotMatch(HTML, /\sstyle="/i, 'keine Inline-Styles');
@@ -60,6 +62,7 @@ test('rechnungen.html: Verweise und Imports existieren, gleiche Stile wie die an
   for (const soll of ['/konto/css/konto.css', '/konto/css/rechnungen.css', '/fonts/inter-var.woff2']) assert.ok(verweise.includes(soll), soll);
   for (const url of verweise) {
     assert.doesNotMatch(url, /^(?:https?:)?\/\//);
+    if (url === '/konto/js/firmenwahl.js' && !existsSync(dateiZu(url))) continue; // kommt aus Teil 5
     assert.ok(existsSync(dateiZu(url)), `${url} fehlt`);
   }
   for (const name of JS) {
@@ -73,14 +76,14 @@ test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', 
   const idsImHtml = [...HTML.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(new Set(idsImHtml).size, idsImHtml.length, 'doppelte IDs im HTML');
   const html = new Set(idsImHtml);
-  for (const name of ['rechnungen.js', 'rechnungen-dialoge.js']) {
+  for (const name of ['rechnungen.js', 'rechnungen-dialoge.js', 'rechnungen-mahnung.js']) {
     const js = jsText(name);
     const feste = [...js.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1]);
     assert.ok(feste.length > 10, `${name}: keine IDs gefunden`);
     for (const id of feste) assert.ok(html.has(id), `${name}: #${id} fehlt im HTML`);
   }
   // zusammengesetzte IDs: Plan-Hinweise und Filterzahlen
-  for (const praefix of ['senden', 'frage']) {
+  for (const praefix of ['senden', 'frage', 'mahnung', 'me']) {
     for (const teil of ['plan', 'plan-text', 'plan-link', 'fehler']) assert.ok(html.has(`${praefix}-${teil}`), `${praefix}-${teil}`);
   }
   assert.ok(html.has('zahlung-fehler'));
@@ -93,12 +96,11 @@ test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', 
 });
 
 test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Link zum Editor', () => {
-  for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
+  for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung', 'dlg-mahn-einst']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
   assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
   assert.match(HTML, /id="ampel"[^>]*aria-live="polite"/);
   assert.match(HTML, /<div class="r-leer" id="liste-leer" hidden>[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/">Neue Rechnung schreiben<\/a>/);
   assert.match(HTML, /type="checkbox" role="switch"/);
-  assert.match(HTML, /bald mit Pro/);
   // Info-Knopf: gleiches Symbol wie in der App (Kreis mit i)
   assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/><path d="M12 16v-4M12 8h\.01"\/><\/svg>/);
 });
@@ -106,7 +108,7 @@ test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Li
 test('Skripte: Anmeldung, API über api.js, Berliner Zeit', () => {
   const haupt = jsText('rechnungen.js');
   assert.match(haupt, /anmelden\.html\?weiter=\/konto\/rechnungen\.html/);
-  for (const name of ['rechnungen.js', 'rechnungen-dialoge.js']) {
+  for (const name of ['rechnungen.js', 'rechnungen-dialoge.js', 'rechnungen-mahnung.js']) {
     assert.match(jsText(name), /import \{ api \} from '\.\/api\.js'/, `${name}: schreibt nicht über api.js`);
     assert.doesNotMatch(jsText(name), /\bfetch\(/, `${name}: fetch direkt statt api.js`);
     assert.doesNotMatch(jsText(name), /'\/api\//, `${name}: API-Pfade gehören in rechnungen-logik.js`);
@@ -133,6 +135,9 @@ test('Logik-Modul ist frei von DOM und Gleitkomma-Rechnung mit Geld', () => {
   const js = jsText('rechnungen-logik.js');
   assert.doesNotMatch(js, /\bdocument\b|\bwindow\b|\blocalStorage\b/);
   assert.doesNotMatch(js, /parseFloat|toFixed/);
+  const mahn = jsText('mahnung-logik.js');
+  assert.doesNotMatch(mahn, /\bdocument\b|\bwindow\b|\blocalStorage\b/);
+  assert.doesNotMatch(mahn, /parseFloat|toFixed/);
 });
 
 // ---------- Logik ----------
@@ -190,6 +195,7 @@ test('mapZahlstatus: Felder der API auf feste Namen, Summen je Währung', () => 
     clientId: 'c/1', nummer: 'RE-2026-0042', kunde: 'Bäckerei Hoffmann', datum: '2026-11-02', faellig: '2026-11-16',
     bruttoCent: 119000, bezahltCent: 19000, offenCent: 100000, waehrung: 'EUR', status: 'ueberfaellig', tageUeberfaellig: 18,
     erinnerungen: { anzahl: 2, letzte: '2026-11-30', naechste: '2026-12-07', pausiert: false }, versendetAm: '2026-11-02T09:14:00.000Z',
+    mahnstufe: 0, mahnungPausiert: false,
   });
   const zweite = d.rechnungen[1];
   assert.equal(zweite.status, 'keiner');
@@ -313,4 +319,148 @@ test('Fehler einordnen: 401, 402, 422 Ampel, 502 Mail, Netz', () => {
   assert.equal(L.upgradeUrl({ upgradeUrl: 'https://saldwell.de/preise?x=1' }), 'https://saldwell.de/preise?x=1');
   assert.equal(L.upgradeUrl({ upgradeUrl: 'javascript:alert(1)' }), L.UPGRADE_URL_STANDARD);
   assert.equal(L.upgradeUrl(null), L.UPGRADE_URL_STANDARD);
+});
+
+// ---------- Mahnungen (Phase G, Teil 6) ----------
+const M = await import('../../konto/js/mahnung-logik.js');
+
+test('Mahnungen: Dialoge, Einstellungen neben den Erinnerungen, Info-Knöpfe zu § 288 BGB und Gebühren', () => {
+  assert.match(HTML, /id="mahn-einst-oeffnen"/);
+  assert.ok(HTML.indexOf('id="erinnerungen-karte"') < HTML.indexOf('id="mahn-zeile"'), 'Mahnungen stehen in der Erinnerungs-Karte');
+  assert.match(HTML, /aria-label="Info: Verzugszinsen" data-tip="[^"]*§ 288 BGB[^"]*"/);
+  assert.match(HTML, /aria-label="Info: Gebühr" data-tip="[^"]*echte Kosten[^"]*"/);
+  assert.match(HTML, /id="mahnung-vorschau"[^>]*target="_blank" rel="noopener"/);
+  for (const id of ['me-aktiv', 'me-zinsen', 'me-pauschale', 'me-kopie', 'me-ziel', 'me-tage-1', 'me-tage-3', 'me-gebuehr-1', 'me-gebuehr-3']) {
+    assert.match(HTML, new RegExp(`id="${id}"`), id);
+  }
+  assert.match(HTML, /id="verlauf-mahnungen"/);
+});
+
+test('Rolle accountant: schreibende Knöpfe tragen data-schreibt (statisch und dynamisch)', () => {
+  for (const id of ['senden-knopf', 'zahlung-knopf', 'frage-knopf', 'mahnung-knopf', 'me-knopf']) {
+    assert.match(HTML, new RegExp(`id="${id}"[^>]*\\sdata-schreibt`), id);
+  }
+  assert.match(HTML, /class="[^"]*r-neu"[^>]*data-schreibt/, 'Neue Rechnung');
+  const haupt = jsText('rechnungen.js');
+  // Menüpunkte und Schnellknöpfe
+  assert.match(haupt, /'data-schreibt': a\.schreibt/);
+  assert.equal((haupt.match(/r-schnell', 'aria-label': .*'data-schreibt': true \}/g) ?? []).length, 2);
+  for (const t of ['Zahlung erfassen', 'Als bezahlt markieren', 'Erinnerung senden', 'Mahnung senden']) {
+    assert.match(haupt, new RegExp(`text: '${t}', los: [^}]*schreibt: true`), t);
+  }
+  assert.match(jsText('rechnungen-dialoge.js'), /'r-mini-knopf', 'data-schreibt': true/, 'Zahlung löschen');
+  assert.match(haupt, /nurLesen\(ich\)/);
+});
+
+test('mapZahlstatus: Mahnstufe 0 bis 3 und Pause', () => {
+  const r = (x) => L.mapRechnung({ ...API_RECHNUNG, ...x });
+  assert.equal(r({ mahnstufe: 2 }).mahnstufe, 2);
+  assert.equal(r({ mahnstufe: '1' }).mahnstufe, 1);
+  assert.equal(r({ mahnstufe: 9 }).mahnstufe, 3);
+  assert.equal(r({ mahnstufe: null }).mahnstufe, 0);
+  assert.equal(r({ mahnungPausiert: true }).mahnungPausiert, true);
+  assert.equal(r({ mahnungen: { pausiert: 1 } }).mahnungPausiert, true);
+  assert.equal(L.mapVerlauf({ versand: [{ id: 'm', art: 'mahnung', zeit: '2026-12-01T10:00:00Z' }] })[0].art, 'mahnung');
+});
+
+test('nurLesen: rechte.schreiben, sonst Rolle der aktiven Firma', () => {
+  assert.equal(L.nurLesen({ rechte: { schreiben: false } }), true);
+  assert.equal(L.nurLesen({ rechte: { schreiben: true }, company: { role: 'accountant' } }), false);
+  assert.equal(L.nurLesen({ company: { id: 'a', role: 'accountant' } }), true);
+  assert.equal(L.nurLesen({ company: { id: 'a' }, firmen: [{ id: 'a', role: 'accountant' }] }), true);
+  assert.equal(L.nurLesen({ company: { id: 'a' }, firmen: [{ id: 'a', role: 'member' }] }), false);
+  assert.equal(L.nurLesen({ user: {} }), false);
+  assert.equal(L.nurLesen(null), false);
+});
+
+test('Mahnung: Pfade, Texte, Satz in Basispunkten', () => {
+  assert.equal(M.PFADE.einstellungen, '/api/mahnungen/einstellungen');
+  assert.equal(M.PFADE.mahnung('a/b'), '/api/mahnungen/a%2Fb');
+  assert.equal(M.PFADE.vorschau('a'), '/api/mahnungen/a/vorschau.pdf');
+  assert.equal(M.PFADE.pdf('a', 'n 1'), '/api/mahnungen/a/n%201/pdf');
+  assert.equal(M.PFADE.pause('a'), '/api/mahnungen/a/pause');
+  assert.equal(M.stufeText(1), '1. Mahnung');
+  assert.equal(M.stufeText(3), '3. Mahnung');
+  assert.equal(M.stufeText(0), '');
+  assert.equal(M.satzText(1052), '10,52 %');
+  assert.equal(M.satzText(905), '9,05 %');
+  assert.equal(M.satzText(0), '0,00 %');
+  assert.equal(M.tagNach('2026-02-28'), '2026-03-01');
+  assert.equal(M.tagNach('2028-02-28'), '2028-02-29', 'Schaltjahr');
+  assert.equal(M.tagNach('2026-12-31'), '2027-01-01');
+  assert.equal(M.tagNach('kaputt'), undefined);
+});
+
+test('mapMahnung: nächste Stufe mit Zinsen, Pauschale, Gebühr, Summe und Verlauf', () => {
+  const d = M.mapMahnung({
+    stufe: 1, pausiert: false,
+    naechste: { stufe: 2, offen: 100000, zinsen: 1234, satzBp: 1052, pauschale: 4000, gebuehr: 250, summe: 105484, zahlbarBis: '2026-12-11', ab: '2026-12-01' },
+    verlauf: [
+      { id: 'n1', stufe: 1, zeit: '2026-11-20T09:00:00Z', summe: 100500, automatisch: true },
+      { id: 'n0', level: 1, createdAt: '2026-11-25T09:00:00Z', totalCents: '1', status: 'fehler' },
+    ],
+  }, { heute: '2026-12-04', faellig: '2026-11-16' });
+  assert.deepEqual(d.naechste, {
+    stufe: 2, offen: 100000, zinsen: 1234, satzBp: 1052, zinsVon: '2026-11-17', zinsBis: '2026-12-04', zinsHinweis: '',
+    pauschale: 4000, gebuehr: 250, summe: 105484, zahlbarBis: '2026-12-11', ab: '2026-12-01', waehrung: 'EUR',
+  });
+  assert.equal(M.zinsText(d.naechste), '10,52 % vom 17.11.2026 bis 04.12.2026');
+  assert.deepEqual(d.verlauf.map((v) => [v.id, v.stufe, v.ok, v.automatisch, v.summe]), [['n0', 1, false, false, 1], ['n1', 1, true, true, 100500]]);
+  assert.equal(d.stufe, 1);
+  // Summe fehlt: aus den Teilen in ganzen Cent
+  assert.equal(M.mapMahnung({ naechste: { offen: 100, zinsen: 2, pauschale: 0, gebuehr: 3 } }).naechste.summe, 105);
+  // Alle Stufen verschickt
+  assert.equal(M.mapMahnung({ stufe: 3, naechste: null }).naechste, null);
+  assert.equal(M.mapMahnung(null).naechste, null);
+  // Server nennt den Zeitraum selbst
+  const z = M.mapMahnung({ naechste: { zinsenVon: '2026-11-20', zinsenBis: '2026-12-01', hinweis: 'Satz geschätzt' } }, { heute: '2026-12-04', faellig: '2026-11-16' });
+  assert.equal(z.naechste.zinsVon, '2026-11-20');
+  assert.equal(z.naechste.zinsBis, '2026-12-01');
+  assert.equal(z.naechste.zinsHinweis, 'Satz geschätzt');
+});
+
+test('Mahnung: Anfragekörper senden und pausieren', () => {
+  assert.deepEqual(M.sendenKoerper({ an: '  ', nachricht: '' }), {});
+  assert.deepEqual(M.sendenKoerper({ an: ' a@b.de ', nachricht: 'Hallo', sprache: 'en' }), { an: 'a@b.de', nachricht: 'Hallo', sprache: 'en' });
+  assert.deepEqual(M.sendenKoerper({ sprache: 'fr' }), {});
+  assert.deepEqual(M.pauseKoerper(1), { pausiert: true });
+  assert.deepEqual(M.pauseKoerper(false), { pausiert: false });
+});
+
+test('Mahnung: Einstellungen lesen, prüfen und schreiben (Gebühr in Cent, ohne Gleitkomma)', () => {
+  const e = M.mapEinstellungen({ mahnungen: { aktiv: 1, stufen: [{ tage: 10, gebuehrCents: 0 }, { tage: '20', gebuehrCents: 250 }, { tage: 999, gebuehrCents: 99999 }], zinsen: false, zahlungszielTage: 0, kopieAnMich: true, sprache: 'tr' }, funktionen: { mahnungen: false } });
+  assert.deepEqual(e, {
+    aktiv: true, stufen: [{ tage: 10, gebuehrCents: 0 }, { tage: 20, gebuehrCents: 250 }, { tage: 180, gebuehrCents: 10000 }],
+    zinsen: false, pauschale: true, zahlungszielTage: 1, kopieAnMich: true, sprache: 'tr', erlaubt: false,
+  });
+  const leer = M.mapEinstellungen({});
+  assert.equal(leer.aktiv, false, 'Standard aus');
+  assert.deepEqual(leer.stufen.map((s) => s.tage), [14, 28, 42]);
+  assert.equal(leer.zahlungszielTage, 7);
+  assert.equal(leer.erlaubt, true);
+
+  const ok = M.pruefeEinstellungen({ aktiv: true, stufen: [{ tage: '14', gebuehr: '' }, { tage: '28', gebuehr: '2,50' }, { tage: '42', gebuehr: '5' }], zinsen: true, pauschale: false, zahlungsziel: '10', kopieAnMich: false, sprache: 'de' });
+  assert.deepEqual(ok.werte.stufen, [{ tage: 14, gebuehrCents: 0 }, { tage: 28, gebuehrCents: 250 }, { tage: 42, gebuehrCents: 500 }]);
+  assert.deepEqual(M.einstellungenKoerper(ok.werte), { mahnungen: {
+    aktiv: true, stufen: [{ tage: 14, gebuehrCents: 0 }, { tage: 28, gebuehrCents: 250 }, { tage: 42, gebuehrCents: 500 }],
+    zinsen: true, pauschale: false, zahlungszielTage: 10, sprache: 'de', kopieAnMich: false,
+  } });
+  const fall = (stufen, ziel = '7') => M.pruefeEinstellungen({ stufen, zahlungsziel: ziel });
+  assert.equal(fall([{ tage: '14' }, { tage: '10' }, { tage: '42' }]).feld, 'tage-2', 'Stufen aufsteigend');
+  assert.equal(fall([{ tage: '0' }, { tage: '10' }, { tage: '42' }]).feld, 'tage-1');
+  assert.equal(fall([{ tage: '14', gebuehr: '100,01' }, { tage: '28' }, { tage: '42' }]).feld, 'gebuehr-1');
+  assert.equal(fall([{ tage: '14', gebuehr: 'abc' }, { tage: '28' }, { tage: '42' }]).feld, 'gebuehr-1');
+  assert.equal(fall([{ tage: '14' }, { tage: '28' }, { tage: '42' }], '0').feld, 'ziel');
+  assert.equal(M.gebuehrAlsEingabe(0), '');
+  assert.equal(M.gebuehrAlsEingabe(250), '2,50');
+  assert.equal(M.einstellungenKurz(leer), 'Automatische Mahnungen sind aus.');
+  assert.equal(M.einstellungenKurz({ ...leer, aktiv: true }), 'Automatisch nach 14, 28 und 42 Tagen.');
+});
+
+test('kannMahnen: nur versendete, überfällige Rechnungen mit offenem Betrag', () => {
+  const basis = L.mapRechnung(API_RECHNUNG);
+  assert.ok(M.kannMahnen(basis));
+  assert.ok(!M.kannMahnen({ ...basis, versendetAm: '' }));
+  assert.ok(!M.kannMahnen({ ...basis, status: 'offen' }));
+  assert.ok(!M.kannMahnen({ ...basis, offenCent: 0 }));
 });
