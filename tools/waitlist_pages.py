@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""Erzeugt die statischen Seiten der Warteliste (DE, EN, TR): Formular, Mail prüfen, bestätigt, abgemeldet, Fehler.
+
+Aufruf im Repo-Ordner:  python3 tools/waitlist_pages.py
+Header und Footer entsprechen de/index.html (Stand 04.12.2026). Texte hier ändern, dann neu erzeugen.
+"""
+from html import escape
+from pathlib import Path
+import json
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://saldwell.com"
+
+PATHS = {
+    "de": {"form": "/de/warteliste/", "check": "/de/warteliste/pruefen/", "confirmed": "/de/warteliste/bestaetigt/", "unsubscribed": "/de/warteliste/abgemeldet/", "error": "/de/warteliste/fehler/"},
+    "en": {"form": "/waitlist/", "check": "/waitlist/check/", "confirmed": "/waitlist/confirmed/", "unsubscribed": "/waitlist/unsubscribed/", "error": "/waitlist/error/"},
+    "tr": {"form": "/tr/bekleme-listesi/", "check": "/tr/bekleme-listesi/kontrol/", "confirmed": "/tr/bekleme-listesi/onaylandi/", "unsubscribed": "/tr/bekleme-listesi/cikis/", "error": "/tr/bekleme-listesi/hata/"},
+}
+HOME = {"de": "/de/", "en": "/", "tr": "/tr/"}
+LOCALE = {"de": "de_DE", "en": "en_GB", "tr": "tr_TR"}
+FLAG = {"de": "flag-de.svg", "en": "flag-gb.svg", "tr": "flag-tr.svg"}
+LANG_NAME = {"de": "Deutsch", "en": "English", "tr": "Türkçe"}
+
+UI = {
+    "de": {
+        "skip": "Zum Inhalt springen", "home": "Saldwell Startseite", "mainnav": "Hauptnavigation",
+        "nav": [("funktionen", "Funktionen"), ("e-rechnung", "E-Rechnung"), ("preise", "Preise"), ("faq", "FAQ"), ("kontakt", "Kontakt")],
+        "navcta": "Kostenlos Rechnung schreiben", "headcta": "Kostenlos starten", "langlabel": "Sprache wählen: Deutsch",
+        "theme": "Dunkles Design einschalten", "menu": "Menü öffnen",
+        "claim": "Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.", "pages": "Seiten", "legal": "Rechtliches",
+        "foot": [("funktionen", "Funktionen"), ("preise", "Preise"), ("faq", "FAQ"), ("kontakt", "Kontakt")], "toapp": "Zur App",
+        "imprint": "Impressum", "privacy": "Datenschutz",
+    },
+    "en": {
+        "skip": "Skip to content", "home": "Saldwell home", "mainnav": "Main navigation",
+        "nav": [("funktionen", "Features"), ("e-rechnung", "E-invoicing"), ("preise", "Pricing"), ("faq", "FAQ"), ("kontakt", "Contact")],
+        "navcta": "Write an invoice for free", "headcta": "Start for free", "langlabel": "Choose language: English",
+        "theme": "Switch to dark mode", "menu": "Open menu",
+        "claim": "Invoices under German law and EU standard. Made in Berlin.", "pages": "Pages", "legal": "Legal",
+        "foot": [("funktionen", "Features"), ("preise", "Pricing"), ("faq", "FAQ"), ("kontakt", "Contact")], "toapp": "Open the app",
+        "imprint": "Legal notice (German)", "privacy": "Privacy policy (German)",
+    },
+    "tr": {
+        "skip": "İçeriğe geç", "home": "Saldwell ana sayfa", "mainnav": "Ana menü",
+        "nav": [("funktionen", "Özellikler"), ("e-rechnung", "E-fatura"), ("preise", "Fiyatlar"), ("faq", "FAQ"), ("kontakt", "İletişim")],
+        "navcta": "Ücretsiz fatura oluştur", "headcta": "Ücretsiz başla", "langlabel": "Dil seç: Türkçe",
+        "theme": "Koyu temayı aç", "menu": "Menüyü aç",
+        "claim": "Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.", "pages": "Sayfalar", "legal": "Yasal",
+        "foot": [("funktionen", "Özellikler"), ("preise", "Fiyatlar"), ("faq", "FAQ"), ("kontakt", "İletişim")], "toapp": "Uygulamaya git",
+        "imprint": "Künye (Almanca)", "privacy": "Gizlilik (Almanca)",
+    },
+}
+
+ARROW = '<svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>'
+CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>'
+
+# --- Texte der Formularseite -------------------------------------------------------------------
+FORM = {
+    "de": {
+        "title": "Warteliste für Saldwell Plus und Pro | Saldwell",
+        "desc": "Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung.",
+        "ogtitle": "Warteliste für Saldwell Plus und Pro",
+        "pill": "Plus und Pro sind in Vorbereitung",
+        "h1": "Sei dabei, wenn Plus und Pro starten.",
+        "lead": "Trag dich ein. Wir schreiben dir, sobald es losgeht. Die kostenlose Version kannst du schon heute nutzen.",
+        "founder_label": "Gründerpreis",
+        # FREIGABE durch Surhay: Formulierung Gründerpreis
+        "founder": "Die ersten 100 bestätigten Einträge sichern sich den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
+        "count": "{n} von 100 Gründerplätzen vergeben", "count_full": "Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.",
+        "plans_h": "Was dich erwartet",
+        "plus_price": "8,99 € im Monat oder 74,99 € im Jahr", "pro_price": "17,99 € im Monat oder 149,99 € im Jahr",
+        "plus_for": "Für Selbstständige, die Zeit sparen wollen.", "pro_for": "Für Teams und mehrere Firmen.",
+        "plus_list": ["Direkt per E-Mail senden", "Sehen, wer schon bezahlt hat", "Angebote und automatische Erinnerungen", "Sicheres Online-Archiv für 8 Jahre"],
+        "pro_list": ["Alles aus Plus", "Bis zu 3 Nutzer und 3 Firmen", "Zugang für deinen Steuerberater", "Mahnungen automatisch"],
+        "vat": "Alle Preise zzgl. USt. Monatlich kündbar.",
+        "form_h": "Auf die Warteliste",
+        "email": "E-Mail",
+        "plan_q": "Welcher Plan interessiert dich?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Noch unsicher")],
+        "bill_q": "Wie möchtest du zahlen?", "bill_opts": [("yearly", "Jährlich"), ("monthly", "Monatlich")],
+        "consent": 'Ich möchte auf die Warteliste. Ich bin einverstanden, dass Saldwell meine E-Mail-Adresse speichert, um mich über den Start von Plus und Pro und den Gründerpreis zu informieren. Abmelden geht jederzeit über den Link in jeder E-Mail. Mehr in der <a href="/datenschutz.html#warteliste">Datenschutzerklärung</a>.',
+        "submit": "Auf die Warteliste",
+        "note": "Du bekommst gleich eine E-Mail mit einem Link. Erst nach dem Klick stehst du auf der Liste.",
+        "msgs": {
+            "ok": "Fast geschafft! Bitte bestätige den Link in deiner E-Mail.",
+            "email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+            "consent": "Bitte bestätige noch die Einwilligung.",
+            "rate": "Zu viele Versuche in kurzer Zeit. Bitte versuch es später noch einmal.",
+            "err": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an service@surhay.de.",
+            "sending": "Wird gesendet …",
+        },
+        "faq_h": "Gut zu wissen",
+        "faq": [
+            ("Kostet die Warteliste etwas?", "Nein. Du gehst keine Verpflichtung ein. Ein Abo schließt du später nur ab, wenn du es selbst möchtest."),
+            ("Wie funktioniert der Gründerpreis?", "Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach."),
+            ("Was passiert mit meiner E-Mail-Adresse?", "Wir nutzen sie nur für Nachrichten zum Start von Plus und Pro. Mit einem Klick auf den Abmeldelink in jeder Mail löschen wir sie."),
+            ("Kann ich Saldwell schon jetzt nutzen?", "Ja. Die kostenlose Version läuft im Browser, ohne Anmeldung. Deine Daten nimmst du später mit."),
+        ],
+        "free_cta": "Kostenlos Rechnung schreiben",
+    },
+    "en": {
+        "title": "Waitlist for Saldwell Plus and Pro | Saldwell",
+        "desc": "Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups get the founder price: Plus for €4.99 a month, billed yearly.",
+        "ogtitle": "Waitlist for Saldwell Plus and Pro",
+        "pill": "Plus and Pro are in preparation",
+        "h1": "Be there when Plus and Pro launch.",
+        "lead": "Join the list and we will email you when they are ready. The free version already works today.",
+        "founder_label": "Founder price",
+        "founder": "The first 100 confirmed sign-ups get the founder price: Plus for €4.99 a month, billed yearly, for good.",
+        "count": "{n} of 100 founder spots taken", "count_full": "All 100 founder spots are taken. You can still join the waitlist.",
+        "plans_h": "What to expect",
+        "plus_price": "€8.99 a month or €74.99 a year", "pro_price": "€17.99 a month or €149.99 a year",
+        "plus_for": "For freelancers who want to save time.", "pro_for": "For teams and several businesses.",
+        "plus_list": ["Send straight by email", "See who has already paid", "Quotes and automatic reminders", "Secure online archive for 8 years"],
+        "pro_list": ["Everything in Plus", "Up to 3 users and 3 businesses", "Access for your tax adviser", "Automatic payment reminders"],
+        "vat": "All prices plus VAT. Cancel monthly.",
+        "form_h": "Join the waitlist",
+        "email": "Email",
+        "plan_q": "Which plan are you interested in?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Not sure yet")],
+        "bill_q": "How would you like to pay?", "bill_opts": [("yearly", "Yearly"), ("monthly", "Monthly")],
+        "consent": 'I want to join the waitlist. I agree that Saldwell stores my email address to tell me about the launch of Plus and Pro and the founder price. I can unsubscribe at any time with the link in every email. Details in the <a href="/datenschutz.html#warteliste">privacy policy (German)</a>.',
+        "submit": "Join the waitlist",
+        "note": "We will send you an email with a link. You are only on the list after you click it.",
+        "msgs": {
+            "ok": "Almost done! Please confirm the link in your email.",
+            "email": "Please enter a valid email address.",
+            "consent": "Please tick the consent box.",
+            "rate": "Too many attempts in a short time. Please try again later.",
+            "err": "Sorry, that didn’t work. Please try again later or email us at service@surhay.de.",
+            "sending": "Sending …",
+        },
+        "faq_h": "Good to know",
+        "faq": [
+            ("Does the waitlist cost anything?", "No. You are not committing to anything. You only take out a subscription later if you want to."),
+            ("How does the founder price work?", "The first 100 sign-ups with a confirmed email address get Plus for €4.99 a month, billed yearly, for good. If someone unsubscribes, the next sign-up moves up."),
+            ("What happens to my email address?", "We only use it for news about the launch of Plus and Pro. One click on the unsubscribe link in any email deletes it."),
+            ("Can I use Saldwell now?", "Yes. The free version runs in your browser, no sign-up needed. You can take your data with you later."),
+        ],
+        "free_cta": "Write an invoice for free",
+    },
+    "tr": {
+        "title": "Saldwell Plus ve Pro için bekleme listesi | Saldwell",
+        "desc": "Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 4,99 €, yıllık ödemeyle.",
+        "ogtitle": "Saldwell Plus ve Pro için bekleme listesi",
+        "pill": "Plus ve Pro hazırlanıyor",
+        "h1": "Plus ve Pro başladığında haberin olsun.",
+        "lead": "Listeye katıl, hazır olduklarında sana e-posta gönderelim. Ücretsiz sürümü bugün kullanabilirsin.",
+        "founder_label": "Kurucu fiyatı",
+        "founder": "Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 4,99 €, yıllık ödemeyle, kalıcı olarak.",
+        "count": "100 kurucu yerinden {n} tanesi doldu", "count_full": "100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.",
+        "plans_h": "Seni neler bekliyor",
+        "plus_price": "Ayda 8,99 € ya da yılda 74,99 €", "pro_price": "Ayda 17,99 € ya da yılda 149,99 €",
+        "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.", "pro_for": "Ekipler ve birden fazla firma için.",
+        "plus_list": ["Doğrudan e-postayla gönder", "Kimin ödediğini gör", "Teklifler ve otomatik hatırlatmalar", "8 yıl güvenli çevrimiçi arşiv"],
+        "pro_list": ["Plus’taki her şey", "3 kullanıcıya ve 3 firmaya kadar", "Mali müşavirin için erişim", "Otomatik ödeme hatırlatmaları"],
+        "vat": "Tüm fiyatlara KDV eklenir. Aylık iptal edilebilir.",
+        "form_h": "Bekleme listesine katıl",
+        "email": "E-posta",
+        "plan_q": "Hangi plan ilgini çekiyor?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Henüz emin değilim")],
+        "bill_q": "Nasıl ödemek istersin?", "bill_opts": [("yearly", "Yıllık"), ("monthly", "Aylık")],
+        "consent": 'Bekleme listesine katılmak istiyorum. Saldwell’in Plus ve Pro’nun başlangıcı ve kurucu fiyatı hakkında bilgi vermek için e-posta adresimi saklamasını kabul ediyorum. Her e-postadaki bağlantıyla istediğim zaman listeden çıkabilirim. Ayrıntılar <a href="/datenschutz.html#warteliste">gizlilik politikasında (Almanca)</a>.',
+        "submit": "Listeye katıl",
+        "note": "Sana bir bağlantı içeren bir e-posta göndereceğiz. Listeye ancak tıkladıktan sonra eklenirsin.",
+        "msgs": {
+            "ok": "Neredeyse bitti! Lütfen e-postandaki bağlantıyı onayla.",
+            "email": "Lütfen geçerli bir e-posta adresi gir.",
+            "consent": "Lütfen onay kutusunu işaretle.",
+            "rate": "Kısa sürede çok fazla deneme. Lütfen daha sonra tekrar dene.",
+            "err": "Maalesef olmadı. Lütfen daha sonra tekrar dene ya da service@surhay.de adresine yaz.",
+            "sending": "Gönderiliyor …",
+        },
+        "faq_h": "Bilmekte fayda var",
+        "faq": [
+            ("Bekleme listesi ücretli mi?", "Hayır. Hiçbir yükümlülüğe girmiyorsun. Abonelik ancak sonra sen istersen başlar."),
+            ("Kurucu fiyatı nasıl işliyor?", "E-posta adresini onaylayan ilk 100 kayıt Plus’ı ayda 4,99 €’ya alır, yıllık ödemeyle, kalıcı olarak. Biri listeden çıkarsa sıradaki kayıt yer kazanır."),
+            ("E-posta adresime ne olacak?", "Onu yalnızca Plus ve Pro’nun başlangıcıyla ilgili haberler için kullanırız. Her e-postadaki çıkış bağlantısına tek tıkla onu sileriz."),
+            ("Saldwell’i şimdiden kullanabilir miyim?", "Evet. Ücretsiz sürüm tarayıcıda, kayıt olmadan çalışır. Verilerini daha sonra yanında götürürsün."),
+        ],
+        "free_cta": "Ücretsiz fatura oluştur",
+    },
+}
+
+# Fehlertexte für Formularfehler ohne JavaScript (Weiterleitung auf #fehler-<code>, per CSS :target sichtbar)
+NOJS_ERRORS = {"email": "email", "consent": "consent", "rate": "rate", "plan": "err", "send": "err", "server": "err", "origin": "err", "method": "err"}
+
+# --- Texte der Unterseiten ---------------------------------------------------------------------
+SUB = {
+    "de": {
+        "check": ("Bitte prüfe dein Postfach | Saldwell", "Fast geschafft.", ["Bitte bestätige den Link in deiner E-Mail. Erst dann stehst du auf der Warteliste.", "Keine Mail da? Schau im Spam-Ordner nach. Der Link gilt 7 Tage."]),
+        "confirmed": ("Du bist auf der Warteliste | Saldwell", "Du bist auf der Warteliste.", ["Wir schreiben dir, sobald Plus und Pro starten. Bis dahin kannst du Saldwell kostenlos nutzen."]),
+        # FREIGABE durch Surhay: Formulierung Gründerplatz
+        "rank": "Du bist Nummer {n} von 100. Damit hast du dir den Gründerpreis gesichert: Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
+        "unsubscribed": ("Du bist abgemeldet | Saldwell", "Du bist abgemeldet.", ["Wir haben deine E-Mail-Adresse von der Warteliste gelöscht. Du bekommst dazu keine Mails mehr von uns."]),
+        "error": ("Link funktioniert nicht | Saldwell", "Dieser Link funktioniert nicht.", ["Vielleicht ist er abgelaufen (Bestätigungslinks gelten 7 Tage) oder wurde nicht vollständig kopiert. Trag dich einfach noch einmal ein."]),
+        "server": "Gerade gibt es ein technisches Problem. Bitte versuch es später noch einmal.",
+        "again": "Noch einmal eintragen", "back": "Zur Startseite",
+    },
+    "en": {
+        "check": ("Please check your inbox | Saldwell", "Almost done.", ["Please confirm the link in your email. Only then are you on the waitlist.", "No email? Check your spam folder. The link is valid for 7 days."]),
+        "confirmed": ("You are on the waitlist | Saldwell", "You are on the waitlist.", ["We will email you as soon as Plus and Pro launch. Until then you can use Saldwell for free."]),
+        "rank": "You are number {n} of 100. That means you have secured the founder price: Plus for €4.99 a month, billed yearly, for good.",
+        "unsubscribed": ("You have unsubscribed | Saldwell", "You have unsubscribed.", ["We have deleted your email address from the waitlist. You will not get any more emails from us about it."]),
+        "error": ("This link does not work | Saldwell", "This link does not work.", ["It may have expired (confirmation links are valid for 7 days) or was not copied completely. Just sign up again."]),
+        "server": "There is a technical problem right now. Please try again later.",
+        "again": "Sign up again", "back": "Back to the home page",
+    },
+    "tr": {
+        "check": ("Lütfen e-postanı kontrol et | Saldwell", "Neredeyse bitti.", ["Lütfen e-postandaki bağlantıyı onayla. Ancak o zaman bekleme listesinde olursun.", "E-posta gelmedi mi? Spam klasörüne bak. Bağlantı 7 gün geçerlidir."]),
+        "confirmed": ("Bekleme listesindesin | Saldwell", "Bekleme listesindesin.", ["Plus ve Pro başlar başlamaz sana yazacağız. O zamana kadar Saldwell’i ücretsiz kullanabilirsin."]),
+        "rank": "Sıran: {n} / 100. Böylece kurucu fiyatını güvenceye aldın: Plus ayda 4,99 €, yıllık ödemeyle, kalıcı olarak.",
+        "unsubscribed": ("Listeden çıktın | Saldwell", "Listeden çıktın.", ["E-posta adresini bekleme listesinden sildik. Bu konuda bizden artık e-posta almayacaksın."]),
+        "error": ("Bu bağlantı çalışmıyor | Saldwell", "Bu bağlantı çalışmıyor.", ["Süresi dolmuş olabilir (onay bağlantıları 7 gün geçerlidir) ya da eksik kopyalanmış olabilir. Listeye yeniden katılabilirsin."]),
+        "server": "Şu anda teknik bir sorun var. Lütfen daha sonra tekrar dene.",
+        "again": "Yeniden katıl", "back": "Ana sayfaya dön",
+    },
+}
+
+
+def head(lang, page, title, desc, index):
+    url = SITE + PATHS[lang][page]
+    alts = "\n".join(f'  <link rel="alternate" hreflang="{l}" href="{SITE}{PATHS[l][page]}">' for l in ("de", "en", "tr"))
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title)}</title>
+  <meta name="description" content="{escape(desc)}">
+  <meta name="robots" content="{'index, follow' if index else 'noindex, follow'}">
+  <link rel="canonical" href="{url}">
+{alts}
+  <link rel="alternate" hreflang="x-default" href="{SITE}{PATHS['en'][page]}">
+  <meta name="theme-color" content="#0F6E63">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="{LOCALE[lang]}">
+  <meta property="og:site_name" content="Saldwell">
+  <meta property="og:title" content="{escape(title.split(' | ')[0])}">
+  <meta property="og:description" content="{escape(desc)}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{SITE}/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css?v=11">
+  <link rel="stylesheet" href="/css/site.css?v=16">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
+  <script src="/js/theme.js?v=11"></script>
+  <script src="/js/site.js?v=12" defer></script>
+  <script src="/js/waitlist.js?v=1" defer></script>
+</head>
+"""
+
+
+def header(lang, page):
+    u = UI[lang]
+    home = HOME[lang]
+    nav = "\n".join(f'          <li><a href="{home}#{a}">{escape(t)}</a></li>' for a, t in u["nav"])
+    langs = "\n".join(
+        f'            <li><a href="{SITE}{PATHS[l][page]}" hreflang="{l}" lang="{l}"{" aria-current=\"true\"" if l == lang else ""}><img src="/assets/img/{FLAG[l]}" alt="" width="20" height="14">{LANG_NAME[l]}</a></li>'
+        for l in ("de", "en", "tr"))
+    return f"""<body>
+  <a class="skip-link" href="#main">{escape(u['skip'])}</a>
+
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a href="{home}" class="logo" aria-label="{escape(u['home'])}">
+        <img src="/assets/img/logo-mark.svg" alt="" width="28" height="28">
+        <span>Saldwell</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="{escape(u['mainnav'])}" data-nav>
+        <ul>
+{nav}
+          <li class="nav-cta"><a class="btn btn-primary" href="/app/">{escape(u['navcta'])}</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <details class="lang" data-lang>
+          <summary aria-label="{escape(u['langlabel'])}"><img src="/assets/img/{FLAG[lang]}" alt="" width="20" height="14"><span class="lang-code">{lang.upper()}</span></summary>
+          <ul class="lang-menu">
+{langs}
+          </ul>
+        </details>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="{escape(u['theme'])}">
+          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="/app/">{escape(u['headcta'])}</a>
+        <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="{escape(u['menu'])}">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+"""
+
+
+def footer(lang):
+    u = UI[lang]
+    home = HOME[lang]
+    links = "\n".join(f'          <li><a href="{home}#{a}">{escape(t)}</a></li>' for a, t in u["foot"])
+    return f"""
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a href="{home}" class="logo" aria-label="{escape(u['home'])}">
+          <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
+          <span>Saldwell</span>
+        </a>
+        <p class="footer-claim">{escape(u['claim'])}</p>
+      </div>
+      <nav aria-label="{escape(u['pages'])}">
+        <ul>
+{links}
+          <li><a href="/app/">{escape(u['toapp'])}</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="{escape(u['legal'])}">
+        <ul>
+          <li><a href="/impressum.html">{escape(u['imprint'])}</a></li>
+          <li><a href="/datenschutz.html">{escape(u['privacy'])}</a></li>
+          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+def plan_card(name, price, for_, items, main=False):
+    lis = "".join(f"<li>{escape(i)}</li>" for i in items)
+    cls = "wl-plan wl-plan-main" if main else "wl-plan"
+    return f'<article class="{cls}"><h3>{name}</h3><p class="wl-plan-price">{escape(price)}</p><p class="wl-plan-for">{escape(for_)}</p><ul class="plan-list">{lis}</ul></article>'
+
+
+def radios(name, opts, checked, legend):
+    items = "\n".join(
+        f'              <label class="wl-opt"><input type="radio" name="{name}" value="{v}"{" checked" if v == checked else ""}><span>{escape(t)}</span></label>'
+        for v, t in opts)
+    return f"""          <fieldset class="wl-choice" data-wl-{name}>
+            <legend>{escape(legend)}</legend>
+            <div class="wl-opts">
+{items}
+            </div>
+          </fieldset>"""
+
+
+def form_page(lang):
+    t = FORM[lang]
+    msgs = t["msgs"]
+    errs = "\n".join(f'          <p class="wl-nojs-error" id="fehler-{code}" role="alert">{escape(msgs[key])}</p>' for code, key in NOJS_ERRORS.items())
+    count_msgs = {"count": t["count"], "full": t["count_full"]}
+    faq = "\n".join(f"""          <details>
+            <summary>{escape(q)}</summary>
+            <p>{escape(a)}</p>
+          </details>""" for q, a in t["faq"])
+    body = f"""
+  <main id="main">
+    <section class="wl-hero" aria-labelledby="wl-h1">
+      <div class="wrap wl-grid">
+        <div class="wl-intro">
+          <p class="hero-pill">{escape(t['pill'])}</p>
+          <h1 id="wl-h1" class="wl-title">{escape(t['h1'])}</h1>
+          <p class="lead">{escape(t['lead'])}</p>
+          <div class="wl-founder">
+            <p><strong>{escape(t['founder_label'])}:</strong> {escape(t['founder'])}</p>
+            <div class="wl-counter" data-wl-counter data-msgs="{escape(json.dumps(count_msgs, ensure_ascii=False))}" hidden>
+              <progress max="100" value="0" data-wl-progress></progress>
+              <p class="wl-counter-text" data-wl-count-text></p>
+            </div>
+          </div>
+        </div>
+
+        <form class="contact-form wl-form" id="anmelden" action="/warteliste.php?action=subscribe" method="post" data-waitlist novalidate data-msgs="{escape(json.dumps(msgs, ensure_ascii=False))}" aria-labelledby="wl-form-h">
+          <h2 id="wl-form-h" class="wl-form-h">{escape(t['form_h'])}</h2>
+{errs}
+          <input type="hidden" name="lang" value="{lang}">
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="wl-mail">{escape(t['email'])}</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
+{radios('plan', t['plan_opts'], 'plus', t['plan_q'])}
+{radios('billing', t['bill_opts'], 'yearly', t['bill_q'])}
+          <label class="check"><input type="checkbox" name="consent" value="1" required><span>{t['consent']}</span></label>
+          <button class="btn btn-primary btn-lg" type="submit">{escape(t['submit'])}</button>
+          <p class="wl-note">{escape(t['note'])}</p>
+          <p class="form-status" role="status" aria-live="polite" data-status></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section section-sunk" aria-labelledby="wl-plans-h">
+      <div class="wrap">
+        <h2 id="wl-plans-h" class="wl-h2">{escape(t['plans_h'])}</h2>
+        <div class="wl-plans">
+          {plan_card('Plus', t['plus_price'], t['plus_for'], t['plus_list'], True)}
+          {plan_card('Pro', t['pro_price'], t['pro_for'], t['pro_list'])}
+        </div>
+        <p class="wl-vat">{escape(t['vat'])}</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="wl-faq-h">
+      <div class="wrap faq-grid">
+        <div>
+          <h2 id="wl-faq-h">{escape(t['faq_h'])}</h2>
+          <p class="wl-free"><a class="btn btn-ghost" href="/app/">{escape(t['free_cta'])} {ARROW}</a></p>
+        </div>
+        <div class="faq">
+{faq}
+        </div>
+      </div>
+    </section>
+  </main>
+"""
+    return head(lang, "form", t["title"], t["desc"], True) + header(lang, "form") + body + footer(lang)
+
+
+def sub_page(lang, page):
+    s = SUB[lang]
+    title, h1, paras = s[page]
+    ps = "\n".join(f'        <p class="lead">{escape(p)}</p>' for p in paras)
+    extra = ""
+    if page == "confirmed":
+        extra = f'\n        <p class="wl-rank" data-wl-rank data-msg="{escape(s["rank"])}" hidden></p>'
+    if page == "error":
+        extra = f'\n        <p class="lead wl-server" data-wl-server hidden>{escape(s["server"])}</p>'
+    icon = {
+        "check": '<path d="M3.5 6.5h17v11h-17z"/><path d="m4 7 8 6 8-6"/>',
+        "confirmed": '<path d="m6 12.5 4 4 8-9"/>',
+        "unsubscribed": '<path d="m6 12.5 4 4 8-9"/>',
+        "error": '<path d="M12 7.5v6"/><path d="M12 16.6v.1"/><circle cx="12" cy="12" r="9"/>',
+    }[page]
+    if page in ("check", "confirmed"):
+        actions = f'<a class="btn btn-primary btn-lg" href="/app/">{escape(FORM[lang]["free_cta"])} {ARROW}</a><a class="btn btn-ghost btn-lg" href="{HOME[lang]}">{escape(s["back"])}</a>'
+    else:
+        actions = f'<a class="btn btn-primary btn-lg" href="{PATHS[lang]["form"]}">{escape(s["again"])} {ARROW}</a><a class="btn btn-ghost btn-lg" href="{HOME[lang]}">{escape(s["back"])}</a>'
+    body = f"""
+  <main id="main">
+    <section class="wl-done" aria-labelledby="wl-h1">
+      <div class="wrap wl-done-inner wl-done-{page}">
+        <span class="wl-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28">{icon}</svg></span>
+        <h1 id="wl-h1" class="wl-title">{escape(h1)}</h1>{extra}
+{ps}
+        <div class="wl-actions">{actions}</div>
+      </div>
+    </section>
+  </main>
+"""
+    return head(lang, page, title, paras[0], False) + header(lang, page) + body + footer(lang)
+
+
+def main():
+    for lang in ("de", "en", "tr"):
+        pages = {"form": form_page(lang)}
+        for p in ("check", "confirmed", "unsubscribed", "error"):
+            pages[p] = sub_page(lang, p)
+        for p, html in pages.items():
+            out = ROOT / PATHS[lang][p].strip("/") / "index.html"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(html, encoding="utf-8")
+            print(out.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()
