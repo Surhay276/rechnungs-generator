@@ -65,21 +65,21 @@ Alles bleibt auf deinem Gerät. Kein Konto, keine Werbung.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 Ohne Anmeldung. Ohne Kosten.
 
-## Genervt von Preiserhöhungen und Laufzeiten?
+## Dein Preis bleibt fest. Du bleibst frei.
 
-Oft woanders
-- Preis steigt nach einem Jahr
-- Nur 3 bis 4 Rechnungen gratis
-- Lange Laufzeit, Kündigung per Brief
-- Alte Rechnungen kosten extra
 Bei Saldwell
 - Preis 24 Monate fest
 - Unbegrenzt gratis im Browser
 - Monatlich kündbar, ein Klick
 - Alte Rechnungen 8 Jahre gratis
+Oft woanders
+- Preis steigt nach einem Jahr
+- Nur 3 bis 4 Rechnungen gratis
+- Lange Laufzeit, Kündigung per Brief
+- Alte Rechnungen kosten extra
 [So wechselst du in 3 Schritten](https://saldwell.de/de/wechseln/)
 
-## Die E-Rechnungspflicht kommt. Du bist bereit.
+## Die E-Rechnung ist da. Du bist bereit.
 
 heute
 2025

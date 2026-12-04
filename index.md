@@ -65,21 +65,21 @@ Everything stays on your device. No account, no ads.
 [Write an invoice for free](https://saldwell.com/app/)
 No sign-up. No cost.
 
-## Tired of price hikes and lock-in contracts?
+## Your price stays fixed. You stay free.
 
-Often elsewhere
-- Price goes up after a year
-- Only 3 or 4 free invoices
-- Long contracts, cancel by letter
-- Old invoices cost extra
 With Saldwell
 - Price fixed for 24 months
 - Unlimited and free in your browser
 - Cancel monthly, in one click
 - Old invoices free for 8 years
+Often elsewhere
+- Price goes up after a year
+- Only 3 or 4 free invoices
+- Long contracts, cancel by letter
+- Old invoices cost extra
 [How to switch in 3 steps](https://saldwell.com/switch/)
 
-## E-invoicing becomes mandatory. You are ready.
+## E-invoicing is here. You are ready.
 
 today
 2025

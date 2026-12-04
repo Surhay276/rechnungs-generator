@@ -65,21 +65,21 @@ Her şey cihazında kalır. Hesap yok, reklam yok.
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
 Kayıt yok. Ücret yok.
 
-## Zamlardan ve uzun sözleşmelerden bıktın mı?
+## Fiyatın sabit kalır. Sen özgür kalırsın.
 
-Çoğu yerde
-- Fiyat bir yıl sonra artar
-- Sadece 3 ila 4 ücretsiz fatura
-- Uzun sözleşme, mektupla iptal
-- Eski faturalar ekstra ücretli
 Saldwell’de
 - Fiyat 24 ay sabit
 - Tarayıcıda sınırsız ücretsiz
 - Aylık iptal, tek tık
 - Eski faturalar 8 yıl ücretsiz
+Çoğu yerde
+- Fiyat bir yıl sonra artar
+- Sadece 3 ila 4 ücretsiz fatura
+- Uzun sözleşme, mektupla iptal
+- Eski faturalar ekstra ücretli
 [3 adımda geçiş](https://saldwell.com/tr/gecis/)
 
-## E-fatura zorunlu oluyor. Sen hazırsın.
+## E-fatura geldi. Sen hazırsın.
 
 bugün
 2025
