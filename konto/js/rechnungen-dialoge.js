@@ -367,7 +367,7 @@ function zeitText(iso) {
 }
 
 function zahlungEintrag(r, z) {
-  const loeschen = el('button', { type: 'button', klasse: 'r-mini-knopf', text: 'Löschen', 'aria-label': `Zahlung vom ${datumText(z.datum)} über ${geld(z.cent, r.waehrung)} löschen` });
+  const loeschen = el('button', { type: 'button', klasse: 'r-mini-knopf', 'data-schreibt': true, text: 'Löschen', 'aria-label': `Zahlung vom ${datumText(z.datum)} über ${geld(z.cent, r.waehrung)} löschen` });
   let sicher = false;
   let zeitgeber;
   loeschen.addEventListener('click', async () => {
@@ -403,7 +403,8 @@ function zahlungEintrag(r, z) {
 }
 
 function versandEintrag(v) {
-  const was = v.art === 'erinnerung' ? (v.automatisch ? 'Erinnerung, automatisch' : 'Erinnerung') : 'Rechnung';
+  const name = { erinnerung: 'Erinnerung', mahnung: 'Mahnung' }[v.art] ?? 'Rechnung';
+  const was = v.art !== 'rechnung' && v.automatisch ? `${name}, automatisch` : name;
   return el('li', { klasse: 'r-verlauf-eintrag' }, [
     el('span', { klasse: 'r-verlauf-haupt' }, [
       el('span', { klasse: 'r-verlauf-was' }, [

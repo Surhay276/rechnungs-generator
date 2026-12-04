@@ -1,12 +1,15 @@
 // Konto-Seite „Rechnungen“ (konto/rechnungen.html): abgeschlossene Rechnungen mit Zahlstatus,
-// Versand mit Prüf-Ampel (TP17), Zahlungen und Erinnerungen (TP18).
+// Versand mit Prüf-Ampel (TP17), Zahlungen und Erinnerungen (TP18), Mahnungen (TP21).
+// Schreibende Knöpfe tragen data-schreibt: für die Rolle accountant blendet konto.css sie aus.
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in rechnungen-logik.js.
 import { api } from './api.js';
 import {
   PFADE, mapZahlstatus, mapEinstellungen, einstellungenKoerper, pausierenKoerper, EINSTELLUNG_GRENZEN,
   filtere, zaehle, FILTER, statusText, versandText, erinnerungText, hatOffenes, geld, datumText,
-  summenText, anzahlText, fehlerArt, fehlerText, upgradeUrl,
+  summenText, anzahlText, fehlerArt, fehlerText, upgradeUrl, nurLesen,
 } from './rechnungen-logik.js';
+import { kannMahnen, stufeText } from './mahnung-logik.js';
+import * as mahnung from './rechnungen-mahnung.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import * as dialoge from './rechnungen-dialoge.js';
 
@@ -42,7 +45,7 @@ const IKON_EURO = ['M17 6.5A6.5 6.5 0 1 0 17 17.5', 'M4 10.5h9', 'M4 13.5h9'];
 const IKON_MEHR = ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'];
 
 // ---------- Zustand ----------
-const zustand = { rechnungen: [], filter: 'alle', suche: '', einstellungen: null };
+const zustand = { rechnungen: [], filter: 'alle', suche: '', einstellungen: null, nurLesen: false };
 
 function zurAnmeldung() {
   location.replace('/konto/anmelden.html?weiter=/konto/rechnungen.html');
@@ -83,7 +86,7 @@ function oeffneMenue(knopf, menue) {
   // Nach oben aufklappen, wenn unten kein Platz ist
   const r = knopf.getBoundingClientRect();
   menue.classList.toggle('nach-oben', window.innerHeight - r.bottom < menue.offsetHeight + 16 && r.top > menue.offsetHeight + 16);
-  menue.querySelector('[role="menuitem"]')?.focus();
+  [...menue.querySelectorAll('[role="menuitem"]')].find((p) => p.offsetParent !== null)?.focus();
 }
 
 document.addEventListener('click', (e) => {
@@ -91,7 +94,8 @@ document.addEventListener('click', (e) => {
 });
 
 function menueTasten(e) {
-  const punkte = [...e.currentTarget.querySelectorAll('[role="menuitem"]')];
+  // Nur sichtbare Punkte (für accountant sind die schreibenden per CSS ausgeblendet)
+  const punkte = [...e.currentTarget.querySelectorAll('[role="menuitem"]')].filter((p) => p.offsetParent !== null);
   const i = punkte.indexOf(document.activeElement);
   if (e.key === 'ArrowDown') { e.preventDefault(); punkte[(i + 1) % punkte.length].focus(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); punkte[(i - 1 + punkte.length) % punkte.length].focus(); }
@@ -104,17 +108,29 @@ function menueTasten(e) {
 /** Welche Aktionen hat diese Rechnung? */
 function aktionen(r) {
   const offen = hatOffenes(r);
-  const liste = [{ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r) }];
+  const liste = [{ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r), schreibt: true }];
   if (offen) {
-    liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r) });
-    liste.push({ text: 'Als bezahlt markieren', los: () => dialoge.oeffneBezahlt(r) });
-    if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r) });
+    liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true });
+    liste.push({ text: 'Als bezahlt markieren', los: () => dialoge.oeffneBezahlt(r), schreibt: true });
+    if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true });
     liste.push({
       text: r.erinnerungen.pausiert ? 'Erinnerungen fortsetzen' : 'Erinnerungen pausieren',
       los: () => pausiere(r, !r.erinnerungen.pausiert),
+      schreibt: true,
     });
+    if (kannMahnen(r) && r.mahnstufe < 3) {
+      liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, trenner: true });
+    }
+    if (kannMahnen(r) || r.mahnstufe > 0) {
+      liste.push({
+        text: r.mahnungPausiert ? 'Automatische Mahnungen fortsetzen' : 'Automatische Mahnungen pausieren',
+        los: () => mahnung.pausiereMahnungen(r, !r.mahnungPausiert),
+        schreibt: true,
+        trenner: !(kannMahnen(r) && r.mahnstufe < 3),
+      });
+    }
   }
-  liste.push({ text: 'Verlauf', los: () => dialoge.oeffneVerlauf(r), trenner: true });
+  liste.push({ text: 'Verlauf', los: () => { dialoge.oeffneVerlauf(r); mahnung.ladeMahnVerlauf(r); }, trenner: true });
   return liste;
 }
 
@@ -128,7 +144,7 @@ function aktionsZelle(r, index) {
   const menue = el('div', { klasse: 'r-menue', id: menueId, role: 'menu', 'aria-label': `Aktionen für ${name}`, hidden: true });
   for (const a of aktionen(r)) {
     if (a.trenner) menue.append(el('div', { klasse: 'r-menue-trenner', role: 'separator' }));
-    const punkt = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', text: a.text });
+    const punkt = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', text: a.text, 'data-schreibt': a.schreibt });
     punkt.addEventListener('click', () => { schliesseMenue(); a.los(); });
     menue.append(punkt);
   }
@@ -141,10 +157,10 @@ function aktionsZelle(r, index) {
   // Die naheliegende Aktion direkt als Knopf
   let schnell = null;
   if (!r.versendetAm) {
-    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `${name} senden` }, [ikon(IKON_SENDEN), el('span', { text: 'Senden' })]);
+    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `${name} senden`, 'data-schreibt': true }, [ikon(IKON_SENDEN), el('span', { text: 'Senden' })]);
     schnell.addEventListener('click', () => dialoge.oeffneSenden(r));
   } else if (hatOffenes(r)) {
-    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `Zahlung für ${name} erfassen` }, [ikon(IKON_EURO), el('span', { text: 'Zahlung' })]);
+    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `Zahlung für ${name} erfassen`, 'data-schreibt': true }, [ikon(IKON_EURO), el('span', { text: 'Zahlung' })]);
     schnell.addEventListener('click', () => dialoge.oeffneZahlung(r));
   }
   return el('td', { klasse: 'r-aktionen-zelle' }, [el('div', { klasse: 'r-aktionen' }, [schnell, el('div', { klasse: 'r-menue-huelle' }, [mehr, menue])])]);
@@ -173,8 +189,10 @@ function zeile(r, index) {
     el('td', { klasse: 'r-zahl r-betrag-zelle' }, betrag),
     el('td', { klasse: 'r-status' }, [
       chip,
+      r.mahnstufe ? el('span', { klasse: 'r-etikett', text: stufeText(r.mahnstufe) }) : null,
       el('span', { klasse: 'r-zusatz', text: versandText(r) }),
       erinnerung ? el('span', { klasse: `r-zusatz${r.erinnerungen.pausiert ? ' r-zusatz--pausiert' : ''}`, text: erinnerung }) : null,
+      r.mahnungPausiert && hatOffenes(r) ? el('span', { klasse: 'r-zusatz r-zusatz--pausiert', text: 'Mahnungen pausiert' }) : null,
     ]),
     aktionsZelle(r, index),
   ]);
@@ -271,7 +289,9 @@ function zeigeEinstellungen(e) {
 function schalteFelder() {
   const an = $('er-aktiv').checked;
   $('er-felder').classList.toggle('ist-aus', !an);
-  for (const id of [...Object.keys(ER_FELDER), 'er-kopie']) $(id).disabled = !an;
+  for (const id of [...Object.keys(ER_FELDER), 'er-kopie']) $(id).disabled = !an || zustand.nurLesen;
+  // Steuerberater sehen die Einstellungen, ändern sie aber nicht
+  $('er-aktiv').disabled = zustand.nurLesen;
 }
 
 async function ladeEinstellungen() {
@@ -360,10 +380,12 @@ async function start() {
   }
   if (!ich?.user) { zurAnmeldung(); return; }
   $('email').textContent = ich.user.email ?? '';
+  zustand.nurLesen = nurLesen(ich) || document.documentElement.dataset.rolle === 'accountant';
+  mahnung.einrichten({ nachAenderung: ladeListe, melde, abgemeldet: zurAnmeldung, nurLesen: zustand.nurLesen });
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');
-  await Promise.all([ladeListe(), ladeEinstellungen()]);
+  await Promise.all([ladeListe(), ladeEinstellungen(), mahnung.ladeKurz()]);
 }
 
 start();
