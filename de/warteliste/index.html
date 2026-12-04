@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=5" defer></script>
+  <script src="/js/waitlist.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -85,10 +85,10 @@
               <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
             </div>
             <div class="wl-offer" data-offer="plus-monthly" hidden>
-              <p class="wl-offer-label">Plus, monatlich bezahlt</p>
-              <p class="wl-offer-price"><span class="wl-offer-new">8,99 €</span></p>
-              <p class="wl-offer-per">im Monat, monatlich kündbar.</p>
-              <p class="wl-offer-nudge">Als Gründer mit jährlicher Zahlung nur 2,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
+              <p class="wl-offer-label">Gründerpreis für Plus</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">3,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">8,99 €</s></p>
+              <p class="wl-offer-per">im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.</p>
+              <p class="wl-offer-nudge">Jährlich sogar nur 2,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
             </div>
             <div class="wl-offer" data-offer="pro-yearly" hidden>
               <p class="wl-offer-label">Gründerpreis für Pro</p>
@@ -96,15 +96,20 @@
               <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
             </div>
             <div class="wl-offer" data-offer="pro-monthly" hidden>
-              <p class="wl-offer-label">Pro, monatlich bezahlt</p>
-              <p class="wl-offer-price"><span class="wl-offer-new">17,99 €</span></p>
-              <p class="wl-offer-per">im Monat, monatlich kündbar.</p>
-              <p class="wl-offer-nudge">Als Gründer mit jährlicher Zahlung nur 3,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
+              <p class="wl-offer-label">Gründerpreis für Pro</p>
+              <p class="wl-offer-price"><span class="wl-offer-new">4,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">17,99 €</s></p>
+              <p class="wl-offer-per">im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.</p>
+              <p class="wl-offer-nudge">Jährlich sogar nur 3,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
             </div>
-            <div class="wl-offer" data-offer="unsure" hidden>
+            <div class="wl-offer" data-offer="unsure-yearly" hidden>
               <p class="wl-offer-label">Gründerpreise</p>
               <div class="wl-offer-duo"><p class="wl-offer-price"><span class="wl-offer-plan">Plus</span> <span class="wl-offer-new">2,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">6,25 €</s></p><p class="wl-offer-price"><span class="wl-offer-plan">Pro</span> <span class="wl-offer-new">3,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">12,50 €</s></p></div>
               <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
+            </div>
+            <div class="wl-offer" data-offer="unsure-monthly" hidden>
+              <p class="wl-offer-label">Gründerpreise</p>
+              <div class="wl-offer-duo"><p class="wl-offer-price"><span class="wl-offer-plan">Plus</span> <span class="wl-offer-new">3,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">8,99 €</s></p><p class="wl-offer-price"><span class="wl-offer-plan">Pro</span> <span class="wl-offer-new">4,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">17,99 €</s></p></div>
+              <p class="wl-offer-per">im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.</p>
             </div>
             <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;Noch {free} von 100 Gründerplätzen frei&quot;, &quot;full&quot;: &quot;Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.&quot;}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
@@ -175,7 +180,7 @@
           </details>
           <details>
             <summary>Wie funktioniert der Gründerpreis?</summary>
-            <p>Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach.</p>
+            <p>Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, bei monatlicher Zahlung 3,99 € oder 4,99 €, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach.</p>
           </details>
           <details>
             <summary>Was passiert mit meiner E-Mail-Adresse?</summary>
