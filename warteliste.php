@@ -25,7 +25,7 @@ try {
   error_log('warteliste: ' . $e->getMessage());
   $lang = wl_lang($method === 'POST' ? ($_POST['lang'] ?? null) : ($_GET['lang'] ?? null));
   if ($req['action'] === 'count' || $req['wants_json']) {
-    $res = wl_json(503, $req['action'] === 'count' ? ['ok' => false, 'code' => 'unavailable'] : ['ok' => false, 'code' => 'server']);
+    $res = wl_json(503, $req['action'] === 'count' ? ['ok' => false, 'code' => 'unavailable', 'reason' => wl_reason($e)] : ['ok' => false, 'code' => 'server']);
   } elseif ($method === 'POST') {
     $res = wl_redirect(WL_PATHS[$lang]['form'] . '#fehler-server');
   } else {

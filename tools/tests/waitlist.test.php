@@ -250,7 +250,13 @@ $broken->exec('CREATE TABLE waitlist (x INTEGER)'); // kaputtes Schema: kein aut
 $cfgB = ['pdo' => $broken, 'secret' => str_repeat('k', 64), 'cleanup_probability' => 0];
 ini_set('error_log', '/dev/null');
 $res = wl_handle(get('count'), $cfgB, $T0);
-check($res['status'] === 503 && body($res) === ['ok' => false, 'code' => 'unavailable'], 'count bei DB-Fehler 503');
+check($res['status'] === 503 && body($res) === ['ok' => false, 'code' => 'unavailable', 'reason' => 'db'], 'count bei DB-Fehler 503');
+check(wl_reason(new RuntimeException('Keine Konfigurationsdatei gefunden')) === 'config_missing', 'reason config_missing');
+check(wl_reason(new RuntimeException('secret ist zu kurz (mind. 32 Zeichen)')) === 'config_invalid', 'reason config_invalid');
+check(wl_reason(new ParseError('syntax error')) === 'config_invalid', 'reason Syntaxfehler in Config');
+check(wl_reason(new PDOException("SQLSTATE[HY000] [1045] Access denied for user 'x'@'localhost'")) === 'db_login', 'reason db_login');
+check(wl_reason(new PDOException('SQLSTATE[HY000] [2002] No such file or directory')) === 'db_connect', 'reason db_connect');
+check(wl_reason(new PDOException("SQLSTATE[HY000] [1049] Unknown database 'x'")) === 'db_name', 'reason db_name');
 $res = wl_handle(post([]), $cfgB, $T0);
 check($res['status'] === 503 && strpos($res['body'], 'no such column') === false, 'subscribe bei DB-Fehler 503 ohne Details');
 $res = wl_handle(cpost(['t' => str_repeat('A', 43)]), $cfgB, $T0);

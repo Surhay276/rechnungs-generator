@@ -40,6 +40,24 @@ function wl_load_config(array $candidates): array {
   throw new RuntimeException('Keine Konfigurationsdatei gefunden');
 }
 
+/**
+ * Grobe, nicht geheime Fehlerursache für den Zähler (?action=count), damit sich die Einrichtung
+ * ohne Server-Log prüfen lässt. Gibt nie Meldungstexte, Pfade, Benutzernamen oder Passwörter preis.
+ */
+function wl_reason(Throwable $e): string {
+  // PDOException erbt von RuntimeException, deshalb zuerst prüfen
+  if ($e instanceof PDOException) {
+    $code = preg_match('/\[(\d{4})\]/', $e->getMessage(), $m) ? (int)$m[1] : 0;
+    if ($code === 1045 || $code === 1044 || $code === 1698) { return 'db_login'; }
+    if ($code === 1049) { return 'db_name'; }
+    if ($code === 2002 || $code === 2003 || $code === 2005 || $code === 2006) { return 'db_connect'; }
+    return 'db';
+  }
+  if ($e instanceof RuntimeException && $e->getMessage() === 'Keine Konfigurationsdatei gefunden') { return 'config_missing'; }
+  if ($e instanceof ParseError || $e instanceof RuntimeException) { return 'config_invalid'; }
+  return 'server';
+}
+
 /** Zeichensatz kommt aus dem DSN (charset=utf8mb4). Zeiten rechnet PHP in UTC, die DB nutzt keine NOW()-Funktionen. */
 function wl_pdo(array $cfg): PDO {
   if (isset($cfg['pdo']) && $cfg['pdo'] instanceof PDO) { return $cfg['pdo']; }
@@ -151,7 +169,7 @@ function wl_handle(array $req, array $cfg, ?int $now = null): array {
     }
   } catch (Throwable $e) {
     error_log('warteliste: ' . get_class($e) . ': ' . $e->getMessage());
-    if ($action === 'count') { return wl_json(503, ['ok' => false, 'code' => 'unavailable'], 'no-store'); }
+    if ($action === 'count') { return wl_json(503, ['ok' => false, 'code' => 'unavailable', 'reason' => wl_reason($e)], 'no-store'); }
     if ($action === 'unsubscribe' && wl_is_one_click($req)) { return wl_json(503, ['ok' => false, 'code' => 'server']); }
     if ($action === 'confirm' || $action === 'unsubscribe') { return wl_redirect(WL_PATHS[$lang]['error'] . '?r=server'); }
     return wl_form_result($req, $lang, false, 'server', 503);
