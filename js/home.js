@@ -13,6 +13,14 @@
     });
   }
 
+  // Handy: Button "Kostenlos starten" oben einblenden, sobald der Hero-Button aus dem Bild ist
+  const header = document.querySelector('[data-header]');
+  const heroCta = document.querySelector('.hero-actions');
+  if (header && heroCta && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => header.classList.toggle('show-cta', !e.isIntersecting && e.boundingClientRect.top < 0))
+      .observe(heroCta);
+  }
+
   // Wartelisten-Links übernehmen die gewählte Zahlweise
   const links = document.querySelectorAll('#preise a[data-base]');
   document.querySelectorAll('[data-billing]').forEach((btn) => btn.addEventListener('click', () => {

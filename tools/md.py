@@ -33,7 +33,7 @@ class MD(HTMLParser):
             if tag == self.skip_tag:
                 self.skip += 1
             return
-        if tag in SKIP or a.get('aria-hidden') == 'true' or 'hp' in (a.get('class') or '').split():
+        if tag in SKIP or a.get('aria-hidden') == 'true' or {'hp', 'sr-only'} & set((a.get('class') or '').split()):
             if tag not in ('img', 'br', 'input', 'hr', 'source', 'meta', 'link'):
                 self.skip, self.skip_tag = 1, tag
             return
@@ -55,7 +55,7 @@ class MD(HTMLParser):
             self.buf += ' '
         if tag == 's':
             self.buf += ' ~~'
-        if tag == 'span' and 'per' in (a.get('class') or '').split():
+        if tag == 'span' and {'per', 'cur'} & set((a.get('class') or '').split()):
             self.buf += ' '
 
     _prefix = ''

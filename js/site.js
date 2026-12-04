@@ -143,7 +143,7 @@ if (form) {
     if (brief) hideTimer = setTimeout(() => { status.textContent = ''; status.className = 'form-status'; }, 6000);
   };
   const q = new URLSearchParams(location.search).get('kontakt');
-  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok', q === 'ok');
+  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     let firstBad = null;
@@ -152,12 +152,15 @@ if (form) {
       el.setAttribute('aria-invalid', bad ? 'true' : 'false');
       if (bad && !firstBad) firstBad = el;
     });
-    if (firstBad) { show(firstBad.type === 'checkbox' ? t.consent : t.fields, false); firstBad.focus(); return; }
+    if (firstBad) {
+      const msg = firstBad.type === 'checkbox' ? t.consent : (firstBad.type === 'email' && firstBad.value.trim() && t.mail) ? t.mail : t.fields;
+      show(msg, false); firstBad.focus(); return;
+    }
     const btn = form.querySelector('button[type="submit"]'); btn.disabled = true; show(t.sending, true);
     try {
       const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       const j = await r.json().catch(() => ({}));
-      if (j.ok) { form.reset(); show(t.ok, true, true); } else { show(j.code === 'rate' ? t.rate : t.err, false); }
+      if (j.ok) { form.reset(); show(t.ok, true); } else { show(j.code === 'rate' ? t.rate : t.err, false); }
     } catch { show(t.err, false); }
     btn.disabled = false;
   });

@@ -177,6 +177,7 @@ Fatura gitti. Kafa rahat.
 2 dakikada hazır. Göndermeden önce kontrol edildi.
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
 Kayıt yok. Sınırsız ücretsiz.
+Kolaylaştırın, zorlaştırmayın.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
