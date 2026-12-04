@@ -12,7 +12,7 @@ export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'uns
 export const ROBOTS_TAG = 'noindex, nofollow';
 export const ROBOTS_TXT_GESPERRT = 'User-agent: *\nDisallow: /\n';
 
-export const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()';
+export const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()';
 
 /** Liest die App-Version aus web/version.json bzw. version.json; robust gegen Fehler. */
 export function leseVersion(kandidaten) {
