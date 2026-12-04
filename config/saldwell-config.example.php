@@ -24,6 +24,9 @@ return [
   // Optional: kurze Info bei jeder Bestätigung (ohne E-Mail-Adresse der Person). Leer lassen = keine Info.
   'admin_to'  => '',
 
+  // Passwort für die interne Übersicht /intern/warteliste/ (mind. 12 Zeichen). Ohne diese Zeile bleibt die Übersicht gesperrt.
+  'admin_password' => 'HIER_EIN_EIGENES_PASSWORT',
+
   // Optional: Adresse für Links in Mails (Standard https://saldwell.com)
   // 'base_url' => 'https://saldwell.com',
 ];
