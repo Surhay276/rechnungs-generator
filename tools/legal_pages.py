@@ -15,6 +15,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://saldwell.com"
+BASE_DE = "https://saldwell.de"  # deutsche Seiten laufen unter saldwell.de
 
 # Seite: deutsche Datei, englischer Pfad, türkischer Pfad
 PAGES = {
@@ -333,13 +334,14 @@ def switcher(paths: tuple[str, str, str], current: str) -> str:
     rows = []
     for code, href, flag, label in (("de", paths[0], "de", "Deutsch"), ("en", paths[1], "gb", "English"), ("tr", paths[2], "tr", "Türkçe")):
         cur = ' aria-current="true"' if code == current else ""
-        rows.append(f'            <li><a href="{BASE}{href}" hreflang="{code}" lang="{code}"{cur}><img src="/assets/img/flag-{flag}.svg" alt="" width="20" height="14">{label}</a></li>')
+        base = BASE_DE if code == "de" else BASE
+        rows.append(f'            <li><a href="{base}{href}" hreflang="{code}" lang="{code}"{cur}><img src="/assets/img/flag-{flag}.svg" alt="" width="20" height="14">{label}</a></li>')
     return '<ul class="lang-menu">\n' + "\n".join(rows) + "\n          </ul>"
 
 
 def alternates(paths: tuple[str, str, str]) -> str:
     de, en, tr = paths
-    return (f'  <link rel="alternate" hreflang="de" href="{BASE}{de}">\n'
+    return (f'  <link rel="alternate" hreflang="de" href="{BASE_DE}{de}">\n'
             f'  <link rel="alternate" hreflang="en" href="{BASE}{en}">\n'
             f'  <link rel="alternate" hreflang="tr" href="{BASE}{tr}">\n'
             f'  <link rel="alternate" hreflang="x-default" href="{BASE}{en}">\n')
@@ -392,6 +394,7 @@ def link_german(key: str) -> None:
     html = re.sub(r'  <link rel="alternate" hreflang="[^"]+" href="[^"]+">\n', "", html)
     html = re.sub(r'(  <link rel="canonical" href="[^"]+">\n)', lambda m: m.group(1) + alternates(paths), html, count=1)
     html = re.sub(r'<ul class="lang-menu">.*?</ul>', lambda _: switcher(paths, "de"), html, count=1, flags=re.S)
+    html = re.sub(r'<link rel="canonical" href="[^"]+">', f'<link rel="canonical" href="{BASE_DE}{paths[0]}">', html, count=1)
     f.write_text(html, encoding="utf-8")
 
 

@@ -5,7 +5,7 @@ import html
 import re
 from html.parser import HTMLParser
 
-PAGES = [('index.html', 'index.md', 'https://saldwell.com'), ('de/index.html', 'de/index.md', 'https://saldwell.com'),
+PAGES = [('index.html', 'index.md', 'https://saldwell.com'), ('de/index.html', 'de/index.md', 'https://saldwell.de'),
          ('tr/index.html', 'tr/index.md', 'https://saldwell.com')]
 SKIP = {'script', 'style', 'svg', 'header', 'form', 'button', 'figure', 'template', 'noscript'}
 

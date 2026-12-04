@@ -21,7 +21,7 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     assert.doesNotMatch(html, /\sstyle=|<style|\son[a-z]+=/i, 'keine Inline-Styles oder Event-Handler');
     const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]);
     for (const attrs of scripts) assert.match(attrs, /src="\/js\/|type="application\/ld\+json"/, 'nur eigene Skripte oder JSON-LD');
-    assert.doesNotMatch(html, /https?:\/\/(?!saldwell\.com|schema\.org|lexware\.de|sevdesk\.de|www\.sumup\.com|www\.fastbill\.com|www\.billomat\.com)[^"\s]*"/, 'keine fremden Ressourcen');
+    assert.doesNotMatch(html, /https?:\/\/(?!saldwell\.com|saldwell\.de|schema\.org|lexware\.de|sevdesk\.de|www\.sumup\.com|www\.fastbill\.com|www\.billomat\.com)[^"\s]*"/, 'keine fremden Ressourcen');
     assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ''), /[–—]/, 'keine Gedankenstriche');
     assert.match(html, new RegExp(`<html lang="${lang}">`));
     assert.equal((html.match(/<h1\b/g) || []).length, 1, 'genau eine h1');

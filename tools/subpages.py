@@ -151,7 +151,7 @@ def main() -> int:
         m = re.search(r'<html[^>]*\blang="([a-z]{2})', html)
         lang = m.group(1) if m and m.group(1) in NAV else "de"
         url = page_url(f)
-        new = html
+        new = html.replace("https://saldwell.de/", "https://saldwell.de/")  # deutsche Seiten laufen unter saldwell.de
         for name, v in VERSIONS.items():
             new = re.sub(r'(/(?:css|js)/' + re.escape(name) + r')\?v=\d+', rf"\1?v={v}", new)
         new = re.sub(r'(<nav class="main-nav"[^>]*>\s*)<ul>.*?</ul>', lambda mm: mm.group(1) + nav_ul(lang, url),

@@ -2,12 +2,12 @@
 
 > E-Rechnungen (XRechnung, ZUGFeRD) in 2 Minuten. Vor dem Versand geprüft, kostenlos im Browser, ohne Anmeldung.
 
-Language: de · Canonical: https://saldwell.com/de/ · App: https://saldwell.com/app/
+Language: de · Canonical: https://saldwell.de/ · App: https://saldwell.de/app/
 
 ## In 2 Minuten zur fertigen E‑Rechnung.
 
 Geprüft vor dem Versand, damit sie beim ersten Mal stimmt.
-[Kostenlos Rechnung schreiben](https://saldwell.com/app/)
+[Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 - Ohne Anmeldung
 - XRechnung und ZUGFeRD
 - Unbegrenzt kostenlos
@@ -61,7 +61,7 @@ Verschickte Rechnungen lassen sich nicht mehr heimlich ändern.
 ### Deine Daten bleiben bei dir
 
 Alles bleibt auf deinem Gerät. Kein Konto, keine Werbung.
-[Kostenlos Rechnung schreiben](https://saldwell.com/app/)
+[Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 
 ## Genervt von Preiserhöhungen und Laufzeiten?
 
@@ -75,7 +75,7 @@ Bei Saldwell
 - Unbegrenzt gratis im Browser
 - Monatlich kündbar, ein Klick
 - Alte Rechnungen 8 Jahre gratis
-[So wechselst du in 3 Schritten](https://saldwell.com/de/wechseln/)
+[So wechselst du in 3 Schritten](https://saldwell.de/de/wechseln/)
 
 ## Die E-Rechnungspflicht kommt. Du bist bereit.
 
@@ -87,7 +87,7 @@ Senden ab 800.000 € Umsatz.
 2028
 Senden für alle Firmen.
 Rechnungen zwischen Unternehmen in Deutschland. Keine Steuerberatung. Quelle: [Bundesfinanzministerium](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
-[Was ab 2025, 2027 und 2028 gilt](https://saldwell.com/de/ratgeber/e-rechnungspflicht/)[E-Rechnung kostenlos prüfen](https://saldwell.com/de/e-rechnung-lesen/)
+[Was ab 2025, 2027 und 2028 gilt](https://saldwell.de/de/ratgeber/e-rechnungspflicht/)[E-Rechnung kostenlos prüfen](https://saldwell.de/de/e-rechnung-lesen/)
 
 ## Kostenlos anfangen. Fair bleiben.
 
@@ -98,7 +98,7 @@ Monatlich kündbar. Alle Preise zzgl. USt.
 Zum Ausprobieren und für wenige Rechnungen.
 0 €
 für immer
-[Kostenlos starten](https://saldwell.com/app/)
+[Kostenlos starten](https://saldwell.de/app/)
 - Unbegrenzt Rechnungen
 - E-Rechnung mit einem Klick
 - Fehler-Check vor dem Senden
@@ -110,7 +110,7 @@ Unsere Empfehlung
 Für Selbstständige, die Zeit sparen wollen.
 6,25 €/ Monat
 74,99 € pro Jahr, du sparst 32 €
-[Auf die Warteliste](https://saldwell.com/de/warteliste/?plan=plus&billing=yearly)
+[Auf die Warteliste](https://saldwell.de/de/warteliste/?plan=plus&billing=yearly)
 - Alles aus Free, plus:
 Direkt per E-Mail senden
 Sehen, wer schon bezahlt hat
@@ -123,14 +123,14 @@ Sehen, wer schon bezahlt hat
 Für Teams und mehrere Firmen.
 12,50 €/ Monat
 149,99 € pro Jahr, du sparst 65 €
-[Auf die Warteliste](https://saldwell.com/de/warteliste/?plan=pro&billing=yearly)
+[Auf die Warteliste](https://saldwell.de/de/warteliste/?plan=pro&billing=yearly)
 - Alles aus Plus, plus:
 - Bis zu 3 Nutzer und 3 Firmen
 - Zugang für deinen Steuerberater
 - Mahnungen automatisch
 - Wir ziehen deine Daten für dich um
 Gründerpreis: Die ersten 100 Kunden zahlen dauerhaft nur 2,99 € statt 6,25 € (Plus) oder 3,99 € statt 12,50 € (Pro) im Monat, jährlich bezahlt.
-[Alle Funktionen und Preise im Vergleich](https://saldwell.com/de/preise/)
+[Alle Funktionen und Preise im Vergleich](https://saldwell.de/de/preise/)
 
 ## Häufige Fragen
 
@@ -163,7 +163,7 @@ Lieber direkt? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 
 ## Rechnung raus. Kopf frei.
 
-[Kostenlos Rechnung schreiben](https://saldwell.com/app/)
+[Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 
 ---
-Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html
+Contact: kontakt@saldwell.com · Legal notice: https://saldwell.de/impressum.html · Privacy: https://saldwell.de/datenschutz.html · Terms: https://saldwell.de/nutzungsbedingungen.html

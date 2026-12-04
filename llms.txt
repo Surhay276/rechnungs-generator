@@ -2,12 +2,12 @@
 
 > Saldwell is a browser-based invoicing app from Berlin, Germany. It creates invoices and German e-invoices (XRechnung 3.0 and ZUGFeRD, EN 16931) in about two minutes, checks them for missing mandatory details before sending, and stores all data locally in the user's browser. The basic version is free, unlimited and needs no sign-up. Paid plans Plus and Pro are in preparation.
 
-Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonnenstraße 8, 10827 Berlin, Germany. Contact: kontakt@saldwell.com. The website is available in English (saldwell.com), German (saldwell.de and saldwell.com/de/) and Turkish (saldwell.com/tr/). Legal pages are in German and the German version is binding.
+Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonnenstraße 8, 10827 Berlin, Germany. Contact: kontakt@saldwell.com. The website is available in English (saldwell.com), German (saldwell.de) and Turkish (saldwell.com/tr/). Legal pages are in German and the German version is binding.
 
 ## Main pages
 
 - [Home (English)](https://saldwell.com/): Overview, features, pricing and FAQ. Markdown: [index.md](https://saldwell.com/index.md)
-- [Startseite (Deutsch)](https://saldwell.com/de/): German homepage. Markdown: [de/index.md](https://saldwell.com/de/index.md)
+- [Startseite (Deutsch)](https://saldwell.de/): German homepage. Markdown: [de/index.md](https://saldwell.de/index.md)
 - [Ana sayfa (Türkçe)](https://saldwell.com/tr/): Turkish homepage. Markdown: [tr/index.md](https://saldwell.com/tr/index.md)
 - [Invoice app](https://saldwell.com/app/): The free web app. English UI on saldwell.com, German UI on saldwell.de.
 
@@ -20,11 +20,11 @@ Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonne
 
 ## Tools and guides
 
-- [Pricing](https://saldwell.com/pricing/): Free, Plus and Pro in detail, feature table, market comparison, payment methods, FAQ. German: [Preise](https://saldwell.com/de/preise/)
-- [E-invoice viewer](https://saldwell.com/e-invoice-viewer/): Free tool. Open an XRechnung (UBL or CII) or ZUGFeRD/Factur-X PDF, read it as a normal invoice and get a check against the main EN 16931, XRechnung and § 14 UStG rules. Runs locally in the browser, files are not uploaded. German: [E-Rechnung lesen](https://saldwell.com/de/e-rechnung-lesen/)
-- [Guide](https://saldwell.com/guide/): German e-invoicing mandate 2025 to 2028, XRechnung vs. ZUGFeRD, receiving e-invoices. German guide with more articles (mandatory invoice details, small business rule, GoBD): [Ratgeber](https://saldwell.com/de/ratgeber/)
-- [Switch](https://saldwell.com/switch/): How to move from Lexware Office, sevdesk, Billomat, FastBill, SumUp or spreadsheets to Saldwell. German: [Wechseln](https://saldwell.com/de/wechseln/)
-- [Waitlist](https://saldwell.com/waitlist/): Join the waitlist for Plus and Pro (double opt-in). German: [Warteliste](https://saldwell.com/de/warteliste/)
+- [Pricing](https://saldwell.com/pricing/): Free, Plus and Pro in detail, feature table, market comparison, payment methods, FAQ. German: [Preise](https://saldwell.de/preise/)
+- [E-invoice viewer](https://saldwell.com/e-invoice-viewer/): Free tool. Open an XRechnung (UBL or CII) or ZUGFeRD/Factur-X PDF, read it as a normal invoice and get a check against the main EN 16931, XRechnung and § 14 UStG rules. Runs locally in the browser, files are not uploaded. German: [E-Rechnung lesen](https://saldwell.de/e-rechnung-lesen/)
+- [Guide](https://saldwell.com/guide/): German e-invoicing mandate 2025 to 2028, XRechnung vs. ZUGFeRD, receiving e-invoices. German guide with more articles (mandatory invoice details, small business rule, GoBD): [Ratgeber](https://saldwell.de/ratgeber/)
+- [Switch](https://saldwell.com/switch/): How to move from Lexware Office, sevdesk, Billomat, FastBill, SumUp or spreadsheets to Saldwell. German: [Wechseln](https://saldwell.de/wechseln/)
+- [Waitlist](https://saldwell.com/waitlist/): Join the waitlist for Plus and Pro (double opt-in). German: [Warteliste](https://saldwell.de/warteliste/)
 
 ## Company and legal
 
