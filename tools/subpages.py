@@ -28,7 +28,7 @@ SUBPAGE_DIRS = [
 ]
 
 # Einzelne deutsche Seiten im Wurzelordner (Rechtliches, Über uns, 404)
-ROOT_PAGES = ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "ueber-uns.html", "404.html"]
+ROOT_PAGES = ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "ueber-uns.html", "kontakt.html", "404.html"]
 
 NAV = {
     "de": {
