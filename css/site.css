@@ -158,7 +158,8 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 .facts { border-block: 1px solid var(--line); }
 .facts-list { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; padding-block: 1.25rem; font-size: var(--fs-small); color: var(--muted); }
 .facts-list .mono { color: var(--ink); font-size: .8125rem; }
-@media (max-width: 880px) { .facts-list { justify-content: flex-start; } .facts-list li { flex: 1 1 40%; } }
+@media (max-width: 880px) { .facts-list { justify-content: flex-start; gap: .6rem 1.75rem; } }
+@media (max-width: 520px) { .facts-list li { flex: 1 1 40%; } }
 
 /* Abschnitte */
 .section { padding-block: var(--section-y); }
@@ -343,13 +344,14 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .js .hero-actions { animation-delay: 320ms; }
   .js .hero-meta { animation-delay: 400ms; }
 
-  .js .doc { opacity: 0; transform: translateY(22px); animation: rise 900ms var(--ease-out) 200ms forwards; }
+  .js .shot-browser { opacity: 0; transform: translateY(24px); animation: rise 900ms var(--ease-out) 380ms forwards; }
+  .js .shot-phone { opacity: 0; transform: translateY(32px); animation: rise 900ms var(--ease-out) 620ms forwards; }
   .js .doc-row:not(.doc-head) { opacity: 0; transform: translateX(-6px); animation: rise 420ms var(--ease-out) forwards; }
   .js .doc-row:nth-child(2) { animation-delay: 700ms; }
   .js .doc-row:nth-child(3) { animation-delay: 820ms; }
   .js .doc-row:nth-child(4) { animation-delay: 940ms; }
   .js .doc-sum { opacity: 0; animation: fade 400ms ease 1080ms forwards; }
-  .js .stamp { opacity: 0; animation: stamp 560ms var(--ease-stamp) 1750ms forwards; }
+  .js .stamp { opacity: 0; animation: stamp 560ms var(--ease-stamp) 1350ms forwards; }
 
   .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
   .js .reveal.in { opacity: 1; transform: none; }
@@ -378,22 +380,44 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   100% { opacity: .92; transform: rotate(-9deg) scale(var(--stamp-s)); }
 }
 
-/* Produktbilder */
-.shots { position: relative; margin: clamp(3rem, 7vw, 5rem) 0 0; padding-right: clamp(0px, 9vw, 7.5rem); }
+/* Hero mit echtem Produktbild */
+.hero-copy { max-width: 46rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+.hero-title .line { display: inline; }
+.hero-lead { max-width: 34rem; margin-bottom: 2rem; }
+.hero-actions { margin-bottom: 0; }
+.hero-shot { position: relative; margin: 0; padding-right: clamp(0px, 8vw, 7rem); }
 .shot-browser { border-radius: 12px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow-paper); }
 .shot-bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg-sunk); }
 .shot-bar span { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
 .shot-bar em { margin-left: 12px; padding: 2px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font: 500 .6875rem var(--font-mono); font-style: normal; color: var(--muted); }
 .shot-browser img, .shot-phone img { display: block; width: 100%; height: auto; }
-.shot-phone { position: absolute; right: 0; bottom: -2.5rem; width: clamp(150px, 19vw, 220px); padding: 7px; border-radius: 30px; background: #121A19; box-shadow: var(--shadow-paper); }
+.shot-phone { position: absolute; right: 0; bottom: -2rem; width: clamp(150px, 19vw, 230px); padding: 7px; border-radius: 30px; background: #121A19; box-shadow: var(--shadow-paper); }
 .shot-phone img { border-radius: 23px; }
-.shots figcaption { margin-top: 1.5rem; font-size: var(--fs-small); color: var(--muted); max-width: min(40rem, calc(100% - clamp(150px, 19vw, 220px) - 2rem)); min-height: 3rem; }
+.hero-shot .stamp { left: auto; bottom: auto; top: -1.6rem; right: clamp(1rem, 12vw, 10rem); background: rgb(255 255 255 / .9); mix-blend-mode: normal; z-index: 2; }
 @media (max-width: 699px) {
-  .shots { padding-right: 0; }
+  .hero-shot { padding-right: 0; }
   .shot-browser { display: none; }
-  .shot-phone { position: relative; right: auto; bottom: auto; width: min(280px, 78vw); margin-inline: auto; }
-  .shots figcaption { margin-top: 1.5rem; text-align: center; margin-inline: auto; max-width: 30rem; min-height: 0; }
+  .shot-phone { position: relative; right: auto; bottom: auto; width: min(290px, 80vw); margin-inline: auto; }
+  .hero-shot .stamp { top: auto; bottom: 22%; right: auto; left: 2%; --stamp-s: .85; }
 }
+
+/* Funktionen 3 x 2 */
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 2rem; }
+.feature h3 { margin: 1rem 0 .35rem; font-size: 1.0625rem; }
+.feature p { color: var(--muted); font-size: .9375rem; max-width: 22rem; }
+.f-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.f-icon svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.section-cta { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+@media (max-width: 880px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .features { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .feature { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 1rem; }
+  .feature .f-icon { grid-row: span 2; }
+  .feature h3 { margin-top: .2rem; }
+  .section-cta .btn { width: 100%; }
+}
+.js .features .reveal:nth-child(3n+2) { transition-delay: 80ms; }
+.js .features .reveal:nth-child(3n) { transition-delay: 160ms; }
 
 /* Hero auf Tablet und Fold aufgeklappt: Rechnung breiter */
 @media (min-width: 600px) and (max-width: 960px) {
@@ -411,10 +435,10 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .doc { padding: 1rem; font-size: .66rem; }
   .doc-row { grid-template-columns: minmax(0, 1fr) 1rem 3.9rem; }
   .doc-sum { width: 100%; }
-  .stamp { position: relative; right: auto; top: auto; left: auto; bottom: auto; width: max-content; margin: 1rem 0 0 auto; --stamp-s: .8; }
   .amount { font-size: 2.25rem; }
   .facts-list li { flex-basis: 100%; }
   .hero-title { font-size: 2.15rem; }
   h2 { font-size: 1.65rem; }
   .compare-row { gap: .75rem; }
 }
+p.price-foot { display: block; }
