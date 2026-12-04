@@ -43,15 +43,16 @@ function verlauf(s) {
 }
 
 function eintrag(s) {
-  const jetzt = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name}: jetzt eine Rechnung erstellen` }, [ikon(IKON.jetzt), el('span', { text: 'Jetzt erstellen' })]);
+  const jetzt = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name}: jetzt eine Rechnung erstellen`, 'data-schreibt': '' }, [ikon(IKON.jetzt), el('span', { text: 'Jetzt erstellen' })]);
   jetzt.addEventListener('click', () => jetztErstellen(s, jetzt));
-  const bearbeiten = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} bearbeiten` }, [ikon(IKON.editor), el('span', { text: 'Bearbeiten' })]);
+  const bearbeiten = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} bearbeiten`, 'data-schreibt': '' }, [ikon(IKON.editor), el('span', { text: 'Bearbeiten' })]);
   bearbeiten.addEventListener('click', () => oeffneBearbeiten(s));
-  const pause = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} ${s.aktiv ? 'pausieren' : 'fortsetzen'}` }, [
+  const pause = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} ${s.aktiv ? 'pausieren' : 'fortsetzen'}`, 'data-schreibt': '' }, [
     ikon(s.aktiv ? IKON.pause : IKON.weiter), el('span', { text: s.aktiv ? 'Pausieren' : 'Fortsetzen' }),
   ]);
   pause.addEventListener('click', () => umschalten(s, pause));
-  const mehr = menue(`Mehr zu ${s.name}`, [{ text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(s) }]);
+  const mehr = menue(`Mehr zu ${s.name}`, [{ text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(s), schreibt: true }]);
+  mehr.setAttribute('data-schreibt', ''); // nur Löschen darin
 
   return el('li', { klasse: `an-eintrag an-eintrag--zeile${s.aktiv ? '' : ' ist-pausiert'}`, 'data-id': s.id }, [
     el('div', { klasse: 'an-eintrag-info' }, [

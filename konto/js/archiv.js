@@ -208,7 +208,7 @@ function lueckenFormular(serie, f) {
   });
   const knopf = el('button', { type: 'submit', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', text: 'Speichern' });
   const meldung = el('p', { klasse: 'k-klein a-luecke-meldung', 'aria-live': 'polite' });
-  const form = el('form', { klasse: 'a-luecke-form', novalidate: '' }, [
+  const form = el('form', { klasse: 'a-luecke-form', novalidate: '', 'data-schreibt': '' }, [
     el('label', { klasse: 'k-nur-sr', for: feldId, text: `Grund für ${f.nummer ?? f.seq}` }),
     eingabe, knopf,
   ]);

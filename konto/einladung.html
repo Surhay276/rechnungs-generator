@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Einladung · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <link rel="stylesheet" href="/konto/css/team.css">
+  <script type="module" src="/konto/js/einladung.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/">Zur App</a>
+    </div>
+  </header>
+
+  <main class="k-haupt" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Einladung wird geprüft …</p>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-ungueltig" aria-labelledby="titel-ungueltig" hidden>
+      <span class="k-symbol k-symbol--fehler" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-ungueltig">Diese Einladung gilt nicht mehr</h1>
+        <p class="k-text" id="ungueltig-text">Sie ist abgelaufen, wurde zurückgezogen oder schon angenommen. Bitte um eine neue Einladung.</p>
+      </div>
+      <div class="k-aktionen">
+        <a class="k-knopf k-knopf--zweit" href="/konto/">Zum Konto</a>
+      </div>
+    </section>
+
+    <section class="k-karte" id="ansicht-einladung" aria-labelledby="titel" hidden>
+      <div class="t-einladung-kopf">
+        <span class="k-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+        <div class="k-kartenkopf">
+          <h1 class="k-titel" id="titel">Du bist eingeladen</h1>
+          <p class="k-unter"><span id="satz"></span>
+            <button type="button" class="r-info" id="rolle-info" aria-label="Info: Rolle" data-tip=""><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+          </p>
+        </div>
+      </div>
+
+      <div class="k-formular" id="teil-annehmen" hidden>
+        <p class="k-text">Angemeldet als <strong id="annehmen-email"></strong>.</p>
+        <p class="k-meldung" id="meldung-annehmen" aria-live="polite"></p>
+        <button type="button" class="k-knopf k-knopf--block" id="annehmen">Einladung annehmen</button>
+      </div>
+
+      <div class="k-formular" id="teil-andere" hidden>
+        <p class="k-text">Du bist als <strong id="andere-ich"></strong> angemeldet. Die Einladung ging an <strong id="andere-an"></strong>.</p>
+        <p class="k-meldung" id="meldung-andere" aria-live="polite"></p>
+        <button type="button" class="k-knopf k-knopf--zweit k-knopf--block" id="abmelden">Abmelden und weiter</button>
+      </div>
+
+      <div class="k-formular" id="teil-anmelden" hidden>
+        <p class="k-text">Zu <strong id="anmelden-email"></strong> gibt es schon ein Konto. Melde dich an, danach nimmst du die Einladung an.</p>
+        <a class="k-knopf k-knopf--block" id="anmelden-link" href="/konto/anmelden.html?weiter=%2Fkonto%2Feinladung.html">Anmelden</a>
+      </div>
+
+      <form class="k-formular" id="formular" novalidate hidden>
+        <p class="k-text">Leg nur noch ein Passwort fest.</p>
+        <p class="k-meldung" id="meldung" aria-live="polite"></p>
+        <div class="k-feld">
+          <label class="k-label" for="reg-email">E-Mail</label>
+          <input class="k-eingabe" id="reg-email" name="email" type="email" autocomplete="username" readonly>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="passwort">Passwort</label>
+          <div class="k-passwort">
+            <input class="k-eingabe" id="passwort" name="passwort" type="password" autocomplete="new-password" required minlength="10" maxlength="200" aria-describedby="passwort-hinweis">
+            <button type="button" class="k-auge" data-passwort-fuer="passwort" aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen">
+              <svg class="k-ikon k-auge-auf" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="k-ikon k-auge-zu" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"/></svg>
+            </button>
+          </div>
+          <p class="k-feld-hinweis" id="passwort-hinweis" aria-live="polite">Mindestens 10 Zeichen.</p>
+        </div>
+        <label class="k-haken">
+          <input type="checkbox" id="zustimmung" name="zustimmung" required>
+          <span>Ich akzeptiere die <a href="https://saldwell.de/agb" target="_blank" rel="noopener">AGB</a> und die <a href="https://saldwell.de/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span>
+        </label>
+        <button type="submit" class="k-knopf k-knopf--block">Konto anlegen und beitreten</button>
+      </form>
+    </section>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

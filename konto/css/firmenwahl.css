@@ -1,0 +1,78 @@
+/* Firmenwahl im Kopf der Konto-Seiten (konto/js/firmenwahl.js lädt diese Datei selbst nach).
+   Nutzt die Tokens aus konto.css. Ruhig: Name, kleiner Pfeil, „Nur lesen“ als dezentes Etikett. */
+
+.k-fw { position: relative; min-width: 0; flex: 0 1 auto; }
+.k-fw-knopf {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 4px 8px 4px 10px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--text);
+  font-size: 14px; font-weight: 550; cursor: pointer; box-shadow: var(--shadow-xs);
+  transition: background-color .15s, border-color .15s;
+}
+.k-fw-knopf:hover, .k-fw-knopf[aria-expanded="true"] { background: var(--surface-2); }
+.k-fw-knopf .k-ikon { width: 16px; height: 16px; }
+.k-fw-symbol { color: var(--text-3); }
+.k-fw-name { min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-fw-pfeil { color: var(--text-3); transition: rotate .15s var(--ease); }
+.k-fw-knopf[aria-expanded="true"] .k-fw-pfeil { rotate: 180deg; }
+.k-fw-lesen {
+  flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 99px;
+  background: var(--surface-2); color: var(--text-3); font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+
+.k-fw-menue {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: max-content; min-width: 240px; max-width: min(340px, calc(100vw - 24px));
+  padding: 6px; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .k-fw-menue:not([hidden]) { animation: k-fw-auf .14s var(--ease); }
+}
+@keyframes k-fw-auf { from { opacity: 0; scale: .97; } }
+.k-fw-gruppe { padding: 6px 10px 4px; font-size: 12px; font-weight: 500; color: var(--text-3); }
+.k-fw-punkt {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); font-size: 14px; text-align: left; cursor: pointer;
+}
+.k-fw-punkt:hover, .k-fw-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; }
+.k-fw-punkt[aria-busy="true"] { cursor: progress; opacity: .7; }
+.k-fw-punkt .k-ikon { width: 16px; height: 16px; }
+.k-fw-punkt-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.k-fw-punkt-name { color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
+.k-fw-punkt-rolle { font-size: 12px; color: var(--text-3); }
+.k-fw-haken { color: var(--primary); }
+.k-fw-punkt--neu { min-height: 40px; color: var(--primary); font-weight: 550; }
+.k-fw-trenner { height: 1px; margin: 4px 2px; background: var(--border); }
+.k-fw-status { padding: 0 10px; font-size: 13px; color: var(--text-3); }
+.k-fw-status:empty { display: none; }
+.k-fw-status:not(:empty) { padding: 6px 10px 4px; }
+
+/* Dialog „Firma anlegen“ */
+.k-fw-dialog {
+  width: min(420px, calc(100vw - 24px)); max-width: none; padding: 0; border: 0;
+  border-radius: var(--radius-xl); background: var(--surface); color: var(--text); box-shadow: 0 24px 48px -12px rgb(16 24 40 / .25);
+}
+.k-fw-dialog::backdrop { background: rgb(12 17 29 / .45); backdrop-filter: blur(3px); }
+.k-fw-form { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.k-fw-titel { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.k-fw-fuss { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 10px; }
+.k-fw-fehler { font-size: 14px; color: var(--error-text); }
+.k-fw-plan { font-size: 14px; color: var(--text-2); }
+
+/* Kopf mit Firmenwahl: auf schmalen Bildschirmen Platz schaffen */
+@media (max-width: 760px) {
+  .mit-firmenwahl .k-kopf-aktionen > [id="email"] { display: none; }
+}
+@media (max-width: 480px) {
+  /* Das Logo führt auch zur Übersicht */
+  .mit-firmenwahl .k-kopf-aktionen > a[href="/konto/"] { display: none; }
+  .k-fw-menue { position: fixed; left: 12px; right: 12px; top: var(--fw-oben, 64px); width: auto; min-width: 0; max-width: none; }
+  .k-fw-name { max-width: 16ch; }
+}
+@media (max-width: 360px) {
+  .mit-firmenwahl .k-marke-name { display: none; }
+  .k-fw-symbol { display: none; }
+  .k-fw-knopf { gap: 6px; padding: 4px 6px 4px 8px; }
+  .k-fw-form { padding: 20px 16px; }
+  .k-fw-fuss { flex-direction: column-reverse; flex-wrap: nowrap; }
+  .k-fw-fuss .k-knopf { width: 100%; }
+}
