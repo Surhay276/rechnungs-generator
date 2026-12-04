@@ -38,7 +38,7 @@ UI = {
         "theme": "Switch to dark mode", "menu": "Open menu",
         "claim": "Invoices under German law and EU standard. Made in Berlin.", "pages": "Pages", "legal": "Legal",
         "foot": [("funktionen", "Features"), ("preise", "Pricing"), ("faq", "FAQ"), ("kontakt", "Contact")], "toapp": "Open the app",
-        "imprint": "Legal notice (German)", "privacy": "Privacy policy (German)",
+        "imprint": "Legal notice", "privacy": "Privacy policy",
     },
     "tr": {
         "skip": "İçeriğe geç", "home": "Saldwell ana sayfa", "mainnav": "Ana menü",
@@ -47,7 +47,7 @@ UI = {
         "theme": "Koyu temayı aç", "menu": "Menüyü aç",
         "claim": "Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.", "pages": "Sayfalar", "legal": "Yasal",
         "foot": [("funktionen", "Özellikler"), ("preise", "Fiyatlar"), ("faq", "FAQ"), ("kontakt", "İletişim")], "toapp": "Uygulamaya git",
-        "imprint": "Künye (Almanca)", "privacy": "Gizlilik (Almanca)",
+        "imprint": "Künye", "privacy": "Gizlilik",
     },
 }
 
@@ -120,7 +120,7 @@ FORM = {
         "email": "Email", "name": "Name", "name_ac": "name",
         "plan_q": "Which plan are you interested in?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Not sure yet")],
         "bill_q": "How would you like to pay?", "bill_opts": [("yearly", "Yearly"), ("monthly", "Monthly")],
-        "consent": 'Yes, email me about the launch and the founder price. Unsubscribe any time. <a href="/datenschutz.html#warteliste">Privacy (German)</a>',
+        "consent": 'Yes, email me about the launch and the founder price. Unsubscribe any time. <a href="/privacy/#warteliste">Privacy</a>',
         "submit": "Join the waitlist",
         "note": "We will send you an email with a link. You are only on the list after you click it.",
         "msgs": {
@@ -162,7 +162,7 @@ FORM = {
         "email": "E-posta", "name": "Ad soyad", "name_ac": "name",
         "plan_q": "Hangi plan ilgini çekiyor?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Henüz emin değilim")],
         "bill_q": "Nasıl ödemek istersin?", "bill_opts": [("yearly", "Yıllık"), ("monthly", "Aylık")],
-        "consent": 'Evet, başlangıç ve kurucu fiyatı hakkında bana e-posta gönderin. İstediğim zaman çıkabilirim. <a href="/datenschutz.html#warteliste">Gizlilik (Almanca)</a>',
+        "consent": 'Evet, başlangıç ve kurucu fiyatı hakkında bana e-posta gönderin. İstediğim zaman çıkabilirim. <a href="/tr/gizlilik/#warteliste">Gizlilik</a>',
         "submit": "Listeye katıl",
         "note": "Sana bir bağlantı içeren bir e-posta göndereceğiz. Listeye ancak tıkladıktan sonra eklenirsin.",
         "msgs": {

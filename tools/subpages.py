@@ -24,6 +24,8 @@ SUBPAGE_DIRS = [
     "de/preise", "de/wechseln", "de/ratgeber", "de/warteliste", "de/e-rechnung-lesen",
     "pricing", "switch", "guide", "waitlist", "e-invoice-viewer",
     "tr/fiyatlar", "tr/gecis", "tr/rehber", "tr/bekleme-listesi", "tr/e-fatura-goruntule",
+    "about", "contact", "terms", "imprint", "privacy",
+    "tr/hakkimizda", "tr/iletisim", "tr/kullanim-kosullari", "tr/kunye", "tr/gizlilik",
     "design",
 ]
 
@@ -41,7 +43,7 @@ NAV = {
         "pages_label": "Seiten", "legal_label": "Rechtliches", "home_label": "Saldwell Startseite",
         "pages": [("/de/", "Startseite"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
                   ("/de/ratgeber/", "Ratgeber"), ("/de/wechseln/", "Wechseln"), ("/de/warteliste/", "Warteliste"),
-                  ("/ueber-uns.html", "Über uns"), ("/de/#kontakt", "Kontakt"), ("/app/", "Zur App")],
+                  ("/ueber-uns.html", "Über uns"), ("/kontakt.html", "Kontakt"), ("/app/", "Zur App")],
         "legal": [("/impressum.html", "Impressum"), ("/datenschutz.html", "Datenschutz"),
                   ("/nutzungsbedingungen.html", "Nutzungsbedingungen")],
     },
@@ -55,9 +57,9 @@ NAV = {
         "pages_label": "Pages", "legal_label": "Legal", "home_label": "Saldwell home",
         "pages": [("/", "Home"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
                   ("/guide/", "Guide"), ("/switch/", "Switch"), ("/waitlist/", "Waitlist"),
-                  ("/ueber-uns.html", "About us (German)"), ("/#kontakt", "Contact"), ("/app/", "Open the app")],
-        "legal": [("/impressum.html", "Legal notice (German)"), ("/datenschutz.html", "Privacy policy (German)"),
-                  ("/nutzungsbedingungen.html", "Terms of use (German)")],
+                  ("/about/", "About us"), ("/contact/", "Contact"), ("/app/", "Open the app")],
+        "legal": [("/imprint/", "Legal notice"), ("/privacy/", "Privacy policy"),
+                  ("/terms/", "Terms of use")],
     },
     "tr": {
         "home": "/tr/",
@@ -69,9 +71,9 @@ NAV = {
         "pages_label": "Sayfalar", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
         "pages": [("/tr/", "Ana sayfa"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
                   ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi"),
-                  ("/ueber-uns.html", "Hakkımızda (Almanca)"), ("/tr/#kontakt", "İletişim"), ("/app/", "Uygulamaya git")],
-        "legal": [("/impressum.html", "Künye (Almanca)"), ("/datenschutz.html", "Gizlilik (Almanca)"),
-                  ("/nutzungsbedingungen.html", "Kullanım koşulları (Almanca)")],
+                  ("/tr/hakkimizda/", "Hakkımızda"), ("/tr/iletisim/", "İletişim"), ("/app/", "Uygulamaya git")],
+        "legal": [("/tr/kunye/", "Künye"), ("/tr/gizlilik/", "Gizlilik"),
+                  ("/tr/kullanim-kosullari/", "Kullanım koşulları")],
     },
 }
 

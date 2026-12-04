@@ -510,17 +510,17 @@ const WL_ACTION_TEXT = [
   'de' => [
     'confirm' => ['Eintrag bestätigen', 'Fast geschafft.', 'Klick auf den Knopf, um deinen Eintrag auf der Warteliste für Saldwell Plus und Pro zu bestätigen.', 'Eintrag bestätigen'],
     'unsubscribe' => ['Abmelden', 'Von der Warteliste abmelden?', 'Dann löschen wir deine E-Mail-Adresse von der Warteliste. Du bekommst dazu keine Mails mehr.', 'Abmelden'],
-    'home' => 'Zur Startseite', 'logo' => 'Saldwell Startseite', 'imprint' => 'Impressum', 'privacy' => 'Datenschutz',
+    'home' => 'Zur Startseite', 'logo' => 'Saldwell Startseite', 'imprint' => 'Impressum', 'privacy' => 'Datenschutz', 'imprint_url' => '/impressum.html', 'privacy_url' => '/datenschutz.html',
   ],
   'en' => [
     'confirm' => ['Confirm your spot', 'Almost done.', 'Click the button to confirm your spot on the waitlist for Saldwell Plus and Pro.', 'Confirm my spot'],
     'unsubscribe' => ['Unsubscribe', 'Leave the waitlist?', 'We will then delete your email address from the waitlist. You will not get any more emails about it.', 'Unsubscribe'],
-    'home' => 'Back to the home page', 'logo' => 'Saldwell home', 'imprint' => 'Legal notice (German)', 'privacy' => 'Privacy policy (German)',
+    'home' => 'Back to the home page', 'logo' => 'Saldwell home', 'imprint' => 'Legal notice', 'privacy' => 'Privacy policy', 'imprint_url' => '/imprint/', 'privacy_url' => '/privacy/',
   ],
   'tr' => [
     'confirm' => ['Kaydı onayla', 'Neredeyse bitti.', 'Saldwell Plus ve Pro bekleme listesindeki kaydını onaylamak için düğmeye tıkla.', 'Kaydı onayla'],
     'unsubscribe' => ['Listeden çık', 'Bekleme listesinden çıkmak mı istiyorsun?', 'O zaman e-posta adresini bekleme listesinden sileriz. Bu konuda artık e-posta almazsın.', 'Listeden çık'],
-    'home' => 'Ana sayfaya dön', 'logo' => 'Saldwell ana sayfa', 'imprint' => 'Künye (Almanca)', 'privacy' => 'Gizlilik (Almanca)',
+    'home' => 'Ana sayfaya dön', 'logo' => 'Saldwell ana sayfa', 'imprint' => 'Künye', 'privacy' => 'Gizlilik', 'imprint_url' => '/tr/kunye/', 'privacy_url' => '/tr/gizlilik/',
   ],
 ];
 const WL_HOME = ['de' => '/de/', 'en' => '/', 'tr' => '/tr/'];
@@ -580,7 +580,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   </main>
   <footer class="site-footer">
     <div class="wrap footer-bottom">
-      <p><a href="/impressum.html">' . wl_e($t['imprint']) . '</a> · <a href="/datenschutz.html#warteliste">' . wl_e($t['privacy']) . '</a></p>
+      <p><a href="' . wl_e($t['imprint_url']) . '">' . wl_e($t['imprint']) . '</a> · <a href="' . wl_e($t['privacy_url']) . '#warteliste">' . wl_e($t['privacy']) . '</a></p>
     </div>
   </footer>
 </body>
@@ -640,8 +640,8 @@ function wl_unsub_headers(string $url): array {
 function wl_mail_footer(string $lang, string $unsubUrl): string {
   $t = [
     'de' => "Abmelden mit einem Klick:\n{$unsubUrl}\n\nImpressum: https://saldwell.com/impressum.html\nDatenschutz: https://saldwell.com/datenschutz.html#warteliste\n\n",
-    'en' => "Unsubscribe with one click:\n{$unsubUrl}\n\nLegal notice: https://saldwell.com/impressum.html\nPrivacy: https://saldwell.com/datenschutz.html#warteliste\n\n",
-    'tr' => "Tek tıkla listeden çık:\n{$unsubUrl}\n\nKünye: https://saldwell.com/impressum.html\nGizlilik: https://saldwell.com/datenschutz.html#warteliste\n\n",
+    'en' => "Unsubscribe with one click:\n{$unsubUrl}\n\nLegal notice: https://saldwell.com/imprint/\nPrivacy: https://saldwell.com/privacy/#warteliste\n\n",
+    'tr' => "Tek tıkla listeden çık:\n{$unsubUrl}\n\nKünye: https://saldwell.com/tr/kunye/\nGizlilik: https://saldwell.com/tr/gizlilik/#warteliste\n\n",
   ];
   return $t[$lang] . saldwell_signature_text($lang);
 }
