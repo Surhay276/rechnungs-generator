@@ -68,8 +68,7 @@
         const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         const j = await r.json().catch(() => ({}));
         if (j.ok) {
-          email.value = '';
-          consent.checked = false;
+          // E-Mail bleibt stehen, damit man sieht, wohin der Link ging (Surhay-Vorgabe)
           show(t.ok, true);
         } else {
           show(t[j.code] && ['email', 'consent', 'rate'].includes(j.code) ? t[j.code] : t.err, false);

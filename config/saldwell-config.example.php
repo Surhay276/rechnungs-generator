@@ -19,7 +19,7 @@ return [
 
   // Absender der Mails (Postfach oder Alias muss bei Hostinger für saldwell.com existieren, SPF/DKIM aktiv)
   'mail_from' => 'no-reply@saldwell.com',
-  'reply_to'  => 'service@surhay.de',
+  'reply_to'  => 'contact@saldwell.com',
 
   // Optional: kurze Info bei jeder Bestätigung (ohne E-Mail-Adresse der Person). Leer lassen = keine Info.
   'admin_to'  => '',

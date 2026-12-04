@@ -85,7 +85,7 @@ FORM = {
             "email": "Bitte gib eine gültige E-Mail-Adresse ein.",
             "consent": "Bitte bestätige noch die Einwilligung.",
             "rate": "Zu viele Versuche in kurzer Zeit. Bitte versuch es später noch einmal.",
-            "err": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an service@surhay.de.",
+            "err": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an contact@saldwell.com.",
             "sending": "Wird gesendet …",
         },
         "faq_h": "Gut zu wissen",
@@ -125,7 +125,7 @@ FORM = {
             "email": "Please enter a valid email address.",
             "consent": "Please tick the consent box.",
             "rate": "Too many attempts in a short time. Please try again later.",
-            "err": "Sorry, that didn’t work. Please try again later or email us at service@surhay.de.",
+            "err": "Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.",
             "sending": "Sending …",
         },
         "faq_h": "Good to know",
@@ -165,7 +165,7 @@ FORM = {
             "email": "Lütfen geçerli bir e-posta adresi gir.",
             "consent": "Lütfen onay kutusunu işaretle.",
             "rate": "Kısa sürede çok fazla deneme. Lütfen daha sonra tekrar dene.",
-            "err": "Maalesef olmadı. Lütfen daha sonra tekrar dene ya da service@surhay.de adresine yaz.",
+            "err": "Maalesef olmadı. Lütfen daha sonra tekrar dene ya da contact@saldwell.com adresine yaz.",
             "sending": "Gönderiliyor …",
         },
         "faq_h": "Bilmekte fayda var",
@@ -243,11 +243,11 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=19">
+  <link rel="stylesheet" href="/css/site.css?v=20">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=2" defer></script>
+  <script src="/js/waitlist.js?v=3" defer></script>
 </head>
 """
 
@@ -319,7 +319,7 @@ def footer(lang):
         <ul>
           <li><a href="/impressum.html">{escape(u['imprint'])}</a></li>
           <li><a href="/datenschutz.html">{escape(u['privacy'])}</a></li>
-          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+          <li><a href="mailto:contact@saldwell.com">contact@saldwell.com</a></li>
         </ul>
       </nav>
     </div>
@@ -385,7 +385,6 @@ def form_page(lang):
 {radios('billing', t['bill_opts'], 'yearly', t['bill_q'])}
           <label class="check"><input type="checkbox" name="consent" value="1" required><span>{t['consent']}</span></label>
           <button class="btn btn-primary btn-lg" type="submit">{escape(t['submit'])}</button>
-          <p class="wl-note">{escape(t['note'])}</p>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
       </div>

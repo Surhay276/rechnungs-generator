@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gleicht Navigation, Footer und Cache-Versionen aller Unterseiten an.
 
-Die Startseiten (index.html, de/index.html, tr/index.html) bleiben unberührt.
+Die Startseiten (index.html, de/index.html, tr/index.html) bleiben unberührt; deren Navigation
+pflegst du in de/index.html (EN/TR per tools/i18n.py).
 Nach tools/ratgeber/build.py und tools/waitlist_pages.py immer erneut ausführen:
 
     python3 tools/subpages.py
@@ -26,11 +27,15 @@ SUBPAGE_DIRS = [
     "design",
 ]
 
+# Einzelne deutsche Seiten im Wurzelordner (Rechtliches, Über uns, 404)
+ROOT_PAGES = ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "ueber-uns.html", "404.html"]
+
 NAV = {
     "de": {
         "home": "/de/",
         "items": [("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
                   ("/de/ratgeber/", "Ratgeber"), ("/de/wechseln/", "Wechseln"), ("/de/#kontakt", "Kontakt")],
+        "wait": ("/de/warteliste/", "Warteliste"),
         "cta": "Kostenlos Rechnung schreiben",
         "claim": "Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.",
         "pages_label": "Seiten", "legal_label": "Rechtliches", "home_label": "Saldwell Startseite",
@@ -44,6 +49,7 @@ NAV = {
         "home": "/",
         "items": [("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
                   ("/guide/", "Guide"), ("/switch/", "Switch"), ("/#kontakt", "Contact")],
+        "wait": ("/waitlist/", "Waitlist"),
         "cta": "Write an invoice for free",
         "claim": "Invoices under German law and EU standard. Made in Berlin.",
         "pages_label": "Pages", "legal_label": "Legal", "home_label": "Saldwell home",
@@ -57,6 +63,7 @@ NAV = {
         "home": "/tr/",
         "items": [("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
                   ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"), ("/tr/#kontakt", "İletişim")],
+        "wait": ("/tr/bekleme-listesi/", "Bekleme listesi"),
         "cta": "Ücretsiz fatura oluştur",
         "claim": "Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.",
         "pages_label": "Sayfalar", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
@@ -83,7 +90,9 @@ def current(url: str, href: str) -> str:
 def nav_ul(lang: str, url: str) -> str:
     n = NAV[lang]
     items = "\n".join(f'          <li><a href="{h}"{current(url, h)}>{t}</a></li>' for h, t in n["items"])
+    wh, wt = n["wait"]
     return (f"<ul>\n{items}\n"
+            f'          <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="{wh}"{current(url, wh)}>{wt}</a></li>\n'
             f'          <li class="nav-cta"><a class="btn btn-primary" href="/app/">{n["cta"]}</a></li>\n'
             "        </ul>")
 
@@ -109,7 +118,7 @@ def footer(lang: str) -> str:
       <nav aria-label="{n["legal_label"]}">
         <ul>
 {legal}
-          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+          <li><a href="mailto:contact@saldwell.com">contact@saldwell.com</a></li>
         </ul>
       </nav>
     </div>
@@ -134,6 +143,7 @@ def main() -> int:
         base = ROOT / d
         if base.exists():
             files += sorted(base.rglob("index.html"))
+    files += [ROOT / f for f in ROOT_PAGES if (ROOT / f).exists()]
     for f in files:
         html = f.read_text(encoding="utf-8")
         m = re.search(r'<html[^>]*\blang="([a-z]{2})', html)

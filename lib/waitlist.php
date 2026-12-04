@@ -513,7 +513,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=19">
+  <link rel="stylesheet" href="/css/site.css?v=20">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
 </head>
@@ -576,7 +576,7 @@ function wl_send_mail(array $cfg, string $to, string $subject, string $body, arr
   $from = (string)($cfg['mail_from'] ?? 'no-reply@saldwell.com');
   $headers = array_merge([
     'From: Saldwell <' . $from . '>',
-    'Reply-To: ' . (string)($cfg['reply_to'] ?? 'service@surhay.de'),
+    'Reply-To: ' . (string)($cfg['reply_to'] ?? 'contact@saldwell.com'),
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: 8bit',

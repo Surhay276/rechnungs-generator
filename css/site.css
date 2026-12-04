@@ -75,7 +75,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 :root[data-theme="dark"] .i-moon { display: none; }
 .menu-btn { display: none; }
 
-@media (max-width: 880px) {
+@media (max-width: 1100px) {
   .menu-btn { display: inline-grid; }
   .header-cta { display: none; }
   .main-nav { position: absolute; inset: 64px 0 auto 0; background: var(--bg); border-bottom: 1px solid var(--line); visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease, visibility 0s linear var(--dur-fast); }
@@ -88,6 +88,30 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .main-nav .nav-cta a.btn { border-bottom: 0; border-radius: var(--radius-m); justify-content: center; color: var(--on-accent); padding: 0 1rem; white-space: normal; text-align: center; }
 }
 .nav-cta { display: none; }
+
+/* Warteliste-Knopf in der Navigation und Markierung der aktuellen Seite */
+.main-nav .nav-wait { margin-left: .5rem; }
+.main-nav .nav-wait a.btn { min-height: 36px; padding: 0 .9rem; color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-m); white-space: nowrap; }
+.main-nav .nav-wait a.btn:hover { background: transparent; border-color: var(--ink); }
+.main-nav .nav-wait a.btn::after { content: none; }
+.main-nav a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .5em; }
+.main-nav .nav-wait a.btn[aria-current="page"] { text-decoration: none; border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+@media (max-width: 1100px) {
+  .main-nav .nav-wait { margin: 1rem 0 0; }
+  .main-nav .nav-wait a.btn { min-height: var(--tap); justify-content: center; text-align: center; white-space: normal; padding: 0 1rem; }
+  .main-nav .nav-wait + .nav-cta { margin-top: .5rem; }
+  .main-nav a[aria-current="page"] { color: var(--accent); text-decoration: none; box-shadow: inset 3px 0 0 var(--accent); padding-left: .75rem; }
+  .main-nav .nav-wait a.btn[aria-current="page"] { padding-left: 1rem; box-shadow: inset 0 0 0 1px var(--accent); }
+}
+@media (min-width: 1101px) and (max-width: 1240px) {
+  .header-inner { gap: 1rem; }
+  .main-nav a { padding: 0 .6rem; }
+  .main-nav a::after { left: .6rem; right: .6rem; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1101px) {
+  .main-nav a[aria-current="page"] { text-decoration: none; }
+  .main-nav a[aria-current="page"]::after { transform: scaleX(1); height: 2px; }
+}
 
 /* Hero */
 .hero { padding: clamp(3rem, 8vw, 6.5rem) 0 clamp(3.5rem, 8vw, 6rem); overflow: clip; }
@@ -570,7 +594,7 @@ p.price-foot { display: block; }
   .btn-ghost:hover { border-color: var(--ink); }
 
   .main-nav a { position: relative; }
-  @media (min-width: 881px) {
+  @media (min-width: 1101px) {
     .main-nav a::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: 5px; height: 1.5px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-out); }
     .main-nav a:hover::after { transform: scaleX(1); }
   }

@@ -105,7 +105,7 @@ def convert(src, dst, base):
             md += ['', line.replace('# ', '## ', 1) if line.startswith('# ') else line, '']
         else:
             md.append(line)
-    md += ['', '---', f'Contact: service@surhay.de · Legal notice: {base}/impressum.html · Privacy: {base}/datenschutz.html · Terms: {base}/nutzungsbedingungen.html', '']
+    md += ['', '---', f'Contact: contact@saldwell.com · Legal notice: {base}/impressum.html · Privacy: {base}/datenschutz.html · Terms: {base}/nutzungsbedingungen.html', '']
     text = re.sub(r'\n{3,}', '\n\n', '\n'.join(md))
     open(dst, 'w', encoding='utf-8').write(text)
     print(dst, len(text), 'Zeichen')
