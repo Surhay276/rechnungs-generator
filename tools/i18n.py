@@ -363,7 +363,7 @@ for lang, table in T.items():
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():
-                if k == 'url' and v == 'https://saldwell.com/de/': o[k] = m['url']
+                if k == 'url' and v == 'https://saldwell.de/': o[k] = m['url']
                 elif k == 'inLanguage' and v == 'de': o[k] = m['lang']
                 elif k == 'unitText' and v == 'Jahr': o[k] = 'year' if lang == 'en' else 'yıl'
                 elif isinstance(v, str): o[k] = tr(v)
@@ -378,8 +378,8 @@ for lang, table in T.items():
         s = s.replace(de, table[de])
     s = s.replace('\x00LD\x00', json.dumps(ld, ensure_ascii=False))
     s = s.replace('<html lang="de">', f'<html lang="{m["lang"]}">')
-    s = s.replace('<link rel="canonical" href="https://saldwell.com/de/">', f'<link rel="canonical" href="{m["url"]}">')
-    s = s.replace('<meta property="og:url" content="https://saldwell.com/de/">', f'<meta property="og:url" content="{m["url"]}">')
+    s = s.replace('<link rel="canonical" href="https://saldwell.de/">', f'<link rel="canonical" href="{m["url"]}">')
+    s = s.replace('<meta property="og:url" content="https://saldwell.de/">', f'<meta property="og:url" content="{m["url"]}">')
     s = s.replace('<meta property="og:locale" content="de_DE">', f'<meta property="og:locale" content="{m["locale"]}">')
     # Umschalter: aktuelle Sprache markieren
     s = s.replace(' aria-current="true"', '')

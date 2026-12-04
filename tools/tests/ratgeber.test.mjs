@@ -62,7 +62,7 @@ test('statische Prüfungen: Titel, Beschreibung, eine h1, JSON-LD, keine Gedanke
       const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
       assert.ok(title.length <= 70, `${p}: Titel zu lang (${title.length})`);
       assert.ok(desc.length >= 70 && desc.length <= 170, `${p}: Beschreibung ${desc.length} Zeichen`);
-      assert.match(html, /<link rel="canonical" href="https:\/\/saldwell\.com\//);
+      assert.match(html, /<link rel="canonical" href="https:\/\/saldwell\.(com|de)\//);
       assert.match(html, /hreflang="x-default"/);
       for (const [, href] of html.matchAll(/href="(\/(?:de\/ratgeber|guide|tr\/rehber)\/[^"#]*)/g)) {
         assert.ok(fileFor(href), `${p}: Link ins Leere ${href}`);

@@ -1,62 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://saldwell.com/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
-  <url><loc>https://saldwell.com/de/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
+  <url><loc>https://saldwell.de/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
   <url><loc>https://saldwell.com/tr/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
   <url><loc>https://saldwell.com/app/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://saldwell.com/ueber-uns.html</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://saldwell.com/kontakt.html</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://saldwell.com/nutzungsbedingungen.html</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://saldwell.com/de/preise/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/preise/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/pricing/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/fiyatlar/"/></url>
+  <url><loc>https://saldwell.de/preise/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/preise/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/pricing/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/fiyatlar/"/></url>
   <url><loc>https://saldwell.com/pricing/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/preise/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/pricing/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/fiyatlar/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/preise/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/pricing/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/fiyatlar/"/></url>
   <url><loc>https://saldwell.com/tr/fiyatlar/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/preise/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/pricing/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/fiyatlar/"/></url>
-  <url><loc>https://saldwell.com/de/e-rechnung-lesen/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/e-rechnung-lesen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/preise/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/pricing/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/fiyatlar/"/></url>
+  <url><loc>https://saldwell.de/e-rechnung-lesen/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/e-rechnung-lesen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/"/></url>
   <url><loc>https://saldwell.com/e-invoice-viewer/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/e-rechnung-lesen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/e-rechnung-lesen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/"/></url>
   <url><loc>https://saldwell.com/tr/e-fatura-goruntule/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/e-rechnung-lesen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/"/></url>
-  <url><loc>https://saldwell.com/de/wechseln/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/wechseln/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/switch/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/gecis/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/e-rechnung-lesen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/"/></url>
+  <url><loc>https://saldwell.de/wechseln/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/wechseln/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/switch/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/gecis/"/></url>
   <url><loc>https://saldwell.com/switch/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/wechseln/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/switch/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/gecis/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/wechseln/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/switch/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/gecis/"/></url>
   <url><loc>https://saldwell.com/tr/gecis/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/wechseln/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/switch/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/gecis/"/></url>
-  <url><loc>https://saldwell.com/de/warteliste/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/warteliste/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/waitlist/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/bekleme-listesi/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/wechseln/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/switch/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/gecis/"/></url>
+  <url><loc>https://saldwell.de/warteliste/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/warteliste/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/waitlist/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/bekleme-listesi/"/></url>
   <url><loc>https://saldwell.com/waitlist/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/warteliste/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/waitlist/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/bekleme-listesi/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/warteliste/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/waitlist/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/bekleme-listesi/"/></url>
   <url><loc>https://saldwell.com/tr/bekleme-listesi/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/warteliste/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/waitlist/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/bekleme-listesi/"/></url>
-  <url><loc>https://saldwell.com/de/ratgeber/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/warteliste/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/waitlist/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/bekleme-listesi/"/></url>
+  <url><loc>https://saldwell.de/ratgeber/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/"/></url>
   <url><loc>https://saldwell.com/guide/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/"/></url>
   <url><loc>https://saldwell.com/tr/rehber/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/"/></url>
-  <url><loc>https://saldwell.com/de/ratgeber/e-rechnungspflicht/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/e-rechnungspflicht/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/e-invoicing-mandate/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/"/></url>
+  <url><loc>https://saldwell.de/ratgeber/e-rechnungspflicht/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/e-rechnungspflicht/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/e-invoicing-mandate/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/"/></url>
   <url><loc>https://saldwell.com/guide/e-invoicing-mandate/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/e-rechnungspflicht/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/e-invoicing-mandate/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/e-rechnungspflicht/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/e-invoicing-mandate/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/"/></url>
   <url><loc>https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/e-rechnungspflicht/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/e-invoicing-mandate/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/"/></url>
-  <url><loc>https://saldwell.com/de/ratgeber/xrechnung-zugferd/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/xrechnung-zugferd/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/xrechnung-vs-zugferd/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/e-rechnungspflicht/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/e-invoicing-mandate/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/"/></url>
+  <url><loc>https://saldwell.de/ratgeber/xrechnung-zugferd/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/xrechnung-zugferd/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/xrechnung-vs-zugferd/"/></url>
   <url><loc>https://saldwell.com/guide/xrechnung-vs-zugferd/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/xrechnung-zugferd/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/xrechnung-vs-zugferd/"/></url>
-  <url><loc>https://saldwell.com/de/ratgeber/e-rechnung-empfangen/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/e-rechnung-empfangen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/receiving-e-invoices/"/></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/xrechnung-zugferd/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/xrechnung-vs-zugferd/"/></url>
+  <url><loc>https://saldwell.de/ratgeber/e-rechnung-empfangen/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/e-rechnung-empfangen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/receiving-e-invoices/"/></url>
   <url><loc>https://saldwell.com/guide/receiving-e-invoices/</loc><lastmod>2026-12-04</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/ratgeber/e-rechnung-empfangen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/receiving-e-invoices/"/></url>
-  <url><loc>https://saldwell.com/de/ratgeber/pflichtangaben-rechnung/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://saldwell.com/de/ratgeber/kleinunternehmer/</loc><lastmod>2026-12-04</lastmod></url>
-  <url><loc>https://saldwell.com/de/ratgeber/gobd/</loc><lastmod>2026-12-04</lastmod></url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.de/ratgeber/e-rechnung-empfangen/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/guide/receiving-e-invoices/"/></url>
+  <url><loc>https://saldwell.de/ratgeber/pflichtangaben-rechnung/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://saldwell.de/ratgeber/kleinunternehmer/</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://saldwell.de/ratgeber/gobd/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://saldwell.com/about/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://saldwell.com/contact/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://saldwell.com/terms/</loc><lastmod>2026-12-04</lastmod></url>

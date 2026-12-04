@@ -107,7 +107,7 @@ LANGS = {
 
 
 def lang_links(lang: str) -> str:
-    links = [("de", "https://saldwell.com/de/", "Deutsch"), ("en", "https://saldwell.com/", "English"), ("tr", "https://saldwell.com/tr/", "Türkçe")]
+    links = [("de", "https://saldwell.de/", "Deutsch"), ("en", "https://saldwell.com/", "English"), ("tr", "https://saldwell.com/tr/", "Türkçe")]
     return "".join(
         f'<li><a href="{h}" hreflang="{c}" lang="{c}"{" aria-current=\"true\"" if c == lang else ""}>{t}</a></li>'
         for c, h, t in links)
@@ -166,7 +166,7 @@ def main() -> int:
         m = re.search(r'<html[^>]*\blang="([a-z]{2})', html)
         lang = m.group(1) if m and m.group(1) in NAV else "de"
         url = page_url(f)
-        new = html
+        new = html.replace("https://saldwell.de/", "https://saldwell.de/")  # deutsche Seiten laufen unter saldwell.de
         for name, v in VERSIONS.items():
             new = re.sub(r'(/(?:css|js)/' + re.escape(name) + r')\?v=\d+', rf"\1?v={v}", new)
         new = re.sub(r'(<nav class="main-nav"[^>]*>\s*)<ul>.*?</ul>', lambda mm: mm.group(1) + nav_ul(lang, url),

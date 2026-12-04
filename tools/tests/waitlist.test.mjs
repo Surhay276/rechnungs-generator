@@ -140,7 +140,7 @@ test('alle Seiten: Breiten, hell/dunkel, keine CSP- oder Konsolenfehler', async 
       }));
       assert.equal(meta.h1, 1, `${p}: genau eine h1`);
       assert.equal(meta.lang, lang);
-      assert.equal(meta.canonical, 'https://saldwell.com' + p);
+      assert.equal(meta.canonical, p.startsWith('/de/') ? 'https://saldwell.de' + p.slice(3) : 'https://saldwell.com' + p);
       assert.equal(meta.alts, 'de,en,tr,x-default');
       assert.equal(meta.robots, kind === 'form' ? 'index, follow' : 'noindex, follow');
       assert.equal(meta.inlineStyle, 0);
@@ -243,7 +243,7 @@ test('Unterseiten: Platz, Fehlerart', async () => {
   assert.equal(await page.locator('[data-wl-server]').isVisible(), false);
   // Sprachumschalter zeigt auf die passende Unterseite
   const hrefs = await page.locator('.lang-menu a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  assert.deepEqual(hrefs, ['https://saldwell.com/de/warteliste/fehler/', 'https://saldwell.com/waitlist/error/', 'https://saldwell.com/tr/bekleme-listesi/hata/']);
+  assert.deepEqual(hrefs, ['https://saldwell.de/warteliste/fehler/', 'https://saldwell.com/waitlist/error/', 'https://saldwell.com/tr/bekleme-listesi/hata/']);
   await ctx.close();
 });
 

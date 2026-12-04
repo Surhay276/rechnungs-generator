@@ -22,8 +22,16 @@ DirectoryIndex index.html
   # saldwell.de: Startseite auf Deutsch, Englisch und Türkisch liegen auf saldwell.com
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteRule ^$ /de/index.html [L]
+  # saldwell.de/de/... (vom Browser angefragt) auf saldwell.de/... umleiten
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
-  RewriteRule ^de/?$ https://saldwell.de/ [L,R=301]
+  RewriteCond %{THE_REQUEST} \s/de(/[^\s?]*)?[\s?]
+  RewriteRule ^de/?(.*)$ https://saldwell.de/$1 [L,R=301]
+  # saldwell.de/X zeigt die deutsche Seite /de/X, wenn es sie gibt (z. B. saldwell.de/preise/)
+  RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
+  RewriteCond %{REQUEST_URI} !^/de/
+  RewriteCond %{DOCUMENT_ROOT}/de/$1 -d [OR]
+  RewriteCond %{DOCUMENT_ROOT}/de/$1 -f
+  RewriteRule ^(.+)$ /de/$1 [L]
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteRule ^(tr/?.*)$ https://saldwell.com/$1 [L,R=301]
   # Kurzadressen: /legal zeigt auf das Impressum (EN-Seiten liegen in /about/, /contact/, /terms/, /imprint/, /privacy/)

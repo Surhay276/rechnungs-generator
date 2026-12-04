@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p) => readFileSync(root + p, 'utf8');
 const pages = {
-  de: { file: 'de/wechseln/index.html', url: 'https://saldwell.com/de/wechseln/', pricing: '/de/preise/' },
+  de: { file: 'de/wechseln/index.html', url: 'https://saldwell.de/wechseln/', pricing: '/de/preise/' },
   en: { file: 'switch/index.html', url: 'https://saldwell.com/switch/', pricing: '/pricing/' },
   tr: { file: 'tr/gecis/index.html', url: 'https://saldwell.com/tr/gecis/', pricing: '/tr/fiyatlar/' },
 };
@@ -28,14 +28,14 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.doesNotMatch(html, /style=|<style|\son[a-z]+=/i);
     const scripts = [...html.matchAll(/<script([^>]*)>/g)].map((m) => m[1]);
     for (const s of scripts) assert.ok(/src="\/js\//.test(s) || /type="application\/ld\+json"/.test(s), s);
-    assert.doesNotMatch(html, /<(link|script|img)[^>]+(src|href)="https?:\/\/(?!saldwell\.com)/);
+    assert.doesNotMatch(html, /<(link|script|img)[^>]+(src|href)="https?:\/\/(?!saldwell\.(com|de))/);
   });
   test(`${lang}: keine Gedankenstriche`, () => {
     const text = html.replace(/<script[\s\S]*?<\/script>/g, '');
     assert.doesNotMatch(text, /[–—]| - /);
   });
   test(`${lang}: externe Quellen mit rel="nofollow noopener"`, () => {
-    const ext = [...html.matchAll(/<a href="(https?:\/\/[^"]+)"([^>]*)>/g)].filter((m) => !m[1].startsWith('https://saldwell.com'));
+    const ext = [...html.matchAll(/<a href="(https?:\/\/[^"]+)"([^>]*)>/g)].filter((m) => !/^https:\/\/saldwell\.(com|de)/.test(m[1]));
     for (const m of ext) assert.match(m[2], /rel="nofollow noopener"/, m[1]);
   });
   test(`${lang}: JSON-LD HowTo und FAQPage passen zur Seite`, () => {
