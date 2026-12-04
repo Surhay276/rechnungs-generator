@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://saldwell.com/</loc><lastmod>2026-12-04</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://saldwell.com/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
+  <url><loc>https://saldwell.com/de/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
+  <url><loc>https://saldwell.com/tr/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://saldwell.com/de/"/><xhtml:link rel="alternate" hreflang="en" href="https://saldwell.com/"/><xhtml:link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/"/></url>
   <url><loc>https://saldwell.com/app/</loc><lastmod>2026-12-04</lastmod></url>
 </urlset>

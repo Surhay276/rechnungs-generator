@@ -96,3 +96,8 @@ if ('IntersectionObserver' in window && !reduceMotion) {
 // Jahr im Footer
 const year = document.querySelector('[data-year]');
 if (year) year.textContent = String(new Date().getFullYear());
+
+// Sprachumschalter schließen bei Klick daneben oder Escape
+const langBox = document.querySelector('[data-lang]');
+document.addEventListener('click', (e) => { if (langBox?.open && !langBox.contains(e.target)) langBox.open = false; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && langBox?.open) langBox.open = false; });

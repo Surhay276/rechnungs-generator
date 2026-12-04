@@ -3,15 +3,25 @@ Options -Indexes
 ErrorDocument 404 /404.html
 DirectoryIndex index.html
 
-# HTTPS erzwingen, www auf ohne www, .de/.eu auf .com
+# HTTPS erzwingen, www entfernen. Sprachen: saldwell.com = Englisch (/), Deutsch (/de/), Türkisch (/tr/).
+# saldwell.de zeigt Deutsch, sobald die Domain aktiv und als Alias eingetragen ist.
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{HTTPS} off [OR]
-  RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
-  RewriteCond %{HTTP_HOST} ^(www\.)?saldwell\.(de|eu)$ [NC]
+  RewriteCond %{HTTP_HOST} ^www\.(saldwell\.(com|de))$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+  RewriteCond %{HTTP_HOST} ^(www\.)?saldwell\.eu$ [NC]
   RewriteRule ^(.*)$ https://saldwell.com/$1 [L,R=301]
+  # saldwell.de: Startseite auf Deutsch, Englisch und Türkisch liegen auf saldwell.com
+  RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
+  RewriteRule ^$ /de/index.html [L]
+  RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
+  RewriteRule ^de/?$ https://saldwell.de/ [L,R=301]
+  RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
+  RewriteRule ^(tr/?.*)$ https://saldwell.com/$1 [L,R=301]
   # Interne Dateien nicht ausliefern
-  RewriteRule ^(README\.md|\.git.*)$ - [F,L]
+  RewriteRule ^(README\.md|\.git.*|tools/.*)$ - [F,L]
 </IfModule>
 
 <IfModule mod_headers.c>

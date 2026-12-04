@@ -341,12 +341,13 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
    Nur wenn JavaScript läuft (Klasse .js am html) und Bewegung nicht reduziert ist.
    Ohne JS oder mit reduzierter Bewegung ist alles sofort sichtbar. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero-title .line, .js .hero-lead, .js .hero-actions, .js .hero-meta { opacity: 0; transform: translateY(14px); animation: rise 700ms var(--ease-out) forwards; }
+  .js .hero-pill, .js .hero-title, .js .hero-lead, .js .hero-actions, .js .hero-checks { opacity: 0; transform: translateY(14px); animation: rise 700ms var(--ease-out) forwards; }
   .js .hero-title .line:nth-child(2) { animation-delay: 70ms; }
   .js .hero-title .line:nth-child(3) { animation-delay: 140ms; }
   .js .hero-lead { animation-delay: 240ms; }
   .js .hero-actions { animation-delay: 320ms; }
-  .js .hero-meta { animation-delay: 400ms; }
+  .js .hero-checks { animation-delay: 400ms; }
+  .js .hero-title { animation-delay: 80ms; }
 
   .js .shot-browser { opacity: 0; transform: translateY(24px); animation: rise 900ms var(--ease-out) 380ms forwards; }
   .js .shot-phone { opacity: 0; transform: translateY(32px); animation: rise 900ms var(--ease-out) 620ms forwards; }
@@ -447,16 +448,33 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 }
 p.price-foot { display: block; }
 
-/* Desktop: Titel links, Text und Button rechts, damit das Produktbild früher sichtbar ist */
-@media (min-width: 1024px) {
-  .hero { padding-top: clamp(3rem, 6vw, 5rem); }
-  .hero-copy { max-width: none; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: end; margin-bottom: 3.5rem; }
-  .hero-title { margin-bottom: 0; }
-  .hero-lead { margin-bottom: 1.5rem; }
-}
-/* Lange Wörter in Überschriften (z. B. Datenschutzerklärung) auf schmalen Geräten trennen */
-h1, h2, h3 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
-@media (max-width: 359px) { .legal h1 { font-size: 1.9rem; } }
+/* Hero zentriert (Muster aus Mobbin: Badge, Titel, ein CTA, Häkchen-Zeile, Produktbild) */
+.hero-copy { text-align: center; margin-inline: auto; max-width: 52rem; }
+.hero-title { font-size: clamp(2.4rem, 1.2rem + 5vw, 4.5rem); margin-bottom: 1.25rem; }
+.hero-lead { margin-inline: auto; margin-bottom: 2rem; }
+.hero-actions { justify-content: center; }
+.hero-pill { display: inline-flex; align-items: center; gap: .5rem; padding: .3rem .85rem; margin-bottom: 1.5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: .8125rem; font-weight: 600; }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgb(15 110 99 / .18); }
+.hero-checks { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.5rem; margin-top: 1.5rem; font-size: var(--fs-small); color: var(--ink-2); }
+.hero-checks li { display: inline-flex; align-items: center; gap: .4rem; }
+.hero-checks svg { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-shot { margin-inline: auto; max-width: 68rem; }
+@media (max-width: 400px) { .hero-checks { flex-direction: column; align-items: center; } }
+
+/* Sprachumschalter mit Flaggen */
+.lang { position: relative; }
+.lang summary { list-style: none; display: inline-flex; align-items: center; gap: .4rem; height: 38px; padding: 0 .6rem; border-radius: var(--radius-s); cursor: pointer; color: var(--ink-2); font: 600 .8125rem var(--font-body); }
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary:hover { background: var(--bg-sunk); }
+.lang img { border-radius: 2px; box-shadow: 0 0 0 1px rgb(18 26 25 / .12); flex: none; }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 11rem; padding: .35rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-m); box-shadow: var(--shadow-card); z-index: 60; }
+.lang-menu a { display: flex; align-items: center; gap: .65rem; min-height: 40px; padding: 0 .65rem; border-radius: var(--radius-s); color: var(--ink); text-decoration: none; font-size: .9375rem; }
+.lang-menu a:hover { background: var(--bg-sunk); }
+.lang-menu a[aria-current="true"] { font-weight: 600; color: var(--accent); }
+@media (max-width: 359px) { .lang-code { display: none; } }
+
+/* Menü-Icon: Balken oder X */
 .menu-btn .i-x { display: none; }
 .menu-btn[aria-expanded="true"] .i-x { display: inline; }
 .menu-btn[aria-expanded="true"] .i-bars { display: none; }
+.hero-title { hyphens: manual; -webkit-hyphens: manual; }
