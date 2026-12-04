@@ -7,7 +7,8 @@ require dirname(__DIR__, 2) . '/lib/waitlist_admin.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
-header('Referrer-Policy: no-referrer');
+// same-origin statt no-referrer: Bei no-referrer schicken Browser beim Login "Origin: null", dann schlug die Herkunftsprüfung fehl.
+header('Referrer-Policy: same-origin');
 
 $now = time();
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
@@ -29,7 +30,8 @@ if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }
 $csrf = (string)$_SESSION['csrf'];
 $loggedIn = !empty($_SESSION['admin']) && (int)($_SESSION['since'] ?? 0) > $now - WLA_SESSION_TTL;
 
-$req = ['origin' => (string)($_SERVER['HTTP_ORIGIN'] ?? ''), 'referer' => (string)($_SERVER['HTTP_REFERER'] ?? '')];
+$origin = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+$req = ['origin' => $origin === 'null' ? '' : $origin, 'referer' => (string)($_SERVER['HTTP_REFERER'] ?? '')];
 $error = '';
 
 try {
