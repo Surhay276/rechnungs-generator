@@ -268,6 +268,8 @@ check($pdo->query('SELECT name FROM waitlist')->fetchColumn() === null, 'Abmeldu
 
 // 15b. Interne Übersicht: Passwort, Tabelle, CSV
 check(!wla_configured([]) && !wla_configured(['admin_password' => 'kurz']) && wla_configured(['admin_password' => str_repeat('x', 12)]), 'Zugang erst ab 12 Zeichen');
+check(wla_setup_state([]) === 'missing' && wla_setup_state(['admin_password' => 'kurz']) === 'short' && wla_setup_state(['admin_password' => str_repeat('x', 12)]) === 'ok', 'Einrichtungsstand erkennbar');
+check(str_contains(wla_login_html('', '', 'short'), 'zu kurz') && str_contains(wla_login_html('', '', 'missing'), 'nicht eingerichtet') && !str_contains(wla_login_html('', '', 'short'), 'admin_password'), 'Hinweis ohne Schlüsselnamen');
 check(wla_password_ok(['admin_password' => 'richtig-langes-pw'], 'richtig-langes-pw') && !wla_password_ok(['admin_password' => 'richtig-langes-pw'], 'falsch') && !wla_password_ok(['admin_password' => 'richtig-langes-pw'], ''), 'Passwortprüfung');
 check(wla_password_ok(['admin_pass_hash' => password_hash('geheim-geheim', PASSWORD_DEFAULT)], 'geheim-geheim'), 'Passwort-Hash');
 [$pdo, $cfg, $box] = env();
