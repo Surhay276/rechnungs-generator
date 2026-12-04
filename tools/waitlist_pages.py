@@ -364,7 +364,6 @@ def form_page(lang):
     <section class="wl-hero" aria-labelledby="wl-h1">
       <div class="wrap wl-grid">
         <div class="wl-intro">
-          <p class="hero-pill">{escape(t['pill'])}</p>
           <h1 id="wl-h1" class="wl-title">{escape(t['h1'])}</h1>
           <p class="lead">{escape(t['lead'])}</p>
           <div class="wl-founder">

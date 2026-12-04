@@ -351,7 +351,6 @@ def build_article(m: dict, by_slug: dict) -> str:
       {nav}
       <article class="g-article">
         <header class="g-head">
-          <p class="g-kicker">{esc(m['kicker'])}</p>
           <h1>{m['h1']}</h1>
           <p class="lead">{m['lead']}</p>
           <p class="g-meta"><span>{esc(c['stand'])}</span><span>{esc(c['read'].format(n=minutes))}</span></p>
@@ -398,7 +397,6 @@ def build_hub(m: dict, articles: list[dict]) -> str:
     <div class="wrap">
       {nav}
       <header class="g-head g-hub-head">
-        <p class="g-kicker">{esc(m['kicker'])}</p>
         <h1>{m['h1']}</h1>
         <p class="lead">{m['lead']}</p>
         <p class="g-meta"><span>{esc(c['stand'])}</span></p>
