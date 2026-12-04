@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-invoice viewer: read and check XRechnung and ZUGFeRD for free | Saldwell</title>
+  <meta name="description" content="Open German e-invoices (XRechnung, ZUGFeRD) for free, read them like a normal invoice and check them. With traffic light, report and print view. Your file never leaves your browser.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://saldwell.com/e-invoice-viewer/">
+  <link rel="alternate" hreflang="de" href="https://saldwell.com/de/e-rechnung-lesen/">
+  <link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/">
+  <link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/">
+  <link rel="alternate" hreflang="x-default" href="https://saldwell.com/e-invoice-viewer/">
+  <meta name="theme-color" content="#0F6E63">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="Saldwell">
+  <meta property="og:title" content="Read and check e-invoices, free in your browser">
+  <meta property="og:description" content="Open XRechnung and ZUGFeRD, read them and check them. Your file never leaves your browser.">
+  <meta property="og:url" content="https://saldwell.com/e-invoice-viewer/">
+  <meta property="og:image" content="https://saldwell.com/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css?v=11">
+  <link rel="stylesheet" href="/css/site.css?v=16">
+  <link rel="stylesheet" href="/css/pages/reader.css?v=1">
+  <script src="/js/theme.js?v=11"></script>
+  <script src="/js/site.js?v=12" defer></script>
+  <script type="module" src="/js/reader/main.js?v=1"></script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saldwell e-invoice viewer", "url": "https://saldwell.com/e-invoice-viewer/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "browserRequirements": "Current browser with JavaScript", "inLanguage": "en", "isAccessibleForFree": true, "description": "Read and check XRechnung (UBL, CII) and ZUGFeRD/Factur-X in your browser. The file stays on your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz (Surhay)", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the e-invoice viewer free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No sign-up, no limits and no ads."}}, {"@type": "Question", "name": "Is my invoice uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Reading and checking run only in your browser. The file never leaves your device and we store nothing."}}, {"@type": "Question", "name": "Which files can I open?", "acceptedAnswer": {"@type": "Answer", "text": "XRechnung as UBL or CII, ZUGFeRD 2.x and Factur-X as PDF or XML. We show ZUGFeRD 1.0 but only check its calculations. Up to 20 MB."}}, {"@type": "Question", "name": "Is my invoice surely valid if everything is green?", "acceptedAnswer": {"@type": "Answer", "text": "Not surely. We check the most important rules. The official check for XRechnung is the KoSIT validator."}}, {"@type": "Question", "name": "Why is my PDF not an e-invoice?", "acceptedAnswer": {"@type": "Answer", "text": "A PDF without an embedded XML file is only an other invoice. An e-invoice carries its data machine-readable under EN 16931."}}, {"@type": "Question", "name": "What do I do if errors are found?", "acceptedAnswer": {"@type": "Answer", "text": "Tell the sender and attach the check report. They can then correct the invoice."}}]}]</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a href="/" class="logo" aria-label="Saldwell home">
+        <img src="/assets/img/logo-mark.svg" alt="" width="28" height="28">
+        <span>Saldwell</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation" data-nav>
+        <ul>
+          <li><a href="/#funktionen">Features</a></li>
+          <li><a href="/#e-rechnung">E-invoicing</a></li>
+          <li><a href="/#preise">Pricing</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/#kontakt">Contact</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="/app/">Write an invoice for free</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <details class="lang" data-lang>
+          <summary aria-label="Choose language: English"><img src="/assets/img/flag-gb.svg" alt="" width="20" height="14"><span class="lang-code">EN</span></summary>
+          <ul class="lang-menu">
+            <li><a href="https://saldwell.com/de/e-rechnung-lesen/" hreflang="de" lang="de"><img src="/assets/img/flag-de.svg" alt="" width="20" height="14">Deutsch</a></li>
+            <li><a href="https://saldwell.com/e-invoice-viewer/" hreflang="en" lang="en" aria-current="true"><img src="/assets/img/flag-gb.svg" alt="" width="20" height="14">English</a></li>
+            <li><a href="https://saldwell.com/tr/e-fatura-goruntule/" hreflang="tr" lang="tr"><img src="/assets/img/flag-tr.svg" alt="" width="20" height="14">Türkçe</a></li>
+          </ul>
+        </details>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode">
+          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="/app/">Start for free</a>
+        <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Open menu">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="rd-hero" aria-labelledby="rd-h1">
+      <div class="wrap">
+        <p class="rd-kicker">Free tool</p>
+        <h1 id="rd-h1" class="rd-title">Read and check e&#8209;invoices</h1>
+        <p class="lead rd-lead">Open XRechnung or ZUGFeRD, see it as a normal invoice and get a check result right away. Your file never leaves your browser.</p>
+      </div>
+    </section>
+
+    <section class="rd-workspace" aria-label="Open an e-invoice">
+      <div class="wrap">
+        <div class="rd-tool" data-reader>
+          <div class="rd-drop" data-drop>
+            <svg class="rd-drop-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 17v-6M10.5 13.5 13 11l2.5 2.5"/></svg>
+            <p class="rd-drop-title">Drop your e-invoice here</p>
+            <p class="rd-drop-hint">XML (XRechnung, UBL or CII) or PDF (ZUGFeRD, Factur-X). Up to 20 MB, several files one after another.</p>
+            <button type="button" class="btn btn-primary" data-pick>Choose file</button>
+            <label class="sr-only" for="rd-file">Choose an e-invoice</label>
+            <input id="rd-file" class="rd-file" type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf" multiple data-file tabindex="-1">
+          </div>
+          <div class="rd-samples">
+            <p class="rd-samples-label">No file at hand? Try a sample:</p>
+            <div class="rd-sample-btns">
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="ubl">Sample XRechnung (UBL)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="cii">Sample XRechnung (CII)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="pdf">Sample ZUGFeRD PDF</button>
+            </div>
+          </div>
+          <p class="rd-privacy"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg><span>Your file never leaves your browser. We upload nothing and store nothing.</span></p>
+          <p class="rd-live" role="status" aria-live="polite" data-live></p>
+          <noscript><p class="rd-noscript">Reading and checking needs JavaScript. It runs only in your browser.</p></noscript>
+        </div>
+        <div class="rd-history" data-history hidden></div>
+        <div class="rd-output" data-output hidden></div>
+      </div>
+    </section>
+
+    <section class="section section-sunk" aria-labelledby="rd-what-h">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 id="rd-what-h">XRechnung, ZUGFeRD: what is that?</h2>
+          <p class="lead">An e-invoice is an invoice as a data file under the European standard EN 16931. Software reads it without anyone typing anything.</p>
+        </div>
+        <ul class="rd-cards">
+          <li class="rd-card">
+            <h3>XRechnung</h3>
+            <p>The German standard. A pure XML file that is hard to read without a tool. Required for invoices to German public authorities. It comes in two syntaxes, UBL and CII, with the same content.</p>
+          </li>
+          <li class="rd-card">
+            <h3>ZUGFeRD and Factur-X</h3>
+            <p>A PDF with an embedded XML file. People read the PDF, software reads the XML. From profile EN 16931 upwards it is an e-invoice. The profiles MINIMUM and BASIC WL are not enough.</p>
+          </li>
+          <li class="rd-card">
+            <h3>Plain PDF</h3>
+            <p>A PDF without XML is not an e-invoice but an “other invoice”. Between businesses in Germany it is only allowed during transition periods (§ 27 (38) UStG).</p>
+          </li>
+        </ul>
+        <p class="source">Since 1 January 2025 businesses in Germany must be able to receive e-invoices from other businesses (§ 14 (1) German VAT Act, UStG). As of December 2026. Not legal or tax advice. Source: <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">German Federal Ministry of Finance</a> (German). More in our <a href="/guide/">guide</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="rd-checks-h">
+      <div class="wrap rd-split">
+        <div>
+          <h2 id="rd-checks-h">What we check</h2>
+          <p class="lead">Every message names the rule and the affected field, and says in plain words what is missing.</p>
+        </div>
+        <ul class="rd-checklist">
+          <li><strong>Mandatory data under EN 16931.</strong> For example invoice number, date, names and addresses (rules BR-01 to BR-16 and more).</li>
+          <li><strong>Calculation.</strong> Lines, totals, VAT per rate, gross and amount due. Tolerance: 1 cent.</li>
+          <li><strong>VAT.</strong> Do category, rate and exemption reason fit together, for example for reverse charge or supplies within the EU.</li>
+          <li><strong>XRechnung.</strong> Leitweg-ID (routing ID for public buyers), seller contact, payment data and electronic addresses (rules BR-DE).</li>
+          <li><strong>§ 14 (4) German VAT Act.</strong> A list of the mandatory invoice details, each with a tick or a note.</li>
+        </ul>
+      </div>
+      <div class="wrap">
+        <p class="rd-callout">This check does not replace the official validation (<a href="https://github.com/itplr-kosit/validator" rel="noopener">KoSIT validator</a>). It checks the most important rules.</p>
+      </div>
+    </section>
+
+    <section class="section section-sunk" id="datenschutz" aria-labelledby="rd-privacy-h">
+      <div class="wrap rd-split">
+        <div>
+          <h2 id="rd-privacy-h">Your file never leaves your browser.</h2>
+        </div>
+        <div class="rd-prose">
+          <p>Reading and checking run entirely on your device. The page does not send your invoice to any server, not even to us. There is no account, no cookies and no tracking.</p>
+          <p>Close the page and everything is gone. The check report is only saved if you download it yourself. More in our <a href="/datenschutz.html">privacy policy</a> (German).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-h">
+      <div class="wrap faq-grid">
+        <div>
+          <h2 id="faq-h">Frequently asked questions</h2>
+          <p class="lead">Anything else? <a href="mailto:service@surhay.de">service@surhay.de</a></p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Is the e-invoice viewer free?</summary>
+            <p>Yes. No sign-up, no limits and no ads.</p>
+          </details>
+          <details>
+            <summary>Is my invoice uploaded?</summary>
+            <p>No. Reading and checking run only in your browser. The file never leaves your device and we store nothing.</p>
+          </details>
+          <details>
+            <summary>Which files can I open?</summary>
+            <p>XRechnung as UBL or CII, ZUGFeRD 2.x and Factur-X as PDF or XML. We show ZUGFeRD 1.0 but only check its calculations. Up to 20 MB.</p>
+          </details>
+          <details>
+            <summary>Is my invoice surely valid if everything is green?</summary>
+            <p>Not surely. We check the most important rules. The official check for XRechnung is the KoSIT validator.</p>
+          </details>
+          <details>
+            <summary>Why is my PDF not an e-invoice?</summary>
+            <p>A PDF without an embedded XML file is only an other invoice. An e-invoice carries its data machine-readable under EN 16931.</p>
+          </details>
+          <details>
+            <summary>What do I do if errors are found?</summary>
+            <p>Tell the sender and attach the check report. They can then correct the invoice.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-h">
+      <div class="wrap closing-inner">
+        <h2 id="closing-h">Want to write e&#8209;invoices yourself?</h2>
+        <div class="rd-closing-actions">
+          <a class="btn btn-light btn-lg" href="/app/">Write an invoice for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="rd-closing-link" href="/guide/">Read the e-invoicing guide</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a href="/" class="logo" aria-label="Saldwell home">
+          <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
+          <span>Saldwell</span>
+        </a>
+        <p class="footer-claim">Invoices under German law and EU standard. Made in Berlin.</p>
+      </div>
+      <nav aria-label="Pages">
+        <ul>
+          <li><a href="/#funktionen">Features</a></li>
+          <li><a href="/#preise">Pricing</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/#kontakt">Contact</a></li>
+          <li><a href="/app/">Open the app</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Legal">
+        <ul>
+          <li><a href="/impressum.html">Legal notice (German)</a></li>
+          <li><a href="/datenschutz.html">Privacy policy (German)</a></li>
+          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+    </div>
+  </footer>
+</body>
+</html>

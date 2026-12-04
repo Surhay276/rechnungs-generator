@@ -1,0 +1,4 @@
+Die Dateien kosit-*.xml stammen unverändert aus der XRechnung Test Suite der KoSIT
+(https://github.com/itplr-kosit/xrechnung-testsuite, Ordner src/test/business-cases/standard),
+lizenziert unter der Apache License 2.0 (siehe LICENSE-kosit-xrechnung-testsuite.txt).
+Sie dienen nur als Testdaten für tools/tests/reader.test.mjs.

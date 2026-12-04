@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Rechnung lesen und prüfen: XRechnung und ZUGFeRD kostenlos | Saldwell</title>
+  <meta name="description" content="XRechnung und ZUGFeRD kostenlos öffnen, lesbar ansehen und prüfen. Mit Ampel, Prüfbericht und Druckansicht. Deine Datei verlässt deinen Browser nicht.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://saldwell.com/de/e-rechnung-lesen/">
+  <link rel="alternate" hreflang="de" href="https://saldwell.com/de/e-rechnung-lesen/">
+  <link rel="alternate" hreflang="en" href="https://saldwell.com/e-invoice-viewer/">
+  <link rel="alternate" hreflang="tr" href="https://saldwell.com/tr/e-fatura-goruntule/">
+  <link rel="alternate" hreflang="x-default" href="https://saldwell.com/e-invoice-viewer/">
+  <meta name="theme-color" content="#0F6E63">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Saldwell">
+  <meta property="og:title" content="E-Rechnung lesen und prüfen, kostenlos im Browser">
+  <meta property="og:description" content="XRechnung und ZUGFeRD öffnen, lesbar ansehen und prüfen. Deine Datei verlässt deinen Browser nicht.">
+  <meta property="og:url" content="https://saldwell.com/de/e-rechnung-lesen/">
+  <meta property="og:image" content="https://saldwell.com/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css?v=11">
+  <link rel="stylesheet" href="/css/site.css?v=16">
+  <link rel="stylesheet" href="/css/pages/reader.css?v=1">
+  <script src="/js/theme.js?v=11"></script>
+  <script src="/js/site.js?v=12" defer></script>
+  <script type="module" src="/js/reader/main.js?v=1"></script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saldwell E-Rechnungs-Leser", "url": "https://saldwell.com/de/e-rechnung-lesen/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "browserRequirements": "Aktueller Browser mit JavaScript", "inLanguage": "de", "isAccessibleForFree": true, "description": "XRechnung (UBL, CII) und ZUGFeRD/Factur-X im Browser lesen und prüfen. Die Datei bleibt auf deinem Gerät.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz (Surhay)", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist der E-Rechnungs-Leser kostenlos?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Ohne Anmeldung, ohne Grenze und ohne Werbung."}}, {"@type": "Question", "name": "Wird meine Rechnung hochgeladen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Lesen und Prüfen laufen nur in deinem Browser. Die Datei verlässt dein Gerät nicht und wir speichern nichts."}}, {"@type": "Question", "name": "Welche Dateien kann ich öffnen?", "acceptedAnswer": {"@type": "Answer", "text": "XRechnung als UBL oder CII, ZUGFeRD 2.x und Factur-X als PDF oder XML. ZUGFeRD 1.0 zeigen wir an, prüfen aber nur die Rechnungen. Bis 20 MB."}}, {"@type": "Question", "name": "Ist meine Rechnung sicher gültig, wenn alles grün ist?", "acceptedAnswer": {"@type": "Answer", "text": "Nicht sicher. Wir prüfen die wichtigsten Regeln. Die offizielle Prüfung für XRechnung ist der KoSIT-Validator."}}, {"@type": "Question", "name": "Warum ist mein PDF keine E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Ein PDF ohne eingebettete XML-Datei ist nur eine sonstige Rechnung. Eine E-Rechnung enthält die Daten maschinenlesbar nach EN 16931."}}, {"@type": "Question", "name": "Was mache ich, wenn Fehler gefunden werden?", "acceptedAnswer": {"@type": "Answer", "text": "Sag dem Absender Bescheid und schick den Prüfbericht mit. Er kann die Rechnung dann korrigieren."}}]}]</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a href="/de/" class="logo" aria-label="Saldwell Startseite">
+        <img src="/assets/img/logo-mark.svg" alt="" width="28" height="28">
+        <span>Saldwell</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Hauptnavigation" data-nav>
+        <ul>
+          <li><a href="/de/#funktionen">Funktionen</a></li>
+          <li><a href="/de/#e-rechnung">E-Rechnung</a></li>
+          <li><a href="/de/#preise">Preise</a></li>
+          <li><a href="/de/#faq">FAQ</a></li>
+          <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="/app/">Kostenlos Rechnung schreiben</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <details class="lang" data-lang>
+          <summary aria-label="Sprache wählen: Deutsch"><img src="/assets/img/flag-de.svg" alt="" width="20" height="14"><span class="lang-code">DE</span></summary>
+          <ul class="lang-menu">
+            <li><a href="https://saldwell.com/de/e-rechnung-lesen/" hreflang="de" lang="de" aria-current="true"><img src="/assets/img/flag-de.svg" alt="" width="20" height="14">Deutsch</a></li>
+            <li><a href="https://saldwell.com/e-invoice-viewer/" hreflang="en" lang="en"><img src="/assets/img/flag-gb.svg" alt="" width="20" height="14">English</a></li>
+            <li><a href="https://saldwell.com/tr/e-fatura-goruntule/" hreflang="tr" lang="tr"><img src="/assets/img/flag-tr.svg" alt="" width="20" height="14">Türkçe</a></li>
+          </ul>
+        </details>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Dunkles Design einschalten">
+          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="/app/">Kostenlos starten</a>
+        <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menü öffnen">
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="rd-hero" aria-labelledby="rd-h1">
+      <div class="wrap">
+        <p class="rd-kicker">Kostenloses Werkzeug</p>
+        <h1 id="rd-h1" class="rd-title">E&#8209;Rechnung lesen und prüfen</h1>
+        <p class="lead rd-lead">Öffne XRechnung oder ZUGFeRD, sieh sie als normale Rechnung und bekomm sofort ein Prüfergebnis. Deine Datei verlässt deinen Browser nicht.</p>
+      </div>
+    </section>
+
+    <section class="rd-workspace" aria-label="E-Rechnung öffnen">
+      <div class="wrap">
+        <div class="rd-tool" data-reader>
+          <div class="rd-drop" data-drop>
+            <svg class="rd-drop-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 17v-6M10.5 13.5 13 11l2.5 2.5"/></svg>
+            <p class="rd-drop-title">Ziehe deine E-Rechnung hierher</p>
+            <p class="rd-drop-hint">XML (XRechnung, UBL oder CII) oder PDF (ZUGFeRD, Factur-X). Bis 20 MB, auch mehrere nacheinander.</p>
+            <button type="button" class="btn btn-primary" data-pick>Datei wählen</button>
+            <label class="sr-only" for="rd-file">E-Rechnung auswählen</label>
+            <input id="rd-file" class="rd-file" type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf" multiple data-file tabindex="-1">
+          </div>
+          <div class="rd-samples">
+            <p class="rd-samples-label">Keine Datei zur Hand? Probier ein Beispiel:</p>
+            <div class="rd-sample-btns">
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="ubl">Beispiel XRechnung (UBL)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="cii">Beispiel XRechnung (CII)</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sample="pdf">Beispiel ZUGFeRD-PDF</button>
+            </div>
+          </div>
+          <p class="rd-privacy"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg><span>Deine Datei verlässt deinen Browser nicht. Wir laden nichts hoch und speichern nichts.</span></p>
+          <p class="rd-live" role="status" aria-live="polite" data-live></p>
+          <noscript><p class="rd-noscript">Für das Lesen und Prüfen brauchst du JavaScript. Es läuft nur in deinem Browser.</p></noscript>
+        </div>
+        <div class="rd-history" data-history hidden></div>
+        <div class="rd-output" data-output hidden></div>
+      </div>
+    </section>
+
+    <section class="section section-sunk" aria-labelledby="rd-what-h">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 id="rd-what-h">XRechnung, ZUGFeRD: Was ist das?</h2>
+          <p class="lead">Eine E-Rechnung ist eine Rechnung als Datendatei nach der europäischen Norm EN 16931. Ein Programm liest sie, ohne dass jemand etwas abtippt.</p>
+        </div>
+        <ul class="rd-cards">
+          <li class="rd-card">
+            <h3>XRechnung</h3>
+            <p>Der deutsche Standard. Eine reine XML-Datei, die du ohne Werkzeug kaum lesen kannst. Pflicht bei Rechnungen an Behörden. Es gibt zwei Schreibweisen: UBL und CII. Der Inhalt ist gleich.</p>
+          </li>
+          <li class="rd-card">
+            <h3>ZUGFeRD und Factur-X</h3>
+            <p>Ein PDF mit eingebetteter XML. Menschen lesen das PDF, Programme die XML. Ab dem Profil EN 16931 ist es eine E-Rechnung. Die Profile MINIMUM und BASIC WL reichen dafür nicht.</p>
+          </li>
+          <li class="rd-card">
+            <h3>Normales PDF</h3>
+            <p>Ein PDF ohne XML ist keine E-Rechnung, sondern eine „sonstige Rechnung“. Zwischen Firmen in Deutschland ist sie nur noch in Übergangsfristen erlaubt (§ 27 Abs. 38 UStG).</p>
+          </li>
+        </ul>
+        <p class="source">Seit 1. Januar 2025 müssen Unternehmen in Deutschland E-Rechnungen von anderen Unternehmen empfangen können (§ 14 Abs. 1 UStG). Stand: Dezember 2026. Keine Rechts- oder Steuerberatung. Quelle: <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Bundesfinanzministerium</a>. Mehr im <a href="/de/ratgeber/">Ratgeber</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="rd-checks-h">
+      <div class="wrap rd-split">
+        <div>
+          <h2 id="rd-checks-h">Das prüfen wir</h2>
+          <p class="lead">Jede Meldung nennt die Regel, das betroffene Feld und sagt in einfachen Worten, was fehlt.</p>
+        </div>
+        <ul class="rd-checklist">
+          <li><strong>Pflichtangaben nach EN 16931.</strong> Zum Beispiel Rechnungsnummer, Datum, Namen und Anschriften (Regeln BR-01 bis BR-16 und weitere).</li>
+          <li><strong>Rechnen.</strong> Positionen, Summen, Steuer je Steuersatz, Brutto und Zahlbetrag. Toleranz: 1 Cent.</li>
+          <li><strong>Umsatzsteuer.</strong> Passen Kategorie, Satz und Befreiungsgrund zusammen, etwa bei Reverse Charge oder Lieferungen in die EU.</li>
+          <li><strong>XRechnung.</strong> Leitweg-ID, Kontakt des Verkäufers, Zahlungsdaten und elektronische Adressen (Regeln BR-DE).</li>
+          <li><strong>§ 14 Abs. 4 UStG.</strong> Eine Liste der Pflichtangaben einer Rechnung, jeweils mit Haken oder Hinweis.</li>
+        </ul>
+      </div>
+      <div class="wrap">
+        <p class="rd-callout">Diese Prüfung ersetzt nicht die offizielle Validierung (<a href="https://github.com/itplr-kosit/validator" rel="noopener">KoSIT-Validator</a>). Sie prüft die wichtigsten Regeln.</p>
+      </div>
+    </section>
+
+    <section class="section section-sunk" id="datenschutz" aria-labelledby="rd-privacy-h">
+      <div class="wrap rd-split">
+        <div>
+          <h2 id="rd-privacy-h">Deine Datei verlässt deinen Browser nicht.</h2>
+        </div>
+        <div class="rd-prose">
+          <p>Das Lesen und Prüfen läuft komplett auf deinem Gerät. Die Seite schickt deine Rechnung an keinen Server, auch nicht an uns. Es gibt kein Konto, keine Cookies und kein Tracking.</p>
+          <p>Schließt du die Seite, ist alles weg. Den Prüfbericht speicherst du nur, wenn du ihn selbst herunterlädst. Mehr dazu in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-h">
+      <div class="wrap faq-grid">
+        <div>
+          <h2 id="faq-h">Häufige Fragen</h2>
+          <p class="lead">Noch etwas offen? <a href="mailto:service@surhay.de">service@surhay.de</a></p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Ist der E-Rechnungs-Leser kostenlos?</summary>
+            <p>Ja. Ohne Anmeldung, ohne Grenze und ohne Werbung.</p>
+          </details>
+          <details>
+            <summary>Wird meine Rechnung hochgeladen?</summary>
+            <p>Nein. Lesen und Prüfen laufen nur in deinem Browser. Die Datei verlässt dein Gerät nicht und wir speichern nichts.</p>
+          </details>
+          <details>
+            <summary>Welche Dateien kann ich öffnen?</summary>
+            <p>XRechnung als UBL oder CII, ZUGFeRD 2.x und Factur-X als PDF oder XML. ZUGFeRD 1.0 zeigen wir an, prüfen aber nur die Rechnungen. Bis 20 MB.</p>
+          </details>
+          <details>
+            <summary>Ist meine Rechnung sicher gültig, wenn alles grün ist?</summary>
+            <p>Nicht sicher. Wir prüfen die wichtigsten Regeln. Die offizielle Prüfung für XRechnung ist der KoSIT-Validator.</p>
+          </details>
+          <details>
+            <summary>Warum ist mein PDF keine E-Rechnung?</summary>
+            <p>Ein PDF ohne eingebettete XML-Datei ist nur eine sonstige Rechnung. Eine E-Rechnung enthält die Daten maschinenlesbar nach EN 16931.</p>
+          </details>
+          <details>
+            <summary>Was mache ich, wenn Fehler gefunden werden?</summary>
+            <p>Sag dem Absender Bescheid und schick den Prüfbericht mit. Er kann die Rechnung dann korrigieren.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-h">
+      <div class="wrap closing-inner">
+        <h2 id="closing-h">Selbst E&#8209;Rechnungen schreiben?</h2>
+        <div class="rd-closing-actions">
+          <a class="btn btn-light btn-lg" href="/app/">Kostenlos Rechnung schreiben <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="rd-closing-link" href="/de/ratgeber/">Zum Ratgeber E-Rechnung</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a href="/de/" class="logo" aria-label="Saldwell Startseite">
+          <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
+          <span>Saldwell</span>
+        </a>
+        <p class="footer-claim">Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.</p>
+      </div>
+      <nav aria-label="Seiten">
+        <ul>
+          <li><a href="/de/#funktionen">Funktionen</a></li>
+          <li><a href="/de/#preise">Preise</a></li>
+          <li><a href="/de/#faq">FAQ</a></li>
+          <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li><a href="/app/">Zur App</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Rechtliches">
+        <ul>
+          <li><a href="/impressum.html">Impressum</a></li>
+          <li><a href="/datenschutz.html">Datenschutz</a></li>
+          <li><a href="mailto:service@surhay.de">service@surhay.de</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+    </div>
+  </footer>
+</body>
+</html>
