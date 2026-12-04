@@ -133,3 +133,31 @@ if (form) {
     btn.disabled = false;
   });
 }
+
+// Nach oben: erscheint nach etwa zwei Bildschirmhöhen, Beschriftung nach Seitensprache
+(() => {
+  const labels = { de: 'Nach oben', en: 'Back to top', tr: 'Başa dön' };
+  const lang = (root.lang || 'de').slice(0, 2);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'to-top';
+  btn.setAttribute('aria-label', labels[lang] || labels.de);
+  btn.tabIndex = -1;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M12 19V5M5 12l7-7 7 7');
+  svg.appendChild(path); btn.appendChild(svg);
+  document.body.appendChild(btn);
+  const sync = () => {
+    const on = window.scrollY > window.innerHeight * 2;
+    btn.classList.toggle('show', on);
+    btn.tabIndex = on ? 0 : -1;
+  };
+  sync();
+  window.addEventListener('scroll', sync, { passive: true });
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+})();

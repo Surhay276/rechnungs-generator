@@ -25,10 +25,10 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=20">
+  <link rel="stylesheet" href="/css/site.css?v=21">
   <link rel="stylesheet" href="/css/pages/preise.css?v=1">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=13" defer></script>
+  <script src="/js/site.js?v=14" defer></script>
   <script src="/js/pricing.js?v=1" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Product", "name": "Saldwell", "description": "Alman hukuku ve AB standardına uygun faturalar ve e-faturalar (XRechnung, ZUGFeRD). Free tarayıcıda ücretsiz, Plus ve Pro hazırlanıyor.", "url": "https://saldwell.com/tr/fiyatlar/", "image": "https://saldwell.com/assets/img/og.png", "brand": {"@type": "Brand", "name": "Saldwell"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://saldwell.com/app/"}, {"@type": "Offer", "name": "Plus, aylık ödeme", "price": "8.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "8.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=monthly"}, {"@type": "Offer", "name": "Plus, yıllık ödeme", "price": "74.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "74.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly"}, {"@type": "Offer", "name": "Pro, aylık ödeme", "price": "17.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "17.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=monthly"}, {"@type": "Offer", "name": "Pro, yıllık ödeme", "price": "149.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "149.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Free gerçekten ücretsiz mi kalacak?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Tarayıcıda sınırsız, kayıt olmadan ve faturalarında reklam olmadan. Plus ve Pro eklenecek, Free kalacak."}}, {"@type": "Question", "name": "Plus ve Pro’yu istediğim zaman iptal edebilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Evet, aylık ve tek tıkla. Arşivin sonrasında 8 yıl boyunca ücretsiz okunabilir kalır. Yıllık abonelik için kesin koşullar başlangıçtan önce sözleşme şartlarında yer alacak. Bir şey satın almadan önce onları görürsün."}}, {"@type": "Question", "name": "Fiyatlar net mi, brüt mü?", "acceptedAnswer": {"@type": "Answer", "text": "Tüm fiyatlar nettir, üzerine Alman KDV’si (şu an %19) eklenir. Brüt olarak: Plus ayda 10,70 € veya yılda 89,24 €, Pro ayda 21,41 € veya yılda 178,49 €."}}, {"@type": "Question", "name": "Bekleme listesine yazılınca ne olur?", "acceptedAnswer": {"@type": "Answer", "text": "Hiçbir şey ücretli değil. Plus veya Pro başlar başlamaz sana bir e-posta gelir. Satın alıp almayacağına ancak o zaman karar verirsin. Listeden istediğin zaman çıkabilirsin."}}]}]</script>
 </head>
@@ -85,10 +85,10 @@
           <fieldset class="pr-billing">
             <legend class="sr-only">Ödeme dönemini seç</legend>
             <label><input type="radio" name="period" value="monthly"><span>Aylık</span></label>
-            <label><input type="radio" name="period" value="yearly" checked><span>Yıllık <span class="save">yaklaşık %30 daha ucuz</span></span></label>
+            <label><input type="radio" name="period" value="yearly" checked><span>Yıllık <span class="save">%30’a kadar daha ucuz</span></span></label>
           </fieldset>
         </div>
-        <p class="pr-save-hint">Yıllık ödemede Plus ile yılda 32 €, Pro ile 65 € tasarruf edersin.</p>
+        <p class="pr-save-hint">Yıllık ödemede kurucu fiyatıyla yılda 12 €, normal fiyatla 32 € (Plus) veya 65 € (Pro) tasarruf edersin.</p>
 
         <div class="plans pr-plans">
           <article class="plan" aria-labelledby="plan-free-h">
@@ -117,13 +117,13 @@
             <div class="pr-price">
               <div class="pr-opt" data-for="yearly">
                 <p class="pr-opt-label">Yıllık ödemede</p>
-                <p class="plan-price"><span class="amount mono">6,25 €</span><span class="per">/ ay</span></p>
-                <p class="pr-opt-note">Yılda 74,99 €, 12 × 8,99 € yerine. 32 € tasarruf.</p>
+                <p class="plan-price"><s class="anchor mono">6,25 €</s><span class="amount mono">2,99 €</span><span class="per">/ ay</span></p>
+                <p class="pr-opt-note">Kurucu fiyatı: yılda 35,88 €. Normal fiyat yılda 74,99 €.</p>
               </div>
               <div class="pr-opt" data-for="monthly">
                 <p class="pr-opt-label">Aylık ödemede</p>
-                <p class="plan-price"><span class="amount mono">8,99 €</span><span class="per">/ ay</span></p>
-                <p class="pr-opt-note">Aylık iptal edilebilir.</p>
+                <p class="plan-price"><s class="anchor mono">8,99 €</s><span class="amount mono">3,99 €</span><span class="per">/ ay</span></p>
+                <p class="pr-opt-note">Kurucu fiyatı. Aylık iptal edilebilir.</p>
               </div>
             </div>
             <a class="btn btn-primary" href="/tr/bekleme-listesi/?plan=plus&amp;billing=yearly" data-waitlist data-base="/tr/bekleme-listesi/?plan=plus">Bekleme listesine katıl</a>
@@ -144,13 +144,13 @@
             <div class="pr-price">
               <div class="pr-opt" data-for="yearly">
                 <p class="pr-opt-label">Yıllık ödemede</p>
-                <p class="plan-price"><span class="amount mono">12,50 €</span><span class="per">/ ay</span></p>
-                <p class="pr-opt-note">Yılda 149,99 €, 12 × 17,99 € yerine. 65 € tasarruf.</p>
+                <p class="plan-price"><s class="anchor mono">12,50 €</s><span class="amount mono">3,99 €</span><span class="per">/ ay</span></p>
+                <p class="pr-opt-note">Kurucu fiyatı: yılda 47,88 €. Normal fiyat yılda 149,99 €.</p>
               </div>
               <div class="pr-opt" data-for="monthly">
                 <p class="pr-opt-label">Aylık ödemede</p>
-                <p class="plan-price"><span class="amount mono">17,99 €</span><span class="per">/ ay</span></p>
-                <p class="pr-opt-note">Aylık iptal edilebilir.</p>
+                <p class="plan-price"><s class="anchor mono">17,99 €</s><span class="amount mono">4,99 €</span><span class="per">/ ay</span></p>
+                <p class="pr-opt-note">Kurucu fiyatı. Aylık iptal edilebilir.</p>
               </div>
             </div>
             <a class="btn btn-ghost" href="/tr/bekleme-listesi/?plan=pro&amp;billing=yearly" data-waitlist data-base="/tr/bekleme-listesi/?plan=pro">Bekleme listesine katıl</a>
@@ -249,7 +249,8 @@
       </nav>
     </div>
     <div class="wrap footer-bottom">
-      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay)</p>
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay), Berlin, Almanya</p>
+      <ul class="footer-lang" aria-label="Dil"><li><a href="https://saldwell.de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/" hreflang="en" lang="en">English</a></li><li><a href="https://saldwell.com/tr/" hreflang="tr" lang="tr" aria-current="true">Türkçe</a></li></ul>
     </div>
   </footer>
 </body>
