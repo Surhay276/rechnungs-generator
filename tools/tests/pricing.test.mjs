@@ -115,6 +115,13 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       assert.ok(await page.locator('input[name="period"][value="monthly"]').isChecked());
       assert.equal(await page.locator('#vergleich .cmp-table a[data-waitlist]').first().getAttribute('href'), `${cfg.waitlist}?plan=plus&billing=monthly`);
       assert.equal(await page.locator('#vergleich .cmp-table tbody tr.cmp-row').count(), 20, `${lang}: 20 Funktionszeilen`);
+      // "i": Antippen öffnet die Erklärung, Esc schließt sie
+      const info = page.locator('#vergleich [data-info]:visible').first();
+      await info.click();
+      assert.equal(await info.getAttribute('aria-expanded'), 'true');
+      assert.ok(await page.locator('#' + await info.getAttribute('aria-describedby')).isVisible(), `${lang}: Erklärung sichtbar`);
+      await page.keyboard.press('Escape');
+      assert.equal(await info.getAttribute('aria-expanded'), 'false');
       assert.deepEqual(errors, []);
       await ctx.close();
     }
