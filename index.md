@@ -1,10 +1,10 @@
-# E-invoices in 2 minutes, free in your browser | Saldwell
+# E-invoices in 5 minutes, free in your browser | Saldwell
 
-> Create German e-invoices (XRechnung, ZUGFeRD) in 2 minutes. Checked before sending, free in your browser, no sign-up.
+> Create German e-invoices (XRechnung, ZUGFeRD) in 5 minutes. Checked before sending, free in your browser, no sign-up.
 
 Language: en · Canonical: https://saldwell.com/ · App: https://saldwell.com/app/
 
-## A finished e‑invoice in 2 minutes.
+## A finished e‑invoice in 5 minutes.
 
 Checked before sending, so it is right the first time. For freelancers and small businesses.
 [Write an invoice for free](https://saldwell.com/app/)
@@ -111,8 +111,8 @@ Our pick
 ### Plus
 
 For freelancers who want to save time.
-~~€6.25~~ €2.99 / month
-Founder price: €35.88 a year
+~~€6.29~~ €2.99 / month
+Founder price: €35.89 a year
 [Reserve the founder price](https://saldwell.com/waitlist/?plan=plus&billing=yearly)
 Free and without obligation.
 - Everything in Free, plus:
@@ -125,8 +125,8 @@ See who has already paid
 ### Pro
 
 For teams or if you run several companies.
-~~€12.50~~ €3.99 / month
-Founder price: €47.88 a year
+~~€12.59~~ €3.99 / month
+Founder price: €47.89 a year
 [Reserve the founder price](https://saldwell.com/waitlist/?plan=pro&billing=yearly)
 Free and without obligation.
 - Everything in Plus, plus:
@@ -174,7 +174,7 @@ Then you simply leave. No account, no contract, no cancellation. You take your d
 A real person replies, usually the next working day.
 Prefer email? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Invoice sent. Mind clear.
-Done in 2 minutes. Checked before you send.
+Done in 5 minutes. Checked before you send.
 [Write an invoice for free](https://saldwell.com/app/)
 No sign-up. Free without limits.
 Make it easy, not hard.

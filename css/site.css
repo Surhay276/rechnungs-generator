@@ -671,13 +671,8 @@ p.price-foot { display: block; }
 }
 
 /* Psychologische Analyse (12/2026): Laufband anhaltbar, Kommendes markiert, Sicherheit am CTA, echte Gründerplätze */
-.ticker { position: relative; }
-.ticker-pause { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
-.ticker-pause svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.ticker-pause:hover { color: var(--ink); border-color: var(--line-strong, var(--ink-2)); }
-.ticker-pause .i-play, .ticker-pause[aria-pressed="true"] .i-pause { display: none; }
-.ticker-pause[aria-pressed="true"] .i-play { display: block; }
-@media (prefers-reduced-motion: reduce) { .ticker-pause { display: none; } }
+.ticker { position: relative; cursor: default; }
+.ticker:focus-visible { outline-offset: -3px; }
 .vs-note { margin-top: 1.25rem; font-size: var(--fs-small); color: var(--muted); }
 .plan .btn:has(+ .plan-btn-note) { margin-bottom: .5rem; }
 .plan-btn-note { margin: 0 0 1.5rem; text-align: center; font-size: var(--fs-small); color: var(--muted); }

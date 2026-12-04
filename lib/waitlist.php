@@ -551,7 +551,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=25">
+  <link rel="stylesheet" href="/css/site.css?v=26">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
 </head>
