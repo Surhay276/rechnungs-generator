@@ -85,6 +85,10 @@ T = {
   'Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.': 'Invoices under German law and EU standard. Made in Berlin.',
   'aria-label="Seiten"': 'aria-label="Pages"', 'aria-label="Rechtliches"': 'aria-label="Legal"',
   'Zur App': 'Open the app', '>Impressum<': '>Legal notice (German)<', '>Datenschutz<': '>Privacy policy (German)<',
+ 'Drei Schritte bis zur Rechnung.': 'Three steps to your invoice.',
+  'Kunde eintragen': 'Add your customer', 'Name und Adresse. Die PLZ füllt den Ort aus.': 'Name and address. The postcode fills in the city.',
+  'Leistung erfassen': 'Add your work', 'Menge, Preis, Steuersatz. Saldwell rechnet.': 'Quantity, price, VAT rate. Saldwell does the maths.',
+  'Prüfen und senden': 'Check and send', 'Als PDF, XRechnung oder ZUGFeRD herunterladen.': 'Download as PDF, XRechnung or ZUGFeRD.',
  },
  'tr': {
   'E-Rechnung in 2 Minuten, kostenlos im Browser | Saldwell': '2 dakikada e-fatura, tarayıcıda ücretsiz | Saldwell',
@@ -167,6 +171,10 @@ T = {
   'Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.': 'Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.',
   'aria-label="Seiten"': 'aria-label="Sayfalar"', 'aria-label="Rechtliches"': 'aria-label="Yasal"',
   'Zur App': 'Uygulamaya git', '>Impressum<': '>Künye (Almanca)<', '>Datenschutz<': '>Gizlilik (Almanca)<',
+ 'Drei Schritte bis zur Rechnung.': 'Faturaya üç adımda.',
+  'Kunde eintragen': 'Müşteriyi gir', 'Name und Adresse. Die PLZ füllt den Ort aus.': 'Ad ve adres. Posta kodu şehri otomatik doldurur.',
+  'Leistung erfassen': 'Hizmeti ekle', 'Menge, Preis, Steuersatz. Saldwell rechnet.': 'Miktar, fiyat, KDV oranı. Hesabı Saldwell yapar.',
+  'Prüfen und senden': 'Kontrol et ve gönder', 'Als PDF, XRechnung oder ZUGFeRD herunterladen.': 'PDF, XRechnung veya ZUGFeRD olarak indir.',
  },
 }
 META = {
