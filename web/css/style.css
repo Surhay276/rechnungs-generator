@@ -4,7 +4,6 @@
    ========================================================================== */
 
 @font-face { font-family: "Inter"; src: url("../fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
 :root {
   --bg: #F9FAFB;
@@ -42,7 +41,6 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --tap: 40px;
   color-scheme: light;
@@ -93,7 +91,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .sprite { position: absolute; }
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: none; box-shadow: var(--ring); }
-.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+/* Zahlen, Beträge, Nummern und Codes: normale Schrift mit gleich breiten Ziffern (keine Monospace) */
+.mono { font-variant-numeric: tabular-nums; }
 html.scroll-locked, html.scroll-locked body { overflow: hidden; }
 
 /* ---------- Buttons ---------- */
@@ -124,20 +123,27 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
 .icon-btn.danger:hover { background: var(--error-soft); color: var(--error-text); }
 .onboarding {
   display: flex; align-items: center; gap: 16px; padding: 16px;
-  background: var(--primary-soft); border: 1px solid var(--primary-soft-2); border-radius: var(--radius-xl);
+  background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); /* neutrale Fläche wie der Sperrhinweis */
 }
 /* Erster Besuch (noch keine Daten, boot.js setzt .first-run): Hinweis gleich zeigen, sonst springt das Formular, wenn app.js ihn einblendet */
 .first-run #onboarding[hidden] { display: flex !important; }
-/* Abgeschlossene Rechnung */
+/* Abgeschlossene Rechnung: Kopfzeile (Symbol + Titel), darunter Text in voller Breite, darunter die Knöpfe.
+   Untereinander statt nebeneinander: sonst bricht der Text auf dem Handy Wort für Wort um. */
 .locked-note {
-  display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 20px;
+  display: flex; flex-direction: column; gap: 10px; padding: 16px; margin-bottom: 20px;
   background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-xl);
 }
+.locked-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.locked-head strong { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
 .locked-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--surface); color: var(--text-2); box-shadow: var(--shadow-xs); }
-.locked-text { flex: 1; min-width: 0; }
-.locked-text strong { display: block; font-size: 15px; }
-.locked-text p { font-size: 13px; color: var(--text-3); }
-.locked-note .btn { flex: none; }
+.locked-icon .icon { width: 18px; height: 18px; }
+.locked-ref { font-size: 14px; color: var(--text-2); }
+.locked-ref strong { font-weight: 600; color: var(--text); }
+#locked-ref-number, #locked-ref-date { white-space: nowrap; } /* Nummer und Datum nie am Bindestrich trennen */
+.locked-desc { font-size: 14px; line-height: 1.5; color: var(--text-3); }
+.locked-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+/* Knöpfe teilen sich die Breite; passt es nicht, rutscht der zweite in die nächste Zeile (auch bei längeren Übersetzungen) */
+.locked-actions .btn { flex: 1 1 auto; min-width: min(100%, 180px); min-height: 44px; white-space: normal; text-align: center; line-height: 1.25; padding-block: 8px; }
 /* Gesperrte Felder lesbar halten (nicht ausgegraut), aber klar als nicht editierbar zeigen */
 .is-locked .input:disabled { background: var(--surface-2); color: var(--text); -webkit-text-fill-color: var(--text); opacity: 1; cursor: default; border-style: dashed; }
 .is-locked select.input:disabled { background-image: none; }
@@ -146,8 +152,6 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
 .is-locked .chip:disabled.is-active { cursor: default; }
 .is-locked .switch { cursor: default; }
 .is-locked .switch:has(#save-customer) { display: none; }
-.locked-note { flex-wrap: wrap; }
-.locked-note .btn { flex: 1 1 100%; }
 
 /* Bestätigungsdialog */
 dialog.modal {
@@ -366,7 +370,7 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 
 /* ---------- Zahlung & Export ---------- */
 .bank-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--surface-2); border-radius: var(--radius-lg); }
-.bank-summary p.mono { font-size: 14px; margin-top: 2px; }
+.bank-summary .bank-iban { font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
 .export { gap: 10px; }
 .export-option {
   display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left; cursor: pointer;
@@ -392,7 +396,7 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 }
 .zoom-btn, .zoom-level { display: grid; place-items: center; min-width: 52px; height: 40px; padding: 0 6px; border: 0; background: none; cursor: pointer; color: var(--text-2); }
 .zoom-btn .icon { width: 18px; height: 18px; }
-.zoom-level { font-family: var(--mono); font-size: 11px; border-block: 1px solid var(--border); }
+.zoom-level { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; border-block: 1px solid var(--border); }
 .zoom-level.is-fit { color: var(--primary); }
 .zoom-btn:hover:not(:disabled), .zoom-level:hover { background: var(--surface-2); color: var(--text); }
 .zoom-btn:disabled { color: var(--border-strong); cursor: default; }
@@ -452,8 +456,7 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .inv-qr-missing strong { font-size: 7.5pt; }
 .inv-qr-missing:hover { background: #fef0c7; }
 .giro-warning { color: var(--warning-text) !important; font-weight: 500; }
-.bank-summary.is-invalid { background: var(--warning-soft); }
-.bank-summary.is-invalid .mono, .bank-missing { color: var(--warning-text); font-weight: 500; }
+.bank-summary.is-invalid .bank-iban, .bank-missing { color: var(--warning-text); font-weight: 500; }
 .inv-qr figcaption { max-width: 28mm; font-size: 6.8pt; line-height: 1.3; color: #475467; text-align: center; }
 .inv-note { margin-top: 5mm; white-space: pre-line; }
 .inv-foot {
@@ -574,7 +577,7 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .invoice-amount { grid-area: amount; font-size: 14px; text-align: right; }
 .invoice-row .badge { grid-area: badge; justify-self: end; }
 .invoice-actions { grid-area: actions; display: flex; }
-.badge { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; }
 .badge-entwurf { background: var(--warning-soft); color: var(--warning-text); }
 .badge-erstellt { background: var(--success-soft); color: var(--success-text); gap: 4px; }
 .badge .icon { width: 12px; height: 12px; }
@@ -644,13 +647,13 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
     box-shadow: 0 -8px 16px -4px rgb(16 24 40 / .06);
   }
   .sumbar-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-3); }
-  .sumbar-total { display: block; font-family: var(--mono); font-size: 20px; font-weight: 500; white-space: nowrap; }
+  .sumbar-total { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.015em; line-height: 1.3; white-space: nowrap; }
   .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 640px) {
-  .onboarding, .locked-note { flex-wrap: wrap; }
-  .onboarding .btn, .locked-note .btn { width: 100%; }
+  .onboarding { flex-wrap: wrap; }
+  .onboarding .btn, .locked-actions .btn { width: 100%; }
   .form-grid .col-half { grid-column: span 6; }
   .settings-card { padding: 14px; }
   .design-row { flex-direction: column-reverse; gap: 14px; }
@@ -673,8 +676,7 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   .topbar .brand-mark { display: none; }
   .topbar-actions { gap: 0; }
   /* Galaxy Fold (zugeklappt) & sehr schmale Handys */
-  .locked-note { flex-wrap: wrap; padding: 14px; }
-  .locked-note .btn { width: 100%; }
+  .locked-note { padding: 14px; }
   .modal-body { padding: 20px 16px; }
   #payment-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #payment-chips [data-days="custom"] { grid-column: 1 / -1; }
@@ -693,9 +695,14 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   .grid-2 { grid-template-columns: 1fr; }
   .grid-2 > * { grid-column: 1 / -1; }
   .item-body { padding: 4px 12px 14px; }
+  /* Rechnungsliste: Betrag und Status rechts untereinander, die Symbolknöpfe in einer eigenen Zeile (sonst überdecken sie den Status) */
+  .invoice-row { grid-template-areas: "open amount" "open badge" "actions actions"; row-gap: 4px; }
+  .invoice-actions { flex-wrap: wrap; }
 }
 
 @media (max-width: 360px) {
+  /* Exportwahl: ohne Symbol hat der Beschreibungstext genug Breite */
+  .export-icon { display: none; }
   .topbar { padding: 8px 12px; }
   h1 { font-size: 15px; letter-spacing: -.02em; }
   .topbar-actions .icon-btn { width: 36px; }
@@ -753,7 +760,6 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .prepayment .field { min-width: 0; }
 .prepayment-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .prepayment-actions .input { flex: 1 1 220px; width: auto; }
-.locked-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .inv-tax-notes { display: flex; flex-direction: column; gap: 1.5mm; }
 .badge-storno { background: var(--error-soft); color: var(--error-text); }
 @media (max-width: 720px) {
@@ -796,13 +802,20 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 
 /* ---------- Kunden in den Einstellungen bearbeiten ---------- */
 .customer-list li.is-editing { flex-direction: column; align-items: stretch; padding: 14px; }
-.customer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.customer-row > span { display: flex; flex-direction: column; min-width: 0; }
-.customer-row .row-actions { display: flex; gap: 4px; }
+.customer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+/* Name bekommt Platz; wird es zu eng, rutschen die Knöpfe in die nächste Zeile statt den Namen Wort für Wort umzubrechen */
+.customer-row > span { display: flex; flex-direction: column; flex: 1 1 150px; min-width: 0; overflow-wrap: break-word; }
+.customer-row .row-actions { display: flex; gap: 4px; margin-left: auto; }
 .customer-edit { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 
 /* ---------- Aktionsleiste immer an derselben Stelle (unten im Fenster) ---------- */
 @media (min-width: 1101px) {
   .editor { min-height: calc(100dvh - var(--header-h, 65px) - 24px); }
   #invoice-form { flex: 1; }
+}
+
+/* ---------- Touch-Geräte: jedes Bedienelement mindestens 44 px hoch ---------- */
+@media (pointer: coarse) {
+  .btn-sm, .step, .item-toggle, .link-btn, .ac-near, .toast-action { min-height: 44px; }
+  .hint-row .link-btn, .field-warn-action { min-height: 44px; }
 }

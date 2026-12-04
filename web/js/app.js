@@ -6,18 +6,18 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=28';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=28';
+} from '../../shared/invoice.js?v=29';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=29';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=28';
-import { renderPreview, setupZoom } from './preview.js?v=28';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=28';
-import { saveOriginal } from './originals.js?v=28';
-import { initSettingsPanel } from './settings-panel.js?v=28';
-import { initArchivePanel } from './archive-panel.js?v=28';
-import { attachAddressLookup, locatePlace } from './address.js?v=28';
-import { fetchRate } from '../../shared/fx.js?v=28';
+} from './store.js?v=29';
+import { renderPreview, setupZoom } from './preview.js?v=29';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=29';
+import { saveOriginal } from './originals.js?v=29';
+import { initSettingsPanel } from './settings-panel.js?v=29';
+import { initArchivePanel } from './archive-panel.js?v=29';
+import { attachAddressLookup, locatePlace } from './address.js?v=29';
+import { fetchRate } from '../../shared/fx.js?v=29';
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -107,7 +107,10 @@ function applyLock() {
   const locked = isLocked(inv);
   $('.editor').classList.toggle('is-locked', locked);
   $('#locked-note').hidden = !locked;
-  $('#locked-storno').hidden = kindOf(inv).key === 'storno';
+  // Wie im Archiv: kein zweites Storno, wenn schon eines (auch als Entwurf) zu dieser Rechnung existiert
+  const stornos = state.store.invoices.filter((o) => o.kind === 'storno' && o.id !== inv.id && o.reference?.number === inv.number);
+  $('#locked-storno').hidden = kindOf(inv).key === 'storno' || stornos.length > 0;
+  renderLockedRef(inv, stornos);
   $('#save-draft').hidden = locked;
   const controls = $$('.step-panel input, .step-panel select, .step-panel textarea, .step-panel button, .price-mode button').filter((c) => !c.closest('[data-keep]') && !('keep' in c.dataset));
   if (locked) {
@@ -118,6 +121,20 @@ function applyLock() {
     renderItems();
   }
   renderCustomerLock();
+}
+/** Bezug im Sperrhinweis: Stornorechnung zu …, oder bei der Originalrechnung: storniert durch … */
+function renderLockedRef(inv, stornos) {
+  const storno = kindOf(inv).key === 'storno';
+  const done = stornos.find(isLocked);
+  const ref = storno ? inv.reference ?? {} : done ?? stornos[0];
+  const number = storno ? ref.number : ref?.number;
+  const date = storno ? ref.date : ref?.date;
+  $('#locked-ref').hidden = !number;
+  if (!number) return;
+  $('#locked-ref-label').textContent = storno ? 'Stornorechnung zu' : done ? 'Storniert durch' : 'Stornoentwurf';
+  $('#locked-ref-number').textContent = number;
+  $('#locked-ref-date-label').hidden = !date;
+  $('#locked-ref-date').textContent = date ? formatDate(date) : '';
 }
 $('#locked-copy').addEventListener('click', () => archive.duplicate(invoice().id));
 
@@ -537,7 +554,7 @@ function renderPrepayments() {
   if (kindOf(inv).key !== 'final') return;
   inv.prepayments ??= [];
   const field = (i, key, label, attrs = {}) => {
-    const input = el('input', { className: `input${key === 'date' ? '' : ' mono'}`, value: inv.prepayments[i][key] ?? '', ...attrs });
+    const input = el('input', { className: `input${key === 'gross' || key === 'tax' ? ' mono' : ''}`, value: inv.prepayments[i][key] ?? '', ...attrs });
     input.dataset.pkey = key;
     return el('label', { className: 'field' }, el('span', { className: 'field-label', textContent: label }), input);
   };
@@ -592,7 +609,7 @@ function renderBankSummary() {
   summary.replaceChildren(
     el('div', {},
       el('span', { className: 'field-label', textContent: 'Bankverbindung' }),
-      el('p', { className: c.iban ? 'mono' : 'bank-missing', textContent: status }),
+      el('p', { className: c.iban ? 'bank-iban' : 'bank-missing', textContent: status }),
       c.bank && el('p', { className: 'field-hint', textContent: c.bank })),
     el('button', { type: 'button', className: 'btn btn-secondary btn-sm', textContent: ok ? 'Ändern' : c.iban ? 'Korrigieren' : 'Eintragen', onclick: () => settingsPanel.open('company.iban') }),
   );
@@ -841,7 +858,10 @@ function update() {
   renderFieldErrors();
   renderTitle();
   renderSaveState();
-  $('#sumbar-total').textContent = totals ? formatMoney((kindOf(inv).key === 'storno' ? -1 : 1) * totals.payable, inv.currency || 'EUR') : '-';
+  const storno = kindOf(inv).key === 'storno';
+  $('#sumbar-label').textContent = storno ? 'Stornobetrag' : 'Rechnungsbetrag';
+  // Anzeige mit echtem Minuszeichen (besser lesbar); PDF und XML bleiben unverändert
+  $('#sumbar-total').textContent = totals ? formatMoney((storno ? -1 : 1) * totals.payable, inv.currency || 'EUR').replace(/^-/, '\u2212') : '-';
   renderOnboarding();
   if ($('#settings').open) { settingsPanel.renderCompanyStatus(); settingsPanel.renderNumberPreview(); }
   save(renderSaveState);
