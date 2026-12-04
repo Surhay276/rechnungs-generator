@@ -24,6 +24,14 @@ function zahl(wert, standard) {
   return n;
 }
 
+/**
+ * Sollen Suchmaschinen ausgesperrt werden? Nur APP_ENV=production erlaubt die Indexierung.
+ * Bewusst getrennt von NODE_ENV: auch test.saldwell.com läuft mit NODE_ENV=production.
+ */
+export function sperreSuchmaschinen(env = process.env) {
+  return (env.APP_ENV || '').trim().toLowerCase() !== 'production';
+}
+
 /** Liest die Konfiguration aus env (Standard: process.env). */
 export function loadConfig(env = process.env) {
   const nodeEnv = env.NODE_ENV || 'development';
@@ -31,6 +39,8 @@ export function loadConfig(env = process.env) {
   return Object.freeze({
     nodeEnv,
     production,
+    appEnv: env.APP_ENV || null,
+    noindex: sperreSuchmaschinen(env),
     port: zahl(env.PORT, 3000),
     host: env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
     appOrigin: env.APP_ORIGIN || null,
