@@ -101,7 +101,7 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       await page.locator('input[name="period"][value="monthly"]').check();
       assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'monthly');
       assert.ok(await plus.getByText(cfg.plus[1], { exact: true }).isVisible());
-      assert.match(await page.locator('[data-period-live]').textContent(), cfg.live, `${lang}: Preiswechsel wird angesagt`);
+      assert.match(await page.locator('.pr-hero [data-period-live]').textContent(), cfg.live, `${lang}: Preiswechsel wird angesagt`);
       assert.equal(await page.getAttribute('#plan-pro-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=pro&billing=monthly`);
       // Tastatur: Pfeiltaste wechselt zurück auf jährlich
       await page.locator('input[name="period"][value="monthly"]').focus();
@@ -109,6 +109,12 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'yearly');
       assert.equal(await page.getAttribute('#plan-plus-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=yearly`);
       assert.ok(await page.locator('[data-founder-count]').isVisible(), `${lang}: Zähler sichtbar`);
+      // Vergleichstabelle: eigener Umschalter, bleibt mit dem oberen synchron
+      await page.locator('input[name="period-cmp"][value="monthly"]').check();
+      assert.equal(await page.getAttribute('.pr-hero', 'data-period'), 'monthly', `${lang}: Umschalter synchron`);
+      assert.ok(await page.locator('input[name="period"][value="monthly"]').isChecked());
+      assert.equal(await page.locator('#vergleich .cmp-table a[data-waitlist]').first().getAttribute('href'), `${cfg.waitlist}?plan=plus&billing=monthly`);
+      assert.equal(await page.locator('#vergleich .cmp-table tbody tr.cmp-row').count(), 20, `${lang}: 20 Funktionszeilen`);
       assert.deepEqual(errors, []);
       await ctx.close();
     }
@@ -116,7 +122,8 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
     const nojs = await open(browser, '/de/preise/', { js: false });
     assert.ok(await nojs.page.getByText('8,99 €', { exact: true }).first().isVisible());
     assert.ok(await nojs.page.getByText('5,99 €', { exact: true }).first().isVisible());
-    assert.ok(!(await nojs.page.locator('[data-period-switch]').isVisible()));
+    assert.ok(!(await nojs.page.locator('[data-period-switch]').first().isVisible()));
+    assert.ok(!(await nojs.page.locator('[data-period-switch]').last().isVisible()));
     await nojs.ctx.close();
     // Zähler bei genau einer Anmeldung: Einzahl
     for (const [lang, cfg] of Object.entries(PAGES)) {
