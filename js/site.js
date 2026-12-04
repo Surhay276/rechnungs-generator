@@ -107,9 +107,14 @@ const form = document.querySelector('[data-contact]');
 if (form) {
   const status = form.querySelector('[data-status]');
   const t = JSON.parse(form.dataset.msgs || '{}');
-  const show = (txt, ok) => { status.textContent = txt; status.className = 'form-status ' + (ok ? 'ok' : 'err'); };
+  let hideTimer;
+  const show = (txt, ok, brief) => {
+    clearTimeout(hideTimer);
+    status.textContent = txt; status.className = 'form-status ' + (ok ? 'ok' : 'err');
+    if (brief) hideTimer = setTimeout(() => { status.textContent = ''; status.className = 'form-status'; }, 6000);
+  };
   const q = new URLSearchParams(location.search).get('kontakt');
-  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok');
+  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok', q === 'ok');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     let firstBad = null;
@@ -123,7 +128,7 @@ if (form) {
     try {
       const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       const j = await r.json().catch(() => ({}));
-      if (j.ok) { form.reset(); show(t.ok, true); } else { show(j.code === 'rate' ? t.rate : t.err, false); }
+      if (j.ok) { form.reset(); show(t.ok, true, true); } else { show(j.code === 'rate' ? t.rate : t.err, false); }
     } catch { show(t.err, false); }
     btn.disabled = false;
   });
