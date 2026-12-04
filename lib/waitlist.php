@@ -5,9 +5,11 @@
 // Dieser Ordner ist per .htaccess gesperrt.
 declare(strict_types=1);
 
+require_once __DIR__ . '/mail_signature.php';
+
 const WL_LIMIT = 100;                       // Gründerplätze
 const WL_TOKEN_TTL = 7 * 86400;             // Bestätigungslink gilt 7 Tage
-const WL_CONSENT_VERSION = '2026-12-04';    // Stand des Einwilligungstextes auf der Formularseite
+const WL_CONSENT_VERSION = '2026-12-04-kurz'; // Stand des Einwilligungstextes auf der Formularseite (kurz, mit Namensfeld)
 const WL_RATE_IP_PER_HOUR = 5;
 const WL_RATE_MAIL_PER_DAY = 3;
 const WL_PLANS = ['free', 'plus', 'pro', 'unsure'];
@@ -103,6 +105,14 @@ function wl_normalize_email(string $raw): ?string {
   return $email;
 }
 
+/** Name: Steuerzeichen raus, Leerraum zusammenfassen, 1 bis 100 Zeichen. Sonst null. */
+function wl_clean_name(string $raw): ?string {
+  $n = preg_replace('/[\p{C}]+/u', ' ', $raw);
+  if ($n === null) { return null; } // kein gültiges UTF-8
+  $n = trim((string)preg_replace('/\s+/u', ' ', $n));
+  return preg_match('/^.{1,100}$/u', $n) ? $n : null;
+}
+
 function wl_lang(mixed $l): string { return is_string($l) && in_array($l, WL_LANGS, true) ? $l : 'de'; }
 
 /** Formular- und Query-Werte: Arrays (name[]=...) werden zu leerem Text, damit nichts unerwartet umgewandelt wird. */
@@ -156,17 +166,8 @@ function wl_handle(array $req, array $cfg, ?int $now = null): array {
   $lang = wl_lang($method === 'POST' ? ($req['post']['lang'] ?? null) : ($req['get']['lang'] ?? null));
 
   try {
-    try {
-      return wl_dispatch($req, $cfg, $method, $action, $lang, $now);
-    } catch (PDOException $e) {
-      // Erste Nutzung: Tabellen fehlen. Schema anlegen und die Anfrage genau einmal wiederholen.
-      if (!wl_is_missing_table($e)) { throw $e; }
-      $pdo = wl_pdo($cfg);
-      if ($pdo->inTransaction()) { $pdo->rollBack(); }
-      wl_install_schema($pdo);
-      if (!isset($cfg['pdo'])) { $cfg['pdo'] = $pdo; }
-      return wl_dispatch($req, $cfg, $method, $action, $lang, $now);
-    }
+    // Erste Nutzung bzw. ältere Tabelle: Schema anlegen oder nachrüsten und die Anfrage genau einmal wiederholen.
+    return wl_with_schema($cfg, fn(array $c) => wl_dispatch($req, $c, $method, $action, $lang, $now));
   } catch (Throwable $e) {
     error_log('warteliste: ' . get_class($e) . ': ' . $e->getMessage());
     if ($action === 'count') { return wl_json(503, ['ok' => false, 'code' => 'unavailable', 'reason' => wl_reason($e)], 'no-store'); }
@@ -201,6 +202,7 @@ const WL_SCHEMA_SQLITE = [
   "CREATE TABLE IF NOT EXISTS waitlist (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email VARCHAR(254) NULL UNIQUE,
+    name VARCHAR(100) NULL,
     plan TEXT NOT NULL DEFAULT 'unsure' CHECK (plan IN ('free','plus','pro','unsure')),
     billing TEXT NULL CHECK (billing IN ('monthly','yearly')),
     lang CHAR(2) NOT NULL DEFAULT 'de',
@@ -227,6 +229,33 @@ const WL_SCHEMA_SQLITE = [
 function wl_is_missing_table(PDOException $e): bool {
   $state = (string)($e->errorInfo[0] ?? $e->getCode());
   return $state === '42S02' || stripos($e->getMessage(), 'no such table') !== false;
+}
+
+/** Spalte fehlt (ältere Tabelle ohne "name"): MySQL 42S22, SQLite "no such column" bzw. "has no column named". */
+function wl_is_missing_column(PDOException $e): bool {
+  $state = (string)($e->errorInfo[0] ?? $e->getCode());
+  return $state === '42S22' || (bool)preg_match('/no such column: name|has no column named name/i', $e->getMessage());
+}
+
+/** Nachrüsten für Tabellen von vor dem Namensfeld (04.12.2026). Läuft nur, wenn die Spalte fehlt. */
+function wl_migrate(PDO $pdo): void {
+  $pdo->exec(wl_is_mysql($pdo) ? 'ALTER TABLE waitlist ADD COLUMN name VARCHAR(100) NULL AFTER email' : 'ALTER TABLE waitlist ADD COLUMN name VARCHAR(100) NULL');
+  error_log('warteliste: Spalte name ergänzt');
+}
+
+/** Führt $fn aus und legt fehlende Tabellen bzw. die Namensspalte bei Bedarf genau einmal an. */
+function wl_with_schema(array $cfg, callable $fn): mixed {
+  try {
+    return $fn($cfg);
+  } catch (PDOException $e) {
+    $pdo = wl_pdo($cfg);
+    if ($pdo->inTransaction()) { $pdo->rollBack(); }
+    if (wl_is_missing_table($e)) { wl_install_schema($pdo); }
+    elseif (wl_is_missing_column($e)) { wl_migrate($pdo); }
+    else { throw $e; }
+    if (!isset($cfg['pdo'])) { $cfg['pdo'] = $pdo; }
+    return $fn($cfg);
+  }
 }
 
 /** Anweisungen aus sql/001_waitlist.sql: Kommentare (-- bis Zeilenende) entfernen, an ";" am Zeilenende trennen. */
@@ -296,6 +325,8 @@ function wl_subscribe(array $req, array $cfg, string $lang, int $now): array {
   if (!in_array($plan, WL_PLANS, true)) { return wl_form_result($req, $lang, false, 'plan', 422); }
   $billing = wl_str($post['billing'] ?? '');
   if ($billing === '') { $billing = null; } elseif (!in_array($billing, WL_BILLING, true)) { return wl_form_result($req, $lang, false, 'plan', 422); }
+  $name = wl_clean_name(wl_str($post['name'] ?? ''));
+  if ($name === null) { return wl_form_result($req, $lang, false, 'name', 422); }
   if (($post['consent'] ?? '') !== '1') { return wl_form_result($req, $lang, false, 'consent', 422); }
 
   // Pro Adresse höchstens 3 Mails am Tag. Darüber: gleiche Antwort, aber keine Mail (kein Mail-Bombing, kein Hinweis).
@@ -307,8 +338,8 @@ function wl_subscribe(array $req, array $cfg, string $lang, int $now): array {
   if ($row === null) {
     try {
       $created = wl_ts($now);
-      $pdo->prepare("INSERT INTO waitlist (email, plan, billing, lang, status, created_at, consent_text_version, ip_hash) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?)")
-        ->execute([$email, $plan, $billing, $lang, $created, WL_CONSENT_VERSION, $ipHash]);
+      $pdo->prepare("INSERT INTO waitlist (email, name, plan, billing, lang, status, created_at, consent_text_version, ip_hash) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)")
+        ->execute([$email, $name, $plan, $billing, $lang, $created, WL_CONSENT_VERSION, $ipHash]);
       $row = wl_find_by_email($pdo, $email);
     } catch (PDOException $e) {
       if ((string)$e->getCode() !== '23000') { throw $e; }
@@ -327,11 +358,14 @@ function wl_subscribe(array $req, array $cfg, string $lang, int $now): array {
     $sent = wl_send_mail($cfg, $email, ...wl_mail_already($cfg, wl_lang($row['lang']), $unsubToken));
   } else {
     $token = wl_new_token();
-    $pdo->prepare('UPDATE waitlist SET plan = ?, billing = ?, lang = ?, token_hash = ?, token_expires_at = ?, unsub_hash = ?, consent_text_version = ?, ip_hash = ? WHERE id = ?')
-      ->execute([$plan, $billing, $lang, hash('sha256', $token), wl_ts($now + WL_TOKEN_TTL), $unsubHash, WL_CONSENT_VERSION, $ipHash, $id]);
-    $sent = wl_send_mail($cfg, $email, ...wl_mail_confirm($cfg, $lang, $token, $unsubToken));
+    $pdo->prepare('UPDATE waitlist SET name = ?, plan = ?, billing = ?, lang = ?, token_hash = ?, token_expires_at = ?, unsub_hash = ?, consent_text_version = ?, ip_hash = ? WHERE id = ?')
+      ->execute([$name, $plan, $billing, $lang, hash('sha256', $token), wl_ts($now + WL_TOKEN_TTL), $unsubHash, WL_CONSENT_VERSION, $ipHash, $id]);
+    $sent = wl_send_mail($cfg, $email, ...wl_mail_confirm($cfg, $lang, $token, $unsubToken, $name));
   }
   if (!$sent) { return wl_form_result($req, $lang, false, 'send', 500); }
+  if ($row['status'] !== 'confirmed' && !empty($cfg['admin_to'])) {
+    wl_notify_admin($cfg, 'signup', ['name' => $name, 'email' => $email, 'plan' => $plan, 'billing' => $billing, 'lang' => $lang]);
+  }
   return wl_form_result($req, $lang, true, 'pending', 200);
 }
 
@@ -370,7 +404,7 @@ function wl_confirm(array $req, array $cfg, string $lang, int $now): array {
 
   $pdo->beginTransaction();
   try {
-    $st = $pdo->prepare('SELECT id, status, lang, token_hash, token_expires_at, position FROM waitlist WHERE token_hash = ?' . wl_for_update($pdo));
+    $st = $pdo->prepare('SELECT id, email, name, plan, billing, status, lang, token_hash, token_expires_at, position FROM waitlist WHERE token_hash = ?' . wl_for_update($pdo));
     $st->execute([$hash]);
     $row = $st->fetch(PDO::FETCH_ASSOC);
     if (!$row || !hash_equals((string)$row['token_hash'], $hash) || $row['status'] === 'unsubscribed') {
@@ -399,7 +433,9 @@ function wl_confirm(array $req, array $cfg, string $lang, int $now): array {
     throw $e;
   }
 
-  if ($fresh && !empty($cfg['admin_to'])) { wl_notify_admin($cfg, $rank, $lang); }
+  if ($fresh && !empty($cfg['admin_to'])) {
+    wl_notify_admin($cfg, 'confirmed', ['name' => (string)$row['name'], 'email' => (string)$row['email'], 'plan' => (string)$row['plan'], 'billing' => $row['billing'], 'lang' => $lang, 'rank' => $rank]);
+  }
   return wl_confirmed_redirect($lang, $rank);
 }
 
@@ -461,7 +497,7 @@ function wl_unsubscribe(array $req, array $cfg, string $lang, int $now): array {
     return wl_html(200, wl_action_page('unsubscribe', $lang, $token));
   }
   if ($row['status'] !== 'unsubscribed') {
-    $pdo->prepare("UPDATE waitlist SET status = 'unsubscribed', email = NULL, token_hash = NULL, token_expires_at = NULL, ip_hash = NULL, unsubscribed_at = ? WHERE id = ?")
+    $pdo->prepare("UPDATE waitlist SET status = 'unsubscribed', email = NULL, name = NULL, token_hash = NULL, token_expires_at = NULL, ip_hash = NULL, unsubscribed_at = ? WHERE id = ?")
       ->execute([wl_ts($now), (int)$row['id']]);
   }
   return $oneClick ? wl_json(200, ['ok' => true, 'code' => 'unsubscribed']) : wl_redirect(WL_PATHS[$lang]['unsubscribed']);
@@ -596,24 +632,31 @@ function wl_unsub_headers(string $url): array {
 
 function wl_mail_footer(string $lang, string $unsubUrl): string {
   $t = [
-    'de' => "Abmelden mit einem Klick:\n{$unsubUrl}\n\nSaldwell, Hüseyin Surhay Yilmaz (Surhay), Berlin\nImpressum: https://saldwell.com/impressum.html\nDatenschutz: https://saldwell.com/datenschutz.html#warteliste\n",
-    'en' => "Unsubscribe with one click:\n{$unsubUrl}\n\nSaldwell, Hüseyin Surhay Yilmaz (Surhay), Berlin, Germany\nLegal notice: https://saldwell.com/impressum.html\nPrivacy: https://saldwell.com/datenschutz.html#warteliste\n",
-    'tr' => "Tek tıkla listeden çık:\n{$unsubUrl}\n\nSaldwell, Hüseyin Surhay Yilmaz (Surhay), Berlin, Almanya\nKünye: https://saldwell.com/impressum.html\nGizlilik: https://saldwell.com/datenschutz.html#warteliste\n",
+    'de' => "Abmelden mit einem Klick:\n{$unsubUrl}\n\nImpressum: https://saldwell.com/impressum.html\nDatenschutz: https://saldwell.com/datenschutz.html#warteliste\n\n",
+    'en' => "Unsubscribe with one click:\n{$unsubUrl}\n\nLegal notice: https://saldwell.com/impressum.html\nPrivacy: https://saldwell.com/datenschutz.html#warteliste\n\n",
+    'tr' => "Tek tıkla listeden çık:\n{$unsubUrl}\n\nKünye: https://saldwell.com/impressum.html\nGizlilik: https://saldwell.com/datenschutz.html#warteliste\n\n",
   ];
-  return $t[$lang];
+  return $t[$lang] . saldwell_signature_text($lang);
+}
+
+/** Anrede mit Namen, falls vorhanden. */
+function wl_hello(string $lang, ?string $name): string {
+  $n = $name !== null && $name !== '' ? ' ' . $name : '';
+  return ['de' => "Hallo{$n},", 'en' => "Hi{$n},", 'tr' => "Merhaba{$n},"][$lang];
 }
 
 /** @return array{0:string,1:string,2:array} Betreff, Text, Zusatz-Header */
-function wl_mail_confirm(array $cfg, string $lang, string $token, string $unsubToken): array {
+function wl_mail_confirm(array $cfg, string $lang, string $token, string $unsubToken, ?string $name = null): array {
   $link = wl_base_url($cfg) . '/warteliste.php?action=confirm&t=' . $token . '&lang=' . $lang;
   $unsub = wl_unsub_url($cfg, $lang, $unsubToken);
+  $hi = wl_hello($lang, $name);
   $t = [
     'de' => ['Bitte bestätige deine Anmeldung zur Saldwell-Warteliste',
-      "Hallo,\n\ndu möchtest auf die Warteliste für Saldwell Plus und Pro. Bitte bestätige deine E-Mail-Adresse mit diesem Link:\n\n{$link}\n\nDer Link ist 7 Tage gültig. Erst nach dem Klick stehst du auf der Liste.\n\nWenn du dich nicht eingetragen hast, ignoriere diese Mail. Dann passiert nichts weiter und wir löschen die Anfrage nach 7 Tagen.\n\n"],
+      "{$hi}\n\ndu möchtest auf die Warteliste für Saldwell Plus und Pro. Bitte bestätige deine E-Mail-Adresse mit diesem Link:\n\n{$link}\n\nDer Link ist 7 Tage gültig. Erst nach dem Klick stehst du auf der Liste.\n\nWenn du dich nicht eingetragen hast, ignoriere diese Mail. Dann passiert nichts weiter und wir löschen die Anfrage nach 7 Tagen.\n\n"],
     'en' => ['Please confirm your spot on the Saldwell waitlist',
-      "Hi,\n\nyou asked to join the waitlist for Saldwell Plus and Pro. Please confirm your email address with this link:\n\n{$link}\n\nThe link is valid for 7 days. You are only on the list after you click it.\n\nIf you did not sign up, just ignore this email. Nothing else will happen and we delete the request after 7 days.\n\n"],
+      "{$hi}\n\nyou asked to join the waitlist for Saldwell Plus and Pro. Please confirm your email address with this link:\n\n{$link}\n\nThe link is valid for 7 days. You are only on the list after you click it.\n\nIf you did not sign up, just ignore this email. Nothing else will happen and we delete the request after 7 days.\n\n"],
     'tr' => ['Saldwell bekleme listesi kaydını onayla',
-      "Merhaba,\n\nSaldwell Plus ve Pro için bekleme listesine katılmak istedin. Lütfen e-posta adresini bu bağlantıyla onayla:\n\n{$link}\n\nBağlantı 7 gün geçerlidir. Listeye ancak tıkladıktan sonra eklenirsin.\n\nKaydı sen yapmadıysan bu e-postayı dikkate alma. Başka bir şey olmaz ve talebi 7 gün sonra sileriz.\n\n"],
+      "{$hi}\n\nSaldwell Plus ve Pro için bekleme listesine katılmak istedin. Lütfen e-posta adresini bu bağlantıyla onayla:\n\n{$link}\n\nBağlantı 7 gün geçerlidir. Listeye ancak tıkladıktan sonra eklenirsin.\n\nKaydı sen yapmadıysan bu e-postayı dikkate alma. Başka bir şey olmaz ve talebi 7 gün sonra sileriz.\n\n"],
   ][$lang];
   return [$t[0], $t[1] . wl_mail_footer($lang, $unsub), wl_unsub_headers($unsub)];
 }
@@ -631,12 +674,40 @@ function wl_mail_already(array $cfg, string $lang, string $unsubToken): array {
   return [$t[0], $t[1] . wl_mail_footer($lang, $unsub), wl_unsub_headers($unsub)];
 }
 
-/** Kurze Info an den Betreiber, ohne E-Mail-Adresse der Person (Datensparsamkeit). */
-function wl_notify_admin(array $cfg, int $rank, string $lang): void {
+const WL_PLAN_DE = ['free' => 'Free', 'plus' => 'Plus', 'pro' => 'Pro', 'unsure' => 'noch unsicher'];
+const WL_BILLING_DE = ['monthly' => 'monatlich', 'yearly' => 'jährlich'];
+
+/**
+ * Info an den Betreiber (admin_to) bei jeder neuen Anmeldung ($kind = 'signup') und bei jeder Bestätigung
+ * ($kind = 'confirmed'). Enthält Name und E-Mail, damit Surhay den Überblick behält (Surhay-Vorgabe, 04.12.2026).
+ * Name und Adresse stehen nur im Text, nie in Kopfzeilen; der Betreff wird kodiert.
+ */
+function wl_notify_admin(array $cfg, string $kind, array $d): void {
   $to = (string)$cfg['admin_to'];
-  $body = "Neue Bestätigung auf der Warteliste.\n\nBestätigte Einträge jetzt: {$rank} (Platz dieser Person)\nSprache: {$lang}\n\nStand: " . gmdate('d.m.Y H:i') . " UTC\n";
+  $name = (string)($d['name'] ?? '');
+  $plan = WL_PLAN_DE[(string)($d['plan'] ?? '')] ?? 'unbekannt';
+  $billing = WL_BILLING_DE[(string)($d['billing'] ?? '')] ?? 'keine Angabe';
+  $base = wl_base_url($cfg);
+  $when = (new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin')))->format('d.m.Y, H:i') . ' Uhr';
+  if ($kind === 'confirmed') {
+    $rank = (int)($d['rank'] ?? 0);
+    $subject = "Warteliste: {$name} hat bestätigt (Platz {$rank})";
+    $intro = "{$name} hat die Anmeldung bestätigt und steht jetzt auf Platz {$rank}.";
+  } else {
+    $subject = "Warteliste: neue Anmeldung von {$name}";
+    $intro = "{$name} hat sich gerade eingetragen. Sobald die Person den Link in ihrer Mail anklickt, steht sie fest auf der Liste.";
+  }
+  $body = "{$intro}\n\n"
+    . "Name: {$name}\n"
+    . 'E-Mail: ' . (string)($d['email'] ?? '') . "\n"
+    . "Plan: {$plan}\n"
+    . "Zahlweise: {$billing}\n"
+    . 'Sprache: ' . strtoupper((string)($d['lang'] ?? '')) . "\n"
+    . "Zeit: {$when}\n\n"
+    . "Alle Einträge: {$base}/intern/warteliste/\n\n"
+    . saldwell_signature_text('de');
   try {
-    if (!wl_send_mail($cfg, $to, 'Warteliste: neue Bestätigung (' . $rank . ')', $body)) { error_log('warteliste: Admin-Mail nicht gesendet'); }
+    if (!wl_send_mail($cfg, $to, $subject, $body)) { error_log('warteliste: Admin-Mail nicht gesendet'); }
   } catch (Throwable $e) {
     error_log('warteliste: Admin-Mail: ' . $e->getMessage());
   }

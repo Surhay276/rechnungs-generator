@@ -26,10 +26,10 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=2">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=3" defer></script>
+  <script src="/js/waitlist.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -77,19 +77,23 @@
       <div class="wrap wl-grid">
         <div class="wl-intro">
           <h1 id="wl-h1" class="wl-title">Sei dabei, wenn Plus und Pro starten.</h1>
-          <p class="lead">Trag dich ein. Wir schreiben dir, sobald es losgeht. Die kostenlose Version kannst du schon heute nutzen.</p>
+          <p class="lead">Trag dich ein. Wir schreiben dir, sobald es losgeht.</p>
           <div class="wl-founder">
-            <p><strong>Gründerpreis:</strong> Die ersten 100 bestätigten Einträge sichern sich den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft.</p>
+            <p class="wl-offer-label">Gründerpreis für Plus</p>
+            <p class="wl-offer-price"><span class="wl-offer-new">4,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">6,25 €</s></p>
+            <p class="wl-offer-per">im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.</p>
             <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;{n} von 100 Gründerplätzen vergeben&quot;, &quot;full&quot;: &quot;Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.&quot;}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
               <p class="wl-counter-text" data-wl-count-text></p>
             </div>
+            <ul class="wl-perks"><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Jetzt nichts bezahlen</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Kein Abo, keine Verpflichtung</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Abmelden mit einem Klick</li></ul>
           </div>
         </div>
 
-        <form class="contact-form wl-form" id="anmelden" action="/warteliste.php?action=subscribe" method="post" data-waitlist novalidate data-msgs="{&quot;ok&quot;: &quot;Fast geschafft! Bitte bestätige den Link in deiner E-Mail.&quot;, &quot;email&quot;: &quot;Bitte gib eine gültige E-Mail-Adresse ein.&quot;, &quot;consent&quot;: &quot;Bitte bestätige noch die Einwilligung.&quot;, &quot;rate&quot;: &quot;Zu viele Versuche in kurzer Zeit. Bitte versuch es später noch einmal.&quot;, &quot;err&quot;: &quot;Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an kontakt@saldwell.com.&quot;, &quot;sending&quot;: &quot;Wird gesendet …&quot;}" aria-labelledby="wl-form-h">
+        <form class="contact-form wl-form" id="anmelden" action="/warteliste.php?action=subscribe" method="post" data-waitlist novalidate data-msgs="{&quot;ok&quot;: &quot;Fast geschafft! Bitte bestätige den Link in deiner E-Mail.&quot;, &quot;email&quot;: &quot;Bitte gib eine gültige E-Mail-Adresse ein.&quot;, &quot;name&quot;: &quot;Bitte gib deinen Namen ein.&quot;, &quot;consent&quot;: &quot;Bitte bestätige noch die Einwilligung.&quot;, &quot;rate&quot;: &quot;Zu viele Versuche in kurzer Zeit. Bitte versuch es später noch einmal.&quot;, &quot;err&quot;: &quot;Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an kontakt@saldwell.com.&quot;, &quot;sending&quot;: &quot;Wird gesendet …&quot;}" aria-labelledby="wl-form-h">
           <h2 id="wl-form-h" class="wl-form-h">Auf die Warteliste</h2>
           <p class="wl-nojs-error" id="fehler-email" role="alert">Bitte gib eine gültige E-Mail-Adresse ein.</p>
+          <p class="wl-nojs-error" id="fehler-name" role="alert">Bitte gib deinen Namen ein.</p>
           <p class="wl-nojs-error" id="fehler-consent" role="alert">Bitte bestätige noch die Einwilligung.</p>
           <p class="wl-nojs-error" id="fehler-rate" role="alert">Zu viele Versuche in kurzer Zeit. Bitte versuch es später noch einmal.</p>
           <p class="wl-nojs-error" id="fehler-plan" role="alert">Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an kontakt@saldwell.com.</p>
@@ -99,6 +103,7 @@
           <p class="wl-nojs-error" id="fehler-method" role="alert">Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an kontakt@saldwell.com.</p>
           <input type="hidden" name="lang" value="de">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="wl-name">Name</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
           <div class="field"><label for="wl-mail">E-Mail</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
           <fieldset class="wl-choice" data-wl-plan>
             <legend>Welcher Plan interessiert dich?</legend>
@@ -115,7 +120,7 @@
               <label class="wl-opt"><input type="radio" name="billing" value="monthly"><span>Monatlich</span></label>
             </div>
           </fieldset>
-          <label class="check"><input type="checkbox" name="consent" value="1" required><span>Ich möchte auf die Warteliste. Ich bin einverstanden, dass Saldwell meine E-Mail-Adresse speichert, um mich über den Start von Plus und Pro und den Gründerpreis zu informieren. Abmelden geht jederzeit über den Link in jeder E-Mail. Mehr in der <a href="/datenschutz.html#warteliste">Datenschutzerklärung</a>.</span></label>
+          <label class="check"><input type="checkbox" name="consent" value="1" required><span>Ja, informiert mich per E-Mail zum Start und zum Gründerpreis. Abmelden geht jederzeit. <a href="/datenschutz.html#warteliste">Datenschutz</a></span></label>
           <button class="btn btn-primary btn-lg" type="submit">Auf die Warteliste</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>

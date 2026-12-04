@@ -1,0 +1,86 @@
+<?php
+// Interne Übersicht der Warteliste. Nicht verlinkt, nicht indexiert, nur mit Passwort.
+// Logik: lib/waitlist_admin.php. Passwort: 'admin_password' in saldwell-config.php (eine Ebene über public_html).
+declare(strict_types=1);
+
+require dirname(__DIR__, 2) . '/lib/waitlist_admin.php';
+
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+header('Referrer-Policy: no-referrer');
+
+$now = time();
+$method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+$ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+
+try {
+  $cfg = wl_load_config([(string)getenv('SALDWELL_CONFIG'), dirname(__DIR__, 3) . '/saldwell-config.php']);
+} catch (Throwable $e) {
+  error_log('warteliste intern: ' . $e->getMessage());
+  http_response_code(503);
+  echo wla_page('Warteliste', '<h1>Warteliste intern</h1><p class="lead">Die Konfiguration fehlt oder ist fehlerhaft.</p>');
+  exit;
+}
+
+session_name('sw_admin');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/intern/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
+session_start();
+if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }
+$csrf = (string)$_SESSION['csrf'];
+$loggedIn = !empty($_SESSION['admin']) && (int)($_SESSION['since'] ?? 0) > $now - WLA_SESSION_TTL;
+
+$req = ['origin' => (string)($_SERVER['HTTP_ORIGIN'] ?? ''), 'referer' => (string)($_SERVER['HTTP_REFERER'] ?? '')];
+$error = '';
+
+try {
+  if ($method === 'POST') {
+    $do = wl_str($_POST['do'] ?? '');
+    if (!hash_equals($csrf, wl_str($_POST['csrf'] ?? '')) || !wl_origin_ok($req, $cfg)) {
+      http_response_code(403);
+      echo wla_login_html($csrf, 'Sitzung abgelaufen. Bitte lade die Seite neu.', wla_configured($cfg));
+      exit;
+    }
+    if ($do === 'logout') {
+      $_SESSION = [];
+      session_regenerate_id(true);
+      header('Location: /intern/warteliste/', true, 303);
+      exit;
+    }
+    if ($do === 'login' && wla_configured($cfg)) {
+      $pdo = wl_pdo($cfg);
+      $ok = wl_with_schema($cfg, function (array $c) use ($ip, $now): bool { return wla_login_allowed(wl_pdo($c), $c, $ip, $now); });
+      if (!$ok) {
+        $error = 'Zu viele Versuche. Bitte warte eine Stunde.';
+      } elseif (wla_password_ok($cfg, wl_str($_POST['password'] ?? ''))) {
+        session_regenerate_id(true);
+        $_SESSION['admin'] = true;
+        $_SESSION['since'] = $now;
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+        header('Location: /intern/warteliste/', true, 303);
+        exit;
+      } else {
+        wla_login_failed($pdo, $cfg, $ip, $now);
+        $error = 'Das Passwort stimmt nicht.';
+      }
+    }
+  }
+
+  if (!$loggedIn) {
+    http_response_code($error !== '' ? 401 : 200);
+    echo wla_login_html($csrf, $error, wla_configured($cfg));
+    exit;
+  }
+
+  $rows = wl_with_schema($cfg, fn(array $c): array => wla_rows(wl_pdo($c)));
+  if (($_GET['export'] ?? '') === 'csv') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="saldwell-warteliste-' . gmdate('Y-m-d') . '.csv"');
+    echo wla_csv($rows);
+    exit;
+  }
+  echo wla_list_html($rows, $csrf);
+} catch (Throwable $e) {
+  error_log('warteliste intern: ' . get_class($e) . ': ' . $e->getMessage());
+  http_response_code(503);
+  echo wla_page('Warteliste', '<h1>Warteliste intern</h1><p class="lead">Die Datenbank ist gerade nicht erreichbar (' . wl_e(wl_reason($e)) . ').</p>');
+}

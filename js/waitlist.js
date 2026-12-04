@@ -49,15 +49,19 @@
     // Fehler nach Weiterleitung ohne fetch (#fehler-code): in der Statuszeile zeigen, statt der Box für ohne JavaScript
     form.classList.add('wl-js');
     const hashCode = location.hash.startsWith('#fehler-') ? location.hash.slice(8) : '';
-    if (hashCode) show(['email', 'consent', 'rate'].includes(hashCode) ? t[hashCode] : t.err, false);
+    if (hashCode) show(['email', 'name', 'consent', 'rate'].includes(hashCode) ? t[hashCode] : t.err, false);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = form.querySelector('input[name="email"]');
       const consent = form.querySelector('input[name="consent"]');
+      const name = form.querySelector('input[name="name"]');
+      const badName = name ? !name.value.trim() : false;
+      if (name) name.setAttribute('aria-invalid', String(badName));
       const badMail = !email.value.trim() || !email.checkValidity();
       email.setAttribute('aria-invalid', String(badMail));
       consent.setAttribute('aria-invalid', String(!consent.checked));
+      if (badName) { show(t.name, false); name.focus(); return; }
       if (badMail) { show(t.email, false); email.focus(); return; }
       if (!consent.checked) { show(t.consent, false); consent.focus(); return; }
 
@@ -71,7 +75,7 @@
           // E-Mail bleibt stehen, damit man sieht, wohin der Link ging (Surhay-Vorgabe)
           show(t.ok, true);
         } else {
-          show(t[j.code] && ['email', 'consent', 'rate'].includes(j.code) ? t[j.code] : t.err, false);
+          show(t[j.code] && ['email', 'name', 'consent', 'rate'].includes(j.code) ? t[j.code] : t.err, false);
         }
       } catch {
         show(t.err, false);
