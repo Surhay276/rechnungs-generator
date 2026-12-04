@@ -38,7 +38,7 @@ T = {
         "free_btn": "Kostenlos starten", "wait_btn": "Auf die Warteliste",
         "wait": "/de/warteliste/",
         "yes": "Enthalten", "no": "Nicht enthalten",
-        "unlimited": "Unbegrenzt", "device": "Auf deinem Gerät", "online": "Gerät und online",
+        "unlimited": "Unbegrenzt", "b3": "3 Rechnungen im Monat", "b200": "200 Rechnungen im Monat", "b800": "800 Rechnungen im Monat", "info": "Erklärung",
         "one": "1", "three": "Bis zu 3", "mail_help": "Per E-Mail", "personal": "Persönlich",
         "groups": [
             ("Rechnungen schreiben", [
@@ -57,7 +57,7 @@ T = {
                 ("Automatische Mahnungen", 0, 0, 1),
             ]),
             ("Daten und Archiv", [
-                ("Speicherort", "device", "online", "online"),
+                ("Backup im Konto", "b3*", "b200", "b800"),
                 ("Sicherung als Datei", 1, 1, 1),
                 ("Online-Archiv für 8 Jahre", 0, 1, 1),
                 ("Keine Werbung", 1, 1, 1),
@@ -87,7 +87,7 @@ T = {
         "free_btn": "Start for free", "wait_btn": "Join the waiting list",
         "wait": "/waitlist/",
         "yes": "Included", "no": "Not included",
-        "unlimited": "Unlimited", "device": "On your device", "online": "Device and online",
+        "unlimited": "Unlimited", "b3": "3 invoices a month", "b200": "200 invoices a month", "b800": "800 invoices a month", "info": "Explanation",
         "one": "1", "three": "Up to 3", "mail_help": "By email", "personal": "Personal",
         "groups": [
             ("Writing invoices", [
@@ -106,7 +106,7 @@ T = {
                 ("Automatic dunning", 0, 0, 1),
             ]),
             ("Data and archive", [
-                ("Storage", "device", "online", "online"),
+                ("Backup in your account", "b3*", "b200", "b800"),
                 ("Backup as a file", 1, 1, 1),
                 ("8-year online archive", 0, 1, 1),
                 ("No ads", 1, 1, 1),
@@ -136,7 +136,7 @@ T = {
         "free_btn": "Ücretsiz başla", "wait_btn": "Bekleme listesine katıl",
         "wait": "/tr/bekleme-listesi/",
         "yes": "Dahil", "no": "Dahil değil",
-        "unlimited": "Sınırsız", "device": "Cihazında", "online": "Cihaz ve çevrimiçi",
+        "unlimited": "Sınırsız", "b3": "Ayda 3 fatura", "b200": "Ayda 200 fatura", "b800": "Ayda 800 fatura", "info": "Açıklama",
         "one": "1", "three": "En fazla 3", "mail_help": "E-posta ile", "personal": "Kişisel",
         "groups": [
             ("Fatura yazmak", [
@@ -155,7 +155,7 @@ T = {
                 ("Otomatik ihtarlar", 0, 0, 1),
             ]),
             ("Veriler ve arşiv", [
-                ("Saklama yeri", "device", "online", "online"),
+                ("Hesapta yedek", "b3*", "b200", "b800"),
                 ("Dosya olarak yedek", 1, 1, 1),
                 ("8 yıllık çevrimiçi arşiv", 0, 1, 1),
                 ("Reklam yok", 1, 1, 1),
@@ -168,6 +168,53 @@ T = {
                 ("Verilerini senin için taşırız", 0, 0, 1),
             ]),
         ],
+    },
+}
+
+
+# Kurze Erklärungen für das "i" (nur bei Zeilen, die nicht selbsterklärend sind)
+INFO = {
+    "de": {
+        "E-Rechnung (XRechnung, ZUGFeRD) und PDF": "Eine E-Rechnung ist eine Rechnung als Datei, die Programme lesen können. Firmen in Deutschland müssen sie seit 2025 annehmen. Ein PDF bekommst du dazu.",
+        "Prüfung aller Pflichtangaben vor dem Versand": "Saldwell prüft vor dem Senden, ob alles drinsteht, was das Gesetz verlangt, zum Beispiel Steuernummer, Datum und Leistung.",
+        "19 %, 7 % oder Kleinunternehmer": "Saldwell rechnet die passende Umsatzsteuer. Als Kleinunternehmer ohne Steuer, mit dem nötigen Hinweis auf der Rechnung.",
+        "Stammkunden mit einem Klick": "Kunden, die du öfter hast, wählst du aus einer Liste, statt alles neu einzutippen.",
+        "QR-Code zum Bezahlen": "Dein Kunde scannt den Code mit seiner Banking-App. Betrag und IBAN sind schon ausgefüllt.",
+        "Automatische Zahlungserinnerungen": "Ist eine Rechnung fällig und noch offen, schickt Saldwell deinem Kunden eine freundliche Erinnerung.",
+        "Automatische Mahnungen": "Bleibt die Zahlung auch nach der Erinnerung aus, verschickt Saldwell die Mahnungen für dich.",
+        "Backup im Konto": "Eine Kopie deiner Rechnungen in deinem Saldwell-Konto. So sind sie sicher, auch wenn dein Gerät kaputtgeht. Ohne Konto speichert Saldwell nur in deinem Browser.",
+        "Sicherung als Datei": "Du lädst alle Daten als eine Datei herunter und kannst sie jederzeit wieder einspielen, auch auf einem anderen Gerät.",
+        "Online-Archiv für 8 Jahre": "Rechnungen musst du 8 Jahre aufbewahren. Saldwell hebt sie für dich sicher auf, auf Servern in Deutschland.",
+        "Zugang für deinen Steuerberater": "Dein Steuerberater bekommt einen eigenen Zugang und sieht deine Rechnungen, ohne dass du etwas schicken musst.",
+        "Wir ziehen deine Daten für dich um": "Du kommst von einem anderen Programm? Wir übertragen deine Kunden und Rechnungen für dich.",
+    },
+    "en": {
+        "E-invoice (XRechnung, ZUGFeRD) and PDF": "An e-invoice is an invoice as a file that software can read. Businesses in Germany must accept them since 2025. You get a PDF as well.",
+        "Every required detail checked before sending": "Before you send, Saldwell checks that everything the law asks for is there, such as tax number, date and service.",
+        "19 %, 7 % or small business scheme": "Saldwell works out the right VAT. Under the small business scheme without VAT, with the note the invoice needs.",
+        "Regular customers in one click": "Customers you invoice often are picked from a list instead of typed in again.",
+        "QR code for payment": "Your customer scans the code with their banking app. Amount and IBAN are already filled in.",
+        "Automatic payment reminders": "When an invoice is due and still open, Saldwell sends your customer a friendly reminder.",
+        "Automatic dunning": "If payment still does not arrive after the reminder, Saldwell sends the dunning letters for you.",
+        "Backup in your account": "A copy of your invoices in your Saldwell account, so they stay safe even if your device breaks. Without an account, Saldwell only saves in your browser.",
+        "Backup as a file": "Download all your data as one file and restore it any time, even on another device.",
+        "8-year online archive": "You have to keep invoices for 8 years. Saldwell keeps them safe for you, on servers in Germany.",
+        "Access for your tax adviser": "Your tax adviser gets their own access and sees your invoices without you sending anything.",
+        "We move your data for you": "Coming from another program? We transfer your customers and invoices for you.",
+    },
+    "tr": {
+        "E-fatura (XRechnung, ZUGFeRD) ve PDF": "E-fatura, programların okuyabildiği dosya biçiminde bir faturadır. Almanya’daki firmalar 2025’ten beri bunu kabul etmek zorunda. Ayrıca bir PDF de alırsın.",
+        "Göndermeden önce tüm zorunlu bilgilerin kontrolü": "Saldwell göndermeden önce yasanın istediği her şeyin, örneğin vergi numarası, tarih ve hizmetin, faturada olup olmadığını kontrol eder.",
+        "%19, %7 veya küçük işletme": "Saldwell doğru KDV’yi hesaplar. Küçük işletmede KDV’siz ve faturada gereken notla.",
+        "Düzenli müşteriler tek tıkla": "Sık fatura kestiğin müşterileri her şeyi yeniden yazmak yerine bir listeden seçersin.",
+        "Ödeme için QR kod": "Müşterin kodu bankacılık uygulamasıyla tarar. Tutar ve IBAN hazır doldurulmuştur.",
+        "Otomatik ödeme hatırlatmaları": "Vadesi gelen bir fatura hâlâ ödenmediyse Saldwell müşterine nazik bir hatırlatma gönderir.",
+        "Otomatik ihtarlar": "Hatırlatmadan sonra da ödeme gelmezse ihtarları Saldwell senin yerine gönderir.",
+        "Hesapta yedek": "Faturalarının Saldwell hesabındaki bir kopyası. Cihazın bozulsa bile güvende kalır. Hesap olmadan Saldwell yalnızca tarayıcında saklar.",
+        "Dosya olarak yedek": "Tüm verilerini tek bir dosya olarak indirir ve istediğin zaman, başka bir cihazda bile geri yüklersin.",
+        "8 yıllık çevrimiçi arşiv": "Faturaları 8 yıl saklaman gerekir. Saldwell onları senin için Almanya’daki sunucularda güvenle saklar.",
+        "Mali müşavirin için erişim": "Mali müşavirin kendi erişimini alır ve sen bir şey göndermeden faturalarını görür.",
+        "Verilerini senin için taşırız": "Başka bir programdan mı geliyorsun? Müşterilerini ve faturalarını senin için aktarırız.",
     },
 }
 
@@ -189,7 +236,21 @@ def cell_value(t, v):
         return f'<span class="cmp-yes">{CHECK}<span class="sr-only">{e(t["yes"])}</span></span>'
     if v == 0:
         return f'<span class="cmp-no">{DASH}<span class="sr-only">{e(t["no"])}</span></span>'
-    return f'<span class="cmp-txt">{e(t[v])}</span>'
+    soon = v.endswith("*")
+    key = v.rstrip("*")
+    chip = f' <span class="soon">{e(t["soon"])}</span>' if soon else ""
+    return f'<span class="cmp-txt">{e(t[key])}{chip}</span>'
+
+
+def label_html(lang, t, label, uid):
+    """Zeilenname, bei Bedarf mit "i" und kurzer Erklärung (Hover, Fokus, Antippen)."""
+    info = INFO[lang].get(label)
+    if not info:
+        return e(label)
+    return (f'<span class="cmp-label">{e(label)}<button type="button" class="cmp-info" aria-expanded="false" '
+            f'aria-label="{e(t["info"])}: {html.escape(label)}" aria-describedby="{uid}" data-info>'
+            f'<span aria-hidden="true">i</span></button>'
+            f'<span class="cmp-tip" id="{uid}" role="tooltip">{e(info)}</span></span>')
 
 
 def head(lang, t, plan, tag):
@@ -264,7 +325,8 @@ def build(lang):
             alt = " cmp-alt" if i % 2 == 0 else ""
             main_cls = ' class="is-main"'
             tds = "".join(f'<td{main_cls if j == 1 else ""}>{cell_value(t, v)}</td>' for j, v in enumerate(vals))
-            o.append(f'              <tr class="cmp-row{alt}"><th scope="row">{e(label)}</th>{tds}</tr>')
+            uid = f"tip-{g}-{i}"
+            o.append(f'              <tr class="cmp-row{alt}"><th scope="row">{label_html(lang, t, label, uid)}</th>{tds}</tr>')
         o.append('            </tbody>')
     o.append('            <tfoot>')
     o.append('              <tr><td></td>' + "".join(
@@ -279,13 +341,14 @@ def build(lang):
         main = " is-main" if p == "plus" else ""
         o.append(f'          <article class="cmp-card{main}" aria-label="{"Free" if p == "free" else p.capitalize()}">')
         o.append(f'            <div class="cmp-card-head">{head(lang, t, p, "h3")}</div>')
-        for gname, rows in t["groups"]:
+        for g, (gname, rows) in enumerate(t["groups"]):
             o.append(f'            <h4 class="cmp-card-group">{e(gname)}</h4>')
             o.append('            <dl class="cmp-list">')
             for i, (label, *vals) in enumerate(rows):
                 v = vals[PLANS.index(p)]
                 alt = " cmp-alt" if i % 2 == 0 else ""
-                o.append(f'              <div class="cmp-item{alt}"><dt>{e(label)}</dt><dd>{cell_value(t, v)}</dd></div>')
+                uid = f"tip-{p}-{g}-{i}"
+                o.append(f'              <div class="cmp-item{alt}"><dt>{label_html(lang, t, label, uid)}</dt><dd>{cell_value(t, v)}</dd></div>')
             o.append('            </dl>')
         o.append(f'            <div class="cmp-card-foot">{button(lang, t, p)}</div>')
         o.append('          </article>')

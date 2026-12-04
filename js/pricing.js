@@ -26,6 +26,30 @@
     setPeriod('yearly');
   }
 
+  // "i" im Vergleich: Antippen öffnet und schließt, Esc oder Tippen daneben schließt
+  const infos = document.querySelectorAll('[data-info]');
+  const closeAll = (except) => infos.forEach((b) => { if (b !== except) b.setAttribute('aria-expanded', 'false'); });
+  infos.forEach((b) => {
+    const label = b.parentElement;
+    b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      closeAll(b);
+      b.setAttribute('aria-expanded', String(open));
+      label.classList.remove('is-dismissed');
+    });
+    label.addEventListener('mouseleave', () => label.classList.remove('is-dismissed'));
+    b.addEventListener('blur', () => label.classList.remove('is-dismissed'));
+  });
+  if (infos.length) {
+    document.addEventListener('click', (ev) => { if (!ev.target.closest('.cmp-tip')) closeAll(); });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      closeAll();
+      infos.forEach((b) => { if (b.matches(':hover, :focus-visible') || b.parentElement.matches(':hover')) b.parentElement.classList.add('is-dismissed'); });
+    });
+  }
+
   // Bestätigte Anmeldungen auf der Warteliste (von /warteliste.php). Bei Fehler bleibt alles unsichtbar.
   const out = box.querySelector('[data-founder-count]');
   const tpl = box.dataset.founderText;
