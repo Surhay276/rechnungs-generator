@@ -1,26 +1,28 @@
 // Saldwell Preisseite: Umschalter monatlich / jährlich und Zahl der Wartelisten-Anmeldungen.
 // Ohne JS zeigt die Seite beide Preise. Die Wahl wird nicht gespeichert, Standard ist jährlich.
 (() => {
-  const box = document.querySelector('[data-pricing]');
+  const boxes = document.querySelectorAll('[data-pricing]');
+  const box = boxes[0];
   if (!box) return;
 
-  const toggle = box.querySelector('[data-period-switch]');
-  const radios = toggle ? toggle.querySelectorAll('input[name="period"]') : [];
+  // Alle Umschalter (oben und im Vergleich) bleiben synchron
+  const switches = document.querySelectorAll('[data-period-switch]');
+  const radios = document.querySelectorAll('[data-period-switch] input[type="radio"]');
   const links = document.querySelectorAll('a[data-waitlist][data-base]');
-  // Ansage für Screenreader, wenn die Preise wechseln (nur nach einer Wahl, nicht beim Laden)
-  const live = box.querySelector('[data-period-live]');
 
-  const setPeriod = (period, announce) => {
+  const setPeriod = (period, from) => {
     const mode = period === 'monthly' ? 'monthly' : 'yearly';
-    box.setAttribute('data-period', mode);
+    boxes.forEach((b) => b.setAttribute('data-period', mode));
     radios.forEach((r) => { r.checked = r.value === mode; });
     links.forEach((a) => { a.href = `${a.dataset.base}&billing=${mode}`; });
-    if (announce && live) live.textContent = (mode === 'monthly' ? box.dataset.liveMonthly : box.dataset.liveYearly) || '';
+    // Ansage für Screenreader nur im benutzten Umschalter, nicht beim Laden
+    const live = from ? from.querySelector('[data-period-live]') : null;
+    if (live) live.textContent = (mode === 'monthly' ? box.dataset.liveMonthly : box.dataset.liveYearly) || '';
   };
 
-  if (toggle && radios.length) {
-    toggle.hidden = false;
-    radios.forEach((r) => r.addEventListener('change', () => { if (r.checked) setPeriod(r.value, true); }));
+  if (switches.length && radios.length) {
+    switches.forEach((sw) => { sw.hidden = false; });
+    radios.forEach((r) => r.addEventListener('change', () => { if (r.checked) setPeriod(r.value, r.closest('[data-period-switch]')); }));
     setPeriod('yearly');
   }
 

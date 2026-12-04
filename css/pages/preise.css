@@ -133,3 +133,75 @@
 
 /* Keine Info-Balken (12/2026): Gründerpreis als ruhiger Abschnitt mit Trennlinie */
 .pr-founder { padding: clamp(1.25rem, 3vw, 1.75rem) 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+
+/* Detaillierter Plan-Vergleich (12/2026). Breit: Tabelle, schmal: pro Plan gestapelt. */
+.cmp { border-top: 1px solid var(--line); }
+.cmp-intro { max-width: 40rem; margin: 0 auto 1.5rem; text-align: center; }
+.cmp-intro h2 { font-size: clamp(1.75rem, 1.1rem + 2.6vw, 2.75rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 720; margin-bottom: .75rem; }
+.cmp-intro .lead { margin-inline: auto; }
+.cmp .pr-switch { margin-bottom: clamp(2rem, 4vw, 3rem); }
+
+.cmp-yes, .cmp-no { display: inline-grid; place-items: center; vertical-align: middle; }
+.cmp-yes svg { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-no svg { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-linecap: round; }
+.cmp-txt { font-size: var(--fs-small); color: var(--ink-2); }
+
+.cmp-name { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-bottom: .35rem; }
+.cmp-plan { font-family: var(--font-display); font-size: 1.25rem; font-weight: 680; letter-spacing: -.012em; color: var(--ink); }
+.cmp-pick { font-size: .75rem; font-weight: 600; color: var(--accent); }
+.cmp-for { font-size: var(--fs-small); color: var(--muted); margin-bottom: 1rem; min-height: 2.6em; }
+.cmp-price { margin-bottom: 1.1rem; }
+.cmp-price .plan-price { margin: 0; }
+.cmp-price .amount { font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem); }
+.cmp-note { font-size: var(--fs-micro); color: var(--muted); margin-top: .35rem; }
+.cmp .btn { width: 100%; justify-content: center; }
+.cmp-stack { display: none; }
+
+/* Tabelle */
+.cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: .9375rem; }
+.cmp-col-label { width: 31%; }
+.cmp-table th, .cmp-table td { padding: .85rem 1.1rem; text-align: center; vertical-align: middle; border: 0; }
+.cmp-table thead th, .cmp-corner { padding: 1.5rem 1.1rem 1.25rem; vertical-align: top; text-align: left; font-weight: 400; border-bottom: 1px solid var(--line); }
+.cmp-table tbody th[scope="row"] { text-align: left; font-weight: 500; color: var(--ink); }
+.cmp-row.cmp-alt > * { background: var(--bg-sunk); }
+.cmp-row > :first-child { border-radius: var(--radius-s) 0 0 var(--radius-s); }
+.cmp-row > :last-child { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+.cmp-group th { padding: 2rem 1.1rem .6rem; text-align: left; font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; font-weight: 650; color: var(--accent); }
+.cmp-table tbody:first-of-type .cmp-group th { padding-top: 1.5rem; }
+.cmp-foot { padding-top: 1.75rem !important; padding-bottom: 1.5rem !important; vertical-align: top; }
+
+/* Empfohlene Spalte Plus mit Rahmen */
+.cmp-table .is-main { border-inline: 1.5px solid var(--accent); }
+.cmp-table thead .is-main { border-top: 1.5px solid var(--accent); border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg); }
+.cmp-table tfoot .is-main { border-bottom: 1.5px solid var(--accent); border-radius: 0 0 var(--radius-l) var(--radius-l); }
+.cmp-row.cmp-alt > .is-main { background: color-mix(in srgb, var(--accent-soft) 70%, var(--bg-sunk)); }
+.cmp-row > .is-main { border-radius: 0; }
+
+/* Schmal: pro Plan gestapelt (wie Kartenliste) */
+@media (max-width: 859px) {
+  .cmp-table-wrap { display: none; }
+  .cmp-stack { display: grid; gap: 1.25rem; max-width: 34rem; margin-inline: auto; }
+  .cmp-card { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--bg); }
+  .cmp-card.is-main { border: 1.5px solid var(--accent); }
+  .cmp-card .cmp-plan { font-size: 1.375rem; margin: 0; }
+  .cmp-card .cmp-for { min-height: 0; }
+  .cmp-card-group { margin: 1.4rem 0 .4rem; font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; font-weight: 650; color: var(--accent); }
+  .cmp-list { margin: 0; }
+  .cmp-item { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .7rem; border-radius: var(--radius-s); }
+  .cmp-item.cmp-alt { background: var(--bg-sunk); }
+  .cmp-item dt { font-size: var(--fs-small); color: var(--ink); min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+  .cmp-item dd { margin: 0; flex: none; text-align: right; }
+  .cmp-card-foot { margin-top: 1.25rem; }
+}
+@media (max-width: 359px) {
+  .cmp-card { padding: 1rem .75rem; }
+  .cmp-item { padding: .55rem .45rem; }
+  .cmp-txt { font-size: var(--fs-micro); }
+}
+@media (min-width: 860px) and (max-width: 1023px) {
+  .cmp-table th, .cmp-table td { padding-inline: .7rem; }
+  .cmp-table { font-size: .875rem; }
+}
+.cmp-price .plan-price { gap: .15rem .4rem; }
+.cmp-price .anchor { flex-basis: 100%; align-self: auto; font-size: .9375rem; }
+.cmp-group th { white-space: nowrap; }
