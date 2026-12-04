@@ -1,4 +1,7 @@
+# Content Signals (https://contentsignals.org): Suche ja, KI-Antworten mit Quelle ja, KI-Training nein.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+Disallow: /tools/
 
 Sitemap: https://saldwell.com/sitemap.xml
