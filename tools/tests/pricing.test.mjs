@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGES = {
-  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 Monate gratis', b2b: 'zzgl. USt. · Angebot nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
-  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€5.99', '€8.99'], pro: ['€11.99', '€17.99'], save: '2 months free', b2b: 'Plus VAT · For businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
-  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 ay bedava', b2b: 'KDV hariç · Teklif yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
+  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 Monate gratis', vat: '/ Monat inkl. USt.', b2b: 'nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
+  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€5.99', '€8.99'], pro: ['€11.99', '€17.99'], save: '2 months free', vat: '/ month incl. VAT', b2b: 'businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
+  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '2 ay bedava', vat: '/ ay, KDV dahil', b2b: 'yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
 };
 const read = (p) => readFileSync(join(ROOT, p, 'index.html'), 'utf8');
 
@@ -33,7 +33,10 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
   test(`${lang}: Gründerpreis-Bedingung, B2B-Hinweis, Ersparnis, Landmarken`, () => {
     const html = read(cfg.path);
     assert.ok(html.includes(`<span class="save">${cfg.save}</span>`), 'Umschalter nennt 2 Monate gratis');
-    assert.ok(html.includes(cfg.b2b), 'Hinweis netto und nur für Unternehmen');
+    assert.ok(html.includes(`<span class="per">${cfg.vat}</span>`), 'Preise als inkl. USt. gekennzeichnet');
+    assert.ok(!html.includes(cfg.b2b), 'kein Hinweis "nur für Unternehmen" mehr');
+    assert.ok(!html.includes('pr-save-hint'), 'Spar-Satz über den Karten entfernt');
+    assert.ok(!html.includes('"valueAddedTaxIncluded": false'), 'JSON-LD: Preise inkl. USt.');
     assert.ok(html.includes(cfg.founder), 'Gründerpreis-Bedingung wie auf der Warteliste');
     assert.doesNotMatch(html, /ersten 100 Kunden|first 100 customers|İlk 100 müşteri/i);
     const main = html.match(/<main[\s\S]*?<\/main>/)[0];

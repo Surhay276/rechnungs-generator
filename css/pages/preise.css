@@ -6,7 +6,7 @@
 .pr-intro h1 { font-size: clamp(2.1rem, 1.2rem + 4vw, 3.75rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 750; margin-bottom: 1rem; hyphens: manual; }
 .pr-intro .lead { margin-inline: auto; }
 
-.pr-switch { display: flex; justify-content: center; margin-bottom: .75rem; }
+.pr-switch { display: flex; justify-content: center; margin-bottom: clamp(2rem, 4vw, 3rem); }
 .pr-switch[hidden] { display: none; }
 .pr-billing { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin: 0; padding: 3px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg-sunk); }
 .pr-billing label { position: relative; display: inline-flex; }
@@ -16,7 +16,6 @@
 .pr-billing input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pr-billing label:hover input:not(:checked) + span { color: var(--ink); }
 .pr-billing .save { font-family: var(--font-mono); font-size: .75rem; color: var(--accent); }
-.pr-save-hint { text-align: center; color: var(--muted); font-size: var(--fs-small); margin: 0 auto clamp(2rem, 4vw, 3rem); max-width: 36rem; }
 
 /* Karten: Grundlayout aus site.css (.plans, .plan, .plan-main) */
 .pr-plans { margin-inline: auto; }
@@ -139,7 +138,6 @@
 .cmp-intro { max-width: 40rem; margin: 0 auto 1.5rem; text-align: center; }
 .cmp-intro h2 { font-size: clamp(1.75rem, 1.1rem + 2.6vw, 2.75rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 720; margin-bottom: .75rem; }
 .cmp-intro .lead { margin-inline: auto; }
-.cmp .pr-switch { margin-bottom: clamp(2rem, 4vw, 3rem); }
 
 .cmp-yes, .cmp-no { display: inline-grid; place-items: center; vertical-align: middle; }
 .cmp-yes svg { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

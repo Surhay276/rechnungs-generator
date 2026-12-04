@@ -94,7 +94,7 @@ Rechnungen zwischen Unternehmen in Deutschland. Keine Steuerberatung. Quelle: [B
 
 ## Kostenlos anfangen. Fair bleiben.
 
-Plus und Pro kommen bald. Alle Preise zzgl. USt.
+Plus und Pro kommen bald. Alle Preise inkl. USt.
 
 ### Free
 

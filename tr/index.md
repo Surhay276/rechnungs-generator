@@ -94,7 +94,7 @@ Almanya’da firmalar arası faturalar. Vergi danışmanlığı değildir. Kayna
 
 ## Ücretsiz başla. Adil kal.
 
-Plus ve Pro yakında geliyor. Tüm fiyatlara KDV eklenir.
+Plus ve Pro yakında geliyor. Tüm fiyatlara KDV dahildir.
 
 ### Free
 
