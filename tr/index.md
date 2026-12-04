@@ -68,9 +68,9 @@ Kayıt yok. Sınırsız ücretsiz.
 
 Saldwell’de
 - Tarayıcıda sınırsız ücretsiz
-Plus Fiyat 24 ay sabit
-Plus Tek tıkla iptal
-Plus Arşiv 8 yıl okunabilir
+- Fiyat 24 ay sabit
+- Tek tıkla iptal
+- Arşiv 8 yıl okunabilir
 Çoğu yerde
 - Fiyat bir yıl sonra artar
 - Sadece 3 ila 4 ücretsiz fatura

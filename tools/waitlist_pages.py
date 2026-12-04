@@ -270,7 +270,7 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=4">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
   <script src="/js/waitlist.js?v=7" defer></script>

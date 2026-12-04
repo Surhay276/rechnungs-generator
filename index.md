@@ -68,9 +68,9 @@ No sign-up. Free without limits.
 
 With Saldwell
 - Unlimited and free in your browser
-Plus Price fixed for 24 months
-Plus Cancel in one click
-Plus Archive readable for 8 years
+- Price fixed for 24 months
+- Cancel in one click
+- Archive readable for 8 years
 Often elsewhere
 - Price goes up after a year
 - Only 3 or 4 free invoices

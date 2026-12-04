@@ -341,3 +341,6 @@
 @media print {
   .rd-more:not([open]) > .rd-result-grid { display: none; }
 }
+
+/* Keine Info-Balken (12/2026): Hinweis als normaler Text */
+.rd-callout { padding: 0; border: 0; border-radius: 0; background: none; }

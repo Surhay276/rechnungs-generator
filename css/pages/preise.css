@@ -130,3 +130,6 @@
   .pr-features tbody th { padding-left: .6rem; padding-right: .3rem; }
   .pr-features .soon { font-size: .625rem; padding: .05rem .2rem; letter-spacing: -.01em; }
 }
+
+/* Keine Info-Balken (12/2026): Gründerpreis als ruhiger Abschnitt mit Trennlinie */
+.pr-founder { padding: clamp(1.25rem, 3vw, 1.75rem) 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }

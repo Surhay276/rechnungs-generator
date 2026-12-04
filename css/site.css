@@ -326,7 +326,7 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
 .faq details { border-bottom: 1px solid var(--line-strong); }
 .faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 60px; padding: 1rem 0; font-weight: 600; color: var(--ink); cursor: pointer; transition: color var(--dur-fast) ease; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; flex: none; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur-fast) var(--ease-out); }
+.faq summary::after { content: ""; flex: none; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: translateY(-2px) rotate(45deg); transition: transform 320ms cubic-bezier(.22, .7, .2, 1); }
 .faq details[open] summary::after { transform: translateY(2px) rotate(-135deg); }
 .faq summary:hover { color: var(--accent); }
 .faq details p { padding: 0 2.5rem 1.4rem 0; color: var(--muted); max-width: var(--measure); }
@@ -553,7 +553,7 @@ p.price-foot { display: block; }
 .vs li { display: flex; gap: .75rem; align-items: flex-start; font-size: 1rem; line-height: 1.45; }
 .vs svg { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: .05rem; }
 .vs-them li { color: var(--muted); }
-.vs-them svg { stroke: var(--muted); background: var(--line); }
+.vs-them svg { stroke: var(--status-error); background: var(--status-error-soft); }
 .vs-us li { color: var(--ink); font-weight: 500; }
 .vs-us svg { stroke: var(--on-accent); background: var(--accent); }
 @media (max-width: 640px) { .vs { grid-template-columns: minmax(0, 1fr); } }
@@ -586,7 +586,7 @@ p.price-foot { display: block; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 880px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } .contact-form .btn { justify-self: stretch; } }
 .vs-us svg path { stroke: var(--on-accent); }
-.vs-them svg path { stroke: var(--muted); }
+.vs-them svg path { stroke: var(--status-error); }
 @media (max-width: 699px) { .hero-shot .stamp { top: 10rem; left: auto; right: 3%; --stamp-s: .78; } }
 
 /* Mikroanimationen: dezent, nur ohne „Bewegung reduzieren“ */
@@ -678,7 +678,6 @@ p.price-foot { display: block; }
 .ticker-pause .i-play, .ticker-pause[aria-pressed="true"] .i-pause { display: none; }
 .ticker-pause[aria-pressed="true"] .i-play { display: block; }
 @media (prefers-reduced-motion: reduce) { .ticker-pause { display: none; } }
-.vs-tag { display: inline-block; flex: none; margin-right: -.3rem; padding: .05rem .4rem; border-radius: 4px; font: 600 .6875rem/1.5 var(--font-mono); letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); vertical-align: .1em; }
 .vs-note { margin-top: 1.25rem; font-size: var(--fs-small); color: var(--muted); }
 .plan .btn:has(+ .plan-btn-note) { margin-bottom: .5rem; }
 .plan-btn-note { margin: 0 0 1.5rem; text-align: center; font-size: var(--fs-small); color: var(--muted); }
@@ -725,3 +724,10 @@ p.price-foot { display: block; }
   .site-header.show-cta [data-theme-toggle], .site-header.show-cta .lang { display: none; }
 }
 @media (max-width: 359px) { .site-header.show-cta .logo span { display: none; } }
+
+/* FAQ weich: während der Animation abschneiden, beim Zuklappen Text ausblenden und Pfeil zurückdrehen */
+.faq details.is-anim { overflow: hidden; }
+.faq details p { transition: opacity 220ms ease, transform 220ms ease; }
+.faq details.is-closing p { opacity: 0; transform: translateY(-4px); }
+.faq details.is-closing summary::after { transform: translateY(-2px) rotate(45deg); }
+.faq details.is-closing summary { color: var(--ink); }

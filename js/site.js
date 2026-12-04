@@ -193,3 +193,34 @@ if (form) {
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   });
 })();
+
+// FAQ weich auf- und zuklappen (Höhe animiert, Text blendet, Pfeil dreht). Ohne Bewegung: normales Verhalten.
+(() => {
+  if (reduceMotion || !('animate' in Element.prototype)) return;
+  const EASE = 'cubic-bezier(.22, .7, .2, 1)';
+  document.querySelectorAll('.faq details').forEach((d) => {
+    const sum = d.querySelector('summary');
+    if (!sum) return;
+    let anim = null;
+    const done = () => { d.classList.remove('is-anim', 'is-closing'); anim = null; };
+    sum.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const start = d.getBoundingClientRect().height;
+      if (anim) anim.cancel();
+      d.classList.add('is-anim');
+      if (d.open && !d.classList.contains('is-closing')) {
+        d.classList.add('is-closing');
+        const end = sum.getBoundingClientRect().height;
+        anim = d.animate({ height: [`${start}px`, `${end}px`] }, { duration: 300, easing: EASE });
+        anim.onfinish = () => { d.open = false; done(); };
+        anim.oncancel = () => d.classList.remove('is-closing');
+      } else {
+        d.classList.remove('is-closing');
+        d.open = true;
+        const end = d.getBoundingClientRect().height;
+        anim = d.animate({ height: [`${start}px`, `${end}px`] }, { duration: 340, easing: EASE });
+        anim.onfinish = done;
+      }
+    });
+  });
+})();
