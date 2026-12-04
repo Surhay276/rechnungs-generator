@@ -1,0 +1,112 @@
+/* Saldwell Design-Tokens
+   Ebene 1: Primitive · Ebene 2: semantisch · Komponenten nutzen nur Ebene 2.
+   Dokumentation: README.md und Claude Doc "Saldwell Designsystem und One-Pager". */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* Primitive */
+  --petrol-50: #F0FDF9;
+  --petrol-100: #CCFBEF;
+  --petrol-300: #5FE9D0;
+  --petrol-400: #2ED3B7;
+  --petrol-700: #107569;
+  --petrol-800: #125D56;
+  --petrol-950: #06201C;
+  --ink-900: #1D1D1F;
+  --ink-600: #5A6463;
+  --gray-50: #F6F8F7;
+  --gray-200: #E3E8E6;
+  --green-700: #067647;
+
+  /* Semantisch: hell */
+  --color-bg: #FFFFFF;
+  --color-surface-alt: var(--gray-50);
+  --color-soft: var(--petrol-50);
+  --color-text: var(--ink-900);
+  --color-muted: var(--ink-600);
+  --color-accent: var(--petrol-700);
+  --color-accent-hover: var(--petrol-800);
+  --color-on-accent: #FFFFFF;
+  --color-success: var(--green-700);
+  --color-border: var(--gray-200);
+  --color-focus: var(--petrol-700);
+  --color-header: rgb(255 255 255 / .85);
+  --color-paper: #FFFFFF;
+  --color-paper-text: #1D1D1F;
+
+  /* Typografie */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fs-display: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+  --fs-h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --fs-h3: 1.25rem;
+  --fs-lead: clamp(1.125rem, 1.08rem + .25vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-small: .875rem;
+  --fs-price: 2.5rem;
+  --leading: 1.6;
+  --measure: 65ch;
+
+  /* Raum & Form */
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
+  --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 4rem;
+  --section-y: clamp(4rem, 10vw, 7.5rem);
+  --container: 70rem;
+  --gutter: clamp(1rem, 4vw, 1.5rem);
+  --radius-s: 8px; --radius-m: 12px; --radius-l: 20px; --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(16 24 22 / .06);
+  --shadow-2: 0 12px 32px -8px rgb(16 24 22 / .12), 0 2px 6px rgb(16 24 22 / .04);
+  --tap: 44px;
+  --motion: 160ms ease-out;
+
+  color-scheme: light;
+}
+
+/* Semantisch: dunkel (System) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #0E1413;
+    --color-surface-alt: #151C1B;
+    --color-soft: #12302B;
+    --color-text: #F3F5F4;
+    --color-muted: #A9B4B2;
+    --color-accent: var(--petrol-400);
+    --color-accent-hover: var(--petrol-300);
+    --color-on-accent: var(--petrol-950);
+    --color-success: #75E0A7;
+    --color-border: #26302E;
+    --color-focus: var(--petrol-400);
+    --color-header: rgb(14 20 19 / .85);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+    --shadow-2: 0 16px 40px -8px rgb(0 0 0 / .6);
+    color-scheme: dark;
+  }
+}
+
+/* Semantisch: dunkel (Umschalter) */
+:root[data-theme="dark"] {
+  --color-bg: #0E1413;
+  --color-surface-alt: #151C1B;
+  --color-soft: #12302B;
+  --color-text: #F3F5F4;
+  --color-muted: #A9B4B2;
+  --color-accent: var(--petrol-400);
+  --color-accent-hover: var(--petrol-300);
+  --color-on-accent: var(--petrol-950);
+  --color-success: #75E0A7;
+  --color-border: #26302E;
+  --color-focus: var(--petrol-400);
+  --color-header: rgb(14 20 19 / .85);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-2: 0 16px 40px -8px rgb(0 0 0 / .6);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms; }
+}

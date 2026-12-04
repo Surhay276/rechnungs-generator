@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Rechnung in 2 Minuten, kostenlos im Browser | Saldwell</title>
+  <meta name="description" content="Rechnungen und E-Rechnungen (XRechnung, ZUGFeRD) in 2 Minuten. Kostenlos im Browser, vor dem Versand geprüft, ohne Vertragsfalle.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://saldwell.com/">
+  <meta name="theme-color" content="#107569">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Saldwell">
+  <meta property="og:title" content="Saldwell: In 2 Minuten zur fertigen E-Rechnung">
+  <meta property="og:description" content="Kostenlos im Browser, vor dem Versand geprüft, ohne Buchhaltungs-Ballast und ohne Vertragsfalle.">
+  <meta property="og:url" content="https://saldwell.com/">
+  <meta property="og:image" content="https://saldwell.com/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css?v=1">
+  <link rel="stylesheet" href="/css/site.css?v=1">
+  <script src="/js/theme.js?v=1"></script>
+  <script src="/js/site.js?v=1" defer></script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Saldwell", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://saldwell.com/", "description": "Rechnungen und E-Rechnungen (XRechnung, ZUGFeRD) nach deutschem Recht und EU-Norm, kostenlos im Browser.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz (Surhay)", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist Saldwell wirklich kostenlos?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Die Version im Browser ist unbegrenzt kostenlos, ohne Anmeldung und ohne Werbung auf deinen Rechnungen. Plus und Pro kommen später für alle dazu, die Archiv in der Cloud, Versand und Erinnerungen wollen."}}, {"@type": "Question", "name": "Wo liegen meine Daten?", "acceptedAnswer": {"@type": "Answer", "text": "In der kostenlosen Version nur in deinem Browser auf deinem Gerät. Deine Rechnungen werden nicht an uns übertragen. Eine Sicherung als Datei kannst du jederzeit herunterladen."}}, {"@type": "Question", "name": "Was ist eine E-Rechnung, und welche Formate erstellt Saldwell?", "acceptedAnswer": {"@type": "Answer", "text": "Eine E-Rechnung ist eine strukturierte Rechnung nach der EU-Norm EN 16931, die Programme direkt lesen können. Saldwell erstellt XRechnung 3.0 und ZUGFeRD (ein PDF/A-3 mit eingebetteter E-Rechnung)."}}, {"@type": "Question", "name": "Kann ich Plus und Pro jederzeit kündigen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, monatlich und mit einem Klick im Konto. Es gibt keine Mindestlaufzeit, und dein Preis bleibt 24 Monate gleich."}}, {"@type": "Question", "name": "Was passiert mit meinem Archiv nach der Kündigung?", "acceptedAnswer": {"@type": "Answer", "text": "Es bleibt für die gesetzliche Aufbewahrungsfrist von 8 Jahren kostenlos lesbar. Du kannst alle Rechnungen jederzeit als PDF und XML herunterladen."}}, {"@type": "Question", "name": "Ersetzt Saldwell meine Steuerberatung?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Saldwell erstellt und prüft Rechnungen nach den amtlichen Regeln. Für steuerliche Fragen zu deinem Betrieb ist deine Steuerberatung da. Mit Pro bekommt sie direkten Zugang."}}, {"@type": "Question", "name": "Wann kommen Plus und Pro?", "acceptedAnswer": {"@type": "Answer", "text": "Beide sind in Vorbereitung. Bis dahin kannst du die kostenlose Version uneingeschränkt nutzen. Deine Daten nimmst du später mit."}}]}]</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Saldwell Startseite">
+        <img src="/assets/img/logo-mark.svg" alt="" width="32" height="32">
+        <span>Saldwell</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Hauptnavigation" data-nav>
+        <ul>
+          <li><a href="#vorteile">Vorteile</a></li>
+          <li><a href="#so-gehts">So geht's</a></li>
+          <li><a href="#preise">Preise</a></li>
+          <li><a href="#wechseln">Wechseln</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Dunkles Design einschalten">
+          <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="https://surhay276.github.io/rechnungs-generator/">Kostenlos starten</a>
+        <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menü öffnen">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Rechnungen nach deutschem Recht und EU-Norm</p>
+          <h1>In 2 Minuten zur fertigen E-Rechnung.</h1>
+          <p class="lead">Ohne Buchhaltungs-Ballast, ohne Vertragsfalle. Rechtssicher, weil jede Rechnung vor dem Versand automatisch geprüft wird.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="https://surhay276.github.io/rechnungs-generator/">
+              Kostenlos Rechnung schreiben
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="#preise">Preise ansehen</a>
+          </div>
+          <ul class="micro-list" aria-label="Das Wichtigste in Kürze">
+            <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Ohne Anmeldung</li>
+            <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Kostenlos und unbegrenzt</li>
+            <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Läuft im Browser</li>
+          </ul>
+        </div>
+
+        <figure class="hero-visual" aria-label="Beispielrechnung, erstellt mit Saldwell">
+          <div class="paper" aria-hidden="true">
+            <div class="paper-head">
+              <div>
+                <p class="paper-from">Lena Berger · Grafikdesign</p>
+                <p class="paper-title">Rechnung</p>
+                <p class="paper-meta">Nr. RE-2026-0142 · 04.12.2026</p>
+              </div>
+              <span class="paper-logo">LB</span>
+            </div>
+            <p class="paper-to">An: Studio Nord GmbH<br>Hafenstraße 12, 20457 Hamburg</p>
+            <table class="paper-table">
+              <thead><tr><th>Leistung</th><th>Menge</th><th>Betrag</th></tr></thead>
+              <tbody>
+                <tr><td>Logo-Entwicklung</td><td>1</td><td>1.200,00&nbsp;€</td></tr>
+                <tr><td>Geschäftsausstattung</td><td>1</td><td>450,00&nbsp;€</td></tr>
+              </tbody>
+            </table>
+            <dl class="paper-sum">
+              <div><dt>Netto</dt><dd>1.650,00&nbsp;€</dd></div>
+              <div><dt>USt. 19&nbsp;%</dt><dd>313,50&nbsp;€</dd></div>
+              <div class="total"><dt>Gesamt</dt><dd>1.963,50&nbsp;€</dd></div>
+            </dl>
+            <div class="paper-foot">
+              <span class="qr"></span>
+              <span>Zahlbar bis 18.12.2026<br>GiroCode zum Bezahlen</span>
+            </div>
+          </div>
+          <div class="float-badge badge-check">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.3 7.5 9.5 4.4-1.2 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+            <span><strong>Geprüft</strong><br>0 Fehler, bereit zum Versand</span>
+          </div>
+          <div class="float-badge badge-format">
+            <span class="dot"></span> PDF + XRechnung
+          </div>
+          <figcaption class="sr-only">Beispiel einer Rechnung mit Prüfergebnis „Geprüft, 0 Fehler“ und E-Rechnung im Format XRechnung.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Vertrauensleiste -->
+    <section class="trust" aria-label="Formate und Prüfungen">
+      <div class="container">
+        <ul class="trust-list">
+          <li><strong>XRechnung 3.0</strong> und <strong>ZUGFeRD</strong></li>
+          <li>Formate geprüft mit dem <strong>KoSIT-Validator</strong></li>
+          <li><strong>PDF/A-3</strong> für die Archivierung</li>
+          <li><strong>GoBD</strong>-Festschreibung</li>
+          <li><strong>Ohne Tracking</strong>, ohne Cookies</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Vorteile -->
+    <section class="section" id="vorteile" aria-labelledby="vorteile-h">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Vorteile</p>
+          <h2 id="vorteile-h">Alles, was eine gute Rechnung braucht. Nichts, was dich aufhält.</h2>
+          <p class="lead">Saldwell macht nur Rechnungen, und die richtig. Kein Buchhaltungs-Paket, das du nicht brauchst.</p>
+        </div>
+        <ul class="card-grid">
+          <li class="card">
+            <span class="card-icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.8 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3"/></svg></span>
+            <h3>Unbegrenzt kostenlos</h3>
+            <p>So viele Rechnungen, wie du willst. Ohne Anmeldung und ohne Werbung auf deinen Rechnungen.</p>
+          </li>
+          <li class="card">
+            <span class="card-icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.3 7.5 9.5 4.4-1.2 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+            <h3>Geprüft vor dem Versand</h3>
+            <p>Pflichtangaben, USt-IdNr., IBAN und Beträge werden automatisch geprüft. Jeder Hinweis sagt dir in einem Satz, was fehlt.</p>
+          </li>
+          <li class="card">
+            <span class="card-icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13l-1.5 2L9 17M15 13l1.5 2L15 17"/></svg></span>
+            <h3>E-Rechnung inklusive</h3>
+            <p>XRechnung und ZUGFeRD aus derselben Eingabe. Kein Zusatzmodul, kein Aufpreis.</p>
+          </li>
+          <li class="card">
+            <span class="card-icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.6-2"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg></span>
+            <h3>Fairer Vertrag</h3>
+            <p>Plus und Pro sind monatlich kündbar, mit einem Klick. Dein Preis bleibt 24 Monate gleich.</p>
+          </li>
+          <li class="card">
+            <span class="card-icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7ZM3 3h18v4H3zM10 11h4"/></svg></span>
+            <h3>Ordnung, die bleibt</h3>
+            <p>Abgeschlossene Rechnungen werden festgeschrieben. Korrekturen laufen über Storno, so wie es die GoBD verlangt.</p>
+          </li>
+          <li class="card">
+            <span class="card-icon"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span>
+            <h3>Auch am Handy</h3>
+            <p>Rechnung direkt nach dem Termin schreiben. Die Oberfläche passt auf jedes Display.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- So geht's -->
+    <section class="section section-alt" id="so-gehts" aria-labelledby="steps-h">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">So geht's</p>
+          <h2 id="steps-h">Drei Schritte. Dann ist die Rechnung fertig.</h2>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Details eintragen</h3>
+            <p>Deine Firma, dein Kunde, Datum. Beim nächsten Mal ist alles schon da.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Leistungen hinzufügen</h3>
+            <p>Positionen mit 19&nbsp;%, 7&nbsp;%, Reverse-Charge oder Kleinunternehmer nach § 19. Saldwell rechnet auf den Cent.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Prüfen und herunterladen</h3>
+            <p>Die Prüfung läuft automatisch. Du bekommst PDF und E-Rechnung, bereit zum Versand.</p>
+          </li>
+        </ol>
+        <div class="center">
+          <a class="btn btn-primary btn-lg" href="https://surhay276.github.io/rechnungs-generator/">
+            Jetzt erste Rechnung schreiben
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <p class="hint">Ohne Anmeldung. Deine Rechnungen bleiben in deinem Browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Warum jetzt -->
+    <section class="section" id="e-rechnung" aria-labelledby="why-h">
+      <div class="container narrow">
+        <div class="section-head">
+          <p class="eyebrow">E-Rechnung</p>
+          <h2 id="why-h">Die E-Rechnung kommt Schritt für Schritt. Saldwell ist schon bereit.</h2>
+          <p class="lead">Für Rechnungen zwischen Unternehmen in Deutschland gilt ein klarer Zeitplan. Du musst nichts umbauen, weil Saldwell beide Formate heute schon erstellt.</p>
+        </div>
+        <ol class="timeline">
+          <li><span class="tl-year">seit 2025</span><p>Alle Unternehmen müssen E-Rechnungen <strong>empfangen</strong> können.</p></li>
+          <li><span class="tl-year">ab 2027</span><p>E-Rechnungen <strong>senden</strong> ist Pflicht bei mehr als 800.000&nbsp;€ Vorjahresumsatz.</p></li>
+          <li><span class="tl-year">ab 2028</span><p>Senden ist Pflicht für alle Unternehmen. Ausgenommen sind Kleinbeträge bis 250&nbsp;€ und Kleinunternehmer.</p></li>
+        </ol>
+        <p class="hint">Stand Dezember 2026, keine Steuerberatung. Quelle: <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">BMF, FAQ zur E-Rechnung</a>.</p>
+      </div>
+    </section>
+
+    <!-- Preise -->
+    <section class="section section-alt" id="preise" aria-labelledby="preise-h">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Preise</p>
+          <h2 id="preise-h">Kostenlos starten. Später fair wachsen.</h2>
+          <p class="lead">Transparente Preise ohne Überraschungen. Monatlich kündbar, 30 Tage kostenlos testen, ohne Zahlungsdaten.</p>
+        </div>
+
+        <div class="billing-toggle" role="group" aria-label="Abrechnungszeitraum">
+          <button type="button" data-billing="monthly" aria-pressed="false">Monatlich</button>
+          <button type="button" data-billing="yearly" aria-pressed="true">Jährlich <span class="badge">spare 30&nbsp;%</span></button>
+        </div>
+
+        <div class="price-grid">
+          <article class="price-card">
+            <h3>Free</h3>
+            <p class="price-for">Zum Ausprobieren und für wenige Rechnungen</p>
+            <p class="price"><span class="amount">0&nbsp;€</span><span class="per">für immer</span></p>
+            <p class="price-note">&nbsp;</p>
+            <ul class="check-list">
+              <li>Unbegrenzt Rechnungen im Browser</li>
+              <li>XRechnung und ZUGFeRD</li>
+              <li>Prüfung vor dem Versand</li>
+              <li>E-Rechnungen lesen</li>
+              <li>Keine Werbung auf deinen Rechnungen</li>
+            </ul>
+            <a class="btn btn-secondary btn-block" href="https://surhay276.github.io/rechnungs-generator/">Kostenlos starten</a>
+          </article>
+
+          <article class="price-card featured">
+            <span class="badge badge-top">Beliebt</span>
+            <h3>Plus</h3>
+            <p class="price-for">Für Selbstständige, die Ruhe wollen</p>
+            <p class="price">
+              <span class="amount" data-monthly="8,99&nbsp;€" data-yearly="6,25&nbsp;€">6,25&nbsp;€</span><span class="per">pro Monat</span>
+            </p>
+            <p class="price-note" data-monthly="monatlich abgerechnet" data-yearly="74,99&nbsp;€ jährlich abgerechnet">74,99&nbsp;€ jährlich abgerechnet</p>
+            <ul class="check-list">
+              <li class="all-from">Alles aus Free, und:</li>
+              <li>Archiv in der Cloud nach GoBD, 8 Jahre</li>
+              <li>Versand per E-Mail mit Zahlstatus</li>
+              <li>Angebote, Serienrechnungen, Erinnerungen</li>
+              <li>Support von Menschen, am nächsten Werktag</li>
+              <li>24 Monate Preisgarantie</li>
+            </ul>
+            <span class="btn btn-disabled btn-block" aria-disabled="true">Bald verfügbar</span>
+          </article>
+
+          <article class="price-card">
+            <h3>Pro</h3>
+            <p class="price-for">Für Betriebe mit Team oder Steuerberatung</p>
+            <p class="price">
+              <span class="amount" data-monthly="17,99&nbsp;€" data-yearly="12,50&nbsp;€">12,50&nbsp;€</span><span class="per">pro Monat</span>
+            </p>
+            <p class="price-note" data-monthly="monatlich abgerechnet" data-yearly="149,99&nbsp;€ jährlich abgerechnet">149,99&nbsp;€ jährlich abgerechnet</p>
+            <ul class="check-list">
+              <li class="all-from">Alles aus Plus, und:</li>
+              <li>3 Nutzer, bis zu 3 Firmen</li>
+              <li>Zugang für Steuerberatung, DATEV-Export</li>
+              <li>Mahnwesen mit Verzugszinsen</li>
+              <li>Wir ziehen dich persönlich um</li>
+              <li>Support am selben Tag, auch per Telefon</li>
+            </ul>
+            <span class="btn btn-disabled btn-block" aria-disabled="true">Bald verfügbar</span>
+          </article>
+        </div>
+
+        <div class="price-extra">
+          <p class="founder"><strong>Gründerpreis:</strong> Die ersten 100 Kundinnen und Kunden zahlen für Plus jährlich nur 4,99&nbsp;€ im Monat, solange sie dabei bleiben.</p>
+          <p class="pay-label">Bezahlen mit</p>
+          <ul class="pay-list" aria-label="Zahlungsarten">
+            <li>Karte</li><li>SEPA-Lastschrift</li><li>PayPal</li><li>Apple Pay</li><li>Google Pay</li><li>Klarna</li><li>Überweisung (jährlich)</li>
+          </ul>
+          <p class="hint">Alle Preise zzgl. USt. Plus und Pro sind in Vorbereitung und starten mit dem Kundenkonto.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wechseln -->
+    <section class="section" id="wechseln" aria-labelledby="wechseln-h">
+      <div class="container">
+        <div class="switch-box">
+          <div class="switch-copy">
+            <p class="eyebrow">Wechseln</p>
+            <h2 id="wechseln-h">Genervt von Preiserhöhungen und Laufzeiten?</h2>
+            <p class="lead">Dann bist du hier richtig. Du musst nicht alles auf einmal umziehen: Schreib deine nächste Rechnung einfach mit Saldwell.</p>
+          </div>
+          <ul class="switch-list">
+            <li>
+              <h3>Kein Lockpreis</h3>
+              <p>Der Preis, den du siehst, gilt. 24 Monate garantiert, nicht nur im ersten Jahr.</p>
+            </li>
+            <li>
+              <h3>Kündigen mit einem Klick</h3>
+              <p>Keine Mindestlaufzeit, kein Kündigungsformular. Dein Archiv bleibt danach lesbar.</p>
+            </li>
+            <li>
+              <h3>Umzug in 10 Minuten <span class="badge badge-muted">Bald</span></h3>
+              <p>Kunden per CSV aus deinem alten Programm übernehmen. Mit Pro ziehen wir dich persönlich um.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq" aria-labelledby="faq-h">
+      <div class="container narrow">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2 id="faq-h">Häufige Fragen</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Ist Saldwell wirklich kostenlos?</summary>
+            <p>Ja. Die Version im Browser ist unbegrenzt kostenlos, ohne Anmeldung und ohne Werbung auf deinen Rechnungen. Plus und Pro kommen später für alle dazu, die Archiv in der Cloud, Versand und Erinnerungen wollen.</p>
+          </details>
+          <details>
+            <summary>Wo liegen meine Daten?</summary>
+            <p>In der kostenlosen Version nur in deinem Browser auf deinem Gerät. Deine Rechnungen werden nicht an uns übertragen. Eine Sicherung als Datei kannst du jederzeit herunterladen.</p>
+          </details>
+          <details>
+            <summary>Was ist eine E-Rechnung, und welche Formate erstellt Saldwell?</summary>
+            <p>Eine E-Rechnung ist eine strukturierte Rechnung nach der EU-Norm EN 16931, die Programme direkt lesen können. Saldwell erstellt XRechnung 3.0 und ZUGFeRD (ein PDF/A-3 mit eingebetteter E-Rechnung).</p>
+          </details>
+          <details>
+            <summary>Kann ich Plus und Pro jederzeit kündigen?</summary>
+            <p>Ja, monatlich und mit einem Klick im Konto. Es gibt keine Mindestlaufzeit, und dein Preis bleibt 24 Monate gleich.</p>
+          </details>
+          <details>
+            <summary>Was passiert mit meinem Archiv nach der Kündigung?</summary>
+            <p>Es bleibt für die gesetzliche Aufbewahrungsfrist von 8 Jahren kostenlos lesbar. Du kannst alle Rechnungen jederzeit als PDF und XML herunterladen.</p>
+          </details>
+          <details>
+            <summary>Ersetzt Saldwell meine Steuerberatung?</summary>
+            <p>Nein. Saldwell erstellt und prüft Rechnungen nach den amtlichen Regeln. Für steuerliche Fragen zu deinem Betrieb ist deine Steuerberatung da. Mit Pro bekommt sie direkten Zugang.</p>
+          </details>
+          <details>
+            <summary>Wann kommen Plus und Pro?</summary>
+            <p>Beide sind in Vorbereitung. Bis dahin kannst du die kostenlose Version uneingeschränkt nutzen. Deine Daten nimmst du später mit.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abschluss -->
+    <section class="section final" aria-labelledby="final-h">
+      <div class="container">
+        <div class="final-box">
+          <h2 id="final-h">Rechnung raus. Kopf frei.</h2>
+          <p class="lead">Kostenlos, geprüft und in 2 Minuten fertig. Probier es mit deiner nächsten Rechnung.</p>
+          <a class="btn btn-primary btn-lg" href="https://surhay276.github.io/rechnungs-generator/">
+            Kostenlos Rechnung schreiben
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="/" class="logo" aria-label="Saldwell Startseite">
+          <img src="/assets/img/logo-mark.svg" alt="" width="28" height="28">
+          <span>Saldwell</span>
+        </a>
+        <p class="footer-claim">Rechnungen in Ruhe. Nach deutschem Recht und EU-Norm.</p>
+      </div>
+      <nav aria-label="Seiten">
+        <p class="footer-h">Produkt</p>
+        <ul>
+          <li><a href="#vorteile">Vorteile</a></li>
+          <li><a href="#preise">Preise</a></li>
+          <li><a href="#wechseln">Wechseln</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Rechtliches">
+        <p class="footer-h">Rechtliches</p>
+        <ul>
+          <li><a href="/impressum.html">Impressum</a></li>
+          <li><a href="/datenschutz.html">Datenschutz</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz (Surhay). Saldwell ist ein Produkt von Surhay.</p>
+    </div>
+  </footer>
+</body>
+</html>
