@@ -77,6 +77,7 @@ TEXT = {
 
       <h2>4. No cookies, no tracking</h2>
       <p>We use no cookies, no analytics or marketing tools and no social media plugins. Fonts, images and scripts are loaded from our own server.</p>
+      <p>That is also why there is no cookie banner: we store nothing on your device that is not strictly necessary for a function you asked for (§ 25 (2) no. 2 TDDDG), and visiting the website sends no data to advertising or analytics services. The only exception is the password-protected internal area at /intern/, used only by the operator: after login it sets a technically necessary session cookie (sw_admin), which is deleted when the browser is closed. Visitors to the website receive no cookies.</p>
 
       <h2>5. Setting stored in your browser</h2>
       <p>If you switch the design to light or dark, we store this choice in your browser's local storage (key "saldwell-theme"). It is not sent to us. Storing it is strictly necessary for the function you asked for (§ 25 (2) no. 2 TDDDG). You can delete it at any time in your browser settings.</p>
@@ -89,7 +90,7 @@ TEXT = {
       <p>Your name, email address and message are needed so that we can reply. Without them we cannot handle your enquiry through the form.</p>
 
       <h2>7. Free invoicing app at saldwell.com/app</h2>
-      <p>The invoicing app runs entirely in your browser and is delivered by the same server as this website (see section 2). The app stores your invoices, customers and settings only locally in your browser (local storage; the unchanged originals of finalised invoices also in the browser database IndexedDB). They are not sent to us. To detect whether a new version of the app is available, the app also briefly keeps a version number in session storage, which is deleted when you close the tab. You can delete all of this at any time by removing the site data for saldwell.com in your browser. The legal basis for local storage is § 25 (2) no. 2 TDDDG, because it is strictly necessary for the function you asked for.</p>
+      <p>The invoicing app runs entirely in your browser and is delivered by the same server as this website (see section 2). The app stores your invoices, customers and settings (including the choice of light or dark design) only locally in your browser (local storage; the unchanged originals of finalised invoices also in the browser database IndexedDB). They are not sent to us. To detect whether a new version of the app is available, the app also briefly keeps a version number in session storage, which is deleted when you close the tab. You can delete all of this at any time by removing the site data for saldwell.com in your browser. The legal basis for local storage is § 25 (2) no. 2 TDDDG, because it is strictly necessary for the function you asked for.</p>
       <p>Some convenience features call external services directly from your browser. In doing so, your IP address is sent to the respective provider. The legal basis is Art. 6 (1) (f) GDPR (our interest in convenient and error-free input).</p>
       <ul>
         <li><strong>Address suggestions:</strong> When you type an address, the text you enter is sent to Photon (komoot GmbH, Potsdam, Germany; data from OpenStreetMap) to suggest matching addresses.</li>
@@ -220,6 +221,7 @@ TEXT = {
 
       <h2>4. Çerez yok, takip yok</h2>
       <p>Çerez, analiz veya pazarlama araçları ve sosyal medya eklentileri kullanmıyoruz. Yazı tipleri, görseller ve betikler kendi sunucumuzdan yüklenir.</p>
+      <p>Bu yüzden çerez bildirimi (cookie banner) da yoktur: Cihazınızda, istediğiniz bir işlev için kesinlikle gerekli olmayan hiçbir şey saklamayız (TDDDG § 25 (2) no. 2) ve web sitesini ziyaret ettiğinizde reklam veya analiz hizmetlerine veri aktarılmaz. Tek istisna, yalnızca işletmecinin kullandığı, parolayla korunan /intern/ dahili alanıdır: Girişten sonra teknik olarak gerekli bir oturum çerezi (sw_admin) ayarlar; bu çerez tarayıcı kapatıldığında silinir. Web sitesi ziyaretçileri çerez almaz.</p>
 
       <h2>5. Tarayıcınızda saklanan ayar</h2>
       <p>Tasarımı açık veya koyu olarak değiştirirseniz bu seçimi tarayıcınızın yerel depolamasında (Local Storage, anahtar “saldwell-theme”) saklarız. Bize gönderilmez. Bu saklama, istediğiniz işlev için kesinlikle gereklidir (TDDDG § 25 (2) no. 2). Tarayıcı ayarlarınızdan istediğiniz zaman silebilirsiniz.</p>
@@ -232,7 +234,7 @@ TEXT = {
       <p>Size yanıt verebilmemiz için ad, e-posta adresi ve mesaj gereklidir. Bu bilgiler olmadan talebinizi form üzerinden işleme alamayız.</p>
 
       <h2>7. saldwell.com/app adresindeki ücretsiz fatura uygulaması</h2>
-      <p>Fatura uygulaması tamamen tarayıcınızda çalışır ve bu web sitesiyle aynı sunucudan sunulur (bkz. bölüm 2). Uygulama faturalarınızı, müşterilerinizi ve ayarlarınızı yalnızca tarayıcınızda yerel olarak saklar (Local Storage; tamamlanmış faturaların değiştirilmemiş orijinalleri ayrıca tarayıcı veritabanı IndexedDB’de). Bunlar bize gönderilmez. Uygulamanın yeni bir sürümünün olup olmadığını anlamak için uygulama ayrıca kısa süreliğine oturum depolamasında (Session Storage) bir sürüm numarası tutar; bu, sekmeyi kapattığınızda silinir. Tarayıcınızda saldwell.com için site verilerini kaldırarak bunların hepsini istediğiniz zaman silebilirsiniz. Yerel saklamanın hukuki dayanağı TDDDG § 25 (2) no. 2’dir, çünkü istediğiniz işlev için kesinlikle gereklidir.</p>
+      <p>Fatura uygulaması tamamen tarayıcınızda çalışır ve bu web sitesiyle aynı sunucudan sunulur (bkz. bölüm 2). Uygulama faturalarınızı, müşterilerinizi ve ayarlarınızı (açık veya koyu tasarım seçimi dahil) yalnızca tarayıcınızda yerel olarak saklar (Local Storage; tamamlanmış faturaların değiştirilmemiş orijinalleri ayrıca tarayıcı veritabanı IndexedDB’de). Bunlar bize gönderilmez. Uygulamanın yeni bir sürümünün olup olmadığını anlamak için uygulama ayrıca kısa süreliğine oturum depolamasında (Session Storage) bir sürüm numarası tutar; bu, sekmeyi kapattığınızda silinir. Tarayıcınızda saldwell.com için site verilerini kaldırarak bunların hepsini istediğiniz zaman silebilirsiniz. Yerel saklamanın hukuki dayanağı TDDDG § 25 (2) no. 2’dir, çünkü istediğiniz işlev için kesinlikle gereklidir.</p>
       <p>Bazı kolaylık işlevleri harici hizmetleri doğrudan tarayıcınızdan çağırır. Bu sırada IP adresiniz ilgili sağlayıcıya iletilir. Hukuki dayanak GDPR md. 6 (1) (f)’dir (rahat ve hatasız veri girişi konusundaki menfaatimiz).</p>
       <ul>
         <li><strong>Adres önerileri:</strong> Bir adres yazdığınızda, girdiğiniz metin uygun adresleri önermek için Photon’a (komoot GmbH, Potsdam, Almanya; veriler OpenStreetMap’ten) gönderilir.</li>
