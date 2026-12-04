@@ -110,7 +110,7 @@ export async function erinnerungSenden(pool, mailer, { firma, z, einstellungen, 
       WHERE id = ? AND company_id = ? AND status = 'erstellt' AND deleted_at IS NULL AND kind <> 'storno'
         AND payment_status <> 'bezahlt' AND reminder_count = ? AND reminder_count < 255
         AND (last_reminder_at IS NULL OR last_reminder_at < ?)
-        ${automatisch ? 'AND reminders_paused = 0' : ''}
+        ${automatisch ? 'AND reminders_paused = 0 AND dunning_level = 0' : ''}
         AND NOT EXISTS (SELECT 1 FROM mail_sends m WHERE m.company_id = ? AND m.invoice_id = ? AND m.kind = 'erinnerung'
                           AND m.created_at >= ?${automatisch ? '' : " AND m.status = 'gesendet'"})`,
     [jetzt, z.id, companyId, vorher.anzahl, tagesanfang, companyId, z.id, tagesanfang]);
@@ -221,11 +221,12 @@ export async function erinnerungenLauf(pool, { jetzt = new Date(), log = console
       const abstandGrenze = berlinerTagesanfang(addDays(heute, 1 - einstellungen.abstandTage));
       // Nur Rechnungen, die über Saldwell verschickt wurden (sent_at): Alte oder importierte
       // Rechnungen, deren Zahlung nie erfasst wurde, bekommen so keine ungewollte Erinnerung.
+      // Nach der ersten Mahnung (dunning_level > 0, Phase G) laufen keine Erinnerungen mehr.
       const [zeilen] = await pool.query(
         `SELECT * FROM invoices
           WHERE company_id = ? AND status = 'erstellt' AND deleted_at IS NULL AND kind <> 'storno'
             AND payment_status <> 'bezahlt' AND reminders_paused = 0 AND sent_at IS NOT NULL
-            AND reminder_count < ? AND (due_date IS NULL OR due_date <= ?)
+            AND dunning_level = 0 AND reminder_count < ? AND (due_date IS NULL OR due_date <= ?)
             AND (last_reminder_at IS NULL OR last_reminder_at < ?)
           ORDER BY due_date, id LIMIT ?`,
         [companyId, einstellungen.maxAnzahl, spaetesteFaelligkeit, abstandGrenze, limit]);
