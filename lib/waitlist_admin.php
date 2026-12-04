@@ -332,7 +332,7 @@ function wla_page(string $title, string $main, bool $script = false): string {
   <title>{$t} | Saldwell intern</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=21">
+  <link rel="stylesheet" href="/css/site.css?v=26">
   <link rel="stylesheet" href="/css/pages/intern.css?v=2">
   <script src="/js/theme.js?v=11"></script>{$js}
 </head>
