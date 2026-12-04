@@ -1,0 +1,97 @@
+<!--meta
+{
+  "slug": "xrechnung-zugferd", "lang": "de", "type": "article",
+  "path": "/de/ratgeber/xrechnung-zugferd/",
+  "alt": {"de": "/de/ratgeber/xrechnung-zugferd/", "en": "/guide/xrechnung-vs-zugferd/"},
+  "title": "XRechnung oder ZUGFeRD? Unterschied einfach erklärt | Saldwell",
+  "description": "XRechnung und ZUGFeRD im Vergleich: Aufbau, Profile, welche zählen als E-Rechnung und wann du welches Format nimmst. Einfach erklärt, Stand Dezember 2026.",
+  "h1": "XRechnung oder ZUGFeRD: Was ist der Unterschied?",
+  "lead": "Beide Formate sind E-Rechnungen nach der europäischen Norm EN 16931. XRechnung ist eine reine Datendatei, ZUGFeRD eine PDF mit Daten im Inneren. Hier erfährst du, wann du welches nimmst.",
+  "kicker": "Formate", "crumb": "XRechnung oder ZUGFeRD",
+  "card_title": "XRechnung oder ZUGFeRD?",
+  "teaser": "Der Unterschied in einfachen Worten, alle ZUGFeRD-Profile und welche davon wirklich als E-Rechnung zählen.",
+  "faq": [
+    ["Ist ZUGFeRD eine gültige E-Rechnung?", "Ja, ab Version 2.0.1 und mit einem passenden Profil. Die Profile MINIMUM und BASIC WL zählen laut Bundesfinanzministerium nicht als E-Rechnung."],
+    ["Muss ich bei ZUGFeRD die PDF aufbewahren?", "Entscheidend ist die XML-Datei im Inneren. Die PDF musst du nach den GoBD nur zusätzlich aufbewahren, wenn sie weitere steuerlich wichtige Angaben enthält, zum Beispiel Buchungsvermerke."],
+    ["Welches Format verlangen Behörden?", "Viele Behörden in Deutschland verlangen XRechnung, oft mit einer Leitweg-ID. Das ist eine Kennung, die das Amt dir für die Rechnung nennt."],
+    ["Was ist Factur-X?", "Factur-X ist der französische Name für dasselbe Format. ZUGFeRD 2.5 und Factur-X 1.09 sind technisch gleich und wurden am 10. Juni 2026 gemeinsam veröffentlicht."]
+  ],
+  "sources": [
+    ["Bundesfinanzministerium: Fragen und Antworten zur E-Rechnung (Stand 30.11.2026)", "https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html"],
+    ["§ 14 UStG: Ausstellung von Rechnungen", "https://www.gesetze-im-internet.de/ustg_1980/__14.html"],
+    ["KoSIT / xeinkauf.de: Versionen und Bundles der XRechnung", "https://xeinkauf.de/xrechnung/versionen-und-bundles/"],
+    ["FeRD: Pressemitteilung ZUGFeRD 2.5 und Factur-X 1.09 vom 10.06.2026 (PDF)", "https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf"],
+    ["BMF-Schreiben vom 14.07.2025: Zweite Änderung der GoBD (Übersicht beim BMF)", "https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerverwaltungu-Steuerrecht/Betriebspruefung/BMF_Schreiben_Allgemeines/bmf_schreiben_allgemeines.html"]
+  ],
+  "related": ["e-rechnungspflicht", "e-rechnung-empfangen", "pflichtangaben-rechnung"]
+}
+-->
+            <section aria-labelledby="kurz">
+              <h2 id="kurz">Kurz gesagt</h2>
+              <p class="answer">XRechnung ist eine reine XML-Datei ohne Bild, ZUGFeRD ist eine PDF, in der dieselben Daten als XML stecken. Beide gelten in Deutschland als E-Rechnung, ZUGFeRD aber nur ab dem Profil BASIC.</p>
+              <ul class="checks">
+                <li><strong>An Behörden:</strong> meist XRechnung.</li>
+                <li><strong>An Firmen, die noch nicht digital buchen:</strong> ZUGFeRD, weil man die PDF wie gewohnt ansehen kann.</li>
+                <li><strong>Wenn dein Kunde ein Format vorgibt:</strong> nimm dieses Format.</li>
+              </ul>
+            </section>
+
+            <section aria-labelledby="xrechnung">
+              <h2 id="xrechnung">Was ist XRechnung?</h2>
+              <p class="answer">XRechnung ist der deutsche Standard für E-Rechnungen, herausgegeben von der Koordinierungsstelle für IT-Standards (KoSIT). Die Rechnung ist eine reine XML-Datei, die ein Programm direkt einlesen kann.</p>
+              <p>Ohne Programm sieht eine XRechnung aus wie eine lange Liste mit Fachbegriffen. Zum Lesen brauchst du eine Software oder einen Viewer wie den kostenlosen <a href="/de/e-rechnung-lesen/">E-Rechnungs-Leser</a>.</p>
+              <p>Laut <a href="https://xeinkauf.de/xrechnung/versionen-und-bundles/" rel="noopener">xeinkauf.de</a> gilt seit 1. Februar 2024 die Version 3.0, technisch aktuell ist Version 3.0.2. Eine Vorversion von XRechnung 4.0 ist im September 2026 erschienen. Die fertige Version 4.0 wird für Frühjahr 2027 erwartet. Bis dahin bleibt 3.0 gültig.</p>
+              <p>XRechnung gibt es in zwei technischen Schreibweisen (Syntaxen): UBL und CII. Für dich als Absender ist das meist egal, gute Software kann beide lesen.</p>
+            </section>
+
+            <section aria-labelledby="zugferd">
+              <h2 id="zugferd">Was ist ZUGFeRD?</h2>
+              <p class="answer">ZUGFeRD ist eine PDF-Rechnung, in der die Rechnungsdaten zusätzlich als XML-Datei eingebettet sind. Menschen lesen die PDF, Programme lesen die XML.</p>
+              <p>Das Format kommt vom Forum elektronische Rechnung Deutschland (FeRD). In Frankreich heißt es Factur-X. Aktuell sind <a href="https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf" rel="noopener">ZUGFeRD 2.5 und Factur-X 1.09</a>, veröffentlicht am 10. Juni 2026. Die PDF ist eine PDF/A-3, eine Variante für die Langzeitarchivierung, die Dateien im Inneren erlaubt.</p>
+              <p><strong>Wichtig:</strong> Steuerlich zählt die XML-Datei. Laut FeRD berechtigt allein der XML-Teil zum Vorsteuerabzug. Achte also darauf, dass deine Software PDF und XML aus denselben Daten erzeugt, damit beide übereinstimmen.</p>
+            </section>
+
+            <section aria-labelledby="vergleich">
+              <h2 id="vergleich">XRechnung und ZUGFeRD im Vergleich</h2>
+              <p class="answer">Der größte Unterschied ist das Bild: ZUGFeRD hat eine lesbare PDF, XRechnung nicht. Steuerlich sind beide gleichwertig, wenn das richtige Profil gewählt ist.</p>
+              <div class="table-wrap">
+                <table class="data">
+                  <caption>XRechnung und ZUGFeRD im Überblick</caption>
+                  <thead><tr><th scope="col">Merkmal</th><th scope="col">XRechnung</th><th scope="col">ZUGFeRD</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Aufbau</th><td>Nur XML-Datei</td><td>PDF/A-3 mit eingebetteter XML-Datei</td></tr>
+                    <tr><th scope="row">Ohne Software lesbar</th><td>Nein</td><td>Ja, als PDF</td></tr>
+                    <tr><th scope="row">Herausgeber</th><td>KoSIT (Deutschland)</td><td>FeRD (Deutschland) mit FNFE-MPE (Frankreich)</td></tr>
+                    <tr><th scope="row">Aktuelle Version</th><td>3.0 (Bundle 3.0.2)</td><td>2.5 (Factur-X 1.09)</td></tr>
+                    <tr><th scope="row">Typischer Einsatz</th><td>Rechnungen an Behörden, Firmen mit Buchhaltungssoftware</td><td>Rechnungen an Firmen aller Größen</td></tr>
+                    <tr><th scope="row">E-Rechnung nach § 14 UStG</th><td>Ja</td><td>Ja, ab Profil BASIC</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section aria-labelledby="profile">
+              <h2 id="profile">Welche ZUGFeRD-Profile zählen als E-Rechnung?</h2>
+              <p class="answer">ZUGFeRD gibt es in mehreren Profilen, also Stufen mit unterschiedlich vielen Angaben. MINIMUM und BASIC WL zählen laut <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Bundesfinanzministerium</a> nicht als E-Rechnung, alle anderen schon.</p>
+              <ul class="profiles">
+                <li class="p-no"><strong>MINIMUM:</strong> nur wenige Kopfdaten, keine Positionen. <em>Keine E-Rechnung im Sinne des § 14 UStG.</em></li>
+                <li class="p-no"><strong>BASIC WL</strong> („without lines“, ohne Positionen): <em>Keine E-Rechnung im Sinne des § 14 UStG.</em></li>
+                <li class="p-yes"><strong>BASIC:</strong> einfache Rechnungen mit Positionen. Zählt als E-Rechnung.</li>
+                <li class="p-yes"><strong>EN 16931</strong> (früher COMFORT): alle Angaben der europäischen Norm. Zählt als E-Rechnung und ist für die meisten Firmen die beste Wahl.</li>
+                <li class="p-yes"><strong>EXTENDED:</strong> zusätzliche Felder für komplexe Fälle, etwa in Industrie und Handel. Zählt als E-Rechnung.</li>
+                <li class="p-yes"><strong>XRECHNUNG:</strong> ZUGFeRD-PDF, deren XML die Regeln der XRechnung erfüllt. Zählt als E-Rechnung.</li>
+              </ul>
+              <p class="callout"><strong>Tipp:</strong> Bekommst du eine ZUGFeRD-Rechnung im Profil MINIMUM oder BASIC WL, ist sie steuerlich eine sonstige Rechnung, wie eine PDF. Sobald für deinen Lieferanten die Pflicht gilt, kannst du eine richtige E-Rechnung verlangen.</p>
+            </section>
+
+            <section aria-labelledby="wann">
+              <h2 id="wann">Wann nimmst du welches Format?</h2>
+              <p class="answer">Nimm das Format, das dein Kunde verlangt. Wenn er nichts vorgibt, ist ZUGFeRD im Profil EN 16931 eine sichere Wahl, weil jeder die PDF öffnen kann.</p>
+              <ul class="checks">
+                <li><strong>Behörde oder öffentlicher Auftraggeber:</strong> XRechnung, oft mit Leitweg-ID. Die Leitweg-ID nennt dir das Amt.</li>
+                <li><strong>Firma mit Buchhaltungssoftware:</strong> XRechnung oder ZUGFeRD, beides lässt sich automatisch einlesen.</li>
+                <li><strong>Kleine Firma, die noch auf PDF schaut:</strong> ZUGFeRD im Profil EN 16931.</li>
+                <li><strong>Privatkunde:</strong> keine E-Rechnung nötig. Eine PDF reicht, ZUGFeRD schadet aber nicht.</li>
+              </ul>
+              <p>Mit <a href="/app/">Saldwell</a> erstellst du beide Formate kostenlos: XRechnung 3.0 und ZUGFeRD im Profil EN 16931. Vor dem Download prüft die App, ob Pflichtangaben fehlen.</p>
+            </section>
