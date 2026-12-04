@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/css/pages/preise.css?v=1">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=14" defer></script>
-  <script src="/js/pricing.js?v=1" defer></script>
+  <script src="/js/pricing.js?v=2" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Product", "name": "Saldwell", "description": "Invoices and e-invoices (XRechnung, ZUGFeRD) under German law and EU standard. Free in the browser, Plus and Pro in the works.", "url": "https://saldwell.com/pricing/", "image": "https://saldwell.com/assets/img/og.png", "brand": {"@type": "Brand", "name": "Saldwell"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://saldwell.com/app/"}, {"@type": "Offer", "name": "Plus, billed monthly", "price": "8.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "8.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=plus&billing=monthly"}, {"@type": "Offer", "name": "Plus, billed yearly", "price": "74.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "74.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=plus&billing=yearly"}, {"@type": "Offer", "name": "Pro, billed monthly", "price": "17.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "17.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=pro&billing=monthly"}, {"@type": "Offer", "name": "Pro, billed yearly", "price": "149.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "149.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": false}, "url": "https://saldwell.com/waitlist/?plan=pro&billing=yearly"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Free really free for good?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Unlimited in the browser, no sign-up and no ads on your invoices. Plus and Pro are added on top, Free stays."}}, {"@type": "Question", "name": "Can I cancel Plus and Pro at any time?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, monthly with one click. Your archive then stays readable for free for 8 years. The exact terms for the yearly plan will be in the contract terms before launch. You will see them before you book anything."}}, {"@type": "Question", "name": "Are prices net or gross?", "acceptedAnswer": {"@type": "Answer", "text": "All prices are net, plus German VAT, currently 19 %. Gross that means: Plus €10.70 a month or €89.24 a year, Pro €21.41 a month or €178.49 a year."}}, {"@type": "Question", "name": "What happens when I join the waiting list?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing costs anything. As soon as Plus or Pro launches, you get an email. Only then do you decide whether to book. You can unsubscribe at any time."}}]}]</script>
 </head>
 <body>
@@ -74,21 +74,22 @@
   </header>
 
   <main id="main">
-    <section class="pr-hero" aria-labelledby="pr-h1" data-pricing data-founder-text="{n} confirmed sign-ups on the waiting list so far.">
+    <section class="pr-hero" aria-labelledby="pr-h1" data-pricing data-founder-text="{n} confirmed sign-ups on the waitlist so far." data-founder-text-one="1 confirmed sign-up on the waitlist so far." data-live-yearly="Billed yearly: Plus €2.99, Pro €3.99 a month at the founder price." data-live-monthly="Billed monthly: Plus €3.99, Pro €4.99 a month at the founder price.">
       <div class="wrap">
         <div class="pr-intro">
           <h1 id="pr-h1">Start free. Stay fair.</h1>
-          <p class="lead">Free stays free with no limits. Plus and Pro are in the works. All prices plus VAT.</p>
+          <p class="lead">Free stays free with no limits. Plus and Pro are in the works.</p>
         </div>
 
         <div class="pr-switch" data-period-switch hidden>
           <fieldset class="pr-billing">
             <legend class="sr-only">Choose billing</legend>
             <label><input type="radio" name="period" value="monthly"><span>Monthly</span></label>
-            <label><input type="radio" name="period" value="yearly" checked><span>Yearly <span class="save">up to 30 % less</span></span></label>
+            <label><input type="radio" name="period" value="yearly" checked><span>Yearly <span class="save">2 months free</span></span></label>
           </fieldset>
+          <p class="sr-only" aria-live="polite" data-period-live></p>
         </div>
-        <p class="pr-save-hint">Billed yearly, you save €12 a year at the founder price, or €32 (Plus) and €65 (Pro) at the regular price.</p>
+        <p class="pr-save-hint">Billed yearly, you save €12 a year at the founder price, or €32 (Plus) and €65 (Pro) at the regular price.<br>Plus VAT · For businesses only</p>
 
         <div class="plans pr-plans">
           <article class="plan" aria-labelledby="plan-free-h">
@@ -165,14 +166,14 @@
           </article>
         </div>
 
-        <aside class="pr-founder" aria-labelledby="founder-h">
+        <section class="pr-founder" aria-labelledby="founder-h">
           <div>
-            <h2 id="founder-h">Founder price for the first 100 customers</h2>
-            <p>The first 100 customers pay only €2.99 instead of <s>€6.25</s> (Plus) or €3.99 instead of <s>€12.50</s> (Pro) a month, billed yearly, for good. Billed monthly, it is €3.99 or €4.99. For everyone else: your price stays fixed for 24 months.</p>
+            <h2 id="founder-h">Founder price for the first 100 on the waitlist</h2>
+            <p>The first 100 confirmed sign-ups on the waitlist pay only €2.99 instead of <s>€6.25</s> (Plus) or €3.99 instead of <s>€12.50</s> (Pro) a month, billed yearly, for good. Billed monthly, it is €3.99 or €4.99. For everyone else: your price stays fixed for 24 months.</p>
             <p class="pr-founder-count" data-founder-count hidden></p>
           </div>
           <a class="btn btn-ghost" href="/waitlist/?plan=plus&amp;billing=yearly">Claim the founder price</a>
-        </aside>
+        </section>
       </div>
     </section>
 

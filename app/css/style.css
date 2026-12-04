@@ -126,6 +126,8 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
   display: flex; align-items: center; gap: 16px; padding: 16px;
   background: var(--primary-soft); border: 1px solid var(--primary-soft-2); border-radius: var(--radius-xl);
 }
+/* Erster Besuch (noch keine Daten, boot.js setzt .first-run): Hinweis gleich zeigen, sonst springt das Formular, wenn app.js ihn einblendet */
+.first-run #onboarding[hidden] { display: flex !important; }
 /* Abgeschlossene Rechnung */
 .locked-note {
   display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 20px;
@@ -396,6 +398,8 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 .zoom-btn:disabled { color: var(--border-strong); cursor: default; }
 
 /* Das Blatt: immer hell, egal welches App-Design */
+/* Bis app.js die Zoomstufe gesetzt hat, unsichtbar: sonst springt das leere Blatt beim Laden (Layout Shift) */
+@media screen { .paper:not([style*="--paper-zoom"]) { visibility: hidden; } }
 .paper {
   --paper-zoom: 1;
   zoom: var(--paper-zoom);
@@ -594,6 +598,8 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 [data-theme="dark"] .toast-action { color: #107569; } /* 4,9 : 1 auf dem hellen Toast (WCAG AA) */
 .sumbar { display: none; }
 .footer { text-align: center; color: var(--text-3); font-size: 13px; padding: 24px; }
+.footer p { max-width: 760px; margin-inline: auto; }
+.footer p + p { margin-top: 6px; }
 
 /* ==========================================================================
    Tablet & Mobil: App-Layout: nur der Inhalt scrollt (Leiste unten wackelt nicht)

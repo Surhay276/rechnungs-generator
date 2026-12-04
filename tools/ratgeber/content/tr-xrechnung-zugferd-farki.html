@@ -1,0 +1,81 @@
+<!--meta
+{
+  "slug": "xrechnung-zugferd-farki",
+  "lang": "tr",
+  "type": "article",
+  "path": "/tr/rehber/xrechnung-zugferd-farki/",
+  "alt": {
+    "de": "/de/ratgeber/xrechnung-zugferd/",
+    "en": "/guide/xrechnung-vs-zugferd/",
+    "tr": "/tr/rehber/xrechnung-zugferd-farki/"
+  },
+  "title": "XRechnung mi ZUGFeRD mi? Fark sade bir dille | Saldwell",
+  "description": "XRechnung ve ZUGFeRD karşılaştırması: yapı, profiller, hangileri Almanya'da e-fatura sayılır ve hangi formatı ne zaman seçersin. Sade bir dille, Aralık 2026.",
+  "h1": "XRechnung mi ZUGFeRD mi: fark ne?",
+  "lead": "İki format da Avrupa standardı EN 16931'e uygun e-faturadır. XRechnung yalnızca bir veri dosyasıdır, ZUGFeRD ise içinde veri taşıyan bir PDF. Burada hangisini ne zaman seçeceğini öğrenirsin.",
+  "kicker": "Formatlar",
+  "crumb": "XRechnung mi ZUGFeRD mi",
+  "card_title": "XRechnung mi ZUGFeRD mi?",
+  "teaser": "Fark basit sözlerle, ZUGFeRD profilleri ve bunlardan hangilerinin gerçekten e-fatura sayıldığı.",
+  "faq": [
+    [
+      "ZUGFeRD geçerli bir e-fatura mı?",
+      "Evet, 2.0.1 sürümünden itibaren ve uygun bir profille. Federal Maliye Bakanlığına göre MINIMUM ve BASIC WL profilleri e-fatura sayılmaz."
+    ],
+    [
+      "ZUGFeRD'de PDF'i de saklamam gerekir mi?",
+      "Belirleyici olan, içindeki XML dosyasıdır. GoBD'ye göre PDF'i ayrıca saklaman yalnızca vergi açısından önemli ek bilgiler içeriyorsa gerekir, örneğin muhasebe notların."
+    ],
+    [
+      "Kamu kurumları hangi formatı ister?",
+      "Almanya'da birçok kamu kurumu XRechnung ister, çoğu zaman bir Leitweg-ID ile. Bu, kurumun fatura için sana bildirdiği bir yönlendirme kimliğidir."
+    ]
+  ],
+  "sources": [
+    [
+      "Federal Maliye Bakanlığı (BMF): E-fatura hakkında sorular ve cevaplar (30.11.2026, Almanca)",
+      "https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html"
+    ],
+    [
+      "§ 14 UStG: Faturaların düzenlenmesi (Almanca)",
+      "https://www.gesetze-im-internet.de/ustg_1980/__14.html"
+    ],
+    [
+      "KoSIT / xeinkauf.de: XRechnung sürümleri ve paketleri (Almanca)",
+      "https://xeinkauf.de/xrechnung/versionen-und-bundles/"
+    ],
+    [
+      "FeRD: ZUGFeRD 2.5 ve Factur-X 1.09 basın bülteni, 10.06.2026 (PDF, Almanca)",
+      "https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf"
+    ],
+    [
+      "BMF yazısı, 14.07.2025: GoBD'de ikinci değişiklik (genel bakış, Almanca)",
+      "https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerverwaltungu-Steuerrecht/Betriebspruefung/BMF_Schreiben_Allgemeines/bmf_schreiben_allgemeines.html"
+    ]
+  ],
+  "related": [
+    "e-fatura-zorunlulugu",
+    "e-fatura-alma",
+    "faturada-zorunlu-bilgiler"
+  ]
+}
+-->
+            <section aria-labelledby="kisaca">
+              <h2 id="kisaca">Kısaca</h2>
+              <p class="answer">XRechnung görsel düzeni olmayan bir XML dosyasıdır, ZUGFeRD ise aynı verileri XML olarak içinde taşıyan bir PDF. İkisi de Almanya'da e-fatura sayılır, ZUGFeRD ancak BASIC profilinden itibaren.</p>
+              <ul class="checks">
+                <li><strong>Kamu kurumlarına:</strong> çoğunlukla XRechnung.</li>
+                <li><strong>Henüz dijital muhasebe yapmayan firmalara:</strong> ZUGFeRD, çünkü PDF her zamanki gibi açılır.</li>
+                <li><strong>Müşterin bir format istiyorsa:</strong> o formatı kullan.</li>
+              </ul>
+            </section>
+            <section aria-labelledby="hangisi">
+              <h2 id="hangisi">Hangi formatı ne zaman seçersin?</h2>
+              <p class="answer">Müşterinin istediği formatı kullan. Bir şey belirtmezse EN 16931 profilinde ZUGFeRD güvenli bir seçimdir, çünkü PDF'i herkes açabilir.</p>
+              <ul class="checks">
+                <li><strong>Kamu kurumu veya kamu ihalesi veren:</strong> XRechnung, çoğu zaman Leitweg-ID ile. Leitweg-ID'yi kurum sana bildirir.</li>
+                <li><strong>Muhasebe yazılımı olan firma:</strong> XRechnung veya ZUGFeRD, ikisi de otomatik okunabilir.</li>
+                <li><strong>Hâlâ PDF'e bakan küçük firma:</strong> EN 16931 profilinde ZUGFeRD.</li>
+                <li><strong>Bireysel müşteri:</strong> e-fatura gerekmez. PDF yeterli, ama ZUGFeRD de zarar vermez.</li>
+              </ul>
+            </section>

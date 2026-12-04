@@ -169,6 +169,8 @@ def main() -> int:
         new = html.replace("https://saldwell.de/", "https://saldwell.de/")  # deutsche Seiten laufen unter saldwell.de
         for name, v in VERSIONS.items():
             new = re.sub(r'(/(?:css|js)/' + re.escape(name) + r')\?v=\d+', rf"\1?v={v}", new)
+        # Skip-Link springt immer zum Inhalt der eigenen Seite, nie auf die Startseite
+        new = re.sub(r'(<a class="skip-link" href=")[^"#]*(#main")', r"\1\2", new)
         new = re.sub(r'(<nav class="main-nav"[^>]*>\s*)<ul>.*?</ul>', lambda mm: mm.group(1) + nav_ul(lang, url),
                      new, count=1, flags=re.S)
         new = re.sub(r'<footer class="site-footer">.*?</footer>', lambda _: footer(lang), new, count=1, flags=re.S)

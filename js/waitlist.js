@@ -64,7 +64,25 @@
     // Fehler nach Weiterleitung ohne fetch (#fehler-code): in der Statuszeile zeigen, statt der Box für ohne JavaScript
     form.classList.add('wl-js');
     const hashCode = location.hash.startsWith('#fehler-') ? location.hash.slice(8) : '';
-    if (hashCode) show(['email', 'name', 'consent', 'rate'].includes(hashCode) ? t[hashCode] : t.err, false);
+
+    // Fehlertext direkt am Feld (per aria-describedby verknüpft), leer = kein Fehler
+    const fieldError = (key, bad) => {
+      const input = form.querySelector(`input[name="${key}"]`);
+      const out = form.querySelector(`[data-field-error="${key}"]`);
+      if (input) input.setAttribute('aria-invalid', String(bad));
+      if (out) out.textContent = bad ? t[key] || '' : '';
+    };
+    form.addEventListener('input', (e) => {
+      if (['name', 'email', 'consent'].includes(e.target.name) && e.target.getAttribute('aria-invalid') === 'true') fieldError(e.target.name, false);
+    });
+    form.addEventListener('change', (e) => {
+      if (e.target.name === 'consent' && e.target.checked) fieldError('consent', false);
+    });
+
+    if (hashCode) {
+      if (['email', 'name', 'consent'].includes(hashCode)) fieldError(hashCode, true);
+      show(['email', 'name', 'consent', 'rate'].includes(hashCode) ? t[hashCode] : t.err, false);
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -72,13 +90,12 @@
       const consent = form.querySelector('input[name="consent"]');
       const name = form.querySelector('input[name="name"]');
       const badName = name ? !name.value.trim() : false;
-      if (name) name.setAttribute('aria-invalid', String(badName));
       const badMail = !email.value.trim() || !email.checkValidity();
-      email.setAttribute('aria-invalid', String(badMail));
-      consent.setAttribute('aria-invalid', String(!consent.checked));
-      if (badName) { show(t.name, false); name.focus(); return; }
-      if (badMail) { show(t.email, false); email.focus(); return; }
-      if (!consent.checked) { show(t.consent, false); consent.focus(); return; }
+      fieldError('name', badName);
+      fieldError('email', badMail);
+      fieldError('consent', !consent.checked);
+      const first = [badName && name, badMail && email, !consent.checked && consent].find(Boolean);
+      if (first) { show('', false); first.focus(); return; }
 
       const btn = form.querySelector('button[type="submit"]');
       btn.disabled = true;
@@ -90,6 +107,7 @@
           // E-Mail bleibt stehen, damit man sieht, wohin der Link ging (Surhay-Vorgabe)
           show(t.ok, true);
         } else {
+          if (['email', 'name', 'consent'].includes(j.code)) fieldError(j.code, true);
           show(t[j.code] && ['email', 'name', 'consent', 'rate'].includes(j.code) ? t[j.code] : t.err, false);
         }
       } catch {

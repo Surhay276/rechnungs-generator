@@ -10,6 +10,14 @@ import json
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://saldwell.com"
+DE_SITE = "https://saldwell.de"  # deutsche Seiten laufen unter saldwell.de, ohne /de davor
+
+
+def full(lang, page):
+    """Absolute Adresse einer Wartelisten-Seite (DE unter saldwell.de, EN/TR unter saldwell.com)."""
+    path = PATHS[lang][page]
+    return DE_SITE + path[3:] if lang == "de" else SITE + path
+
 
 PATHS = {
     "de": {"form": "/de/warteliste/", "check": "/de/warteliste/pruefen/", "confirmed": "/de/warteliste/bestaetigt/", "unsubscribed": "/de/warteliste/abgemeldet/", "error": "/de/warteliste/fehler/"},
@@ -67,23 +75,23 @@ CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><pat
 FORM = {
     "de": {
         "title": "Warteliste für Saldwell Plus und Pro | Saldwell",
-        "desc": "Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Einträge bekommen den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung.",
+        "desc": "Trag dich für Saldwell Plus und Pro ein. Die ersten 100 bestätigten Anmeldungen auf der Warteliste bekommen den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung.",
         "ogtitle": "Warteliste für Saldwell Plus und Pro",
         "pill": "Plus und Pro sind in Vorbereitung",
         "h1": "Sichere dir den Gründerpreis.",
-        "lead": "Die ersten 100 zahlen dauerhaft weniger. Heute eintragen, später entscheiden.",
+        "lead": "Die ersten 100 bestätigten Anmeldungen zahlen dauerhaft weniger. Heute eintragen, später entscheiden.",
         "founder_label": "Gründerpreis",
         "offer_label": {"plus": "Gründerpreis für Plus", "pro": "Gründerpreis für Pro", "unsure": "Gründerpreise"}, "offer_instead": "statt", "offer_per": "im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.",
         "offer_per_monthly": "im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.", "offer_nudge": "Jährlich sogar nur {price} im Monat.", "offer_switch": "Jährlich wählen", "perks": ["Jetzt nichts bezahlen", "Kein Abo, keine Verpflichtung", "Abmelden mit einem Klick"],
         # FREIGABE durch Surhay: Formulierung Gründerpreis
-        "founder": "Die ersten 100 bestätigten Einträge sichern sich den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
+        "founder": "Die ersten 100 bestätigten Anmeldungen auf der Warteliste sichern sich den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
         "count": "Noch {free} von 100 Gründerplätzen frei", "count_full": "Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.",
         "plans_h": "Was dich erwartet",
         "plus_price": "8,99 € im Monat oder 74,99 € im Jahr", "pro_price": "17,99 € im Monat oder 149,99 € im Jahr",
         "plus_for": "Für Selbstständige, die Zeit sparen wollen.", "pro_for": "Für Teams und mehrere Firmen.",
         "plus_list": ["Direkt per E-Mail senden", "Sehen, wer schon bezahlt hat", "Angebote und automatische Erinnerungen", "Sicheres Online-Archiv für 8 Jahre"],
         "pro_list": ["Alles aus Plus", "Bis zu 3 Nutzer und 3 Firmen", "Zugang für deinen Steuerberater", "Mahnungen automatisch"],
-        "vat": "Alle Preise zzgl. USt. Monatlich kündbar.",
+        "vat": "Alle Preise zzgl. USt. · Angebot nur für Unternehmen. Monatlich kündbar.",
         "form_h": "Auf die Warteliste",
         "email": "E-Mail", "name": "Name", "name_ac": "name",
         "plan_q": "Welcher Plan interessiert dich?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Noch unsicher")],
@@ -103,7 +111,7 @@ FORM = {
         "faq_h": "Gut zu wissen",
         "faq": [
             ("Kostet die Warteliste etwas?", "Nein. Du gehst keine Verpflichtung ein. Ein Abo schließt du später nur ab, wenn du es selbst möchtest."),
-            ("Wie funktioniert der Gründerpreis?", "Die ersten 100 Einträge mit bestätigter E-Mail-Adresse bekommen Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, bei monatlicher Zahlung 3,99 € oder 4,99 €, dauerhaft. Meldet sich jemand ab, rückt der nächste Eintrag nach."),
+            ("Wie funktioniert der Gründerpreis?", "Die ersten 100 bestätigten Anmeldungen auf der Warteliste bekommen Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, bei monatlicher Zahlung 3,99 € oder 4,99 €, dauerhaft. Bestätigt ist deine Anmeldung, sobald du den Link in unserer E-Mail geklickt hast. Meldet sich jemand ab, rückt die nächste Anmeldung nach."),
             ("Was passiert mit meiner E-Mail-Adresse?", "Wir nutzen sie nur für Nachrichten zum Start von Plus und Pro. Mit einem Klick auf den Abmeldelink in jeder Mail löschen wir sie."),
             ("Kann ich Saldwell schon jetzt nutzen?", "Ja. Die kostenlose Version läuft im Browser, ohne Anmeldung. Deine Daten nimmst du später mit."),
         ],
@@ -111,22 +119,22 @@ FORM = {
     },
     "en": {
         "title": "Waitlist for Saldwell Plus and Pro | Saldwell",
-        "desc": "Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly.",
+        "desc": "Join the waitlist for Saldwell Plus and Pro. The first 100 confirmed sign-ups on the waitlist get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly.",
         "ogtitle": "Waitlist for Saldwell Plus and Pro",
         "pill": "Plus and Pro are in preparation",
         "h1": "Lock in the founder price.",
-        "lead": "The first 100 pay less, for good. Join today, decide later.",
+        "lead": "The first 100 confirmed sign-ups pay less, for good. Join today, decide later.",
         "founder_label": "Founder price",
         "offer_label": {"plus": "Founder price for Plus", "pro": "Founder price for Pro", "unsure": "Founder prices"}, "offer_instead": "instead of", "offer_per": "a month, billed yearly. For good, for the first 100.",
         "offer_per_monthly": "a month, billed monthly, cancel any month. For good, for the first 100.", "offer_nudge": "Billed yearly, only {price} a month.", "offer_switch": "Choose yearly", "perks": ["Pay nothing now", "No subscription, no commitment", "Unsubscribe with one click"],
-        "founder": "The first 100 confirmed sign-ups get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly, for good.",
+        "founder": "The first 100 confirmed sign-ups on the waitlist get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly, for good.",
         "count": "{free} of 100 founder spots left", "count_full": "All 100 founder spots are taken. You can still join the waitlist.",
         "plans_h": "What to expect",
         "plus_price": "€8.99 a month or €74.99 a year", "pro_price": "€17.99 a month or €149.99 a year",
         "plus_for": "For freelancers who want to save time.", "pro_for": "For teams and several businesses.",
         "plus_list": ["Send straight by email", "See who has already paid", "Quotes and automatic reminders", "Secure online archive for 8 years"],
         "pro_list": ["Everything in Plus", "Up to 3 users and 3 businesses", "Access for your tax adviser", "Automatic payment reminders"],
-        "vat": "All prices plus VAT. Cancel monthly.",
+        "vat": "All prices plus VAT · For businesses only. Cancel monthly.",
         "form_h": "Join the waitlist",
         "email": "Email", "name": "Name", "name_ac": "name",
         "plan_q": "Which plan are you interested in?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Not sure yet")],
@@ -146,7 +154,7 @@ FORM = {
         "faq_h": "Good to know",
         "faq": [
             ("Does the waitlist cost anything?", "No. You are not committing to anything. You only take out a subscription later if you want to."),
-            ("How does the founder price work?", "The first 100 sign-ups with a confirmed email address get Plus for €2.99 or Pro for €3.99 a month billed yearly, or €3.99 or €4.99 billed monthly, for good. If someone unsubscribes, the next sign-up moves up."),
+            ("How does the founder price work?", "The first 100 confirmed sign-ups on the waitlist get Plus for €2.99 or Pro for €3.99 a month billed yearly, or €3.99 or €4.99 billed monthly, for good. Your sign-up is confirmed once you click the link in our email. If someone unsubscribes, the next sign-up moves up."),
             ("What happens to my email address?", "We only use it for news about the launch of Plus and Pro. One click on the unsubscribe link in any email deletes it."),
             ("Can I use Saldwell now?", "Yes. The free version runs in your browser, no sign-up needed. You can take your data with you later."),
         ],
@@ -154,22 +162,22 @@ FORM = {
     },
     "tr": {
         "title": "Saldwell Plus ve Pro için bekleme listesi | Saldwell",
-        "desc": "Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.",
+        "desc": "Saldwell Plus ve Pro için bekleme listesine katıl. Bekleme listesindeki ilk 100 onaylı kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.",
         "ogtitle": "Saldwell Plus ve Pro için bekleme listesi",
         "pill": "Plus ve Pro hazırlanıyor",
         "h1": "Kurucu fiyatını kaçırma.",
-        "lead": "İlk 100 kişi kalıcı olarak daha az öder. Bugün katıl, sonra karar ver.",
+        "lead": "İlk 100 onaylı kayıt kalıcı olarak daha az öder. Bugün katıl, sonra karar ver.",
         "founder_label": "Kurucu fiyatı",
         "offer_label": {"plus": "Plus için kurucu fiyatı", "pro": "Pro için kurucu fiyatı", "unsure": "Kurucu fiyatları"}, "offer_instead": "yerine", "offer_per": "aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.",
         "offer_per_monthly": "aylık, aylık ödemeyle, her ay iptal edilebilir. İlk 100 kişiye kalıcı olarak.", "offer_nudge": "Yıllık ödemeyle ayda sadece {price}.", "offer_switch": "Yıllık seç", "perks": ["Şimdi hiçbir şey ödeme", "Abonelik yok, yükümlülük yok", "Tek tıkla listeden çık"],
-        "founder": "Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle, kalıcı olarak.",
+        "founder": "Bekleme listesindeki ilk 100 onaylı kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle, kalıcı olarak.",
         "count": "100 kurucu yerinden {free} tanesi boş", "count_full": "100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.",
         "plans_h": "Seni neler bekliyor",
         "plus_price": "Ayda 8,99 € ya da yılda 74,99 €", "pro_price": "Ayda 17,99 € ya da yılda 149,99 €",
         "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.", "pro_for": "Ekipler ve birden fazla firma için.",
         "plus_list": ["Doğrudan e-postayla gönder", "Kimin ödediğini gör", "Teklifler ve otomatik hatırlatmalar", "8 yıl güvenli çevrimiçi arşiv"],
         "pro_list": ["Plus’taki her şey", "3 kullanıcıya ve 3 firmaya kadar", "Mali müşavirin için erişim", "Otomatik ödeme hatırlatmaları"],
-        "vat": "Tüm fiyatlara KDV eklenir. Aylık iptal edilebilir.",
+        "vat": "Tüm fiyatlara KDV eklenir · Teklif yalnızca işletmeler için. Aylık iptal edilebilir.",
         "form_h": "Bekleme listesine katıl",
         "email": "E-posta", "name": "Ad soyad", "name_ac": "name",
         "plan_q": "Hangi plan ilgini çekiyor?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Henüz emin değilim")],
@@ -189,7 +197,7 @@ FORM = {
         "faq_h": "Bilmekte fayda var",
         "faq": [
             ("Bekleme listesi ücretli mi?", "Hayır. Hiçbir yükümlülüğe girmiyorsun. Abonelik ancak sonra sen istersen başlar."),
-            ("Kurucu fiyatı nasıl işliyor?", "E-posta adresini onaylayan ilk 100 kayıt Plus’ı ayda 2,99 €’ya, Pro’yu ayda 3,99 €’ya alır (yıllık ödeme; aylık ödemede 3,99 € ve 4,99 €), kalıcı olarak. Biri listeden çıkarsa sıradaki kayıt yer kazanır."),
+            ("Kurucu fiyatı nasıl işliyor?", "Bekleme listesindeki ilk 100 onaylı kayıt Plus’ı ayda 2,99 €’ya, Pro’yu ayda 3,99 €’ya alır (yıllık ödeme; aylık ödemede 3,99 € ve 4,99 €), kalıcı olarak. E-postamızdaki bağlantıya tıkladığında kaydın onaylanır. Biri listeden çıkarsa sıradaki kayıt yer kazanır."),
             ("E-posta adresime ne olacak?", "Onu yalnızca Plus ve Pro’nun başlangıcıyla ilgili haberler için kullanırız. Her e-postadaki çıkış bağlantısına tek tıkla onu sileriz."),
             ("Saldwell’i şimdiden kullanabilir miyim?", "Evet. Ücretsiz sürüm tarayıcıda, kayıt olmadan çalışır. Verilerini daha sonra yanında götürürsün."),
         ],
@@ -234,8 +242,8 @@ SUB = {
 
 
 def head(lang, page, title, desc, index):
-    url = SITE + PATHS[lang][page]
-    alts = "\n".join(f'  <link rel="alternate" hreflang="{l}" href="{SITE}{PATHS[l][page]}">' for l in ("de", "en", "tr"))
+    url = full(lang, page)
+    alts = "\n".join(f'  <link rel="alternate" hreflang="{l}" href="{full(l, page)}">' for l in ("de", "en", "tr"))
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -246,7 +254,7 @@ def head(lang, page, title, desc, index):
   <meta name="robots" content="{'index, follow' if index else 'noindex, follow'}">
   <link rel="canonical" href="{url}">
 {alts}
-  <link rel="alternate" hreflang="x-default" href="{SITE}{PATHS['en'][page]}">
+  <link rel="alternate" hreflang="x-default" href="{full('en', page)}">
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -265,7 +273,7 @@ def head(lang, page, title, desc, index):
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=6" defer></script>
+  <script src="/js/waitlist.js?v=7" defer></script>
 </head>
 """
 
@@ -275,7 +283,7 @@ def header(lang, page):
     home = HOME[lang]
     nav = "\n".join(f'          <li><a href="{home}#{a}">{escape(t)}</a></li>' for a, t in u["nav"])
     langs = "\n".join(
-        f'            <li><a href="{SITE}{PATHS[l][page]}" hreflang="{l}" lang="{l}"{" aria-current=\"true\"" if l == lang else ""}><img src="/assets/img/{FLAG[l]}" alt="" width="20" height="14">{LANG_NAME[l]}</a></li>'
+        f'            <li><a href="{full(l, page)}" hreflang="{l}" lang="{l}"{" aria-current=\"true\"" if l == lang else ""}><img src="/assets/img/{FLAG[l]}" alt="" width="20" height="14">{LANG_NAME[l]}</a></li>'
         for l in ("de", "en", "tr"))
     return f"""<body>
   <a class="skip-link" href="#main">{escape(u['skip'])}</a>
@@ -430,11 +438,12 @@ def form_page(lang):
 {errs}
           <input type="hidden" name="lang" value="{lang}">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <div class="field"><label for="wl-name">{escape(t['name'])}</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
-          <div class="field"><label for="wl-mail">{escape(t['email'])}</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
+          <div class="field"><label for="wl-name">{escape(t['name'])}</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="wl-name-err"><p class="form-status err" id="wl-name-err" data-field-error="name"></p></div>
+          <div class="field"><label for="wl-mail">{escape(t['email'])}</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="wl-mail-err"><p class="form-status err" id="wl-mail-err" data-field-error="email"></p></div>
 {radios('plan', t['plan_opts'], 'plus', t['plan_q'])}
 {radios('billing', t['bill_opts'], 'yearly', t['bill_q'])}
-          <label class="check"><input type="checkbox" name="consent" value="1" required><span>{t['consent']}</span></label>
+          <label class="check"><input type="checkbox" name="consent" value="1" required aria-describedby="wl-consent-err"><span>{t['consent']}</span></label>
+          <p class="form-status err" id="wl-consent-err" data-field-error="consent"></p>
           <button class="btn btn-primary btn-lg" type="submit" data-full-label="{escape(t['submit_full'])}">{escape(t['submit'])}</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
