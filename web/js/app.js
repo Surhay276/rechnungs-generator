@@ -6,7 +6,7 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from './invoice.js?v=28';
+} from '../../shared/invoice.js?v=28';
 import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=28';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
@@ -17,7 +17,7 @@ import { saveOriginal } from './originals.js?v=28';
 import { initSettingsPanel } from './settings-panel.js?v=28';
 import { initArchivePanel } from './archive-panel.js?v=28';
 import { attachAddressLookup, locatePlace } from './address.js?v=28';
-import { fetchRate } from './fx.js?v=28';
+import { fetchRate } from '../../shared/fx.js?v=28';
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');

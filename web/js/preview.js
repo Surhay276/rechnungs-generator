@@ -3,7 +3,7 @@
  * Inhalt kommt aus demselben Modell wie das PDF (view.js).
  */
 import { $, el, icon, svgEl, multiline } from './ui.js?v=28';
-import { invoiceTheme } from './color.js?v=28';
+import { invoiceTheme } from '../../shared/color.js?v=28';
 import { design } from './store.js?v=28';
 
 /** Überträgt die abgeleiteten Farbtöne als CSS-Variablen auf ein Element (Blatt oder Muster). */

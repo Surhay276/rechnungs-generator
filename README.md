@@ -2,20 +2,44 @@
 
 [![CI](https://github.com/Surhay276/rechnungs-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/Surhay276/rechnungs-generator/actions/workflows/ci.yml)
 ![Vanilla JS](https://img.shields.io/badge/JavaScript-ES2022-f7df1e?logo=javascript&logoColor=black)
-![Abhängigkeiten](https://img.shields.io/badge/dependencies-0-brightgreen)
+![Gratis-App ohne Abhängigkeiten](https://img.shields.io/badge/Gratis--App-0%20Abh%C3%A4ngigkeiten-brightgreen)
 ![XRechnung](https://img.shields.io/badge/E--Rechnung-XRechnung%203.0%20·%20KoSIT--gepr%C3%BCft-0E9384)
 ![ZUGFeRD](https://img.shields.io/badge/ZUGFeRD-PDF%2FA--3b%20·%20veraPDF--gepr%C3%BCft-0E9384)
 
-Rechnungen direkt im Browser erstellen: Schritt für Schritt, mit Live-Vorschau, PDF/A mit eingebetteter E-Rechnung (ZUGFeRD), XRechnung und GiroCode. Alle Daten bleiben lokal, es gibt keinen eigenen Server.
+Rechnungen direkt im Browser erstellen: Schritt für Schritt, mit Live-Vorschau, PDF/A mit eingebetteter E-Rechnung (ZUGFeRD), XRechnung und GiroCode. In der Gratis-App bleiben alle Daten lokal im Browser, sie braucht keinen eigenen Server. Für Konten kommt ein eigener Server (Fastify + MySQL) dazu, siehe [Aufbau](#aufbau).
 
-**▶ Live-Demo: [surhay276.github.io/rechnungs-generator](https://surhay276.github.io/rechnungs-generator/)**
+**▶ Live-Demo: [surhay276.github.io/rechnungs-generator/web/](https://surhay276.github.io/rechnungs-generator/web/)** · Gratis-App auf **[saldwell.com/app/](https://saldwell.com/app/)**
 
-![Rechnungsgenerator am Desktop: Formular links, A4-Vorschau rechts](docs/screenshot-desktop.png)
+![Rechnungsgenerator am Desktop: Formular links, A4-Vorschau rechts](web/docs/screenshot-desktop.png)
 
 <p>
-  <img src="docs/screenshot-mobil.png" alt="Mobile Ansicht mit Vorschau und Summenleiste" width="260">
-  <img src="docs/screenshot-dark.png" alt="Dunkles Design, Schritt Zahlung und Texte" width="560">
+  <img src="web/docs/screenshot-mobil.png" alt="Mobile Ansicht mit Vorschau und Summenleiste" width="260">
+  <img src="web/docs/screenshot-dark.png" alt="Dunkles Design, Schritt Zahlung und Texte" width="560">
 </p>
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `web/` | Oberfläche der Gratis-App: `index.html`, CSS, Schriften, Bilder (`web/docs/`), UI-Module in `web/js/` |
+| `shared/` | Fachlogik ohne DOM (Geld, Steuer, Rechnung, E-Rechnung, PDF, Prüfungen), läuft im Browser und in Node |
+| `server/` | Server für Konten (Fastify), Konfiguration nur über Umgebungsvariablen |
+| `server/db/` | MySQL: Verbindung, Migrationen, Tests |
+| `tests/` | Unit-Tests der Gratis-App und der Fachlogik (`node:test`) |
+| `scripts/` | Beispiel-E-Rechnungen, KoSIT-/veraPDF-Auswertung, Versionsnummer, statischer Build |
+
+Lokal starten (Node ≥ 22):
+
+```bash
+npm install
+npm start                 # Server mit Gratis-App: http://127.0.0.1:3000
+npm test                  # Unit-Tests
+npm run test:server       # Server-Tests
+npm run test:db           # Datenbank-Tests
+npm run check:app         # prüft, dass PDFs und XML der Gratis-App byte-gleich bleiben
+```
+
+Für die Datenbank `.env.example` nach `.env` kopieren und ausfüllen. Deploy auf Hostinger: [DEPLOY.md](DEPLOY.md). Hinweise für die Entwicklung: [CLAUDE.md](CLAUDE.md).
 
 ## Funktionen
 
@@ -54,7 +78,7 @@ Rechnungen direkt im Browser erstellen: Schritt für Schritt, mit Live-Vorschau,
 
 ## Entscheidungen
 
-**Warum ohne Framework?** Die App ist klein genug, um sie mit reinem JavaScript sauber zu strukturieren. Kein Build-Schritt, keine Abhängigkeiten, die veralten, und jede Zeile ist nachvollziehbar. Die Trennung von Logik und Oberfläche übernimmt die Rolle, die sonst ein Framework spielt.
+**Warum ohne Framework?** Die Gratis-App ist klein genug, um sie mit reinem JavaScript sauber zu strukturieren. Kein Build-Schritt, keine Abhängigkeiten im Browser, die veralten, und jede Zeile ist nachvollziehbar. Die Trennung von Logik und Oberfläche übernimmt die Rolle, die sonst ein Framework spielt.
 
 **Warum Geldbeträge in Cent und Eingaben als Text?** In JavaScript ist `0.1 + 0.2 !== 0.3`, und selbst `Number('1.005') * 100` ergibt 100,49999… Die App zerlegt Eingaben deshalb als Text und rechnet mit ganzen Zahlen (Cent, Preise und Mengen in Zehntausendsteln, Produkte als `BigInt`). Gerundet wird kaufmännisch, halbe Werte vom Nullpunkt weg. Deutsches Zahlenformat hat Vorrang: „1.500“ sind eintausendfünfhundert Euro, nicht 1,50 €.
 
@@ -74,52 +98,58 @@ Rechnungen direkt im Browser erstellen: Schritt für Schritt, mit Live-Vorschau,
 
 **Was hat die offizielle Prüfung gezeigt?** Der KoSIT-Validator hat anfangs drei von vier Beispiel-Rechnungen abgelehnt: Regel BR-CO-26 verlangt eine Verkäuferkennung, eine reine Steuernummer reicht dafür nicht. Ohne USt-IdNr. (z. B. als Kleinunternehmer) übermittelt die App die Steuernummer deshalb zusätzlich als Verkäuferkennung (BT-29). Seitdem werden alle Varianten angenommen.
 
-**Warum ein eigener PDF-Generator statt Druckdialog oder Bibliothek?** Über `window.print()` hängt das Ergebnis vom Browser ab (Ränder, Kopf-/Fußzeilen, Dateiname), und der Nutzer muss sich durch den Druckdialog klicken. Bibliotheken wie jsPDF + html2canvas machen aus der Seite ein Bild, unscharf und ohne kopierbaren Text. `js/pdf.js` schreibt das PDF selbst (~300 Zeilen): Inter wird als TrueType-Teilmenge eingebettet (`Identity-H` + `ToUnicode`, damit auch ş, ğ, ı funktionieren und Text kopierbar bleibt), Streams werden mit der eingebauten `CompressionStream` komprimiert. Vorschau und PDF bauen auf demselben Datenmodell (`js/view.js`) auf. So kann nichts auseinanderlaufen.
+**Warum ein eigener PDF-Generator statt Druckdialog oder Bibliothek?** Über `window.print()` hängt das Ergebnis vom Browser ab (Ränder, Kopf-/Fußzeilen, Dateiname), und der Nutzer muss sich durch den Druckdialog klicken. Bibliotheken wie jsPDF + html2canvas machen aus der Seite ein Bild, unscharf und ohne kopierbaren Text. `shared/pdf.js` schreibt das PDF selbst (~300 Zeilen): Inter wird als TrueType-Teilmenge eingebettet (`Identity-H` + `ToUnicode`, damit auch ş, ğ, ı funktionieren und Text kopierbar bleibt), Streams werden mit der eingebauten `CompressionStream` komprimiert. Vorschau und PDF bauen auf demselben Datenmodell (`shared/view.js`) auf. So kann nichts auseinanderlaufen.
 
 **Wie erkennt die App Quatsch-Eingaben, ohne echte Namen auszusperren?** Statt einer Liste erlaubter Namen prüft sie typische Fehlermuster: zu wenige Buchstaben, Platzhalter („Test“, „asdf“), Tastaturreihen, vier gleiche Buchstaben in Folge (drei gibt es: „Schifffahrt“), sich wiederholende Silben und lange Wörter ohne Vokal („hjkgfd“). Kurze Abkürzungen wie „BMW“ oder „KPMG“ bleiben erlaubt. Die Unit-Tests halten beide Seiten fest.
 
-**Warum keine Daten auf einem Server?** Rechnungsdaten sind sensibel. Alles bleibt im `localStorage` des Browsers, Schriften und die QR-Bibliothek werden lokal ausgeliefert. Rechnungsdaten gehen nie an Dritte. Die einzige Ausnahme ist bewusst klein gehalten und abschaltbar: Für Adressvorschläge wird nur der gerade getippte Adresstext abgefragt.
+**Warum keine Daten auf einem Server (Gratis-App)?** Rechnungsdaten sind sensibel. In der Gratis-App bleibt alles im `localStorage` des Browsers, Schriften und die QR-Bibliothek werden lokal ausgeliefert. Rechnungsdaten gehen nie an Dritte. Die einzige Ausnahme ist bewusst klein gehalten und abschaltbar: Für Adressvorschläge wird nur der gerade getippte Adresstext abgefragt. Der Server für Konten ist ein eigener, getrennter Teil; die Gratis-App funktioniert weiter ohne ihn.
 
 ## Technische Umsetzung
 
 | Bereich | Umsetzung |
 |---|---|
-| Architektur | Rechenlogik (`js/invoice.js`) ohne DOM, vollständig getestet; Oberfläche in `js/app.js` |
+| Architektur | Rechenlogik (`shared/invoice.js`) ohne DOM, vollständig getestet; Oberfläche in `web/js/app.js`; Server (Fastify) in `server/` |
 | E-Rechnung | XRechnung 3.0 und ZUGFeRD/Factur-X (EN 16931) in der Syntax CII; bei jedem Push prüft die CI **18 Sonderfälle** (Reverse-Charge, EU-Lieferung, Ausfuhr, § 4, § 25a, Bruttopreise mit Rundung, Storno, Abschlag, Schlussrechnung, Fremdwährung …) mit dem **offiziellen KoSIT-Validator** |
 | PDF/A | Eigener PDF-Schreiber erzeugt PDF/A-3b (XMP-Metadaten, sRGB-Profil, eingebettete XML als „Associated File“); die CI prüft alle 18 ZUGFeRD-PDFs mit **veraPDF** |
-| GiroCode | Inhalt nach EPC069-12 (Version 002, UTF-8); QR-Code über [qrcode-generator](js/vendor/README.md) (MIT), lokal eingebunden |
+| GiroCode | Inhalt nach EPC069-12 (Version 002, UTF-8); QR-Code über [qrcode-generator](shared/vendor/README.md) (MIT), lokal eingebunden |
 | Sicherheit & Datenschutz | Strenge Content-Security-Policy (keine Inline-Skripte), Ausgabe nur über `textContent`, XML-Werte werden escaped und von Steuerzeichen bereinigt. Einzige externe Anfragen: Adressvorschläge (nur der getippte Adresstext geht an [Photon](https://photon.komoot.io) (OpenStreetMap) und die [OpenPLZ API](https://www.openplzapi.org)) und Wechselkurse (nur Währung und Datum an die [Frankfurter API](https://frankfurter.dev), EZB-Referenzkurse); in den Einstellungen abschaltbar. Standort nur nach Einwilligungsdialog + Browser-Freigabe (Art. 6 Abs. 1 lit. a DSGVO, § 25 TDDDG), gerundet und nur im Arbeitsspeicher |
-| PDF | Eigener PDF-Schreiber (`js/pdf.js`) + Layout (`js/invoice-pdf.js`); Inter als eingebettete Teilmenge (`fonts/inter-pdf-*.ttf`, erzeugt mit `scripts/build-pdf-fonts.py`) |
-| Tests | 72 Unit-Tests mit `node:test`: Zahlenformat und Rundung, Bruttopreise (alle Beträge bis 50 €), Rabattverteilung, Steuerarten, Skonto, Nummernkreis, Prüfziffern, Pflichtangaben, XML-Summen, PDF/A-Aufbau, Storno |
+| PDF | Eigener PDF-Schreiber (`shared/pdf.js`) + Layout (`shared/invoice-pdf.js`); Inter als eingebettete Teilmenge (`shared/fonts/inter-pdf-*.ttf`, erzeugt mit `scripts/build-pdf-fonts.py`) |
+| Tests | 74 Unit-Tests mit `node:test` (dazu Server- und Datenbank-Tests): Zahlenformat und Rundung, Bruttopreise (alle Beträge bis 50 €), Rabattverteilung, Steuerarten, Skonto, Nummernkreis, Prüfziffern, Pflichtangaben, XML-Summen, PDF/A-Aufbau, Storno |
 | Barrierefreiheit | Geprüft mit axe-core ohne Befunde (hell & dunkel, Desktop & Handy): Kontraste nach WCAG AA, Touch-Ziele ≥ 44 px, beschriftete Felder, Fehler per `aria-invalid`/`aria-describedby`, sichtbarer Fokus, `prefers-reduced-motion` |
-| CI/CD | GitHub Actions: Unit-Tests + E-Rechnungs-Prüfung (Validator per Prüfsumme gesichert), Deployment über GitHub Pages |
-| Aktualität | Die Seite fragt beim Öffnen `version.json` am Cache vorbei ab und lädt sich bei einer neueren Version einmal frisch. So sieht niemand eine veraltete Version (`node scripts/bump-version.mjs` zählt alle Versionsangaben hoch) |
+| CI/CD | GitHub Actions: Unit-Tests + E-Rechnungs-Prüfung (Validator per Prüfsumme gesichert), Gratis-App über GitHub Pages und als statische Kopie auf saldwell.com/app/ (`npm run build:static`), Server auf Hostinger ([DEPLOY.md](DEPLOY.md)) |
+| Aktualität | Die Seite fragt beim Öffnen `web/version.json` am Cache vorbei ab und lädt sich bei einer neueren Version einmal frisch. So sieht niemand eine veraltete Version (`node scripts/bump-version.mjs` zählt alle Versionsangaben hoch) |
 
 ```
 rechnungs-generator/
-├── index.html                      # Aufbau: Schritte, Vorschau, Seitenfenster
-├── css/style.css                   # Tokens (hell/dunkel), Layout, Druck-Layout
-├── assets/sRGB.icc                 # Farbprofil für PDF/A (gemeinfrei)
-├── js/
-│   ├── invoice.js                  # bündelt die Fachlogik (ohne DOM, vollständig getestet):
+├── web/                            # Gratis-App im Browser
+│   ├── index.html · 404.html       # Aufbau: Schritte, Vorschau, Seitenfenster
+│   ├── version.json                # Versionsabgleich gegen veraltete Caches
+│   ├── css/style.css               # Tokens (hell/dunkel), Layout, Druck-Layout
+│   ├── docs/                       # Screenshots, Vorschaubild
+│   └── js/
+│       ├── app.js                  # Hauptansicht: Formular, Schritte, Prüfmeldungen, Export
+│       ├── store.js · originals.js # Speicherstand (localStorage) · Originale (IndexedDB)
+│       ├── export.js · preview.js  # Dokumente erzeugen, Sicherung · Vorschau und Zoom
+│       ├── settings-panel.js · archive-panel.js
+│       └── ui.js · boot.js · address.js
+├── shared/                         # Fachlogik ohne DOM (Browser und Node, vollständig getestet)
+│   ├── invoice.js                  # bündelt die Fachlogik:
 │   ├── money.js                    #   Zahlen einlesen, centgenau runden, formatieren
 │   ├── tax.js                      #   Steuerarten, Länder, Währungen, Dokumentarten, Rechtsformen
 │   ├── calc.js                     #   Positionen, Rabatte, Steuer-Aufstellung, Brutto/Netto, Skonto
-│   ├── dates.js                    #   Datum, Fälligkeit, Leistungsdatum
-│   ├── numbering.js                #   Nummernkreis
+│   ├── dates.js · numbering.js     #   Datum, Fälligkeit, Leistungsdatum · Nummernkreis
 │   ├── checks.js · validate.js     #   Einzelprüfungen · Pflichtangaben (Fehler und Warnungen)
 │   ├── einvoice.js                 #   E-Rechnung CII (XRechnung + ZUGFeRD)
 │   ├── girocode.js · lock.js       #   GiroCode · Festschreibung, Storno
 │   ├── view.js                     # Rechnungsinhalt als Datenmodell: Grundlage für Vorschau und PDF
 │   ├── pdf.js · invoice-pdf.js     # PDF/A-3-Schreiber · Layout der Rechnung
-│   ├── app.js                      # Hauptansicht: Formular, Schritte, Prüfmeldungen, Export
-│   ├── store.js · originals.js     # Speicherstand (localStorage) · Originale (IndexedDB)
-│   ├── export.js · preview.js      # Dokumente erzeugen, Sicherung · Vorschau und Zoom
-│   ├── settings-panel.js · archive-panel.js
-│   ├── ui.js · boot.js · color.js · address.js
+│   ├── color.js · fx.js · samples.mjs
+│   ├── assets/sRGB.icc             # Farbprofil für PDF/A (gemeinfrei)
+│   ├── fonts/inter-pdf-*.ttf       # Schriften fürs PDF (Inter, OFL)
 │   └── vendor/                     # QR-Bibliothek (MIT)
-├── fonts/inter-pdf-*.ttf           # Schriften fürs PDF (Inter, OFL)
-├── scripts/                        # Beispieldaten, E-Rechnungs-/ZUGFeRD-Beispiele, Prüfberichte auswerten
+├── server/                         # Fastify-Server für Konten
+│   └── db/                         # MySQL: Verbindung, Migrationen
+├── scripts/                        # E-Rechnungs-/ZUGFeRD-Beispiele, Prüfberichte, statischer Build
 └── tests/                          # Unit-Tests
 ```
 
@@ -128,8 +158,9 @@ rechnungs-generator/
 ```bash
 git clone https://github.com/Surhay276/rechnungs-generator.git
 cd rechnungs-generator
-npm start                                   # statischer Server
-npm test                                    # Unit-Tests (Node ≥ 20)
+npm install
+npm start                                   # Server: http://127.0.0.1:3000
+npm test                                    # Unit-Tests (Node ≥ 22)
 node scripts/xrechnung-samples.mjs out/ --pdf   # Beispiel-E-Rechnungen + ZUGFeRD-PDFs erzeugen
 ```
 

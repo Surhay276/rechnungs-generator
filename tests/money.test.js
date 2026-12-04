@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   toCents, toPriceUnits, toQuantity, toQuantityUnits, toPercent, roundDiv, formatEUR, formatMoney, formatPrice,
   centsToDecimal, centsToInput, formatQuantity, priceToInput, scaledToString,
-} from '../js/money.js';
+} from '../shared/money.js';
 
 test('toCents: deutsches Format zuerst: Tausenderpunkt wird nicht zum Dezimalpunkt', () => {
   assert.equal(toCents('1.234,56'), 123456);

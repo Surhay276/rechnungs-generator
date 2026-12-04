@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeHex, contrast, mix, invoiceTheme, readableOnWhite, PRESET_COLORS, DEFAULT_COLOR } from '../js/color.js';
+import { normalizeHex, contrast, mix, invoiceTheme, readableOnWhite, PRESET_COLORS, DEFAULT_COLOR } from '../shared/color.js';
 
 test('Hex-Werte werden vereinheitlicht', () => {
   assert.equal(normalizeHex('0e9384'), '#0E9384');
@@ -47,7 +47,7 @@ test('readableOnWhite endet immer lesbar', () => {
 });
 
 test('Farbrad: HSV ↔ Hex', async () => {
-  const { hsvToHex, hexToHsv } = await import('../js/color.js');
+  const { hsvToHex, hexToHsv } = await import('../shared/color.js');
   assert.equal(hsvToHex(0, 1, 1), '#FF0000');
   assert.equal(hsvToHex(120, 1, 1), '#00FF00');
   assert.equal(hsvToHex(240, 1, 1), '#0000FF');

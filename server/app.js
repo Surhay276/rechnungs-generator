@@ -1,0 +1,120 @@
+// Fastify-App: liefert die Oberfläche (web/) und die geteilte Logik (shared/) aus
+// und stellt die API bereit. Wird von server/index.js und den Tests benutzt.
+import Fastify from 'fastify';
+import fastifyStatic from '@fastify/static';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { REPO_ROOT } from './config.js';
+
+// Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
+export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'";
+
+export const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()';
+
+/** Liest die App-Version aus web/version.json bzw. version.json; robust gegen Fehler. */
+export function leseVersion(kandidaten) {
+  for (const pfad of kandidaten) {
+    try {
+      if (!existsSync(pfad)) continue;
+      const v = JSON.parse(readFileSync(pfad, 'utf8'))?.version;
+      if (v !== undefined && v !== null && v !== '') return String(v);
+    } catch { /* nächste Datei versuchen */ }
+  }
+  return 'unbekannt';
+}
+
+/**
+ * @param {object} [opts]
+ * @param {boolean} [opts.production]  Produktionsmodus (HSTS, Logger)
+ * @param {boolean|object} [opts.logger] Logger überschreiben (Tests: false)
+ * @param {{ping: () => Promise<unknown>}} [opts.db] optionales DB-Objekt für /api/ready
+ * @param {string} [opts.webRoot]    Standard: <repo>/web
+ * @param {string} [opts.sharedRoot] Standard: <repo>/shared
+ */
+export async function buildApp(opts = {}) {
+  const production = opts.production ?? process.env.NODE_ENV === 'production';
+  const webRoot = opts.webRoot ?? join(REPO_ROOT, 'web');
+  const sharedRoot = opts.sharedRoot ?? join(REPO_ROOT, 'shared');
+  const db = opts.db ?? null;
+  const version = leseVersion([join(webRoot, 'version.json'), join(REPO_ROOT, 'version.json')]);
+
+  const app = Fastify({
+    logger: opts.logger ?? (production ? { level: 'info' } : false),
+    trustProxy: production, // hinter dem Proxy von Hostinger
+  });
+
+  // Sicherheits-Header für jede Antwort (ohne Zusatzpaket)
+  app.addHook('onSend', async (request, reply, payload) => {
+    reply.header('Content-Security-Policy', CSP);
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    reply.header('Permissions-Policy', PERMISSIONS_POLICY);
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+    if (production) reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    if (request.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store');
+    return payload;
+  });
+
+  // Cache: HTML nie ungeprüft, Dateien mit ?v= (Versionsparameter) lange
+  const setHeaders = (res, pfad) => {
+    if (pfad.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (/[?&]v=/.test(res.req?.url ?? '')) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  };
+
+  await app.register(fastifyStatic, {
+    root: webRoot,
+    prefix: '/',
+    index: ['index.html'],
+    cacheControl: false,
+    setHeaders,
+  });
+  await app.register(fastifyStatic, {
+    root: sharedRoot,
+    prefix: '/shared/',
+    decorateReply: false,
+    index: false,
+    cacheControl: false,
+    setHeaders,
+  });
+
+  app.get('/api/health', async () => ({ status: 'ok', version }));
+
+  app.get('/api/ready', async (request, reply) => {
+    if (!db || typeof db.ping !== 'function') return { status: 'ok', db: 'not-configured' };
+    try {
+      await db.ping();
+      return { status: 'ok', db: 'ok' };
+    } catch (err) {
+      request.log.error({ err }, 'Datenbank nicht erreichbar');
+      return reply.code(503).send({ status: 'error', db: 'unavailable' });
+    }
+  });
+
+  const seite404 = join(webRoot, '404.html');
+  app.setNotFoundHandler((request, reply) => {
+    if (request.url === '/api' || request.url.startsWith('/api/')) {
+      return reply.code(404).send({ error: 'Nicht gefunden', status: 404 });
+    }
+    reply.code(404);
+    if (existsSync(seite404)) return reply.type('text/html; charset=utf-8').send(readFileSync(seite404));
+    return reply.type('text/plain; charset=utf-8').send('Seite nicht gefunden.');
+  });
+
+  // Einheitlicher Fehler-Handler: keine Stacktraces nach außen
+  app.setErrorHandler((err, request, reply) => {
+    const status = Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode < 600
+      ? err.statusCode : 500;
+    if (status >= 500) request.log.error({ err }, 'Unerwarteter Fehler');
+    else request.log.info({ err }, 'Anfragefehler');
+    const meldung = status >= 500 ? 'Interner Serverfehler' : (err.message || 'Fehlerhafte Anfrage');
+    return reply.code(status).type('application/json; charset=utf-8').send({ error: meldung, status });
+  });
+
+  return app;
+}

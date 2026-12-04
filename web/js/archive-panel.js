@@ -2,7 +2,7 @@
  * Seitenfenster „Rechnungen“: Liste aller Rechnungen mit Status, Download der Originale,
  * Duplizieren, Stornieren und Löschen von Entwürfen.
  */
-import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from './invoice.js?v=28';
+import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../../shared/invoice.js?v=28';
 import { $, el, icon, toast } from './ui.js?v=28';
 import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=28';
 

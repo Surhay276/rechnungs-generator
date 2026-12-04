@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   lineBase, lineNet, discountCents, allocate, calculateTotals, invoiceTotals, splitGross, convertPrice, skontoInfo, taxTypeOf, TAX_TYPES,
-} from '../js/invoice.js';
-import { sampleInvoice, sampleSettings } from '../scripts/samples.mjs';
+} from '../shared/invoice.js';
+import { sampleInvoice, sampleSettings } from '../shared/samples.mjs';
 
 test('Positionsbeträge: Menge × Einzelpreis, centgenau', () => {
   assert.equal(lineBase({ quantity: 3, unitPrice: '0,333' }), 100); // 0,999 → 1,00

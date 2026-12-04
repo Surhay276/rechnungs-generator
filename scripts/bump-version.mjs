@@ -3,10 +3,10 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
-const { version } = JSON.parse(readFileSync(new URL('version.json', root), 'utf8'));
+const { version } = JSON.parse(readFileSync(new URL('web/version.json', root), 'utf8'));
 const next = String(Number(version) + 1);
 
-const files = ['index.html', ...readdirSync(new URL('js/', root)).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`)];
+const files = ['web/index.html', ...['web/js/', 'shared/'].flatMap((dir) => readdirSync(new URL(dir, root)).filter((f) => f.endsWith('.js')).map((f) => `${dir}${f}`))];
 for (const file of files) {
   const url = new URL(file, root);
   const before = readFileSync(url, 'utf8');
@@ -15,5 +15,5 @@ for (const file of files) {
     .replace(/<meta name="app-version" content="\d+">/, `<meta name="app-version" content="${next}">`);
   if (after !== before) writeFileSync(url, after);
 }
-writeFileSync(new URL('version.json', root), `${JSON.stringify({ version: next })}\n`);
+writeFileSync(new URL('web/version.json', root), `${JSON.stringify({ version: next })}\n`);
 console.log(`Version ${version} → ${next}`);
