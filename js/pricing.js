@@ -29,14 +29,25 @@
   // "i" im Vergleich: Antippen öffnet und schließt, Esc oder Tippen daneben schließt
   const infos = document.querySelectorAll('[data-info]');
   const closeAll = (except) => infos.forEach((b) => { if (b !== except) b.setAttribute('aria-expanded', 'false'); });
+  // Pfeil der Sprechblase zeigt auf das "i" (die Blase beginnt am Anfang des Zeilennamens)
+  const aim = (b) => {
+    const first = b.parentElement.getClientRects()[0];
+    if (!first) return;
+    const r = b.getBoundingClientRect();
+    const w = b.nextElementSibling?.offsetWidth || 260;
+    const x = Math.max(12, Math.min(w - 12, r.left + r.width / 2 - first.left));
+    b.parentElement.style.setProperty('--arrow-x', `${Math.round(x)}px`);
+  };
   infos.forEach((b) => {
     const label = b.parentElement;
+    ['mouseenter', 'focus'].forEach((t) => b.addEventListener(t, () => aim(b)));
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const open = b.getAttribute('aria-expanded') !== 'true';
       closeAll(b);
       b.setAttribute('aria-expanded', String(open));
       label.classList.remove('is-dismissed');
+      aim(b);
     });
     label.addEventListener('mouseleave', () => label.classList.remove('is-dismissed'));
     b.addEventListener('blur', () => label.classList.remove('is-dismissed'));
