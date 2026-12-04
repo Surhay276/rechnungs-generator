@@ -226,6 +226,10 @@ const WL_SCHEMA_SQLITE = [
   'CREATE TABLE IF NOT EXISTS waitlist_rate (id INTEGER PRIMARY KEY AUTOINCREMENT, bucket CHAR(64) NOT NULL, created_at DATETIME NOT NULL)',
   'CREATE INDEX IF NOT EXISTS idx_waitlist_rate_bucket ON waitlist_rate (bucket, created_at)',
   'CREATE INDEX IF NOT EXISTS idx_waitlist_rate_created ON waitlist_rate (created_at)',
+  'CREATE TABLE IF NOT EXISTS waitlist_admin (id INTEGER NOT NULL PRIMARY KEY, pass_hash VARCHAR(255) NOT NULL, changed_at DATETIME NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS waitlist_admin_reset (id INTEGER PRIMARY KEY AUTOINCREMENT, token_hash CHAR(64) NOT NULL UNIQUE, expires_at DATETIME NOT NULL, used_at DATETIME NULL)',
+  'CREATE TABLE IF NOT EXISTS waitlist_mailing (id INTEGER PRIMARY KEY AUTOINCREMENT, content_hash CHAR(64) NOT NULL UNIQUE, subject VARCHAR(200) NOT NULL, body TEXT NOT NULL, created_at DATETIME NOT NULL, finished_at DATETIME NULL)',
+  'CREATE TABLE IF NOT EXISTS waitlist_mailing_sent (id INTEGER PRIMARY KEY AUTOINCREMENT, mailing_id INTEGER NOT NULL, entry_id INTEGER NOT NULL, sent_at DATETIME NOT NULL, ok INTEGER NOT NULL DEFAULT 0, UNIQUE (mailing_id, entry_id))',
 ];
 
 function wl_is_missing_table(PDOException $e): bool {
