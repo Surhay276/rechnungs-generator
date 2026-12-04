@@ -156,7 +156,7 @@ function zeigeRechnungen(liste) {
     const link = el('a', { klasse: 'k-link u-oeffnen', href: `/?rechnung=${encodeURIComponent(r.clientId)}`, text: 'Im Editor öffnen', 'data-schreibt': '' });
     link.setAttribute('aria-label', `Rechnung ${r.number || 'ohne Nummer'} im Editor öffnen`);
     return el('tr', {}, [
-      el('td', { klasse: 'u-nummer', 'data-label': 'Nummer', text: r.number || 'ohne Nummer' }),
+      el('td', { klasse: r.number ? 'u-nummer' : 'u-nummer u-nummer--leer', 'data-label': 'Nummer', text: r.number || 'ohne Nummer' }),
       el('td', { klasse: 'u-kunde', 'data-label': 'Kunde', text: r.customerName || 'Kein Kunde' }),
       el('td', { 'data-label': 'Datum', text: datum(r.issueDate) }),
       el('td', { 'data-label': 'Status' }, [statusEtikett(r.status)]),

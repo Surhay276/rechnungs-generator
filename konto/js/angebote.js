@@ -25,7 +25,9 @@ function eintrag(a) {
   const ak = angebotAktionen(a, heuteBerlin());
   const nummer = a.nummer || 'Ohne Nummer';
   const betrag = a.bruttoCent == null ? '' : centZuText(a.bruttoCent, a.waehrung);
-  const meta = [a.datum ? `vom ${datum(a.datum)}` : '', a.gueltigBis ? `gültig bis ${datum(a.gueltigBis)}` : ''].filter(Boolean).join(' · ');
+  // Teile einzeln, damit „gültig bis“ und das Datum auf dem Handy zusammen umbrechen
+  const metaTeile = [a.datum ? `vom ${datum(a.datum)}` : '', a.gueltigBis ? `gültig bis ${datum(a.gueltigBis)}` : ''].filter(Boolean);
+  const meta = metaTeile.flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
 
   const knopf = {
     rechnungOeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorRechnung(a.rechnungId), 'data-schreibt': true }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung öffnen' })]),
@@ -58,7 +60,7 @@ function eintrag(a) {
     el('div', { klasse: 'an-eintrag-info' }, [
       el('div', { klasse: 'an-eintrag-kopf' }, [el('span', { klasse: 'an-nummer', text: nummer }), chip(a)]),
       el('p', { klasse: 'an-kunde', text: a.kunde || 'Noch kein Kunde' }),
-      meta ? el('p', { klasse: 'k-klein an-meta', text: meta }) : null,
+      meta.length ? el('p', { klasse: 'k-klein an-meta' }, meta) : null,
     ]),
     el('span', { klasse: 'an-betrag', text: betrag }),
     el('div', { klasse: 'an-eintrag-aktionen' }, [...knoepfe, mehr]),
@@ -71,7 +73,8 @@ function zeige() {
   $('liste').hidden = leer;
   $('liste').replaceChildren(...angebote.map(eintrag));
   const zus = angebotZusammenfassung(angebote, heuteBerlin());
-  if (zus) $('zusammenfassung').textContent = zus;
+  // Teile einzeln, damit „1 abgelaufen“ auf dem Handy nicht auseinanderbricht
+  if (zus) $('zusammenfassung').replaceChildren(...zus.split(' · ').flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean));
 }
 
 async function lade() {

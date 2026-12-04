@@ -24,9 +24,10 @@
 .an-eintrag-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
 .an-nummer { font-family: var(--mono); font-size: 14px; color: var(--text); white-space: nowrap; }
 .an-name { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
-.an-betrag { margin-left: auto; font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-betrag { margin-left: auto; font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .an-kunde { font-size: 15px; font-weight: 500; color: var(--text-2); overflow-wrap: anywhere; }
 .an-meta { overflow-wrap: anywhere; }
+.an-meta-teil { white-space: nowrap; }
 .an-modus-zeile { display: block; }
 .an-eintrag-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .an-eintrag-aktionen .k-knopf .k-ikon { width: 16px; height: 16px; }
@@ -174,7 +175,8 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 }
 
 /* ---------- Kleine Bildschirme ---------- */
-@media (max-width: 760px) {
+/* Bis 900 px Knöpfe unter die Angaben, sonst bleiben für Name und Kunde nur ein paar Wörter je Zeile */
+@media (max-width: 900px) {
   .an-eintrag--zeile { grid-template-areas: "info betrag" "aktionen aktionen"; gap: 4px 16px; }
   .an-eintrag--zeile .an-eintrag-aktionen { justify-content: flex-start; }
 }
@@ -182,19 +184,53 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
   .an-email { display: none; }
   .an-neu { width: 100%; }
 }
+/* ---------- Handy: große Tippflächen, Einträge als ruhige Karten, Dialoge als Blatt von unten ---------- */
+@media (max-width: 760px), (pointer: coarse) {
+  .k-knopf--klein { min-height: 44px; }
+  .an-menue-knopf { width: 44px; height: 44px; }
+  .an-menue-punkt { min-height: 44px; }
+  .an-verlauf-kopf { min-height: 44px; }
+  /* „Öffnen“ im Verlauf: größere Trefferfläche, ohne die Zeile höher zu machen */
+  .an-lauf-link { position: relative; }
+  .an-lauf-link::after { content: ""; position: absolute; inset: -12px -10px; }
+}
+@media (max-width: 640px) {
+  .an-karte { padding: 22px 16px; gap: 20px; }
+  .an-kopfzeile { gap: 16px; }
+  /* Ein Eintrag: Angaben, Betrag, dann die Knöpfe; nichts quetscht sich nebeneinander */
+  .an-eintrag--zeile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "betrag" "aktionen"; gap: 6px; }
+  .an-eintrag--zeile .an-betrag { justify-self: start; font-size: 18px; margin-top: 2px; }
+  .an-eintrag--zeile .an-eintrag-aktionen { justify-content: flex-start; align-self: stretch; margin-top: 10px; }
+  .an-eintrag { padding: 20px 0; }
+  .an-eintrag-aktionen { gap: 8px; }
+  .an-eintrag-aktionen > .k-knopf { flex: 1 1 auto; }
+  .an-eintrag-aktionen > .an-menue { flex: none; margin-left: auto; }
+  .an-eintrag-aktionen .an-menue-knopf { border-color: var(--border-strong); }
+  .an-menue-liste { min-width: 0; width: min(280px, calc(100vw - 2 * var(--rand))); }
+  .an-menue-punkt { white-space: normal; }
+
+  /* Dialog als Blatt von unten, Knöpfe bleiben unten sichtbar */
+  .an-dialog, .an-dialog--klein {
+    width: 100%; max-width: 100%; margin: auto 0 0; max-height: 92dvh;
+    padding: 22px 16px 0; border-width: 1px 0 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+  .an-dialog--klein { padding-bottom: 0; }
+  .an-dialog-knoepfe {
+    position: sticky; bottom: 0; z-index: 1; margin: 8px -16px 0; padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .an-dialog-knoepfe > .k-knopf { flex: 1 1 0; min-width: 0; }
+  .an-modus-wahl { min-height: 48px; }
+}
+
 /* Galaxy Fold zugeklappt (280 px) */
 @media (max-width: 360px) {
-  .an-eintrag--zeile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "betrag" "aktionen"; }
-  .an-eintrag--zeile .an-betrag { justify-self: start; }
-  .an-eintrag-aktionen { gap: 6px; }
-  .an-eintrag-aktionen > .k-knopf { flex: 1 1 100%; }
-  .an-eintrag-aktionen > .an-menue { margin-left: auto; }
-  .an-menue-liste { min-width: 0; width: calc(100vw - 2 * var(--rand) - 4px); }
-  .an-dialog { padding: 20px 14px; }
-  .an-dialog-knoepfe > .k-knopf { flex: 1 1 100%; }
+  .an-karte { padding: 20px 14px; }
   .an-leer { align-items: flex-start; }
   .an-leer-zeichen { width: 36px; height: 36px; }
   .an-plan .k-knopf { width: 100%; }
+  .an-dialog, .an-dialog--klein { padding-left: 14px; padding-right: 14px; }
+  .an-dialog-knoepfe { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
 }
 
 @media print {

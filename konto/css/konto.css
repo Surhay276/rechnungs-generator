@@ -41,10 +41,10 @@
      .k-aktionen               Knopfreihe (bricht auf dem Handy um)
      .k-link                   Textlink; .k-links = Zeile mit Links (zentriert)
    Meldungen (role="status"/"alert", aria-live)
-     .k-hinweis                neutrale Info-Box (Teal)
-     .k-warnung                Warnung (Orange)
+     .k-hinweis                neutrale Info-Box (grau, Symbol in Teal)
+     .k-warnung                Warnung (grau, Symbol in Orange)
      .k-fehler                 Fehler (Rot)
-     .k-erfolg                 Erfolg (Grün)
+     .k-erfolg                 Erfolg (grau, Symbol in Grün)
      .k-laden                  Ladezeile mit Kreis
    Hilfen
      .k-nur-sr                 nur für Screenreader sichtbar
@@ -161,7 +161,7 @@
   --shadow-lg: 0 12px 16px -4px rgb(0 0 0 / .5);
   color-scheme: dark;
 }
-@media (pointer: coarse) { :root { --tap: 44px; } }
+@media (pointer: coarse), (max-width: 640px) { :root { --tap: 44px; } }
 
 /* ---------- Basis ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -331,13 +331,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%;
   font-size: 12px; font-weight: 700; line-height: 1;
 }
-.k-hinweis { background: var(--primary-soft); border-color: var(--primary-soft-2); color: var(--text-2); }
+/* Ruhig: keine farbigen Balken. Hinweis, Warnung und Erfolg sind grau, nur das Symbol trägt Farbe. */
+.k-hinweis, .k-warnung, .k-erfolg { background: var(--surface-2); border-color: var(--border); color: var(--text-2); }
 .k-hinweis::before { content: "i"; background: var(--primary); color: var(--on-primary); }
-.k-warnung { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning-text); }
 .k-warnung::before { content: "!"; background: var(--warning-text); color: var(--surface); }
 .k-fehler { background: var(--error-soft); border-color: var(--error-border); color: var(--error-text); }
 .k-fehler::before { content: "!"; background: var(--error); color: #fff; }
-.k-erfolg { background: var(--success-soft); border-color: var(--success-border); color: var(--success-text); }
 .k-erfolg::before { content: "✓"; background: var(--success-text); color: var(--surface); }
 /* Leere Meldung nimmt keinen Platz ein (bleibt aber als aria-live-Bereich im DOM) */
 .k-meldung:empty { display: none; }
@@ -360,6 +359,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-knopf:active { transform: none; }
 }
 
+/* ---------- Touch und Handy: Trefferflächen mindestens 44 px ---------- */
+@media (pointer: coarse), (max-width: 640px) {
+  .k-knopf--klein { min-height: 44px; }
+  .k-passwort .k-eingabe { padding-right: 52px; }
+  .k-auge { right: 0; width: 44px; height: 44px; }
+  /* Kontrollkästchen: ganze Zeile antippbar, mindestens 44 px hoch */
+  .k-haken { min-height: 44px; padding-top: 2px; }
+  /* Textlinks in Linkzeilen bekommen etwas Luft zum Antippen */
+  .k-links .k-link, .k-label-zeile .k-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .k-label-zeile { align-items: center; }
+  .k-fuss a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+}
+
 /* ---------- Kleine Bildschirme ---------- */
 @media (max-width: 600px) {
   :root { --rand: 16px; }
@@ -378,6 +390,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-marke-zeichen { width: 32px; height: 32px; }
   .k-aktionen { flex-direction: column; }
   .k-aktionen > .k-knopf { width: 100%; }
+  .k-hinweis, .k-warnung, .k-fehler, .k-erfolg { padding: 12px; }
 }
 
 @media print {

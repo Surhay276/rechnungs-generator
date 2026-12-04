@@ -19,7 +19,8 @@ function beschreibung(s) {
   const teile = [INTERVALLE[s.intervall]];
   if (s.aktiv && s.naechstesDatum) teile.push(`nächste am ${datum(s.naechstesDatum)}`);
   if (s.endDatum) teile.push(`endet am ${datum(s.endDatum)}`);
-  return teile.join(' · ');
+  // Teile einzeln, damit „nächste am“ und das Datum auf dem Handy zusammen umbrechen
+  return teile.flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
 }
 
 function modusZeile(s) {
@@ -61,7 +62,7 @@ function eintrag(s) {
         el('span', { klasse: `an-chip an-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
       ]),
       s.kunde ? el('p', { klasse: 'an-kunde', text: s.kunde }) : null,
-      el('p', { klasse: 'k-klein an-meta', text: beschreibung(s) }),
+      el('p', { klasse: 'k-klein an-meta' }, beschreibung(s)),
       modusZeile(s),
       verlauf(s),
       s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Beim letzten Mal hat es nicht geklappt: ${s.letzterFehler}` })]) : null,
