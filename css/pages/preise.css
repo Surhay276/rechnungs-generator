@@ -208,11 +208,19 @@
 
 /* "i" mit kurzer Erklärung: Hover, Tastaturfokus oder Antippen (WCAG 1.4.13: bleibt beim Darüberfahren, Esc schließt) */
 .cmp-label { position: relative; display: inline; }
-.cmp-info { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: .4rem; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--bg); color: var(--muted); font: italic 600 .6875rem/1 var(--font-display); vertical-align: 1px; cursor: help; position: relative; }
-.cmp-info::before { content: ""; position: absolute; inset: -13px; }
-.cmp-info:hover, .cmp-info[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+/* "i" und Sprechblase wie in der App (app/css/style.css, .info-btn und .tooltip) */
+.cmp-info { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); vertical-align: -4px; cursor: help; }
+.cmp-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-info::before { content: ""; position: absolute; inset: -12px; }
+.cmp-info:hover, .cmp-info[aria-expanded="true"] { color: var(--accent); }
 .cmp-info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.cmp-tip { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: max-content; max-width: min(17rem, 78vw); padding: .65rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg); box-shadow: var(--shadow-card); color: var(--ink-2); font-size: var(--fs-small); font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; }
-.cmp-tip::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.cmp-tip { display: none; position: absolute; z-index: 20; top: calc(100% + 9px); left: 0; width: max-content; max-width: min(260px, 78vw); padding: 8px 11px; border-radius: 8px; background: #1D2939; box-shadow: 0 6px 20px rgb(16 24 40 / .2); color: #fff; font-size: 13px; font-weight: 500; line-height: 1.45; text-align: left; white-space: normal; }
+.cmp-tip::after { content: ""; position: absolute; top: -5px; left: calc(var(--arrow-x, 16px) - 6px); width: 12px; height: 12px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
+.cmp-tip::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+:root[data-theme="dark"] .cmp-tip { background: #F4F4F5; color: #18181B; }
+@media (prefers-reduced-motion: no-preference) {
+  .cmp-tip { animation: cmp-tip-in 120ms ease-out; }
+  @keyframes cmp-tip-in { from { opacity: 0; transform: translateY(2px); } }
+}
 .cmp-info:hover + .cmp-tip, .cmp-info:focus-visible + .cmp-tip, .cmp-info[aria-expanded="true"] + .cmp-tip, .cmp-tip:hover { display: block; }
 .cmp-label.is-dismissed .cmp-tip { display: none; }
