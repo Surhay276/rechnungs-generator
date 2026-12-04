@@ -1,0 +1,211 @@
+/* Saldwell: gemeinsame Bausteine für Unterseiten (Preise, Wechseln, Ratgeber, Warteliste, E-Rechnung lesen).
+   Laden nach tokens.css und site.css:
+     <link rel="stylesheet" href="/css/components.css?v=1">
+   Nutzt nur Tokens. Doku mit Live-Beispielen: /design/, Kurzfassung: design/COMPONENTS.md.
+   Bestehende Klassen aus site.css (.field, .check, .form-status, .steps, .hint, .note, .tag) bleiben gültig
+   und werden hier nur ergänzt, nicht umbenannt. */
+
+/* ---------- Ergänzende Tokens (Status und Feldrand) ----------
+   Diese Farben fehlen in tokens.css. Vorschlag: später nach tokens.css verschieben.
+   Kontrast geprüft mit tools/tokens-check.mjs (hell und dunkel). */
+:root {
+  --field-border: #848F8C;
+  --status-ok: var(--accent);
+  --status-ok-soft: var(--accent-soft);
+  --status-warn: #8A5A0A;
+  --status-warn-ink: #5B3B0C;
+  --status-warn-soft: #FFF6E5;
+  --status-error: #A3453A;
+  --status-error-soft: #FBEEEC;
+  --status-info: var(--muted);
+  --status-info-soft: var(--bg-sunk);
+}
+:root[data-theme="dark"] {
+  --field-border: #62706D;
+  --status-warn: #F0B860;
+  --status-warn-ink: #F2D6A9;
+  --status-warn-soft: rgb(240 184 96 / .12);
+  --status-error: #EE8F84;
+  --status-error-soft: rgb(238 143 132 / .12);
+}
+
+/* ---------- Unterseiten-Hero ---------- */
+.page-hero { padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
+.page-hero .breadcrumb { margin-bottom: 1.25rem; }
+.page-hero-title { font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem); line-height: 1.05; letter-spacing: -.03em; font-weight: 750; max-width: 22ch; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.page-hero-lead { margin-top: 1rem; font-size: var(--fs-lead); line-height: 1.55; color: var(--ink-2); max-width: var(--measure); }
+.page-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-top: 1.75rem; }
+.page-hero-meta { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 1.25rem; font-size: var(--fs-small); color: var(--muted); }
+.page-hero-center { text-align: center; }
+.page-hero-center .page-hero-title, .page-hero-center .page-hero-lead { margin-inline: auto; }
+.page-hero-center .page-hero-actions, .page-hero-center .page-hero-meta, .page-hero-center .breadcrumb ol { justify-content: center; }
+.page-hero + .section { padding-top: clamp(1rem, 3vw, 2rem); }
+@media (max-width: 480px) { .page-hero-actions .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.25; } }
+
+/* ---------- Breadcrumb ---------- */
+.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; font-size: var(--fs-small); color: var(--muted); }
+.breadcrumb li { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
+.breadcrumb li + li::before { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--line-strong); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.breadcrumb a { color: var(--ink-2); text-decoration: none; display: inline-flex; align-items: center; min-height: 32px; }
+.breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+.breadcrumb [aria-current="page"] { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+
+/* ---------- Karten ---------- */
+.card { display: block; padding: clamp(1.25rem, 3vw, 1.75rem); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-l); color: var(--ink-2); }
+.card h3 { margin-bottom: .4rem; }
+.card p + p { margin-top: .6rem; }
+.card-raised { box-shadow: var(--shadow-card); }
+a.card { text-decoration: none; transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+a.card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-card); color: var(--ink-2); }
+a.card:hover h3 { color: var(--accent); }
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+
+/* ---------- Formulare ---------- */
+.form-stack { display: grid; gap: 1.1rem; }
+.form-row { display: grid; align-items: start; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.field input, .field textarea, .field select { border-color: var(--field-border); }
+.field select { appearance: none; -webkit-appearance: none; width: 100%; min-height: 46px; padding: .7rem 2.5rem .7rem .85rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--field-border); border-radius: var(--radius-s); cursor: pointer; transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+.field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.select-wrap { position: relative; }
+.select-wrap::after { content: ""; position: absolute; right: 1rem; top: 50%; width: 8px; height: 8px; border: solid var(--ink-2); border-width: 0 1.6px 1.6px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 1; }
+.field input:disabled, .field select:disabled, .field textarea:disabled { background: var(--bg-sunk); color: var(--muted); cursor: not-allowed; }
+.field-label-opt { font-weight: 400; color: var(--muted); }
+.field-help { font-size: var(--fs-small); color: var(--muted); line-height: 1.5; }
+.field-error { display: flex; gap: .4rem; align-items: flex-start; font-size: var(--fs-small); color: var(--status-error); font-weight: 500; line-height: 1.5; }
+.field-error[hidden] { display: none; }
+.field-error svg { flex: none; width: 16px; height: 16px; margin-top: .15rem; }
+.field [aria-invalid="true"], .field [aria-invalid="true"]:focus { border-color: var(--status-error); }
+.field [aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--status-error-soft); }
+.fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: .6rem; }
+.fieldset legend { padding: 0; margin-bottom: .4rem; font-weight: 600; font-size: .9375rem; color: var(--ink); }
+.fieldset .check { min-height: var(--tap); align-items: center; }
+.fieldset .check input { margin: 0; }
+.form-status.ok { color: var(--status-ok); }
+.form-status.err { color: var(--status-error); }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+@media (max-width: 480px) { .form-actions .btn { width: 100%; } }
+
+/* ---------- Hinweis-Box ---------- */
+.callout { display: flex; align-items: flex-start; gap: .8rem; padding: 1rem 1.1rem; border-radius: var(--radius-m); border: 1px solid var(--line); border-left: 4px solid var(--status-info); background: var(--status-info-soft); color: var(--ink-2); font-size: .9375rem; line-height: 1.55; }
+.callout[hidden] { display: none; }
+.callout > svg { flex: none; width: 22px; height: 22px; color: var(--status-info); }
+.callout > div { min-width: 0; flex: 1; }
+.callout > svg path, .callout > svg circle { stroke-width: 1.8; }
+.callout-title { font-weight: 600; color: var(--ink); }
+.callout p + p { margin-top: .4rem; }
+.callout a { color: inherit; font-weight: 600; }
+.callout-ok { border-color: color-mix(in srgb, var(--status-ok) 30%, transparent); border-left-color: var(--status-ok); background: var(--status-ok-soft); }
+.callout-ok > svg { color: var(--status-ok); }
+.callout-warn { border-color: color-mix(in srgb, var(--status-warn) 30%, transparent); border-left-color: var(--status-warn); background: var(--status-warn-soft); color: var(--status-warn-ink); }
+.callout-warn > svg { color: var(--status-warn); }
+.callout-warn .callout-title { color: var(--status-warn-ink); }
+.callout-error { border-color: color-mix(in srgb, var(--status-error) 30%, transparent); border-left-color: var(--status-error); background: var(--status-error-soft); }
+.callout-error > svg { color: var(--status-error); }
+.callout-error .callout-title { color: var(--status-error); }
+
+/* ---------- Status-Badges ---------- */
+.badge { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-sunk); color: var(--ink-2); font: 600 var(--fs-micro)/1.4 var(--font-body); letter-spacing: .01em; white-space: nowrap; vertical-align: middle; }
+.badge::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge-plain::before { display: none; }
+.badge-ok { color: var(--status-ok); background: var(--status-ok-soft); border-color: transparent; }
+.badge-warn { color: var(--status-warn); background: var(--status-warn-soft); border-color: transparent; }
+.badge-error { color: var(--status-error); background: var(--status-error-soft); border-color: transparent; }
+
+/* ---------- Tabellen ---------- */
+.table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg); }
+.table-wrap:focus-visible { outline-offset: 2px; }
+.table { width: 100%; border-collapse: collapse; font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
+.table caption { caption-side: top; text-align: left; padding: .9rem 1rem .25rem; font-weight: 600; color: var(--ink); }
+.table th, .table td { padding: .75rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.table thead th { font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; background: var(--bg-sunk); white-space: nowrap; }
+.table tbody th { color: var(--ink); font-weight: 600; }
+.table tbody tr:last-child > * { border-bottom: 0; }
+.table .num { text-align: right; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-compact th, .table-compact td { padding: .5rem .75rem; }
+/* Gestapelt: unter 560 px wird jede Zeile zur Karte. Jede Zelle braucht data-label. */
+@media (max-width: 559px) {
+  .table-stack caption { display: block; }
+  .table-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .table-stack, .table-stack tbody, .table-stack tr, .table-stack th, .table-stack td { display: block; width: 100%; }
+  .table-stack tr { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  .table-stack tbody tr:last-child { border-bottom: 0; }
+  .table-stack tbody tr:last-child > * { border-bottom: 0; }
+  .table-stack th, .table-stack td { border: 0; padding: .3rem 1rem; }
+  .table-stack td[data-label] { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: .75rem; }
+  .table-stack td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: var(--fs-small); font-family: var(--font-body); font-weight: 500; }
+  .table-stack .num { text-align: left; white-space: normal; }
+}
+@media (max-width: 359px) { .table-stack td[data-label] { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+/* ---------- Artikel und Ratgeber (.prose) ---------- */
+.prose { max-width: 42rem; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.7; overflow-wrap: break-word; }
+.prose > * + * { margin-top: 1.1em; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.15; letter-spacing: -.02em; margin-top: 2.2em; scroll-margin-top: 5.5rem; }
+.prose h3 { font-size: 1.25rem; margin-top: 1.8em; scroll-margin-top: 5.5rem; }
+.prose h2 + *, .prose h3 + * { margin-top: .6em; }
+.prose strong { color: var(--ink); }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: .4em; }
+.prose li::marker { color: var(--accent); }
+.prose blockquote { margin-inline: 0; padding: .2em 0 .2em 1.1em; border-left: 3px solid var(--accent); color: var(--ink); font-size: 1.125rem; }
+.prose code { font-family: var(--font-mono); font-size: .875em; padding: .1em .35em; border-radius: 4px; background: var(--bg-sunk); color: var(--ink); overflow-wrap: anywhere; }
+.prose pre { overflow-x: auto; padding: 1rem 1.1rem; border-radius: var(--radius-m); background: var(--bg-sunk); border: 1px solid var(--line); font-size: .875rem; line-height: 1.6; }
+.prose pre code { padding: 0; background: none; overflow-wrap: normal; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin-block: 2.5em; }
+.prose figure { margin-inline: 0; }
+.prose figcaption { margin-top: .5rem; font-size: var(--fs-small); color: var(--muted); }
+.prose img { border-radius: var(--radius-m); height: auto; }
+.prose .table-wrap, .prose .callout { font-size: .9375rem; }
+.prose abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.article-meta { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: var(--fs-small); color: var(--muted); }
+.source-list { font-size: var(--fs-small); color: var(--muted); }
+.source-list li + li { margin-top: .3rem; }
+.toc { padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg-sunk); font-size: .9375rem; }
+.toc-title { font-weight: 600; color: var(--ink); margin-bottom: .5rem; }
+.toc ol { list-style: decimal; padding-left: 1.3em; display: grid; gap: .15rem; }
+.toc a { display: inline-block; padding: .3rem 0; color: var(--ink-2); text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+/* ---------- Datei-Dropzone ----------
+   <label class="dropzone"> mit verstecktem <input type="file" class="dropzone-input">.
+   Klasse .is-dragover setzt die Seite per JS beim Ziehen. */
+.dropzone { position: relative; display: grid; justify-items: center; gap: .5rem; padding: clamp(1.5rem, 5vw, 2.75rem) 1.25rem; text-align: center; border: 2px dashed var(--field-border); border-radius: var(--radius-l); background: var(--bg); color: var(--ink-2); cursor: pointer; transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease; }
+.dropzone:hover, .dropzone.is-dragover { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
+.dropzone-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.dropzone-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
+.dropzone-icon svg { width: 24px; height: 24px; }
+.dropzone-title { font-weight: 600; color: var(--ink); font-size: 1.0625rem; }
+.dropzone-title u { color: var(--accent); text-underline-offset: 3px; }
+.dropzone-help { font-size: var(--fs-small); color: var(--muted); max-width: 30rem; }
+.dropzone.is-error { border-color: var(--status-error); background: var(--status-error-soft); }
+.dropzone.is-disabled { cursor: not-allowed; opacity: .6; }
+
+/* ---------- Schritt-Liste (senkrecht, nummeriert) ----------
+   Ergänzt .steps aus site.css (drei Karten nebeneinander auf der Startseite). */
+.step-list { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; }
+.step-list > li { position: relative; counter-increment: step; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: 1rem; padding-bottom: 1.75rem; }
+.step-list > li:last-child { padding-bottom: 0; }
+.step-list > li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.step-list > li::after { content: ""; position: absolute; left: calc(1.125rem - 1px); top: 2.75rem; bottom: .5rem; width: 2px; background: var(--line); }
+.step-list > li:last-child::after { display: none; }
+.step-list-title { font: 650 var(--fs-h3)/1.3 var(--font-display); letter-spacing: -.012em; color: var(--ink); padding-top: .3rem; }
+.step-list-body { color: var(--ink-2); margin-top: .3rem; }
+.step-list-body > * + * { margin-top: .5rem; }
+
+/* ---------- Korrekturen für Preis-Bausteine aus site.css auf sehr schmalen Displays ---------- */
+.billing .save { white-space: nowrap; }
+@media (max-width: 359px) {
+  .plans .plan-flag { position: static; display: block; margin-bottom: .5rem; }
+  .billing button { padding: 0 .7rem; }
+}
+
+/* ---------- Kleine Helfer ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.muted { color: var(--muted); }
+.stand { font-size: var(--fs-small); color: var(--muted); }
