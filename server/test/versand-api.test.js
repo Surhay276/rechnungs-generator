@@ -179,7 +179,7 @@ dbTest('Erfolg: Mail mit Anhängen, mail_sends, sent_at, Archiv-Originale, Proto
   assert.equal(doks[1].sha256, sha(m.attachments[1].content));
 
   const [[log]] = await pool.query("SELECT details, user_id FROM archive_log WHERE company_id = ? AND action = 'rechnung.versendet'", [f.companyId]);
-  assert.deepEqual(JSON.parse(log.details), { anhang: 'beide', an: 'kunde@example.com', mailSendId: id });
+  assert.deepEqual(JSON.parse(log.details), { anhang: 'beide', an: 'kunde@example.com', mailSendId: id, sprache: 'de' });
   assert.equal(log.user_id, f.userId);
 
   // Zweiter Versand: nur PDF, sent_at bleibt, gleiche Original-Bytes

@@ -202,14 +202,15 @@ export async function erinnerungJetzt(pool, mailer, { companyId, userId, clientI
  * @param {{ jetzt?: Date, log?: object, mailer: { send: Function }, limit?: number }} o
  * @returns {Promise<{ gesendet: number, fehler: number, uebersprungen: number }>}
  */
-export async function erinnerungenLauf(pool, { jetzt = new Date(), log = console, mailer, limit = MAX_JE_LAUF } = {}) {
+export async function erinnerungenLauf(pool, { jetzt = new Date(), log = console, mailer, limit = MAX_JE_LAUF, nurFirmen = null } = {}) {
   if (!mailer || typeof mailer.send !== 'function') throw new Error('erinnerungenLauf braucht opts.mailer');
   const ergebnis = { gesendet: 0, fehler: 0, uebersprungen: 0 };
   const heute = berlinerTag(jetzt);
   const [firmen] = await pool.query(
     `SELECT id FROM companies WHERE plus_settings IS NOT NULL
         AND JSON_UNQUOTE(JSON_EXTRACT(plus_settings, '$.erinnerungen.aktiv')) = 'true'
-      ORDER BY id`);
+        ${Array.isArray(nurFirmen) ? 'AND id IN (?)' : ''}
+      ORDER BY id`, Array.isArray(nurFirmen) ? [nurFirmen.length ? nurFirmen : ['']] : []);
   for (const { id: companyId } of firmen) {
     if (ergebnis.gesendet + ergebnis.fehler >= limit) break;
     try {

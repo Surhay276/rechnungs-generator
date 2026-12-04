@@ -317,7 +317,7 @@ dbTest('Job: überfällige Rechnung löst genau eine Erinnerung aus, Abstand, H�
   const pdf = Buffer.from('%PDF-1.7\nTest\n%%EOF\n');
   await inTransaktion(pool, (conn) => dateiAblegen(conn, { companyId: f.companyId, clientId: r.clientId, art: 'pdf', bytes: pdf, sha256: sha256Hex(pdf), dateiname: `${r.nummer}.pdf` }));
 
-  const lauf = (iso) => erinnerungenLauf(pool, { jetzt: new Date(iso), log: { warn() {}, error() {} }, mailer });
+  const lauf = (iso) => erinnerungenLauf(pool, { jetzt: new Date(iso), log: { warn() {}, error() {} }, mailer, nurFirmen: firmen });
   await lauf('2026-11-22T12:00:00Z'); // zu früh
   assert.equal(outboxAn(an).length, 0);
 
@@ -386,7 +386,7 @@ dbTest('Job: bezahlt, pausiert, Storno, nicht versendet, ohne Adresse, inaktiv: 
   const liste = (await f.anfrage('GET', '/api/zahlstatus')).json().rechnungen;
   assert.equal(liste.find((x) => x.clientId === teil.clientId).erinnerungen.naechste, '2026-12-01');
 
-  await erinnerungenLauf(pool, { jetzt: new Date('2026-12-01T10:00:00Z'), log: { warn() {}, error() {} }, mailer });
+  await erinnerungenLauf(pool, { jetzt: new Date('2026-12-01T10:00:00Z'), log: { warn() {}, error() {} }, mailer, nurFirmen: firmen });
   for (const x of ['bezahlt', 'pausiert', 'storno', 'nichtgesendet', 'inaktiv']) assert.equal(outboxAn(an(x)).length, 0, x);
   assert.equal((await f.erinnerungsMails(ohne.id)).length, 0);
   // Teilzahlung: Erinnerung über den offenen Rest
@@ -402,7 +402,7 @@ dbTest('Job: Versandfehler wird protokolliert, Zähler bleibt, kein zweiter Vers
   let versuche = 0;
   const kaputt = { async send(m) { if (m.to === an) { versuche++; throw new Error('SMTP weg'); } return { messageId: null }; } };
   const log = { warn() {}, error() {} };
-  const e = await erinnerungenLauf(pool, { jetzt: new Date('2026-11-24T08:00:00Z'), log, mailer: kaputt });
+  const e = await erinnerungenLauf(pool, { jetzt: new Date('2026-11-24T08:00:00Z'), log, mailer: kaputt, nurFirmen: firmen });
   assert.ok(e.fehler >= 1);
   assert.equal(versuche, 1);
   let z = await f.zeile(r.id);
@@ -412,7 +412,7 @@ dbTest('Job: Versandfehler wird protokolliert, Zähler bleibt, kein zweiter Vers
   assert.equal(zeilen.length, 1);
   assert.equal(zeilen[0].status, 'fehler');
   assert.match(zeilen[0].error, /SMTP weg/);
-  await erinnerungenLauf(pool, { jetzt: new Date('2026-11-24T15:00:00Z'), log, mailer: kaputt });
+  await erinnerungenLauf(pool, { jetzt: new Date('2026-11-24T15:00:00Z'), log, mailer: kaputt, nurFirmen: firmen });
   assert.equal(versuche, 1);
   // am nächsten Tag klappt es über den Job-Wrapper für den Zeitplan
   const job = erinnerungenJob(mailer);

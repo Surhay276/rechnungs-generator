@@ -156,13 +156,15 @@ async function einTermin(pool, { id, companyId, heute, jetzt }) {
  * @param {{ jetzt?: Date, log?: object, versenden?: (o: { companyId, userId, clientId, an, automatisch }) => Promise<unknown> }} [opts]
  * @returns {Promise<{ erstellt: number, fehler: number }>}
  */
-export async function serienLauf(pool, { jetzt = new Date(), log = console, versenden } = {}) {
+export async function serienLauf(pool, { jetzt = new Date(), log = console, versenden, nurFirmen = null } = {}) {
   const heute = heuteBerlin(jetzt);
+  // nurFirmen: nur diese Firmen (Tests, damit parallele Testdateien sich nicht stören)
+  const filter = Array.isArray(nurFirmen) ? ' AND r.company_id IN (?)' : '';
   const [faellig] = await pool.query(
     `SELECT r.id, r.company_id, c.plan FROM recurring_invoices r JOIN companies c ON c.id = r.company_id
-      WHERE r.active = 1 AND r.deleted_at IS NULL AND r.next_date <= ?
+      WHERE r.active = 1 AND r.deleted_at IS NULL AND r.next_date <= ?${filter}
       ORDER BY r.next_date, r.id LIMIT 1000`,
-    [heute],
+    filter ? [heute, nurFirmen.length ? nurFirmen : ['']] : [heute],
   );
   let erstellt = 0;
   let fehler = 0;

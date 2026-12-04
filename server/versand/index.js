@@ -245,7 +245,7 @@ export async function versendeRechnung(pool, mailer, {
     await protokollZeile(conn, 'gesendet', null, messageId);
     await conn.query('UPDATE invoices SET sent_at = ? WHERE id = ? AND company_id = ? AND sent_at IS NULL', [jetzt, zeile.id, companyId]);
     await anhaengen(conn, {
-      companyId, userId, action: 'rechnung.versendet', invoiceId: zeile.id, details: { mailSendId: id, an: empfaenger, anhang }, jetzt,
+      companyId, userId, action: 'rechnung.versendet', invoiceId: zeile.id, details: { mailSendId: id, an: empfaenger, anhang, sprache: sp }, jetzt,
     });
   });
   return { id, status: 'gesendet', ampel: stufe };

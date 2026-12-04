@@ -27,7 +27,7 @@ Geld nur in Cent (ganze Zahlen). Gratis-App (`web/`, `shared/`) bleibt byte-glei
 | `server/versand/` | Rechnung per E-Mail (TP17) | `versandPlugin(app, { pool, mailer, ampel })`, `versendeRechnung(pool, mailer, opts)`, `rechnungsDateien(data, settings)` |
 | `server/zahlung/` | Zahlstatus und Erinnerungen (TP18) | `zahlungPlugin(app, { pool, mailer })`, Job `erinnerungenLauf(pool, { jetzt, log, mailer })` |
 | `server/angebote/` | Angebote (TP19) | `angebotePlugin(app, { pool, mailer })` |
-| `server/serien/` | Wiederkehrende Rechnungen (TP19) | `serienPlugin(app, { pool })`, Job `serienLauf(pool, { jetzt, log, versenden })` |
+| `server/serien/` | Wiederkehrende Rechnungen (TP19) | `serienPlugin(app, { pool, versenden })`, Job `serienLauf(pool, { jetzt, log, versenden })` |
 | `konto/rechnungen.html` | Oberfläche Rechnungen: Ampel, Versand, Zahlstatus, Erinnerungen | |
 | `konto/angebote.html`, `konto/serien.html` | Oberfläche Angebote und Serien, Knöpfe im Editor (Cloud-Brücke) | |
 
@@ -66,3 +66,11 @@ Routen: `GET /api/ampel/rechnung/:clientId` (gespeicherte Rechnung), `POST /api/
   (`recurring_runs`), mode `entwurf` | `abschliessen` | `senden` (senden über das übergebene `versenden`).
 - Gemeinsame Logik zum Speichern und Abschließen einer Rechnung: `server/daten/rechnung-speichern.js`
   (aus der PUT-Route in `server/daten/index.js` herausgelöst, gleiche Grenzen und Festschreibung).
+
+## Verdrahtung und Betrieb
+
+- `server/app.js` registriert alle Plugins im DB-Block; `plusVersenden(pool, mailer)` bindet den Versand (mit Ampel) für Serien.
+- `server/index.js` baut den Zeitplan mit den Jobs `serien` und `erinnerungen` (alle 15 Minuten, dazu nach Anfragen).
+  `ZEITPLAN_AUS=1` schaltet ihn ab. Von außen: `POST /api/intern/zeitplan` mit `Authorization: Bearer <ZEITPLAN_TOKEN>`
+  (mindestens 32 Zeichen, sonst ist die Route aus und antwortet 404). Die Route ist von der CSRF-Prüfung ausgenommen.
+- Abschluss einer Rechnung läuft jetzt über `server/daten/rechnung-speichern.js` (Route, Angebote, Serien).

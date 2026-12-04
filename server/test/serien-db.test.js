@@ -111,11 +111,11 @@ dbTest('Serie aus Rechnung: Monatsrechnung im Lauf, zweiter Lauf nichts, Nachhol
   assert.equal(s.data._serie, undefined);
 
   // Vor dem Termin: nichts
-  await serienLauf(pool, { jetzt: uhr('2027-01-30'), log: stumm });
+  await serienLauf(pool, { jetzt: uhr('2027-01-30'), log: stumm, nurFirmen: firmen });
   assert.equal((await rechnungen(f.companyId)).length, 1);
 
   // Am Termin: genau eine Rechnung (22:30 UTC am 30.01. ist in Berlin schon der 31.01.)
-  const e1 = await serienLauf(pool, { jetzt: new Date('2027-01-30T23:30:00Z'), log: stumm });
+  const e1 = await serienLauf(pool, { jetzt: new Date('2027-01-30T23:30:00Z'), log: stumm, nurFirmen: firmen });
   assert.ok(e1.erstellt >= 1);
   let alle = (await rechnungen(f.companyId)).filter((x) => x.client_id !== quelle.id);
   assert.equal(alle.length, 1);
@@ -127,7 +127,7 @@ dbTest('Serie aus Rechnung: Monatsrechnung im Lauf, zweiter Lauf nichts, Nachhol
   assert.equal(alle[0].data.items[0].description, 'Hosting Januar 2027');
 
   // Zweiter Lauf am selben Tag: nichts Neues
-  await serienLauf(pool, { jetzt: uhr('2027-01-31', 12), log: stumm });
+  await serienLauf(pool, { jetzt: uhr('2027-01-31', 12), log: stumm, nurFirmen: firmen });
   assert.equal((await rechnungen(f.companyId)).length, 2);
   let g = (await f.anfrage('GET', `/api/serien/${s.id}`)).json();
   assert.equal(g.naechstesDatum, '2027-02-28');
@@ -136,7 +136,7 @@ dbTest('Serie aus Rechnung: Monatsrechnung im Lauf, zweiter Lauf nichts, Nachhol
   assert.equal(g.laeufe[0].invoiceClientId, alle[0].client_id);
 
   // Zwei Monate später: Februar und März nachholen, Monatsende 28.02. und 31.03.
-  await serienLauf(pool, { jetzt: uhr('2027-04-02'), log: stumm });
+  await serienLauf(pool, { jetzt: uhr('2027-04-02'), log: stumm, nurFirmen: firmen });
   alle = (await rechnungen(f.companyId)).filter((x) => x.client_id !== quelle.id);
   assert.deepEqual(alle.map((x) => [x.issue_date, x.number]), [
     ['2027-01-31', 'RE-2027-0001'], ['2027-02-28', 'RE-2027-0002'], ['2027-03-31', 'RE-2027-0003'],
@@ -155,12 +155,12 @@ dbTest('höchstens 12 Nachholtermine je Lauf, Enddatum beendet die Serie', async
     data: vorlage(), name: 'Alt', intervall: 'monat', naechstesDatum: '2025-01-10', endDatum: '2026-03-10', modus: 'entwurf',
   });
   const id = r.json().id;
-  await serienLauf(pool, { jetzt: uhr('2027-06-01'), log: stumm });
+  await serienLauf(pool, { jetzt: uhr('2027-06-01'), log: stumm, nurFirmen: firmen });
   let g = (await f.anfrage('GET', `/api/serien/${id}`)).json();
   assert.equal(g.runCount, 12);
   assert.equal(g.naechstesDatum, '2026-01-10');
   assert.equal(g.aktiv, true);
-  await serienLauf(pool, { jetzt: uhr('2027-06-01'), log: stumm });
+  await serienLauf(pool, { jetzt: uhr('2027-06-01'), log: stumm, nurFirmen: firmen });
   g = (await f.anfrage('GET', `/api/serien/${id}`)).json();
   assert.equal(g.runCount, 15);
   assert.equal(g.aktiv, false);
@@ -174,7 +174,7 @@ dbTest('modus senden: schließt ab und ruft versenden', async () => {
   });
   assert.equal(r.statusCode, 200, r.body);
   const vorher = gesendet.length;
-  await serienLauf(pool, { jetzt: uhr('2027-02-01'), log: stumm, versenden });
+  await serienLauf(pool, { jetzt: uhr('2027-02-01'), log: stumm, versenden, nurFirmen: firmen });
   const neu = gesendet.slice(vorher).filter((x) => x.companyId === f.companyId);
   assert.equal(neu.length, 1);
   const [inv] = (await rechnungen(f.companyId));
@@ -189,7 +189,7 @@ dbTest('modus senden: schließt ab und ruft versenden', async () => {
   assert.equal(g.letzterFehler, null);
 
   // Ohne versenden: Rechnung bleibt abgeschlossen, letzter Fehler sagt es
-  await serienLauf(pool, { jetzt: uhr('2027-05-01'), log: stumm });
+  await serienLauf(pool, { jetzt: uhr('2027-05-01'), log: stumm, nurFirmen: firmen });
   const g2 = (await f.anfrage('GET', `/api/serien/${r.json().id}`)).json();
   assert.match(g2.letzterFehler, /abgeschlossen, aber der Versand/);
   assert.equal((await rechnungen(f.companyId)).filter((x) => x.status === 'erstellt').length, 2);
@@ -201,7 +201,7 @@ dbTest('Grenze erreicht: Lauf als Fehler mit freundlichem Text', async () => {
     data: vorlage(), name: 'Viel', intervall: 'monat', naechstesDatum: '2027-01-05', modus: 'abschliessen',
   });
   const id = r.json().id;
-  const e = await serienLauf(pool, { jetzt: uhr('2027-05-10'), log: stumm });
+  const e = await serienLauf(pool, { jetzt: uhr('2027-05-10'), log: stumm, nurFirmen: firmen });
   assert.ok(e.fehler >= 1);
   const g = (await f.anfrage('GET', `/api/serien/${id}`)).json();
   assert.equal(g.runCount, 3);
@@ -217,7 +217,7 @@ dbTest('Tarif ohne Serien: Serie wird übersprungen', async () => {
   const vorher = process.env.TARIFE_DURCHSETZEN;
   process.env.TARIFE_DURCHSETZEN = '1';
   try {
-    await serienLauf(pool, { jetzt: uhr('2027-01-06'), log: stumm });
+    await serienLauf(pool, { jetzt: uhr('2027-01-06'), log: stumm, nurFirmen: firmen });
     assert.equal((await f.anfrage('GET', '/api/serien')).statusCode, 402);
   } finally {
     if (vorher === undefined) delete process.env.TARIFE_DURCHSETZEN; else process.env.TARIFE_DURCHSETZEN = vorher;
@@ -239,7 +239,7 @@ dbTest('Jetzt erstellen, ändern, löschen, Eingaben', async () => {
   assert.equal(nochmal.statusCode, 409);
   assert.equal(nochmal.json().code, 'already_run');
   // Der Lauf heute erzeugt nichts mehr, schaltet aber weiter
-  await serienLauf(pool, { jetzt: new Date(), log: stumm });
+  await serienLauf(pool, { jetzt: new Date(), log: stumm, nurFirmen: firmen });
   let g = (await f.anfrage('GET', `/api/serien/${id}`)).json();
   assert.equal(g.runCount, 1);
   assert.ok(g.naechstesDatum > heute);

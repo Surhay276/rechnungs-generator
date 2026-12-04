@@ -88,7 +88,7 @@ export function mapZahlstatus(antwort) {
 
 /** GET /api/zahlstatus/:clientId/zahlungen. */
 export function mapZahlungen(antwort) {
-  const liste = Array.isArray(antwort?.zahlungen) ? antwort.zahlungen : [];
+  const liste = (Array.isArray(antwort?.zahlungen) ? antwort.zahlungen : []).filter((z) => !z?.deletedAt);
   return liste.map((z) => ({ id: text(z?.id), cent: ganz(z?.betragCent), datum: text(z?.datum), notiz: text(z?.notiz) }))
     .sort((a, b) => b.datum.localeCompare(a.datum));
 }
@@ -199,15 +199,16 @@ export function versandKoerper({ an, kopieAnMich, betreff, nachricht, anhang }) 
 
 /** GET /api/versand/rechnung/:clientId → Verlauf, neueste zuerst. */
 export function mapVerlauf(antwort) {
-  const liste = Array.isArray(antwort?.verlauf) ? antwort.verlauf : [];
+  // Server: { versand: [{ id, art, an, cc, betreff, ampel, status, fehler, automatisch, zeit }] }
+  const liste = Array.isArray(antwort?.versand) ? antwort.versand : (Array.isArray(antwort?.verlauf) ? antwort.verlauf : []);
   return liste.map((v) => ({
     id: text(v?.id),
-    art: v?.kind === 'erinnerung' ? 'erinnerung' : 'rechnung',
-    an: text(v?.recipient),
-    betreff: text(v?.subject),
+    art: (v?.art ?? v?.kind) === 'erinnerung' ? 'erinnerung' : 'rechnung',
+    an: text(v?.an ?? v?.recipient),
+    betreff: text(v?.betreff ?? v?.subject),
     ok: v?.status !== 'fehler',
-    zeit: text(v?.createdAt),
-    automatisch: ja(v?.automatic),
+    zeit: text(v?.zeit ?? v?.createdAt),
+    automatisch: ja(v?.automatisch ?? v?.automatic),
   })).sort((a, b) => b.zeit.localeCompare(a.zeit));
 }
 
