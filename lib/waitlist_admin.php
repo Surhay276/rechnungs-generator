@@ -11,7 +11,15 @@ const WLA_SESSION_TTL = 8 * 3600;
 
 /** Ist ein Zugang eingerichtet? */
 function wla_configured(array $cfg): bool {
-  return !empty($cfg['admin_pass_hash']) || strlen((string)($cfg['admin_password'] ?? '')) >= 12;
+  return wla_setup_state($cfg) === 'ok';
+}
+
+/** 'ok', 'short' (Passwort eingetragen, aber unter 12 Zeichen) oder 'missing'. */
+function wla_setup_state(array $cfg): string {
+  if (!empty($cfg['admin_pass_hash'])) { return 'ok'; }
+  $pw = (string)($cfg['admin_password'] ?? '');
+  if ($pw === '') { return 'missing'; }
+  return strlen($pw) >= 12 ? 'ok' : 'short';
 }
 
 function wla_password_ok(array $cfg, string $given): bool {
@@ -119,10 +127,13 @@ function wla_page(string $title, string $main): string {
 HTML;
 }
 
-function wla_login_html(string $csrf, string $error, bool $configured): string {
-  if (!$configured) {
+function wla_login_html(string $csrf, string $error, string $state): string {
+  if ($state !== 'ok') {
     // Bewusst ohne Datei- oder Schlüsselnamen (öffentlich erreichbar). Anleitung: Kopf dieser Datei.
-    $main = '<h1>Warteliste intern</h1><p class="lead">Der Zugang ist noch nicht eingerichtet.</p>';
+    $msg = $state === 'short'
+      ? 'Das eingetragene Passwort ist zu kurz. Es braucht mindestens 12 Zeichen.'
+      : 'Der Zugang ist noch nicht eingerichtet.';
+    $main = '<h1>Warteliste intern</h1><p class="lead">' . $msg . '</p>';
     return wla_page('Warteliste', $main);
   }
   $err = $error !== '' ? '<p class="form-status err" role="alert">' . wl_e($error) . '</p>' : '';

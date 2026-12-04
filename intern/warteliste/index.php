@@ -46,7 +46,7 @@ try {
     $okOther = $csrf !== '' && hash_equals($csrf, wl_str($_POST['csrf'] ?? '')) && wl_origin_ok($req, $cfg);
     if (!($okLogin || $okOther)) {
       http_response_code(403);
-      echo wla_login_html($csrf, 'Sitzung abgelaufen. Bitte lade die Seite neu.', wla_configured($cfg));
+      echo wla_login_html($csrf, 'Sitzung abgelaufen. Bitte lade die Seite neu.', wla_setup_state($cfg));
       exit;
     }
     if ($do === 'logout') {
@@ -78,7 +78,7 @@ try {
 
   if (!$loggedIn) {
     http_response_code($error !== '' ? 401 : 200);
-    echo wla_login_html($csrf, $error, wla_configured($cfg));
+    echo wla_login_html($csrf, $error, wla_setup_state($cfg));
     exit;
   }
 
