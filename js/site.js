@@ -13,17 +13,46 @@ themeBtn?.addEventListener('click', () => {
   syncThemeLabel();
 });
 
-// Mobiles Menü
+// Mobiles Menü: Fokus ins Menü beim Öffnen, Klick daneben schließt, Escape gibt den Fokus an den Knopf zurück
 const menuBtn = document.querySelector('[data-menu-toggle]');
 const nav = document.querySelector('[data-nav]');
+const menuLabels = {
+  de: ['Menü öffnen', 'Menü schließen'],
+  en: ['Open menu', 'Close menu'],
+  tr: ['Menüyü aç', 'Menüyü kapat'],
+}[(root.lang || 'de').slice(0, 2)] || ['Menü öffnen', 'Menü schließen'];
+const menuOpen = () => !!nav?.classList.contains('open');
 const setMenu = (open) => {
   nav?.classList.toggle('open', open);
   menuBtn?.setAttribute('aria-expanded', String(open));
-  menuBtn?.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+  menuBtn?.setAttribute('aria-label', menuLabels[open ? 1 : 0]);
 };
-menuBtn?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+menuBtn?.addEventListener('click', () => {
+  const open = !menuOpen();
+  setMenu(open);
+  // Das Menü steht im DOM vor dem Knopf, daher den Fokus auf den ersten Link setzen
+  if (open) requestAnimationFrame(() => nav?.querySelector('a')?.focus());
+});
 nav?.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !menuOpen()) return;
+  setMenu(false);
+  menuBtn?.focus();
+});
+document.addEventListener('click', (e) => {
+  if (menuOpen() && !nav.contains(e.target) && !menuBtn?.contains(e.target)) setMenu(false);
+});
+// Tab vom letzten Menülink zurück zum Knopf, Shift+Tab vom ersten Link ebenfalls
+nav?.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || !menuOpen() || !menuBtn || menuBtn.offsetParent === null) return;
+  const links = nav.querySelectorAll('a');
+  const first = links[0];
+  const last = links[links.length - 1];
+  if ((!e.shiftKey && document.activeElement === last) || (e.shiftKey && document.activeElement === first)) {
+    e.preventDefault();
+    menuBtn.focus();
+  }
+});
 
 // Linie unter dem Header beim Scrollen
 const header = document.querySelector('[data-header]');

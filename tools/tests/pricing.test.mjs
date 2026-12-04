@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGES = {
-  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['6,25 €', '8,99 €'], pro: ['12,50 €', '17,99 €'] },
-  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€6.25', '€8.99'], pro: ['€12.50', '€17.99'] },
-  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['6,25 €', '8,99 €'], pro: ['12,50 €', '17,99 €'] },
+  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['6,25 €', '8,99 €'], pro: ['12,50 €', '17,99 €'], save: '2 Monate gratis', b2b: 'zzgl. USt. · Angebot nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
+  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€6.25', '€8.99'], pro: ['€12.50', '€17.99'], save: '2 months free', b2b: 'Plus VAT · For businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
+  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['6,25 €', '8,99 €'], pro: ['12,50 €', '17,99 €'], save: '2 ay bedava', b2b: 'KDV hariç · Teklif yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
 };
 const read = (p) => readFileSync(join(ROOT, p, 'index.html'), 'utf8');
 
@@ -28,6 +28,17 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     for (const hl of ['de', 'en', 'tr', 'x-default']) assert.match(html, new RegExp(`hreflang="${hl}"`));
     assert.match(html, /<link rel="stylesheet" href="\/css\/pages\/preise\.css\?v=\d+">/);
     assert.match(html, /<script src="\/js\/pricing\.js\?v=\d+" defer><\/script>/);
+  });
+
+  test(`${lang}: Gründerpreis-Bedingung, B2B-Hinweis, Ersparnis, Landmarken`, () => {
+    const html = read(cfg.path);
+    assert.ok(html.includes(`<span class="save">${cfg.save}</span>`), 'Umschalter nennt 2 Monate gratis');
+    assert.ok(html.includes(cfg.b2b), 'Hinweis netto und nur für Unternehmen');
+    assert.ok(html.includes(cfg.founder), 'Gründerpreis-Bedingung wie auf der Warteliste');
+    assert.doesNotMatch(html, /ersten 100 Kunden|first 100 customers|İlk 100 müşteri/i);
+    const main = html.match(/<main[\s\S]*?<\/main>/)[0];
+    assert.doesNotMatch(main, /<aside\b/, 'kein aside in main');
+    assert.match(html, /aria-live="polite" data-period-live/);
   });
 
   test(`${lang}: Preise, Wartelisten-Links und JSON-LD`, () => {
@@ -90,6 +101,7 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       await page.locator('input[name="period"][value="monthly"]').check();
       assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'monthly');
       assert.ok(await plus.getByText(cfg.plus[1], { exact: true }).isVisible());
+      assert.match(await page.locator('[data-period-live]').textContent(), cfg.live, `${lang}: Preiswechsel wird angesagt`);
       assert.equal(await page.getAttribute('#plan-pro-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=pro&billing=monthly`);
       // Tastatur: Pfeiltaste wechselt zurück auf jährlich
       await page.locator('input[name="period"][value="monthly"]').focus();
@@ -106,6 +118,12 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
     assert.ok(await nojs.page.getByText('6,25 €', { exact: true }).first().isVisible());
     assert.ok(!(await nojs.page.locator('[data-period-switch]').isVisible()));
     await nojs.ctx.close();
+    // Zähler bei genau einer Anmeldung: Einzahl
+    for (const [lang, cfg] of Object.entries(PAGES)) {
+      const one = await open(browser, cfg.path, { count: '{"confirmed":1,"limit":100}' });
+      assert.equal((await one.page.locator('[data-founder-count]').textContent()).trim(), cfg.one, `${lang}: Einzahl`);
+      await one.ctx.close();
+    }
     // Zähler-Fehler: nichts anzeigen
     const fail = await open(browser, '/de/preise/', { count: '' });
     assert.ok(!(await fail.page.locator('[data-founder-count]').isVisible()));

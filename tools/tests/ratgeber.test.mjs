@@ -19,7 +19,9 @@ const PAGES = [
   '/de/ratgeber/', '/de/ratgeber/e-rechnungspflicht/', '/de/ratgeber/xrechnung-zugferd/', '/de/ratgeber/e-rechnung-empfangen/',
   '/de/ratgeber/pflichtangaben-rechnung/', '/de/ratgeber/kleinunternehmer/', '/de/ratgeber/gobd/',
   '/guide/', '/guide/e-invoicing-mandate/', '/guide/xrechnung-vs-zugferd/', '/guide/receiving-e-invoices/',
-  '/tr/rehber/', '/tr/rehber/e-fatura-zorunlulugu/',
+  '/guide/mandatory-invoice-details/', '/guide/small-business-scheme/', '/guide/gobd/',
+  '/tr/rehber/', '/tr/rehber/e-fatura-zorunlulugu/', '/tr/rehber/xrechnung-zugferd-farki/', '/tr/rehber/e-fatura-alma/',
+  '/tr/rehber/faturada-zorunlu-bilgiler/', '/tr/rehber/kucuk-isletme/', '/tr/rehber/gobd/',
 ];
 const LEGAL = ['/datenschutz.html', '/impressum.html'];
 const WIDTHS = [280, 320, 360, 390, 717, 820, 1180, 1280, 1920];
@@ -67,6 +69,23 @@ test('statische Prüfungen: Titel, Beschreibung, eine h1, JSON-LD, keine Gedanke
       for (const [, href] of html.matchAll(/href="(\/(?:de\/ratgeber|guide|tr\/rehber)\/[^"#]*)/g)) {
         assert.ok(fileFor(href), `${p}: Link ins Leere ${href}`);
       }
+    }
+  }
+});
+
+test('Übersetzungen: jeder Artikel hat DE, EN und TR, hreflang und Sprachumschalter gegenseitig', () => {
+  const articles = PAGES.filter((p) => !/^\/(?:de\/ratgeber|guide|tr\/rehber)\/$/.test(p));
+  const abs = (p) => (p.startsWith('/de/') ? 'https://saldwell.de' + p.slice(3) : 'https://saldwell.com' + p);
+  for (const p of articles) {
+    const html = readFileSync(fileFor(p), 'utf8');
+    const alts = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="(de|en|tr)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
+    assert.deepEqual(Object.keys(alts).sort(), ['de', 'en', 'tr'], `${p}: hreflang unvollständig`);
+    assert.ok(Object.values(alts).includes(abs(p)), `${p}: verweist nicht auf sich selbst`);
+    for (const [code, href] of Object.entries(alts)) {
+      const menu = html.match(new RegExp(`<a href="([^"]+)" hreflang="${code}" lang="${code}"`))[1];
+      assert.equal(menu, href, `${p}: Sprachumschalter ${code}`);
+      const other = readFileSync(fileFor(new URL(href).pathname.replace(/^(?!\/(?:guide|tr)\/)/, '/de')), 'utf8');
+      assert.match(other, new RegExp(`hreflang="${p.startsWith('/de/') ? 'de' : p.startsWith('/tr/') ? 'tr' : 'en'}" href="${abs(p)}"`), `${href}: kein Rückverweis auf ${p}`);
     }
   }
 });
@@ -126,6 +145,8 @@ test('Browser: Theme-Umschalter, Sprachumschalter und Inhaltsverzeichnis funktio
     await page.click('details.lang summary');
     const en = await page.getAttribute('.lang-menu a[hreflang="en"]', 'href');
     assert.equal(en, 'https://saldwell.com/guide/e-invoicing-mandate/');
+    const tr = await page.getAttribute('.lang-menu a[hreflang="tr"]', 'href');
+    assert.equal(tr, 'https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/');
     const tocLinks = await page.$$eval('.toc a', (as) => as.map((a) => a.getAttribute('href')));
     for (const h of tocLinks) assert.ok(await page.$(h), `Anker fehlt: ${h}`);
     // Tabelle (falls vorhanden) bei 280 px gestapelt und lesbar

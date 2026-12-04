@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Saldwell Plus ve Pro için bekleme listesi | Saldwell</title>
-  <meta name="description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.">
+  <meta name="description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Bekleme listesindeki ilk 100 onaylı kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://saldwell.com/tr/bekleme-listesi/">
   <link rel="alternate" hreflang="de" href="https://saldwell.de/warteliste/">
@@ -18,7 +18,7 @@
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="Saldwell">
   <meta property="og:title" content="Saldwell Plus ve Pro için bekleme listesi">
-  <meta property="og:description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.">
+  <meta property="og:description" content="Saldwell Plus ve Pro için bekleme listesine katıl. Bekleme listesindeki ilk 100 onaylı kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle.">
   <meta property="og:url" content="https://saldwell.com/tr/bekleme-listesi/">
   <meta property="og:image" content="https://saldwell.com/assets/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=3">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=15" defer></script>
-  <script src="/js/waitlist.js?v=6" defer></script>
+  <script src="/js/waitlist.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">İçeriğe geç</a>
@@ -77,7 +77,7 @@
       <div class="wrap wl-grid">
         <div class="wl-intro">
           <h1 id="wl-h1" class="wl-title">Kurucu fiyatını kaçırma.</h1>
-          <p class="lead">İlk 100 kişi kalıcı olarak daha az öder. Bugün katıl, sonra karar ver.</p>
+          <p class="lead">İlk 100 onaylı kayıt kalıcı olarak daha az öder. Bugün katıl, sonra karar ver.</p>
           <div class="wl-founder">
             <div class="wl-offer" data-offer="plus-yearly">
               <p class="wl-offer-label">Plus için kurucu fiyatı</p>
@@ -132,8 +132,8 @@
           <p class="wl-nojs-error" id="fehler-method" role="alert">Maalesef olmadı. Lütfen daha sonra tekrar dene ya da kontakt@saldwell.com adresine yaz.</p>
           <input type="hidden" name="lang" value="tr">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <div class="field"><label for="wl-name">Ad soyad</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
-          <div class="field"><label for="wl-mail">E-posta</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
+          <div class="field"><label for="wl-name">Ad soyad</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="wl-name-err"><p class="form-status err" id="wl-name-err" data-field-error="name"></p></div>
+          <div class="field"><label for="wl-mail">E-posta</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="wl-mail-err"><p class="form-status err" id="wl-mail-err" data-field-error="email"></p></div>
           <fieldset class="wl-choice" data-wl-plan>
             <legend>Hangi plan ilgini çekiyor?</legend>
             <div class="wl-opts">
@@ -149,7 +149,8 @@
               <label class="wl-opt"><input type="radio" name="billing" value="monthly"><span>Aylık</span></label>
             </div>
           </fieldset>
-          <label class="check"><input type="checkbox" name="consent" value="1" required><span>Evet, başlangıç ve kurucu fiyatı hakkında bana e-posta gönderin. İstediğim zaman çıkabilirim. <a href="/tr/gizlilik/#warteliste">Gizlilik</a></span></label>
+          <label class="check"><input type="checkbox" name="consent" value="1" required aria-describedby="wl-consent-err"><span>Evet, başlangıç ve kurucu fiyatı hakkında bana e-posta gönderin. İstediğim zaman çıkabilirim. <a href="/tr/gizlilik/#warteliste">Gizlilik</a></span></label>
+          <p class="form-status err" id="wl-consent-err" data-field-error="consent"></p>
           <button class="btn btn-primary btn-lg" type="submit" data-full-label="Listeye katıl">Kurucu fiyatını al</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>
@@ -163,7 +164,7 @@
           <article class="wl-plan wl-plan-main"><h3>Plus</h3><p class="wl-plan-price">Ayda 8,99 € ya da yılda 74,99 €</p><p class="wl-plan-for">Zaman kazanmak isteyen serbest çalışanlar için.</p><ul class="plan-list"><li>Doğrudan e-postayla gönder</li><li>Kimin ödediğini gör</li><li>Teklifler ve otomatik hatırlatmalar</li><li>8 yıl güvenli çevrimiçi arşiv</li></ul></article>
           <article class="wl-plan"><h3>Pro</h3><p class="wl-plan-price">Ayda 17,99 € ya da yılda 149,99 €</p><p class="wl-plan-for">Ekipler ve birden fazla firma için.</p><ul class="plan-list"><li>Plus’taki her şey</li><li>3 kullanıcıya ve 3 firmaya kadar</li><li>Mali müşavirin için erişim</li><li>Otomatik ödeme hatırlatmaları</li></ul></article>
         </div>
-        <p class="wl-vat">Tüm fiyatlara KDV eklenir. Aylık iptal edilebilir.</p>
+        <p class="wl-vat">Tüm fiyatlara KDV eklenir · Teklif yalnızca işletmeler için. Aylık iptal edilebilir.</p>
       </div>
     </section>
 
@@ -180,7 +181,7 @@
           </details>
           <details>
             <summary>Kurucu fiyatı nasıl işliyor?</summary>
-            <p>E-posta adresini onaylayan ilk 100 kayıt Plus’ı ayda 2,99 €’ya, Pro’yu ayda 3,99 €’ya alır (yıllık ödeme; aylık ödemede 3,99 € ve 4,99 €), kalıcı olarak. Biri listeden çıkarsa sıradaki kayıt yer kazanır.</p>
+            <p>Bekleme listesindeki ilk 100 onaylı kayıt Plus’ı ayda 2,99 €’ya, Pro’yu ayda 3,99 €’ya alır (yıllık ödeme; aylık ödemede 3,99 € ve 4,99 €), kalıcı olarak. E-postamızdaki bağlantıya tıkladığında kaydın onaylanır. Biri listeden çıkarsa sıradaki kayıt yer kazanır.</p>
           </details>
           <details>
             <summary>E-posta adresime ne olacak?</summary>

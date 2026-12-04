@@ -1,10 +1,40 @@
-// Sprache der App nach Domain: saldwell.de → Deutsch (Original), sonst (saldwell.com) → Englisch.
+// Sprache der App: Deutsch (Original) oder Englisch. Reihenfolge:
+// 1. ?lang=de|en in der Adresse (wird gemerkt), 2. gemerkte Wahl, 3. Herkunft: kommt man von einer
+// deutschen Seite (/de/… oder z. B. /impressum.html), Deutsch (wird gemerkt), 4. Domain: saldwell.de → Deutsch,
+// sonst Englisch (auch von /tr/, die App gibt es nur auf Deutsch und Englisch).
 // Übersetzt nur die Bedienoberfläche. Die Rechnung selbst (#preview, PDF, E-Rechnung) bleibt Deutsch,
-// weil sie nach deutschem Recht ausgestellt wird. Überschreiben zum Testen: ?lang=en oder ?lang=de.
+// weil sie nach deutschem Recht ausgestellt wird.
 (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  const host = location.hostname;
-  const lang = q === 'en' || q === 'de' ? q : (/saldwell\.de$/i.test(host) ? 'de' : (/saldwell\.com$/i.test(host) ? 'en' : 'de'));
+  const KEY = 'saldwell:app-lang';
+  const ok = (v) => v === 'de' || v === 'en';
+  const remember = (v) => { try { localStorage.setItem(KEY, v); } catch { /* ignorieren */ } };
+  const fromReferrer = () => {
+    try {
+      const r = new URL(document.referrer);
+      if (r.hostname !== location.hostname && !/(^|\.)saldwell\.(com|de)$/i.test(r.hostname)) return null;
+      if (/^saldwell\.de$/i.test(r.hostname)) return 'de';
+      return /^\/de(\/|$)/.test(r.pathname) || /^\/(?!index\.html$)[^/]+\.html$/.test(r.pathname) ? 'de' : null;
+    } catch { return null; }
+  };
+  const pick = () => {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (ok(q)) { remember(q); return q; }
+    try { const saved = localStorage.getItem(KEY); if (ok(saved)) return saved; } catch { /* ignorieren */ }
+    const ref = fromReferrer();
+    if (ref) { remember(ref); return ref; }
+    return /saldwell\.de$/i.test(location.hostname) ? 'de' : (/saldwell\.com$/i.test(location.hostname) ? 'en' : 'de');
+  };
+  const lang = pick();
+  // Umschalter im Footer zeigt auf die jeweils andere Sprache
+  const other = lang === 'en' ? 'de' : 'en';
+  const setSwitch = () => {
+    const a = document.getElementById('app-lang');
+    if (!a) return;
+    a.href = `?lang=${other}`; a.lang = other; a.hreflang = other;
+    a.textContent = other === 'de' ? 'Deutsch' : 'English';
+    a.setAttribute('data-no-i18n', '');
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setSwitch); else setSwitch();
   if (lang !== 'en') return;
   document.documentElement.lang = 'en';
 
@@ -65,11 +95,13 @@
     'Wird automatisch gespeichert.': 'Saved automatically.', 'Wird automatisch hochgezählt.': 'Counts up automatically.', 'Währung': 'Currency', 'XML-Datei nach EN 16931 für Behörden und Rechnungsportale.': 'XML file under EN 16931 for authorities and invoice portals.',
     'Zahlung': 'Payment', 'Zahlung & Texte': 'Payment & texts', 'Zahlung innerhalb von … Tagen': 'Payment within … days', 'Zahlungsfrist': 'Payment terms', 'Zeitraum': 'Period', 'Zoom der Vorschau': 'Preview zoom', 'Zurück': 'Back', 'Zusätzliche Beschreibung': 'Additional description',
     'e. K. (eingetragener Kaufmann)': 'e. K. (registered merchant)', 'e. V. (Verein)': 'e. V. (association)',
-    'festgeschrieben und kann nicht mehr geändert oder gelöscht werden. PDF und E-Rechnung werden dabei als Original in diesem Browser abgelegt. Korrekturen laufen über eine Stornorechnung.': 'locked and can no longer be changed or deleted. The PDF and e-invoice are stored as originals in this browser. Corrections are made with a cancellation invoice.',
+    'festgeschrieben und kann nicht mehr geändert oder gelöscht werden. PDF und E-Rechnung werden dabei als Original in diesem Browser abgelegt. Korrekturen laufen über eine Stornorechnung.': 'is locked and can no longer be changed or deleted. The PDF and e-invoice are stored as originals in this browser. Corrections are made with a cancellation invoice.',
     'nur für die E-Rechnung nötig': 'only needed for e-invoices', 'nötig bei Reverse-Charge und EU-Lieferungen': 'needed for reverse charge and EU deliveries', 'optional': 'optional', 'vom': 'dated',
     'z. B. Amtsgericht Charlottenburg': 'e.g. Amtsgericht Charlottenburg', 'z. B. Hauptstraße 5': 'e.g. 5 High Street', 'z. B. Musterstraße 12': 'e.g. 12 Sample Street', 'z. B. Steuerfreie Heilbehandlung nach § 4 Nr. 14 UStG': 'e.g. VAT-exempt medical treatment under § 4 No. 14 UStG',
     'z. B. Webdesign Startseite': 'e.g. Website homepage design', '{JJJJ} Jahr, {MM} Monat, {NR} laufende Nummer.': '{JJJJ} year, {MM} month, {NR} running number.',
-    '· Alle Daten bleiben lokal in deinem Browser. Nur für Adressvorschläge wird der getippte Adresstext abgefragt.': '· All data stays in your browser. Only the typed address text is looked up for address suggestions.',
+    '· Alle Daten bleiben lokal in deinem Browser.': '· All data stays in your browser.',
+    'Impressum': 'Imprint', 'Datenschutz': 'Privacy', 'Nutzungsbedingungen': 'Terms', 'Kontakt': 'Contact',
+    'Die App fragt nur diese Dienste ab: den getippten Adresstext bei Photon (komoot) für Adressvorschläge, die PLZ bei der OpenPLZ API für den Ort und bei Fremdwährung Währung und Datum bei Frankfurter (EZB-Kurse). Deinen Standort, auf ca. 1 km gerundet, nur wenn du ihn freigibst.': 'The app only contacts these services: Photon (komoot) with the typed address text for address suggestions, OpenPLZ API with the postcode for the city, and for foreign currencies Frankfurter (ECB rates) with currency and date. Your location, rounded to about 1 km, only if you allow it.',
     'Ändern': 'Change', 'Änderungen gelten für alle offenen Rechnungen.': 'Changes apply to all open invoices.', 'Öffentlicher Auftraggeber': 'Public-sector customer', 'Übernehmen': 'Apply', '＋ Neuer Kunde': '＋ New customer', 'Öffnen': 'Open', 'Rückgängig': 'Undo',
     'Achtung: Das gespeicherte Original stimmt nicht mehr mit seiner Prüfsumme überein.': 'Warning: the stored original no longer matches its checksum.', 'Aus der Kundenliste entfernt': 'Removed from customer list',
     'Ausfuhrlieferungen gehen nur an Kunden außerhalb der EU.': 'Export deliveries only go to customers outside the EU.', 'Bitte ein Bild im Format PNG, JPG, SVG oder WebP wählen.': 'Please choose a PNG, JPG, SVG or WebP image.',
@@ -138,7 +170,8 @@
     mo.takeRecords(); busy = false;
   });
   const start = () => {
-    document.title = 'Saldwell · Create invoices and e-invoices';
+    document.title = 'Saldwell · Free invoice generator';
+    document.querySelectorAll('a[data-en-href]').forEach((a) => { a.href = a.dataset.enHref; });
     walk(document.body);
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   };

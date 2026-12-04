@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = Path(__file__).resolve().parent / 'content'
 SITE = 'https://saldwell.com'
+SITE_DE = 'https://saldwell.de'  # deutsche Seiten laufen unter saldwell.de ohne /de/
 DATE = '2026-12-04'
 CSS_V = 4
 
@@ -79,6 +80,13 @@ L = {
   },
 }
 LANG_NAMES = [('de', 'Deutsch', 'de'), ('en', 'English', 'gb'), ('tr', 'Türkçe', 'tr')]
+
+
+def url(path: str) -> str:
+  """Absolute Adresse: /de/… liegt unter saldwell.de (ohne /de), alles andere unter saldwell.com."""
+  if path == '/de/' or path.startswith('/de/'):
+    return SITE_DE + path[3:]
+  return SITE + path
 
 
 def esc(s: str) -> str:
@@ -143,7 +151,7 @@ def header(lang: str, alts: dict) -> str:
   nav = ''.join(f'<li><a href="{h}">{esc(t)}</a></li>' for t, h in c['nav'])
   langs = []
   for code, name, flag in LANG_NAMES:
-    href = SITE + alts.get(code, L[code]['hub'])
+    href = url(alts.get(code, L[code]['hub']))
     cur = ' aria-current="true"' if code == lang else ''
     langs.append(f'<li><a href="{href}" hreflang="{code}" lang="{code}"{cur}><img src="/assets/img/flag-{flag}.svg" alt="" width="20" height="14">{name}</a></li>')
   return f'''  <header class="site-header" data-header>
@@ -221,12 +229,12 @@ def page(m: dict, body_main: str, ld: list) -> str:
   lang = m['lang']
   c = L[lang]
   alts = m.get('alt', {lang: m['path']})
-  links = [f'<link rel="canonical" href="{SITE}{m["path"]}">']
+  links = [f'<link rel="canonical" href="{url(m["path"])}">']
   for code in ('de', 'en', 'tr'):
     if code in alts:
-      links.append(f'<link rel="alternate" hreflang="{code}" href="{SITE}{alts[code]}">')
+      links.append(f'<link rel="alternate" hreflang="{code}" href="{url(alts[code])}">')
   xdef = alts.get('en', alts.get(lang))
-  links.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}{xdef}">')
+  links.append(f'<link rel="alternate" hreflang="x-default" href="{url(xdef)}">')
   link_html = '\n  '.join(links)
   return f'''<!doctype html>
 <html lang="{lang}">
@@ -245,7 +253,7 @@ def page(m: dict, body_main: str, ld: list) -> str:
   <meta property="og:site_name" content="Saldwell">
   <meta property="og:title" content="{esc(m.get('og_title', m['h1']))}">
   <meta property="og:description" content="{esc(m['description'])}">
-  <meta property="og:url" content="{SITE}{m['path']}">
+  <meta property="og:url" content="{url(m['path'])}">
   <meta property="og:image" content="{SITE}/assets/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -280,7 +288,7 @@ def crumbs(lang: str, items: list[tuple[str, str]]) -> tuple[str, dict]:
       lis.append(f'<li><a href="{href}">{esc(name)}</a></li>')
   nav = f'<nav class="crumbs" aria-label="{esc(c["crumb_label"])}"><ol>{"".join(lis)}</ol></nav>'
   ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-    {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + h} for i, (n, h) in enumerate(items)]}
+    {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': url(h)} for i, (n, h) in enumerate(items)]}
   return nav, ld
 
 
@@ -372,8 +380,8 @@ def build_article(m: dict, by_slug: dict) -> str:
   </main>'''
   ld = [{
     '@context': 'https://schema.org', '@type': 'Article', 'headline': strip_tags(m['h1']), 'description': m['description'],
-    'inLanguage': lang, 'datePublished': DATE, 'dateModified': DATE, 'url': SITE + m['path'],
-    'mainEntityOfPage': {'@type': 'WebPage', '@id': SITE + m['path']}, 'image': SITE + '/assets/img/og.png',
+    'inLanguage': lang, 'datePublished': DATE, 'dateModified': DATE, 'url': url(m['path']),
+    'mainEntityOfPage': {'@type': 'WebPage', '@id': url(m['path'])}, 'image': SITE + '/assets/img/og.png',
     'author': {'@type': 'Person', 'name': c['author'], 'url': SITE + '/impressum.html'}, 'publisher': publisher(),
   }, crumb_ld]
   if faq:
@@ -406,9 +414,9 @@ def build_hub(m: dict, articles: list[dict]) -> str:
   </main>'''
   ld = [{
     '@context': 'https://schema.org', '@type': 'CollectionPage', 'name': strip_tags(m['h1']), 'description': m['description'],
-    'inLanguage': lang, 'url': SITE + m['path'], 'dateModified': DATE, 'publisher': publisher(),
+    'inLanguage': lang, 'url': url(m['path']), 'dateModified': DATE, 'publisher': publisher(),
     'mainEntity': {'@type': 'ItemList', 'itemListElement': [
-      {'@type': 'ListItem', 'position': i + 1, 'url': SITE + a['path'], 'name': a['card_title']} for i, a in enumerate(articles)]},
+      {'@type': 'ListItem', 'position': i + 1, 'url': url(a['path']), 'name': a['card_title']} for i, a in enumerate(articles)]},
   }, crumb_ld]
   return page(m, nbsp(main), ld)
 

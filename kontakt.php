@@ -23,6 +23,20 @@ function done(bool $ok, string $code, int $status = 200): void {
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { done(false, 'method', 405); }
 
+// Herkunft prüfen (gegen fremde Seiten, die das Formular absenden). Origin zählt vor Referer.
+// Fehlen beide, wird durchgelassen: manche Datenschutz-Einstellungen entfernen sie.
+function origin_ok(): bool {
+  $hosts = ['saldwell.com', 'www.saldwell.com', 'saldwell.de', 'www.saldwell.de'];
+  foreach (['HTTP_ORIGIN', 'HTTP_REFERER'] as $h) {
+    $v = (string)($_SERVER[$h] ?? '');
+    if ($v === '') { continue; }
+    $host = parse_url($v, PHP_URL_HOST);
+    return is_string($host) && in_array(strtolower($host), $hosts, true) && parse_url($v, PHP_URL_SCHEME) === 'https';
+  }
+  return true;
+}
+if (!origin_ok()) { done(false, 'origin', 403); }
+
 // Spam-Falle: echte Menschen sehen dieses Feld nicht.
 if (trim((string)($_POST['website'] ?? '')) !== '') { done(true, 'ok'); }
 
