@@ -1,8 +1,8 @@
 <?php
-// Kontaktformular: leitet die Nachricht per E-Mail an Saldwell weiter. Es wird nichts gespeichert.
+// Kontaktformular: leitet die Nachricht per E-Mail an contact@saldwell.com weiter. Es wird nichts gespeichert.
 declare(strict_types=1);
 
-const TO = 'service@surhay.de';
+const TO = 'contact@saldwell.com';
 const FROM = 'no-reply@saldwell.com';
 
 $lang = in_array($_POST['lang'] ?? '', ['de', 'en', 'tr'], true) ? $_POST['lang'] : 'de';
@@ -50,10 +50,15 @@ $subject = '=?UTF-8?B?' . base64_encode('Kontaktformular saldwell.com: ' . mb_su
 $body = "Neue Nachricht über das Kontaktformular auf saldwell.com\n\n"
   . "Name: {$name}\nE-Mail: {$email}\nSprache: {$lang}\nZeit: " . date('d.m.Y H:i') . "\n"
   . "Datenschutz bestätigt: ja\n\n{$message}\n";
+require_once __DIR__ . '/lib/mail.php';
 $cfgFile = __DIR__ . '/kontakt-config.php';
 $cfg = is_file($cfgFile) ? (include $cfgFile) : null;
 
-if (is_array($cfg) && !empty($cfg['smtp_user']) && !empty($cfg['smtp_pass'])) {
+if (saldwell_mail_config() !== null) {
+  // Versand über die Hostinger Mail API aus dem Saldwell-Postfach (signiert, kein Passwort im Code)
+  $plain = saldwell_with_signature("Antworten bitte an: {$email}\n\n" . $body);
+  $sent = saldwell_mail_send(saldwell_inbox(), 'Kontaktformular saldwell.com: ' . mb_substr($name, 0, 60), $plain, null, 'Saldwell Kontaktformular');
+} elseif (is_array($cfg) && !empty($cfg['smtp_user']) && !empty($cfg['smtp_pass'])) {
   // Versand über das Hostinger-Postfach (SMTP mit Anmeldung, von Hostinger signiert)
   $from = $cfg['smtp_user'];
   $headers = "From: Saldwell Kontakt <{$from}>\r\nReply-To: {$email}\r\nTo: " . TO . "\r\nSubject: {$subject}\r\n"
