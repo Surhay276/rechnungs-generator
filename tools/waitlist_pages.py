@@ -270,7 +270,7 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=27">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=5">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=6">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script src="/js/waitlist.js?v=7" defer></script>
@@ -411,10 +411,10 @@ def form_page(lang):
     errs = "\n".join(f'          <p class="wl-nojs-error" id="fehler-{code}" role="alert">{escape(msgs[key])}</p>' for code, key in NOJS_ERRORS.items())
     count_msgs = {"count": t["count"], "full": t["count_full"]}
     perks = "".join(f'<li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>{escape(x)}</li>' for x in t["perks"])
-    faq = "\n".join(f"""          <details>
-            <summary>{escape(q)}</summary>
-            <p>{escape(a)}</p>
-          </details>""" for q, a in t["faq"])
+    faq = "\n".join(f"""            <details>
+              <summary>{escape(q)}</summary>
+              <p>{escape(a)}</p>
+            </details>""" for q, a in t["faq"])
     offers = offer_blocks(lang, t)
     body = f"""
   <main id="main">
@@ -465,10 +465,12 @@ def form_page(lang):
       <div class="wrap faq-grid">
         <div>
           <h2 id="wl-faq-h">{escape(t['faq_h'])}</h2>
-          <p class="wl-free"><a class="btn btn-ghost" href="/app/">{escape(t['free_cta'])} {ARROW}</a></p>
         </div>
-        <div class="faq">
+        <div>
+          <div class="faq">
 {faq}
+          </div>
+          <p class="section-more"><a class="text-link" href="/app/">{escape(t['free_cta'])}</a></p>
         </div>
       </div>
     </section>
