@@ -1,0 +1,31 @@
+/* Umzug auf der Konto-Übersicht (Abschnitt #umzug-karte in konto/index.html):
+   Sicherung der Gratis-App und Kunden-CSV aus sevdesk/Lexware. Ergänzt konto.css und uebersicht.css,
+   wirkt nur innerhalb von #umzug-karte. Auf dem Handy: große Tippflächen, Knöpfe über die ganze Breite. */
+
+#umzug-karte .u-schritt { gap: 10px; }
+#umzug-karte .u-ergebnis { margin-top: 4px; }
+#umzug-karte .u-zahlen dd { font-weight: 600; }
+/* Erfolg und Fehler ruhig in der Karte, ohne Animation beim Ersetzen */
+#umzug-karte .u-ergebnis .k-erfolg, #umzug-karte .u-ergebnis .k-fehler { margin: 0; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  #umzug-karte .k-knopf--klein { min-height: 44px; }
+}
+
+/* Zwei Spalten erst, wenn die Vorschau der Kunden daneben Platz hat */
+@media (max-width: 900px) {
+  #umzug-karte .u-umzug { grid-template-columns: minmax(0, 1fr); }
+  #umzug-karte .u-tabelle td { overflow-wrap: break-word; }
+}
+
+@media (max-width: 640px) {
+  #umzug-karte .u-umzug { gap: 12px; }
+  #umzug-karte .u-schritt { padding: 16px 14px; }
+  /* Datei wählen und Übernehmen über die ganze Breite, Abbrechen darunter */
+  #umzug-karte .u-datei { width: 100%; }
+  #umzug-karte .u-ergebnis .k-aktionen { flex-direction: column; gap: 8px; }
+  #umzug-karte .u-ergebnis .k-aktionen > .k-knopf { width: 100%; }
+  /* Vorschau der Kunden: Karten mit etwas Luft */
+  #umzug-karte .u-tabelle--klein tr { padding: 10px 0; gap: 2px; }
+  #umzug-karte .u-tabelle--klein td { overflow-wrap: anywhere; }
+}
