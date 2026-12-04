@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Angebote · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/angebote.css">
+  <script type="module" src="/konto/js/angebote.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="an-email" id="email"></span>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
+    </div>
+  </header>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Angebote werden geladen …</p>
+
+    <section class="k-karte an-karte" id="bereich" aria-labelledby="titel" hidden>
+      <div class="an-kopfzeile">
+        <div class="k-kartenkopf">
+          <h1 class="k-titel" id="titel">Angebote</h1>
+          <p class="k-unter" id="zusammenfassung">Schreib ein Angebot, schick es raus und mach mit einem Klick eine Rechnung daraus.</p>
+        </div>
+        <a class="k-knopf k-knopf--zweit k-knopf--klein an-neu" href="/">
+          <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Neues Angebot
+        </a>
+      </div>
+
+      <div class="an-leer" id="leer" hidden>
+        <span class="an-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
+        <p class="k-text" id="leer-text">Noch keine Angebote. Füll im Editor alles aus wie bei einer Rechnung und tipp oben auf die drei Punkte: „Als Angebot speichern“.</p>
+      </div>
+      <div id="plan" hidden></div>
+
+      <ul class="an-liste" id="liste" aria-labelledby="titel"></ul>
+    </section>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <dialog class="an-dialog" id="versand" aria-labelledby="versand-titel">
+    <form class="k-formular" id="versand-form" method="dialog" novalidate>
+      <div class="k-kartenkopf">
+        <h2 class="an-dialog-titel" id="versand-titel">Angebot senden</h2>
+        <p class="k-klein" id="versand-unter"></p>
+      </div>
+      <div class="k-feld">
+        <label class="k-label" for="versand-an">An</label>
+        <input class="k-eingabe" id="versand-an" name="an" type="email" inputmode="email" autocomplete="email" required aria-describedby="versand-an-hinweis">
+        <p class="k-feld-hinweis" id="versand-an-hinweis" aria-live="polite"></p>
+      </div>
+      <div class="k-feld">
+        <label class="k-label" for="versand-betreff">Betreff <span class="k-optional">optional</span></label>
+        <input class="k-eingabe" id="versand-betreff" name="betreff" type="text" maxlength="200" autocomplete="off">
+      </div>
+      <div class="k-feld">
+        <label class="k-label" for="versand-nachricht">Nachricht <span class="k-optional">optional</span></label>
+        <textarea class="k-eingabe an-textfeld" id="versand-nachricht" name="nachricht" rows="5" maxlength="5000"></textarea>
+        <p class="k-feld-hinweis">Das Angebot hängt als PDF an.</p>
+      </div>
+      <label class="k-haken"><input type="checkbox" id="versand-kopie" name="kopieAnMich"><span>Kopie an mich</span></label>
+      <p class="k-klein an-dialog-meldung" id="versand-meldung" role="alert"></p>
+      <div class="an-dialog-knoepfe">
+        <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="versand-abbrechen">Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--klein" id="versand-los">Senden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

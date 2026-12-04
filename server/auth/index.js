@@ -137,6 +137,8 @@ export async function kontoPlugin(app, opts = {}) {
   // CSRF: schreibende API-Anfragen nur vom eigenen Origin
   app.addHook('onRequest', async (request) => {
     if (!SCHREIBEND.has(request.method) || !request.url.startsWith('/api/')) return;
+    // Ausnahme: Zeitplan-Anstoß von außen (Cron), ohne Cookie, nur mit geheimem Token (server/app.js)
+    if (request.method === 'POST' && request.url.split('?')[0] === '/api/intern/zeitplan') return;
     let herkunft = request.headers.origin;
     if (!herkunft || herkunft === 'null') {
       const referer = request.headers.referer;

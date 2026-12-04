@@ -2,8 +2,14 @@
 // (server/konto-seiten.js fügt die Skriptzeile in die Antwort ein, web/ bleibt unverändert).
 // Angemeldet: gleicht den Speicherstand der App (localStorage 'rechnungen:v3') mit der Cloud ab.
 // Nicht angemeldet: kleiner Link "Anmelden" unten rechts.
+// Phase F (bruecke-plus.js): Prüf-Ampel, „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und
+// Angebote im Editor (?angebot=<id>); Angebote gehen an /api/angebote, nie an /api/rechnungen.
 import { api, ApiFehler } from './api.js';
 import { originaleHochladen } from './originale-upload.js';
+import {
+  ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus,
+} from './bruecke-plus.js';
+import { angebotAenderungen } from './angebote-editor.js';
 import {
   STORE_KEY, CLOUD_KEY, ladeZustand, brauchtDetails, mischeCloud, ermittleAenderungen,
 } from './sync-logik.js';
@@ -39,7 +45,7 @@ function el(tag, eigenschaften = {}, kinder = []) {
 
 function ladeStil() {
   if (document.querySelector('link[data-saldwell-bruecke]')) return;
-  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=1', 'data-saldwell-bruecke': '' });
+  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=2', 'data-saldwell-bruecke': '' });
   document.head.append(link);
 }
 
@@ -183,13 +189,14 @@ function darfNeuLaden() {
 
 function entferneParameter() {
   const url = new URL(location.href);
-  if (!url.searchParams.has('rechnung')) return;
+  if (!url.searchParams.has('rechnung') && !url.searchParams.has('angebot')) return;
   url.searchParams.delete('rechnung');
+  url.searchParams.delete('angebot');
   history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
 // ---------- Laden aus der Cloud ----------
-async function ladeAusCloud() {
+async function ladeAusCloud(nutzer) {
   const { store } = leseStore();
   if (!store) return false;
   const [liste, kunden, firma] = await Promise.all([
@@ -207,7 +214,11 @@ async function ladeAusCloud() {
   }, gemerkt);
   gemerkt = ergebnis.gemerkt;
   let { geaendert } = ergebnis;
-  const neu = ergebnis.store;
+  let neu = ergebnis.store;
+
+  // ?angebot=<id>: Angebot zum Bearbeiten in den Editor legen; nicht mehr offene Angebote aufräumen
+  const plus = await angeboteVorbereiten(neu, { api, nutzer, angebot: new URL(location.href).searchParams.get('angebot') });
+  if (plus.geaendert) { neu = plus.store; geaendert = true; }
 
   // ?rechnung=<id>: diese Rechnung im Editor öffnen
   const gewuenscht = new URL(location.href).searchParams.get('rechnung');
@@ -216,8 +227,8 @@ async function ladeAusCloud() {
       neu.currentId = gewuenscht;
       geaendert = true;
     }
-    entferneParameter();
   }
+  entferneParameter();
   merke();
 
   if (geaendert && darfNeuLaden()) {
@@ -348,8 +359,10 @@ async function abgleich() {
   if (!store || text === letzterText) return;
   laeuft = true;
   try {
-    const a = ermittleAenderungen(store, gemerkt);
-    const anzahl = a.rechnungen.length + a.kunden.length + a.loeschen.rechnungen.length + a.loeschen.kunden.length + (a.einstellungen ? 1 : 0);
+    // Angebote, die gerade im Editor liegen, sind keine Rechnungen: eigener Weg nach /api/angebote
+    const a = ermittleAenderungen(nurRechnungen(store), gemerkt);
+    const angebote = angebotAenderungen(store, aktuellesRegister()).length;
+    const anzahl = a.rechnungen.length + a.kunden.length + a.loeschen.rechnungen.length + a.loeschen.kunden.length + (a.einstellungen ? 1 : 0) + angebote;
     if (anzahl) zeigeAbzeichen('speichert');
     let alles = true;
     // Einstellungen und Kunden zuerst, dann Rechnungen
@@ -360,6 +373,11 @@ async function abgleich() {
       ...a.rechnungen.map((r) => () => ladeRechnungHoch(r)),
       ...a.loeschen.kunden.map((id) => () => loesche('kunden', id)),
       ...a.loeschen.rechnungen.map((id) => () => loesche('rechnungen', id)),
+      ...(angebote ? [async () => {
+        const r = await angeboteHochladen(store, api);
+        if (r === 'gestoppt') { gestoppt = true; return false; }
+        return r;
+      }] : []),
     ];
     for (const schritt of schritte) {
       if (gestoppt || pausiert()) { alles = false; break; }
@@ -416,13 +434,16 @@ async function start() {
   try { gemerkt = ladeZustand(localStorage.getItem(CLOUD_KEY), ich.user.id); } catch { gemerkt = ladeZustand(null, ich.user.id); }
   // Wegen einer Grenze (Monat oder Entwürfe) abgelehnte Rechnungen bei jedem Seitenaufruf einmal neu versuchen
   for (const g of Object.values(gemerkt.rechnungen)) if (g.limit) { g.h = null; delete g.limit; }
+  // Angebote im Speicherstand kennen, bevor irgendetwas hochgeladen wird
+  ladeAngebotsRegister(ich.user.id);
 
   try {
-    if (await ladeAusCloud()) return; // Seite lädt neu
+    if (await ladeAusCloud(ich.user.id)) return; // Seite lädt neu
   } catch (err) {
     if (err instanceof ApiFehler && (err.status === 401 || err.status === 403)) { zeigeAbzeichen('lokal'); return; }
     zeigeAbzeichen('offline');
   }
+  startePlus({ api, leseStore, gemerkt: () => gemerkt });
   await abgleich();
   setInterval(abgleich, TAKT_MS);
   originaleAbgleich();

@@ -15,8 +15,13 @@ export const ZEITLIMITS = Object.freeze({
 });
 
 // Prüft die Nachricht vor dem Versand (keine Header-Injektion über Zeilenumbrüche).
+// Optional (Phase F): cc, replyTo (je eine Adresse), fromName (Anzeigename, z. B. "Muster GmbH über Saldwell"),
+// attachments: [{ filename, content: Buffer, contentType }] (höchstens 5, zusammen höchstens 15 MB).
+const MAX_ANHAENGE = 5;
+const MAX_ANHANG_BYTES = 15 * 1024 * 1024;
+const adresseOk = (a) => typeof a === 'string' && a.includes('@') && !/[\r\n,;<>]/.test(a) && a.length <= 320;
 function pruefeNachricht(n) {
-  const { to, subject, text, html } = n || {};
+  const { to, subject, text, html, cc, replyTo, fromName, attachments } = n || {};
   if (typeof to !== 'string' || !to.includes('@') || /[\r\n]/.test(to) || to.length > 320) {
     throw new TypeError('E-Mail: ungültiger Empfänger');
   }
@@ -25,7 +30,44 @@ function pruefeNachricht(n) {
   }
   if (typeof text !== 'string' || !text) throw new TypeError('E-Mail: Text fehlt');
   if (html !== undefined && typeof html !== 'string') throw new TypeError('E-Mail: HTML muss Text sein');
-  return { to, subject, text, html };
+  const m = { to, subject, text, html };
+  if (cc !== undefined && cc !== null && cc !== '') {
+    if (!adresseOk(cc)) throw new TypeError('E-Mail: ungültige Kopie-Adresse');
+    m.cc = cc;
+  }
+  if (replyTo !== undefined && replyTo !== null && replyTo !== '') {
+    if (!adresseOk(replyTo)) throw new TypeError('E-Mail: ungültige Antwortadresse');
+    m.replyTo = replyTo;
+  }
+  if (fromName !== undefined && fromName !== null && fromName !== '') {
+    if (typeof fromName !== 'string' || /[\r\n<>"]/.test(fromName) || fromName.length > 120) {
+      throw new TypeError('E-Mail: ungültiger Absendername');
+    }
+    m.fromName = fromName;
+  }
+  if (attachments !== undefined && attachments !== null) {
+    if (!Array.isArray(attachments) || attachments.length > MAX_ANHAENGE) throw new TypeError('E-Mail: zu viele Anhänge');
+    let summe = 0;
+    m.attachments = attachments.map((a) => {
+      if (!a || typeof a.filename !== 'string' || !a.filename || /[\r\n\/\\]/.test(a.filename) || a.filename.length > 200) {
+        throw new TypeError('E-Mail: ungültiger Dateiname im Anhang');
+      }
+      if (!Buffer.isBuffer(a.content)) throw new TypeError('E-Mail: Anhang muss ein Buffer sein');
+      if (typeof a.contentType !== 'string' || /[\r\n]/.test(a.contentType)) throw new TypeError('E-Mail: ungültiger Anhang-Typ');
+      summe += a.content.length;
+      return { filename: a.filename, content: a.content, contentType: a.contentType };
+    });
+    if (summe > MAX_ANHANG_BYTES) throw new TypeError('E-Mail: Anhänge zu groß');
+  }
+  return m;
+}
+
+/** Absender: Adresse aus MAIL_FROM, Anzeigename optional ersetzt. */
+export function absender(from, fromName) {
+  if (!fromName) return from;
+  const treffer = /<([^>]+)>/.exec(from);
+  const adresse = (treffer ? treffer[1] : from).trim();
+  return { name: fromName, address: adresse };
 }
 
 /**
@@ -58,8 +100,8 @@ export function createMailer(env = process.env, { logger, transportOptions } = {
     transport: 'smtp',
     from: k.from,
     async send(n) {
-      const m = pruefeNachricht(n);
-      const info = await transporter.sendMail({ from: k.from, ...m });
+      const { fromName, ...m } = pruefeNachricht(n);
+      const info = await transporter.sendMail({ from: absender(k.from, fromName), ...m });
       return { messageId: info.messageId, info };
     },
     close() { transporter.close?.(); },
@@ -81,8 +123,9 @@ function logMailer({ from, production, logger }) {
           console.warn(`E-Mail nicht gesendet (kein SMTP konfiguriert): an ${m.to}, Betreff "${m.subject}"`);
         }
       } else {
+        const anhaenge = (m.attachments ?? []).map((a) => `${a.filename} (${a.content.length} Bytes)`).join(', ');
         console.log(
-          `\n----- E-Mail (nur Log, kein SMTP) -----\nVon: ${from}\nAn: ${m.to}\nBetreff: ${m.subject}\n\n${m.text}----- Ende E-Mail -----\n`,
+          `\n----- E-Mail (nur Log, kein SMTP) -----\nVon: ${from}\nAn: ${m.to}\nBetreff: ${m.subject}\n${anhaenge ? `Anhänge: ${anhaenge}\n` : ''}\n${m.text}----- Ende E-Mail -----\n`,
         );
       }
       return { messageId: null };

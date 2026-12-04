@@ -2,11 +2,14 @@
 // Wichtig: kein Top-Level-await. Hostinger (LiteSpeed lsnode) lädt die Datei per require(),
 // und Node verweigert require() für ES-Module mit Top-Level-await (ERR_REQUIRE_ASYNC_MODULE).
 import { ladeEnvDatei, loadConfig } from './config.js';
-import { buildApp } from './app.js';
+import { buildApp, plusVersenden } from './app.js';
 import { createDb, isDbConfigured } from './db/pool.js';
 import { migrate } from './db/migrate.js';
 import { schutzEinrichten } from './archiv/schutz.js';
 import { createMailer } from './mail/index.js';
+import { erstelleZeitplan } from './plus/zeitplan.js';
+import { erinnerungenLauf } from './zahlung/index.js';
+import { serienLauf } from './serien/index.js';
 
 async function main() {
   ladeEnvDatei();
@@ -31,9 +34,29 @@ async function main() {
   const archivSchutz = db ? await schutzEinrichten(db.pool, { log: console }) : null;
 
   const mailer = createMailer(process.env);
+
+  // Plus-Funktionen: Erinnerungen und wiederkehrende Rechnungen im Hintergrund (alle 15 Minuten,
+  // nach Anfragen und per POST /api/intern/zeitplan mit ZEITPLAN_TOKEN). ZEITPLAN_AUS=1 schaltet ab.
+  let zeitplan = null;
+  if (db && process.env.ZEITPLAN_AUS !== '1') {
+    const versenden = plusVersenden(db.pool, mailer);
+    zeitplan = erstelleZeitplan({
+      pool: db.pool,
+      jobs: [
+        { name: 'serien', lauf: (pool, ctx) => serienLauf(pool, { ...ctx, versenden }) },
+        { name: 'erinnerungen', lauf: (pool, ctx) => erinnerungenLauf(pool, { ...ctx, mailer }) },
+      ],
+    });
+  }
+
   const app = await buildApp({
     production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin, archivSchutz,
+    zeitplan, zeitplanToken: process.env.ZEITPLAN_TOKEN ?? '',
   });
+  if (zeitplan) {
+    zeitplan.start();
+    app.addHook('onClose', async () => { await zeitplan.stop(); });
+  }
   if (db) app.addHook('onClose', async () => { await db.close(); });
 
   let beendet = false;

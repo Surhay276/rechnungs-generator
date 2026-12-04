@@ -1,0 +1,369 @@
+// Konto-Seite „Rechnungen“ (konto/rechnungen.html): abgeschlossene Rechnungen mit Zahlstatus,
+// Versand mit Prüf-Ampel (TP17), Zahlungen und Erinnerungen (TP18).
+// Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in rechnungen-logik.js.
+import { api } from './api.js';
+import {
+  PFADE, mapZahlstatus, mapEinstellungen, einstellungenKoerper, pausierenKoerper, EINSTELLUNG_GRENZEN,
+  filtere, zaehle, FILTER, statusText, versandText, erinnerungText, hatOffenes, geld, datumText,
+  summenText, anzahlText, fehlerArt, fehlerText, upgradeUrl,
+} from './rechnungen-logik.js';
+import { tippsAktivieren } from './rechnungen-tipp.js';
+import * as dialoge from './rechnungen-dialoge.js';
+
+const $ = (id) => document.getElementById(id);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function el(tag, eigenschaften = {}, kinder = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(eigenschaften)) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'klasse') e.className = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kind of kinder) if (kind != null) e.append(kind);
+  return e;
+}
+
+function ikon(pfade) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'k-ikon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of pfade) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
+}
+const IKON_SENDEN = ['M22 2 11 13', 'M22 2 15 22l-4-9-9-4Z'];
+const IKON_EURO = ['M17 6.5A6.5 6.5 0 1 0 17 17.5', 'M4 10.5h9', 'M4 13.5h9'];
+const IKON_MEHR = ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'];
+
+// ---------- Zustand ----------
+const zustand = { rechnungen: [], filter: 'alle', suche: '', einstellungen: null };
+
+function zurAnmeldung() {
+  location.replace('/konto/anmelden.html?weiter=/konto/rechnungen.html');
+}
+
+// ---------- kurze Meldung unten (ruhig, kein farbiger Balken) ----------
+let meldungZeit;
+function melde(textInhalt) {
+  const m = $('meldung');
+  m.textContent = textInhalt;
+  m.hidden = false;
+  m.classList.remove('ist-weg');
+  clearTimeout(meldungZeit);
+  meldungZeit = setTimeout(() => {
+    m.classList.add('ist-weg');
+    meldungZeit = setTimeout(() => { m.hidden = true; m.textContent = ''; }, 250);
+  }, 3600);
+}
+
+// ---------- Aktionsmenü ----------
+let offenesMenue = null;
+
+function schliesseMenue({ fokus = false } = {}) {
+  if (!offenesMenue) return;
+  const { knopf, menue } = offenesMenue;
+  menue.hidden = true;
+  knopf.setAttribute('aria-expanded', 'false');
+  offenesMenue = null;
+  if (fokus) knopf.focus();
+}
+
+function oeffneMenue(knopf, menue) {
+  if (offenesMenue?.menue === menue) { schliesseMenue(); return; }
+  schliesseMenue();
+  menue.hidden = false;
+  knopf.setAttribute('aria-expanded', 'true');
+  offenesMenue = { knopf, menue };
+  // Nach oben aufklappen, wenn unten kein Platz ist
+  const r = knopf.getBoundingClientRect();
+  menue.classList.toggle('nach-oben', window.innerHeight - r.bottom < menue.offsetHeight + 16 && r.top > menue.offsetHeight + 16);
+  menue.querySelector('[role="menuitem"]')?.focus();
+}
+
+document.addEventListener('click', (e) => {
+  if (offenesMenue && !offenesMenue.menue.contains(e.target) && !offenesMenue.knopf.contains(e.target)) schliesseMenue();
+});
+
+function menueTasten(e) {
+  const punkte = [...e.currentTarget.querySelectorAll('[role="menuitem"]')];
+  const i = punkte.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); punkte[(i + 1) % punkte.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); punkte[(i - 1 + punkte.length) % punkte.length].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); punkte[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); punkte[punkte.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); schliesseMenue({ fokus: true }); }
+  else if (e.key === 'Tab') schliesseMenue();
+}
+
+/** Welche Aktionen hat diese Rechnung? */
+function aktionen(r) {
+  const offen = hatOffenes(r);
+  const liste = [{ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r) }];
+  if (offen) {
+    liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r) });
+    liste.push({ text: 'Als bezahlt markieren', los: () => dialoge.oeffneBezahlt(r) });
+    if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r) });
+    liste.push({
+      text: r.erinnerungen.pausiert ? 'Erinnerungen fortsetzen' : 'Erinnerungen pausieren',
+      los: () => pausiere(r, !r.erinnerungen.pausiert),
+    });
+  }
+  liste.push({ text: 'Verlauf', los: () => dialoge.oeffneVerlauf(r), trenner: true });
+  return liste;
+}
+
+function aktionsZelle(r, index) {
+  const menueId = `menue-${index}`;
+  const name = r.nummer || 'Rechnung';
+  const mehr = el('button', {
+    type: 'button', klasse: 'r-mehr', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
+    'aria-label': `Aktionen für ${name}`,
+  }, [ikon(IKON_MEHR)]);
+  const menue = el('div', { klasse: 'r-menue', id: menueId, role: 'menu', 'aria-label': `Aktionen für ${name}`, hidden: true });
+  for (const a of aktionen(r)) {
+    if (a.trenner) menue.append(el('div', { klasse: 'r-menue-trenner', role: 'separator' }));
+    const punkt = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', text: a.text });
+    punkt.addEventListener('click', () => { schliesseMenue(); a.los(); });
+    menue.append(punkt);
+  }
+  menue.addEventListener('keydown', menueTasten);
+  mehr.addEventListener('click', () => oeffneMenue(mehr, menue));
+  mehr.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (offenesMenue?.menue !== menue) oeffneMenue(mehr, menue); }
+  });
+
+  // Die naheliegende Aktion direkt als Knopf
+  let schnell = null;
+  if (!r.versendetAm) {
+    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `${name} senden` }, [ikon(IKON_SENDEN), el('span', { text: 'Senden' })]);
+    schnell.addEventListener('click', () => dialoge.oeffneSenden(r));
+  } else if (hatOffenes(r)) {
+    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `Zahlung für ${name} erfassen` }, [ikon(IKON_EURO), el('span', { text: 'Zahlung' })]);
+    schnell.addEventListener('click', () => dialoge.oeffneZahlung(r));
+  }
+  return el('td', { klasse: 'r-aktionen-zelle' }, [el('div', { klasse: 'r-aktionen' }, [schnell, el('div', { klasse: 'r-menue-huelle' }, [mehr, menue])])]);
+}
+
+// ---------- Liste ----------
+function zeile(r, index) {
+  const chip = el('span', { klasse: `r-chip r-chip--${r.status}` }, [el('span', { klasse: 'r-chip-punkt', 'aria-hidden': 'true' }), el('span', { text: statusText(r) })]);
+  const erinnerung = erinnerungText(r);
+  const betrag = [el('span', { klasse: 'r-betrag-haupt', text: geld(r.bruttoCent, r.waehrung) })];
+  if (r.status === 'teilweise' || (r.bezahltCent > 0 && r.offenCent > 0)) {
+    betrag.push(el('span', { klasse: 'r-betrag-rest', text: `offen ${geld(r.offenCent, r.waehrung)}` }));
+  }
+  return el('tr', { 'data-status': r.status }, [
+    el('td', { klasse: 'r-rechnung' }, [
+      el('span', { klasse: 'r-kunde', text: r.kunde || 'Ohne Kunde' }),
+      el('span', { klasse: 'r-meta' }, [
+        el('span', { klasse: 'r-nummer', text: r.nummer || 'ohne Nummer' }),
+        el('span', { klasse: 'r-datum', text: datumText(r.datum) }),
+      ]),
+    ]),
+    el('td', { klasse: 'r-faellig' }, [
+      el('span', { klasse: 'r-faellig-label', text: 'Fällig ' }),
+      el('span', { text: r.faellig ? datumText(r.faellig) : 'ohne Datum' }),
+    ]),
+    el('td', { klasse: 'r-zahl r-betrag-zelle' }, betrag),
+    el('td', { klasse: 'r-status' }, [
+      chip,
+      el('span', { klasse: 'r-zusatz', text: versandText(r) }),
+      erinnerung ? el('span', { klasse: `r-zusatz${r.erinnerungen.pausiert ? ' r-zusatz--pausiert' : ''}`, text: erinnerung }) : null,
+    ]),
+    aktionsZelle(r, index),
+  ]);
+}
+
+function zeigeListe() {
+  schliesseMenue();
+  const alle = zustand.rechnungen;
+  const zahlen = zaehle(alle);
+  for (const f of FILTER) $(`zahl-${f}`).textContent = alle.length ? String(zahlen[f]) : '';
+  const sichtbar = filtere(alle, zustand.filter, zustand.suche);
+  $('liste-laden').hidden = true;
+  $('liste-leer').hidden = alle.length > 0;
+  $('werkzeuge').hidden = alle.length === 0;
+  $('liste-keine').hidden = alle.length === 0 || sichtbar.length > 0;
+  $('liste-tabelle').hidden = sichtbar.length === 0;
+  $('liste-tabelle').setAttribute('aria-label', `${anzahlText(sichtbar.length)}`);
+  $('liste').replaceChildren(...sichtbar.map(zeile));
+}
+
+function zeigeSummen(summen) {
+  $('summe-offen').textContent = summenText(summen.offen);
+  $('summe-ueberfaellig').textContent = summenText(summen.ueberfaellig);
+  $('summen').classList.toggle('hat-ueberfaellige', summen.ueberfaellig.length > 0);
+}
+
+async function ladeListe() {
+  try {
+    const daten = mapZahlstatus(await api('GET', PFADE.zahlstatus));
+    zustand.rechnungen = daten.rechnungen;
+    $('liste-fehler').hidden = true;
+    $('liste-plan').hidden = true;
+    zeigeSummen(daten.summen);
+    zeigeListe();
+  } catch (err) {
+    const art = fehlerArt(err);
+    if (art === 'abgemeldet') { zurAnmeldung(); return; }
+    $('liste-laden').hidden = true;
+    $('summe-offen').textContent = '·';
+    $('summe-ueberfaellig').textContent = '·';
+    if (art === 'plan') {
+      $('liste-plan-link').href = upgradeUrl(err.daten);
+      $('liste-plan').hidden = false;
+      return;
+    }
+    $('liste-fehler').textContent = zustand.rechnungen.length
+      ? 'Die Liste konnte gerade nicht neu geladen werden.'
+      : 'Deine Rechnungen konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
+    $('liste-fehler').hidden = false;
+  }
+}
+
+async function pausiere(r, pausiert) {
+  try {
+    await api('PUT', PFADE.pausieren(r.clientId), pausierenKoerper(pausiert));
+    melde(pausiert ? `Erinnerungen für ${r.nummer || 'die Rechnung'} pausiert.` : `Erinnerungen für ${r.nummer || 'die Rechnung'} laufen wieder.`);
+    await ladeListe();
+  } catch (err) {
+    if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
+    melde(fehlerText(err));
+  }
+}
+
+// Filter und Suche
+for (const radio of document.querySelectorAll('input[name="filter"]')) {
+  radio.addEventListener('change', () => { zustand.filter = radio.value; zeigeListe(); });
+}
+let sucheZeit;
+$('suche').addEventListener('input', () => {
+  clearTimeout(sucheZeit);
+  sucheZeit = setTimeout(() => { zustand.suche = $('suche').value; zeigeListe(); }, 120);
+});
+
+// ---------- Automatische Erinnerungen ----------
+const ER_FELDER = { 'er-erste': 'tageNachFaelligkeit', 'er-abstand': 'abstandTage', 'er-max': 'maxAnzahl' };
+
+function zeigeEinstellungen(e) {
+  zustand.einstellungen = e;
+  $('er-laden').hidden = true;
+  $('er-fehler').hidden = true;
+  if (!e.funktionen.erinnerungen) {
+    $('er-plan').hidden = false;
+    $('er-form').hidden = true;
+    return;
+  }
+  $('er-plan').hidden = true;
+  $('er-form').hidden = false;
+  $('er-aktiv').checked = e.aktiv;
+  for (const [id, schluessel] of Object.entries(ER_FELDER)) $(id).value = String(e[schluessel]);
+  $('er-kopie').checked = e.kopieAnMich;
+  schalteFelder();
+}
+
+function schalteFelder() {
+  const an = $('er-aktiv').checked;
+  $('er-felder').classList.toggle('ist-aus', !an);
+  for (const id of [...Object.keys(ER_FELDER), 'er-kopie']) $(id).disabled = !an;
+}
+
+async function ladeEinstellungen() {
+  try {
+    zeigeEinstellungen(mapEinstellungen(await api('GET', PFADE.einstellungen)));
+  } catch (err) {
+    const art = fehlerArt(err);
+    if (art === 'abgemeldet') { zurAnmeldung(); return; }
+    $('er-laden').hidden = true;
+    if (art === 'plan') {
+      $('er-plan-link').href = upgradeUrl(err.daten);
+      $('er-plan').hidden = false;
+      return;
+    }
+    $('er-fehler').textContent = 'Die Einstellungen konnten gerade nicht geladen werden.';
+    $('er-fehler').hidden = false;
+  }
+}
+
+let speicherZeit;
+let speicherLauf = 0;
+function einstellungenAusFormular() {
+  const werte = { aktiv: $('er-aktiv').checked, kopieAnMich: $('er-kopie').checked };
+  for (const [id, schluessel] of Object.entries(ER_FELDER)) {
+    const g = EINSTELLUNG_GRENZEN[schluessel];
+    const n = /^\d+$/.test($(id).value.trim()) ? Number($(id).value.trim()) : null;
+    const gueltig = n != null && n >= g.min && n <= g.max;
+    $(id).setAttribute('aria-invalid', gueltig ? 'false' : 'true');
+    if (!gueltig) return { fehler: `Bitte eine Zahl von ${g.min} bis ${g.max}.`, feld: $(id) };
+    werte[schluessel] = n;
+  }
+  return { werte };
+}
+
+function planeSpeichern(sofort = false) {
+  clearTimeout(speicherZeit);
+  const { werte, fehler } = einstellungenAusFormular();
+  if (fehler) { $('er-status').textContent = fehler; return; }
+  $('er-status').textContent = '';
+  speicherZeit = setTimeout(() => speichereEinstellungen(werte), sofort ? 0 : 600);
+}
+
+async function speichereEinstellungen(werte) {
+  const lauf = ++speicherLauf;
+  $('er-status').textContent = 'Wird gespeichert …';
+  try {
+    const antwort = await api('PUT', PFADE.einstellungen, einstellungenKoerper(werte));
+    if (lauf !== speicherLauf) return;
+    if (antwort?.erinnerungen) zustand.einstellungen = mapEinstellungen(antwort);
+    $('er-status').textContent = 'Gespeichert.';
+  } catch (err) {
+    if (lauf !== speicherLauf) return;
+    const art = fehlerArt(err);
+    if (art === 'abgemeldet') { zurAnmeldung(); return; }
+    if (art === 'plan') {
+      $('er-plan-link').href = upgradeUrl(err.daten);
+      $('er-plan').hidden = false;
+      $('er-form').hidden = true;
+      return;
+    }
+    $('er-status').textContent = fehlerText(err);
+  }
+}
+
+$('er-aktiv').addEventListener('change', () => { schalteFelder(); planeSpeichern(true); });
+$('er-kopie').addEventListener('change', () => planeSpeichern(true));
+for (const id of Object.keys(ER_FELDER)) {
+  $(id).addEventListener('input', () => planeSpeichern());
+  $(id).addEventListener('change', () => planeSpeichern(true));
+}
+$('er-form').addEventListener('submit', (e) => { e.preventDefault(); planeSpeichern(true); });
+
+// ---------- Start ----------
+async function start() {
+  tippsAktivieren();
+  dialoge.einrichten({ nachAenderung: ladeListe, melde, abgemeldet: zurAnmeldung });
+  let ich;
+  try {
+    ich = await api('GET', PFADE.ich);
+  } catch (err) {
+    if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
+    $('laden').hidden = true;
+    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
+    $('fehler').hidden = false;
+    return;
+  }
+  if (!ich?.user) { zurAnmeldung(); return; }
+  $('email').textContent = ich.user.email ?? '';
+  $('laden').hidden = true;
+  $('bereiche').hidden = false;
+  $('inhalt').removeAttribute('aria-busy');
+  await Promise.all([ladeListe(), ladeEinstellungen()]);
+}
+
+start();

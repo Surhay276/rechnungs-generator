@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Wiederkehrende Rechnungen · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/angebote.css">
+  <script type="module" src="/konto/js/serien.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="an-email" id="email"></span>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
+    </div>
+  </header>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Wird geladen …</p>
+
+    <section class="k-karte an-karte" id="bereich" aria-labelledby="titel" hidden>
+      <div class="an-kopfzeile">
+        <div class="k-kartenkopf">
+          <h1 class="k-titel" id="titel">Wiederkehrende Rechnungen</h1>
+          <p class="k-unter" id="zusammenfassung">Saldwell schreibt sie pünktlich für dich. Du entscheidest, wie viel automatisch passiert.</p>
+        </div>
+      </div>
+
+      <div class="an-leer" id="leer" hidden>
+        <span class="an-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+        <p class="k-text" id="leer-text">Noch nichts geplant. Öffne im Editor eine Rechnung, die regelmäßig kommt, und tipp oben auf die drei Punkte: „Als wiederkehrende Rechnung“.</p>
+      </div>
+      <div id="plan" hidden></div>
+
+      <ul class="an-liste" id="liste" aria-labelledby="titel"></ul>
+    </section>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <dialog class="an-dialog" id="bearbeiten" aria-labelledby="bearbeiten-titel">
+    <form class="k-formular" id="serie-form" method="dialog" novalidate>
+      <h2 class="an-dialog-titel" id="bearbeiten-titel">Serie bearbeiten</h2>
+      <div class="k-feld">
+        <label class="k-label" for="serie-name">Name</label>
+        <input class="k-eingabe" id="serie-name" name="name" type="text" maxlength="120" autocomplete="off" required aria-describedby="serie-name-hinweis">
+        <p class="k-feld-hinweis" id="serie-name-hinweis"></p>
+      </div>
+      <div class="an-zwei">
+        <div class="k-feld">
+          <label class="k-label" for="serie-intervall">Wie oft</label>
+          <select class="k-eingabe" id="serie-intervall" name="intervall">
+            <option value="monat">Monatlich</option>
+            <option value="quartal">Vierteljährlich</option>
+            <option value="jahr">Jährlich</option>
+          </select>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="serie-naechstes">Nächste Rechnung am</label>
+          <input class="k-eingabe" id="serie-naechstes" name="naechstesDatum" type="date" required aria-describedby="serie-naechstes-hinweis">
+          <p class="k-feld-hinweis" id="serie-naechstes-hinweis"></p>
+        </div>
+      </div>
+      <div class="k-feld">
+        <label class="k-label" for="serie-ende">Endet am <span class="k-optional">optional</span></label>
+        <input class="k-eingabe" id="serie-ende" name="endDatum" type="date" aria-describedby="serie-ende-hinweis">
+        <p class="k-feld-hinweis" id="serie-ende-hinweis">Leer lassen, wenn sie einfach weiterläuft.</p>
+      </div>
+      <fieldset class="an-modi" id="serie-modi">
+        <legend class="k-label">Was passiert am Termin?</legend>
+      </fieldset>
+      <div class="k-feld" id="serie-empfaenger-feld" hidden>
+        <label class="k-label" for="serie-empfaenger">Empfänger</label>
+        <input class="k-eingabe" id="serie-empfaenger" name="empfaenger" type="email" inputmode="email" autocomplete="email" aria-describedby="serie-empfaenger-hinweis">
+        <p class="k-feld-hinweis" id="serie-empfaenger-hinweis"></p>
+      </div>
+      <p class="k-klein an-platzhalter" id="serie-platzhalter"><span id="serie-platzhalter-text"></span></p>
+      <p class="k-klein an-dialog-meldung" id="serie-meldung" role="alert"></p>
+      <div class="an-dialog-knoepfe">
+        <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="serie-abbrechen">Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--klein" id="serie-speichern">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

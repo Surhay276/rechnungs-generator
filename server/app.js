@@ -10,6 +10,12 @@ import { datenPlugin } from './daten/index.js';
 import { importPlugin } from './import/index.js';
 import { archivPlugin } from './archiv/index.js';
 import { kontoSeitenPlugin } from './konto-seiten.js';
+import { ampelPlugin, ampel } from './ampel/index.js';
+import { versandPlugin, versendeRechnung } from './versand/index.js';
+import { zahlungPlugin } from './zahlung/index.js';
+import { angebotePlugin } from './angebote/index.js';
+import { serienPlugin } from './serien/index.js';
+import { timingSafeEqual } from 'node:crypto';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'";
@@ -44,6 +50,8 @@ export function leseVersion(kandidaten) {
  * @param {object} [opts.mailer]     E-Mail-Versand (server/mail), für das Konto
  * @param {string} [opts.appOrigin]  öffentliche Adresse, z. B. https://test.saldwell.com
  * @param {{aktiv: boolean}} [opts.archivSchutz] Ergebnis von schutzEinrichten (Trigger aktiv?)
+ * @param {object} [opts.zeitplan]  Zeitplan der Plus-Funktionen (server/plus/zeitplan.js), von index.js
+ * @param {string} [opts.zeitplanToken] Token für POST /api/intern/zeitplan (Cron von außen), aus ZEITPLAN_TOKEN
  * @param {boolean} [opts.konto]     false = Konto, Konto-Seiten, Daten und Import nicht registrieren
  *                                    (Tests, die ein einzelnes Plugin selbst registrieren)
  */
@@ -61,6 +69,22 @@ export async function buildApp(opts = {}) {
     logger: opts.logger ?? (production ? { level: 'info' } : false),
     trustProxy: production, // hinter dem Proxy von Hostinger
   });
+
+  // Einheitlicher Fehler-Handler: keine Stacktraces nach außen. Muss vor den Plugins stehen,
+  // weil Fastify-Plugins den Handler beim Registrieren übernehmen (sonst greift Fastifys Standardformat).
+  app.setErrorHandler((err, request, reply) => {
+    const status = Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode < 600
+      ? err.statusCode : 500;
+    if (status >= 500) request.log.error({ err }, 'Unerwarteter Fehler');
+    else request.log.info({ err }, 'Anfragefehler');
+    const meldung = status >= 500 ? 'Interner Serverfehler' : (err.message || 'Fehlerhafte Anfrage');
+    const antwort = { error: meldung, status };
+    // Eigene Codes (siehe server/lib/fehler.js), keine internen Fastify-Codes (FST_…)
+    if (status < 500 && typeof err.code === 'string' && !err.code.startsWith('FST_')) antwort.code = err.code;
+    if (status < 500 && err.extra && typeof err.extra === 'object') Object.assign(antwort, err.extra, { error: meldung, status });
+    return reply.code(status).type('application/json; charset=utf-8').send(antwort);
+  });
+
 
   // Sicherheits-Header für jede Antwort (ohne Zusatzpaket)
   app.addHook('onSend', async (request, reply, payload) => {
@@ -126,8 +150,32 @@ export async function buildApp(opts = {}) {
       await app.register(importPlugin, { pool });
       // GoBD-Archiv (TP15, TP16): Prüfung, Originale, Protokoll, Export
       await app.register(archivPlugin, { pool, schutz: opts.archivSchutz ?? null });
+      // Plus-Funktionen (Phase F): Prüf-Ampel, Versand, Zahlstatus, Erinnerungen, Angebote, Serien
+      const mailer = opts.mailer ?? null;
+      await app.register(ampelPlugin, { pool });
+      await app.register(versandPlugin, { pool, mailer, ampel });
+      await app.register(zahlungPlugin, { pool, mailer });
+      await app.register(angebotePlugin, { pool, mailer });
+      await app.register(serienPlugin, { pool, versenden: plusVersenden(pool, mailer) });
     }
   }
+
+  // Zeitplan (Erinnerungen, Serien): nach Anfragen anstoßen, wenn fällig, und von außen per Token
+  const zeitplan = opts.zeitplan ?? null;
+  if (zeitplan) {
+    app.addHook('onResponse', async () => { zeitplan.faelligAnstossen(); });
+  }
+  app.post('/api/intern/zeitplan', { bodyLimit: 1024 }, async (request, reply) => {
+    const token = opts.zeitplanToken ?? '';
+    const kopf = String(request.headers.authorization ?? '');
+    const gegeben = Buffer.from(kopf.startsWith('Bearer ') ? kopf.slice(7) : '');
+    const erwartet = Buffer.from(token);
+    if (!zeitplan || token.length < 32 || gegeben.length !== erwartet.length || !timingSafeEqual(gegeben, erwartet)) {
+      return reply.code(404).send({ error: 'Nicht gefunden', status: 404 });
+    }
+    const ergebnis = await zeitplan.anstossen();
+    return { ok: true, ergebnis };
+  });
 
   app.get('/api/health', async () => ({ status: 'ok', version }));
 
@@ -152,19 +200,11 @@ export async function buildApp(opts = {}) {
     return reply.type('text/plain; charset=utf-8').send('Seite nicht gefunden.');
   });
 
-  // Einheitlicher Fehler-Handler: keine Stacktraces nach außen
-  app.setErrorHandler((err, request, reply) => {
-    const status = Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode < 600
-      ? err.statusCode : 500;
-    if (status >= 500) request.log.error({ err }, 'Unerwarteter Fehler');
-    else request.log.info({ err }, 'Anfragefehler');
-    const meldung = status >= 500 ? 'Interner Serverfehler' : (err.message || 'Fehlerhafte Anfrage');
-    const antwort = { error: meldung, status };
-    // Eigene Codes (siehe server/lib/fehler.js), keine internen Fastify-Codes (FST_…)
-    if (status < 500 && typeof err.code === 'string' && !err.code.startsWith('FST_')) antwort.code = err.code;
-    if (status < 500 && err.extra && typeof err.extra === 'object') Object.assign(antwort, err.extra, { error: meldung, status });
-    return reply.code(status).type('application/json; charset=utf-8').send(antwort);
-  });
-
   return app;
+}
+
+/** Versand für Serien im Modus 'senden' (mit Prüf-Ampel). */
+export function plusVersenden(pool, mailer) {
+  if (!pool || !mailer) return null;
+  return (o) => versendeRechnung(pool, mailer, { ...o, ampel });
 }
