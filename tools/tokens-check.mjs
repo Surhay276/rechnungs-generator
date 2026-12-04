@@ -52,12 +52,17 @@ export function readCss() {
   const t = stripComments(readFileSync(P.tokens, 'utf8'));
   const c = stripComments(readFileSync(P.components, 'utf8'));
   const reducedBody = block(t, '@media (prefers-reduced-motion: reduce)');
+  const root = props(block(t, ':root'));
+  const dark = props(block(t, ':root[data-theme="dark"]'));
+  // Status- und Feldfarben stehen seit 04.12.2026 in tokens.css (früher components.css); beide Quellen zählen
+  const isComp = (k) => /^--(status-|field-border)/.test(k);
+  const pick = (m) => new Map([...m].filter(([k]) => isComp(k)));
   return {
-    root: props(block(t, ':root')),
-    dark: props(block(t, ':root[data-theme="dark"]')),
+    root,
+    dark,
     reduced: props(reducedBody && block(reducedBody, ':root')),
-    compRoot: props(block(c, ':root')),
-    compDark: props(block(c, ':root[data-theme="dark"]')),
+    compRoot: new Map([...props(block(c, ':root')), ...pick(root)]),
+    compDark: new Map([...props(block(c, ':root[data-theme="dark"]')), ...pick(dark)]),
     fontFaces: [...t.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => ({
       family: /font-family:\s*"([^"]+)"/.exec(m[1])[1],
       src: /url\("([^"]+)"\)/.exec(m[1])[1],
@@ -173,7 +178,7 @@ const ext = (o) => ({ 'com.saldwell': o });
 
 export function buildJson(css = readCss()) {
   const out = {
-    $description: 'Saldwell Design-Tokens im Format der W3C Design Tokens Community Group (DTCG 2025.10). Quelle der Wahrheit ist css/tokens.css; Status- und Feldfarben kommen aus css/components.css. Abgleich und Kontrastprüfung: node tools/tokens-check.mjs. Neu erzeugen: node tools/tokens-check.mjs --write',
+    $description: 'Saldwell Design-Tokens im Format der W3C Design Tokens Community Group (DTCG 2025.10). Quelle der Wahrheit ist css/tokens.css; Status- und Feldfarben stehen ebenfalls in css/tokens.css. Abgleich und Kontrastprüfung: node tools/tokens-check.mjs. Neu erzeugen: node tools/tokens-check.mjs --write',
     $extensions: ext({ sources: ['css/tokens.css', 'css/components.css'], modes: { light: ':root', dark: ':root[data-theme="dark"]' }, note: 'Fluide Werte (clamp) tragen als $value den kleinsten Wert; der exakte CSS-Wert steht unter $extensions["com.saldwell"].css.' }),
     primitive: { color: {} },
     light: { color: {}, shadow: {} },
@@ -205,8 +210,8 @@ export function buildJson(css = readCss()) {
       if (SEMANTIC[name]) return `{${mode}.color.${name}}`;
       throw new Error(`Unerwarteter Verweis ${raw}`);
     };
-    out.light.color[n] = { $type: 'color', $value: resolveVar(lraw, 'light'), $description: desc, $extensions: ext({ var: `--${n}`, css: lraw, source: 'css/components.css' }) };
-    out.dark.color[n] = { $type: 'color', $value: resolveVar(draw, 'dark'), $description: desc, $extensions: ext({ var: `--${n}`, css: draw, source: 'css/components.css', inherited: !css.compDark.has(`--${n}`) }) };
+    out.light.color[n] = { $type: 'color', $value: resolveVar(lraw, 'light'), $description: desc, $extensions: ext({ var: `--${n}`, css: lraw, source: 'css/tokens.css' }) };
+    out.dark.color[n] = { $type: 'color', $value: resolveVar(draw, 'dark'), $description: desc, $extensions: ext({ var: `--${n}`, css: draw, source: 'css/tokens.css', inherited: !css.compDark.has(`--${n}`) }) };
   }
   for (const n of ['paper', 'card']) {
     const l = css.root.get(`--shadow-${n}`), d = css.dark.get(`--shadow-${n}`) ?? l;

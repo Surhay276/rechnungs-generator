@@ -101,7 +101,7 @@ forever
 - E-invoice in one click
 - Error check before sending
 - QR code for payment
-Most popular
+Our pick
 
 ### Plus
 

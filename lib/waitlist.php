@@ -494,8 +494,8 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/tokens.css?v=11">
-  <link rel="stylesheet" href="/css/site.css?v=17">
+  <link rel="stylesheet" href="/css/tokens.css?v=12">
+  <link rel="stylesheet" href="/css/site.css?v=18">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
 </head>

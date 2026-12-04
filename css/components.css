@@ -5,29 +5,7 @@
    Bestehende Klassen aus site.css (.field, .check, .form-status, .steps, .hint, .note, .tag) bleiben gültig
    und werden hier nur ergänzt, nicht umbenannt. */
 
-/* ---------- Ergänzende Tokens (Status und Feldrand) ----------
-   Diese Farben fehlen in tokens.css. Vorschlag: später nach tokens.css verschieben.
-   Kontrast geprüft mit tools/tokens-check.mjs (hell und dunkel). */
-:root {
-  --field-border: #848F8C;
-  --status-ok: var(--accent);
-  --status-ok-soft: var(--accent-soft);
-  --status-warn: #8A5A0A;
-  --status-warn-ink: #5B3B0C;
-  --status-warn-soft: #FFF6E5;
-  --status-error: #A3453A;
-  --status-error-soft: #FBEEEC;
-  --status-info: var(--muted);
-  --status-info-soft: var(--bg-sunk);
-}
-:root[data-theme="dark"] {
-  --field-border: #62706D;
-  --status-warn: #F0B860;
-  --status-warn-ink: #F2D6A9;
-  --status-warn-soft: rgb(240 184 96 / .12);
-  --status-error: #EE8F84;
-  --status-error-soft: rgb(238 143 132 / .12);
-}
+/* Status- und Feld-Tokens (--status-*, --field-border) stehen in tokens.css. */
 
 /* ---------- Unterseiten-Hero ---------- */
 .page-hero { padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
@@ -197,13 +175,6 @@ a.card:hover h3 { color: var(--accent); }
 .step-list-title { font: 650 var(--fs-h3)/1.3 var(--font-display); letter-spacing: -.012em; color: var(--ink); padding-top: .3rem; }
 .step-list-body { color: var(--ink-2); margin-top: .3rem; }
 .step-list-body > * + * { margin-top: .5rem; }
-
-/* ---------- Korrekturen für Preis-Bausteine aus site.css auf sehr schmalen Displays ---------- */
-.billing .save { white-space: nowrap; }
-@media (max-width: 359px) {
-  .plans .plan-flag { position: static; display: block; margin-bottom: .5rem; }
-  .billing button { padding: 0 .7rem; }
-}
 
 /* ---------- Kleine Helfer ---------- */
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

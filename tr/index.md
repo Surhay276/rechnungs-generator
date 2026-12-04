@@ -101,7 +101,7 @@ süresiz
 - Tek tıkla e-fatura
 - Göndermeden önce hata kontrolü
 - Ödeme için QR kod
-En popüler
+Önerimiz
 
 ### Plus
 

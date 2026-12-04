@@ -101,7 +101,7 @@ für immer
 - E-Rechnung mit einem Klick
 - Fehler-Check vor dem Senden
 - QR-Code zum Bezahlen
-Am beliebtesten
+Unsere Empfehlung
 
 ### Plus
 
