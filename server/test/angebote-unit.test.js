@@ -1,0 +1,68 @@
+// Unit-Tests für Angebote ohne Datenbank: Ansicht, PDF, E-Mail-Vorlagen, Adressprüfung.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { angebotView, angebotPdf, gueltigBis, angebotDateiname, SCHLUSSSATZ } from '../angebote/pdf.js';
+import { angebotMail } from '../angebote/vorlagen.js';
+import { emailPruefen } from '../angebote/email.js';
+import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs';
+
+const angebot = () => ({ ...sampleInvoice(), number: 'AN-2026-001' });
+
+test('Ansicht: Angebot statt Rechnung, keine Zahlung, kein GiroCode, keine Fälligkeit', () => {
+  const v = angebotView(angebot(), sampleSettings());
+  assert.equal(v.title, 'Angebot');
+  const labels = v.meta.map(([l]) => l);
+  assert.deepEqual(labels.slice(0, 3), ['Angebotsnummer', 'Angebotsdatum', 'Gültig bis']);
+  assert.ok(!labels.includes('Fällig am'));
+  assert.ok(!labels.some((l) => /Rechnung/.test(l)));
+  assert.deepEqual(v.meta[2], ['Gültig bis', '27.12.2026']);
+  assert.deepEqual(v.payTexts, []);
+  assert.equal(v.qr, null);
+  assert.equal(v.sums.at(-1).label, 'Angebotssumme');
+  assert.ok(v.note.startsWith(SCHLUSSSATZ));
+  assert.ok(!JSON.stringify(v).includes('überweisen'));
+  assert.ok(!JSON.stringify(v).includes('Rechnungsbetrag'));
+});
+
+test('Gültig bis: eigenes Datum oder +30 Tage', () => {
+  assert.equal(gueltigBis({ date: '2026-12-01' }), '2026-12-31');
+  assert.equal(gueltigBis({ date: '2026-12-01', offerValidUntil: '2027-01-15' }), '2027-01-15');
+  assert.equal(gueltigBis({}), null);
+  const v = angebotView({ ...angebot(), offerValidUntil: '2027-02-01', offerIntro: 'Gerne bieten wir an:', offerNote: 'Bis bald.' }, sampleSettings());
+  assert.deepEqual(v.meta[2], ['Gültig bis', '01.02.2027']);
+  assert.equal(v.intro, 'Gerne bieten wir an:');
+  assert.equal(v.note, 'Bis bald.');
+});
+
+test('PDF ohne E-Rechnung, Dateiname', async () => {
+  const { pdf, dateiname } = await angebotPdf(angebot(), sampleSettings());
+  assert.ok(Buffer.isBuffer(pdf));
+  assert.equal(pdf.subarray(0, 5).toString('latin1'), '%PDF-');
+  assert.ok(!pdf.includes('factur-x'));
+  assert.equal(dateiname, 'Angebot-AN-2026-001.pdf');
+  assert.equal(angebotDateiname('AN/ä 1'), 'Angebot-AN_a_1.pdf');
+  assert.equal(angebotDateiname(''), 'Angebot-ohne-Nummer.pdf');
+});
+
+test('E-Mail-Vorlagen: Sie-Ton, escaped, drei Sprachen, keine Gedankenstriche', () => {
+  const v = { firma: 'Muster <GmbH>', nummer: 'AN-1', datum: '01.12.2026', gueltigBis: '31.12.2026', betrag: '119,00 €' };
+  const de = angebotMail(v);
+  assert.equal(de.subject, 'Angebot AN-1 von Muster <GmbH>');
+  assert.match(de.text, /erhalten Sie unser Angebot AN-1 vom 01\.12\.2026 über 119,00 €/);
+  assert.ok(de.html.includes('Muster &lt;GmbH&gt;'));
+  assert.ok(!de.html.includes('<GmbH>'));
+  for (const sprache of ['de', 'en', 'tr']) {
+    const m = angebotMail({ ...v, sprache });
+    assert.ok(!/[–—]/.test(m.text + m.subject), sprache);
+  }
+  const eigen = angebotMail({ ...v, nachricht: 'Hallo Frau Muster,\n\nwie besprochen.', betreff: 'Ihr Angebot\r\nBcc: x' });
+  assert.equal(eigen.subject, 'Ihr Angebot Bcc: x');
+  assert.match(eigen.text, /^Hallo Frau Muster,\n\nwie besprochen\.\n\nMit freundlichen Grüßen\nMuster <GmbH>\n$/);
+});
+
+test('Adressprüfung', () => {
+  assert.equal(emailPruefen(' kunde@beispiel.de '), 'kunde@beispiel.de');
+  for (const falsch of ['a@b', 'a b@c.de', 'a@b.de,c@d.de', 'x@y.de\r\nBcc: z@z.de', '<a@b.de>', 'a@@b.de', 'a@-b.de', '.a@b.de', 'a@b.d3', 42, null]) {
+    assert.equal(emailPruefen(falsch), null, String(falsch));
+  }
+});
