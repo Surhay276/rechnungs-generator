@@ -1,6 +1,6 @@
 // E-Rechnungs-Leser: Darstellung. Nutzerdaten kommen nur über textContent und createElement ins DOM,
 // nie über innerHTML. Downloads laufen über Blob-URLs mit neutralem Typ (application/octet-stream).
-import { ui, fill, ruleMessage, fieldName, formatter, RULE_TEXT } from './i18n.js?v=1';
+import { ui, fill, ruleMessage, fieldName, formatter, RULE_TEXT, SIMPLE } from './i18n.js?v=2';
 import {
   unitName, vatCategoryName, paymentMeansName, typeCodeName, countryName, currencyName,
   allowanceReasonName, chargeReasonName, noteSubjectName,
@@ -89,6 +89,7 @@ export class Renderer {
   constructor(lang) {
     this.lang = lang;
     this.t = ui(lang);
+    this.s = SIMPLE[lang] || SIMPLE.de;
     this.fmt = formatter(lang);
     this.urls = [];
   }
@@ -122,17 +123,84 @@ export class Renderer {
   // ---------- Ergebnis ----------
   result(r) {
     this.release();
-    const wrap = h('div', { class: 'rd-result' });
-    wrap.append(this.toolbar(), h('div', { class: 'rd-result-grid' }, this.checks(r), this.document(r)));
+    const s = this.s;
+    const wrap = h('div', { class: 'rd-result rd-simple' });
+    wrap.append(...[this.verdict(r), this.summary(r), this.problems(r), this.toolbar()].filter(Boolean));
+    // Alles Technische nur eingeklappt
+    const more = h('details', { class: 'rd-more' },
+      h('summary', {}, h('span', { class: 'rd-more-title' }, s.more), h('span', { class: 'rd-more-hint' }, s.moreHint)),
+      h('div', { class: 'rd-result-grid' }, this.checks(r), this.document(r)));
+    wrap.append(more);
     return wrap;
   }
 
   toolbar() {
-    const t = this.t;
+    const s = this.s;
     return h('div', { class: 'rd-toolbar' },
-      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'print' }, t.print),
-      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'report-txt' }, t.reportTxt),
-      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'report-json' }, t.reportJson));
+      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'report-txt' }, s.save),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'print' }, s.print));
+  }
+
+  /** Großes Ergebnis oben: Ampel, ein Satz, welche Art Datei. */
+  verdict(r) {
+    const s = this.s;
+    const res = r.result;
+    const st = res.summary.status;
+    const title = { ok: s.okTitle, warning: s.warnTitle, error: s.errTitle }[st];
+    const text = fill({ ok: s.okText, warning: s.warnText, error: s.errText }[st], { e: res.summary.errors, w: res.summary.warnings });
+    const inv = r.invoice;
+    const kind = r.source === 'pdf' ? s.kindPdf : (/xrechnung/i.test(inv.profile?.label || '') ? s.kindXr : s.kindXml);
+    const box = h('section', { class: `rd-status rd-verdict rd-status-${st}`, 'data-status': st, 'aria-live': 'polite' },
+      h('span', { class: 'rd-verdict-ico', 'aria-hidden': 'true' }, icon(st === 'warning' ? 'warning' : st === 'error' ? 'error' : 'ok')),
+      h('div', { class: 'rd-status-body' },
+        h('h2', { class: 'rd-status-title' }, title),
+        h('p', { class: 'rd-status-text' }, text),
+        h('p', { class: 'rd-verdict-kind' }, kind)));
+    if (inv.profile && inv.profile.isEInvoice === false) box.querySelector('.rd-status-body').append(h('p', { class: 'rd-verdict-kind' }, fill(this.t.notEInvoice, { profile: inv.profile.label })));
+    return box;
+  }
+
+  /** Das Wichtigste wie auf einer Papierrechnung. */
+  summary(r) {
+    const s = this.s;
+    const inv = r.invoice;
+    const fmt = this.fmt;
+    const iban = inv.payment.means.map((m) => m.account?.iban).find(Boolean);
+    const rows = [
+      [s.from, inv.seller?.name],
+      [s.to, inv.buyer?.name],
+      [s.number, inv.number],
+      [s.date, fmt.date(inv.issueDate)],
+      [s.due, fmt.date(inv.dueDate)],
+      [s.iban, iban ? iban.replace(/(.{4})/g, '$1 ').trim() : ''],
+    ];
+    const card = h('section', { class: 'rd-summary', 'aria-labelledby': 'rd-sum-h' }, h('h2', { id: 'rd-sum-h', class: 'rd-summary-h' }, s.summary));
+    card.append(h('p', { class: 'rd-summary-amount' }, h('span', { class: 'rd-summary-amount-label' }, s.amount), h('span', { class: 'rd-summary-amount-value' }, fmt.money(inv.totals.payable, inv.currency))));
+    const list = h('dl', { class: 'rd-summary-list' });
+    for (const [k, v] of rows) if (v) list.append(h('div', {}, h('dt', {}, k), h('dd', {}, v)));
+    card.append(list);
+    return card;
+  }
+
+  /** Fehler und Hinweise in einfachen Sätzen, ohne Regelnummern. */
+  problems(r) {
+    const s = this.s;
+    const res = r.result;
+    const out = h('div', { class: 'rd-problems' });
+    for (const [sev, head, todo] of [['error', s.errors, s.todoError], ['warning', s.warnings, s.todoWarning]]) {
+      const items = res.findings.filter((f) => f.severity === sev);
+      if (!items.length) continue;
+      const seen = new Set();
+      const ul = h('ul', { class: 'rd-problem-list' });
+      for (const f of items) {
+        const msg = ruleMessage(f, this.lang, this.fmt);
+        if (seen.has(msg)) continue;
+        seen.add(msg);
+        ul.append(h('li', { class: `rd-problem rd-${sev}` }, icon(sev), h('p', {}, msg)));
+      }
+      out.append(h('section', { class: `rd-problem-box rd-problem-${sev}` }, h('h2', { class: 'rd-problem-h' }, head), ul, h('p', { class: 'rd-todo' }, todo)));
+    }
+    return out.childNodes.length ? out : null;
   }
 
   formatLine(r) {
@@ -152,12 +220,7 @@ export class Renderer {
     const text = fill({ ok: t.statusOkText, warning: t.statusWarningText, error: t.statusErrorText }[st], { e: res.summary.errors, w: res.summary.warnings });
     const sec = h('section', { class: 'rd-check', 'aria-labelledby': 'rd-check-h' });
     sec.append(h('h2', { id: 'rd-check-h', class: 'rd-h2' }, t.findingsTitle));
-    sec.append(h('div', { class: `rd-status rd-status-${st}`, 'data-status': st },
-      h('span', { class: 'rd-status-light', 'aria-hidden': 'true' }, h('span'), h('span'), h('span')),
-      h('div', { class: 'rd-status-body' },
-        h('p', { class: 'rd-status-title' }, title),
-        h('p', { class: 'rd-status-text' }, text),
-        h('p', { class: 'rd-status-meta' }, `${t.format}: ${this.formatLine(r)}`, h('br'), fill(t.rulesChecked, { n: res.checked })))));
+    sec.append(h('p', { class: 'rd-status-meta', title: `${title}. ${text}` }, `${t.format}: ${this.formatLine(r)}`, h('br'), fill(t.rulesChecked, { n: res.checked })));
     sec.append(h('p', { class: 'rd-disclaimer' }, t.disclaimer));
 
     for (const g of GROUP_ORDER) {

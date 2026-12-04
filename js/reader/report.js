@@ -1,5 +1,5 @@
 // E-Rechnungs-Leser: Prüfbericht als Text oder JSON (zum Herunterladen).
-import { ui, fill, ruleMessage, fieldName, formatter, RULE_TEXT } from './i18n.js?v=1';
+import { ui, fill, ruleMessage, fieldName, formatter, RULE_TEXT } from './i18n.js?v=2';
 import { RULESET_VERSION } from './rules.js?v=1';
 
 const GROUP_ORDER = ['profile', 'en', 'vat', 'calc', 'dec', 'xr'];
