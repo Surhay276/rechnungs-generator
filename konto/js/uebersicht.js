@@ -64,19 +64,55 @@ $('erneut-senden').addEventListener('click', async () => {
 });
 
 // ---------- Nutzung ----------
+// Tarife mit ihrer Monatsgrenze (wie server/daten/grenze.js) für Namen und Upgrade-Hinweis
+const TARIFE = { free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } };
+const NAECHSTER = { free: 'plus', plus: 'pro' };
+const PREISE_URL = 'https://saldwell.de/preise';
+
+/** Anzeigename des Tarifs, leer bei unbekanntem Tarif. */
+const planName = (plan) => TARIFE[plan]?.name ?? '';
+
+/** Kurze Zeile zu Entwürfen und Kunden, null wenn die Angaben fehlen. */
+function bestandText(n) {
+  const teile = [];
+  const e = n.entwuerfe;
+  const k = n.kunden;
+  if (Number.isInteger(e?.anzahl) && Number.isInteger(e?.grenze)) {
+    teile.push(`${zahl(e.anzahl)} von ${zahl(e.grenze)} offenen Entwürfen`);
+  }
+  if (Number.isInteger(k?.anzahl) && Number.isInteger(k?.grenze)) {
+    teile.push(`${zahl(k.anzahl)} von ${zahl(k.grenze)} Kunden`);
+  }
+  return teile.length ? `In der Cloud: ${teile.join(', ')}.` : null;
+}
+
+/** Upgrade-Kasten je Tarif; bei Pro ausgeblendet. */
+function zeigeUpgrade(plan, erreicht) {
+  const box = $('upgrade');
+  const naechster = TARIFE[NAECHSTER[plan]];
+  if (!naechster) { box.hidden = true; return; }
+  const text = erreicht
+    ? [el('strong', { text: 'Deine Rechnungen sind sicher.' }),
+      ` Du hast dein Monatskontingent genutzt. Neue Rechnungen speichert der Editor weiter in deinem Browser. Mit ${naechster.name} landen bis zu ${zahl(naechster.grenze)} Rechnungen im Monat in der Cloud.`]
+    : [el('strong', { text: 'Mehr Rechnungen im Monat?' }),
+      ` Mit ${naechster.name} speicherst du bis zu ${zahl(naechster.grenze)} Rechnungen im Monat in der Cloud.`];
+  box.replaceChildren(
+    el('p', {}, text),
+    el('a', { klasse: 'k-knopf k-knopf--klein', href: PREISE_URL, rel: 'noopener', target: '_blank', text: `${naechster.name} ansehen` }),
+  );
+  box.hidden = false;
+}
+
 function zeigeNutzung(n) {
   $('nutzung-karte').hidden = false;
-  const grenze = Number.isInteger(n.grenze) ? n.grenze : null;
+  const plan = TARIFE[n.plan] ? n.plan : 'free';
+  const name = TARIFE[plan].name;
+  const grenze = Number.isInteger(n.grenze) ? n.grenze : TARIFE[plan].grenze;
   const erstellt = Number(n.erstellt) || 0;
   const balken = $('nutzung-balken');
-  if (grenze === null) {
-    $('nutzung-text').textContent = `${zahl(erstellt)} ${erstellt === 1 ? 'Rechnung' : 'Rechnungen'} in diesem Monat`;
-    $('nutzung-hinweis').textContent = 'Mit deinem Tarif speicherst du unbegrenzt viele Rechnungen in der Cloud.';
-    balken.hidden = true;
-    return;
-  }
   const genutzt = Math.min(erstellt, grenze);
-  $('nutzung-text').textContent = `${zahl(erstellt)} von ${zahl(grenze)} Rechnungen in diesem Monat`;
+  $('nutzung-text').textContent = `${zahl(erstellt)} von ${zahl(grenze)} Rechnungen diesen Monat`;
+  balken.hidden = false;
   balken.setAttribute('aria-valuemax', String(grenze));
   balken.setAttribute('aria-valuenow', String(genutzt));
   // Breite in ganzen Prozent; Ganzzahl-Rechnung, kein Geld
@@ -86,10 +122,20 @@ function zeigeNutzung(n) {
   const monat = /^(\d{4})-(\d{2})$/.exec(n.monat ?? '');
   const naechster = monat ? new Date(Number(monat[1]), Number(monat[2]), 1) : null;
   const ab = naechster ? ` Am ${datumFormat.format(naechster)} geht es wieder bei null los.` : '';
-  $('nutzung-hinweis').textContent = erreicht
-    ? `Plan Free.${ab}`
-    : `Plan Free: noch ${zahl(grenze - erstellt)} in diesem Monat frei. Entwürfe zählen nicht mit.`;
-  $('upgrade').hidden = !(erreicht && n.plan === 'free');
+  let hinweis = erreicht
+    ? `Plan ${name}.${ab}`
+    : `Plan ${name}: noch ${zahl(grenze - erstellt)} in diesem Monat frei. Entwürfe zählen nicht mit.`;
+  if (erreicht && plan === 'pro') hinweis += ' Wenn du mehr brauchst, schreib uns an kontakt@saldwell.com.';
+  $('nutzung-hinweis').textContent = hinweis;
+  // Entwürfe und Kunden dezent in einer eigenen Zeile unter dem Hinweis
+  const bestand = bestandText(n);
+  let zeile = $('nutzung-bestand');
+  if (!zeile && bestand) {
+    zeile = el('p', { klasse: 'k-klein', id: 'nutzung-bestand' });
+    $('nutzung-hinweis').after(zeile);
+  }
+  if (zeile) { zeile.textContent = bestand ?? ''; zeile.hidden = !bestand; }
+  zeigeUpgrade(plan, erreicht);
 }
 
 // ---------- Rechnungen ----------
@@ -313,8 +359,8 @@ async function start() {
   }
   $('email').textContent = ich.user?.email ?? '';
   $('firma').textContent = ich.company?.name || 'Deine Firma';
-  $('plan').textContent = ich.company?.plan === 'free' ? 'Free' : (ich.company?.plan ? 'Plus' : '');
-  $('plan').hidden = !ich.company?.plan;
+  $('plan').textContent = planName(ich.company?.plan);
+  $('plan').hidden = !planName(ich.company?.plan);
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');

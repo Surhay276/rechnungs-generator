@@ -6,7 +6,20 @@
 // Der Monatserste 00:00 liegt nie in einer Umstellung (die ist immer am
 // letzten Sonntag), daher gilt am Monatsersten: April bis Oktober MESZ, sonst MEZ.
 
-export const FREE_GRENZE = 5;
+// Grenzen je Tarif (Surhay, 04.12.2026): abgeschlossene Rechnungen im Monat
+// Free 3, Plus 200, Pro 800. Dazu Schutz gegen Überflutung der Datenbank:
+// offene Entwürfe, Kunden und importierte Rechnungen je Firma.
+export const GRENZEN = Object.freeze({
+  free: Object.freeze({ rechnungenMonat: 3, entwuerfe: 20, kunden: 200, importRechnungen: 100 }),
+  plus: Object.freeze({ rechnungenMonat: 200, entwuerfe: 500, kunden: 5000, importRechnungen: 10_000 }),
+  pro: Object.freeze({ rechnungenMonat: 800, entwuerfe: 2000, kunden: 20_000, importRechnungen: 50_000 }),
+});
+export const FREE_GRENZE = GRENZEN.free.rechnungenMonat;
+/** Alle Grenzen eines Tarifs; unbekannter Tarif = Free. */
+export const grenzenFuer = (plan) => (Object.hasOwn(GRENZEN, plan) ? GRENZEN[plan] : GRENZEN.free);
+/** Nächster Tarif für den Upgrade-Hinweis (null bei Pro). */
+const NAECHSTER = Object.freeze({ free: 'plus', plus: 'pro' });
+export const naechsterTarif = (plan) => (Object.hasOwn(NAECHSTER, plan) ? NAECHSTER[plan] : null);
 const STUNDE = 3_600_000;
 
 /** Letzter Sonntag eines Monats (monat 1..12) als Tag im Monat. */
@@ -53,5 +66,5 @@ export function berlinerMonat(zeitpunkt = new Date()) {
   };
 }
 
-/** Grenze für einen Tarif: 5 bei free, sonst keine (null). */
-export const grenzeFuer = (plan) => (plan === 'free' ? FREE_GRENZE : null);
+/** Abgeschlossene Rechnungen pro Monat für den Tarif. */
+export const grenzeFuer = (plan) => grenzenFuer(plan).rechnungenMonat;

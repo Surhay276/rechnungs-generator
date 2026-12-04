@@ -220,13 +220,20 @@ dbTest('abgeschlossene Rechnung ist gesperrt, Entwurf löschbar, Protokoll ohne 
   assert.ok(!text.includes('Muster GmbH') && !text.includes('Beratung'));
 });
 
-dbTest('Free-Grenze: 5 abschließen ok, 6. gibt 402; Entwürfe unbegrenzt; Import zählt nicht', async () => {
+/** Belegt den Monatszähler per SQL vor: n abgeschlossene App-Rechnungen, jetzt abgeschlossen. */
+async function zaehlerVorbelegen(companyId, n) {
+  const jetzt = new Date();
+  const zeilen = Array.from({ length: n }, () => [ulid(), companyId, randomUUID(), 'erstellt', '{}', 'app', jetzt]);
+  await pool.query('INSERT INTO invoices (id, company_id, client_id, status, data, source, finalized_at) VALUES ?', [zeilen]);
+}
+
+dbTest('Free-Grenze: 3 abschließen ok, 4. gibt 402; Import zählt nicht; Plus 200 mit plan_limit', async () => {
   const f = await neueFirma('free');
   // Importierte, abgeschlossene Rechnung in diesem Monat: zählt nicht
   await pool.query(
     `INSERT INTO invoices (id, company_id, client_id, status, data, source, finalized_at) VALUES (?, ?, ?, 'erstellt', '{}', 'import', ?)`,
     [ulid(), f.companyId, randomUUID(), new Date()]);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     const inv = abschliessen(rechnung());
     const r = await f.anfrage('PUT', `/api/rechnungen/${inv.id}`, { data: inv }); // direkt als erstellt angelegt
     assert.equal(r.statusCode, 200, r.body);
@@ -234,42 +241,70 @@ dbTest('Free-Grenze: 5 abschließen ok, 6. gibt 402; Entwürfe unbegrenzt; Impor
   const n = (await f.anfrage('GET', '/api/nutzung')).json();
   assert.equal(n.plan, 'free');
   assert.match(n.monat, /^\d{4}-\d{2}$/);
-  assert.equal(n.erstellt, 5);
-  assert.equal(n.grenze, 5);
+  assert.equal(n.erstellt, 3);
+  assert.equal(n.grenze, 3);
   assert.equal(n.verbleibend, 0);
 
-  // 6. als Entwurf: ok
-  const sechs = rechnung();
-  assert.equal((await f.anfrage('PUT', `/api/rechnungen/${sechs.id}`, { data: sechs })).statusCode, 200);
+  // 4. als Entwurf: ok, weitere Entwürfe auch
+  const vier = rechnung();
+  assert.equal((await f.anfrage('PUT', `/api/rechnungen/${vier.id}`, { data: vier })).statusCode, 200);
   for (let i = 0; i < 3; i++) {
     const e = rechnung();
     assert.equal((await f.anfrage('PUT', `/api/rechnungen/${e.id}`, { data: e })).statusCode, 200);
   }
-  // 6. abschließen: Upgrade-Hinweis
-  const r = await f.anfrage('PUT', `/api/rechnungen/${sechs.id}`, { data: abschliessen(sechs), version: 1 });
+  // 4. abschließen: Upgrade-Hinweis auf Plus
+  const r = await f.anfrage('PUT', `/api/rechnungen/${vier.id}`, { data: abschliessen(vier), version: 1 });
   assert.equal(r.statusCode, 402);
   const body = r.json();
   assert.equal(body.code, 'free_limit');
-  assert.equal(body.grenze, 5);
-  assert.equal(body.erstellt, 5);
+  assert.equal(body.plan, 'free');
+  assert.equal(body.grenze, 3);
+  assert.equal(body.erstellt, 3);
   assert.equal(body.upgradeUrl, 'https://saldwell.de/preise');
+  assert.match(body.error, /Mit Saldwell Plus geht mehr\.$/);
   assert.doesNotMatch(body.error, /[–—]/);
   // Entwurf bleibt unverändert
-  const g = (await f.anfrage('GET', `/api/rechnungen/${sechs.id}`)).json();
+  const g = (await f.anfrage('GET', `/api/rechnungen/${vier.id}`)).json();
   assert.equal(g.status, 'entwurf');
   assert.equal(g.version, 1);
 
-  // Plus: keine Grenze
+  // Plus: Grenze 200
   await pool.query("UPDATE companies SET plan = 'plus' WHERE id = ?", [f.companyId]);
-  const plus = await f.anfrage('PUT', `/api/rechnungen/${sechs.id}`, { data: abschliessen(sechs), version: 1 });
-  assert.equal(plus.statusCode, 200);
+  const plus = await f.anfrage('PUT', `/api/rechnungen/${vier.id}`, { data: abschliessen(vier), version: 1 });
+  assert.equal(plus.statusCode, 200, plus.body);
   const np = (await f.anfrage('GET', '/api/nutzung')).json();
-  assert.deepEqual([np.plan, np.erstellt, np.grenze, np.verbleibend], ['plus', 6, null, null]);
+  assert.deepEqual([np.plan, np.erstellt, np.grenze, np.verbleibend], ['plus', 4, 200, 196]);
+
+  // Zähler auf 200 vorbelegen: nächster Abschluss gibt plan_limit mit Hinweis auf Pro
+  await zaehlerVorbelegen(f.companyId, 196);
+  const fuenf = abschliessen(rechnung());
+  const rp = await f.anfrage('PUT', `/api/rechnungen/${fuenf.id}`, { data: fuenf });
+  assert.equal(rp.statusCode, 402);
+  const bp = rp.json();
+  assert.equal(bp.code, 'plan_limit');
+  assert.deepEqual([bp.plan, bp.grenze, bp.erstellt], ['plus', 200, 200]);
+  assert.match(bp.error, /Mit Saldwell Pro geht mehr\.$/);
+  assert.doesNotMatch(bp.error, /[–—]/);
+  assert.equal((await f.anfrage('GET', `/api/rechnungen/${fuenf.id}`)).statusCode, 404); // nichts angelegt
+  const np2 = (await f.anfrage('GET', '/api/nutzung')).json();
+  assert.deepEqual([np2.erstellt, np2.grenze, np2.verbleibend], [200, 200, 0]);
+
+  // Pro: Grenze 800, Hinweis auf Kontakt statt Upgrade
+  await pool.query("UPDATE companies SET plan = 'pro' WHERE id = ?", [f.companyId]);
+  const npro = (await f.anfrage('GET', '/api/nutzung')).json();
+  assert.deepEqual([npro.plan, npro.grenze, npro.verbleibend], ['pro', 800, 600]);
+  await zaehlerVorbelegen(f.companyId, 600);
+  const sechs = abschliessen(rechnung());
+  const rpro = await f.anfrage('PUT', `/api/rechnungen/${sechs.id}`, { data: sechs });
+  assert.equal(rpro.statusCode, 402);
+  assert.equal(rpro.json().code, 'plan_limit');
+  assert.equal(rpro.json().grenze, 800);
+  assert.match(rpro.json().error, /kontakt@saldwell\.com/);
 });
 
 dbTest('Free-Grenze: abgeschlossene Rechnung aus dem Vormonat zählt nicht', async () => {
   const f = await neueFirma('free');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     await pool.query(
       `INSERT INTO invoices (id, company_id, client_id, status, data, source, finalized_at) VALUES (?, ?, ?, 'erstellt', '{}', 'app', ?)`,
       [ulid(), f.companyId, randomUUID(), new Date(Date.now() - 40 * 86_400_000)]);
@@ -279,9 +314,9 @@ dbTest('Free-Grenze: abgeschlossene Rechnung aus dem Vormonat zählt nicht', asy
   assert.equal((await f.anfrage('PUT', `/api/rechnungen/${inv.id}`, { data: inv })).statusCode, 200);
 });
 
-dbTest('Free-Grenze: drei gleichzeitige Abschlüsse bei Stand 4 ergeben genau einen Erfolg', async () => {
+dbTest('Free-Grenze: drei gleichzeitige Abschlüsse bei Stand 2 ergeben genau einen Erfolg', async () => {
   const f = await neueFirma('free');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 2; i++) {
     const inv = abschliessen(rechnung());
     assert.equal((await f.anfrage('PUT', `/api/rechnungen/${inv.id}`, { data: inv })).statusCode, 200);
   }
@@ -291,7 +326,18 @@ dbTest('Free-Grenze: drei gleichzeitige Abschlüsse bei Stand 4 ergeben genau ei
     f.anfrage('PUT', `/api/rechnungen/${e.id}`, { data: abschliessen(e), version: 1 })));
   const codes = ergebnisse.map((r) => r.statusCode).sort();
   assert.deepEqual(codes, [200, 402, 402]);
-  assert.equal((await f.anfrage('GET', '/api/nutzung')).json().erstellt, 5);
+  assert.equal((await f.anfrage('GET', '/api/nutzung')).json().erstellt, 3);
+});
+
+dbTest('Plus-Grenze: gleichzeitige neue Abschlüsse bei Stand 198 überlaufen die Grenze nicht', async () => {
+  const f = await neueFirma('plus');
+  await zaehlerVorbelegen(f.companyId, 198);
+  const neue = Array.from({ length: 5 }, () => abschliessen(rechnung()));
+  const ergebnisse = await Promise.all(neue.map((inv) => f.anfrage('PUT', `/api/rechnungen/${inv.id}`, { data: inv })));
+  const codes = ergebnisse.map((r) => r.statusCode).sort();
+  assert.deepEqual(codes, [200, 200, 402, 402, 402]);
+  for (const r of ergebnisse.filter((x) => x.statusCode === 402)) assert.equal(r.json().code, 'plan_limit');
+  assert.equal((await f.anfrage('GET', '/api/nutzung')).json().erstellt, 200);
 });
 
 dbTest('Einstellungen: lesen, speichern mit Version, Konflikt', async () => {
