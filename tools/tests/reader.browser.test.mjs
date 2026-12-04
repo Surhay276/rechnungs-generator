@@ -128,6 +128,7 @@ test('Leser im Browser', { skip, timeout: 240000 }, async (t) => {
 
   await t.test('Tastatur: Dateiauswahl über Fokus und Enter erreichbar', async () => {
     const { ctx, page, problems } = await open(browser, '/de/e-rechnung-lesen/');
+    await page.bringToFront();
     await page.focus('[data-pick]');
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
     await chooser.setFiles(path.join(ROOT, 'assets/samples/muster-xrechnung-cii.xml'));
