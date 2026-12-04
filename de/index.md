@@ -1,10 +1,10 @@
-# E-Rechnung in 2 Minuten, kostenlos im Browser | Saldwell
+# E-Rechnung in 5 Minuten, kostenlos im Browser | Saldwell
 
-> E-Rechnungen (XRechnung, ZUGFeRD) in 2 Minuten. Vor dem Versand geprüft, kostenlos im Browser, ohne Anmeldung.
+> E-Rechnungen (XRechnung, ZUGFeRD) in 5 Minuten. Vor dem Versand geprüft, kostenlos im Browser, ohne Anmeldung.
 
 Language: de · Canonical: https://saldwell.de/ · App: https://saldwell.de/app/
 
-## In 2 Minuten zur fertigen E‑Rechnung.
+## In 5 Minuten zur fertigen E‑Rechnung.
 
 Geprüft vor dem Versand, damit sie beim ersten Mal stimmt. Für Selbstständige und kleine Firmen.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
@@ -111,8 +111,8 @@ Unsere Empfehlung
 ### Plus
 
 Für Selbstständige, die Zeit sparen wollen.
-~~6,25 €~~ 2,99 € / Monat
-Gründerpreis: 35,88 € im Jahr
+~~6,29 €~~ 2,99 € / Monat
+Gründerpreis: 35,89 € im Jahr
 [Gründerpreis vormerken](https://saldwell.de/de/warteliste/?plan=plus&billing=yearly)
 Kostenlos und unverbindlich.
 - Alles aus Free, plus:
@@ -125,8 +125,8 @@ Sehen, wer schon bezahlt hat
 ### Pro
 
 Wenn ihr zu mehreren seid oder mehrere Firmen habt.
-~~12,50 €~~ 3,99 € / Monat
-Gründerpreis: 47,88 € im Jahr
+~~12,59 €~~ 3,99 € / Monat
+Gründerpreis: 47,89 € im Jahr
 [Gründerpreis vormerken](https://saldwell.de/de/warteliste/?plan=pro&billing=yearly)
 Kostenlos und unverbindlich.
 - Alles aus Plus, plus:
@@ -174,7 +174,7 @@ Dann gehst du einfach. Ohne Konto, ohne Vertrag, ohne Kündigung. Deine Daten ni
 Wir antworten persönlich, meist am nächsten Werktag.
 Lieber direkt? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Rechnung raus. Kopf frei.
-In 2 Minuten fertig. Vor dem Versand geprüft.
+In 5 Minuten fertig. Vor dem Versand geprüft.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 Ohne Anmeldung. Unbegrenzt kostenlos.
 Mach es leicht, nicht schwer.

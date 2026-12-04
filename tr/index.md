@@ -1,10 +1,10 @@
-# 2 dakikada e-fatura, tarayıcıda ücretsiz | Saldwell
+# 5 dakikada e-fatura, tarayıcıda ücretsiz | Saldwell
 
-> Almanya için e-faturalar (XRechnung, ZUGFeRD) 2 dakikada. Göndermeden önce kontrol edilir, tarayıcıda ücretsiz, kayıt gerekmez.
+> Almanya için e-faturalar (XRechnung, ZUGFeRD) 5 dakikada. Göndermeden önce kontrol edilir, tarayıcıda ücretsiz, kayıt gerekmez.
 
 Language: tr · Canonical: https://saldwell.com/tr/ · App: https://saldwell.com/app/
 
-## 2 dakikada hazır e‑fatura.
+## 5 dakikada hazır e‑fatura.
 
 Göndermeden önce kontrol edilir, ilk seferde doğru olur. Serbest çalışanlar ve küçük firmalar için.
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
@@ -111,8 +111,8 @@ süresiz
 ### Plus
 
 Zaman kazanmak isteyen serbest çalışanlar için.
-~~6,25 €~~ 2,99 € / ay
-Kurucu fiyatı: yılda 35,88 €
+~~6,29 €~~ 2,99 € / ay
+Kurucu fiyatı: yılda 35,89 €
 [Kurucu fiyatını ayır](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Free’deki her şey, ayrıca:
@@ -125,8 +125,8 @@ Kimin ödediğini gör
 ### Pro
 
 Ekip olarak çalışıyorsanız veya birden fazla firmanız varsa.
-~~12,50 €~~ 3,99 € / ay
-Kurucu fiyatı: yılda 47,88 €
+~~12,59 €~~ 3,99 € / ay
+Kurucu fiyatı: yılda 47,89 €
 [Kurucu fiyatını ayır](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Plus’taki her şey, ayrıca:
@@ -174,7 +174,7 @@ O zaman gidersin. Hesap yok, sözleşme yok, iptal yok. Verilerini dosya olarak 
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
 Doğrudan mı yazmak istersin? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Fatura gitti. Kafa rahat.
-2 dakikada hazır. Göndermeden önce kontrol edildi.
+5 dakikada hazır. Göndermeden önce kontrol edildi.
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
 Kayıt yok. Sınırsız ücretsiz.
 Kolaylaştırın, zorlaştırmayın.

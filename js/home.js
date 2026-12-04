@@ -1,17 +1,9 @@
-// Saldwell Startseite: Laufband anhalten, Wartelisten-Links folgen dem Preis-Umschalter,
+// Saldwell Startseite: Laufband antippen zum Anhalten, Wartelisten-Links folgen dem Preis-Umschalter,
 // echte Zahl freier Gründerplätze und die "heute"-Marke im Zeitstrahl. Ausgabe nur per textContent (CSP).
 (() => {
-  // Laufband anhalten und weiterlaufen lassen (WCAG 2.2.2)
-  const tickerBtn = document.querySelector('[data-ticker-toggle]');
-  const ticker = tickerBtn ? tickerBtn.closest('.ticker') : null;
-  if (tickerBtn && ticker) {
-    tickerBtn.addEventListener('click', () => {
-      const paused = ticker.classList.toggle('paused');
-      tickerBtn.setAttribute('aria-pressed', String(paused));
-      const label = paused ? tickerBtn.dataset.labelPlay : tickerBtn.dataset.labelPause;
-      if (label) tickerBtn.setAttribute('aria-label', label);
-    });
-  }
+  // Laufband (WCAG 2.2.2): hält bei Hover und Tastaturfokus per CSS an, Tippen hält es an oder lässt es weiterlaufen
+  const ticker = document.querySelector('.ticker');
+  if (ticker) ticker.addEventListener('click', () => ticker.classList.toggle('paused'));
 
   // Handy: Button "Kostenlos starten" oben einblenden, sobald der Hero-Button aus dem Bild ist
   const header = document.querySelector('[data-header]');
