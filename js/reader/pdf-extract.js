@@ -516,7 +516,10 @@ export async function extractEmbeddedFiles(bytes) {
     try { data = await pdf.decode(entry); } catch (e) { error = e?.code || 'pdf-decode'; }
     files.push({ name: '', data, error, mime: v.Subtype instanceof Name ? v.Subtype.n : 'application/octet-stream', relationship: '', description: '' });
   }
-  return { version, encrypted, files };
+  // Abgeschnittene oder kaputte Datei: kein Katalog oder kein Dateiende (%%EOF) in den letzten 2 KB
+  const tail = String.fromCharCode(...bytes.subarray(Math.max(0, bytes.length - 2048)));
+  const intact = Boolean(root && typeof root === 'object') && tail.includes('%%EOF');
+  return { version, encrypted, files, intact };
 }
 
 const INVOICE_NAMES = ['factur-x.xml', 'zugferd-invoice.xml', 'xrechnung.xml', 'zugferd_invoice.xml', 'order-x.xml'];
