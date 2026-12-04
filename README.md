@@ -33,3 +33,16 @@ python3 -m http.server 5180
 - Keine Inline-Skripte oder Inline-Styles (CSP), keine externen Ressourcen, kein Tracking.
 - Nach Änderungen an CSS/JS den Parameter `?v=` in den HTML-Dateien erhöhen (Cache).
 - Texte: Du-Form, kurz, keine Gedankenstriche, nur wahre Aussagen (keine Fake-Knappheit).
+
+## URL-Struktur (Stand 04.12.2026)
+
+| Pfad | Inhalt |
+|---|---|
+| `/` | Startseite (One-Pager) |
+| `/app/` | Kostenlose Rechnungs-App (Kopie der App-Dateien aus `main`, Version 28) |
+| `/impressum.html`, `/datenschutz.html` | Rechtsseiten |
+| später `/preise/`, `/ratgeber/`, `/e-rechnung-lesen/`, `/konto/` | geplante Unterseiten |
+
+saldwell.de und saldwell.eu leiten mit 301 auf denselben Pfad unter saldwell.com weiter (z. B. saldwell.de/app → saldwell.com/app).
+
+App aktualisieren: `git archive origin/main index.html css fonts js assets version.json LICENSE docs/preview.jpg scripts/samples.mjs | tar -x -C app`, danach in `app/index.html` die Adresse `surhay276.github.io/rechnungs-generator/` durch `saldwell.com/app/` ersetzen. `app/.htaccess` enthält die eigene Sicherheitsrichtlinie der App.

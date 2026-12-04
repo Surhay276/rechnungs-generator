@@ -1,0 +1,13 @@
+# Saldwell App unter /app/ (statisch, läuft komplett im Browser)
+# Eigene Sicherheitsregeln, weil die App Adress-, PLZ- und Wechselkursdienste abfragt.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'; frame-ancestors 'none'"
+  Header always set Referrer-Policy "no-referrer"
+  # Module werden ohne Versionsparameter nachgeladen, daher immer neu prüfen
+  <FilesMatch "\.(js|css|json|html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+AddType application/vnd.iccprofile .icc
+AddType font/ttf .ttf
+AddType text/javascript .mjs

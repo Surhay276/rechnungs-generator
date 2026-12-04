@@ -1,112 +1,102 @@
-/* Saldwell Design-Tokens
-   Ebene 1: Primitive · Ebene 2: semantisch · Komponenten nutzen nur Ebene 2.
-   Dokumentation: README.md und Claude Doc "Saldwell Designsystem und One-Pager". */
+/* Saldwell Design-Tokens (v2)
+   Hell ist Standard. Dunkel nur über den Umschalter (data-theme="dark").
+   Dokumentation: Claude Doc "Saldwell Designsystem und One-Pager". */
 
-@font-face {
-  font-family: "Inter";
-  src: url("../assets/fonts/inter-var.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+@font-face { font-family: "Schibsted Grotesk"; src: url("../assets/fonts/schibsted-grotesk-var.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../assets/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
 :root {
   /* Primitive */
-  --petrol-50: #F0FDF9;
-  --petrol-100: #CCFBEF;
-  --petrol-300: #5FE9D0;
-  --petrol-400: #2ED3B7;
-  --petrol-700: #107569;
-  --petrol-800: #125D56;
-  --petrol-950: #06201C;
-  --ink-900: #1D1D1F;
-  --ink-600: #5A6463;
-  --gray-50: #F6F8F7;
-  --gray-200: #E3E8E6;
-  --green-700: #067647;
+  --petrol-50: #E9F4F0;
+  --petrol-100: #D3EAE2;
+  --petrol-400: #3CC4A8;
+  --petrol-600: #0F6E63;
+  --petrol-700: #0B5A51;
+  --petrol-900: #07332E;
+  --ink-950: #121A19;
+  --ink-700: #3B4644;
+  --ink-500: #5F6B68;
+  --stone-50: #F6F7F5;
+  --stone-100: #EEF0ED;
+  --stone-200: #E1E5E2;
+  --stone-300: #CBD1CD;
 
-  /* Semantisch: hell */
-  --color-bg: #FFFFFF;
-  --color-surface-alt: var(--gray-50);
-  --color-soft: var(--petrol-50);
-  --color-text: var(--ink-900);
-  --color-muted: var(--ink-600);
-  --color-accent: var(--petrol-700);
-  --color-accent-hover: var(--petrol-800);
-  --color-on-accent: #FFFFFF;
-  --color-success: var(--green-700);
-  --color-border: var(--gray-200);
-  --color-focus: var(--petrol-700);
-  --color-header: rgb(255 255 255 / .85);
-  --color-paper: #FFFFFF;
-  --color-paper-text: #1D1D1F;
+  /* Semantisch */
+  --bg: #FFFFFF;
+  --bg-sunk: var(--stone-50);
+  --paper: #FFFFFF;
+  --ink: var(--ink-950);
+  --ink-2: var(--ink-700);
+  --muted: var(--ink-500);
+  --line: var(--stone-200);
+  --line-strong: var(--stone-300);
+  --accent: var(--petrol-600);
+  --accent-hover: var(--petrol-700);
+  --accent-soft: var(--petrol-50);
+  --on-accent: #FFFFFF;
+  --band: var(--petrol-900);
+  --on-band: #F2F7F5;
+  --stamp: var(--petrol-600);
+  --focus: var(--petrol-600);
+  --header-bg: rgb(255 255 255 / .82);
 
   /* Typografie */
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --fs-display: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
-  --fs-h2: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
-  --fs-h3: 1.25rem;
-  --fs-lead: clamp(1.125rem, 1.08rem + .25vw, 1.25rem);
+  --font-display: "Schibsted Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-hero: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+  --fs-h2: clamp(1.875rem, 1.35rem + 2vw, 3rem);
+  --fs-h3: 1.1875rem;
+  --fs-lead: clamp(1.0625rem, 1rem + .3vw, 1.25rem);
   --fs-body: 1rem;
   --fs-small: .875rem;
-  --fs-price: 2.5rem;
+  --fs-micro: .75rem;
   --leading: 1.6;
-  --measure: 65ch;
+  --measure: 60ch;
 
-  /* Raum & Form */
-  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
-  --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 4rem;
-  --section-y: clamp(4rem, 10vw, 7.5rem);
-  --container: 70rem;
-  --gutter: clamp(1rem, 4vw, 1.5rem);
-  --radius-s: 8px; --radius-m: 12px; --radius-l: 20px; --radius-pill: 999px;
-  --shadow-1: 0 1px 2px rgb(16 24 22 / .06);
-  --shadow-2: 0 12px 32px -8px rgb(16 24 22 / .12), 0 2px 6px rgb(16 24 22 / .04);
+  /* Raum, Form, Tiefe */
+  --gutter: clamp(1.25rem, 4vw, 2rem);
+  --container: 72rem;
+  --section-y: clamp(5rem, 11vw, 9rem);
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --shadow-paper: 0 1px 1px rgb(18 26 25 / .04), 0 4px 8px -2px rgb(18 26 25 / .05), 0 24px 48px -16px rgb(18 26 25 / .16);
+  --shadow-card: 0 1px 2px rgb(18 26 25 / .05), 0 8px 24px -12px rgb(18 26 25 / .12);
   --tap: 44px;
-  --motion: 160ms ease-out;
+
+  /* Bewegung */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-stamp: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: 160ms;
+  --dur: 420ms;
 
   color-scheme: light;
 }
 
-/* Semantisch: dunkel (System) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-bg: #0E1413;
-    --color-surface-alt: #151C1B;
-    --color-soft: #12302B;
-    --color-text: #F3F5F4;
-    --color-muted: #A9B4B2;
-    --color-accent: var(--petrol-400);
-    --color-accent-hover: var(--petrol-300);
-    --color-on-accent: var(--petrol-950);
-    --color-success: #75E0A7;
-    --color-border: #26302E;
-    --color-focus: var(--petrol-400);
-    --color-header: rgb(14 20 19 / .85);
-    --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
-    --shadow-2: 0 16px 40px -8px rgb(0 0 0 / .6);
-    color-scheme: dark;
-  }
-}
-
-/* Semantisch: dunkel (Umschalter) */
 :root[data-theme="dark"] {
-  --color-bg: #0E1413;
-  --color-surface-alt: #151C1B;
-  --color-soft: #12302B;
-  --color-text: #F3F5F4;
-  --color-muted: #A9B4B2;
-  --color-accent: var(--petrol-400);
-  --color-accent-hover: var(--petrol-300);
-  --color-on-accent: var(--petrol-950);
-  --color-success: #75E0A7;
-  --color-border: #26302E;
-  --color-focus: var(--petrol-400);
-  --color-header: rgb(14 20 19 / .85);
-  --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
-  --shadow-2: 0 16px 40px -8px rgb(0 0 0 / .6);
+  --bg: #0D1312;
+  --bg-sunk: #121A19;
+  --paper: #F7F8F6;
+  --ink: #EEF2F0;
+  --ink-2: #C6CFCC;
+  --muted: #98A4A1;
+  --line: #24302E;
+  --line-strong: #344341;
+  --accent: var(--petrol-400);
+  --accent-hover: #6BD8C1;
+  --accent-soft: rgb(60 196 168 / .12);
+  --on-accent: #06201C;
+  --band: #0A2925;
+  --on-band: #EEF2F0;
+  --focus: var(--petrol-400);
+  --header-bg: rgb(13 19 18 / .82);
+  --shadow-paper: 0 1px 1px rgb(0 0 0 / .3), 0 24px 48px -16px rgb(0 0 0 / .7);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px -12px rgb(0 0 0 / .6);
   color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --motion: 0ms; }
+  :root { --dur-fast: 0ms; --dur: 0ms; }
 }

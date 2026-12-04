@@ -1,8 +1,8 @@
-// Setzt das gespeicherte Design vor dem ersten Zeichnen (verhindert Aufblitzen).
+// Hell ist Standard. Dunkel nur, wenn es jemand über den Umschalter gewählt hat.
 (function () {
+  var d = document.documentElement;
+  d.classList.add('js');
   try {
-    var t = localStorage.getItem('saldwell-theme');
-    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-    else if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark');
-  } catch (e) { /* Speicher gesperrt: Systemeinstellung gilt */ }
+    if (localStorage.getItem('saldwell-theme') === 'dark') d.setAttribute('data-theme', 'dark');
+  } catch (e) { /* Speicher gesperrt: hell bleibt */ }
 })();
