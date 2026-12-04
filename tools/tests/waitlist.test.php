@@ -417,6 +417,11 @@ $e2 = new PDOException('x'); $e2->errorInfo = ['42S22', 1054, 'Unknown column'];
 check(!wl_is_missing_table($e2), 'andere Fehler lösen keine Installation aus');
 
 // 22. Interner Zugang: E-Mail und Passwort, Passwort vergessen
+function forgot(PDO $pdo, array $cfg, string $email, string $ip, int $now): array|false|null {
+  $mail = wla_forgot($pdo, $cfg, $email, $ip, $now);
+  if (is_array($mail)) { wl_send_mail($cfg, ...$mail); }
+  return $mail;
+}
 [$pdo, $cfg, $box] = env();
 wl_install_schema($pdo);
 $cfg['admin_password'] = 'altes-passwort-123';
@@ -425,28 +430,28 @@ check(wla_admin_email($cfg) === 'chef@example.org' && wla_admin_email(['admin_em
 check(wla_login_ok($cfg, ' CHEF@example.org ', 'altes-passwort-123') && !wla_login_ok($cfg, 'x@example.org', 'altes-passwort-123') && !wla_login_ok($cfg, 'chef@example.org', 'falsch-falsch-1'), 'Login braucht E-Mail und Passwort');
 check(wla_stored($pdo) === null && wla_setup_state([], null) === 'missing' && wla_setup_state([], ['pass_hash' => 'x', 'changed_at' => '2026-01-01 00:00:00']) === 'ok', 'Gespeicherter Hash zählt als eingerichtet');
 // falsche Adresse: neutrale Antwort, keine Mail
-check(wla_forgot($pdo, $cfg, 'fremd@example.org', '198.51.100.9', $T0) === true && count($box) === 0, 'Passwort vergessen: falsche Adresse ohne Mail');
-check(wla_forgot($pdo, $cfg, 'chef@example.org', '198.51.100.9', $T0) === true && count($box) === 1 && $box[0]['to'] === 'chef@example.org', 'Passwort vergessen: Mail nur an Anmelde-Adresse');
+check(forgot($pdo, $cfg, 'fremd@example.org', '198.51.100.9', $T0) === null && count($box) === 0, 'Passwort vergessen: falsche Adresse ohne Mail');
+check(is_array(forgot($pdo, $cfg, 'chef@example.org', '198.51.100.9', $T0)) && count($box) === 1 && $box[0]['to'] === 'chef@example.org', 'Passwort vergessen: Mail nur an Anmelde-Adresse');
 preg_match('~\?reset=([A-Za-z0-9_-]{43})~', $box[0]['body'], $mm); $tok = $mm[1] ?? '';
 check($tok !== '' && wla_reset_valid($pdo, $tok, $T0 + 60) && !wla_reset_valid($pdo, $tok, $T0 + WLA_RESET_TTL + 1), 'Link gilt 30 Minuten');
 check((int)$pdo->query('SELECT COUNT(*) FROM waitlist_admin_reset WHERE token_hash = ' . $pdo->quote($tok))->fetchColumn() === 0, 'Token nur als Hash gespeichert');
 check(wla_reset($pdo, $cfg, $tok, 'kurz', 'kurz', '198.51.100.9', $T0 + 60) !== '' && wla_reset($pdo, $cfg, $tok, 'neues-passwort-456', 'anderes-passwort-456', '198.51.100.9', $T0 + 60) !== '', 'Neues Passwort: Länge und Wiederholung geprüft');
 check(wla_reset($pdo, $cfg, $tok, 'neues-passwort-456', 'neues-passwort-456', '198.51.100.9', $T0 + WLA_RESET_TTL + 5) === 'expired', 'Abgelaufener Link wird abgelehnt');
-wla_forgot($pdo, $cfg, 'chef@example.org', '198.51.100.9', $T0 + 100);
+forgot($pdo, $cfg, 'chef@example.org', '198.51.100.9', $T0 + 100);
 preg_match('~\?reset=([A-Za-z0-9_-]{43})~', $box[1]['body'], $mm); $tok2 = $mm[1] ?? '';
-check(!wla_reset_valid($pdo, $tok, $T0 + 120) && wla_reset_valid($pdo, $tok2, $T0 + 120), 'Neuer Link macht den alten ungültig');
+check(wla_reset_valid($pdo, $tok, $T0 + 120) && wla_reset_valid($pdo, $tok2, $T0 + 120), 'Mehrere Links gleichzeitig gültig (niemand kann deinen Link wegklicken)');
 check(wla_reset($pdo, $cfg, $tok2, 'neues-passwort-456', 'neues-passwort-456', '198.51.100.9', $T0 + 200) === '', 'Neues Passwort gesetzt');
 $stored = wla_stored($pdo);
 check($stored !== null && str_starts_with((string)$stored['pass_hash'], '$') && strpos((string)$stored['pass_hash'], 'neues-passwort') === false, 'Passwort nur gehasht gespeichert');
 check(wla_login_ok($cfg, 'chef@example.org', 'neues-passwort-456', $stored) && !wla_login_ok($cfg, 'chef@example.org', 'altes-passwort-123', $stored), 'Nach Reset gilt nur das neue Passwort');
-check(wla_reset($pdo, $cfg, $tok2, 'drittes-passwort-789', 'drittes-passwort-789', '198.51.100.9', $T0 + 210) === 'expired', 'Link nur einmal nutzbar');
+check(wla_reset($pdo, $cfg, $tok2, 'drittes-passwort-789', 'drittes-passwort-789', '198.51.100.9', $T0 + 210) === 'expired' && !wla_reset_valid($pdo, $tok, $T0 + 210), 'Link nur einmal nutzbar, andere offene Links danach ungültig');
 check(wla_changed_at($stored) === $T0 + 200, 'Änderungszeit für Sitzungsende');
 // Drosselung
 [$pdo, $cfg, $box] = env(); wl_install_schema($pdo); $cfg['admin_to'] = 'chef@example.org';
-for ($i = 0; $i < WLA_FORGOT_PER_HOUR_IP; $i++) { wla_forgot($pdo, $cfg, 'x@example.org', '198.51.100.20', $T0); }
-check(wla_forgot($pdo, $cfg, 'chef@example.org', '198.51.100.20', $T0 + 10) === false && count($box) === 0, 'Passwort vergessen gedrosselt je IP');
-for ($i = 0; $i < 10; $i++) { wla_forgot($pdo, $cfg, 'chef@example.org', '198.51.100.' . (30 + $i), $T0); }
-check(count($box) === WLA_FORGOT_PER_HOUR_ALL, 'Höchstens 5 Reset-Mails pro Stunde insgesamt');
+for ($i = 0; $i < WLA_FORGOT_PER_HOUR_IP; $i++) { forgot($pdo, $cfg, 'x@example.org', '198.51.100.20', $T0); }
+check(forgot($pdo, $cfg, 'chef@example.org', '198.51.100.20', $T0 + 10) === false && count($box) === 0, 'Passwort vergessen gedrosselt je IP');
+for ($i = 0; $i < 25; $i++) { forgot($pdo, $cfg, 'chef@example.org', '198.51.100.' . (30 + $i), $T0); }
+check(count($box) === WLA_FORGOT_PER_HOUR_ALL, 'Höchstens 20 Reset-Mails pro Stunde insgesamt');
 $html = wla_login_html('', '', 'ok');
 check(strpos($html, 'name="email"') !== false && strpos($html, '?forgot=1') !== false, 'Login-Formular mit E-Mail und Passwort vergessen');
 
@@ -475,9 +480,9 @@ check(count(wla_recipients($pdo)) === 2, 'Nur bestätigte Empfänger');
 $id = wla_mailing_start($pdo, $sub, $bod, $T0 + 10);
 check($id > 0 && wla_mailing_start($pdo, $sub, $bod, $T0 + 11) === $id && (int)$pdo->query('SELECT COUNT(*) FROM waitlist_mailing')->fetchColumn() === 1, 'Gleicher Inhalt ergibt keine zweite Rundmail');
 $p = wla_mailing_batch($pdo, $cfg, $id, $T0 + 12, 1);
-check($p === ['sent' => 1, 'failed' => 0, 'open' => 1] && count($box) === 1, 'Schwung 1');
+check($p === ['sent' => 1, 'open' => 1, 'stopped' => false] && count($box) === 1, 'Schwung 1');
 $p = wla_mailing_batch($pdo, $cfg, $id, $T0 + 13);
-check($p === ['sent' => 2, 'failed' => 0, 'open' => 0] && count($box) === 2, 'Schwung 2, fertig');
+check($p === ['sent' => 2, 'open' => 0, 'stopped' => false] && count($box) === 2, 'Schwung 2, fertig');
 $p = wla_mailing_batch($pdo, $cfg, $id, $T0 + 14);
 check(count($box) === 2 && $p['open'] === 0 && wla_mailing($pdo, $id)['finished_at'] !== null, 'Kein Doppelversand');
 check($box[0]['to'] === 'anna@example.org' && str_starts_with($box[0]['body'], "Hallo Anna Beispiel,\nes geht los.") && strpos($box[0]['body'], 'Abmelden mit einem Klick') !== false, 'Name ersetzt, deutscher Fuß');
@@ -489,12 +494,23 @@ check(row($pdo, 2)['status'] === 'unsubscribed', 'Abmeldelink aus der Rundmail f
 $box->exchangeArray([]);
 wl_handle(cpost(['t' => $cemToken]), $cfg, $T0 + 21);
 $p = wla_mailing_batch($pdo, $cfg, $id, $T0 + 22);
-check(count($box) === 1 && $box[0]['to'] === 'cem@example.org' && $p['open'] === 0, 'Fortsetzen erreicht nur neue Bestätigte');
+check(count($box) === 0 && $p['open'] === 0, 'Alte Rundmail erreicht später Bestätigte nicht');
 $cfg['mailer'] = fn() => false;
 $id2 = wla_mailing_start($pdo, 'Zweite', 'Text', $T0 + 30);
 $p = wla_mailing_batch($pdo, $cfg, $id2, $T0 + 31);
-check($p['sent'] === 0 && $p['failed'] === 2 && $p['open'] === 0, 'Fehlgeschlagene Mails gezählt, nicht wiederholt');
-check(count(wla_mailings($pdo)) === 2, 'Verlauf der Rundmails');
+check($p === ['sent' => 0, 'open' => 2, 'stopped' => true], 'Mail-Dienst lehnt ab: Schwung hält an, nichts verloren');
+$sentBox = new ArrayObject();
+$cfg['mailer'] = function (string $to) use ($sentBox): bool { $sentBox[] = $to; return true; };
+$p = wla_mailing_batch($pdo, $cfg, $id2, $T0 + 40);
+check($p === ['sent' => 2, 'open' => 0, 'stopped' => false] && count($sentBox) === 2, 'Später fortgesetzt, alle erreicht');
+// Hängengebliebener Versuch wird nach 10 Minuten neu versucht
+$id3 = wla_mailing_start($pdo, 'Dritte', 'Text', $T0 + 50);
+$pdo->prepare('INSERT INTO waitlist_mailing_sent (mailing_id, entry_id, sent_at, ok) VALUES (?, 1, ?, 0)')->execute([$id3, wl_ts($T0 + 51)]);
+$p = wla_mailing_batch($pdo, $cfg, $id3, $T0 + 60);
+check($p['open'] === 1 && $p['sent'] === 1, 'Laufender Versuch wird nicht doppelt gesendet');
+$p = wla_mailing_batch($pdo, $cfg, $id3, $T0 + 51 + WLA_CLAIM_STALE + 1);
+check($p['open'] === 0 && $p['sent'] === 2, 'Hängengebliebener Versuch nach 10 Minuten neu');
+check(count(wla_mailings($pdo)) === 3, 'Verlauf der Rundmails');
 wla_delete($pdo, 1);
 check((int)$pdo->query('SELECT COUNT(*) FROM waitlist_mailing_sent WHERE entry_id = 1')->fetchColumn() === 0, 'Entfernen löscht auch das Versandprotokoll');
 $html = wla_mail_preview_html('tok', 2, 'Betreff <i>', 'Text', "Text <script>", '', null);

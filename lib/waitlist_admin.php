@@ -69,33 +69,41 @@ function wla_login_ok(array $cfg, string $email, string $password, ?array $store
 
 const WLA_RESET_TTL = 1800;
 const WLA_FORGOT_PER_HOUR_IP = 5;
-const WLA_FORGOT_PER_HOUR_ALL = 5;
+const WLA_FORGOT_PER_HOUR_ALL = 20;
 const WLA_RESET_PER_HOUR_IP = 20;
 const WLA_PW_MIN = 12;
 const WLA_PW_MAX = 200;
 
 /**
- * Fordert einen Link an. Gibt immer true zurück, außer bei Drosselung (false), damit niemand
- * an der Antwort ablesen kann, ob die Adresse stimmt. Mail geht nur an die Anmelde-Adresse.
+ * Fordert einen Link an. Rückgabe: false bei Drosselung je IP, sonst null (nichts zu senden) oder die Mail
+ * [an, Betreff, Text]. Nach außen ist die Antwort immer gleich, damit niemand ablesen kann, ob die Adresse stimmt;
+ * die Mail verschickt die Seite erst nach der Antwort (wla_send_later), damit auch die Laufzeit nichts verrät.
  */
-function wla_forgot(PDO $pdo, array $cfg, string $email, string $ip, int $now): bool {
+function wla_forgot(PDO $pdo, array $cfg, string $email, string $ip, int $now): array|false|null {
   $ipBucket = wl_hmac($cfg, 'admin-forgot|' . $ip);
   $allBucket = wl_hmac($cfg, 'admin-forgot|all');
   if (wl_rate_hits($pdo, $ipBucket, $now - 3600) >= WLA_FORGOT_PER_HOUR_IP) { return false; }
   wl_rate_add($pdo, $ipBucket, $now);
-  if (!wla_email_ok($cfg, $email)) { return true; }
-  if (wl_rate_hits($pdo, $allBucket, $now - 3600) >= WLA_FORGOT_PER_HOUR_ALL) { return true; }
+  if (!wla_email_ok($cfg, $email)) { return null; }
+  if (wl_rate_hits($pdo, $allBucket, $now - 3600) >= WLA_FORGOT_PER_HOUR_ALL) { return null; }
   wl_rate_add($pdo, $allBucket, $now);
   $token = wl_new_token();
-  $pdo->prepare('UPDATE waitlist_admin_reset SET used_at = ? WHERE used_at IS NULL')->execute([wl_ts($now)]); // ältere Links ungültig
   $pdo->prepare('DELETE FROM waitlist_admin_reset WHERE expires_at < ?')->execute([wl_ts($now - 86400)]);
   $pdo->prepare('INSERT INTO waitlist_admin_reset (token_hash, expires_at) VALUES (?, ?)')->execute([hash('sha256', $token), wl_ts($now + WLA_RESET_TTL)]);
   $link = wl_base_url($cfg) . '/intern/warteliste/?reset=' . $token;
   $body = "Hallo,\n\njemand hat für die interne Wartelisten-Übersicht ein neues Passwort angefordert. Mit diesem Link legst du ein neues fest:\n\n{$link}\n\n"
     . "Der Link gilt 30 Minuten und nur einmal. Wenn du das nicht warst, ignoriere diese Mail. Dein bisheriges Passwort bleibt dann gültig.\n\n"
     . saldwell_signature_text('de');
-  if (!wl_send_mail($cfg, wla_admin_email($cfg), 'Saldwell intern: neues Passwort festlegen', $body)) { error_log('warteliste intern: Reset-Mail nicht gesendet'); }
-  return true;
+  return [wla_admin_email($cfg), 'Saldwell intern: neues Passwort festlegen', $body];
+}
+
+/** Antwort an den Browser abschließen, dann senden (LiteSpeed bzw. PHP-FPM; sonst einfach danach). */
+function wla_send_later(array $cfg, array $mail): void {
+  if (function_exists('litespeed_finish_request')) { litespeed_finish_request(); }
+  elseif (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); }
+  try {
+    if (!wl_send_mail($cfg, ...$mail)) { error_log('warteliste intern: Reset-Mail nicht gesendet'); }
+  } catch (Throwable $e) { error_log('warteliste intern: Reset-Mail ' . $e->getMessage()); }
 }
 
 /** Ist der Link (noch) gültig? */
@@ -120,6 +128,7 @@ function wla_reset(PDO $pdo, array $cfg, string $token, string $pw1, string $pw2
     $st = $pdo->prepare('UPDATE waitlist_admin_reset SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ?');
     $st->execute([wl_ts($now), hash('sha256', $token), wl_ts($now)]);
     if ($st->rowCount() !== 1) { $pdo->rollBack(); return 'expired'; }
+    $pdo->prepare('UPDATE waitlist_admin_reset SET used_at = ? WHERE used_at IS NULL')->execute([wl_ts($now)]); // andere offene Links ungültig
     $pdo->exec('DELETE FROM waitlist_admin WHERE id = 1');
     $pdo->prepare('INSERT INTO waitlist_admin (id, pass_hash, changed_at) VALUES (1, ?, ?)')->execute([password_hash($pw1, PASSWORD_DEFAULT), wl_ts($now)]);
     $pdo->commit();
@@ -153,7 +162,7 @@ function wla_delete(PDO $pdo, int $id): bool {
 const WLA_MAIL_BATCH = 5;          // Mails pro Anfrage
 const WLA_MAIL_PAUSE_MS = 3000;    // Pause zwischen zwei Anfragen im Browser
 const WLA_SUBJECT_MAX = 150;
-const WLA_BODY_MAX = 20000;
+const WLA_BODY_MAX = 10000;
 
 /** Betreff einzeilig, Text mit einheitlichen Zeilenumbrüchen. Rückgabe [Betreff, Text, Fehler]. */
 function wla_mail_input(string $subject, string $body): array {
@@ -205,25 +214,34 @@ function wla_mailing_find(PDO $pdo, string $subject, string $body): ?array {
   return $st->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
-/** Stand: gesendet, fehlgeschlagen, offen. */
-function wla_mailing_progress(PDO $pdo, int $id): array {
-  $st = $pdo->prepare('SELECT SUM(ok = 1), SUM(ok = 0) FROM waitlist_mailing_sent WHERE mailing_id = ?');
+const WLA_CLAIM_STALE = 600; // ein Versuch ohne Ergebnis (z. B. Zeitüberschreitung) wird nach 10 Minuten neu versucht
+
+/** Empfänger einer Rundmail: bestätigt, mit Adresse und schon bestätigt, als die Rundmail angelegt wurde. */
+const WLA_ELIGIBLE = "w.status = 'confirmed' AND w.email IS NOT NULL AND w.confirmed_at <= ?";
+
+/** Stand: gesendet und offen (offen schließt gerade laufende Versuche ein). */
+function wla_mailing_progress(PDO $pdo, array $m): array {
+  $id = (int)$m['id'];
+  $st = $pdo->prepare('SELECT COUNT(*) FROM waitlist_mailing_sent WHERE mailing_id = ? AND ok = 1');
   $st->execute([$id]);
-  [$ok, $failed] = array_map('intval', (array)$st->fetch(PDO::FETCH_NUM));
-  $st = $pdo->prepare("SELECT COUNT(*) FROM waitlist w WHERE w.status = 'confirmed' AND w.email IS NOT NULL AND NOT EXISTS (SELECT 1 FROM waitlist_mailing_sent s WHERE s.mailing_id = ? AND s.entry_id = w.id)");
-  $st->execute([$id]);
-  return ['sent' => $ok, 'failed' => $failed, 'open' => (int)$st->fetchColumn()];
+  $sent = (int)$st->fetchColumn();
+  $st = $pdo->prepare('SELECT COUNT(*) FROM waitlist w WHERE ' . WLA_ELIGIBLE . ' AND NOT EXISTS (SELECT 1 FROM waitlist_mailing_sent s WHERE s.mailing_id = ? AND s.entry_id = w.id AND s.ok = 1)');
+  $st->execute([(string)$m['created_at'], $id]);
+  return ['sent' => $sent, 'open' => (int)$st->fetchColumn()];
 }
 
 /**
  * Sendet den nächsten Schwung. Jeder Empfänger wird vor dem Senden eingetragen (eindeutig je Rundmail),
- * so kann auch ein doppelt abgeschickter Klick niemandem die Mail zweimal schicken.
+ * so kann auch ein doppelt abgeschickter Klick niemandem die Mail zweimal schicken. Lehnt der Mail-Dienst ab,
+ * wird der Eintrag wieder freigegeben und der Schwung angehalten ('stopped'), später geht es dort weiter.
  */
 function wla_mailing_batch(PDO $pdo, array $cfg, int $id, int $now, int $limit = WLA_MAIL_BATCH): array {
   $m = wla_mailing($pdo, $id);
   if ($m === null) { throw new RuntimeException('Rundmail nicht gefunden'); }
-  $st = $pdo->prepare("SELECT w.id, w.name, w.email, w.lang, w.created_at FROM waitlist w WHERE w.status = 'confirmed' AND w.email IS NOT NULL AND NOT EXISTS (SELECT 1 FROM waitlist_mailing_sent s WHERE s.mailing_id = ? AND s.entry_id = w.id) ORDER BY w.position, w.id LIMIT " . max(1, min(50, $limit)));
-  $st->execute([$id]);
+  $pdo->prepare('DELETE FROM waitlist_mailing_sent WHERE mailing_id = ? AND ok = 0 AND sent_at < ?')->execute([$id, wl_ts($now - WLA_CLAIM_STALE)]);
+  $st = $pdo->prepare('SELECT w.id, w.name, w.email, w.lang, w.created_at FROM waitlist w WHERE ' . WLA_ELIGIBLE . ' AND NOT EXISTS (SELECT 1 FROM waitlist_mailing_sent s WHERE s.mailing_id = ? AND s.entry_id = w.id) ORDER BY w.position, w.id LIMIT ' . max(1, min(50, $limit)));
+  $st->execute([(string)$m['created_at'], $id]);
+  $stopped = false;
   foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
     try {
       $pdo->prepare('INSERT INTO waitlist_mailing_sent (mailing_id, entry_id, sent_at, ok) VALUES (?, ?, ?, 0)')->execute([$id, (int)$r['id'], wl_ts($now)]);
@@ -234,13 +252,19 @@ function wla_mailing_batch(PDO $pdo, array $cfg, int $id, int $now, int $limit =
     $ok = false;
     try { $ok = wl_send_mail($cfg, (string)$r['email'], ...wla_mail_render($cfg, (string)$m['subject'], (string)$m['body'], $r)); }
     catch (Throwable $e) { error_log('warteliste rundmail: ' . $e->getMessage()); }
-    if ($ok) { $pdo->prepare('UPDATE waitlist_mailing_sent SET ok = 1 WHERE mailing_id = ? AND entry_id = ?')->execute([$id, (int)$r['id']]); }
+    if ($ok) {
+      $pdo->prepare('UPDATE waitlist_mailing_sent SET ok = 1 WHERE mailing_id = ? AND entry_id = ?')->execute([$id, (int)$r['id']]);
+    } else {
+      $pdo->prepare('DELETE FROM waitlist_mailing_sent WHERE mailing_id = ? AND entry_id = ? AND ok = 0')->execute([$id, (int)$r['id']]);
+      $stopped = true;
+      break;
+    }
   }
-  $p = wla_mailing_progress($pdo, $id);
+  $p = wla_mailing_progress($pdo, $m);
   if ($p['open'] === 0 && $m['finished_at'] === null) {
     $pdo->prepare('UPDATE waitlist_mailing SET finished_at = ? WHERE id = ?')->execute([wl_ts($now), $id]);
   }
-  return $p;
+  return $p + ['stopped' => $stopped];
 }
 
 /** Bisherige Rundmails, neueste zuerst. */
@@ -321,7 +345,7 @@ function wla_csv(array $rows): string {
 /** Seitengerüst. $main ist bereits escaptes HTML. */
 function wla_page(string $title, string $main, bool $script = false): string {
   $t = wl_e($title);
-  $js = $script ? "\n  <script src=\"/js/intern.js?v=1\" defer></script>" : '';
+  $js = $script ? "\n  <script src=\"/js/intern.js?v=2\" defer></script>" : '';
   return <<<HTML
 <!doctype html>
 <html lang="de">
@@ -550,7 +574,7 @@ function wla_mail_preview_html(string $csrf, int $count, string $subject, string
   $msg = $notice !== '' ? wla_notice_html($notice, $notice === 'test-failed') : '';
   $hidden = '<input type="hidden" name="csrf" value="' . $c . '"><input type="hidden" name="subject" value="' . $sub . '"><input type="hidden" name="body" value="' . $bod . '">';
   if ($done !== null) {
-    $send = '<p class="form-status err" role="alert">Diese Rundmail mit genau diesem Betreff und Text gibt es schon. Ein zweites Senden geht nur an Personen, die sie noch nicht bekommen haben.</p>';
+    $send = '<p class="form-status err" role="alert">Diese Rundmail mit genau diesem Betreff und Text gibt es schon. Senden geht nur noch an Personen von damals, die sie noch nicht bekommen haben. Für neu Bestätigte bitte Betreff oder Text ändern.</p>';
     $label = 'Restliche Empfänger senden';
   } else {
     $send = '';
@@ -596,7 +620,6 @@ function wla_mail_send_html(string $csrf, array $m, array $p): string {
         <ul class="wla-stats">
           <li><strong data-mail-sent>{$p['sent']}</strong> gesendet</li>
           <li><strong data-mail-open>{$open}</strong> offen</li>
-          <li><strong data-mail-failed>{$p['failed']}</strong> fehlgeschlagen</li>
         </ul>
         <p data-mail-state role="status">{$doneText}</p>
         <form method="post" action="/intern/warteliste/" data-mail-form>

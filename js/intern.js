@@ -8,7 +8,6 @@
   const out = {
     sent: box.querySelector('[data-mail-sent]'),
     open: box.querySelector('[data-mail-open]'),
-    failed: box.querySelector('[data-mail-failed]'),
   };
   const pause = Number(box.dataset.pause) || 3000;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,9 +27,13 @@
       }
       out.sent.textContent = data.sent;
       out.open.textContent = data.open;
-      out.failed.textContent = data.failed;
       if (data.open === 0) {
-        state.textContent = data.failed > 0 ? 'Fertig. Bei einigen hat der Versand nicht geklappt.' : 'Fertig. Alle Mails sind raus.';
+        state.textContent = 'Fertig. Alle Mails sind raus.';
+        return;
+      }
+      if (data.stopped) {
+        state.textContent = 'Der Mail-Dienst hat gerade abgelehnt. Versuch es in ein paar Minuten mit dem Knopf weiter, niemand bekommt die Mail doppelt.';
+        if (btn) btn.hidden = false;
         return;
       }
       await wait(pause);

@@ -87,12 +87,14 @@ try {
     }
 
     if ($do === 'forgot') {
-      if (!wla_forgot($pdo, $cfg, wl_str($_POST['email'] ?? ''), $ip, $now)) {
+      $mail = wla_forgot($pdo, $cfg, wl_str($_POST['email'] ?? ''), $ip, $now);
+      if ($mail === false) {
         http_response_code(429);
         echo wla_forgot_html('Zu viele Anfragen. Bitte warte eine Stunde.');
         exit;
       }
       echo wla_forgot_html('', 'sent');
+      if (is_array($mail)) { wla_send_later($cfg, $mail); }
       exit;
     }
 
@@ -189,7 +191,7 @@ try {
   if (isset($_GET['send'])) {
     $mm = wla_mailing($pdo, (int)wl_str($_GET['send']));
     if ($mm === null) { wla_go(); }
-    echo wla_mail_send_html($csrf, $mm, wla_mailing_progress($pdo, (int)$mm['id']));
+    echo wla_mail_send_html($csrf, $mm, wla_mailing_progress($pdo, $mm));
     exit;
   }
 
