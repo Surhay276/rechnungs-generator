@@ -4,6 +4,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__, 2) . '/lib/waitlist.php';
+require dirname(__DIR__, 2) . '/lib/waitlist_admin.php';
 ini_set('display_errors', 'stderr');
 ini_set('error_log', '/dev/null'); // erwartete Fehler- und Installationsmeldungen nicht ausgeben
 
@@ -37,7 +38,7 @@ function env(): array {
 function post(array $fields, array $over = []): array {
   return array_merge([
     'method' => 'POST', 'action' => 'subscribe', 'get' => [],
-    'post' => array_merge(['email' => 'Anna@Example.org', 'plan' => 'plus', 'billing' => 'yearly', 'consent' => '1', 'lang' => 'de', 'website' => ''], $fields),
+    'post' => array_merge(['email' => 'Anna@Example.org', 'name' => 'Anna Beispiel', 'plan' => 'plus', 'billing' => 'yearly', 'consent' => '1', 'lang' => 'de', 'website' => ''], $fields),
     'ip' => '203.0.113.7', 'wants_json' => true, 'origin' => 'https://saldwell.com', 'referer' => '',
   ], $over);
 }
@@ -233,12 +234,55 @@ $res = wl_handle(cpost(['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $
 check($res['headers']['Location'] === '/de/warteliste/bestaetigt/', 'Platz 101 ohne Positionsangabe');
 check(body(wl_handle(get('count'), $cfg, $T0))['remaining'] === 0, 'remaining nie negativ');
 
-// 15. Admin-Info bei Bestätigung (ohne E-Mail-Adresse der Person)
+// 15. Admin-Info bei Anmeldung und Bestätigung, mit Name und E-Mail; Signatur in allen Mails
 [$pdo, $cfg, $box] = env();
 $cfg['admin_to'] = 'admin@example.org';
-wl_handle(post([]), $cfg, $T0);
+wl_handle(post(['name' => "  Anna \t Beispiel\x07 "]), $cfg, $T0);
+check(count($box) === 2 && $box[1]['to'] === 'admin@example.org', 'Admin-Info bei Anmeldung');
+check(strpos($box[1]['body'], 'Name: Anna Beispiel') !== false && strpos($box[1]['body'], 'E-Mail: anna@example.org') !== false, 'Admin-Info mit Name (bereinigt) und E-Mail');
+check(strpos($box[1]['subject'], 'Anna Beispiel') !== false && strpos($box[1]['body'], 'Plan: Plus') !== false && strpos($box[1]['body'], 'Zahlweise: jährlich') !== false, 'Admin-Info Betreff und Plan');
+check(strpos($box[0]['body'], 'Hallo Anna Beispiel,') === 0, 'Bestätigungsmail mit Namen');
+check(strpos($box[0]['body'], 'USt-IdNr.: DE460132065') !== false && str_ends_with($box[0]['body'], "Saldwell by Surhay.Design\n"), 'Signatur am Ende der Mail');
 wl_handle(cpost(['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 5);
-check(count($box) === 2 && $box[1]['to'] === 'admin@example.org' && strpos($box[1]['body'], 'anna@') === false, 'Admin-Info ohne Personendaten');
+check(count($box) === 3 && $box[2]['to'] === 'admin@example.org' && strpos($box[2]['subject'], 'Platz 1') !== false && strpos($box[2]['body'], 'anna@example.org') !== false, 'Admin-Info bei Bestätigung');
+$st = $pdo->query("SELECT name FROM waitlist"); check($st->fetchColumn() === 'Anna Beispiel', 'Name gespeichert');
+// Name fehlt oder zu lang: 422 name
+[$pdo, $cfg, $box] = env();
+$res = wl_handle(post(['name' => '   ']), $cfg, $T0);
+check($res['status'] === 422 && body($res)['code'] === 'name' && count($box) === 0, 'Name leer: 422');
+$res = wl_handle(post(['name' => str_repeat('ä', 101)]), $cfg, $T0);
+check($res['status'] === 422 && body($res)['code'] === 'name', 'Name zu lang: 422');
+check(wl_clean_name(str_repeat('ä', 100)) === str_repeat('ä', 100) && wl_clean_name("\xff") === null, 'Name: 100 Zeichen ok, ungültiges UTF-8 abgelehnt');
+// Ältere Tabelle ohne Spalte name wird nachgerüstet
+[$pdo, $cfg, $box] = env();
+foreach (WL_SCHEMA_SQLITE as $q) { $pdo->exec($q); }
+$pdo->exec('DROP TABLE waitlist');
+$pdo->exec(str_replace("    name VARCHAR(100) NULL,\n", '', WL_SCHEMA_SQLITE[0]));
+$res = wl_handle(post([]), $cfg, $T0);
+check($res['status'] === 200 && $pdo->query('SELECT name FROM waitlist')->fetchColumn() === 'Anna Beispiel', 'Spalte name wird nachgerüstet');
+// Abmeldung löscht den Namen
+[$pdo, $cfg, $box] = env();
+wl_handle(post([]), $cfg, $T0);
+wl_handle(upost(['t' => token_from($box[0]['body'], 'unsubscribe')]), $cfg, $T0 + 5);
+check($pdo->query('SELECT name FROM waitlist')->fetchColumn() === null, 'Abmeldung löscht den Namen');
+
+// 15b. Interne Übersicht: Passwort, Tabelle, CSV
+check(!wla_configured([]) && !wla_configured(['admin_password' => 'kurz']) && wla_configured(['admin_password' => str_repeat('x', 12)]), 'Zugang erst ab 12 Zeichen');
+check(wla_password_ok(['admin_password' => 'richtig-langes-pw'], 'richtig-langes-pw') && !wla_password_ok(['admin_password' => 'richtig-langes-pw'], 'falsch') && !wla_password_ok(['admin_password' => 'richtig-langes-pw'], ''), 'Passwortprüfung');
+check(wla_password_ok(['admin_pass_hash' => password_hash('geheim-geheim', PASSWORD_DEFAULT)], 'geheim-geheim'), 'Passwort-Hash');
+[$pdo, $cfg, $box] = env();
+wl_handle(post(['name' => '=HYPERLINK("x") <b>']), $cfg, $T0);
+wl_handle(post(['email' => 'bob@example.org', 'name' => 'Bob', 'plan' => 'pro', 'billing' => 'monthly']), $cfg, $T0 + 1);
+wl_handle(cpost(['t' => token_from($box[1]['body'], 'confirm')]), $cfg, $T0 + 2);
+$rows = wla_rows($pdo);
+check(count($rows) === 2 && $rows[0]['email'] === 'bob@example.org', 'Übersicht: neueste zuerst');
+$csv = wla_csv($rows);
+check(str_starts_with($csv, "\xEF\xBB\xBF") && strpos($csv, "\"'=HYPERLINK(\"\"x\"\") <b>\"") !== false && strpos($csv, '"1";"Bob";"bob@example.org";"Pro";"monatlich"') !== false, 'CSV: BOM, Formel entschärft, Platz');
+$html = wla_list_html($rows, 'tok');
+check(strpos($html, '&lt;b&gt;') !== false && strpos($html, '<b>') === false && strpos($html, '<strong>1</strong> bestätigt') !== false, 'Übersicht escaped und zählt');
+check(wla_login_allowed($pdo, $cfg, '198.51.100.1', $T0), 'Login erlaubt');
+for ($i = 0; $i < WLA_LOGIN_PER_HOUR; $i++) { wla_login_failed($pdo, $cfg, '198.51.100.1', $T0); }
+check(!wla_login_allowed($pdo, $cfg, '198.51.100.1', $T0 + 60) && wla_login_allowed($pdo, $cfg, '198.51.100.1', $T0 + 3700), 'Login gedrosselt, nach einer Stunde wieder frei');
 
 // 16. Mailfehler wird gemeldet, DB-Fehler ergibt 503 ohne Details
 [$pdo, $cfg, $box] = env();

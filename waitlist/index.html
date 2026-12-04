@@ -26,10 +26,10 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=2">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=3" defer></script>
+  <script src="/js/waitlist.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -77,28 +77,33 @@
       <div class="wrap wl-grid">
         <div class="wl-intro">
           <h1 id="wl-h1" class="wl-title">Be there when Plus and Pro launch.</h1>
-          <p class="lead">Join the list and we will email you when they are ready. The free version already works today.</p>
+          <p class="lead">Join the list and we will email you when they launch.</p>
           <div class="wl-founder">
-            <p><strong>Founder price:</strong> The first 100 confirmed sign-ups get the founder price: Plus for €4.99 a month, billed yearly, for good.</p>
+            <p class="wl-offer-label">Founder price for Plus</p>
+            <p class="wl-offer-price"><span class="wl-offer-new">€4.99</span> <span class="sr-only">instead of</span> <s class="wl-offer-old">€6.25</s></p>
+            <p class="wl-offer-per">a month, billed yearly. For good, for the first 100.</p>
             <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;{n} of 100 founder spots taken&quot;, &quot;full&quot;: &quot;All 100 founder spots are taken. You can still join the waitlist.&quot;}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
               <p class="wl-counter-text" data-wl-count-text></p>
             </div>
+            <ul class="wl-perks"><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Pay nothing now</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>No subscription, no commitment</li><li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Unsubscribe with one click</li></ul>
           </div>
         </div>
 
-        <form class="contact-form wl-form" id="anmelden" action="/warteliste.php?action=subscribe" method="post" data-waitlist novalidate data-msgs="{&quot;ok&quot;: &quot;Almost done! Please confirm the link in your email.&quot;, &quot;email&quot;: &quot;Please enter a valid email address.&quot;, &quot;consent&quot;: &quot;Please tick the consent box.&quot;, &quot;rate&quot;: &quot;Too many attempts in a short time. Please try again later.&quot;, &quot;err&quot;: &quot;Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.&quot;, &quot;sending&quot;: &quot;Sending …&quot;}" aria-labelledby="wl-form-h">
+        <form class="contact-form wl-form" id="anmelden" action="/warteliste.php?action=subscribe" method="post" data-waitlist novalidate data-msgs="{&quot;ok&quot;: &quot;Almost done! Please confirm the link in your email.&quot;, &quot;email&quot;: &quot;Please enter a valid email address.&quot;, &quot;name&quot;: &quot;Please enter your name.&quot;, &quot;consent&quot;: &quot;Please tick the consent box.&quot;, &quot;rate&quot;: &quot;Too many attempts in a short time. Please try again later.&quot;, &quot;err&quot;: &quot;Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.&quot;, &quot;sending&quot;: &quot;Sending …&quot;}" aria-labelledby="wl-form-h">
           <h2 id="wl-form-h" class="wl-form-h">Join the waitlist</h2>
           <p class="wl-nojs-error" id="fehler-email" role="alert">Please enter a valid email address.</p>
+          <p class="wl-nojs-error" id="fehler-name" role="alert">Please enter your name.</p>
           <p class="wl-nojs-error" id="fehler-consent" role="alert">Please tick the consent box.</p>
           <p class="wl-nojs-error" id="fehler-rate" role="alert">Too many attempts in a short time. Please try again later.</p>
-          <p class="wl-nojs-error" id="fehler-plan" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
-          <p class="wl-nojs-error" id="fehler-send" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
-          <p class="wl-nojs-error" id="fehler-server" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
-          <p class="wl-nojs-error" id="fehler-origin" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
-          <p class="wl-nojs-error" id="fehler-method" role="alert">Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-plan" role="alert">Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-send" role="alert">Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-server" role="alert">Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-origin" role="alert">Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.</p>
+          <p class="wl-nojs-error" id="fehler-method" role="alert">Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.</p>
           <input type="hidden" name="lang" value="en">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="wl-name">Name</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
           <div class="field"><label for="wl-mail">Email</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
           <fieldset class="wl-choice" data-wl-plan>
             <legend>Which plan are you interested in?</legend>
@@ -115,7 +120,7 @@
               <label class="wl-opt"><input type="radio" name="billing" value="monthly"><span>Monthly</span></label>
             </div>
           </fieldset>
-          <label class="check"><input type="checkbox" name="consent" value="1" required><span>I want to join the waitlist. I agree that Saldwell stores my email address to tell me about the launch of Plus and Pro and the founder price. I can unsubscribe at any time with the link in every email. Details in the <a href="/datenschutz.html#warteliste">privacy policy (German)</a>.</span></label>
+          <label class="check"><input type="checkbox" name="consent" value="1" required><span>I want to join the waitlist. I agree that Saldwell stores my name and email address to tell me about the launch of Plus and Pro and the founder price. I can unsubscribe at any time with the link in every email. Details in the <a href="/datenschutz.html#warteliste">privacy policy (German)</a>.</span></label>
           <button class="btn btn-primary btn-lg" type="submit">Join the waitlist</button>
           <p class="form-status" role="status" aria-live="polite" data-status></p>
         </form>

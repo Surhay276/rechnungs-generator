@@ -1,0 +1,5 @@
+# Interne Seiten: PHP als Startdatei, nie indexieren
+DirectoryIndex index.php
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>

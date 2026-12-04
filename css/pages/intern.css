@@ -1,0 +1,34 @@
+/* Interne Übersicht der Warteliste (/intern/warteliste/). Nur Tokens aus tokens.css. */
+.wla { padding-block: clamp(1.5rem, 4vw, 3rem); }
+.wla h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); }
+.wla-login { max-width: 26rem; display: grid; gap: 1.25rem; padding-top: clamp(2rem, 8vw, 5rem); }
+.wla-login .btn { justify-self: start; }
+.wla-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.wla-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.wla-actions form { display: contents; }
+.wla-stats { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.wla-stats li { padding: .5rem .85rem; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg-sunk); color: var(--ink-2); }
+.wla-stats strong { color: var(--ink); }
+.wla-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-m); }
+.wla-table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.wla-table th, .wla-table td { padding: .6rem .75rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.wla-table th { background: var(--bg-sunk); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.wla-table td { color: var(--ink-2); overflow-wrap: anywhere; }
+.wla-table tr:last-child td { border-bottom: 0; }
+.wla-badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; background: var(--status-warn-soft); color: var(--status-warn-ink); }
+.wla-confirmed .wla-badge { background: var(--status-ok-soft); color: var(--status-ok); }
+.wla-unsubscribed td { color: var(--muted); }
+.wla-unsubscribed .wla-badge { background: var(--bg-sunk); color: var(--muted); }
+.wla-hint { margin-top: 1rem; font-size: var(--fs-small); color: var(--muted); }
+.wla code { font-family: var(--font-mono); font-size: .9em; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .wla-table-wrap { border: 0; overflow: visible; }
+  .wla-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .wla-table, .wla-table tbody, .wla-table tr, .wla-table td { display: block; width: 100%; }
+  .wla-table tr { border: 1px solid var(--line); border-radius: var(--radius-m); padding: .5rem .75rem; margin-bottom: .75rem; }
+  .wla-table td { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .5rem; padding: .3rem 0; border: 0; }
+  .wla-table td::before { content: attr(data-label); color: var(--muted); font-size: .8125rem; }
+  .wla-table td:empty { display: none; }
+}
+.wla-table td .wla-badge { justify-self: start; }

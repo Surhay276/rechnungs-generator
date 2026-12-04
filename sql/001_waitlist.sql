@@ -8,6 +8,7 @@
 CREATE TABLE IF NOT EXISTS waitlist (
   id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   email                VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NULL,  -- NULL nach Abmeldung
+  name                 VARCHAR(100) NULL,                      -- Vor- und/oder Nachname, NULL nach Abmeldung
   plan                 ENUM('free','plus','pro','unsure') NOT NULL DEFAULT 'unsure',
   billing              ENUM('monthly','yearly') NULL,
   lang                 CHAR(2) CHARACTER SET ascii NOT NULL DEFAULT 'de',

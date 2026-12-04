@@ -62,8 +62,9 @@ FORM = {
         "ogtitle": "Warteliste für Saldwell Plus und Pro",
         "pill": "Plus und Pro sind in Vorbereitung",
         "h1": "Sei dabei, wenn Plus und Pro starten.",
-        "lead": "Trag dich ein. Wir schreiben dir, sobald es losgeht. Die kostenlose Version kannst du schon heute nutzen.",
+        "lead": "Trag dich ein. Wir schreiben dir, sobald es losgeht.",
         "founder_label": "Gründerpreis",
+        "offer_label": "Gründerpreis für Plus", "offer_new": "4,99 €", "offer_old": "6,25 €", "offer_instead": "statt", "offer_per": "im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.", "perks": ["Jetzt nichts bezahlen", "Kein Abo, keine Verpflichtung", "Abmelden mit einem Klick"],
         # FREIGABE durch Surhay: Formulierung Gründerpreis
         "founder": "Die ersten 100 bestätigten Einträge sichern sich den Gründerpreis: Plus für 4,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
         "count": "{n} von 100 Gründerplätzen vergeben", "count_full": "Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.",
@@ -74,18 +75,19 @@ FORM = {
         "pro_list": ["Alles aus Plus", "Bis zu 3 Nutzer und 3 Firmen", "Zugang für deinen Steuerberater", "Mahnungen automatisch"],
         "vat": "Alle Preise zzgl. USt. Monatlich kündbar.",
         "form_h": "Auf die Warteliste",
-        "email": "E-Mail",
+        "email": "E-Mail", "name": "Name", "name_ac": "name",
         "plan_q": "Welcher Plan interessiert dich?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Noch unsicher")],
         "bill_q": "Wie möchtest du zahlen?", "bill_opts": [("yearly", "Jährlich"), ("monthly", "Monatlich")],
-        "consent": 'Ich möchte auf die Warteliste. Ich bin einverstanden, dass Saldwell meine E-Mail-Adresse speichert, um mich über den Start von Plus und Pro und den Gründerpreis zu informieren. Abmelden geht jederzeit über den Link in jeder E-Mail. Mehr in der <a href="/datenschutz.html#warteliste">Datenschutzerklärung</a>.',
+        "consent": 'Ich möchte auf die Warteliste. Ich bin einverstanden, dass Saldwell meinen Namen und meine E-Mail-Adresse speichert, um mich über den Start von Plus und Pro und den Gründerpreis zu informieren. Abmelden geht jederzeit über den Link in jeder E-Mail. Mehr in der <a href="/datenschutz.html#warteliste">Datenschutzerklärung</a>.',
         "submit": "Auf die Warteliste",
         "note": "Du bekommst gleich eine E-Mail mit einem Link. Erst nach dem Klick stehst du auf der Liste.",
         "msgs": {
             "ok": "Fast geschafft! Bitte bestätige den Link in deiner E-Mail.",
             "email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+            "name": "Bitte gib deinen Namen ein.",
             "consent": "Bitte bestätige noch die Einwilligung.",
             "rate": "Zu viele Versuche in kurzer Zeit. Bitte versuch es später noch einmal.",
-            "err": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an contact@saldwell.com.",
+            "err": "Das hat leider nicht geklappt. Bitte versuch es später noch einmal oder schreib uns an kontakt@saldwell.com.",
             "sending": "Wird gesendet …",
         },
         "faq_h": "Gut zu wissen",
@@ -103,8 +105,9 @@ FORM = {
         "ogtitle": "Waitlist for Saldwell Plus and Pro",
         "pill": "Plus and Pro are in preparation",
         "h1": "Be there when Plus and Pro launch.",
-        "lead": "Join the list and we will email you when they are ready. The free version already works today.",
+        "lead": "Join the list and we will email you when they launch.",
         "founder_label": "Founder price",
+        "offer_label": "Founder price for Plus", "offer_new": "€4.99", "offer_old": "€6.25", "offer_instead": "instead of", "offer_per": "a month, billed yearly. For good, for the first 100.", "perks": ["Pay nothing now", "No subscription, no commitment", "Unsubscribe with one click"],
         "founder": "The first 100 confirmed sign-ups get the founder price: Plus for €4.99 a month, billed yearly, for good.",
         "count": "{n} of 100 founder spots taken", "count_full": "All 100 founder spots are taken. You can still join the waitlist.",
         "plans_h": "What to expect",
@@ -114,18 +117,19 @@ FORM = {
         "pro_list": ["Everything in Plus", "Up to 3 users and 3 businesses", "Access for your tax adviser", "Automatic payment reminders"],
         "vat": "All prices plus VAT. Cancel monthly.",
         "form_h": "Join the waitlist",
-        "email": "Email",
+        "email": "Email", "name": "Name", "name_ac": "name",
         "plan_q": "Which plan are you interested in?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Not sure yet")],
         "bill_q": "How would you like to pay?", "bill_opts": [("yearly", "Yearly"), ("monthly", "Monthly")],
-        "consent": 'I want to join the waitlist. I agree that Saldwell stores my email address to tell me about the launch of Plus and Pro and the founder price. I can unsubscribe at any time with the link in every email. Details in the <a href="/datenschutz.html#warteliste">privacy policy (German)</a>.',
+        "consent": 'I want to join the waitlist. I agree that Saldwell stores my name and email address to tell me about the launch of Plus and Pro and the founder price. I can unsubscribe at any time with the link in every email. Details in the <a href="/datenschutz.html#warteliste">privacy policy (German)</a>.',
         "submit": "Join the waitlist",
         "note": "We will send you an email with a link. You are only on the list after you click it.",
         "msgs": {
             "ok": "Almost done! Please confirm the link in your email.",
             "email": "Please enter a valid email address.",
+            "name": "Please enter your name.",
             "consent": "Please tick the consent box.",
             "rate": "Too many attempts in a short time. Please try again later.",
-            "err": "Sorry, that didn’t work. Please try again later or email us at contact@saldwell.com.",
+            "err": "Sorry, that didn’t work. Please try again later or email us at kontakt@saldwell.com.",
             "sending": "Sending …",
         },
         "faq_h": "Good to know",
@@ -143,8 +147,9 @@ FORM = {
         "ogtitle": "Saldwell Plus ve Pro için bekleme listesi",
         "pill": "Plus ve Pro hazırlanıyor",
         "h1": "Plus ve Pro başladığında haberin olsun.",
-        "lead": "Listeye katıl, hazır olduklarında sana e-posta gönderelim. Ücretsiz sürümü bugün kullanabilirsin.",
+        "lead": "Listeye katıl, başladığında sana yazalım.",
         "founder_label": "Kurucu fiyatı",
+        "offer_label": "Plus için kurucu fiyatı", "offer_new": "4,99 €", "offer_old": "6,25 €", "offer_instead": "yerine", "offer_per": "aylık, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.", "perks": ["Şimdi hiçbir şey ödeme", "Abonelik yok, yükümlülük yok", "Tek tıkla listeden çık"],
         "founder": "Onaylanan ilk 100 kayıt kurucu fiyatını alır: Plus ayda 4,99 €, yıllık ödemeyle, kalıcı olarak.",
         "count": "100 kurucu yerinden {n} tanesi doldu", "count_full": "100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.",
         "plans_h": "Seni neler bekliyor",
@@ -154,18 +159,19 @@ FORM = {
         "pro_list": ["Plus’taki her şey", "3 kullanıcıya ve 3 firmaya kadar", "Mali müşavirin için erişim", "Otomatik ödeme hatırlatmaları"],
         "vat": "Tüm fiyatlara KDV eklenir. Aylık iptal edilebilir.",
         "form_h": "Bekleme listesine katıl",
-        "email": "E-posta",
+        "email": "E-posta", "name": "Ad soyad", "name_ac": "name",
         "plan_q": "Hangi plan ilgini çekiyor?", "plan_opts": [("plus", "Plus"), ("pro", "Pro"), ("unsure", "Henüz emin değilim")],
         "bill_q": "Nasıl ödemek istersin?", "bill_opts": [("yearly", "Yıllık"), ("monthly", "Aylık")],
-        "consent": 'Bekleme listesine katılmak istiyorum. Saldwell’in Plus ve Pro’nun başlangıcı ve kurucu fiyatı hakkında bilgi vermek için e-posta adresimi saklamasını kabul ediyorum. Her e-postadaki bağlantıyla istediğim zaman listeden çıkabilirim. Ayrıntılar <a href="/datenschutz.html#warteliste">gizlilik politikasında (Almanca)</a>.',
+        "consent": 'Bekleme listesine katılmak istiyorum. Saldwell’in Plus ve Pro’nun başlangıcı ve kurucu fiyatı hakkında bilgi vermek için adımı ve e-posta adresimi saklamasını kabul ediyorum. Her e-postadaki bağlantıyla istediğim zaman listeden çıkabilirim. Ayrıntılar <a href="/datenschutz.html#warteliste">gizlilik politikasında (Almanca)</a>.',
         "submit": "Listeye katıl",
         "note": "Sana bir bağlantı içeren bir e-posta göndereceğiz. Listeye ancak tıkladıktan sonra eklenirsin.",
         "msgs": {
             "ok": "Neredeyse bitti! Lütfen e-postandaki bağlantıyı onayla.",
             "email": "Lütfen geçerli bir e-posta adresi gir.",
+            "name": "Lütfen adını gir.",
             "consent": "Lütfen onay kutusunu işaretle.",
             "rate": "Kısa sürede çok fazla deneme. Lütfen daha sonra tekrar dene.",
-            "err": "Maalesef olmadı. Lütfen daha sonra tekrar dene ya da contact@saldwell.com adresine yaz.",
+            "err": "Maalesef olmadı. Lütfen daha sonra tekrar dene ya da kontakt@saldwell.com adresine yaz.",
             "sending": "Gönderiliyor …",
         },
         "faq_h": "Bilmekte fayda var",
@@ -180,7 +186,7 @@ FORM = {
 }
 
 # Fehlertexte für Formularfehler ohne JavaScript (Weiterleitung auf #fehler-<code>, per CSS :target sichtbar)
-NOJS_ERRORS = {"email": "email", "consent": "consent", "rate": "rate", "plan": "err", "send": "err", "server": "err", "origin": "err", "method": "err"}
+NOJS_ERRORS = {"email": "email", "name": "name", "consent": "consent", "rate": "rate", "plan": "err", "send": "err", "server": "err", "origin": "err", "method": "err"}
 
 # --- Texte der Unterseiten ---------------------------------------------------------------------
 SUB = {
@@ -244,10 +250,10 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=20">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=2">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=13" defer></script>
-  <script src="/js/waitlist.js?v=3" defer></script>
+  <script src="/js/waitlist.js?v=4" defer></script>
 </head>
 """
 
@@ -319,7 +325,7 @@ def footer(lang):
         <ul>
           <li><a href="/impressum.html">{escape(u['imprint'])}</a></li>
           <li><a href="/datenschutz.html">{escape(u['privacy'])}</a></li>
-          <li><a href="mailto:contact@saldwell.com">contact@saldwell.com</a></li>
+          <li><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a></li>
         </ul>
       </nav>
     </div>
@@ -355,6 +361,7 @@ def form_page(lang):
     msgs = t["msgs"]
     errs = "\n".join(f'          <p class="wl-nojs-error" id="fehler-{code}" role="alert">{escape(msgs[key])}</p>' for code, key in NOJS_ERRORS.items())
     count_msgs = {"count": t["count"], "full": t["count_full"]}
+    perks = "".join(f'<li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>{escape(x)}</li>' for x in t["perks"])
     faq = "\n".join(f"""          <details>
             <summary>{escape(q)}</summary>
             <p>{escape(a)}</p>
@@ -367,11 +374,14 @@ def form_page(lang):
           <h1 id="wl-h1" class="wl-title">{escape(t['h1'])}</h1>
           <p class="lead">{escape(t['lead'])}</p>
           <div class="wl-founder">
-            <p><strong>{escape(t['founder_label'])}:</strong> {escape(t['founder'])}</p>
+            <p class="wl-offer-label">{escape(t['offer_label'])}</p>
+            <p class="wl-offer-price"><span class="wl-offer-new">{escape(t['offer_new'])}</span> <span class="sr-only">{escape(t['offer_instead'])}</span> <s class="wl-offer-old">{escape(t['offer_old'])}</s></p>
+            <p class="wl-offer-per">{escape(t['offer_per'])}</p>
             <div class="wl-counter" data-wl-counter data-msgs="{escape(json.dumps(count_msgs, ensure_ascii=False))}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
               <p class="wl-counter-text" data-wl-count-text></p>
             </div>
+            <ul class="wl-perks">{perks}</ul>
           </div>
         </div>
 
@@ -380,6 +390,7 @@ def form_page(lang):
 {errs}
           <input type="hidden" name="lang" value="{lang}">
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="wl-name">{escape(t['name'])}</label><input id="wl-name" name="name" type="text" autocomplete="name" required maxlength="100"></div>
           <div class="field"><label for="wl-mail">{escape(t['email'])}</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
 {radios('plan', t['plan_opts'], 'plus', t['plan_q'])}
 {radios('billing', t['bill_opts'], 'yearly', t['bill_q'])}
