@@ -183,8 +183,8 @@ dbTest('Export: Originale byte-gleich, Prüfsummen stimmen, deterministisch, nur
   const rf = await festeRechnung(fremd, { nummer: 'RE-2026-0001', datum: '2026-11-03', kunde: 'Geheim GmbH', bruttoCents: 999, jetzt: t1 });
   await pdfAblegen(fremd, rf.clientId, Buffer.from('%PDF-1.7 geheim'), t1);
 
-  const a = await exportZip(pool, { companyId: f.companyId, lang: 'de', jetzt: JETZT });
-  const b = await exportZip(pool, { companyId: f.companyId, lang: 'de', jetzt: JETZT });
+  const a = await exportZip(pool, { companyId: f.companyId, lang: 'de', schutzAktiv: true, jetzt: JETZT });
+  const b = await exportZip(pool, { companyId: f.companyId, lang: 'de', schutzAktiv: true, jetzt: JETZT });
   assert.ok(Buffer.isBuffer(a.bytes));
   assert.ok(a.bytes.equals(b.bytes), 'gleicher Stand und gleiches jetzt geben gleiche Bytes');
   assert.equal(a.dateiname, 'saldwell-archiv-2026-12-04.zip');
@@ -260,11 +260,11 @@ dbTest('Export: Originale byte-gleich, Prüfsummen stimmen, deterministisch, nur
   }
 
   // Anderes jetzt: andere Bytes (Datum der erzeugten Dateien), Originale gleich
-  const c = await exportZip(pool, { companyId: f.companyId, lang: 'de', jetzt: new Date(JETZT.getTime() + 86_400_000) });
+  const c = await exportZip(pool, { companyId: f.companyId, lang: 'de', schutzAktiv: true, jetzt: new Date(JETZT.getTime() + 86_400_000) });
   assert.ok(!c.bytes.equals(a.bytes));
 
   // Englisch: übersetzte Namen
-  const en = await exportZip(pool, { companyId: f.companyId, lang: 'en', jetzt: JETZT });
+  const en = await exportZip(pool, { companyId: f.companyId, lang: 'en', schutzAktiv: true, jetzt: JETZT });
   const e = entpacken(en.bytes);
   try {
     assert.ok(readdirSync(e.ziel).includes('invoices.csv'));
@@ -279,7 +279,7 @@ dbTest('Export: Originale byte-gleich, Prüfsummen stimmen, deterministisch, nur
 
 dbTest('Export einer Firma ohne Rechnungen ist gültig', async () => {
   const f = await neueFirma('Leere Firma');
-  const { bytes } = await exportZip(pool, { companyId: f.companyId, jetzt: JETZT });
+  const { bytes } = await exportZip(pool, { companyId: f.companyId, schutzAktiv: true, jetzt: JETZT });
   const { ordner, ziel } = entpacken(bytes);
   try {
     const csv = readFileSync(join(ziel, 'rechnungen.csv'), 'utf8');
