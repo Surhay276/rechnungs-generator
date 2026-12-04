@@ -27,12 +27,12 @@ Saldwell is run by Hüseyin Surhay Yilmaz (Surhay, sole proprietorship), Kolonne
 
 ## Company and legal
 
-- [About us](https://saldwell.com/ueber-uns.html) (German)
-- [Contact](https://saldwell.com/kontakt.html) (German): kontakt@saldwell.com, phone, address, contact form
+- [About us](https://saldwell.com/about/)
+- [Contact](https://saldwell.com/contact/): kontakt@saldwell.com, phone, address, contact form
 - [Contact form](https://saldwell.com/#kontakt) or email kontakt@saldwell.com
-- [Legal notice / Impressum](https://saldwell.com/impressum.html) (German)
-- [Privacy policy / Datenschutz](https://saldwell.com/datenschutz.html) (German)
-- [Terms of use / Nutzungsbedingungen](https://saldwell.com/nutzungsbedingungen.html) (German)
+- [Legal notice](https://saldwell.com/imprint/) (binding German version: https://saldwell.com/impressum.html)
+- [Privacy policy](https://saldwell.com/privacy/) (binding German version: https://saldwell.com/datenschutz.html)
+- [Terms of use](https://saldwell.com/terms/) (binding German version: https://saldwell.com/nutzungsbedingungen.html)
 
 ## Optional
 

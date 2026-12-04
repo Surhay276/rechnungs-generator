@@ -26,13 +26,8 @@ DirectoryIndex index.html
   RewriteRule ^de/?$ https://saldwell.de/ [L,R=301]
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteRule ^(tr/?.*)$ https://saldwell.com/$1 [L,R=301]
-  # Sprechende Adressen für Menschen und Agenten (zeigen auf die bestehenden Seiten)
-  RewriteRule ^about/?$ ueber-uns.html [L]
-  RewriteRule ^contact/?$ kontakt.html [L]
-  RewriteRule ^terms/?$ nutzungsbedingungen.html [L]
-  RewriteRule ^legal/?$ impressum.html [L]
-  RewriteRule ^imprint/?$ impressum.html [L]
-  RewriteRule ^privacy/?$ datenschutz.html [L]
+  # Kurzadressen: /legal zeigt auf das Impressum (EN-Seiten liegen in /about/, /contact/, /terms/, /imprint/, /privacy/)
+  RewriteRule ^legal/?$ /imprint/ [L,R=301]
   # Interne Dateien nicht ausliefern
   RewriteRule ^(README\.md|\.git.*|tools/.*|lib/.*|sql/.*|config/.*|kontakt-config\.php)$ - [F,L]
 </IfModule>
