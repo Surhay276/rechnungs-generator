@@ -111,8 +111,8 @@ Unsere Empfehlung
 ### Plus
 
 Für Selbstständige, die Zeit sparen wollen.
-~~6,29 €~~ 2,99 € / Monat
-Gründerpreis: 35,89 € im Jahr
+~~5,99 €~~ 2,99 € / Monat
+Gründerpreis: 35,99 € im Jahr
 [Gründerpreis vormerken](https://saldwell.de/de/warteliste/?plan=plus&billing=yearly)
 Kostenlos und unverbindlich.
 - Alles aus Free, plus:
@@ -125,8 +125,8 @@ Sehen, wer schon bezahlt hat
 ### Pro
 
 Wenn ihr zu mehreren seid oder mehrere Firmen habt.
-~~12,59 €~~ 3,99 € / Monat
-Gründerpreis: 47,89 € im Jahr
+~~11,99 €~~ 3,99 € / Monat
+Gründerpreis: 47,99 € im Jahr
 [Gründerpreis vormerken](https://saldwell.de/de/warteliste/?plan=pro&billing=yearly)
 Kostenlos und unverbindlich.
 - Alles aus Plus, plus:

@@ -111,8 +111,8 @@ süresiz
 ### Plus
 
 Zaman kazanmak isteyen serbest çalışanlar için.
-~~6,29 €~~ 2,99 € / ay
-Kurucu fiyatı: yılda 35,89 €
+~~5,99 €~~ 2,99 € / ay
+Kurucu fiyatı: yılda 35,99 €
 [Kurucu fiyatını ayır](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Free’deki her şey, ayrıca:
@@ -125,8 +125,8 @@ Kimin ödediğini gör
 ### Pro
 
 Ekip olarak çalışıyorsanız veya birden fazla firmanız varsa.
-~~12,59 €~~ 3,99 € / ay
-Kurucu fiyatı: yılda 47,89 €
+~~11,99 €~~ 3,99 € / ay
+Kurucu fiyatı: yılda 47,99 €
 [Kurucu fiyatını ayır](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Plus’taki her şey, ayrıca:
