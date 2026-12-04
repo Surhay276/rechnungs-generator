@@ -83,7 +83,11 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
   .main-nav ul { flex-direction: column; padding: .5rem var(--gutter) 1.25rem; }
   .main-nav a { min-height: var(--tap); width: 100%; font-size: 1.0625rem; padding: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
   .main-nav a:hover { background: transparent; }
+  .main-nav { box-shadow: 0 18px 30px -18px rgb(18 26 25 / .25); }
+  .main-nav .nav-cta { display: block; margin-top: 1rem; }
+  .main-nav .nav-cta a.btn { border-bottom: 0; border-radius: var(--radius-m); justify-content: center; color: var(--on-accent); padding: 0 1rem; white-space: normal; text-align: center; }
 }
+.nav-cta { display: none; }
 
 /* Hero */
 .hero { padding: clamp(3rem, 8vw, 6.5rem) 0 clamp(3.5rem, 8vw, 6rem); overflow: clip; }
@@ -450,3 +454,6 @@ p.price-foot { display: block; }
   .hero-title { margin-bottom: 0; }
   .hero-lead { margin-bottom: 1.5rem; }
 }
+/* Lange Wörter in Überschriften (z. B. Datenschutzerklärung) auf schmalen Geräten trennen */
+h1, h2, h3 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+@media (max-width: 359px) { .legal h1 { font-size: 1.9rem; } }
