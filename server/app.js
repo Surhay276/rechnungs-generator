@@ -4,12 +4,15 @@ import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT } from './config.js';
+import { REPO_ROOT, sperreSuchmaschinen } from './config.js';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'";
 
-export const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()';
+export const ROBOTS_TAG = 'noindex, nofollow';
+export const ROBOTS_TXT_GESPERRT = 'User-agent: *\nDisallow: /\n';
+
+export const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()';
 
 /** Liest die App-Version aus web/version.json bzw. version.json; robust gegen Fehler. */
 export function leseVersion(kandidaten) {
@@ -26,6 +29,8 @@ export function leseVersion(kandidaten) {
 /**
  * @param {object} [opts]
  * @param {boolean} [opts.production]  Produktionsmodus (HSTS, Logger)
+ * @param {boolean} [opts.noindex]   Suchmaschinen aussperren (X-Robots-Tag, robots.txt);
+ *                                    Standard: aus APP_ENV, aktiv außer bei APP_ENV=production
  * @param {boolean|object} [opts.logger] Logger überschreiben (Tests: false)
  * @param {{ping: () => Promise<unknown>}} [opts.db] optionales DB-Objekt für /api/ready
  * @param {string} [opts.webRoot]    Standard: <repo>/web
@@ -36,6 +41,7 @@ export async function buildApp(opts = {}) {
   const webRoot = opts.webRoot ?? join(REPO_ROOT, 'web');
   const sharedRoot = opts.sharedRoot ?? join(REPO_ROOT, 'shared');
   const db = opts.db ?? null;
+  const noindex = opts.noindex ?? sperreSuchmaschinen(process.env);
   const version = leseVersion([join(webRoot, 'version.json'), join(REPO_ROOT, 'version.json')]);
 
   const app = Fastify({
@@ -52,20 +58,31 @@ export async function buildApp(opts = {}) {
     reply.header('X-Frame-Options', 'DENY');
     reply.header('Cross-Origin-Opener-Policy', 'same-origin');
     if (production) reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    if (noindex) reply.header('X-Robots-Tag', ROBOTS_TAG);
     if (request.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store');
     return payload;
   });
 
   // Cache: HTML nie ungeprüft, Dateien mit ?v= (Versionsparameter) lange
-  const setHeaders = (res, pfad) => {
+  // @fastify/static ab v11 ruft setHeaders(reply, pfad, stat) mit der Fastify-Reply auf.
+  const setHeaders = (reply, pfad) => {
     if (pfad.endsWith('.html')) {
-      res.setHeader('Cache-Control', 'no-cache');
-    } else if (/[?&]v=/.test(res.req?.url ?? '')) {
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      reply.header('Cache-Control', 'no-cache');
+    } else if (/[?&]v=/.test(reply.request?.url ?? '')) {
+      reply.header('Cache-Control', 'public, max-age=31536000, immutable');
     } else {
-      res.setHeader('Cache-Control', 'no-cache');
+      reply.header('Cache-Control', 'no-cache');
     }
   };
+
+  // Test- und Entwicklungsserver: alles für Crawler sperren. Die Route steht vor web/,
+  // die Dateien der Gratis-App bleiben unverändert (web/ enthält keine robots.txt).
+  if (noindex) {
+    app.get('/robots.txt', async (request, reply) => {
+      reply.header('Cache-Control', 'no-cache');
+      return reply.type('text/plain; charset=utf-8').send(ROBOTS_TXT_GESPERRT);
+    });
+  }
 
   await app.register(fastifyStatic, {
     root: webRoot,

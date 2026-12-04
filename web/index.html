@@ -7,23 +7,23 @@
   <meta name="app-version" content="28">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF">
-  <title>Rechnungsgenerator · Hüseyin Surhay Yilmaz</title>
+  <title>Saldwell · Kostenlos Rechnung schreiben</title>
   <meta name="description" content="Rechnungen im Browser erstellen: Live-Vorschau, Umsatzsteuer, Rabatte, Skonto, GiroCode und E-Rechnung (XRechnung).">
   <link rel="canonical" href="https://saldwell.com/app/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
-  <meta property="og:title" content="Rechnungsgenerator · Hüseyin Surhay Yilmaz">
+  <meta property="og:title" content="Saldwell · Kostenlos Rechnung schreiben">
   <meta property="og:description" content="Rechnungen im Browser erstellen mit Live-Vorschau, Rabatten, Skonto, GiroCode und E-Rechnung (XRechnung).">
   <meta property="og:url" content="https://saldwell.com/app/">
-  <meta property="og:site_name" content="Hüseyin Surhay Yilmaz">
+  <meta property="og:site_name" content="Saldwell">
   <meta property="og:image" content="https://saldwell.com/app/docs/preview.jpg">
   <meta property="og:image:secure_url" content="https://saldwell.com/app/docs/preview.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Rechnungsgenerator · Hüseyin Surhay Yilmaz">
+  <meta property="og:image:alt" content="Saldwell · Kostenlos Rechnung schreiben">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Rechnungsgenerator · Hüseyin Surhay Yilmaz">
+  <meta name="twitter:title" content="Saldwell · Kostenlos Rechnung schreiben">
   <meta name="twitter:description" content="Rechnungen im Browser erstellen mit Live-Vorschau, Rabatten, Skonto, GiroCode und E-Rechnung (XRechnung).">
   <meta name="twitter:image" content="https://saldwell.com/app/docs/preview.jpg">
   <link rel="image_src" href="https://saldwell.com/app/docs/preview.jpg">
@@ -31,6 +31,33 @@
   <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css?v=28">
   <script src="js/boot.js?v=28"></script>
+  <!-- Module vorab laden: sonst lädt der Browser sie Ebene für Ebene nacheinander -->
+  <link rel="modulepreload" href="js/app.js?v=28">
+  <link rel="modulepreload" href="../shared/money.js?v=28">
+  <link rel="modulepreload" href="../shared/tax.js?v=28">
+  <link rel="modulepreload" href="../shared/dates.js?v=28">
+  <link rel="modulepreload" href="../shared/calc.js?v=28">
+  <link rel="modulepreload" href="../shared/numbering.js?v=28">
+  <link rel="modulepreload" href="../shared/checks.js?v=28">
+  <link rel="modulepreload" href="../shared/validate.js?v=28">
+  <link rel="modulepreload" href="../shared/einvoice.js?v=28">
+  <link rel="modulepreload" href="../shared/girocode.js?v=28">
+  <link rel="modulepreload" href="../shared/lock.js?v=28">
+  <link rel="modulepreload" href="../shared/invoice.js?v=28">
+  <link rel="modulepreload" href="js/ui.js?v=28">
+  <link rel="modulepreload" href="../shared/color.js?v=28">
+  <link rel="modulepreload" href="../shared/samples.mjs?v=28">
+  <link rel="modulepreload" href="js/store.js?v=28">
+  <link rel="modulepreload" href="../shared/vendor/qrcode.mjs">
+  <link rel="modulepreload" href="../shared/vendor/qrcode_UTF8.mjs">
+  <link rel="modulepreload" href="../shared/view.js?v=28">
+  <link rel="modulepreload" href="js/preview.js?v=28">
+  <link rel="modulepreload" href="js/originals.js?v=28">
+  <link rel="modulepreload" href="js/export.js?v=28">
+  <link rel="modulepreload" href="js/settings-panel.js?v=28">
+  <link rel="modulepreload" href="js/archive-panel.js?v=28">
+  <link rel="modulepreload" href="js/address.js?v=28">
+  <link rel="modulepreload" href="../shared/fx.js?v=28">
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -319,9 +346,18 @@
     </main>
 
     <footer class="footer no-print">
-      Gebaut von <a href="https://github.com/Surhay276">Hüseyin Surhay Yilmaz</a> ·
-      <a href="https://github.com/Surhay276/rechnungs-generator">Quellcode auf GitHub</a> ·
-      Alle Daten bleiben lokal in deinem Browser. Nur für Adressvorschläge wird der getippte Adresstext abgefragt.
+      <p>
+        <a href="https://saldwell.de/impressum.html">Impressum</a> ·
+        <a href="https://saldwell.de/datenschutz.html">Datenschutz</a> ·
+        <a href="https://saldwell.de/nutzungsbedingungen.html">Nutzungsbedingungen</a> ·
+        <a href="https://saldwell.de/kontakt.html">Kontakt</a>
+      </p>
+      <p>
+        Gebaut von <a href="https://github.com/Surhay276">Hüseyin Surhay Yilmaz</a> ·
+        <a href="https://github.com/Surhay276/rechnungs-generator">Quellcode auf GitHub</a> ·
+        Alle Daten bleiben lokal in deinem Browser.
+      </p>
+      <p>Die App fragt nur diese Dienste ab: den getippten Adresstext bei Photon (komoot) für Adressvorschläge, die PLZ bei der OpenPLZ API für den Ort und bei Fremdwährung Währung und Datum bei Frankfurter (EZB-Kurse). Deinen Standort, auf ca. 1 km gerundet, nur wenn du ihn freigibst.</p>
     </footer>
   </div>
 

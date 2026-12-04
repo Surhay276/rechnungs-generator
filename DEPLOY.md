@@ -49,6 +49,7 @@ Nur Namen und Bedeutung. Echte Werte stehen ausschließlich in hPanel, nie im Re
 | Name | Bedeutung |
 |---|---|
 | `NODE_ENV` | `production` auf Hostinger (strenge Einstellungen, Logs ohne Entwicklerausgaben) |
+| `APP_ENV` | Art der Umgebung. Nur auf dem echten Produktionsserver `production`. Bei jedem anderen Wert oder ohne Angabe (z. B. `test` auf test.saldwell.com) sperrt der Server Suchmaschinen: Header `X-Robots-Tag: noindex, nofollow` auf jeder Antwort und `/robots.txt` mit `Disallow: /`. Unabhängig von `NODE_ENV` |
 | `PORT` | Port, auf dem der Server lauscht. Setzt Hostinger in der Regel selbst; nur eintragen, wenn die App sonst nicht erreichbar ist |
 | `HOST` | Adresse zum Lauschen. Leer lassen: in Produktion gilt `0.0.0.0` |
 | `APP_ORIGIN` | Öffentliche Adresse der App, z. B. `https://test.saldwell.com` |

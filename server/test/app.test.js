@@ -3,8 +3,8 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildApp, CSP } from '../app.js';
-import { REPO_ROOT, loadConfig } from '../config.js';
+import { buildApp, CSP, ROBOTS_TAG } from '../app.js';
+import { REPO_ROOT, loadConfig, sperreSuchmaschinen } from '../config.js';
 
 const WEB = join(REPO_ROOT, 'web');
 let app;
@@ -140,4 +140,62 @@ test('Konfiguration: Standardwerte und kein Secret-Standard', () => {
   assert.equal(prod.port, 8080);
   assert.equal(loadConfig({ HOST: '::1' }).host, '::1');
   assert.throws(() => loadConfig({ PORT: 'abc' }));
+});
+
+test('Suchmaschinen-Sperre: nur APP_ENV=production erlaubt Indexierung', () => {
+  assert.equal(sperreSuchmaschinen({}), true);
+  assert.equal(sperreSuchmaschinen({ NODE_ENV: 'production' }), true);
+  assert.equal(sperreSuchmaschinen({ APP_ENV: 'test' }), true);
+  assert.equal(sperreSuchmaschinen({ APP_ENV: 'production' }), false);
+  assert.equal(sperreSuchmaschinen({ APP_ENV: ' Production ' }), false);
+  assert.equal(loadConfig({ NODE_ENV: 'production' }).noindex, true);
+  assert.equal(loadConfig({ NODE_ENV: 'production', APP_ENV: 'production' }).noindex, false);
+});
+
+test('Nicht-Produktion: X-Robots-Tag auf allen Antworten und robots.txt sperrt alles', async () => {
+  const t = await buildApp({ logger: false, production: true, noindex: true });
+  try {
+    for (const url of ['/', '/js/app.js', '/shared/money.js', '/api/health', '/api/gibtsnicht', '/gibtsnicht']) {
+      const res = await t.inject(url);
+      assert.equal(res.headers['x-robots-tag'], ROBOTS_TAG, url);
+      assert.equal(ROBOTS_TAG, 'noindex, nofollow');
+    }
+    const r = await t.inject('/robots.txt');
+    assert.equal(r.statusCode, 200);
+    assert.match(r.headers['content-type'], /^text\/plain/);
+    assert.equal(r.body, 'User-agent: *\nDisallow: /\n');
+    assert.equal(r.headers['x-robots-tag'], ROBOTS_TAG);
+  } finally {
+    await t.close();
+  }
+});
+
+test('Produktion (APP_ENV=production): kein X-Robots-Tag, keine robots.txt-Sperre', async () => {
+  const p = await buildApp({ logger: false, production: true, noindex: false });
+  try {
+    const res = await p.inject('/');
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.headers['x-robots-tag'], undefined);
+    const r = await p.inject('/robots.txt');
+    assert.equal(r.statusCode, 404);
+    assert.doesNotMatch(r.body, /Disallow/);
+  } finally {
+    await p.close();
+  }
+});
+
+test('Standard ohne opts.noindex folgt APP_ENV', async () => {
+  const vorher = process.env.APP_ENV;
+  try {
+    delete process.env.APP_ENV;
+    const a = await buildApp({ logger: false });
+    assert.equal((await a.inject('/api/health')).headers['x-robots-tag'], ROBOTS_TAG);
+    await a.close();
+    process.env.APP_ENV = 'production';
+    const b = await buildApp({ logger: false });
+    assert.equal((await b.inject('/api/health')).headers['x-robots-tag'], undefined);
+    await b.close();
+  } finally {
+    if (vorher === undefined) delete process.env.APP_ENV; else process.env.APP_ENV = vorher;
+  }
 });

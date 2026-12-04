@@ -25,7 +25,7 @@ async function main() {
     }
   }
 
-  const app = await buildApp({ production: config.production, db });
+  const app = await buildApp({ production: config.production, noindex: config.noindex, db });
   if (db) app.addHook('onClose', async () => { await db.close(); });
 
   let beendet = false;
