@@ -13,6 +13,7 @@ import { auslagern, einsetzen, PFADE_EINSTELLUNGEN, PFADE_RECHNUNG } from './ass
 import { erstelleDrossel } from '../auth/drossel.js';
 import { CLIENT_ID_MUSTER, STATUS, istObjekt, kundenSpalten } from './spalten.js';
 import * as repo from './repo.js';
+import { firmenNameAus } from '../einrichtung/schritte.js';
 import {
   UPGRADE_URL, grenzeErreicht, konflikt, gesperrt, nichtGefunden, ungueltig, rechnungSpeichern,
 } from './rechnung-speichern.js';
@@ -129,6 +130,10 @@ export async function datenPlugin(app, { pool, schreibDrossel = SCHREIB_DROSSEL 
         const aktuell = await einsetzen(conn, companyId, repo.jsonLesen(firma.settings), PFADE_EINSTELLUNGEN);
         throw konflikt({ settings: aktuell, version: firma.settings_version });
       }
+      // Firmenname aus den Einstellungen auch in companies.name (Übersicht, Firmenwahl);
+      // sonst bliebe dort der Name aus der Registrierung (oft der Teil vor dem @)
+      const name = firmenNameAus(body.settings);
+      if (name && name !== firma.name) await repo.firmenNameSetzen(conn, companyId, name);
       await repo.protokoll(conn, {
         companyId, userId: nutzerId(request), action: 'firma.einstellungen', entity: 'company', entityId: companyId,
         details: { version: firma.settings_version },
