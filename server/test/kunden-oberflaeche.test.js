@@ -124,7 +124,14 @@ test('kunden.html: Kontaktliste wie in Qonto, Hauptaktion im Kopf, Aktionen im �
 
 // Texte gekürzt (weniger Text): Import-Link ohne „als CSV“, Löschen nur noch mit einem kurzen Satz zur Adresse
 test('kunden.html: leerer Zustand mit Import, Löschen sagt, dass Rechnungen ihre Adresse behalten', () => {
-  assert.match(HTML, /href="\/konto\/einstellungen\.html#umzug-karte">Kunden importieren<\/a>/);
+  // Import hat eine eigene Seite (Surhay 05.12.), nicht mehr die Einstellungen
+  assert.match(HTML, /href="\/konto\/kunden-import\.html">Kunden importieren<\/a>/);
+  const IMPORT = lies(join(KONTO, 'kunden-import.html'));
+  assert.match(IMPORT, /<h1 class="k-titel">Kunden importieren<\/h1>/);
+  assert.match(IMPORT, /id="zurueck" href="\/konto\/kunden\.html"/);
+  assert.match(IMPORT, /<input type="file" id="csv-datei" accept="\.csv,text\/csv,text\/plain"/);
+  assert.match(IMPORT, /id="ki-feld" data-schreibt/);
+  assert.match(lies(join(KONTO, 'js', 'kunden-import.js')), /pruefeKundenCsv\(datei, \$\('csv-ergebnis'\)/);
   assert.match(JS, /Geschriebene Rechnungen behalten ihre Adresse\./);
   assert.match(lies(join(KONTO, 'js', 'umzug.js')), /location\.hash === '#umzug-karte'[\s\S]{0,80}karte\.open = true/);
   assert.match(lies(join(KONTO, 'einstellungen.html')), /id="umzug-karte"/);
@@ -182,7 +189,7 @@ test('leererKunde entspricht emptyCustomer der Gratis-App', () => {
 test('ROUTEN', () => {
   assert.equal(ROUTEN.kunde('a b'), '/api/kunden/a%20b');
   assert.equal(ROUTEN.rechnungSchreiben('k-1'), '/?kunde=k-1');
-  assert.equal(ROUTEN.importieren, '/konto/einstellungen.html#umzug-karte');
+  assert.equal(ROUTEN.importieren, '/konto/kunden-import.html');
   assert.ok(ID_MUSTER.test('3f2b9c4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f'));
 });
 

@@ -1,0 +1,16 @@
+/* Konto-Seite „Kunden importieren“ (konto/kunden-import.html). Baut auf datev.css (Seitenkopf, eine Spalte)
+   und logo-feld.css (Upload-Zone) auf; hier nur, was die Seite selbst braucht. */
+.ki-karte { gap: 16px; }
+.ki-zone { min-height: 160px; }
+/* Die Eingabe ist unsichtbar: Tastaturfokus zeigt die ganze Zone */
+.ki-zone:focus-within { border-color: var(--primary); box-shadow: var(--ring); }
+.ki-ergebnis:empty { display: none; }
+.ki-ergebnis { display: flex; flex-direction: column; gap: 12px; }
+.ki-ergebnis .k-erfolg, .ki-ergebnis .k-fehler, .ki-ergebnis .k-text { margin: 0; }
+.ki-ergebnis .u-zahlen dd { font-weight: 600; }
+.ki-lesen[hidden] { display: none; }
+@media (max-width: 600px) {
+  .ki-ergebnis .k-aktionen { flex-direction: column; gap: 8px; }
+  .ki-ergebnis .k-aktionen > .k-knopf { width: 100%; }
+  .ki-ergebnis .u-tabelle td { overflow-wrap: anywhere; }
+}
