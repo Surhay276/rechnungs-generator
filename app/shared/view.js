@@ -6,8 +6,8 @@
 import {
   toPriceUnits, toQuantityUnits, toCents, formatMoney, formatPrice, formatQuantity, unitLabel, dueDate, servicePeriod, skontoInfo,
   isValidIBAN, epcPayload, formatAddress, formatIBAN, formatDate, kindOf, legalInfo, taxInEUR, centsInEUR, KLEINUNTERNEHMER_HINWEIS, RETENTION_NOTICE, LEGAL_FORMS,
-} from './invoice.js?v=49';
-import { invoiceTheme } from './color.js?v=49';
+} from './invoice.js?v=50';
+import { invoiceTheme } from './color.js?v=50';
 import { qrcode } from './vendor/qrcode.mjs';
 import { stringToBytes as utf8Bytes } from './vendor/qrcode_UTF8.mjs';
 
