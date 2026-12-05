@@ -1,10 +1,11 @@
 // Reiter „Erinnerungen“ der Seite Einstellungen: Zahlungserinnerungen (Plus) und Mahnungen (Pro).
 // Stand früher als Karte auf der Seite Rechnungen; dort steht jetzt nur noch eine kurze Zeile mit Link.
 // Erinnerungen: ein Schalter und ein Rhythmus statt drei Zahlenfelder (eigene Werte bleiben möglich).
-// Mahnungen: ein Schalter, Stufen und Gebühren eingeklappt. Gespeichert wird mit einem Knopf.
+// Mahnungen: ein Schalter, Stufen und Gebühren eingeklappt. Gespeichert wird zentral für die ganze
+// Seite (einstellungen-sammeln.js), zusammen mit den anderen Reitern.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
-import { bestaetige } from './bewegung.js';
+import { registriere, aktualisiere as aktualisiereLeiste, meldeStatus } from './einstellungen-sammeln.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import {
   PFADE as R_PFADE, mapEinstellungen as mapErinnerungen, einstellungenKoerper as erinnerungenKoerper,
@@ -18,7 +19,6 @@ import { RHYTHMEN, rhythmusVon, rhythmusWerte, eigenerText } from './erinnerunge
 
 const $ = (id) => document.getElementById(id);
 const form = $('form-erinnerungen');
-const status = $('status-erinnerungen');
 const zustand = { er: null, me: null, erlaubtEr: false, erlaubtMe: false };
 
 const ER_FELDER = { 'er-erste': 'tageNachFaelligkeit', 'er-abstand': 'abstandTage', 'er-max': 'maxAnzahl' };
@@ -72,15 +72,11 @@ function stand() {
 }
 let gespeicherterStand = null;
 
-// Die Leiste Verwerfen/Speichern steht hinter dem Formular (Knöpfe mit form="…"), damit sie am Handy
-// fest über der Tab-Leiste liegen kann: im Formular hielte die Container-Abfrage sie in der Karte fest.
-function fussVon(form) { return form.nextElementSibling; }
+const istGeaendert = () => gespeicherterStand !== null && stand() !== gespeicherterStand;
 
 function aktualisiereKnoepfe() {
-  const anders = gespeicherterStand !== null && stand() !== gespeicherterStand;
-  fussVon(form).querySelector('[data-speichern]').disabled = !anders;
-  fussVon(form).querySelector('[data-verwerfen]').hidden = !anders;
-  form.classList.toggle('ist-geaendert', anders);
+  form.classList.toggle('ist-geaendert', istGeaendert());
+  aktualisiereLeiste();
 }
 
 function fuelleAlles() {
@@ -116,16 +112,14 @@ rhythmus.addEventListener('change', () => {
 $('me-aktiv').addEventListener('change', zeigeMahnungen);
 form.addEventListener('input', aktualisiereKnoepfe);
 form.addEventListener('change', aktualisiereKnoepfe);
-fussVon(form).querySelector('[data-verwerfen]').addEventListener('click', fuelleAlles);
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
-  const auftraege = [];
+/** Eingaben prüfen und die Aufträge (PUT) bauen: { auftraege } oder { fehler, feld }. */
+function auftraege() {
+  const liste = [];
   if (zustand.erlaubtEr) {
     const er = leseErinnerungen();
-    if (er.fehler) return melde(er.fehler, er.feld);
-    auftraege.push(['er', R_PFADE.einstellungen, erinnerungenKoerper(er.werte)]);
+    if (er.fehler) return er;
+    liste.push(['er', R_PFADE.einstellungen, erinnerungenKoerper(er.werte)]);
   }
   if (zustand.erlaubtMe) {
     const me = pruefeMahnungen({
@@ -137,40 +131,35 @@ form.addEventListener('submit', async (e) => {
       kopieAnMich: $('me-kopie').checked,
       sprache: zustand.me?.sprache ?? 'de',
     });
-    if (me.fehler) { $('me-mehr').open = true; return melde(me.fehler, $(`me-${me.feld}`)); }
-    auftraege.push(['me', M_PFADE.einstellungen, mahnungenKoerper(me.werte)]);
+    if (me.fehler) { $('me-mehr').open = true; return { fehler: me.fehler, feld: $(`me-${me.feld}`) }; }
+    liste.push(['me', M_PFADE.einstellungen, mahnungenKoerper(me.werte)]);
   }
-  const knopf = fussVon(form).querySelector('[data-speichern]');
-  knopf.disabled = true;
-  knopf.setAttribute('aria-busy', 'true');
-  status.textContent = 'Speichert …';
-  try {
-    for (const [art, pfad, koerper] of auftraege) {
+  return { auftraege: liste };
+}
+
+// ---------- Zentral speichern (einstellungen-sammeln.js) ----------
+registriere({
+  geaendert: () => (istGeaendert() ? ['erinnerungen'] : []),
+  pruefe() {
+    for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+    const r = auftraege();
+    if (!r.fehler) return null;
+    r.feld?.setAttribute('aria-invalid', 'true');
+    return { bereich: 'erinnerungen', feld: r.feld, text: r.fehler };
+  },
+  async speichere() {
+    const r = auftraege();
+    if (r.fehler) throw new Error(r.fehler);
+    for (const [art, pfad, koerper] of r.auftraege) {
       const antwort = await api('PUT', pfad, koerper);
       if (art === 'er') zustand.er = antwort?.erinnerungen ? mapErinnerungen(antwort) : { ...zustand.er, ...koerper.erinnerungen };
       else zustand.me = antwort ? mapMahnungen(antwort) : { ...zustand.me, ...koerper.mahnungen };
     }
-    status.textContent = '';
     fuelleAlles();
-    bestaetige(status, 'Gespeichert');
-  } catch (err) {
-    if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
-    status.textContent = fehlerText(err);
-    aktualisiereKnoepfe();
-  } finally {
-    knopf.removeAttribute('aria-busy');
-  }
+  },
+  verwerfe: fuelleAlles,
+  fehlerText,
 });
-
-function melde(text, feld) {
-  status.textContent = text;
-  feld?.setAttribute('aria-invalid', 'true');
-  feld?.focus();
-}
-
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/einstellungen.html%23erinnerungen');
-}
 
 function zeigePlan(praefix, err) {
   $(`${praefix}-plan`).hidden = false;
@@ -196,7 +185,7 @@ async function lade() {
   if (!zustand.erlaubtMe) { zeigePlan('me', me.reason); $('me-mehr').hidden = true; }
 
   const andererFehler = [er, me].find((r) => r.status === 'rejected' && fehlerArt(r.reason) !== 'plan');
-  if (andererFehler) status.textContent = 'Die Einstellungen konnten nicht geladen werden. Lade die Seite bitte neu.';
+  if (andererFehler) meldeStatus('Die Einstellungen konnten nicht geladen werden. Lade die Seite bitte neu.');
   fuelleAlles();
 }
 

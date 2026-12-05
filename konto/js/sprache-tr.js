@@ -88,6 +88,8 @@ export const WOERTER = {
   'an.': '.',
   'Ändern': 'Değiştir',
   'Änderungen landen automatisch in deinen Angeboten.': 'Değişiklikler tekliflerine otomatik olarak yansır.',
+  'Änderungen speichern?': 'Değişiklikler kaydedilsin mi?',
+  'Du hast Änderungen, die noch nicht gespeichert sind.': 'Henüz kaydedilmemiş değişikliklerin var.',
   'Änderungen nicht gespeichert': 'Değişiklikler kaydedilmedi',
   'Änderungen speichern': 'Değişiklikleri kaydet',
   'Änderungsprotokoll': 'Değişiklik kaydı',
