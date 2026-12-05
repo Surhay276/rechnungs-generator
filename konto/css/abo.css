@@ -43,7 +43,7 @@
 .ab-karten-fuss { display: flex; justify-content: flex-end; align-items: center; padding: 12px 24px; border-top: 1px solid var(--border); }
 .ab-karten-fuss[hidden] { display: none; }
 .ab-fuss-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.ab-fuss-link .k-ikon { width: 16px; height: 16px; }
+.ab-fuss-link .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 
 .ab-zahlung-kopf { display: flex; align-items: center; gap: 12px; }
 .ab-zahlung-zeilen { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; }

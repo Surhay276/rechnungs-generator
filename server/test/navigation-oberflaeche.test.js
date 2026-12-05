@@ -121,12 +121,15 @@ test('navigation.js: Symbole nur aus ikonen.js (Lucide), keine eigenen Pfade', (
   const symbole = [...NAV_JS.matchAll(/ikon\('([a-z-]+)'/g)].map((m) => m[1]);
   const block = NAV_JS.match(/const SYMBOL = \{([\s\S]*?)\};/)[1];
   symbole.push(...[...block.matchAll(/: '([a-z-]+)'/g)].map((m) => m[1]));
-  for (const name of ['home', 'file-text', 'users', 'file-check', 'repeat', 'archive', 'download', 'settings', 'plus', 'more-horizontal', 'log-out', 'x', 'chevron-right']) {
+  for (const name of ['house', 'file-text', 'users', 'file-pen-line', 'repeat', 'archive', 'download', 'settings', 'plus', 'ellipsis', 'log-out', 'x', 'chevron-right']) {
     assert.ok(symbole.includes(name), `${name} wird genutzt`);
   }
   for (const name of new Set(symbole)) assert.match(ikonen, new RegExp(`\\n {2}'?${name}'?: \\[`), `${name} fehlt in ikonen.js`);
-  // Gleiche Strichstärke überall: Navigation übernimmt Strich 2 aus .k-ikon und überschreibt ihn nicht
-  assert.doesNotMatch(NAV_CSS, /stroke-width|vector-effect/);
+  // Strich nach Größe überall gleich: die 20-px-Symbole der Navigation übernehmen den Strich aus .k-ikon (1,75);
+  // eigenen Strich haben nur der runde Knopf (24 px: 1,5) und das Schloss (16 px: 2)
+  assert.doesNotMatch(NAV_CSS, /vector-effect/);
+  const striche = [...NAV_CSS.matchAll(/([^{}\n]+)\{[^{}]*stroke-width: ([\d.]+)/g)].map((m) => `${m[1].trim()} ${m[2]}`);
+  assert.deepEqual(striche, ['.k-nav-fab .k-ikon 1.5', '.k-sperre-zeichen .k-ikon 2']);
 });
 
 test('navigation.js: Blatt „Mehr“ als gruppierte Liste mit Pfeil, Abmelden unten; Seitenleiste mit Ablage und Konto', () => {

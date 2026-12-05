@@ -205,7 +205,7 @@ function rechnungsZeile(r) {
     const knopf = el('button', {
       type: 'button', klasse: 'a-mehr', title: 'Herunterladen', 'aria-label': `Herunterladen: ${nummer}`,
       'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
-    }, [ikon('more-vertical')]);
+    }, [ikon('ellipsis')]);
     const menue = el('div', { klasse: 'a-menue', id: menueId, role: 'menu', 'aria-label': `Dateien von ${nummer}`, hidden: '' },
       vorhanden.map((art) => el('a', {
         klasse: 'a-menue-punkt', role: 'menuitem', tabindex: '-1', href: href(art), download: '',

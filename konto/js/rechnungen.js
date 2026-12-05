@@ -114,12 +114,12 @@ function aktionen(r) {
   if (haupt !== 'senden' && r.status !== 'storniert') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', href: sendenZiel(r), schreibt: true, ikon: 'send' });
   if (offen) {
     if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true, ikon: 'bell' });
-    if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, ikon: 'alert-triangle' });
+    if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, ikon: 'bell-ring' });
   }
-  liste.push({ text: 'Verlauf', los: () => oeffneDetail(r), ikon: 'clock', trenner: liste.length > 0 });
+  liste.push({ text: 'Verlauf', los: () => oeffneDetail(r), ikon: 'history', trenner: liste.length > 0 });
   liste.push({ text: 'Rechnung öffnen', href: PFADE.editor(r.clientId), ikon: 'file-text' });
   // Stornieren: öffnet den Editor, die Brücke startet dort den Storno der App (Stornoentwurf mit neuer Nummer)
-  if (r.status !== 'storniert' && r.art !== 'storno') liste.push({ text: 'Stornieren', href: PFADE.storno(r.clientId), schreibt: true, ikon: 'rotate-ccw' });
+  if (r.status !== 'storniert' && r.art !== 'storno') liste.push({ text: 'Stornieren', href: PFADE.storno(r.clientId), schreibt: true, ikon: 'undo-2' });
   // Diese Rechnung als Vorlage einer wiederkehrenden Rechnung (konto/serien.html?vorlage=…)
   if (r.status !== 'storniert') liste.push({ text: 'Als wiederkehrende Rechnung', href: `/konto/serien.html?vorlage=${encodeURIComponent(r.clientId)}`, schreibt: true, ikon: 'repeat' });
   if (offen) {
@@ -156,7 +156,7 @@ function aktionsZelle(r, index) {
   const name = r.nummer || 'Rechnung';
   const mehr = el('button', {
     type: 'button', klasse: 'r-mehr', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
-    'aria-label': `Weitere Aktionen für ${name}`, title: 'Weitere Aktionen', ikon: 'more-vertical',
+    'aria-label': `Weitere Aktionen für ${name}`, title: 'Weitere Aktionen', ikon: 'ellipsis',
   });
   const menue = el('div', { klasse: 'r-menue', id: menueId, role: 'menu', 'aria-label': `Aktionen für ${name}`, hidden: true });
   for (const a of aktionen(r)) {

@@ -59,7 +59,7 @@ function eintrag(s) {
       // Teile einzeln, damit „nächste am“ und das Datum auf dem Handy zusammen umbrechen
       el('p', { klasse: 'k-klein an-meta' }, metaTeile(unter)),
       verlauf(s),
-      s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Letztes Mal nicht geklappt: ${s.letzterFehler}` })]) : null,
+      s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.fehler), el('span', { text: `Letztes Mal nicht geklappt: ${s.letzterFehler}` })]) : null,
     ]),
     el('div', { klasse: 'an-zeile-rechts' }, [
       el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : beendet ? 'Beendet' : 'Pausiert' }),

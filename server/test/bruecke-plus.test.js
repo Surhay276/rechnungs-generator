@@ -235,7 +235,7 @@ test('cloud-bruecke.js: Angebote aus dem Abgleich der Rechnungen heraus, Registe
 
 test('bruecke-plus.js: „Zur Übersicht“ zuerst im Menü, Beschriftungen im Angebot', () => {
   const js = lies(join(KONTO, 'js', 'bruecke-plus.js'));
-  const iUebersicht = js.indexOf("punkt('Zur Übersicht', PFAD.uebersicht, { href: ROUTEN.seiteUebersicht })");
+  const iUebersicht = js.indexOf("punkt('Zur Übersicht', SYMBOL.uebersicht, { href: ROUTEN.seiteUebersicht })");
   assert.ok(iUebersicht > 0 && iUebersicht < js.indexOf('    menueAngebot,\n'));
   // Keine Prüf-Ampel mehr im Editor (Surhay: Formular ist vorgegeben, die Ampel war nur Rauschen)
   assert.doesNotMatch(js, /ampel/i);

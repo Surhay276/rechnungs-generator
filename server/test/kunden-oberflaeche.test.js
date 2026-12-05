@@ -88,8 +88,10 @@ test('kunden.html: schreibende Elemente sind für Steuerberater markiert', () =>
 });
 
 test('kunden.html: Kontaktliste wie in Qonto, Hauptaktion im Kopf, Aktionen im Überlaufmenü', () => {
-  // Hauptaktion „Neuer Kunde“ mit Symbol user-plus, blendet den runden Knopf der Navigation aus
-  assert.match(HTML, /<button type="button" class="k-knopf k-knopf--klein an-neu" id="neu" data-schreibt data-hauptaktion>\s*<span class="k-ikon-platz" data-ikon="user-plus"><\/span>\s*<span>Neuer Kunde<\/span>/);
+  // Hauptaktion „Neuer Kunde“ mit Symbol plus (user-plus steht für Team und Einladen), blendet den runden Knopf der Navigation aus
+  assert.match(HTML, /<button type="button" class="k-knopf k-knopf--klein an-neu" id="neu" data-schreibt data-hauptaktion>\s*<span class="k-ikon-platz" data-ikon="plus"><\/span>\s*<span>Neuer Kunde<\/span>/);
+  assert.match(HTML, /id="leer-neu"><span class="k-ikon-platz" data-ikon="plus"><\/span><span>Neuer Kunde<\/span>/);
+  assert.doesNotMatch(HTML, /data-ikon="user-plus"/);
   // Keine selbstgemalten Symbole mehr (nur das Logo bleibt)
   assert.equal((HTML.match(/<svg\b/g) ?? []).length, 1);
   for (const name of ['search', 'users', 'chevron-down', 'trash', 'moon', 'sun']) assert.match(HTML, new RegExp(`data-ikon="${name}"`), name);

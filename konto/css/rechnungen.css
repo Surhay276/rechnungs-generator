@@ -138,7 +138,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 8px 10px; border: 0; border-radius: var(--radius-sm);
   background: none; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.r-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); }
+.r-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); stroke-width: 2; }
 .r-menue-punkt:hover, .r-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; outline: none; }
 .r-menue-punkt:hover .k-ikon, .r-menue-punkt:focus-visible .k-ikon { color: var(--text-2); }
 .r-menue-trenner { height: 1px; margin: 4px 2px; background: var(--border); }
@@ -240,7 +240,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 .r-dialog-fuss { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px; }
 .r-dialog-fuss .k-knopf { flex: 0 1 auto; }
 .r-dialog-fehler { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--error-text); }
-.r-dialog-fehler::before { /* Lucide alert aus konto.css (--k-maske-fehler), 20 px wie alle Meldungen */
+.r-dialog-fehler::before { /* Lucide circle-alert aus konto.css (--k-maske-fehler), 20 px wie alle Meldungen */
   content: ""; flex: none; width: 20px; height: 20px; background: var(--error);
   -webkit-mask: var(--k-maske-fehler) center / 20px no-repeat; mask: var(--k-maske-fehler) center / 20px no-repeat;
 }
@@ -518,4 +518,4 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 }
 .r-auto-zeichen .k-ikon { width: 20px; height: 20px; }
 .r-auto-link { flex: none; gap: 2px; padding-right: 6px; }
-.r-auto-link .k-ikon { width: 16px; height: 16px; }
+.r-auto-link .k-ikon { width: 16px; height: 16px; stroke-width: 2; }

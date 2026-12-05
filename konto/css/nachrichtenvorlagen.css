@@ -18,7 +18,7 @@
   transition: background-color .15s, color .15s, border-color .15s;
 }
 .nv-knopf:hover { background: var(--surface-2); color: var(--text); }
-.nv-knopf .k-ikon { width: 16px; height: 16px; flex: none; }
+.nv-knopf .k-ikon { width: 16px; height: 16px; flex: none; stroke-width: 2; }
 .nv-knopf .nv-pfeil { color: var(--text-3); transition: transform .15s var(--ease); }
 .nv-knopf[aria-expanded="true"] .nv-pfeil { transform: rotate(180deg); }
 .nv-knopf--geist { background: transparent; border-color: transparent; box-shadow: none; color: var(--primary); }

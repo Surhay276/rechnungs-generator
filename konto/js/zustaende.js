@@ -9,7 +9,7 @@ import { ikon } from './ikonen.js';
 /** Symbole der Leerzustände: Namen aus ikonen.js (gleiche Bedeutung wie in der Navigation). */
 export const LEER_IKON = Object.freeze({
   rechnung: 'file-text',
-  angebot: 'file-check',
+  angebot: 'file-pen-line',
   serie: 'repeat',
   archiv: 'archive',
   team: 'user-plus',
