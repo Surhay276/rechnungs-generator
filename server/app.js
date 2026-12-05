@@ -20,6 +20,7 @@ import { teamPlugin } from './team/index.js';
 import { datevPlugin } from './datev/index.js';
 import { mahnungPlugin } from './mahnung/index.js';
 import { einrichtungPlugin } from './einrichtung/index.js';
+import { datenschutzPlugin } from './datenschutz/index.js';
 import { timingSafeEqual } from 'node:crypto';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
@@ -172,6 +173,8 @@ export async function buildApp(opts = {}) {
       await app.register(teamPlugin, { pool, mailer, appOrigin: opts.appOrigin ?? null, production });
       await app.register(datevPlugin, { pool });
       await app.register(mahnungPlugin, { pool, mailer });
+      // Datenschutz (DSGVO): Datenexport und Konto löschen unter /api/konto/
+      await app.register(datenschutzPlugin, { pool, production });
     }
   }
 

@@ -1,0 +1,152 @@
+// Konto-Seite „Einstellungen“ (konto/einstellungen.html): Daten herunterladen (Art. 15, Art. 20 DSGVO)
+// und Konto löschen (Art. 17 DSGVO, mit Rücksicht auf die Aufbewahrung nach § 147 AO).
+// Ausgabe ins DOM nur über textContent (strenge CSP). Logik und Texte: einstellungen-logik.js.
+import { api } from './api.js';
+import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from './einstellungen-logik.js';
+import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
+
+const $ = (id) => document.getElementById(id);
+const zustand = { plan: null };
+const planListe = $('plan'); // skelett() ersetzt den Inhalt der Hülle, die Liste kommt danach zurück
+
+function zurAnmeldung() {
+  location.replace('/konto/anmelden.html?weiter=/konto/einstellungen.html');
+}
+
+function zeigeFehler(id, text) {
+  const f = $(id);
+  f.textContent = text ?? '';
+  f.hidden = !text;
+}
+
+function beschaeftigt(knopf, an) {
+  knopf.disabled = an;
+  if (an) knopf.setAttribute('aria-busy', 'true');
+  else knopf.removeAttribute('aria-busy');
+}
+
+// ---------- Plan anzeigen ----------
+function zeigePlan(plan) {
+  zustand.plan = plan;
+  const { punkte, blockiert } = planPunkte(plan);
+  const liste = planListe;
+  liste.replaceChildren();
+  $('plan-huelle').replaceChildren(liste);
+  if (!punkte.length) {
+    const li = document.createElement('li');
+    li.className = 'e-punkt';
+    const t = document.createElement('span');
+    t.className = 'e-punkt-text';
+    t.textContent = 'Dein Konto und alle Daten werden endgültig gelöscht.';
+    li.append(t);
+    liste.append(li);
+  }
+  for (const p of punkte) {
+    const li = document.createElement('li');
+    li.className = `e-punkt e-punkt--${p.art}`;
+    const name = document.createElement('strong');
+    name.className = 'e-punkt-firma';
+    name.textContent = p.firma;
+    const text = document.createElement('span');
+    text.className = 'e-punkt-text';
+    text.textContent = p.text;
+    li.append(name, text);
+    liste.append(li);
+  }
+  skelettFertig($('plan-huelle'));
+  einblendenFolge(liste);
+  $('plan-blockiert').hidden = !blockiert;
+  $('loeschen-knopf').disabled = blockiert;
+}
+
+// ---------- Export ----------
+$('export-knopf').addEventListener('click', () => {
+  // Der Download läuft über den Browser (GET mit Sitzungs-Cookie); hier nur die Rückmeldung
+  bestaetige($('export-status'), 'Download gestartet', { dauer: 3200 });
+});
+
+// ---------- Löschen ----------
+const dlg = $('dlg-loeschen');
+
+$('loeschen-knopf').addEventListener('click', () => {
+  const archiv = Boolean(zustand.plan?.archiv);
+  $('dlg-archiv').hidden = !archiv;
+  $('archiv-exportiert').checked = false;
+  $('endgueltig').checked = false;
+  $('loeschen-passwort').value = '';
+  zeigeFehler('dlg-fehler', '');
+  if (!dlg.open) dlg.showModal();
+  $('loeschen-passwort').focus();
+});
+
+for (const knopf of dlg.querySelectorAll('[data-schliessen]')) {
+  knopf.addEventListener('click', () => dlg.close());
+}
+let aussen = false;
+dlg.addEventListener('pointerdown', (e) => { aussen = e.target === dlg; });
+dlg.addEventListener('click', (e) => { if (aussen && e.target === dlg) dlg.close(); aussen = false; });
+
+$('loeschen-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const archiv = Boolean(zustand.plan?.archiv);
+  const eingaben = {
+    passwort: $('loeschen-passwort').value,
+    endgueltig: $('endgueltig').checked,
+    archivExportiert: $('archiv-exportiert').checked,
+    archiv,
+  };
+  const problem = pruefeLoeschEingaben(eingaben);
+  if (problem) { zeigeFehler('dlg-fehler', problem); return; }
+  zeigeFehler('dlg-fehler', '');
+  const knopf = $('dlg-knopf');
+  beschaeftigt(knopf, true);
+  try {
+    const body = { passwort: eingaben.passwort };
+    if (archiv) body.archivExportiert = true;
+    const ergebnis = await api('POST', PFADE.loeschen, body);
+    dlg.close();
+    $('bereiche').hidden = true;
+    $('email').textContent = '';
+    $('erfolg-text').textContent = erfolgText(ergebnis);
+    $('ansicht-erfolg').hidden = false;
+    einblenden($('ansicht-erfolg'));
+  } catch (err) {
+    if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
+    zeigeFehler('dlg-fehler', fehlerText(err));
+    if (err.code === 'wrong_password') $('loeschen-passwort').select();
+  } finally {
+    beschaeftigt(knopf, false);
+  }
+});
+
+// ---------- Start ----------
+async function start() {
+  let ich;
+  try {
+    ich = await api('GET', PFADE.ich);
+  } catch (err) {
+    if (err.status === 401) { zurAnmeldung(); return; }
+    $('laden').hidden = true;
+    zeigeFehler('fehler', fehlerText(err));
+    $('inhalt').removeAttribute('aria-busy');
+    return;
+  }
+  $('email').textContent = ich.user?.email ?? '';
+  $('konto-email').textContent = ich.user?.email ?? '';
+  $('laden').hidden = true;
+  $('bereiche').hidden = false;
+  $('inhalt').removeAttribute('aria-busy');
+  einblendenFolge($('bereiche'));
+
+  skelett($('plan-huelle'), 2);
+  try {
+    zeigePlan(await api('GET', PFADE.plan));
+  } catch (err) {
+    skelettFertig($('plan-huelle'));
+    planListe.replaceChildren();
+    $('plan-huelle').replaceChildren(planListe);
+    zeigeFehler('fehler', fehlerText(err));
+  }
+}
+
+start();

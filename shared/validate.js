@@ -233,6 +233,8 @@ function checkTaxTypes(inv, c, k, error, warn) {
       if (need === 'nonEuBuyer' && isEU(country)) error(field(key), 'Ausfuhrlieferungen gehen nur an Kunden außerhalb der EU.');
     }
     if (key === 'K' && filled(k.vatId) && vatIdCountry(k.vatId) === 'DE') error('customer.vatId', 'Bei innergemeinschaftlichen Lieferungen braucht der Kunde eine ausländische USt-IdNr.');
+    // § 14a Abs. 1 UStG: Leistung an Kunden in einem anderen EU-Land, Steuer schuldet der Kunde. Dann gehören beide USt-IdNr. auf die Rechnung.
+    if (key === 'AE' && isEU(country) && country !== 'DE' && !filled(c.vatId)) error('company.vatId', `${type.label}: Bei Kunden in einem anderen EU-Land gehört deine eigene USt-IdNr. auf die Rechnung (§ 14a Abs. 1 UStG).`);
   }
   if (types.has('E') && !filled(inv.exemptionReason)) error('exemptionReason', 'Bitte den Grund der Steuerbefreiung angeben, z. B. „Steuerfreie Heilbehandlung nach § 4 Nr. 14 UStG“.');
   if (types.has('E') && types.has('M')) error(field('M'), 'Steuerfreie Leistungen (§ 4) und Differenzbesteuerung (§ 25a) bitte auf getrennten Rechnungen abrechnen.');

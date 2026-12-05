@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Einstellungen · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <link rel="stylesheet" href="/konto/css/einstellungen.css">
+  <script type="module" src="/konto/js/einstellungen.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="r-email" id="email"></span>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
+    </div>
+  </header>
+
+  <main class="k-haupt" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Einstellungen werden geladen …</p>
+
+    <div class="e-bereiche" id="bereiche" hidden>
+      <section class="k-karte" aria-labelledby="titel">
+        <div class="k-kartenkopf">
+          <h1 class="k-titel" id="titel">Einstellungen</h1>
+          <p class="k-unter">Dein Konto und deine Daten.</p>
+        </div>
+        <dl class="e-zeilen">
+          <div class="e-zeile">
+            <dt>E-Mail</dt>
+            <dd id="konto-email">…</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="k-karte" aria-labelledby="export-titel">
+        <div class="e-kopf">
+          <span class="e-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span>
+          <div>
+            <h2 class="r-titel" id="export-titel">Meine Daten herunterladen</h2>
+            <p class="k-text">Eine Datei mit allem, was Saldwell zu deinem Konto speichert: Konto, Firmen, Kunden, Rechnungen, Angebote und Protokoll. Du kannst sie in andere Programme übernehmen.</p>
+          </div>
+        </div>
+        <div class="k-aktionen">
+          <a class="k-knopf k-knopf--zweit" id="export-knopf" href="/api/konto/datenexport" download>Daten herunterladen (JSON)</a>
+          <span id="export-status" aria-live="polite"></span>
+        </div>
+        <p class="k-klein">Die Originale deiner Rechnungen (PDF und XML) bekommst du im <a class="k-link" href="/konto/archiv.html">Archiv</a> als ZIP.</p>
+      </section>
+
+      <section class="k-karte e-gefahr" aria-labelledby="loeschen-titel">
+        <div class="e-kopf">
+          <span class="e-symbol e-symbol--gefahr" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+          <div>
+            <h2 class="r-titel" id="loeschen-titel">Konto löschen</h2>
+            <p class="k-text">Das kannst du nicht rückgängig machen. Lade vorher deine Daten herunter.</p>
+          </div>
+        </div>
+        <div id="plan-huelle"><ul class="e-plan" id="plan" aria-label="Was mit deinen Firmen passiert"></ul></div>
+        <p class="k-warnung" id="plan-blockiert" hidden>Du kannst dein Konto erst löschen, wenn keine anderen Personen mehr in deiner Firma arbeiten. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
+        <div class="k-aktionen">
+          <button type="button" class="k-knopf k-knopf--gefahr" id="loeschen-knopf" disabled>Konto löschen …</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="erfolg-titel" hidden>
+      <span class="k-symbol k-symbol--erfolg" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="erfolg-titel">Konto gelöscht</h1>
+        <p class="k-text" id="erfolg-text"></p>
+      </div>
+      <div class="k-aktionen">
+        <a class="k-knopf" href="/">Zur Gratis-App</a>
+      </div>
+    </section>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+
+  <!-- Konto löschen -->
+  <dialog class="r-dialog" id="dlg-loeschen" aria-labelledby="dlg-titel" aria-describedby="dlg-text">
+    <form class="r-dialog-form" id="loeschen-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="dlg-titel">Konto wirklich löschen?</h2>
+          <p class="k-klein" id="dlg-text">Gib zur Sicherheit dein Passwort ein.</p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <div class="e-archiv" id="dlg-archiv" hidden>
+          <p class="k-warnung">Du musst abgeschlossene Rechnungen viele Jahre aufbewahren (§ 147 AO, § 14b UStG). Nach dem Löschen kommst du nicht mehr an dein Archiv. Lade es deshalb jetzt herunter und bewahre es sicher auf.</p>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/archiv.html" target="_blank" rel="noopener">Archiv öffnen</a>
+          <label class="k-haken">
+            <input type="checkbox" id="archiv-exportiert">
+            <span>Ich habe mein Archiv heruntergeladen und bewahre es selbst auf.</span>
+          </label>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="loeschen-passwort">Passwort</label>
+          <div class="k-passwort">
+            <input class="k-eingabe" id="loeschen-passwort" type="password" autocomplete="current-password" maxlength="200" required>
+          </div>
+        </div>
+        <label class="k-haken">
+          <input type="checkbox" id="endgueltig">
+          <span>Ich will mein Konto endgültig löschen.</span>
+        </label>
+        <p class="r-dialog-fehler" id="dlg-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-knopf">Endgültig löschen</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
