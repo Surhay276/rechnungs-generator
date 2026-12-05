@@ -87,11 +87,15 @@ test('cloud.html: Verweise und Imports existieren, IDs eindeutig und vollständi
   for (const id of feste) assert.ok(set.has(id), `#${id} fehlt`);
 });
 
-test('cloud.html: Inhalt (Kopf, Nutzung mit Balken, Liste, So funktioniert es), Skelett schon im HTML', () => {
+test('cloud.html: Inhalt (Kopf mit einer Zeile, Nutzung mit Balken, Liste), Skelett schon im HTML', () => {
   assert.match(HTML, /<h1 class="k-titel">Cloud-Backup<\/h1>/);
   assert.match(HTML, /id="nutzung-balken" role="progressbar"[^>]*aria-valuemin="0"/);
   assert.match(HTML, /<h2 class="k-kartentitel" id="liste-titel">Gesicherte Rechnungen<\/h2>/);
-  assert.match(HTML, /So funktioniert es/);
+  // Keine Erklärkarte mehr: das Wichtigste steht in der einen Zeile unter dem Titel
+  assert.doesNotMatch(HTML, /So funktioniert es/);
+  assert.match(HTML, /<p class="k-unter">Jede abgeschlossene Rechnung wird automatisch und unveränderbar gesichert\.<\/p>/);
+  // Gesamtzahl steht nur einmal (über der Liste), nicht zusätzlich in der Nutzung
+  assert.doesNotMatch(HTML, /id="nutzung-gesamt"/);
   // Platzhalter im ersten Bild, keine eigene Ladeseite, die danach ausgetauscht wird
   assert.equal(anzahl(HTML, 'class="c-skelett-reihe"'), 3);
   assert.match(HTML, /id="nutzung-titel"><span class="skelett-zeile/);
@@ -134,7 +138,6 @@ test('nutzungKarte: normal (2 von 3), kein Upgrade unter 80 %', () => {
   assert.equal(n.prozent, 67);
   assert.equal(n.voll, false);
   assert.equal(n.tarif, 'Free');
-  assert.equal(n.gesamt, 'Insgesamt 14 Rechnungen gesichert');
   assert.equal(n.hinweis, null);
 });
 
@@ -143,7 +146,6 @@ test('nutzungKarte: voll mit ruhigem Hinweis auf die Preise, Steuerberatung ohne
   assert.equal(n.voll, true);
   assert.equal(n.prozent, 100);
   assert.equal(n.zeile, 'Diesen Monat voll. Gesicherte Rechnungen bleiben erhalten. Ab 01.01.2027 geht es weiter.');
-  assert.equal(n.gesamt, 'Insgesamt 1 Rechnung gesichert');
   assert.deepEqual(n.hinweis, { text: 'Mit Plus sicherst du bis zu 200 Rechnungen im Monat.', link: 'Preise ansehen', href: '/konto/abo.html?plan=plus' });
   assert.equal(L.nutzungKarte(D({ plan: 'free', erstellt: 3, grenze: 3 }), { nurLesen: true }).hinweis, null);
 });
@@ -155,7 +157,6 @@ test('nutzungKarte: Upgrade erst ab 80 %, Pro nie, Grenzen aus tarife.js passen 
   // ohne Antwort: Free-Grenze aus tarife.js, keine Fehler
   const leer = L.nutzungKarte({});
   assert.equal(leer.titel, `0 von ${GRENZEN.free.rechnungenMonat} diesen Monat gesichert`);
-  assert.equal(leer.gesamt, 'Insgesamt 0 Rechnungen gesichert');
 });
 
 test('gesicherteRechnungen: nur abgeschlossene, neueste zuerst, Editor-Adresse wie rechnungen-logik.js', async () => {

@@ -238,7 +238,7 @@ function oeffneFormular(k = null) {
     feld('country').append(el('option', { value: d.country, text: countryName(d.country) }));
     feld('country').value = d.country;
   }
-  $('kunde-mehr').open = Boolean(d.vatId || d.reference || d.isPublic);
+  $('kunde-mehr').open = Boolean(d.phone || d.vatId || d.reference || d.isPublic);
   $('bearbeiten-titel').textContent = k ? 'Kunde bearbeiten' : 'Neuer Kunde';
   $('kunde-speichern').textContent = k ? 'Speichern' : 'Anlegen';
   $('kunde-meldung').textContent = '';
@@ -271,7 +271,7 @@ $('kunde-form').addEventListener('submit', async (e) => {
   setzeHinweise(fehler);
   const erstes = MIT_HINWEIS.find((f) => fehler[f]);
   if (erstes) {
-    if (['vatId', 'reference'].includes(erstes)) $('kunde-mehr').open = true;
+    if (['phone', 'vatId', 'reference'].includes(erstes)) $('kunde-mehr').open = true;
     feld(erstes).focus();
     return;
   }

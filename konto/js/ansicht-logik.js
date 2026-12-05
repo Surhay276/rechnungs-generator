@@ -10,13 +10,12 @@ export const BEREICHE = Object.freeze([
   { key: 'kacheln', titel: 'Kennzahlen', ikon: 'banknote' },
   { key: 'schritte', titel: 'Als Nächstes', ikon: 'list' },
   { key: 'einrichtung', titel: 'Einrichtung', ikon: 'check-circle' },
-  { key: 'backup', titel: 'Cloud-Backup', ikon: 'cloud' },
   { key: 'rechnungen', titel: 'Letzte Rechnungen', ikon: 'file-text' },
 ]);
 export const SCHLUESSEL = Object.freeze(BEREICHE.map((b) => b.key));
 export const MERKER = 'saldwell:ansicht:aus';
 /** Bereiche, die ansicht-platz.js über <html data-d-aus> sofort per CSS ausblendet (dashboard.css). */
-export const PER_CSS = Object.freeze(['kacheln', 'schritte', 'backup', 'rechnungen']);
+export const PER_CSS = Object.freeze(['kacheln', 'schritte', 'rechnungen']);
 
 /** Nur bekannte Schlüssel, ohne Doppelte, in fester Reihenfolge. */
 export function normalisiere(aus) {
@@ -44,6 +43,7 @@ export function schalte(aus, key, an) {
 /**
  * Welche Schalter die Person sieht. Die Einrichtung nur, solange es sie für sie gibt (Inhaber, nicht fertig).
  * Den Tarif-Hinweis gibt es nicht als Schalter: er bleibt immer sichtbar (Surhay 05.12.).
+ * Cloud-Backup steht nur noch in der Seitenleiste, daher auch dafür kein Schalter mehr.
  * @param {{ einrichtung?: boolean }} p
  */
 export function angeboteneBereiche({ einrichtung = false } = {}) {

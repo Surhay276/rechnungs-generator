@@ -1306,6 +1306,12 @@ export const WOERTER = {
   'Mehr Platz mit größerem Tarif': 'More room with a bigger plan',
   'Offenen Rest übernehmen': 'Use open remainder',
   'Du kannst die ersten bis zur Grenze übernehmen, in der Reihenfolge der Sicherung. Der Rest bleibt draußen.': 'You can import the first ones up to the limit, in the order of the backup. The rest stays out.',
+  'Jede abgeschlossene Rechnung wird automatisch und unveränderbar gesichert.': 'Every finalised invoice is backed up automatically and can no longer be changed.',
+  'Schreib kurz dazu, warum die Nummer fehlt.': 'Briefly note why the number is missing.',
+  'Noch keine Vorlagen.': 'No templates yet.',
+  'Rabatt auf Gesamtbetrag': 'Discount on total',
+  'Wähl eine Rechnung als Vorlage.': 'Choose an invoice as a template.',
+  'Saldwell schreibt sie dann regelmäßig für dich.': 'Saldwell then writes them for you on a regular schedule.',
 };
 
 export const MUSTER = [

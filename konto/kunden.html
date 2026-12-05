@@ -46,10 +46,11 @@
       <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
     </div>
 
-    <section class="k-karte an-karte ku-karte" id="bereich" aria-labelledby="titel" hidden>
-      <div class="an-kopfzeile ku-kopf">
-        <div class="k-kartenkopf">
+    <div class="an-seite" id="bereich" hidden>
+      <div class="an-seitenkopf ku-kopf">
+        <div class="an-seitenkopf-text">
           <h1 class="k-titel" id="titel">Kunden</h1>
+          <p class="k-unter ku-anzahl" id="anzahl" aria-live="polite"></p>
         </div>
         <button type="button" class="k-knopf k-knopf--klein an-neu" id="neu" data-schreibt data-hauptaktion>
           <span class="k-ikon-platz" data-ikon="user-plus"></span>
@@ -57,34 +58,35 @@
         </button>
       </div>
 
-      <div class="ku-grenze" id="grenze" role="status" hidden>
-        <p class="k-text" id="grenze-text"></p>
-        <a class="k-link" id="grenze-link" href="/konto/abo.html" target="_blank" rel="noopener">Tarife ansehen</a>
-      </div>
-
-      <div class="ku-werkzeuge" id="werkzeuge" hidden>
-        <div class="ku-suche">
-          <span class="k-ikon-platz" data-ikon="search"></span>
-          <label class="k-nur-sr" for="suche">Kunden suchen</label>
-          <input class="k-eingabe" id="suche" type="search" placeholder="Name, Ort oder E-Mail" autocomplete="off" spellcheck="false">
+      <section class="k-karte an-karte ku-karte" aria-labelledby="titel">
+        <div class="ku-grenze" id="grenze" role="status" hidden>
+          <p class="k-text" id="grenze-text"></p>
+          <a class="k-link" id="grenze-link" href="/konto/abo.html" target="_blank" rel="noopener">Tarife ansehen</a>
         </div>
-        <p class="k-klein ku-anzahl" id="anzahl" aria-live="polite"></p>
-      </div>
 
-      <div class="k-leer ku-leer" id="leer" hidden>
-        <span class="k-leer-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="users"></span></span>
-        <p class="k-leer-titel">Noch kein Kunde</p>
-        <p class="k-leer-text" id="leer-text">Dann ist die Adresse bei jeder Rechnung sofort da.</p>
-        <div class="ku-leer-aktionen" id="leer-aktionen" data-schreibt>
-          <button type="button" class="k-knopf k-knopf--klein" id="leer-neu"><span class="k-ikon-platz" data-ikon="user-plus"></span><span>Neuer Kunde</span></button>
-          <a class="k-link k-klein" href="/konto/kunden-import.html">Kunden importieren</a>
+        <div class="ku-werkzeuge" id="werkzeuge" hidden>
+          <div class="ku-suche">
+            <span class="k-ikon-platz" data-ikon="search"></span>
+            <label class="k-nur-sr" for="suche">Kunden suchen</label>
+            <input class="k-eingabe" id="suche" type="search" placeholder="Name, Ort oder E-Mail" autocomplete="off" spellcheck="false">
+          </div>
         </div>
-      </div>
 
-      <p class="k-text ku-keine" id="keine-treffer" role="status" hidden></p>
+        <div class="k-leer ku-leer" id="leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="users"></span></span>
+          <p class="k-leer-titel">Noch kein Kunde</p>
+          <p class="k-leer-text" id="leer-text">Dann ist die Adresse bei jeder Rechnung sofort da.</p>
+          <div class="ku-leer-aktionen" id="leer-aktionen" data-schreibt>
+            <button type="button" class="k-knopf k-knopf--klein" id="leer-neu"><span class="k-ikon-platz" data-ikon="user-plus"></span><span>Neuer Kunde</span></button>
+            <a class="k-link k-klein" href="/konto/kunden-import.html">Kunden importieren</a>
+          </div>
+        </div>
 
-      <ul class="ku-liste" id="liste" aria-labelledby="titel"></ul>
-    </section>
+        <p class="k-text ku-keine" id="keine-treffer" role="status" hidden></p>
+
+        <ul class="ku-liste" id="liste" aria-labelledby="titel"></ul>
+      </section>
+    </div>
 
     <div id="fehler" hidden></div>
   </main>
@@ -123,17 +125,17 @@
         <input class="k-eingabe" id="kunde-email" name="email" type="email" inputmode="email" maxlength="254" autocomplete="off" spellcheck="false" aria-describedby="kunde-email-hinweis">
         <p class="k-feld-hinweis" id="kunde-email-hinweis"></p>
       </div>
-      <div class="k-feld">
-        <label class="k-label" for="kunde-phone">Telefon <span class="k-optional">(optional)</span></label>
-        <input class="k-eingabe" id="kunde-phone" name="phone" type="tel" inputmode="tel" maxlength="40" autocomplete="off" aria-describedby="kunde-phone-hinweis">
-        <p class="k-feld-hinweis" id="kunde-phone-hinweis"></p>
-      </div>
       <details class="ku-mehr" id="kunde-mehr">
         <summary class="ku-mehr-kopf">
           <span>Weitere Angaben</span>
           <span class="k-ikon-platz" data-ikon="chevron-down"></span>
         </summary>
         <div class="ku-mehr-inhalt">
+          <div class="k-feld">
+            <label class="k-label" for="kunde-phone">Telefon <span class="k-optional">(optional)</span></label>
+            <input class="k-eingabe" id="kunde-phone" name="phone" type="tel" inputmode="tel" maxlength="40" autocomplete="off" aria-describedby="kunde-phone-hinweis">
+            <p class="k-feld-hinweis" id="kunde-phone-hinweis"></p>
+          </div>
           <div class="k-feld">
             <label class="k-label" for="kunde-vatId">USt-IdNr. <span class="k-optional">(für EU-Kunden)</span></label>
             <input class="k-eingabe" id="kunde-vatId" name="vatId" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. ATU12345678" aria-describedby="kunde-vatId-hinweis">

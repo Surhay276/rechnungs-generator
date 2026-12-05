@@ -6,7 +6,8 @@
 // (Test server/test/ansicht-unit.test.js prüft, dass beide gleich sind).
 
 // Der Tarif-Hinweis ist immer sichtbar (Surhay 05.12.): kein Bereich mehr, alte gespeicherte Werte fallen weg.
-export const ANSICHT_BEREICHE = Object.freeze(['kacheln', 'schritte', 'einrichtung', 'backup', 'rechnungen']);
+// Cloud-Backup steht nur noch in der Seitenleiste: ebenso kein Bereich mehr, alte Werte 'backup' fallen weg.
+export const ANSICHT_BEREICHE = Object.freeze(['kacheln', 'schritte', 'einrichtung', 'rechnungen']);
 
 const istObjekt = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 

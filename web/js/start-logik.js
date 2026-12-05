@@ -2,7 +2,7 @@
  * Start des Editors: reine Logik ohne DOM (direkte Wege über ?neu=, leere Entwürfe).
  * Läuft im Browser und in Node (Tests).
  */
-import { isLocked, kindOf } from '../../shared/invoice.js?v=53';
+import { isLocked, kindOf } from '../../shared/invoice.js?v=54';
 
 /** Hat ein Entwurf schon Inhalt (Kunde oder eine Leistung)? Leere Entwürfe zählen nicht. */
 export function hatInhalt(inv) {

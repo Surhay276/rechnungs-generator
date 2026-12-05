@@ -1,7 +1,7 @@
 /* Konto-Übersicht als Dashboard (konto/index.html): ergänzt konto.css, bewegung.css und uebersicht.css.
    Präfix d-. Gleiche Bausteine wie die Gast-Startseite (Untitled UI): ruhige Karten mit 1-px-Rand,
-   runde Symbole im hellen Markenton, Kennzahlen zuerst, darunter 2 : 1 „Als Nächstes“ und Einrichtung bzw. Backup,
-   dann „Letzte Rechnungen“ in voller Breite. Symbole aus konto/js/ikonen.js (Lucide).
+   runde Symbole im hellen Markenton, Kennzahlen zuerst (Titel und Betrag), darunter 2 : 1 „Als Nächstes“ und Einrichtung,
+   dann „Letzte Rechnungen“ in voller Breite. Cloud-Backup steht nur in der Seitenleiste. Symbole aus konto/js/ikonen.js (Lucide).
    Kein Layout-Springen: Platzhalter in echter Größe, feste Mindesthöhen für Kacheln und Zeilen.
    Bewegung nur bei prefers-reduced-motion: no-preference (150 bis 400 ms). */
 
@@ -31,75 +31,51 @@
 .d-ikon--fertig { background: var(--success-soft); color: var(--success-text); }
 :root[data-theme="dark"] .d-ikon:not(.d-ikon--warnung, .d-ikon--neutral, .d-ikon--fertig) { background: var(--primary-soft); color: var(--teal-300); }
 
-/* ---------- Kopf: Gruß mit Tarif, ein Satz, Hauptknopf „Neue Rechnung“ ---------- */
-.d-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 8px; }
+/* ---------- Kopf: Gruß (Steuerberatung mit „Nur lesen“), Hauptknopf „Neue Rechnung“ ---------- */
+.d-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 8px; }
 .d-kopf-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 280px; }
 .d-titelzeile { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
 /* H1 wie .k-titel auf allen Konto-Seiten: 24 px (bausteine-oberflaeche.test.js) */
 .d-gruss { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 32px; overflow-wrap: anywhere; }
 .d-plan { flex: none; }
-.d-satz { font-size: 16px; line-height: 24px; color: var(--text-3); min-height: 24px; overflow-wrap: anywhere; }
 .d-kopf-knoepfe { margin: 0; flex: none; }
 .d-kopf-knoepfe .k-knopf { min-height: 40px; }
 
-/* ---------- Kennzahlen: drei Karten mit Symbol, Label, großer Zahl, Nebenzeile ---------- */
+/* ---------- Kennzahlen: drei Karten mit Label und großer Zahl (Untitled UI Metric) ---------- */
 .d-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .d-kachel {
   position: relative; display: grid; min-width: 0; padding: 24px;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "ikon pfeil" "titel titel" "betrag betrag" "unter unter";
+  grid-template-areas: "titel pfeil" "betrag betrag";
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
   color: var(--text); text-decoration: none;
 }
-.d-kachel .d-ikon { grid-area: ikon; margin-bottom: 16px; }
 .d-kachel-pfeil { grid-area: pfeil; width: 20px; height: 20px; color: var(--text-3); opacity: 0; }
 .d-kachel:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .d-kachel:hover .d-kachel-pfeil, .d-kachel:focus-visible .d-kachel-pfeil { opacity: 1; }
 .d-kachel:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-kachel-titel { grid-area: titel; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-3); }
 .d-kachel-betrag {
-  grid-area: betrag; margin-top: 4px; min-height: 38px;
+  grid-area: betrag; margin-top: 8px; min-height: 38px;
   font-size: 30px; line-height: 38px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
 }
-.d-kachel-unter { grid-area: unter; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
-/* Überfällig über 0: nur Symbol-Kreis und Zahl im Warnton, der Rand bleibt ruhig */
-.d-kachel.ist-warnung .d-ikon { background: color-mix(in srgb, var(--warning-text) 12%, var(--surface)); color: var(--warning-text); }
-:root[data-theme="dark"] .d-kachel.ist-warnung .d-ikon { background: color-mix(in srgb, var(--warning-text) 12%, var(--surface)); color: var(--warning-text); }
+/* Überfällig über 0: nur die Zahl im Warnton, der Rand bleibt ruhig */
 .d-kachel.ist-warnung .d-kachel-betrag { color: var(--warning-text); }
 
-/* ---------- 2 : 1: „Als Nächstes“ links, rechts Einrichtung (solange offen), sonst Cloud-Backup ----------
+/* ---------- 2 : 1: „Als Nächstes“ links, rechts die Einrichtung (solange offen) ----------
    Ab 900 px ist das Raster ein Grid; die Hüllen .d-zweispaltig und .d-seite lösen sich auf (display: contents).
-   Ist die Einrichtung offen, rückt das Backup als flache Zeile unter „Letzte Rechnungen“. */
+   Ohne Einrichtung steht „Als Nächstes“ allein über die ganze Breite. */
 .d-zweispaltig, .d-seite { display: contents; }
 @media (min-width: 900px) {
-  /* dense: das Backup (order 1, hinten) füllt die freie rechte Zelle neben „Als Nächstes“, wenn die Einrichtung fehlt */
-  .u-raster.d-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-auto-flow: row dense; align-items: stretch; }
-  .d-raster #nutzung-karte { order: 1; }
+  .u-raster.d-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
   .d-raster > * { grid-column: 1 / -1; }
-  .d-raster #schritte-karte { grid-column: 1; }
-  .d-raster #einrichtung, .d-raster #nutzung-karte { grid-column: 2; }
-  .d-raster #einrichtung { display: flex; flex-direction: column; }
+  .d-raster:has(#einrichtung:not([hidden])) #schritte-karte { grid-column: 1; }
+  .d-raster #einrichtung { grid-column: 2; display: flex; flex-direction: column; }
   .d-raster #einrichtung[hidden] { display: none; }
   .d-raster #einrichtung > .ei-karte { flex: 1; }
-  /* Als Nächstes leer oder weg: die rechte Karte nimmt die ganze Breite nicht, sie bleibt rechts */
-  .d-raster:has(#schritte-karte:is([hidden], .d-weg)) :is(#einrichtung, #nutzung-karte),
-  :root[data-d-aus~="schritte"] .d-raster :is(#einrichtung, #nutzung-karte) { grid-column: 1 / -1; }
-  /* Rechts nichts (Einrichtung fertig, Backup unter „Anpassen“ aus): „Als Nächstes“ über die ganze Breite */
-  :root[data-d-aus~="backup"] .d-raster:has(#einrichtung[hidden]) #schritte-karte { grid-column: 1 / -1; }
-  /* Einrichtung offen: Backup als eine Zeile ganz unten */
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte {
-    grid-column: 1 / -1;
-    display: grid; align-items: center; column-gap: 24px; padding: 16px 24px;
-    grid-template-columns: auto auto minmax(80px, 1fr) auto auto;
-    grid-template-areas: "titel zahl balken zeile link";
-  }
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte .d-karte-kopf { display: contents; }
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte .d-karte-titel { grid-area: titel; }
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte .d-klein-link { grid-area: link; }
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte .d-backup-zahl { grid-area: zahl; font-size: 16px; line-height: 24px; min-height: 24px; }
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte .d-backup-balken { grid-area: balken; margin: 0; }
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte .d-backup-zeile { grid-area: zeile; }
-  .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte .skelett-zeile.d-skelett--kurz { height: 16px; margin: 4px 0; --b: 56px; }
+  /* Als Nächstes leer oder weg: die Einrichtung nimmt die ganze Breite */
+  .d-raster:has(#schritte-karte:is([hidden], .d-weg)) #einrichtung,
+  :root[data-d-aus~="schritte"] .d-raster #einrichtung { grid-column: 1 / -1; }
 }
 
 /* ---------- Als Nächstes: höchstens drei Zeilen (56 px), Karte nur so hoch wie der Inhalt ---------- */
@@ -128,13 +104,6 @@ a.d-schritt:hover .d-schritt-aktion { text-decoration: underline; text-underline
 .d-schritte-leer .d-ikon { margin-bottom: 8px; }
 .d-schritte-leer-titel { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
 .d-schritte-leer-text { font-size: 14px; line-height: 20px; color: var(--text-3); max-width: 36ch; }
-
-/* ---------- Cloud-Backup: Titel, große Zahl, Balken, eine Zeile ---------- */
-.d-backup { gap: 8px; }
-.d-backup .d-karte-kopf { margin-bottom: 8px; }
-.d-backup-zahl { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.015em; min-height: 32px; font-variant-numeric: tabular-nums; color: var(--text); }
-.u-balken.d-backup-balken { display: block; height: 8px; margin: 4px 0; border-radius: 4px; background: var(--surface-3); }
-.d-backup-zeile { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 
 /* ---------- Letzte Rechnungen: Kunde und Nummer, Datum, Betrag, Status ---------- */
 .d-zeile {
@@ -182,9 +151,7 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 .d-weg { display: none !important; }
 
 /* ---------- Ladeplatzhalter: .skelett-zeile aus bewegung.css, hier nur die Größen (gleich groß wie der Inhalt) ---------- */
-.skelett-zeile.d-skelett--text { display: block; --b: min(320px, 80%); height: 16px; margin-top: 4px; }
 .skelett-zeile.d-skelett--zahl { display: block; --b: 140px; height: 30px; margin-top: 4px; }
-.skelett-zeile.d-skelett--kurz { display: block; --b: 96px; height: 24px; margin-top: 4px; }
 .d-skelett-reihe { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 24px; }
 .d-skelett-reihe--zeile { min-height: 64px; justify-content: space-between; }
 .d-skelett-reihe .skelett-zeile { flex: none; }
@@ -198,18 +165,13 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
   .d-kachel-pfeil { transition: opacity 150ms var(--kurve-standard), transform 200ms var(--kurve-raus); transform: translate(-2px, 2px); }
   .d-kachel:hover .d-kachel-pfeil, .d-kachel:focus-visible .d-kachel-pfeil { transform: none; }
   a.d-schritt, a.d-zeile { transition: background-color 150ms var(--kurve-standard); }
-  .d-backup .u-balken-fuellung { transition: width 400ms var(--kurve-raus); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .d-backup .u-balken-fuellung { transition: none; }
 }
 
 /* ---------- Tablet und Handy (unter 900 px): eine Spalte, Kennzahlen als Zeilen in einer Karte ---------- */
 @media (max-width: 899.98px) {
   .d-raster { gap: 16px; }
   .d-kopf { margin-bottom: 8px; }
-  /* Reihenfolge: Kennzahlen, Als Nächstes, Einrichtung, Rechnungen, Backup */
-  #nutzung-karte { order: 1; }
+  /* Reihenfolge: Kennzahlen, Als Nächstes, Einrichtung, Rechnungen */
   .d-karte, .d-raster .ei-karte { padding: 20px; }
   .d-schritte, .d-liste { --rand: 20px; }
   .d-schritt, .d-skelett-reihe, .d-zeile { padding-inline: 20px; }
@@ -219,17 +181,14 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); overflow: hidden;
   }
   .d-kachel {
-    grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px;
-    grid-template-areas: "ikon titel betrag" "ikon unter betrag";
-    align-items: center; min-height: 72px; padding: 12px 20px;
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px;
+    grid-template-areas: "titel betrag";
+    align-items: center; min-height: 56px; padding: 12px 20px;
     border: 0; border-radius: 0; box-shadow: none;
   }
   .d-kachel + .d-kachel { border-top: 1px solid var(--border); }
-  .d-kachel .d-ikon { width: 32px; height: 32px; margin: 0; }
-  .d-kachel .d-ikon .k-ikon { width: 16px; height: 16px; }
   .d-kachel-pfeil { display: none; }
-  .d-kachel-titel { align-self: end; min-width: 0; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .d-kachel-unter { align-self: start; margin: 0; font-size: 13px; line-height: 18px; }
+  .d-kachel-titel { min-width: 0; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .d-kachel-betrag { justify-self: end; margin: 0; min-height: 24px; font-size: 16px; line-height: 24px; letter-spacing: -.01em; text-align: right; white-space: nowrap; overflow-wrap: normal; }
   .d-kachel:focus-visible { box-shadow: inset 0 0 0 2px var(--primary); }
   .skelett-zeile.d-skelett--zahl { --b: 88px; height: 18px; margin: 3px 0 3px auto; }
@@ -242,8 +201,7 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
   .d-zeile-datum { display: none; }
 }
 @media (max-width: 640px) {
-  .d-satz { font-size: 15px; }
-  /* Hauptknopf unter dem Satz in voller Breite (wie die Gast-Startseite) */
+  /* Hauptknopf unter dem Gruß in voller Breite (wie die Gast-Startseite) */
   .d-kopf-knoepfe { flex: 1 1 100%; }
   .d-kopf-knoepfe .k-knopf { flex: 1 1 auto; min-height: 44px; }
   .d-kachel-betrag { font-size: 15px; }
@@ -257,7 +215,7 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
   .d-schritt { gap: 10px; }
 }
 @media print {
-  .d-kopf-knoepfe, #schritte-karte, #nutzung-karte, #einrichtung { display: none !important; }
+  .d-kopf-knoepfe, #schritte-karte, #einrichtung { display: none !important; }
 }
 
 /* Ab 900 px steht „Neue Rechnung“ oben in der Seitenleiste: im Kopf nicht doppelt */
@@ -267,7 +225,6 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
    Ausgeblendetes steht als <html data-d-aus="…"> schon vor dem ersten Zeichnen fest (ansicht-platz.js). */
 :root[data-d-aus~="kacheln"] #kacheln,
 :root[data-d-aus~="schritte"] #schritte-karte,
-:root[data-d-aus~="backup"] #nutzung-karte,
 :root[data-d-aus~="rechnungen"] #rechnungen-karte { display: none !important; }
 
 .d-anpassen[hidden] { display: none; }

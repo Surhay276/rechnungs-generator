@@ -1,5 +1,5 @@
 // Seite „Cloud-Backup“ (konto/cloud.html): Nutzung diesen Monat mit Balken, gesicherte Rechnungen
-// (neueste zuerst, Tipp öffnet den Editor) und drei kurze Punkte, wie die Sicherung funktioniert.
+// (neueste zuerst, Tipp öffnet den Editor). Wie die Sicherung funktioniert, sagt eine Zeile im Kopf.
 // Nur lesend, auch für Steuerberater. Datenquellen: GET /api/dashboard (backup), GET /api/rechnungen.
 // Ausgabe ins DOM nur über createElement und textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
@@ -36,7 +36,6 @@ function zeigeNutzung(d) {
   letztesDashboard = d;
   const n = nutzungKarte(d, { nurLesen: nurLesen() });
   $('nutzung-titel').textContent = n.titel;
-  $('nutzung-gesamt').textContent = n.gesamt;
   $('nutzung-tarif').textContent = n.tarif;
   $('nutzung-tarif').hidden = false;
   const balken = $('nutzung-balken');

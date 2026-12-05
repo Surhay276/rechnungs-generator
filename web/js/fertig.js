@@ -3,10 +3,10 @@
  * Teilen-Menü mit dem PDF als Anhang, sonst im E-Mail-Programm mit fertigem Text), PDF ansehen oder fertig.
  * Die E-Mail des Kunden lässt sich hier nachtragen und wird beim gespeicherten Kunden gemerkt.
  */
-import { $, toast } from './ui.js?v=53';
-import { state, persist } from './store.js?v=53';
-import { mailText, mailtoLink, sendeWeg } from './fertig-logik.js?v=53';
-import { isValidEmail } from '../../shared/checks.js?v=53';
+import { $, toast } from './ui.js?v=54';
+import { state, persist } from './store.js?v=54';
+import { mailText, mailtoLink, sendeWeg } from './fertig-logik.js?v=54';
+import { isValidEmail } from '../../shared/checks.js?v=54';
 
 /** @returns {{ zeigen(p: { inv, file: File, url: string, betrag: string, faellig: string, firma: string, mobil: boolean }): Promise<void> }} */
 export function initFertig() {
