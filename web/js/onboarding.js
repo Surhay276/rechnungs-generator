@@ -14,11 +14,11 @@
  */
 import {
   fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, firmaAusEingaben, teileSteuerkennung,
-} from '../../shared/firma-minimum.js?v=49';
-import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=49';
-import { KLEINUNTERNEHMER_HINWEIS } from '../../shared/tax.js?v=49';
-import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=49';
-import { isLocked } from '../../shared/lock.js?v=49';
+} from '../../shared/firma-minimum.js?v=50';
+import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=50';
+import { KLEINUNTERNEHMER_HINWEIS } from '../../shared/tax.js?v=50';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=50';
+import { isLocked } from '../../shared/lock.js?v=50';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({

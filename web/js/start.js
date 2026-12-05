@@ -6,17 +6,16 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=49';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=49';
-import { state, invoice, persist } from './store.js?v=49';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=50';
+import { $, el, prefersReducedMotion } from './ui.js?v=50';
+import { state, invoice, persist } from './store.js?v=50';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
   ersteSchritteAus, schritteZaehler, schritteSatz,
-} from './start-logik.js?v=49';
-import { gastSchritte, sitzungAngekuendigt, ersterExportOffen } from './onboarding.js?v=49';
-import { initProfil } from './profil.js?v=49';
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=49';
-import { begruessungFuer, vornameAus } from '../../shared/begruessung.js?v=49';
+} from './start-logik.js?v=50';
+import { gastSchritte, sitzungAngekuendigt, ersterExportOffen } from './onboarding.js?v=50';
+import { initProfil } from './profil.js?v=50';
+import { begruessungFuer, vornameAus } from '../../shared/begruessung.js?v=50';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -143,10 +142,8 @@ export function initStart(app) {
     }
   }
 
-  /** Firmendaten: Einstellungen beim ersten fehlenden Pflichtfeld öffnen (wie der Hinweis im Editor). */
   // Fokus nach einem Ansichtswechsel nicht auf <body> fallen lassen (Tastatur und Screenreader)
   const fokus = (node) => node?.focus({ preventScroll: true });
-  const firmaOeffnen = () => app.openSettings(fehlendeMindestangaben(state.store.settings)[0]?.field ?? 'company.name');
   const kundenFeld = () => $('[data-field="customer.name"]');
   /**
    * Neue Rechnung wie „Neue Rechnung“ im Archiv. Mit Maus oder Tastatur landet der Fokus im Kundennamen,

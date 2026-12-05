@@ -358,12 +358,11 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
     return r.json();
   };
   try {
-    await schritt('Registrieren: Firmenname aus der Gratis-App vorbelegt', async () => {
+    await schritt('Registrieren: Hinweis auf die Übernahme der Gast-Daten', async () => {
       await page.goto('/konto/registrieren.html');
-      const firmenname = page.getByLabel(/Firmenname/);
-      await page.waitForFunction(() => document.getElementById('firma').value !== '');
-      erwarte(await firmenname.inputValue() === 'E2E Testfirma', `Firmenname: "${await firmenname.inputValue()}"`);
-      erwarte(await page.locator('#gast-hinweis').isVisible(), 'Hinweis auf die Übernahme fehlt');
+      // Der Firmenname geht ohne eigenes Feld mit (konto/js/registrieren.js), geprüft später über /api/firma
+      await page.locator('#gast-hinweis').waitFor({ state: 'visible' });
+      erwarte(await page.locator('#firma').count() === 0, 'Altes Feld #firma ist wieder da');
     });
     await schritt('Konto anlegen', async () => {
       await page.getByLabel('E-Mail').fill(email);
@@ -387,8 +386,8 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       await page.goto(link);
       await page.getByRole('heading', { name: 'E-Mail bestätigt' }).waitFor();
     });
-    await schritt('„Weiter zur Einrichtung“ führt zu /konto/willkommen.html', async () => {
-      await page.getByRole('link', { name: 'Weiter zur Einrichtung' }).click();
+    await schritt('„Weiter“ führt zu /konto/willkommen.html', async () => {
+      await page.getByRole('link', { name: 'Weiter', exact: true }).click();
       await page.waitForURL(/\/konto\/willkommen\.html/);
       await page.locator('#schritt-uebernahme').waitFor({ state: 'visible' });
       const fund = await page.locator('#fund-text').textContent();
@@ -441,7 +440,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       return `${ids.length} Rechnungen`;
     });
     await schritt('Editor öffnen (Cloud-Brücke), kein Willkommensfenster', async () => {
-      await page.goto('/');
+      await page.goto('/?editor');
       await appBereit(page);
       erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Gast-Willkommen erscheint trotz Konto');
     });
@@ -479,7 +478,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
             new MutationObserver(merke).observe(document.body, { attributes: true, subtree: true, childList: true });
           });
         });
-        await p2.goto('/');
+        await p2.goto('/?editor');
         await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
         await pause(1500);
         await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });

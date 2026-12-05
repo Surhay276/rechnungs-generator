@@ -6,25 +6,25 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=49';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=49';
+} from '../../shared/invoice.js?v=50';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=50';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=49';
-import { renderPreview, setupZoom } from './preview.js?v=49';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=49';
-import { initFertig } from './fertig.js?v=49';
-import { saveOriginal } from './originals.js?v=49';
-import { initSettingsPanel } from './settings-panel.js?v=49';
-import { initArchivePanel } from './archive-panel.js?v=49';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=49';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=49';
-import { attachAddressLookup, locatePlace } from './address.js?v=49';
-import { fetchRate } from '../../shared/fx.js?v=49';
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=49';
-import { initStart } from './start.js?v=49';
-import { initEntwurfFrage } from './entwurf-frage.js?v=49';
-import './barrierefrei.js?v=49'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=50';
+import { renderPreview, setupZoom } from './preview.js?v=50';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=50';
+import { initFertig } from './fertig.js?v=50';
+import { saveOriginal } from './originals.js?v=50';
+import { initSettingsPanel } from './settings-panel.js?v=50';
+import { initArchivePanel } from './archive-panel.js?v=50';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=50';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=50';
+import { attachAddressLookup, locatePlace } from './address.js?v=50';
+import { fetchRate } from '../../shared/fx.js?v=50';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=50';
+import { initStart } from './start.js?v=50';
+import { initEntwurfFrage } from './entwurf-frage.js?v=50';
+import './barrierefrei.js?v=50'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -998,7 +998,11 @@ $('#theme-chips').addEventListener('click', (e) => {
 // neueRechnung: derselbe Weg wie „Neue Rechnung“ auf der Startseite (#start-neu, web/js/start.js)
 initGuestOnboarding({
   settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); },
-  neueRechnung: () => document.getElementById('start-neu')?.click(),
+  // Gibt es schon einen angefangenen Entwurf („Weiter bearbeiten“ sichtbar), dorthin statt eine weitere Rechnung anzulegen
+  neueRechnung: () => {
+    const weiter = document.getElementById('start-weiter');
+    (weiter && !weiter.hidden ? weiter : document.getElementById('start-neu'))?.click();
+  },
 });
 const erfolgsKarte = initErfolgsKarte();
 const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
