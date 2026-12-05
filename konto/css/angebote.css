@@ -138,6 +138,8 @@
   box-shadow: var(--shadow-lg);
 }
 .an-dialog--klein { width: min(400px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 10px; }
+/* display: flex oben überschreibt sonst das versteckte dialog:not([open]) des Browsers: geschlossene Rückfrage bliebe sichtbar */
+.an-dialog:not([open]) { display: none; }
 .an-dialog::backdrop { background: rgb(16 24 40 / .35); }
 @media (prefers-reduced-motion: no-preference) {
   .an-dialog[open] { animation: an-auf .18s var(--ease); }

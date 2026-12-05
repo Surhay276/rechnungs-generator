@@ -237,7 +237,10 @@ export function meldung(text, link = null, dauer = 5000) {
     m = el('div', { klasse: 'an-meldung', id: 'an-meldung', role: 'status', 'aria-live': 'polite' });
     document.body.append(m);
   }
-  m.replaceChildren(el('span', { text }), link ? el('a', { href: link.href, target: link.neu ? '_blank' : null, rel: link.neu ? 'noopener' : null, text: link.text }) : null);
+  // Ohne Link nur der Text: replaceChildren(…, null) hängt sonst den Text „null“ an
+  const teile = [el('span', { text })];
+  if (link) teile.push(el('a', { href: link.href, target: link.neu ? '_blank' : null, rel: link.neu ? 'noopener' : null, text: link.text }));
+  m.replaceChildren(...teile);
   m.classList.remove('ist-sichtbar');
   void m.offsetWidth; // Animation neu starten
   m.classList.add('ist-sichtbar');
