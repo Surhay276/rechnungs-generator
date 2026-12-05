@@ -40,7 +40,7 @@ python3 -m http.server 5180
 |---|---|
 | `/` | Startseite (One-Pager) |
 | `/app/` | Kostenlose Rechnungs-App (Kopie der App-Dateien aus `main`, Version 49) |
-| `/impressum.html`, `/datenschutz.html` | Rechtsseiten |
+| `/impressum.html`, `/datenschutz.html`, `/nutzungsbedingungen.html`, `/widerrufsbelehrung.html` | Rechtsseiten (DE verbindlich; EN/TR erzeugt `python3 tools/legal_pages.py`, z. B. `/withdrawal/`, `/tr/cayma-hakki/`). Die Fußzeile verlinkt außerdem „Verträge hier kündigen“ und „Vertrag widerrufen“ der Konto-App (`tools/subpages.py`) |
 | `/de/preise/`, `/pricing/`, `/tr/fiyatlar/` | Preisseite (Umschalter, Funktionstabelle, Marktvergleich, Zahlungsarten, FAQ) |
 | `/de/e-rechnung-lesen/`, `/e-invoice-viewer/`, `/tr/e-fatura-goruntule/` | E-Rechnungs-Leser und -Prüfer, läuft nur im Browser (`js/reader/`) |
 | `/de/ratgeber/…`, `/guide/…`, `/tr/rehber/…` | Ratgeber E-Rechnung (erzeugt mit `python3 tools/ratgeber/build.py`) |
