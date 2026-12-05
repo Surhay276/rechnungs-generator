@@ -256,3 +256,36 @@ export function zeigeAnsicht(alt, neu) {
   }
   window.scrollTo({ top: 0 });
 }
+
+export const TEXT_MAIL_UNTERWEGS = 'Neue Mail ist unterwegs. Schau auch im Spam-Ordner nach.';
+export const SPERRE_ERNEUT_MS = 60 * 1000;
+
+/**
+ * Knopf „Mail erneut senden“: ruft anfordern() auf, zeigt danach eine ruhige Zeile im Status-Element
+ * und sperrt den Knopf eine Weile (gegen Doppelklicks und unnötige Mails).
+ * @param {HTMLButtonElement} knopf
+ * @param {HTMLElement} status
+ * @param {() => Promise<void>} anfordern
+ */
+export function erneutSendenKnopf(knopf, status, anfordern, { sperreMs = SPERRE_ERNEUT_MS } = {}) {
+  let uhr = 0;
+  knopf.addEventListener('click', async () => {
+    if (knopf.disabled) return;
+    knopf.disabled = true;
+    knopf.setAttribute('aria-busy', 'true');
+    let ok = false;
+    try {
+      await anfordern();
+      ok = true;
+      status.textContent = TEXT_MAIL_UNTERWEGS;
+    } catch (fehler) {
+      status.textContent = fehlerText(fehler);
+    } finally {
+      knopf.removeAttribute('aria-busy');
+    }
+    einblenden(status);
+    if (!ok) { knopf.disabled = false; return; }
+    clearTimeout(uhr);
+    uhr = setTimeout(() => { knopf.disabled = false; }, sperreMs);
+  });
+}

@@ -458,3 +458,59 @@ test('Anmelden: E-Mail aus der Adresse, ruhige Erfolgszeile, Link zur Registrier
   const vergessen = lies(join(KONTO, 'js', 'passwort-vergessen.js'));
   assert.match(vergessen, /new URLSearchParams\(location\.search\)\.get\('email'\)/);
 });
+
+test('Anmelden ohne bestätigte E-Mail: ruhiger Hinweis am Formular mit „Mail erneut senden“', () => {
+  const html = lies(join(KONTO, 'anmelden.html'));
+  // kein farbiger Meldungsbalken, sondern der ruhige Block wie „Schon ein Konto“ bei der Registrierung
+  assert.match(html, /<div class="k-schon-konto" id="unbestaetigt" hidden>\s*<p class="k-schon-konto-text">Bestätige zuerst deine E-Mail\.<\/p>/);
+  assert.match(html, /<button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="unbestaetigt-senden">Mail erneut senden<\/button>/);
+  assert.match(html, /id="unbestaetigt-status" role="status" aria-live="polite"/);
+  assert.ok(html.indexOf('id="unbestaetigt"') < html.indexOf('<form'), 'Hinweis steht über dem Formular, nicht darin');
+  const js = lies(join(KONTO, 'js', 'anmelden.js'));
+  assert.match(js, /e\.code === 'email_unverified'\) \{ zeigeUnbestaetigt\(mail\); return; \}/);
+  assert.match(js, /api\('POST', '\/api\/konto\/bestaetigung-anfordern', body\)/);
+  assert.match(js, /if \(ziel !== '\/konto\/'\) body\.weiter = ziel;/);
+
+  const reg = lies(join(KONTO, 'registrieren.html'));
+  assert.match(reg, /id="erfolg-erneut">Mail erneut senden<\/button>/);
+  assert.match(reg, /<p class="k-klein" id="erfolg-status" role="status" aria-live="polite"><\/p>/);
+  const regJs = lies(join(KONTO, 'js', 'registrieren.js'));
+  assert.match(regJs, /api\('POST', '\/api\/konto\/bestaetigung-anfordern', body\)/);
+  assert.match(regJs, /registriertMail = mail;/);
+
+  const formular = lies(join(KONTO, 'js', 'formular.js'));
+  assert.match(formular, /TEXT_MAIL_UNTERWEGS = 'Neue Mail ist unterwegs\. Schau auch im Spam-Ordner nach\.'/);
+  assert.match(formular, /SPERRE_ERNEUT_MS = 60 \* 1000/);
+});
+
+test('erneutSendenKnopf: Statuszeile, Knopf gesperrt bis die Sperre abläuft, Fehler geben ihn sofort frei', async () => {
+  // Kleiner Ersatz für DOM und bewegung.js-Animation (einblenden braucht nur classList und offsetWidth)
+  const { erneutSendenKnopf, TEXT_MAIL_UNTERWEGS } = await import('../../konto/js/formular.js');
+  const element = () => {
+    const klassen = new Set();
+    return {
+      textContent: '', disabled: false, offsetWidth: 0, attribute: {}, hoerer: null,
+      classList: { add: (k) => klassen.add(k), remove: (...k) => k.forEach((x) => klassen.delete(x)) },
+      setAttribute(n, v) { this.attribute[n] = v; }, removeAttribute(n) { delete this.attribute[n]; },
+      addEventListener(_typ, fn) { this.hoerer = fn; },
+    };
+  };
+  const knopf = element();
+  const status = element();
+  let aufrufe = 0;
+  let fehler = null;
+  erneutSendenKnopf(knopf, status, async () => { aufrufe += 1; if (fehler) throw fehler; }, { sperreMs: 20 });
+  await knopf.hoerer();
+  assert.equal(aufrufe, 1);
+  assert.equal(status.textContent, TEXT_MAIL_UNTERWEGS);
+  assert.equal(knopf.disabled, true);
+  await knopf.hoerer(); // gesperrt: kein zweiter Aufruf
+  assert.equal(aufrufe, 1);
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(knopf.disabled, false);
+  fehler = Object.assign(new Error('x'), { code: 'rate_limited', status: 429 });
+  await knopf.hoerer();
+  assert.equal(aufrufe, 2);
+  assert.match(status.textContent, /Zu viele Versuche/);
+  assert.equal(knopf.disabled, false);
+});

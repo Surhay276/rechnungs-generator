@@ -8,6 +8,7 @@ import { buildApp } from '../app.js';
 import { createPool } from '../db/pool.js';
 import { kontoPlugin } from '../auth/index.js';
 import { requireKonto } from '../auth/guard.js';
+import { erstelleSitzung } from '../auth/sitzungen.js';
 import { sha256 } from '../lib/ids.js';
 import { createMemoryMailer } from '../mail/index.js';
 
@@ -53,7 +54,9 @@ async function neueApp(t, { production = false, drossel, appOrigin = ORIGIN } = 
   const hoch = { limit: 1000, fensterMs: 60_000 };
   await app.register(kontoPlugin, {
     pool, mailer, appOrigin, production,
-    drossel: drossel ?? { anmelden: hoch, registrieren: hoch, passwortVergessen: hoch, bestaetigungErneut: hoch },
+    drossel: drossel ?? {
+      anmelden: hoch, registrieren: hoch, passwortVergessen: hoch, bestaetigungErneut: hoch, bestaetigungAnfordern: hoch,
+    },
   });
   app.get('/api/__geschuetzt', { preHandler: requireKonto }, async (request) => ({ firma: request.konto.company.id }));
   await app.ready();
@@ -303,16 +306,45 @@ dbTest('Anmelden: falsch und richtig, Abmelden', async (t) => {
   for (const z of await audit(body.user.id)) assert.doesNotMatch(JSON.stringify(z.details ?? {}), /passwort|token/i);
 });
 
-dbTest('Unbestätigt: anmelden geht, requireKonto liefert 403, Bestätigung erneut senden', async (t) => {
+dbTest('Unbestätigt: anmelden gibt 403 email_unverified ohne Sitzung, falsches Passwort bleibt login_failed', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  await h.post('/api/konto/registrieren', { email, passwort: PW, zustimmung: true });
+  await h.app.kontoMailsAbwarten();
+  const an = await h.post('/api/konto/anmelden', { email, passwort: PW });
+  assert.equal(an.statusCode, 403);
+  assert.equal(an.json().code, 'email_unverified');
+  assert.match(an.json().error, /Bestätige zuerst deine E-Mail/);
+  assert.equal(an.headers['set-cookie'], undefined);
+  const [u] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+  const [s] = await pool.query('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?', [u[0].id]);
+  assert.equal(Number(s[0].n), 0);
+  assert.ok(!(await audit(u[0].id)).some((z) => z.action === 'konto.angemeldet'));
+  // Falsches Passwort verrät nichts über den Bestätigungsstand
+  const falsch = await h.post('/api/konto/anmelden', { email, passwort: 'falsches-passwort-123' });
+  assert.equal(falsch.statusCode, 401);
+  assert.equal(falsch.json().code, 'login_failed');
+  // Nach der Bestätigung geht es
+  await h.app.kontoMailsAbwarten();
+  const token = tokenAus(h.mailer.outbox.findLast((m) => m.to === email));
+  assert.equal((await h.post('/api/konto/bestaetigen', { token })).statusCode, 200);
+  const danach = await h.post('/api/konto/anmelden', { email, passwort: PW });
+  assert.equal(danach.statusCode, 200);
+  assert.equal(danach.json().user.emailVerified, true);
+});
+
+dbTest('Alte Sitzung eines unbestätigten Kontos: requireKonto 403, Bestätigung erneut senden geht', async (t) => {
   const h = await neueApp(t);
   const email = neueEmail();
   await h.post('/api/konto/registrieren', { email, passwort: PW, zustimmung: true });
   await h.app.kontoMailsAbwarten();
   const alterToken = tokenAus(h.mailer.outbox.at(-1));
-  const an = await h.post('/api/konto/anmelden', { email, passwort: PW });
-  assert.equal(an.statusCode, 200);
-  assert.equal(an.json().user.emailVerified, false);
-  const cookie = h.cookieAus(an);
+  // Sitzung von vor der Bestätigungspflicht (heute legt anmelden keine mehr an)
+  const [u] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+  const cookie = `sw_sitzung=${await erstelleSitzung(pool, u[0].id)}`;
+  const ich = await h.get('/api/konto/ich', cookie);
+  assert.equal(ich.statusCode, 200);
+  assert.equal(ich.json().user.emailVerified, false);
   const g = await h.get('/api/__geschuetzt', cookie);
   assert.equal(g.statusCode, 403);
   assert.equal(g.json().code, 'email_unverified');
@@ -328,6 +360,76 @@ dbTest('Unbestätigt: anmelden geht, requireKonto liefert 403, Bestätigung erne
   assert.equal((await h.get('/api/__geschuetzt', cookie)).statusCode, 200);
   // ohne Anmeldung: 401
   assert.equal((await h.post('/api/konto/bestaetigung-erneut', {})).statusCode, 401);
+});
+
+dbTest('bestaetigung-anfordern: immer 200, Mail nur für unbestätigte Konten, weiter am Link, alter Link entwertet', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  await h.post('/api/konto/registrieren', { email, passwort: PW, zustimmung: true });
+  await h.app.kontoMailsAbwarten();
+  const alterToken = tokenAus(h.mailer.outbox.at(-1));
+  const vorher = h.mailer.outbox.length;
+
+  // Unbekannte und ungültige Adresse: 200, keine Mail
+  for (const e of [neueEmail(), 'kein-mail']) {
+    const r = await h.post('/api/konto/bestaetigung-anfordern', { email: e });
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.json(), { ok: true });
+  }
+  await h.app.kontoMailsAbwarten();
+  assert.equal(h.mailer.outbox.length, vorher);
+
+  // Unbestätigt: neue Mail (auch mit anderer Schreibweise), sicheres weiter hängt am Link
+  const r = await h.post('/api/konto/bestaetigung-anfordern', { email: ` ${email.toUpperCase()} `, weiter: '/konto/einrichtung.html' });
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.json(), { ok: true });
+  await h.app.kontoMailsAbwarten();
+  assert.equal(h.mailer.outbox.length, vorher + 1);
+  const mail = h.mailer.outbox.at(-1);
+  assert.equal(mail.to, email);
+  assert.match(mail.text, new RegExp(`${ORIGIN}/konto/bestaetigen\\.html#token=[A-Za-z0-9_-]+&weiter=%2Fkonto%2Feinrichtung\\.html`));
+  const neuerToken = tokenAus(mail);
+  assert.equal((await h.post('/api/konto/bestaetigen', { token: alterToken })).json().code, 'invalid_token');
+  // Unsicheres weiter wird still ignoriert
+  await h.post('/api/konto/bestaetigung-anfordern', { email, weiter: '//boese.example' });
+  await h.app.kontoMailsAbwarten();
+  assert.doesNotMatch(h.mailer.outbox.at(-1).text, /weiter=/);
+  const letzterToken = tokenAus(h.mailer.outbox.at(-1));
+  assert.equal((await h.post('/api/konto/bestaetigen', { token: neuerToken })).json().code, 'invalid_token');
+  assert.equal((await h.post('/api/konto/bestaetigen', { token: letzterToken })).statusCode, 200);
+
+  // Bestätigt: 200, keine Mail mehr
+  const anzahl = h.mailer.outbox.length;
+  assert.equal((await h.post('/api/konto/bestaetigung-anfordern', { email })).statusCode, 200);
+  await h.app.kontoMailsAbwarten();
+  assert.equal(h.mailer.outbox.length, anzahl);
+
+  // Zusatzfelder werden abgelehnt
+  const zusatz = await h.post('/api/konto/bestaetigung-anfordern', { email, passwort: PW });
+  assert.equal(zusatz.statusCode, 400);
+  assert.equal(zusatz.json().code, 'invalid_request');
+});
+
+dbTest('bestaetigung-anfordern: gelöschtes Konto bekommt keine Mail, Drossel pro E-Mail und pro IP', async (t) => {
+  const h = await neueApp(t, {
+    drossel: { registrieren: { limit: 1000, fensterMs: 60_000 }, bestaetigungAnfordern: { limit: 3, fensterMs: 60_000 } },
+  });
+  const email = neueEmail();
+  await h.post('/api/konto/registrieren', { email, passwort: PW, zustimmung: true });
+  await h.app.kontoMailsAbwarten();
+  const [u] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+  await pool.query('UPDATE users SET deleted_at = ? WHERE id = ?', [new Date(), u[0].id]);
+  const vorher = h.mailer.outbox.length;
+  for (let i = 0; i < 3; i += 1) {
+    assert.equal((await h.post('/api/konto/bestaetigung-anfordern', { email })).statusCode, 200);
+  }
+  await h.app.kontoMailsAbwarten();
+  assert.equal(h.mailer.outbox.length, vorher);
+  const zuViel = await h.post('/api/konto/bestaetigung-anfordern', { email });
+  assert.equal(zuViel.statusCode, 429);
+  assert.equal(zuViel.json().code, 'rate_limited');
+  // gleiche IP, andere Adresse: IP-Grenze ist auch erreicht
+  assert.equal((await h.post('/api/konto/bestaetigung-anfordern', { email: neueEmail() })).statusCode, 429);
 });
 
 dbTest('Token doppelt benutzt und abgelaufen: invalid_token', async (t) => {
