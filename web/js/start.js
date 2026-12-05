@@ -6,14 +6,15 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=46';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=46';
-import { state, invoice, persist } from './store.js?v=46';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=47';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=47';
+import { state, invoice, persist } from './store.js?v=47';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
-} from './start-logik.js?v=46';
-import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=46';
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=46';
+} from './start-logik.js?v=47';
+import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=47';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=47';
+import { begruessungFuer, vornameAus } from '../../shared/begruessung.js?v=47';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -155,6 +156,9 @@ export function initStart(app) {
     const settings = state.store.settings;
     const zahlen = kennzahlen(invoices, heute, settings);
     const leer = istLeer(invoices);
+    // Gruß nach Tageszeit, mit Vornamen nur aus einem eindeutigen Personennamen im Feld „Ansprechpartner“.
+    // Die Startseite ist bis zum ersten render() unsichtbar (boot.js: start-laedt), der Wechsel springt also nicht.
+    $('#start-titel').textContent = begruessungFuer(new Date(), vornameAus(settings?.company?.contact));
     $('#start-satz').textContent = statusSatz(zahlen, leer, angemeldet());
     const aktuell = invoice();
     $('#start-weiter').hidden = !(aktuell && !isLocked(aktuell) && hatInhalt(aktuell));
