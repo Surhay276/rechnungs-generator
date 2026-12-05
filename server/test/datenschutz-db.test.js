@@ -41,7 +41,7 @@ before(async () => {
     drossel: { anmelden: hoch, registrieren: hoch, passwortVergessen: hoch, bestaetigungErneut: hoch },
   });
   await app.register(rollenPlugin);
-  await app.register(datenschutzPlugin, { pool, drossel: { export: hoch, loeschen: hoch, firmaLoeschen: hoch } });
+  await app.register(datenschutzPlugin, { pool, mailer, drossel: { export: hoch, loeschen: hoch, firmaLoeschen: hoch, loeschCode: hoch } });
   await app.ready();
 });
 
@@ -137,6 +137,16 @@ async function rechnung(companyId, { status = 'entwurf', nummer = 'RE-1', datum 
   return id;
 }
 
+/** Konto löschen in zwei Schritten: Code anfordern (Passwort), Code aus der Mail einlösen. */
+async function loesche(p, { archivExportiert } = {}) {
+  const extra = archivExportiert ? { archivExportiert: true } : {};
+  const c = await p.post('/api/konto/loeschen/code', { passwort: PW, ...extra });
+  if (c.statusCode !== 200) return c;
+  const mail = mailer.outbox.findLast((m) => m.to === p.email);
+  const code = /\b(\d{6})\b/.exec(mail.text)[1];
+  return p.post('/api/konto/loeschen', { code, ...extra });
+}
+
 const zaehle = async (sql, werte) => Number((await pool.query(sql, werte))[0][0].n);
 
 // ---------- Datenexport ----------
@@ -182,7 +192,8 @@ dbTest('Datenexport und Plan: ohne Anmeldung 401', async () => {
   const offen = anfragen(null);
   assert.equal((await offen.get('/api/konto/datenexport')).statusCode, 401);
   assert.equal((await offen.get('/api/konto/loeschen')).statusCode, 401);
-  assert.equal((await offen.post('/api/konto/loeschen', { passwort: PW })).statusCode, 401);
+  assert.equal((await offen.post('/api/konto/loeschen', { code: '123456' })).statusCode, 401);
+  assert.equal((await offen.post('/api/konto/loeschen/code', { passwort: PW })).statusCode, 401);
 });
 
 // ---------- Löschen ----------
@@ -196,7 +207,7 @@ dbTest('Löschen ohne Archiv: alles weg, Cookie gelöscht, E-Mail wieder frei', 
   assert.equal(plan.blockiert, false);
   assert.equal(plan.archiv, false);
 
-  const res = await p.post('/api/konto/loeschen', { passwort: PW });
+  const res = await loesche(p);
   assert.equal(res.statusCode, 200, res.body);
   assert.equal(res.json().modus, 'geloescht');
   assert.match(String(res.headers['set-cookie']), /Max-Age=0/);
@@ -211,7 +222,7 @@ dbTest('Löschen ohne Archiv: alles weg, Cookie gelöscht, E-Mail wieder frei', 
   assert.equal((await p.get('/api/konto/ich')).statusCode, 401);
   assert.equal((await anmelden(p.email)).statusCode, 401);
   // Dieselbe Adresse kann sich neu registrieren
-  const neu = await app.inject({ method: 'POST', url: '/api/konto/registrieren', payload: { email: p.email, passwort: PW, zustimmung: true }, headers: { origin: ORIGIN } });
+  const neu = await app.inject({ method: 'POST', url: '/api/konto/registrieren', payload: { email: p.email, passwort: PW, zustimmung: true, datenschutz: true }, headers: { origin: ORIGIN } });
   assert.equal(neu.statusCode, 201);
   const [u] = await pool.query('SELECT id FROM users WHERE email = ?', [p.email]);
   assert.ok(u[0]);
@@ -220,7 +231,7 @@ dbTest('Löschen ohne Archiv: alles weg, Cookie gelöscht, E-Mail wieder frei', 
 
 dbTest('Löschen: falsches Passwort 401, nichts gelöscht', async () => {
   const p = await person();
-  const res = await p.post('/api/konto/loeschen', { passwort: 'falsches-passwort-123' });
+  const res = await p.post('/api/konto/loeschen/code', { passwort: 'falsches-passwort-123' });
   assert.equal(res.statusCode, 401);
   assert.equal(res.json().code, 'wrong_password');
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM users WHERE id = ? AND deleted_at IS NULL', [p.userId]), 1);
@@ -229,9 +240,12 @@ dbTest('Löschen: falsches Passwort 401, nichts gelöscht', async () => {
 dbTest('Löschen: ohne Origin (CSRF) 403, unbekannte Felder 400', async () => {
   const p = await person();
   const ohne = anfragen(p.cookie, null);
-  assert.equal((await ohne.post('/api/konto/loeschen', { passwort: PW })).statusCode, 403);
-  assert.equal((await p.post('/api/konto/loeschen', { passwort: PW, alles: true })).statusCode, 400);
+  assert.equal((await ohne.post('/api/konto/loeschen/code', { passwort: PW })).statusCode, 403);
+  assert.equal((await ohne.post('/api/konto/loeschen', { code: '123456' })).statusCode, 403);
+  assert.equal((await p.post('/api/konto/loeschen/code', { passwort: PW, alles: true })).statusCode, 400);
   assert.equal((await p.post('/api/konto/loeschen', {})).statusCode, 400);
+  // Passwort allein löscht nichts mehr
+  assert.equal((await p.post('/api/konto/loeschen', { passwort: PW })).statusCode, 400);
 });
 
 dbTest('Löschen mit Team: 409 team_active, bis die Personen entfernt sind', async () => {
@@ -240,7 +254,7 @@ dbTest('Löschen mit Team: 409 team_active, bis die Personen entfernt sind', asy
   await pool.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'member')", [inhaber.companyId, m.userId]);
   const plan = (await inhaber.get('/api/konto/loeschen')).json();
   assert.equal(plan.blockiert, true);
-  const res = await inhaber.post('/api/konto/loeschen', { passwort: PW });
+  const res = await loesche(inhaber);
   assert.equal(res.statusCode, 409);
   assert.equal(res.json().code, 'team_active');
   assert.equal(res.json().firmen[0].mitglieder, 1);
@@ -252,7 +266,7 @@ dbTest('Mitglied löscht sein Konto: verlässt die Firma, Daten des Inhabers ble
   await kunde(inhaber.companyId);
   const m = await person({ firma: false });
   await pool.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'accountant')", [inhaber.companyId, m.userId]);
-  const res = await m.post('/api/konto/loeschen', { passwort: PW });
+  const res = await loesche(m);
   assert.equal(res.statusCode, 200, res.body);
   assert.equal(res.json().modus, 'geloescht');
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM users WHERE id = ?', [m.userId]), 0);
@@ -272,12 +286,12 @@ dbTest('Löschen mit Archiv: erst Export bestätigen, dann Zugang weg und Archiv
   assert.equal(plan.firmen[0].archiv.rechnungen, 1);
   assert.equal(plan.firmen[0].aufbewahrenBis, '2036-12-31');
 
-  const ohne = await p.post('/api/konto/loeschen', { passwort: PW });
+  const ohne = await loesche(p);
   assert.equal(ohne.statusCode, 409);
   assert.equal(ohne.json().code, 'archive_export_required');
   assert.equal(ohne.json().firmen[0].aufbewahrenBis, '2036-12-31');
 
-  const res = await p.post('/api/konto/loeschen', { passwort: PW, archivExportiert: true });
+  const res = await loesche(p, { archivExportiert: true });
   assert.equal(res.statusCode, 200, res.body);
   assert.equal(res.json().modus, 'geschlossen');
   // Archiv bleibt unverändert
@@ -294,6 +308,32 @@ dbTest('Löschen mit Archiv: erst Export bestätigen, dann Zugang weg und Archiv
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?', [p.userId]), 0);
   assert.equal((await anmelden(p.email)).statusCode, 401);
   assert.equal((await p.get('/api/konto/ich')).statusCode, 401);
+});
+
+dbTest('Lösch-Code: falscher, alter und abgelaufener Code löschen nichts; nur der neueste gilt', async () => {
+  const p = await person();
+  const codeAus = () => /\b(\d{6})\b/.exec(mailer.outbox.findLast((m) => m.to === p.email).text)[1];
+  assert.equal((await p.post('/api/konto/loeschen/code', { passwort: PW })).statusCode, 200);
+  const erster = codeAus();
+  assert.match(mailer.outbox.findLast((m) => m.to === p.email).subject, /Code/);
+  const falsch = erster === '000000' ? '111111' : '000000';
+  const r1 = await p.post('/api/konto/loeschen', { code: falsch });
+  assert.equal(r1.statusCode, 400);
+  assert.equal(r1.json().code, 'invalid_code');
+  // Neuer Code macht den alten ungültig
+  assert.equal((await p.post('/api/konto/loeschen/code', { passwort: PW })).statusCode, 200);
+  const zweiter = codeAus();
+  if (zweiter !== erster) assert.equal((await p.post('/api/konto/loeschen', { code: erster })).json().code, 'invalid_code');
+  // Abgelaufen
+  await pool.query("UPDATE email_tokens SET expires_at = ? WHERE user_id = ? AND purpose = 'account_delete' AND used_at IS NULL",
+    [new Date(Date.now() - 1000), p.userId]);
+  assert.equal((await p.post('/api/konto/loeschen', { code: zweiter })).json().code, 'invalid_code');
+  assert.equal(await zaehle('SELECT COUNT(*) AS n FROM users WHERE id = ? AND deleted_at IS NULL', [p.userId]), 1);
+  // Gültiger Code mit Leerzeichen: löscht
+  assert.equal((await p.post('/api/konto/loeschen/code', { passwort: PW })).statusCode, 200);
+  const dritter = codeAus();
+  const ok = await p.post('/api/konto/loeschen', { code: `${dritter.slice(0, 3)} ${dritter.slice(3)}` });
+  assert.equal(ok.statusCode, 200, ok.body);
 });
 
 // ---------- Einzelne Firma löschen ----------

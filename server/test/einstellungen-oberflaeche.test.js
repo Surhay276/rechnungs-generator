@@ -127,10 +127,14 @@ test('Logik: Plan in Sätzen je Firma', () => {
 });
 
 test('Logik: Eingaben im Lösch-Dialog', () => {
-  assert.match(L.pruefeLoeschEingaben({ passwort: '', endgueltig: true }), /Passwort/);
-  assert.match(L.pruefeLoeschEingaben({ passwort: 'x', endgueltig: true, archiv: true, archivExportiert: false }), /Archiv/);
-  assert.match(L.pruefeLoeschEingaben({ passwort: 'x', endgueltig: false }), /bestätige/);
-  assert.equal(L.pruefeLoeschEingaben({ passwort: 'x', endgueltig: true, archiv: true, archivExportiert: true }), null);
+  assert.match(L.pruefeLoeschEingaben({ passwort: '' }), /Passwort/);
+  assert.match(L.pruefeLoeschEingaben({ passwort: 'x', archiv: true, archivExportiert: false }), /Archiv/);
+  assert.equal(L.pruefeLoeschEingaben({ passwort: 'x', archiv: true, archivExportiert: true }), null);
+  assert.equal(L.pruefeLoeschEingaben({ passwort: 'x' }), null);
+  assert.deepEqual(L.pruefeLoeschCode(' 123 456 '), { code: '123456' });
+  assert.match(L.pruefeLoeschCode('12345').fehler, /sechsstelligen/);
+  assert.match(L.loeschUnterText({ archiv: false }), /mitgelöscht/);
+  assert.match(L.loeschUnterText({ archiv: true }), /Archiv/);
 });
 
 test('Logik: Fehler- und Erfolgstexte', () => {

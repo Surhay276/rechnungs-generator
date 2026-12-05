@@ -232,3 +232,35 @@ export function emailGeaendertMail({ locale } = {}) {
 export function passwortGeaendertMail(opts) {
   return vorlage('passwortGeaendert', opts);
 }
+
+// Code zum Löschen des Kontos (Schritt 2 nach dem Passwort). Nur Ziffern, 15 Minuten gültig.
+const LOESCH_CODE = {
+  de: {
+    subject: 'Dein Code zum Löschen des Kontos: {code}',
+    vor: ['Hallo,', 'du willst dein Saldwell-Konto löschen. Gib diesen Code in den Einstellungen ein:', '{code}',
+      'Der Code gilt 15 Minuten.'],
+    nach: ['Warst du das nicht? Dann ignoriere diese E-Mail und ändere dein Passwort. Ohne den Code wird nichts gelöscht.'],
+  },
+  en: {
+    subject: 'Your code to delete your account: {code}',
+    vor: ['Hello,', 'you want to delete your Saldwell account. Enter this code in the settings:', '{code}',
+      'The code is valid for 15 minutes.'],
+    nach: ['Was this not you? Ignore this email and change your password. Nothing is deleted without the code.'],
+  },
+  tr: {
+    subject: 'Hesabını silmek için kodun: {code}',
+    vor: ['Merhaba,', 'Saldwell hesabını silmek istiyorsun. Bu kodu ayarlarda gir:', '{code}',
+      'Kod 15 dakika geçerlidir.'],
+    nach: ['Bu sen değil miydin? Bu e-postayı yok say ve şifreni değiştir. Kod olmadan hiçbir şey silinmez.'],
+  },
+};
+
+/** Code zum Löschen des Kontos (sechs Ziffern). */
+export function kontoLoeschenCodeMail({ locale, code } = {}) {
+  if (!/^\d{6}$/.test(String(code))) throw new TypeError('E-Mail-Vorlage: ungültiger Code');
+  const sprache = spracheVon(locale);
+  const roh = LOESCH_CODE[sprache];
+  const ein = (x) => x.replace('{code}', code);
+  const t = { subject: ein(roh.subject), vor: roh.vor.map(ein), nach: roh.nach };
+  return { subject: t.subject, text: baueText(sprache, t, null), html: baueHtml(sprache, t, null) };
+}

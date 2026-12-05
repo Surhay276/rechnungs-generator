@@ -305,3 +305,6 @@
   .ef-zeile > .k-featured { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; }
   .ef-aktionen .k-knopf { padding-inline: 12px; }
 }
+
+/* Code aus der E-Mail beim Konto löschen: große, gut lesbare Ziffern */
+.e-code { font-size: 20px; letter-spacing: .3em; font-variant-numeric: tabular-nums; max-width: 12ch; }

@@ -822,8 +822,20 @@ export const WOERTER = {
   "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben. Wieder dabei bist du nur mit einer neuen Einladung.": "Sonrasında erişimin olmaz. Firmanın verileri kalır. Ancak yeni bir davetle tekrar katılabilirsin.",
   "Als Inhaber kannst du die Firma nicht verlassen, nur löschen.": "Sahip olarak firmadan ayrılamazsın, yalnızca silebilirsin.",
   "Diese Firma gibt es nicht oder du gehörst nicht dazu.": "Bu firma yok veya bu firmaya dahil değilsin.",
-  "Du bist schon angemeldet als": "Zaten şu hesapla giriş yaptın:",
-  "Weiter ohne neue Anmeldung": "Yeniden giriş yapmadan devam et",
+  "Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt. Lade dein Archiv vorher herunter.": "Kesinleşmiş faturalar yasanın gerektirdiği süre boyunca arşivde kilitli kalır. Önce arşivini indir.",
+  "Alle deine Firmen werden mitgelöscht. Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt.": "Tüm firmaların da silinir. Kesinleşmiş faturalar yasanın gerektirdiği süre boyunca arşivde kilitli kalır.",
+  "Alle deine Firmen werden mitgelöscht. Bestätige mit deinem Passwort, danach schicken wir dir einen Code per E-Mail.": "Tüm firmaların da silinir. Şifrenle onayla, ardından sana e-postayla bir kod göndereceğiz.",
+  "Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.": "Tüm firmaların da silinir. Bu işlem geri alınamaz.",
+  "Bitte gib den sechsstelligen Code aus der E-Mail ein.": "Lütfen e-postadaki altı haneli kodu gir.",
+  "Code aus der E-Mail": "E-postadaki kod",
+  "Der Code gilt 15 Minuten.": "Kod 15 dakika geçerlidir.",
+  "Der Code stimmt nicht oder ist abgelaufen.": "Kod yanlış veya süresi dolmuş.",
+  "Konto löschen?": "Hesap silinsin mi?",
+  "Code senden": "Kod gönder",
+  "Neuen Code senden": "Yeni kod gönder",
+  'Ich habe die': 'Saldwell',
+  'gelesen.': 'metnini okudum.',
+  'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.': 'Lütfen Gizlilik Politikası’nı okuduğunu onayla.',
   'Schau auch im Spam-Ordner nach.': 'Spam klasörüne de bak.',
   'Schau in dein Postfach': 'Gelen kutuna bak',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Faturayı düzenleyicide kesinleştir, sonra gönderebilirsin.',
@@ -1101,6 +1113,7 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ["Wir haben dir einen Code an {} geschickt.", "{1} adresine bir kod gönderdik."],
   ["Verlassen: {}", "Ayrıl: {1}"],
   ["„{}“ verlassen?", "“{1}” firmasından ayrılınsın mı?"],
   // Postfach-Ansicht nach der Registrierung: Knopf zum Mail-Anbieter (Namen aus mail-anbieter.js)

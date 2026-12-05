@@ -81,7 +81,7 @@ const keks = (antwort) => String(antwort.headers['set-cookie']).split(';')[0];
 
 async function registrieren(firma) {
   const email = `pro-${randomUUID().slice(0, 8)}@example.test`;
-  const reg = await app.inject({ method: 'POST', url: '/api/konto/registrieren', payload: { email, passwort: PASSWORT, firma, zustimmung: true }, headers: { origin: ORIGIN } });
+  const reg = await app.inject({ method: 'POST', url: '/api/konto/registrieren', payload: { email, passwort: PASSWORT, firma, zustimmung: true, datenschutz: true }, headers: { origin: ORIGIN } });
   assert.equal(reg.statusCode, 201, reg.body);
   const [[u]] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
   nutzer.add(u.id);
@@ -126,7 +126,7 @@ async function einladen(inhaber, email, role) {
 
 async function mitEinladungRegistrieren(token) {
   const p = person();
-  const r = await p.fragen('POST', '/api/team/einladung/registrieren', { token, passwort: PASSWORT });
+  const r = await p.fragen('POST', '/api/team/einladung/registrieren', { token, passwort: PASSWORT, zustimmung: true, datenschutz: true });
   assert.equal(r.statusCode, 201, r.body);
   p.cookie = keks(r);
   const ich = (await p.fragen('GET', '/api/konto/ich')).json();

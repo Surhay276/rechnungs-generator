@@ -8,15 +8,16 @@ import {
   KONTO_PFADE, spracheVon, nameAusEingabe, pruefeName, nameGeaendert, ausstehendText,
 } from './kontodaten-logik.js';
 import { zurAnmeldung as geheZurAnmeldung, raeumeLokalAuf } from './anmelde-weg.js';
-import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from './einstellungen-logik.js';
-import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
+import {
+  PFADE, pruefeLoeschEingaben, pruefeLoeschCode, loeschUnterText, fehlerText, erfolgText,
+} from './einstellungen-logik.js';
+import { einblenden, einblendenFolge, bestaetige } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
 import { richteUmzugEin } from './umzug.js';
 import './ikonen.js'; // setzt die Symbol-Platzhalter der Seite ein
 
 const $ = (id) => document.getElementById(id);
 const zustand = { plan: null, user: null };
-const planListe = $('plan'); // skelett() ersetzt den Inhalt der Hülle, die Liste kommt danach zurück
 
 // Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
 const zurAnmeldung = () => geheZurAnmeldung();
@@ -42,29 +43,12 @@ function beschaeftigt(knopf, an) {
 }
 
 // ---------- Plan anzeigen ----------
+// Nur ein Satz: alle Firmen gehen mit dem Konto (Archiv bleibt gesperrt, falls vorhanden).
 function zeigePlan(plan) {
   zustand.plan = plan;
-  const { punkte, blockiert } = planPunkte(plan);
-  const liste = planListe;
-  liste.replaceChildren();
-  $('plan-huelle').replaceChildren(liste);
-  // Ohne Firmen nichts weiter zu sagen: „Lässt sich nicht rückgängig machen“ reicht
-  for (const p of punkte) {
-    const li = document.createElement('li');
-    li.className = `e-punkt e-punkt--${p.art}`;
-    const name = document.createElement('strong');
-    name.className = 'e-punkt-firma';
-    name.textContent = p.firma;
-    const text = document.createElement('span');
-    text.className = 'e-punkt-text';
-    text.textContent = p.text;
-    li.append(name, text);
-    liste.append(li);
-  }
-  skelettFertig($('plan-huelle'));
-  einblendenFolge(liste);
-  $('plan-blockiert').hidden = !blockiert;
-  $('loeschen-knopf').disabled = blockiert;
+  $('loeschen-unter').textContent = loeschUnterText(plan);
+  $('plan-blockiert').hidden = !plan?.blockiert;
+  $('loeschen-knopf').disabled = Boolean(plan?.blockiert);
 }
 
 // ---------- Export ----------
@@ -74,17 +58,30 @@ $('export-knopf').addEventListener('click', () => {
 });
 
 // ---------- Löschen ----------
+// Schritt 1: Passwort (und ggf. Archiv bestätigen) → Code per E-Mail. Schritt 2: Code → endgültig löschen.
 const dlg = $('dlg-loeschen');
+let loeschSchritt = 'passwort';
+
+function zeigeLoeschSchritt(schritt, email = '') {
+  loeschSchritt = schritt;
+  const code = schritt === 'code';
+  $('schritt-passwort').hidden = code;
+  $('schritt-code').hidden = !code;
+  $('dlg-text').textContent = code
+    ? `Wir haben dir einen Code an ${email} geschickt.`
+    : 'Alle deine Firmen werden mitgelöscht. Bestätige mit deinem Passwort, danach schicken wir dir einen Code per E-Mail.';
+  $('dlg-knopf').textContent = code ? 'Endgültig löschen' : 'Code senden';
+  zeigeFehler('dlg-fehler', '');
+  (code ? $('loeschen-code') : $('loeschen-passwort')).focus();
+}
 
 $('loeschen-knopf').addEventListener('click', () => {
-  const archiv = Boolean(zustand.plan?.archiv);
-  $('dlg-archiv').hidden = !archiv;
+  $('dlg-archiv').hidden = !zustand.plan?.archiv;
   $('archiv-exportiert').checked = false;
-  $('endgueltig').checked = false;
   $('loeschen-passwort').value = '';
-  zeigeFehler('dlg-fehler', '');
+  $('loeschen-code').value = '';
   if (!dlg.open) dlg.showModal();
-  $('loeschen-passwort').focus();
+  zeigeLoeschSchritt('passwort');
 });
 
 for (const knopf of dlg.querySelectorAll('[data-schliessen]')) {
@@ -93,39 +90,59 @@ for (const knopf of dlg.querySelectorAll('[data-schliessen]')) {
 let aussen = false;
 dlg.addEventListener('pointerdown', (e) => { aussen = e.target === dlg; });
 dlg.addEventListener('click', (e) => { if (aussen && e.target === dlg) dlg.close(); aussen = false; });
+dlg.addEventListener('close', () => { $('loeschen-passwort').value = ''; $('loeschen-code').value = ''; });
+
+/** Schritt 1: Code anfordern. Gibt true zurück, wenn die Mail unterwegs ist. */
+async function fordereCodeAn() {
+  const archiv = Boolean(zustand.plan?.archiv);
+  const passwort = $('loeschen-passwort').value;
+  const problem = pruefeLoeschEingaben({ passwort, archiv, archivExportiert: $('archiv-exportiert').checked });
+  if (problem) { zeigeFehler('dlg-fehler', problem); return false; }
+  const body = { passwort };
+  if (archiv) body.archivExportiert = true;
+  const antwort = await api('POST', PFADE.loeschCode, body);
+  zeigeLoeschSchritt('code', antwort?.email ?? zustand.user?.email ?? '');
+  return true;
+}
+
+async function loescheMitCode() {
+  const { code, fehler } = pruefeLoeschCode($('loeschen-code').value);
+  if (fehler) { zeigeFehler('dlg-fehler', fehler); $('loeschen-code').focus(); return; }
+  const body = { code };
+  if (zustand.plan?.archiv) body.archivExportiert = true;
+  const ergebnis = await api('POST', PFADE.loeschen, body);
+  dlg.close();
+  kontoWeg();
+  $('bereiche').hidden = true;
+  $('email').textContent = '';
+  $('erfolg-text').textContent = erfolgText(ergebnis);
+  $('ansicht-erfolg').hidden = false;
+  einblenden($('ansicht-erfolg'));
+}
 
 $('loeschen-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const archiv = Boolean(zustand.plan?.archiv);
-  const eingaben = {
-    passwort: $('loeschen-passwort').value,
-    endgueltig: $('endgueltig').checked,
-    archivExportiert: $('archiv-exportiert').checked,
-    archiv,
-  };
-  const problem = pruefeLoeschEingaben(eingaben);
-  if (problem) { zeigeFehler('dlg-fehler', problem); return; }
-  zeigeFehler('dlg-fehler', '');
   const knopf = $('dlg-knopf');
+  if (knopf.disabled) return;
+  zeigeFehler('dlg-fehler', '');
   beschaeftigt(knopf, true);
   try {
-    const body = { passwort: eingaben.passwort };
-    if (archiv) body.archivExportiert = true;
-    const ergebnis = await api('POST', PFADE.loeschen, body);
-    dlg.close();
-    kontoWeg();
-    $('bereiche').hidden = true;
-    $('email').textContent = '';
-    $('erfolg-text').textContent = erfolgText(ergebnis);
-    $('ansicht-erfolg').hidden = false;
-    einblenden($('ansicht-erfolg'));
+    if (loeschSchritt === 'passwort') await fordereCodeAn();
+    else await loescheMitCode();
   } catch (err) {
     if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
     zeigeFehler('dlg-fehler', fehlerText(err));
     if (err.code === 'wrong_password') $('loeschen-passwort').select();
+    if (err.code === 'invalid_code') $('loeschen-code').select();
   } finally {
     beschaeftigt(knopf, false);
   }
+});
+
+// „Neuen Code senden“: zurück zu Schritt 1, das Passwort steht noch im Feld
+$('code-erneut').addEventListener('click', () => {
+  $('loeschen-code').value = '';
+  zeigeLoeschSchritt('passwort');
 });
 
 // ---------- Persönliche Daten (Reiter Konto) ----------
@@ -266,14 +283,10 @@ start();
 
 // Plan fürs Löschen laden; bei Fehler „Nochmal versuchen“ statt Neuladen der Seite
 async function ladePlan() {
-  skelett($('plan-huelle'), 2);
   try {
     zeigePlan(await api('GET', PFADE.plan));
     versteckeFehler($('fehler'));
   } catch (err) {
-    skelettFertig($('plan-huelle'));
-    planListe.replaceChildren();
-    $('plan-huelle').replaceChildren(planListe);
     zeigeFehlerBox($('fehler'), { text: fehlerText(err), nochmal: ladePlan });
   }
 }

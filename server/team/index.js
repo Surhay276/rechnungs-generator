@@ -7,6 +7,7 @@
 // appOrigin (Basis der Einladungslinks) und production (Name und Secure des Sitzungs-Cookies)
 // fallen ohne Angabe auf APP_ORIGIN bzw. NODE_ENV zurück.
 import { anfragefehler } from '../lib/fehler.js';
+import { pruefeZustimmung, ZUSTIMMUNG_FELDER } from '../auth/zustimmung.js';
 import { ulid, neuerToken, sha256, ULID_MUSTER } from '../lib/ids.js';
 import { inTransaktion, protokoll as protokollSchreiben, iso } from '../daten/repo.js';
 import { requireKonto, requireAnmeldung } from '../auth/guard.js';
@@ -46,7 +47,7 @@ const SCHEMAS = {
   einladen: schema({ email: { type: 'string', maxLength: 320 }, role: S_ROLLE, sprache: S_SPRACHE }, ['email', 'role']),
   rolle: schema({ role: S_ROLLE }, ['role']),
   annehmen: schema({ token: S_TOKEN }, ['token']),
-  registrieren: schema({ token: S_TOKEN, passwort: { type: 'string', maxLength: 1024 }, sprache: S_SPRACHE }, ['token', 'passwort']),
+  registrieren: schema({ token: S_TOKEN, passwort: { type: 'string', maxLength: 1024 }, sprache: S_SPRACHE, ...ZUSTIMMUNG_FELDER }, ['token', 'passwort']),
 };
 
 const ungueltig = () => anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
@@ -425,6 +426,7 @@ export async function teamPlugin(app, opts = {}) {
     if (passwortZuBekannt(request.body.passwort)) {
       throw anfragefehler(400, 'common_password', 'Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.');
     }
+    const zustimmung = pruefeZustimmung(request.body);
     // Token vor dem teuren Hash prüfen (ohne Sperre); in der Transaktion noch einmal
     const vorab = await offeneEinladung(pool, request.body.token);
     drossle('registrierenGesamt', 'gesamt');
@@ -451,7 +453,7 @@ export async function teamPlugin(app, opts = {}) {
       await conn.query('UPDATE company_invites SET accepted_at = ?, accepted_by = ? WHERE id = ?', [jetzt, u.id, z.id]);
       await protokollSchreiben(conn, {
         companyId: z.company_id, userId: u.id, action: 'team.beigetreten', entity: 'company_invite', entityId: z.id,
-        details: { role: z.role, neuesKonto: true, locale },
+        details: { role: z.role, neuesKonto: true, locale, ...zustimmung },
       });
       return { user: u, firma: { id: z.company_id, name: z.firma_name, plan: z.firma_plan, role: z.role } };
     });

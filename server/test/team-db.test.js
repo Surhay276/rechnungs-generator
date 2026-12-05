@@ -158,11 +158,16 @@ dbTest('ganzer Ablauf mit neuem Konto: einladen, Mail, ansehen, registrieren, Mi
   assert.match(a.firma, /^Firma /);
 
   // Zu kurzes Passwort
-  const schwach = await offen.post('/api/team/einladung/registrieren', { token, passwort: 'kurz' });
+  const schwach = await offen.post('/api/team/einladung/registrieren', { token, passwort: 'kurz', zustimmung: true, datenschutz: true });
   assert.equal(schwach.statusCode, 400);
   assert.equal(schwach.json().code, 'weak_password');
 
-  const reg = await offen.post('/api/team/einladung/registrieren', { token, passwort: PW });
+  // Ohne Datenschutz-Haken kein Konto
+  const ohneHaken = await offen.post('/api/team/einladung/registrieren', { token, passwort: PW, zustimmung: true });
+  assert.equal(ohneHaken.statusCode, 400);
+  assert.equal(ohneHaken.json().code, 'privacy_required');
+
+  const reg = await offen.post('/api/team/einladung/registrieren', { token, passwort: PW, zustimmung: true, datenschutz: true });
   assert.equal(reg.statusCode, 201, reg.body);
   const { konto } = reg.json();
   assert.equal(konto.user.email, email);
@@ -197,7 +202,7 @@ dbTest('ganzer Ablauf mit neuem Konto: einladen, Mail, ansehen, registrieren, Mi
 
   // Token ist verbraucht
   assert.equal((await offen.get(`/api/team/einladung/${token}`)).json().code, 'invite_invalid');
-  const nochmal = await offen.post('/api/team/einladung/registrieren', { token, passwort: PW });
+  const nochmal = await offen.post('/api/team/einladung/registrieren', { token, passwort: PW, zustimmung: true, datenschutz: true });
   assert.equal(nochmal.statusCode, 404);
 
   assert.equal((await audit(chef.companyId, 'team.eingeladen')).length, 1);
@@ -217,7 +222,7 @@ dbTest('Annehmen mit bestehendem Konto: E-Mail muss passen, Firma wird aktiv', a
   assert.equal(ansicht.email, gast.email);
 
   // Registrieren mit vorhandener Adresse geht nicht
-  const reg = await offen.post('/api/team/einladung/registrieren', { token, passwort: PW });
+  const reg = await offen.post('/api/team/einladung/registrieren', { token, passwort: PW, zustimmung: true, datenschutz: true });
   assert.equal(reg.statusCode, 409);
   assert.equal(reg.json().code, 'account_exists');
 
@@ -274,7 +279,7 @@ dbTest('abgelaufen, zurückgezogen, ersetzt und unbekannt: invite_invalid', asyn
   const dritt = await einladen(chef, neueEmail('ablauf'));
   await pool.query('UPDATE company_invites SET expires_at = ? WHERE id = ?', [new Date(Date.now() - 1000), dritt.einladung.id]);
   assert.equal((await offen.get(`/api/team/einladung/${dritt.token}`)).json().code, 'invite_invalid');
-  assert.equal((await offen.post('/api/team/einladung/registrieren', { token: dritt.token, passwort: PW })).statusCode, 404);
+  assert.equal((await offen.post('/api/team/einladung/registrieren', { token: dritt.token, passwort: PW, zustimmung: true, datenschutz: true })).statusCode, 404);
 
   // Erneut senden: neuer Token, alter gilt nicht mehr, neue Frist
   const erneut = await chef.post(`/api/team/einladungen/${dritt.einladung.id}/erneut`);
