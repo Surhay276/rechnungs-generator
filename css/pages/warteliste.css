@@ -69,9 +69,10 @@
 .wl-done-inner { max-width: 44rem; display: grid; justify-items: start; gap: 1rem; }
 .wl-done-inner .wl-title { margin-bottom: .25rem; }
 /* Featured Icon wie Untitled UI (lg, Light circle): 48 px Kreis in Ton 100, 8 px Ring in Ton 50, Symbol 24 px */
-.wl-done-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-100, var(--petrol-100)); color: var(--accent); box-shadow: 0 0 0 8px var(--accent-soft); margin: 8px 0 calc(.5rem + 8px) 8px; }
+.wl-done-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--petrol-100); color: var(--accent); box-shadow: 0 0 0 8px var(--accent-soft); margin: 8px 0 calc(.5rem + 8px) 8px; }
 .wl-done-icon svg { width: 24px; height: 24px; }
-.wl-done-error .wl-done-icon { background: color-mix(in srgb, var(--status-error) 14%, var(--status-error-soft)); color: var(--status-error); box-shadow: 0 0 0 8px var(--status-error-soft); }
+:root[data-theme="dark"] .wl-done-icon { background: rgb(60 196 168 / .22); }
+:root .wl-done-error .wl-done-icon, :root[data-theme="dark"] .wl-done-error .wl-done-icon { background: color-mix(in srgb, var(--status-error) 14%, var(--status-error-soft)); color: var(--status-error); box-shadow: 0 0 0 8px var(--status-error-soft); }
 .wl-rank { padding: 1rem 1.25rem; border-left: 3px solid var(--accent); border-radius: var(--radius-s); background: var(--accent-soft); color: var(--ink); font-weight: 600; max-width: 38rem; }
 .wl-rank[hidden], .wl-server[hidden] { display: none; }
 .wl-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
