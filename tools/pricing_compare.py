@@ -3,7 +3,8 @@
 
 Schreibt den Abschnitt zwischen <!-- compare:start --> und <!-- compare:end --> in
 de/preise/index.html, pricing/index.html und tr/fiyatlar/index.html (vor dem FAQ).
-Breite Bildschirme: eine Tabelle mit drei Spalten. Schmale: pro Plan gestapelt.
+Breite Bildschirme: eine Tabelle mit drei Spalten. Schmale: Plan-Umschalter (Free, Plus, Pro)
+und darunter nur der gewählte Plan (Muster wie Untitled UI); ohne JS alle Pläne untereinander.
 Preise nach Surhays Regel (Centpreise auf ,99). Plus und Pro sind als "bald" markiert,
 weil es sie noch nicht gibt. Nach Änderungen: python3 tools/pricing_compare.py
 """
@@ -26,7 +27,7 @@ T = {
         "h": "Alle Funktionen im Vergleich",
         "lead": "Free kannst du heute nutzen. Plus und Pro kommen bald.",
         "legend": "Abrechnung wählen", "monthly": "Monatlich", "yearly": "Jährlich", "save": "bis zu 4 Monate gratis",
-        "caption": "Funktionen von Free, Plus und Pro im Vergleich",
+        "caption": "Funktionen von Free, Plus und Pro im Vergleich", "plan_legend": "Plan wählen",
         "feature": "Funktion",
         "free_for": "Rechnungen schreiben und selbst versenden.",
         "plus_for": "Für Selbstständige, die Zeit sparen wollen.",
@@ -38,36 +39,36 @@ T = {
         "free_btn": "Kostenlos starten", "wait_btn": "Gründerpreis sichern",
         "wait": "/de/warteliste/",
         "yes": "Enthalten", "no": "Nicht enthalten",
-        "unlimited": "Unbegrenzt", "b3": "3 Rechnungen im Monat", "b200": "200 Rechnungen im Monat", "b800": "800 Rechnungen im Monat", "info": "Erklärung",
+        "unlimited": "Unbegrenzt", "b3": "3 im Monat", "b200": "200 im Monat", "b800": "800 im Monat", "info": "Erklärung",
         "one": "1", "three": "Bis zu 3", "mail_help": "Per E-Mail", "personal": "Persönlich",
         "groups": [
             ("Rechnungen schreiben", [
                 ("Rechnungen", "unlimited", "unlimited", "unlimited"),
-                ("E-Rechnung (XRechnung, ZUGFeRD) und PDF", 1, 1, 1),
-                ("Prüfung aller Pflichtangaben vor dem Versand", 1, 1, 1),
-                ("19 %, 7 % oder Kleinunternehmer", 1, 1, 1),
-                ("Stammkunden mit einem Klick", 1, 1, 1),
+                ("E-Rechnung und PDF", 1, 1, 1),
+                ("Vor dem Versand geprüft", 1, 1, 1),
+                ("Steuer richtig berechnet", 1, 1, 1),
+                ("Kundenliste", 1, 1, 1),
                 ("QR-Code zum Bezahlen", 1, 1, 1),
                 ("Angebote", 0, 1, 1),
             ]),
             ("Versand und Zahlung", [
-                ("Direkt per E-Mail senden", 0, 1, 1),
-                ("Sehen, wer schon bezahlt hat", 0, 1, 1),
-                ("Automatische Zahlungserinnerungen", 0, 1, 1),
-                ("Automatische Mahnungen", 0, 0, 1),
+                ("Per E-Mail senden", 0, 1, 1),
+                ("Sehen, wer bezahlt hat", 0, 1, 1),
+                ("Erinnerungen automatisch", 0, 1, 1),
+                ("Mahnungen automatisch", 0, 0, 1),
             ]),
             ("Daten und Archiv", [
                 ("Sicherung im Konto", "b3*", "b200", "b800"),
                 ("Sicherung als Datei", 1, 1, 1),
-                ("Online-Archiv für 8 Jahre", 0, 1, 1),
+                ("Archiv für 8 Jahre", 0, 1, 1),
                 ("Keine Werbung", 1, 1, 1),
             ]),
             ("Team und Hilfe", [
                 ("Nutzer", "one", "one", "three"),
                 ("Firmen", "one", "one", "three"),
-                ("Zugang für deinen Steuerberater", 0, 0, 1),
+                ("Zugang für Steuerberater", 0, 0, 1),
                 ("Hilfe", "mail_help", "personal", "personal"),
-                ("Wir ziehen deine Daten für dich um", 0, 0, 1),
+                ("Umzug durch uns", 0, 0, 1),
             ]),
         ],
     },
@@ -75,7 +76,7 @@ T = {
         "h": "Compare every feature",
         "lead": "Free works today. Plus and Pro are coming soon.",
         "legend": "Choose billing", "monthly": "Monthly", "yearly": "Yearly", "save": "up to 4 months free",
-        "caption": "Features of Free, Plus and Pro compared",
+        "caption": "Features of Free, Plus and Pro compared", "plan_legend": "Choose a plan",
         "feature": "Feature",
         "free_for": "Write invoices and send them yourself.",
         "plus_for": "For freelancers who want to save time.",
@@ -87,36 +88,36 @@ T = {
         "free_btn": "Start for free", "wait_btn": "Claim founder price",
         "wait": "/waitlist/",
         "yes": "Included", "no": "Not included",
-        "unlimited": "Unlimited", "b3": "3 invoices a month", "b200": "200 invoices a month", "b800": "800 invoices a month", "info": "Explanation",
+        "unlimited": "Unlimited", "b3": "3 a month", "b200": "200 a month", "b800": "800 a month", "info": "Explanation",
         "one": "1", "three": "Up to 3", "mail_help": "By email", "personal": "Personal",
         "groups": [
             ("Writing invoices", [
                 ("Invoices", "unlimited", "unlimited", "unlimited"),
-                ("E-invoice (XRechnung, ZUGFeRD) and PDF", 1, 1, 1),
-                ("Every required detail checked before sending", 1, 1, 1),
-                ("19 %, 7 % or small business scheme", 1, 1, 1),
-                ("Regular customers in one click", 1, 1, 1),
+                ("E-invoice and PDF", 1, 1, 1),
+                ("Checked before sending", 1, 1, 1),
+                ("Correct VAT, automatically", 1, 1, 1),
+                ("Customer list", 1, 1, 1),
                 ("QR code for payment", 1, 1, 1),
                 ("Quotes", 0, 1, 1),
             ]),
             ("Sending and payment", [
-                ("Send straight by email", 0, 1, 1),
+                ("Send by email", 0, 1, 1),
                 ("See who has paid", 0, 1, 1),
-                ("Automatic payment reminders", 0, 1, 1),
+                ("Automatic reminders", 0, 1, 1),
                 ("Automatic dunning", 0, 0, 1),
             ]),
             ("Data and archive", [
                 ("Backup in your account", "b3*", "b200", "b800"),
                 ("Backup as a file", 1, 1, 1),
-                ("8-year online archive", 0, 1, 1),
+                ("8-year archive", 0, 1, 1),
                 ("No ads", 1, 1, 1),
             ]),
             ("Team and help", [
                 ("Users", "one", "one", "three"),
                 ("Businesses", "one", "one", "three"),
-                ("Access for your tax adviser", 0, 0, 1),
+                ("Tax adviser access", 0, 0, 1),
                 ("Help", "mail_help", "personal", "personal"),
-                ("We move your data over for you", 0, 0, 1),
+                ("We move your data", 0, 0, 1),
             ]),
         ],
     },
@@ -124,7 +125,7 @@ T = {
         "h": "Tüm özellikler karşılaştırmalı",
         "lead": "Free bugün kullanılabilir. Plus ve Pro yakında geliyor.",
         "legend": "Ödeme şeklini seç", "monthly": "Aylık", "yearly": "Yıllık", "save": "4 aya kadar bedava",
-        "caption": "Free, Plus ve Pro özelliklerinin karşılaştırması",
+        "caption": "Free, Plus ve Pro özelliklerinin karşılaştırması", "plan_legend": "Plan seç",
         "feature": "Özellik",
         "free_for": "Fatura yaz ve kendin gönder.",
         "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.",
@@ -136,36 +137,36 @@ T = {
         "free_btn": "Ücretsiz başla", "wait_btn": "Kurucu fiyatını al",
         "wait": "/tr/bekleme-listesi/",
         "yes": "Dahil", "no": "Dahil değil",
-        "unlimited": "Sınırsız", "b3": "Ayda 3 fatura", "b200": "Ayda 200 fatura", "b800": "Ayda 800 fatura", "info": "Açıklama",
+        "unlimited": "Sınırsız", "b3": "Ayda 3", "b200": "Ayda 200", "b800": "Ayda 800", "info": "Açıklama",
         "one": "1", "three": "En fazla 3", "mail_help": "E-posta ile", "personal": "Kişisel",
         "groups": [
             ("Fatura yazmak", [
                 ("Faturalar", "unlimited", "unlimited", "unlimited"),
-                ("E-fatura (XRechnung, ZUGFeRD) ve PDF", 1, 1, 1),
-                ("Göndermeden önce tüm zorunlu bilgilerin kontrolü", 1, 1, 1),
-                ("%19, %7 veya küçük işletme", 1, 1, 1),
-                ("Düzenli müşteriler tek tıkla", 1, 1, 1),
+                ("E-fatura ve PDF", 1, 1, 1),
+                ("Göndermeden önce kontrol", 1, 1, 1),
+                ("KDV doğru hesaplanır", 1, 1, 1),
+                ("Müşteri listesi", 1, 1, 1),
                 ("Ödeme için QR kod", 1, 1, 1),
                 ("Teklifler", 0, 1, 1),
             ]),
             ("Gönderim ve ödeme", [
-                ("Doğrudan e-postayla gönder", 0, 1, 1),
+                ("E-postayla gönder", 0, 1, 1),
                 ("Kimin ödediğini gör", 0, 1, 1),
-                ("Otomatik ödeme hatırlatmaları", 0, 1, 1),
+                ("Otomatik hatırlatmalar", 0, 1, 1),
                 ("Otomatik ihtarlar", 0, 0, 1),
             ]),
             ("Veriler ve arşiv", [
                 ("Hesapta yedek", "b3*", "b200", "b800"),
                 ("Dosya olarak yedek", 1, 1, 1),
-                ("8 yıllık çevrimiçi arşiv", 0, 1, 1),
+                ("8 yıllık arşiv", 0, 1, 1),
                 ("Reklam yok", 1, 1, 1),
             ]),
             ("Ekip ve yardım", [
                 ("Kullanıcılar", "one", "one", "three"),
                 ("Firmalar", "one", "one", "three"),
-                ("Mali müşavirin için erişim", 0, 0, 1),
+                ("Mali müşavir erişimi", 0, 0, 1),
                 ("Yardım", "mail_help", "personal", "personal"),
-                ("Verilerini senin için taşırız", 0, 0, 1),
+                ("Verilerini biz taşırız", 0, 0, 1),
             ]),
         ],
     },
@@ -175,46 +176,46 @@ T = {
 # Kurze Erklärungen für das "i" (nur bei Zeilen, die nicht selbsterklärend sind)
 INFO = {
     "de": {
-        "E-Rechnung (XRechnung, ZUGFeRD) und PDF": "Eine E-Rechnung ist eine Rechnung als Datei, die Programme lesen können. Firmen in Deutschland müssen sie seit 2025 annehmen. Ein PDF bekommst du dazu.",
-        "Prüfung aller Pflichtangaben vor dem Versand": "Saldwell prüft vor dem Senden, ob alles drinsteht, was das Gesetz verlangt, zum Beispiel Steuernummer, Datum und Leistung.",
-        "19 %, 7 % oder Kleinunternehmer": "Saldwell rechnet die passende Umsatzsteuer. Als Kleinunternehmer ohne Steuer, mit dem nötigen Hinweis auf der Rechnung.",
-        "Stammkunden mit einem Klick": "Kunden, die du öfter hast, wählst du aus einer Liste, statt alles neu einzutippen.",
+        "E-Rechnung und PDF": "Eine Rechnung als Datei, die Programme lesen können (XRechnung oder ZUGFeRD). Firmen in Deutschland müssen sie seit 2025 annehmen. Ein PDF bekommst du dazu.",
+        "Vor dem Versand geprüft": "Saldwell prüft vor dem Senden, ob alles drinsteht, was das Gesetz verlangt, zum Beispiel Steuernummer, Datum und Leistung.",
+        "Steuer richtig berechnet": "19 %, 7 % oder als Kleinunternehmer ohne Steuer, mit dem nötigen Hinweis auf der Rechnung.",
+        "Kundenliste": "Kunden, die du öfter hast, wählst du aus einer Liste, statt alles neu einzutippen.",
         "QR-Code zum Bezahlen": "Dein Kunde scannt den Code mit seiner Banking-App. Betrag und IBAN sind schon ausgefüllt.",
-        "Automatische Zahlungserinnerungen": "Ist eine Rechnung fällig und noch offen, schickt Saldwell deinem Kunden eine freundliche Erinnerung.",
-        "Automatische Mahnungen": "Bleibt die Zahlung auch nach der Erinnerung aus, verschickt Saldwell die Mahnungen für dich.",
-        "Sicherung im Konto": "Eine Kopie deiner Rechnungen in deinem Saldwell-Konto. So sind sie sicher, auch wenn dein Gerät kaputtgeht. Ohne Konto speichert Saldwell nur in deinem Browser.",
+        "Erinnerungen automatisch": "Ist eine Rechnung fällig und noch offen, schickt Saldwell deinem Kunden eine freundliche Erinnerung.",
+        "Mahnungen automatisch": "Bleibt die Zahlung auch nach der Erinnerung aus, verschickt Saldwell die Mahnungen für dich.",
+        "Sicherung im Konto": "Eine Kopie deiner Rechnungen in deinem Saldwell-Konto. So sind sie sicher, auch wenn dein Gerät kaputtgeht.",
         "Sicherung als Datei": "Du lädst alle Daten als eine Datei herunter und kannst sie jederzeit wieder einspielen, auch auf einem anderen Gerät.",
-        "Online-Archiv für 8 Jahre": "Rechnungen musst du 8 Jahre aufbewahren. Saldwell hebt sie für dich sicher auf, auf Servern in Deutschland.",
-        "Zugang für deinen Steuerberater": "Dein Steuerberater bekommt einen eigenen Zugang und sieht deine Rechnungen, ohne dass du etwas schicken musst.",
-        "Wir ziehen deine Daten für dich um": "Du kommst von einem anderen Programm? Wir übertragen deine Kunden und Rechnungen für dich.",
+        "Archiv für 8 Jahre": "Rechnungen musst du 8 Jahre aufbewahren. Saldwell hebt sie für dich sicher auf, auf Servern in Deutschland.",
+        "Zugang für Steuerberater": "Dein Steuerberater bekommt einen eigenen Zugang und sieht deine Rechnungen, ohne dass du etwas schicken musst.",
+        "Umzug durch uns": "Du kommst von einem anderen Programm? Wir übertragen deine Kunden und Rechnungen für dich.",
     },
     "en": {
-        "E-invoice (XRechnung, ZUGFeRD) and PDF": "An e-invoice is an invoice as a file that software can read. Businesses in Germany must accept them since 2025. You get a PDF as well.",
-        "Every required detail checked before sending": "Before you send, Saldwell checks that everything the law asks for is there, such as tax number, date and service.",
-        "19 %, 7 % or small business scheme": "Saldwell works out the right VAT. Under the small business scheme without VAT, with the note the invoice needs.",
-        "Regular customers in one click": "Customers you invoice often are picked from a list instead of typed in again.",
+        "E-invoice and PDF": "An invoice as a file that software can read (XRechnung or ZUGFeRD). Businesses in Germany must accept them since 2025. You get a PDF as well.",
+        "Checked before sending": "Before you send, Saldwell checks that everything the law asks for is there, such as tax number, date and service.",
+        "Correct VAT, automatically": "19 %, 7 % or no VAT under the small business scheme, with the note the invoice needs.",
+        "Customer list": "Customers you invoice often are picked from a list instead of typed in again.",
         "QR code for payment": "Your customer scans the code with their banking app. Amount and IBAN are already filled in.",
-        "Automatic payment reminders": "When an invoice is due and still open, Saldwell sends your customer a friendly reminder.",
+        "Automatic reminders": "When an invoice is due and still open, Saldwell sends your customer a friendly reminder.",
         "Automatic dunning": "If payment still does not arrive after the reminder, Saldwell sends the dunning letters for you.",
-        "Backup in your account": "A copy of your invoices in your Saldwell account, so they stay safe even if your device breaks. Without an account, Saldwell only saves in your browser.",
+        "Backup in your account": "A copy of your invoices in your Saldwell account, so they stay safe even if your device breaks.",
         "Backup as a file": "Download all your data as one file and restore it any time, even on another device.",
-        "8-year online archive": "You have to keep invoices for 8 years. Saldwell keeps them safe for you, on servers in Germany.",
-        "Access for your tax adviser": "Your tax adviser gets their own access and sees your invoices without you sending anything.",
-        "We move your data over for you": "Coming from another program? We transfer your customers and invoices for you.",
+        "8-year archive": "You have to keep invoices for 8 years. Saldwell keeps them safe for you, on servers in Germany.",
+        "Tax adviser access": "Your tax adviser gets their own access and sees your invoices without you sending anything.",
+        "We move your data": "Coming from another program? We transfer your customers and invoices for you.",
     },
     "tr": {
-        "E-fatura (XRechnung, ZUGFeRD) ve PDF": "E-fatura, programların okuyabildiği dosya biçiminde bir faturadır. Almanya’daki firmalar 2025’ten beri bunu kabul etmek zorunda. Ayrıca bir PDF de alırsın.",
-        "Göndermeden önce tüm zorunlu bilgilerin kontrolü": "Saldwell göndermeden önce yasanın istediği her şeyin, örneğin vergi numarası, tarih ve hizmetin, faturada olup olmadığını kontrol eder.",
-        "%19, %7 veya küçük işletme": "Saldwell doğru KDV’yi hesaplar. Küçük işletmede KDV’siz ve faturada gereken notla.",
-        "Düzenli müşteriler tek tıkla": "Sık fatura kestiğin müşterileri her şeyi yeniden yazmak yerine bir listeden seçersin.",
+        "E-fatura ve PDF": "Programların okuyabildiği dosya biçiminde bir fatura (XRechnung veya ZUGFeRD). Almanya’daki firmalar 2025’ten beri bunu kabul etmek zorunda. Ayrıca bir PDF de alırsın.",
+        "Göndermeden önce kontrol": "Saldwell göndermeden önce yasanın istediği her şeyin, örneğin vergi numarası, tarih ve hizmetin, faturada olup olmadığını kontrol eder.",
+        "KDV doğru hesaplanır": "%19, %7 veya küçük işletmede KDV’siz, faturada gereken notla.",
+        "Müşteri listesi": "Sık fatura kestiğin müşterileri her şeyi yeniden yazmak yerine bir listeden seçersin.",
         "Ödeme için QR kod": "Müşterin kodu bankacılık uygulamasıyla tarar. Tutar ve IBAN hazır doldurulmuştur.",
-        "Otomatik ödeme hatırlatmaları": "Vadesi gelen bir fatura hâlâ ödenmediyse Saldwell müşterine nazik bir hatırlatma gönderir.",
+        "Otomatik hatırlatmalar": "Vadesi gelen bir fatura hâlâ ödenmediyse Saldwell müşterine nazik bir hatırlatma gönderir.",
         "Otomatik ihtarlar": "Hatırlatmadan sonra da ödeme gelmezse ihtarları Saldwell senin yerine gönderir.",
-        "Hesapta yedek": "Faturalarının Saldwell hesabındaki bir kopyası. Cihazın bozulsa bile güvende kalır. Hesap olmadan Saldwell yalnızca tarayıcında saklar.",
+        "Hesapta yedek": "Faturalarının Saldwell hesabındaki bir kopyası. Cihazın bozulsa bile güvende kalır.",
         "Dosya olarak yedek": "Tüm verilerini tek bir dosya olarak indirir ve istediğin zaman, başka bir cihazda bile geri yüklersin.",
-        "8 yıllık çevrimiçi arşiv": "Faturaları 8 yıl saklaman gerekir. Saldwell onları senin için Almanya’daki sunucularda güvenle saklar.",
-        "Mali müşavirin için erişim": "Mali müşavirin kendi erişimini alır ve sen bir şey göndermeden faturalarını görür.",
-        "Verilerini senin için taşırız": "Başka bir programdan mı geliyorsun? Müşterilerini ve faturalarını senin için aktarırız.",
+        "8 yıllık arşiv": "Faturaları 8 yıl saklaman gerekir. Saldwell onları senin için Almanya’daki sunucularda güvenle saklar.",
+        "Mali müşavir erişimi": "Mali müşavirin kendi erişimini alır ve sen bir şey göndermeden faturalarını görür.",
+        "Verilerini biz taşırız": "Başka bir programdan mı geliyorsun? Müşterilerini ve faturalarını senin için aktarırız.",
     },
 }
 
@@ -256,14 +257,17 @@ INFO_ICON = ('<svg class="cmp-icon" viewBox="0 0 24 24" aria-hidden="true" focus
 
 
 def label_html(lang, t, label, uid):
-    """Zeilenname, bei Bedarf mit "i" und kurzer Erklärung (Hover, Fokus, Antippen)."""
+    """Zeilenname, bei Bedarf mit "i" und kurzer Erklärung (Hover, Fokus, Antippen).
+    Das letzte Wort und das "i" bleiben zusammen, damit das "i" nie allein in eine neue Zeile rutscht."""
     info = INFO[lang].get(label)
     if not info:
-        return e(label)
-    return (f'<span class="cmp-label">{e(label)}<button type="button" class="cmp-info" aria-expanded="false" '
+        return f'<span class="cmp-label">{e(label)}</span>'
+    rest, _, last = label.rpartition(" ")
+    lead = f"{e(rest)} " if rest else ""
+    return (f'<span class="cmp-label">{lead}<span class="cmp-keep">{e(last)}<button type="button" class="cmp-info" aria-expanded="false" '
             f'aria-label="{e(t["info"])}: {html.escape(label)}" aria-describedby="{uid}" data-info>'
             f'{INFO_ICON}</button>'
-            f'<span class="cmp-tip" id="{uid}" role="tooltip">{e(info)}</span></span>')
+            f'<span class="cmp-tip" id="{uid}" role="tooltip">{e(info)}</span></span></span>')
 
 
 def head(lang, t, plan, tag):
@@ -275,7 +279,6 @@ def head(lang, t, plan, tag):
     if plan != "free":
         out.append(f' <span class="soon">{e(t["soon"])}</span>')
     out.append("</div>")
-    out.append(f'<p class="cmp-for">{e(t[plan + "_for"])}</p>')
     if plan == "free":
         out.append(f'<div class="cmp-price"><p class="plan-price">{amount(lang, "0")}</p><p class="cmp-note">{e(t["free_note"])}</p></div>')
         out.append(f'<a class="btn btn-ghost" href="/app/">{e(t["free_btn"])}</a>')
@@ -314,15 +317,6 @@ def build(lang):
          f'          <h2 id="cmp-h">{e(t["h"])}</h2>',
          f'          <p class="lead">{e(t["lead"])}</p>',
          '        </div>',
-         '        <div class="pr-switch" data-period-switch hidden>',
-         '          <fieldset class="pr-billing">',
-         f'            <legend class="sr-only">{e(t["legend"])}</legend>',
-         f'            <label><input type="radio" name="period-cmp" value="yearly" checked><span>{e(t["yearly"])} <span class="save">{e(t["save"])}</span></span></label>',
-         f'            <label><input type="radio" name="period-cmp" value="monthly"><span>{e(t["monthly"])}</span></label>',
-         '          </fieldset>',
-         '          <p class="sr-only" aria-live="polite" data-period-live></p>',
-         '        </div>',
-         '',
          '        <div class="cmp-table-wrap">',
          '          <table class="cmp-table">',
          f'            <caption class="sr-only">{e(t["caption"])}</caption>',
@@ -348,11 +342,20 @@ def build(lang):
     o.append('          </table>')
     o.append('        </div>')
     o.append('')
-    # Schmale Bildschirme: pro Plan untereinander
-    o.append('        <div class="cmp-stack">')
+    # Schmale Bildschirme: Plan-Umschalter (nur mit JS), darunter ein Plan. Ohne JS alle Pläne untereinander.
+    o.append('        <div class="cmp-mobile">')
+    o.append('          <div class="cmp-plan-switch" data-plan-switch hidden>')
+    o.append('            <fieldset class="pr-billing cmp-tabs">')
+    o.append(f'              <legend class="sr-only">{e(t["plan_legend"])}</legend>')
+    for p in PLANS:
+        checked = " checked" if p == "plus" else ""
+        o.append(f'              <label><input type="radio" name="cmp-plan" value="{p}"{checked}><span>{p.capitalize()}</span></label>')
+    o.append('            </fieldset>')
+    o.append('          </div>')
+    o.append('        <div class="cmp-stack" data-plan-stack>')
     for p in PLANS:
         main = " is-main" if p == "plus" else ""
-        o.append(f'          <article class="cmp-card{main}" aria-label="{"Free" if p == "free" else p.capitalize()}">')
+        o.append(f'          <article class="cmp-card{main}" data-plan="{p}" aria-label="{p.capitalize()}">')
         o.append(f'            <div class="cmp-card-head">{head(lang, t, p, "h3")}</div>')
         for g, (gname, rows) in enumerate(t["groups"]):
             o.append(f'            <h4 class="cmp-card-group">{e(gname)}</h4>')
@@ -360,11 +363,13 @@ def build(lang):
             for i, (label, *vals) in enumerate(rows):
                 v = vals[PLANS.index(p)]
                 alt = " cmp-alt" if i % 2 == 0 else ""
+                alt += " is-off" if v == 0 else ""
                 uid = f"tip-{p}-{g}-{i}"
                 o.append(f'              <div class="cmp-item{alt}"><dt>{label_html(lang, t, label, uid)}</dt><dd>{cell_value(t, v)}</dd></div>')
             o.append('            </dl>')
         o.append(f'            <div class="cmp-card-foot">{button(lang, t, p)}</div>')
         o.append('          </article>')
+    o.append('        </div>')
     o.append('        </div>')
     o.append('      </div>')
     o.append('    </section>')
