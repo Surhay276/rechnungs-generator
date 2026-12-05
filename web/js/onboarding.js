@@ -15,6 +15,7 @@ import {
   fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, wendeSteuerkennungAn,
 } from '../../shared/firma-minimum.js?v=32';
 import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=32';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=32';
 import { isLocked } from '../../shared/lock.js?v=32';
 
 export const TEXTE = Object.freeze({
@@ -188,13 +189,7 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   function zeigeFehler() {
     const fehler = fehlerJeFeld();
     for (const f of FELDER) {
-      const input = $(f.id);
-      const hinweis = $(`${f.id}-fehler`);
-      const meldung = beruehrt.has(f.id) ? fehler.get(f.id) : undefined;
-      hinweis.textContent = meldung ?? '';
-      hinweis.hidden = !meldung;
-      if (meldung) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-      input.closest('.wk-feld').classList.toggle('is-valid', beruehrt.has(f.id) && !meldung && filled(input.value));
+      zeigeFeldMeldung($(f.id), beruehrt.has(f.id) ? fehler.get(f.id) : undefined, beruehrt.has(f.id));
     }
     return fehler;
   }
@@ -243,11 +238,7 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   $('wk-spaeter').addEventListener('click', () => dialog.close('spaeter'));
 
   for (const f of FELDER) {
-    $(f.id).addEventListener('blur', () => { beruehrt.add(f.id); zeigeFehler(); });
-    // Nach einem Fehler sofort beim Tippen neu prüfen, damit die Meldung verschwindet, sobald es passt
-    $(f.id).addEventListener('input', () => {
-      if ($(f.id).hasAttribute('aria-invalid') || $(f.id).closest('.wk-feld').classList.contains('is-valid')) zeigeFehler();
-    });
+    pruefeLaufend($(f.id), { beimVerlassen: () => { beruehrt.add(f.id); zeigeFehler(); }, pruefen: zeigeFehler });
   }
 
   form.addEventListener('submit', (e) => {

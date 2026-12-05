@@ -44,10 +44,13 @@ const FELDER = Object.freeze({
 });
 
 const zustand = {
+  nutzer: null, // user.id (der gemerkte Stand der Cloud gehört genau dieser Person)
   schritte: [],
   index: 0,
   settings: null, // zuletzt gespeicherter bzw. geladener Stand (ganze Einstellungen)
+  cloudSettings: null, // Einstellungen der Firma in der Cloud (GET /api/firma)
   version: 0,
+  vorbelegt: false, // Formular "Deine Firma" schon einmal gefüllt
   beruehrt: new Set(),
 };
 
@@ -268,12 +271,15 @@ function richteUebernahmeEin() {
     $('neu-sicher').hidden = false;
     $('neu-ja').focus();
   });
-  $('neu-abbrechen').addEventListener('click', () => {
+  const abbrechen = () => {
     $('neu-sicher').hidden = true;
     $('wahl').hidden = false;
     $('uebernahme-hinweis').hidden = false;
     $('neu-starten').focus();
-  });
+  };
+  $('neu-abbrechen').addEventListener('click', abbrechen);
+  // Escape bricht die Rückfrage ab wie "Abbrechen"
+  $('neu-sicher').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); abbrechen(); } });
   $('neu-ja').addEventListener('click', () => waehle('nein'));
   $('uebernahme-weiter').addEventListener('click', () => weiter());
 }
@@ -338,10 +344,14 @@ function richteFirmaEin() {
   });
   // Ohne Firmendaten geht es trotzdem weiter: die Karte „Einrichtung“ auf dem Dashboard erinnert daran.
   $('firma-spaeter').addEventListener('click', () => weiter());
-  $('klein-info-knopf').addEventListener('click', () => {
-    const tipp = $('klein-info');
-    tipp.hidden = !tipp.hidden;
-    $('klein-info-knopf').setAttribute('aria-expanded', String(!tipp.hidden));
+  const zeigeTipp = (an) => {
+    $('klein-info').hidden = !an;
+    $('klein-info-knopf').setAttribute('aria-expanded', String(an));
+  };
+  $('klein-info-knopf').addEventListener('click', () => zeigeTipp($('klein-info').hidden));
+  // Escape schließt die Erklärung wieder, der Fokus bleibt am Knopf
+  $('klein-info-knopf').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !$('klein-info').hidden) { ev.preventDefault(); zeigeTipp(false); }
   });
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
