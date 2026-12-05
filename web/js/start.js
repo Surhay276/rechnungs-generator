@@ -159,6 +159,7 @@ export function initStart(app) {
     section.classList.add('is-animiert');
     section.hidden = false;
     root.classList.add('view-start');
+    root.classList.remove('start-laedt'); // boot.js: bis hierher unsichtbar, damit beim Laden nichts springt
     merke('start');
     $('#scroller').scrollTo?.({ top: 0 });
   }
@@ -167,7 +168,7 @@ export function initStart(app) {
   function zeigeEditor(ziel) {
     const warStart = root.classList.contains('view-start');
     section.hidden = true;
-    root.classList.remove('view-start');
+    root.classList.remove('view-start', 'start-laedt');
     merke('editor');
     $('#scroller').scrollTo?.({ top: 0 });
     if (warStart || ziel) fokus(ziel instanceof HTMLElement ? ziel : $('#doc-title'));

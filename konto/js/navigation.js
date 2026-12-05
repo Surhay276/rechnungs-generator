@@ -287,6 +287,28 @@ function baueSprunglink() {
   document.body.prepend(sprung);
 }
 
+// ---------- Runder Knopf „Neue Rechnung“ (Handy) ----------
+// Beim Herunterscrollen ausblenden (wie in Material-Apps), beim Hochscrollen, ganz oben und am Seitenende zeigen.
+// So liegt er nicht dauerhaft über „Weiter“ oder „Alle ansehen“ am rechten Rand der Karten.
+function verdrahteFab(fab) {
+  let letzte = scrollY;
+  let geplant = false;
+  const pruefe = () => {
+    geplant = false;
+    const y = scrollY;
+    const unten = innerHeight + y >= document.documentElement.scrollHeight - 8;
+    if (y < 80 || unten || y < letzte - 8) fab.classList.remove('ist-weg');
+    else if (y > letzte + 8) fab.classList.add('ist-weg');
+    else return; // kleine Bewegung: Stand und Bezugspunkt behalten
+    letzte = y;
+  };
+  addEventListener('scroll', () => {
+    if (geplant) return;
+    geplant = true;
+    requestAnimationFrame(pruefe);
+  }, { passive: true });
+}
+
 export function baueNavigation() {
   if (teile) return teile;
   let nav = document.getElementById('k-nav');
@@ -307,6 +329,7 @@ export function baueNavigation() {
   teile = { nav, leiste, tabs, mehr, fab, blatt, slot };
 
   verdrahteBlatt();
+  verdrahteFab(fab);
   platziereSlot();
   matchMedia(BREIT).addEventListener('change', platziereSlot);
 

@@ -625,7 +625,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   html { scroll-padding: 0; }
   .scroller { scroll-padding-top: 72px; scroll-padding-bottom: 16px; }
 
-  .topbar { position: static; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title actions" "steps steps"; padding: 10px 16px 8px; gap: 8px 12px; }
+  .topbar { position: static; grid-template-columns: minmax(0, auto) 1fr; grid-template-areas: "title actions" "steps steps"; padding: 10px 16px 8px; gap: 8px 12px; }
   .topbar-title { grid-area: title; }
   .topbar-actions { grid-area: actions; }
   .stepper { grid-area: steps; justify-content: space-between; gap: 0; }
@@ -1034,7 +1034,14 @@ a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: unde
 html.view-start #start[hidden] { display: block !important; }
 html.view-start .stepper, html.view-start .view-switch, html.view-start main.layout, html.view-start .sumbar,
 html.view-start .topbar-title > div, html.view-start #open-start { display: none !important; }
-html.view-start .topbar { grid-template-columns: minmax(0, 1fr) auto; }
+/* Aktionen in der Spalte, die den Rest füllt (rechtsbündig): Knöpfe, die die Cloud-Brücke später vorn einfügt,
+   schieben weder die Leiste noch die vorhandenen Knöpfe (kein Layout-Sprung). Titel nur so breit wie nötig. */
+html.view-start .topbar { grid-template-columns: minmax(0, auto) 1fr; }
+/* Bis start.js die Startseite einmal gezeichnet hat (boot.js setzt html.start-laedt), Inhalt und Fußzeile
+   unsichtbar halten: sonst springt die Fußzeile, wenn Liste, Konto-Zeile und Einrichtung erscheinen.
+   Ohne Skript (Fehler) zeigt die Animation beides nach spätestens 1,5 s trotzdem. */
+html.start-laedt #start, html.start-laedt .footer { visibility: hidden; animation: start-zeigen 0s 1.5s forwards; }
+@keyframes start-zeigen { to { visibility: visible; } }
 html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.015em; }
 .start-btn { color: var(--text-2); padding: 0 10px 0 6px; gap: 4px; }
 .start-btn .icon { width: 18px; height: 18px; }

@@ -157,9 +157,7 @@ td.a-zahl { color: var(--text); }
   .a-sprache span { min-height: 44px; padding: 0 14px; }
   .a-luecke-form .k-eingabe { min-height: 44px; font-size: 16px; }
   .a-protokoll-kopf { min-height: 44px; }
-  /* Kopierknopf bleibt optisch klein, die Trefferfläche wächst */
-  .a-kopieren { position: relative; }
-  .a-kopieren::after { content: ""; position: absolute; inset: -8px; }
+  /* Kopierknopf bleibt optisch klein, die Trefferfläche wächst (konto.css, --k-ziel) */
 }
 
 /* Galaxy Fold zugeklappt (280 px): alles untereinander, nichts breiter als der Bildschirm */
