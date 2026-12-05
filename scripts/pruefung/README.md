@@ -59,11 +59,8 @@ benutzt (das Skript bricht dort ab).
 
 ## Seiten
 
-App (ohne Anmeldung, frischer Speicher): `app-gast-onboarding` (Willkommensseite beim ersten Besuch), `app-gast-zustimmung`
-(„Ohne Konto weiter“ ohne Haken: Fehlermeldung zur Datenschutz-Zustimmung), `app-gast-firma` (Zustimmung per Klick,
-dann Schritt „Firmendaten“), `app-start` (Startseite: Zustimmung, „Ohne Konto weiter“, Firmendaten „Später“), dann über
-„Neue Rechnung“ in den Editor: `app-schritt1`, `app-schritt2`, `app-schritt3`, `app-vorschau`, `app-einstellungen`,
-`app-archiv`; dazu `app-angemeldet` (Startseite mit Cloud-Brücke). Vor der Prüfung wartet der Rundgang, bis kurze
+App (nur mit Anmeldung, öffnet direkt im Editor): `app-schritt1`, `app-schritt2`, `app-schritt3`, `app-vorschau`,
+`app-archiv`. Vor der Prüfung wartet der Rundgang, bis kurze
 Meldungen (Toast „RE-… angelegt“) verschwunden sind. Konto ohne Anmeldung: `anmelden`,
 `registrieren`, `passwort-vergessen`, `passwort-neu`, `bestaetigen` (ungültiger Token), `einladung` (echter Token
 aus den Testdaten). Angemeldet: `konto-uebersicht`, `konto-willkommen`, `konto-rechnungen`, `konto-angebote`,

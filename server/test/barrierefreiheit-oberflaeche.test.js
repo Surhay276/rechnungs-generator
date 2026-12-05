@@ -22,13 +22,10 @@ test('App: Sprache Deutsch, Sprunglink als erstes fokussierbares Element, Ziel v
   assert.match(body, />Zum Inhalt</);
 });
 
-test('App: Startseite hat Hauptbereich und genau eine h1, Unterüberschriften h2', () => {
-  assert.match(index, /<section id="start"[^>]*role="main"/);
-  assert.match(index, /<h1 id="start-titel" tabindex="-1">/);
-  assert.match(index, /<h2 id="start-erste-titel">/);
-  assert.match(index, /<h2 id="start-letzte-titel">/);
-  assert.doesNotMatch(index, /<h3 id="start-/);
-  assert.match(stil, /\.start-kopf h1 \{/);
+test('App: Editor ist der Hauptbereich mit genau einer h1, keine Gast-Startseite', () => {
+  assert.doesNotMatch(index, /<section id="start"/);
+  assert.equal(index.match(/<h1\b/g).length, 1);
+  assert.match(index, /<h1 id="doc-title" tabindex="-1">/);
 });
 
 test('App: Name des Zurück-Knopfs enthält den sichtbaren Text (WCAG 2.5.3)', () => {
@@ -55,7 +52,7 @@ test('App: Schalter aus mit 3 : 1, Abstand zu festen Leisten', () => {
 });
 
 test('App: weiches Scrollen nur ohne „Bewegung reduzieren“', () => {
-  for (const datei of ['settings-panel.js', 'app.js']) {
+  for (const datei of ['address.js', 'app.js']) {
     const quelle = lies('web', 'js', datei);
     for (const m of quelle.matchAll(/scrollIntoView\(\{[^}]*\}/g)) {
       if (/smooth/.test(m[0])) assert.match(m[0], /prefersReducedMotion\(\)/, `${datei}: ${m[0]}`);

@@ -55,7 +55,6 @@ export async function saveOriginal(record) {
 }
 
 export const getOriginal = (id) => tx('readonly', (s) => s.get(id));
-export const allOriginals = () => tx('readonly', (s) => s.getAll());
 
 /** Prüft, ob ein Original noch unverändert ist (Prüfsumme). */
 export async function verifyOriginal(record) {
