@@ -141,3 +141,121 @@ export function nurLesenHinweisAutomatisch() {
   pruefe(document.documentElement.dataset.rolle);
   document.addEventListener('konto:firma', (e) => pruefe(e.detail?.rolle));
 }
+
+// ---------- Toast (Notification nach Untitled UI) ----------
+// Eine schwebende Meldung zur Zeit: weiße Karte mit Featured Icon (wie .k-hinweis & Co.), Schatten lg,
+// Schließen-X. Desktop unten rechts, Handy unten über volle Breite (über der Tab-Leiste).
+// Der Bereich ist ein aria-live-Bereich und bleibt im DOM, damit Screenreader jede neue Meldung ansagen.
+
+let toastZeit;
+/**
+ * Kurze Meldung schwebend zeigen.
+ * @param {string} text
+ * @param {{ art?: 'erfolg'|'hinweis'|'warnung'|'fehler', titel?: string, link?: { text: string, href: string, neu?: boolean }, dauer?: number }} [o]
+ *   dauer in ms; 0 = bleibt, bis man sie schließt (z. B. offline)
+ */
+export function zeigeToast(text, { art = 'erfolg', titel = '', link = null, dauer = art === 'fehler' ? 7000 : 4000 } = {}) {
+  let bereich = document.getElementById('k-toast');
+  if (!bereich) {
+    bereich = document.createElement('div');
+    bereich.setAttribute('id', 'k-toast');
+    bereich.className = 'k-toast-bereich';
+    bereich.setAttribute('role', 'status');
+    bereich.setAttribute('aria-live', 'polite');
+    document.body.append(bereich);
+  }
+  clearTimeout(toastZeit);
+  if (!text) { bereich.replaceChildren(); return; }
+  const karte = document.createElement('div');
+  karte.className = `k-toast k-${art}`;
+  if (titel) {
+    const t = document.createElement('strong');
+    t.className = 'k-meldung-titel';
+    t.textContent = titel;
+    karte.append(t);
+  }
+  const s = document.createElement('span');
+  s.textContent = text;
+  karte.append(s);
+  if (link) {
+    const a = document.createElement('a');
+    a.className = 'k-link';
+    a.href = link.href;
+    if (link.neu) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.textContent = link.text;
+    karte.append(a);
+  }
+  const zu = document.createElement('button');
+  zu.type = 'button';
+  zu.className = 'k-toast-zu';
+  zu.setAttribute('aria-label', 'Schließen');
+  zu.append(ikon('x'));
+  const weg = () => {
+    karte.classList.add('ist-weg');
+    setTimeout(() => karte.remove(), 200);
+  };
+  zu.addEventListener('click', weg);
+  karte.append(zu);
+  bereich.replaceChildren(karte);
+  if (dauer > 0) toastZeit = setTimeout(weg, dauer);
+}
+
+/** Offline und wieder online als Toast melden (einmal je Seite einschalten). */
+export function verbindungMelden() {
+  if (verbindungMelden.an) return;
+  verbindungMelden.an = true;
+  addEventListener('offline', () => zeigeToast('Ohne Internet wird nichts gespeichert. Sobald du wieder online bist, geht es weiter.', { art: 'warnung', titel: 'Keine Verbindung', dauer: 0 }));
+  addEventListener('online', () => zeigeToast('Du bist wieder online.', { art: 'erfolg' }));
+}
+
+// ---------- Bestätigungsdialog (Modal nach Untitled UI) ----------
+/**
+ * Kurze Rückfrage mit Featured Icon, Titel, einem Satz und zwei gleich breiten Knöpfen.
+ * Bei gefahr: rotes Icon und roter Knopf. Fokus startet auf „Abbrechen“.
+ * @param {{ titel: string, text: string, ja: string, nein?: string, gefahr?: boolean, ikon?: string }} o
+ * @returns {Promise<boolean>} true bei Bestätigung
+ */
+export function frage({ titel, text, ja, nein = 'Abbrechen', gefahr = false, ikon: name = gefahr ? 'trash' : 'info' }) {
+  return new Promise((fertig) => {
+    let d = document.getElementById('k-frage');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.setAttribute('id', 'k-frage');
+      d.className = 'k-frage';
+      d.setAttribute('aria-labelledby', 'k-frage-titel');
+      d.setAttribute('aria-describedby', 'k-frage-text');
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      document.body.append(d);
+    }
+    const zeichen = document.createElement('span');
+    zeichen.className = `k-featured k-featured--lg${gefahr ? ' k-featured--fehler' : ''}`;
+    zeichen.setAttribute('aria-hidden', 'true');
+    zeichen.append(ikon(name));
+    const h = document.createElement('h2');
+    h.id = 'k-frage-titel';
+    h.className = 'k-frage-titel';
+    h.textContent = titel;
+    const p = document.createElement('p');
+    p.id = 'k-frage-text';
+    p.className = 'k-frage-text';
+    p.textContent = text;
+    const neinK = document.createElement('button');
+    neinK.type = 'button';
+    neinK.className = 'k-knopf k-knopf--zweit';
+    neinK.textContent = nein;
+    const jaK = document.createElement('button');
+    jaK.type = 'button';
+    jaK.className = `k-knopf${gefahr ? ' k-knopf--gefahr' : ''}`;
+    jaK.textContent = ja;
+    const knoepfe = document.createElement('div');
+    knoepfe.className = 'k-frage-knoepfe';
+    knoepfe.append(neinK, jaK);
+    d.replaceChildren(zeichen, h, p, knoepfe);
+    let ergebnis = false;
+    neinK.addEventListener('click', () => d.close());
+    jaK.addEventListener('click', () => { ergebnis = true; d.close(); });
+    d.addEventListener('close', () => fertig(ergebnis), { once: true });
+    if (!d.open) { try { d.showModal(); } catch { d.setAttribute('open', ''); } }
+    neinK.focus();
+  });
+}

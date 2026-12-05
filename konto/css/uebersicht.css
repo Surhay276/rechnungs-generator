@@ -11,7 +11,7 @@
 
 /* Bestätigung */
 .u-bestaetigen { flex-direction: column; align-items: stretch; }
-.u-bestaetigen::before { display: none; } /* ruhig: der fette Satz reicht als Überschrift */
+
 .u-bestaetigen p { color: var(--text-2); }
 .u-bestaetigen strong { color: var(--text); }
 

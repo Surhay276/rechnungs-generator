@@ -19,7 +19,7 @@ import { sendenUrl, nimmHinweis } from './senden-logik.js';
 import { ikon } from './ikonen.js';
 import { ich as ladeIch } from './navigation.js';
 import { ladeMitCache, hatCache, kontoGewechselt } from './zwischenspeicher.js';
-import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch, zeigeToast } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
 function el(tag, eigenschaften = {}, kinder = []) {
@@ -42,18 +42,8 @@ const zustand = { rechnungen: [], filter: 'alle', suche: '', einstellungen: null
 const zurAnmeldung = () => geheZurAnmeldung();
 
 // ---------- kurze Meldung unten (ruhig, kein farbiger Balken) ----------
-let meldungZeit;
-function melde(textInhalt) {
-  const m = $('meldung');
-  m.textContent = textInhalt;
-  m.hidden = false;
-  m.classList.remove('ist-weg');
-  clearTimeout(meldungZeit);
-  meldungZeit = setTimeout(() => {
-    m.classList.add('ist-weg');
-    meldungZeit = setTimeout(() => { m.hidden = true; m.textContent = ''; }, 250);
-  }, 3600);
-}
+/** Kurze Meldung als Toast (zustaende.js). */
+const melde = (textInhalt, art) => zeigeToast(textInhalt, { art });
 
 // ---------- Aktionsmenü ----------
 let offenesMenue = null;
@@ -318,7 +308,7 @@ async function pausiere(r, pausiert) {
     await ladeListe();
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
-    melde(fehlerText(err));
+    melde(fehlerText(err), 'fehler');
   }
 }
 

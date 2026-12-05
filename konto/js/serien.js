@@ -130,7 +130,7 @@ async function jetztErstellen(s, knopf) {
       await lade();
       hebeHervor(s.id);
       const link = id ? { href: ROUTEN.editorRechnung(id), text: 'Im Editor öffnen' } : null;
-      if (antwort?.fehlt) meldung('Als Entwurf erstellt, weil noch etwas fehlt. Ergänz es im Editor.', link, 10000);
+      if (antwort?.fehlt) meldung('Als Entwurf erstellt, weil noch etwas fehlt. Ergänz es im Editor.', link, 10000, 'warnung');
       else meldung('Rechnung erstellt.', link, 7000);
     } catch (err) {
       if (!istAbgemeldet(err, SEITE)) zeigeFehlerMeldung(err);

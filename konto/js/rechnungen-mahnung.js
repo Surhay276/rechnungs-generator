@@ -178,7 +178,7 @@ export async function pausiereMahnungen(r, pausiert) {
     await seite.nachAenderung();
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { seite.abgemeldet(); return; }
-    seite.melde(fehlerArt(err) === 'plan' ? 'Mahnungen gibt es mit Saldwell Pro.' : fehlerText(err));
+    seite.melde(fehlerArt(err) === 'plan' ? 'Mahnungen gibt es mit Saldwell Pro.' : fehlerText(err), fehlerArt(err) === 'plan' ? 'hinweis' : 'fehler');
   }
 }
 

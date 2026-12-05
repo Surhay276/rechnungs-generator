@@ -2,10 +2,10 @@
  * Seitenfenster „Rechnungen“: Liste aller Rechnungen mit Status, Download der Originale,
  * Duplizieren, Stornieren und Löschen von Entwürfen.
  */
-import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../../shared/invoice.js?v=53';
-import { $, el, icon, toast } from './ui.js?v=53';
-import { leererEntwurf } from './start-logik.js?v=53';
-import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=53';
+import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../../shared/invoice.js?v=54';
+import { $, el, icon, toast } from './ui.js?v=54';
+import { leererEntwurf } from './start-logik.js?v=54';
+import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=54';
 
 /** @param app  { openInvoice(id), resetEditor(), openDrawer(dialog), downloadPdf(inv), downloadXml(inv) } */
 export function initArchivePanel(app) {

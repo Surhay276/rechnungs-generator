@@ -180,13 +180,13 @@ async function loeschen(k) {
     if (err instanceof ApiFehler && err.status === 404) {
       if ($('bearbeiten').open) $('bearbeiten').close();
       await lade();
-      meldung('Der Kunde war schon gelöscht.');
+      meldung('Der Kunde war schon gelöscht.', null, 5000, 'hinweis');
       fokusNachLoeschen(Math.max(index, 0));
       return;
     }
     // Fehler: Bearbeiten bleibt offen, damit nichts verloren geht
     if ($('bearbeiten').open) $('kunde-meldung').textContent = fehlerText(err);
-    else meldung(fehlerText(err), null, 7000);
+    else meldung(fehlerText(err), null, 7000, 'fehler');
     return;
   }
   // Erst nach dem Erfolg schließen: Rückfrage ist schon zu, jetzt auch der Kunde darunter

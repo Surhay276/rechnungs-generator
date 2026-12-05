@@ -179,7 +179,7 @@
   .k-nav-fab:focus-visible { outline: none; box-shadow: var(--ring), var(--shadow-sm); }
 
   /* Kurze Meldungen der Seiten über die Tab-Leiste heben */
-  .k-seite--nav .r-meldung, .k-seite--nav .an-meldung { bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom) + 12px); }
+  .k-seite--nav .k-toast-bereich { bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom) + 12px); }
 }
 
 /* ---------- Blatt „Mehr“ ---------- */

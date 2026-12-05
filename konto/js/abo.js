@@ -5,7 +5,7 @@
 import { api } from './api.js';
 import { ikon } from './ikonen.js';
 import { baueNavigation, ich } from './navigation.js';
-import { zeigeFehler, freundlicherFehler } from './zustaende.js';
+import { zeigeFehler, freundlicherFehler, zeigeToast } from './zustaende.js';
 import {
   PFADE, mapAbo, planKarte, zahlungKarte, tarifKarten, bestellUebersicht, bestellung, sofortText, sicheresZiel, aboFehlerText,
   adresseLesen, weiterNachladen, NACHLADEN_MS, rechnungZeile, KNOPF_BESTELLEN, SEITE,
@@ -27,18 +27,8 @@ function el(tag, eigenschaften = {}, kinder = []) {
   return e;
 }
 
-let meldungZeit;
-function melde(text, dauer = 4200) {
-  const m = $('meldung');
-  m.textContent = text;
-  m.hidden = false;
-  m.classList.remove('ist-weg');
-  clearTimeout(meldungZeit);
-  meldungZeit = setTimeout(() => {
-    m.classList.add('ist-weg');
-    meldungZeit = setTimeout(() => { m.hidden = true; m.textContent = ''; }, 250);
-  }, dauer);
-}
+/** Kurze Meldung als Toast (zustaende.js). */
+const melde = (text, dauer = 4200, art = 'erfolg') => zeigeToast(text, { dauer, art });
 
 function zeigeFehlerText(id, text) {
   const f = $(id);
@@ -264,7 +254,7 @@ async function nachZahlung() {
     await warte(NACHLADEN_MS);
     try { await laden(); } catch { /* nächster Versuch */ }
   }
-  melde(zustand.stand.abo ? 'Dein Abo ist aktiv.' : 'Das dauert etwas länger. Lade die Seite gleich neu.', 6000);
+  melde(zustand.stand.abo ? 'Dein Abo ist aktiv.' : 'Das dauert etwas länger. Lade die Seite gleich neu.', 6000, zustand.stand.abo ? 'erfolg' : 'hinweis');
 }
 
 function verdrahte() {
@@ -313,7 +303,7 @@ async function start() {
 
   // Status aus der Adresse nur einmal zeigen
   if (adresse.status) history.replaceState(null, '', SEITE);
-  if (adresse.status === 'abbruch') melde('Bestellung abgebrochen. Es wurde nichts berechnet.');
+  if (adresse.status === 'abbruch') melde('Bestellung abgebrochen. Es wurde nichts berechnet.', 4200, 'hinweis');
   if (adresse.status === 'erfolg') { nachZahlung(); return; }
   // Aus einem Upgrade-Link: den Tarif zeigen (nicht gleich bestellen)
   if (adresse.plan) document.querySelector(`.ab-karte[data-plan="${adresse.plan}"]`)?.scrollIntoView({ block: 'nearest' });

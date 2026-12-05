@@ -150,7 +150,7 @@ async function umwandeln(a, knopfOderNull) {
       if (istAbgemeldet(err, SEITE)) return;
       if (err instanceof ApiFehler && err.status === 409 && err.code === 'already_converted') {
         rechnungId = rechnungIdAus(err.daten);
-        if (rechnungId) { meldung('Daraus gibt es schon eine Rechnung. Sie öffnet sich gleich.'); }
+        if (rechnungId) { meldung('Daraus gibt es schon eine Rechnung. Sie öffnet sich gleich.', null, 5000, 'hinweis'); }
         return;
       }
       zeigeFehlerMeldung(err);

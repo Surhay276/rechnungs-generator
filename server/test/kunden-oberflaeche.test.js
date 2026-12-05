@@ -335,7 +335,7 @@ function ersatzDom() {
   const neu = (tag) => {
     const e = {
       tagName: tag.toUpperCase(), kinder: [], attribute: {}, className: '', _text: '', offsetWidth: 0,
-      classList: { add() {}, remove() {}, toggle() {} },
+      classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {}, remove() {},
       setAttribute(k, v) { this.attribute[k] = String(v); if (k === 'id') knoten.set(String(v), this); },
       append(...k) { for (const x of k) this.kinder.push(typeof x === 'object' && x ? x : { _text: String(x), kinder: [] }); },
       replaceChildren(...k) { this.kinder = []; this.append(...k); },
@@ -346,7 +346,7 @@ function ersatzDom() {
   };
   return {
     document: {
-      createElement: neu, getElementById: (id) => knoten.get(id) ?? null, body: neu('body'),
+      createElement: neu, createElementNS: (ns, tag) => neu(tag), getElementById: (id) => knoten.get(id) ?? null, body: neu('body'),
       readyState: 'complete', querySelectorAll: () => [], addEventListener() {},
     },
   };
@@ -362,10 +362,11 @@ test('Meldung ohne Link: Text bleibt „Kunde gelöscht.“ ohne angehängtes �
   try {
     const { meldung } = await import('../../konto/js/angebote-ui.js');
     meldung('Kunde gelöscht.');
+    // Toast aus zustaende.js: Bereich (aria-live) > Karte mit Text und Schließen-Knopf
     const m = dom.document.body.kinder.at(-1);
-    assert.equal(m.attribute.id, 'an-meldung');
+    assert.equal(m.attribute.id, 'k-toast');
     assert.equal(m.textContent, 'Kunde gelöscht.');
-    assert.equal(m.kinder.length, 1);
+    assert.equal(m.kinder[0].kinder.length, 2);
     meldung('Gespeichert.', { href: '/x', text: 'Rechnung schreiben' });
     assert.equal(m.textContent, 'Gespeichert.Rechnung schreiben');
     for (const [t, l] of [['A', null], ['B', undefined]]) {

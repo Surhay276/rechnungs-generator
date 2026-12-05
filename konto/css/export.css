@@ -102,5 +102,5 @@
 }
 
 @media print {
-  .x-laden-zeile, #einstellungen-karte, .r-meldung { display: none; }
+  .x-laden-zeile, #einstellungen-karte, .k-toast-bereich { display: none; }
 }
