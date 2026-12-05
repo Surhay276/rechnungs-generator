@@ -11,8 +11,8 @@
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initGuestOnboarding.
  */
-import { fehlendeMindestangaben, mindestangabenVollstaendig } from '../../shared/firma-minimum.js?v=29';
-import { isLocked } from '../../shared/lock.js?v=29';
+import { fehlendeMindestangaben, mindestangabenVollstaendig } from '../../shared/firma-minimum.js?v=30';
+import { isLocked } from '../../shared/lock.js?v=30';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({
