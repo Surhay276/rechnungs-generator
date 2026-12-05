@@ -24,6 +24,7 @@ import { einrichtungPlugin } from './einrichtung/index.js';
 import { datenschutzPlugin } from './datenschutz/index.js';
 import { dashboardPlugin } from './dashboard/index.js';
 import { aboPlugin } from './abo/index.js';
+import { betriebRouten } from './betrieb/routen.js';
 import { timingSafeEqual } from 'node:crypto';
 import { kompressionHook } from './kompression.js';
 import { weiterleitungsZiel, STANDARD_ZWEITDOMAINS } from './lib/zweitdomain.js';
@@ -63,6 +64,7 @@ export function leseVersion(kandidaten) {
  * @param {string} [opts.appOrigin]  öffentliche Adresse, z. B. https://test.saldwell.com
  * @param {{aktiv: boolean}} [opts.archivSchutz] Ergebnis von schutzEinrichten (Trigger aktiv?)
  * @param {object} [opts.zeitplan]  Zeitplan der Plus-Funktionen (server/plus/zeitplan.js), von index.js
+ * @param {{token?: string, ordner?: string, sicherungErwartet?: boolean}} [opts.betrieb] für /api/intern/betrieb/* (server/betrieb/routen.js)
  * @param {string} [opts.zeitplanToken] Token für POST /api/intern/zeitplan (Cron von außen), aus ZEITPLAN_TOKEN
  * @param {boolean} [opts.konto]     false = Konto, Konto-Seiten, Daten und Import nicht registrieren
  *                                    (Tests, die ein einzelnes Plugin selbst registrieren)
@@ -232,6 +234,9 @@ export async function buildApp(opts = {}) {
   });
 
   app.get('/api/health', async () => ({ status: 'ok', version }));
+
+  // Überwachung von außen: Status und neueste Sicherung, nur mit BETRIEB_TOKEN (sonst 404)
+  await app.register(betriebRouten, { db, version, ...(opts.betrieb ?? {}) });
 
   app.get('/api/ready', async (request, reply) => {
     if (!db || typeof db.ping !== 'function') return { status: 'ok', db: 'not-configured' };

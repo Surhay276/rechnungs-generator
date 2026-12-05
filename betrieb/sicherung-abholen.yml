@@ -1,0 +1,166 @@
+name: Sicherung abholen
+
+# Einsatz: Diese Datei gehört NICHT ins öffentliche Repo rechnungs-generator. Kopiere sie in ein
+# privates Repo nach .github/workflows/sicherung-abholen.yml und lege dort die Secrets an:
+#   BETRIEB_TOKEN_APP, BETRIEB_TOKEN_TEST   (wie BETRIEB_TOKEN der jeweiligen Umgebung in hPanel)
+#   SICHERUNG_SCHLUESSEL_TEST               (nur Test-Umgebung, für die Wiederherstellungsprobe)
+# Der Produktionsschlüssel kommt nie zu GitHub: die Produktions-Sicherung wird nur abgeholt,
+# der Kopf geprüft und verschlüsselt als Artefakt (30 Tage) gespeichert.
+# Fehlt ein Secret, wird der Schritt übersprungen. Schlägt ein Lauf fehl, mailt GitHub dem Inhaber.
+on:
+  schedule:
+    - cron: "40 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  abholen:
+    name: Sicherung abholen (${{ matrix.umgebung }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - umgebung: app
+            url: https://app.saldwell.com
+            token_secret: BETRIEB_TOKEN_APP
+          - umgebung: test
+            url: https://test.saldwell.com
+            token_secret: BETRIEB_TOKEN_TEST
+    env:
+      # Je Umgebung ihr eigenes Secret (kein Rückfall auf das andere Token)
+      TOKEN: ${{ secrets[matrix.token_secret] }}
+      URL: ${{ matrix.url }}
+    steps:
+      - name: Token vorhanden?
+        id: token
+        run: |
+          if [ -n "$TOKEN" ]; then echo "da=1" >> "$GITHUB_OUTPUT"; else echo "Kein Token für ${{ matrix.umgebung }}, übersprungen."; fi
+
+      - name: Status prüfen
+        if: steps.token.outputs.da == '1'
+        run: |
+          curl -sS --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
+            -H "Authorization: Bearer $TOKEN" -o status.json "$URL/api/intern/betrieb/status"
+          cat status.json; echo
+          node -e '
+            const s = JSON.parse(require("fs").readFileSync("status.json", "utf8"));
+            if (s.sicherungAktuell !== true) { console.error("Sicherung fehlt oder ist zu alt"); process.exit(1); }
+          '
+
+      - name: Sicherung laden und Kopf prüfen
+        if: steps.token.outputs.da == '1'
+        run: |
+          mkdir -p sicherung
+          curl -fsS --retry 3 --retry-delay 30 --retry-all-errors --max-time 900 \
+            -H "Authorization: Bearer $TOKEN" -D kopf.txt -o sicherung/sicherung.sql.gz.enc "$URL/api/intern/betrieb/sicherung"
+          # Dateiname vom Server übernehmen (nur das erlaubte Muster)
+          name=$(grep -i '^content-disposition:' kopf.txt | grep -o 'saldwell-[0-9]\{8\}-[0-9]\{6\}\.sql\.gz\.enc' || true)
+          [ -n "$name" ] && mv sicherung/sicherung.sql.gz.enc "sicherung/$name"
+          datei=$(ls sicherung/*.enc)
+          if [ "$(head -c 9 "$datei")" != "SALDSICH1" ]; then
+            echo "Kopf passt nicht: keine Saldwell-Sicherung" >&2
+            exit 1
+          fi
+          echo "Geladen: $(basename "$datei"), $(stat -c %s "$datei") Byte"
+          echo "DATUM=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+
+      - name: Als Artefakt speichern (verschlüsselt)
+        if: steps.token.outputs.da == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sicherung-${{ matrix.umgebung }}-${{ env.DATUM }}
+          path: sicherung/
+          retention-days: 30
+          if-no-files-found: error
+
+  probe:
+    name: Wiederherstellungsprobe (test)
+    needs: abholen
+    # Auch wenn die Produktions-Abholung scheitert, die Test-Probe trotzdem laufen lassen
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Nur Testwerte für den Wegwerf-Container dieses Jobs
+    env:
+      SICHERUNG_SCHLUESSEL: ${{ secrets.SICHERUNG_SCHLUESSEL_TEST }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: probe-root-nur-fuer-test
+      DB_NAME: saldwell_probe
+    services:
+      mysql:
+        image: mysql:8.0.40
+        env:
+          MYSQL_ROOT_PASSWORD: probe-root-nur-fuer-test
+          MYSQL_DATABASE: saldwell_probe
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -u root -pprobe-root-nur-fuer-test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - name: Schlüssel vorhanden?
+        id: schluessel
+        run: |
+          if [ -n "$SICHERUNG_SCHLUESSEL" ]; then echo "da=1" >> "$GITHUB_OUTPUT"; else echo "SICHERUNG_SCHLUESSEL_TEST fehlt, Probe übersprungen."; fi
+
+      - name: Sicherung der Test-Umgebung holen
+        id: artefakt
+        if: steps.schluessel.outputs.da == '1'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: sicherung-test-*
+          path: sicherung
+          merge-multiple: true
+
+      - name: Keine Test-Sicherung (Token fehlt)?
+        id: datei
+        if: steps.schluessel.outputs.da == '1'
+        run: |
+          datei=$(ls sicherung/*.enc 2>/dev/null | head -n 1 || true)
+          if [ -z "$datei" ]; then echo "Keine Test-Sicherung geladen, Probe übersprungen."; exit 0; fi
+          echo "pfad=$datei" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.datei.outputs.pfad != ''
+        with:
+          repository: Surhay276/rechnungs-generator
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.datei.outputs.pfad != ''
+        with:
+          node-version: 22
+      - name: Abhängigkeiten
+        if: steps.datei.outputs.pfad != ''
+        working-directory: app
+        run: npm ci --omit=dev
+
+      # Mit Binärlog dürfen sonst nur SUPER-Nutzer Trigger anlegen (GoBD-Schutz)
+      - name: Trigger erlauben
+        if: steps.datei.outputs.pfad != ''
+        run: mysql -h 127.0.0.1 -u root -p"$DB_PASSWORD" -e "SET GLOBAL log_bin_trust_function_creators = 1"
+
+      - name: Zurückspielen in leere Datenbank
+        if: steps.datei.outputs.pfad != ''
+        working-directory: app
+        run: node scripts/sicherung-zurueckspielen.mjs "$GITHUB_WORKSPACE/${{ steps.datei.outputs.pfad }}"
+
+      # Nur Zahlen ausgeben, keine Inhalte
+      - name: Zeilen prüfen
+        if: steps.datei.outputs.pfad != ''
+        run: |
+          q() { mysql -h 127.0.0.1 -u root -p"$DB_PASSWORD" -N -B "$DB_NAME" -e "$1"; }
+          nutzer=$(q "SELECT COUNT(*) FROM users")
+          migrationen=$(q "SELECT COUNT(*) FROM schema_migrations")
+          echo "Nutzer: $nutzer, Migrationen: $migrationen"
+          [ "$nutzer" -gt 0 ] || { echo "Keine Nutzer zurückgespielt" >&2; exit 1; }
+          [ "$migrationen" -gt 0 ] || { echo "schema_migrations fehlt oder ist leer" >&2; exit 1; }

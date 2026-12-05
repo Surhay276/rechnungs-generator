@@ -14,6 +14,7 @@ import { mahnungenLauf } from './mahnung/index.js';
 import { testphaseLauf } from './abo/testphase.js';
 import { katalogBeimStart } from './abo/katalog-start.js';
 import { basiszinsHinweis } from './mahnung/zinsen.js';
+import { sicherungLauf, STANDARD_ORDNER } from './betrieb/sicherung.js';
 
 async function main() {
   ladeEnvDatei();
@@ -55,6 +56,7 @@ async function main() {
         { name: 'erinnerungen', lauf: (pool, ctx) => erinnerungenLauf(pool, { ...ctx, mailer }) },
         { name: 'mahnungen', lauf: (pool, ctx) => mahnungenLauf(pool, { ...ctx, mailer }) },
         { name: 'testphase', lauf: (pool, ctx) => testphaseLauf(pool, { ...ctx, mailer, appOrigin: config.appOrigin }) },
+        { name: 'sicherung', lauf: (pool, ctx) => sicherungLauf(pool, ctx) },
       ],
     });
   }
@@ -62,6 +64,11 @@ async function main() {
   const app = await buildApp({
     production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin, zweitdomains: config.zweitdomains, archivSchutz,
     zeitplan, zeitplanToken: process.env.ZEITPLAN_TOKEN ?? '',
+    betrieb: {
+      token: process.env.BETRIEB_TOKEN ?? '',
+      ordner: process.env.SICHERUNG_ORDNER || STANDARD_ORDNER,
+      sicherungErwartet: Boolean(process.env.SICHERUNG_SCHLUESSEL) && process.env.SICHERUNG_AUS !== '1',
+    },
   });
   if (zeitplan) {
     zeitplan.start();

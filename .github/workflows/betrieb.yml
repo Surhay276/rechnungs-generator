@@ -1,0 +1,64 @@
+name: Betrieb
+
+# Überwachung von außen: Erreichbarkeit alle 30 Minuten, Sicherungsstatus täglich.
+# Schlägt ein Lauf fehl, mailt GitHub dem Inhaber. Dieses Repo ist öffentlich: hier werden
+# keine Sicherungen geladen und keine Artefakte abgelegt (das macht betrieb/sicherung-abholen.yml
+# in einem privaten Repo).
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+    - cron: "40 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  erreichbar:
+    name: Erreichbarkeit (/api/ready)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        url: [https://app.saldwell.com, https://test.saldwell.com]
+    steps:
+      - name: Bereit?
+        run: curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 20 "${{ matrix.url }}/api/ready"
+
+  sicherung-status:
+    name: Sicherungsstatus
+    # Täglicher Lauf oder von Hand; nicht bei jedem 30-Minuten-Lauf
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '40 3 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - umgebung: app
+            url: https://app.saldwell.com
+            token_secret: BETRIEB_TOKEN_APP
+          - umgebung: test
+            url: https://test.saldwell.com
+            token_secret: BETRIEB_TOKEN_TEST
+    env:
+      # Je Umgebung ihr eigenes Secret (kein Rückfall auf das andere Token)
+      TOKEN: ${{ secrets[matrix.token_secret] }}
+      URL: ${{ matrix.url }}
+    steps:
+      - name: Status abfragen
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "Kein Token für diese Umgebung gesetzt, Prüfung übersprungen."
+            exit 0
+          fi
+          # Ohne -f: bei 503 kommt der Text trotzdem an, ausgewertet wird sicherungAktuell
+          curl -sS --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
+            -H "Authorization: Bearer $TOKEN" -o status.json "$URL/api/intern/betrieb/status"
+          cat status.json; echo
+          node -e '
+            const s = JSON.parse(require("fs").readFileSync("status.json", "utf8"));
+            if (s.db === "unavailable") { console.error("Datenbank nicht erreichbar"); process.exit(1); }
+            if (s.sicherungAktuell !== true) { console.error("Sicherung fehlt oder ist zu alt"); process.exit(1); }
+          '

@@ -98,6 +98,12 @@ test('CSRF: schreibende API-Anfragen nur vom eigenen Origin', async (t) => {
   assert.equal((await post({ origin: 'http://localhost:3101' })).statusCode, 200);
   assert.equal((await post({ referer: 'http://localhost:3101/konto/' })).statusCode, 200);
   assert.equal((await post({ origin: 'http://localhost:80' })).statusCode, 200); // eigener Host
+  // Kodierter Pfad erreicht dieselbe Route und darf die Prüfung nicht umgehen
+  for (const url of ['/%61pi/__schreiben', '/%61%70%69/__schreiben']) {
+    res = await app.inject({ method: 'POST', url, payload: {} });
+    assert.equal(res.statusCode, 403, url);
+    assert.equal(res.json().code, 'csrf');
+  }
   // GET bleibt frei
   assert.equal((await app.inject('/api/health')).statusCode, 200);
 });

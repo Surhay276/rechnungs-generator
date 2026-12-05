@@ -73,6 +73,9 @@ jobs:
       # MySQL mit Binärlog: ohne diese Einstellung dürfen nur SUPER-Nutzer Trigger anlegen (GoBD-Schutz, server/archiv/schutz.js)
       - name: Trigger für den Testnutzer erlauben
         run: mysql -h 127.0.0.1 -u root -pci-root-nur-fuer-test -e "SET GLOBAL log_bin_trust_function_creators = 1"
+      # Sicherungstest (server/db/test/sicherung.test.js) spielt in eine zweite, frische Datenbank zurück
+      - name: Zweite Datenbank für den Sicherungstest erlauben
+        run: mysql -h 127.0.0.1 -u root -pci-root-nur-fuer-test -e "GRANT ALL PRIVILEGES ON \`saldwell_ci_zurueck\`.* TO 'saldwell_ci'@'%'"
       - name: Migrationen ausführen
         run: npm run db:migrate
       - name: Migrationen erneut ausführen (muss idempotent sein)
