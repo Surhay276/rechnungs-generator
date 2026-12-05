@@ -275,7 +275,10 @@ async function pausiere(r, pausiert) {
 }
 
 // Filter und Suche
+// ?filter=offen|ueberfaellig|bezahlt (Kacheln der Übersicht) wählt den Filter vor
+const startFilter = new URLSearchParams(location.search).get('filter');
 for (const radio of document.querySelectorAll('input[name="filter"]')) {
+  if (radio.value === startFilter) { radio.checked = true; zustand.filter = startFilter; }
   radio.addEventListener('change', () => { zustand.filter = radio.value; zeigeListe(); });
 }
 let sucheZeit;

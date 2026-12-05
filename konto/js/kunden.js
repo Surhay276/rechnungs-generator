@@ -1,0 +1,259 @@
+// Kunden im Konto (konto/kunden.html): Liste mit Suche, anlegen, bearbeiten, löschen und
+// „Rechnung schreiben“ (Editor mit ?kunde=<id>, ausgewertet von cloud-bruecke.js).
+// Gleiche Felder wie der Kundenbereich im Editor (emptyCustomer in web/js/store.js).
+// Logik ohne DOM: kunden-logik.js. Ausgabe ins DOM nur über textContent (strenge CSP).
+import { api, ApiFehler } from './api.js';
+import { ich } from './navigation.js';
+import {
+  ROUTEN, mapKunden, filtereKunden, initialen, ortZeile, anzahlText, pruefeKunde, kundeZuBody, neueId,
+  grenzeHinweis, fehlerText,
+} from './kunden-logik.js';
+import { countryOptions, countryName } from '../../shared/tax.js';
+import {
+  $, el, ikon, IKON, istAbgemeldet, zurAnmeldung, frage, meldung, oeffneDialog, mitLadekreis,
+} from './angebote-ui.js';
+
+const SEITE = ROUTEN.seite;
+const FELDER = ['name', 'street', 'zip', 'city', 'country', 'email', 'vatId', 'reference', 'isPublic'];
+const MIT_HINWEIS = ['name', 'street', 'zip', 'city', 'email', 'vatId', 'reference'];
+
+let kunden = [];
+let ersteAnzeige = true;
+let nurLesen = false;
+
+// ---------- Liste ----------
+// Ruhige Zeile wie eine Kontaktliste: Ein Tipp auf die Zeile öffnet den Kunden (der Knopf am
+// Namen deckt per ::after die ganze Zeile ab), daneben nur der Textlink „Rechnung schreiben“.
+// Löschen steht im Dialog. Steuerberater sehen die Zeile nur lesend, ohne Knopf.
+function zeile(k, i) {
+  const d = k.data;
+  const name = d.name || 'Ohne Namen';
+  const ort = ortZeile(d, countryName);
+  let nameEl;
+  if (nurLesen) {
+    nameEl = el('span', { klasse: 'ku-name', text: name });
+  } else {
+    nameEl = el('button', {
+      type: 'button', klasse: 'ku-name ku-oeffnen', 'aria-label': `Kunde ${name} bearbeiten`,
+    }, [el('span', { text: name })]);
+    nameEl.addEventListener('click', () => oeffneFormular(k));
+  }
+  const schreiben = el('a', {
+    klasse: 'k-link ku-schreiben', href: ROUTEN.rechnungSchreiben(k.id),
+    'aria-label': `Rechnung an ${name} schreiben`, 'data-schreibt': '',
+  }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung schreiben' })]);
+
+  const li = el('li', { klasse: `ku-zeile${nurLesen ? '' : ' ist-klickbar'}${ersteAnzeige ? ' ist-ein' : ''}`, 'data-id': k.id }, [
+    el('span', { klasse: 'ku-zeichen', 'aria-hidden': 'true', text: initialen(d.name) }),
+    el('div', { klasse: 'ku-info' }, [
+      nameEl,
+      d.isPublic ? el('span', { klasse: 'an-chip ku-chip', text: 'Behörde' }) : null,
+    ]),
+    el('span', { klasse: `ku-ort${ort ? '' : ' ist-leer'}`, text: ort || 'Keine Adresse' }),
+    el('span', { klasse: `ku-email${d.email ? '' : ' ist-leer'}`, text: d.email || 'Keine E-Mail' }),
+    el('div', { klasse: 'ku-aktionen' }, [schreiben]),
+  ]);
+  // Sanftes Einblenden nacheinander (40 ms Abstand, höchstens 12 Zeilen)
+  if (ersteAnzeige) li.style.setProperty('--ku-i', String(Math.min(i, 12)));
+  return li;
+}
+
+function zeige() {
+  const leer = kunden.length === 0;
+  const suche = $('suche').value;
+  const treffer = filtereKunden(kunden, suche);
+  $('leer').hidden = !leer;
+  // Ohne Kunden steht „Kunde anlegen“ im leeren Zustand, nicht doppelt oben
+  $('neu').hidden = leer;
+  $('werkzeuge').hidden = leer;
+  $('liste').hidden = leer || treffer.length === 0;
+  $('liste').replaceChildren(...treffer.map(zeile));
+  ersteAnzeige = false;
+  $('keine-treffer').hidden = leer || treffer.length > 0;
+  $('keine-treffer').textContent = treffer.length ? '' : `Kein Kunde passt zu „${suche.trim()}“.`;
+  $('anzahl').textContent = leer ? '' : anzahlText(kunden.length, treffer.length);
+  if (nurLesen && leer) $('leer-text').textContent = 'In dieser Firma sind noch keine Kunden gespeichert.';
+}
+
+async function lade() {
+  try {
+    kunden = mapKunden(await api('GET', ROUTEN.kunden));
+    zeige();
+    return true;
+  } catch (err) {
+    if (istAbgemeldet(err, SEITE)) return false;
+    $('fehler').textContent = err instanceof ApiFehler && err.status === 0
+      ? 'Keine Verbindung. Prüf dein Internet und lade die Seite gleich noch einmal.'
+      : 'Deine Kunden konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
+    $('fehler').hidden = false;
+    return false;
+  }
+}
+
+let sucheTimer;
+$('suche').addEventListener('input', () => { clearTimeout(sucheTimer); sucheTimer = setTimeout(zeige, 80); });
+$('suche').addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('suche').value) { e.preventDefault(); $('suche').value = ''; zeige(); } });
+
+const hebeHervor = (id) => {
+  const z = document.querySelector(`.ku-zeile[data-id="${CSS.escape(id)}"]`);
+  if (!z) return;
+  z.classList.add('ist-neu');
+  z.scrollIntoView({ block: 'nearest' });
+};
+
+// ---------- Grenze (402) ----------
+function zeigeGrenze(err) {
+  const h = grenzeHinweis(err);
+  if (!h) return false;
+  $('grenze-text').textContent = h.text;
+  $('grenze-link').href = h.url;
+  $('grenze-link').textContent = h.link;
+  $('grenze').hidden = false;
+  return true;
+}
+
+// ---------- Löschen ----------
+async function loeschen(k) {
+  const ok = await frage({
+    titel: 'Kunden löschen?',
+    text: `„${k.data.name || 'Ohne Namen'}“ verschwindet aus deiner Kundenliste. Rechnungen, die du schon geschrieben hast, behalten ihre Adresse unverändert (Aufbewahrungspflicht nach GoBD).`,
+    ja: 'Löschen',
+    gefahr: true,
+  });
+  if (!ok) return;
+  $('bearbeiten').close();
+  try {
+    await api('DELETE', ROUTEN.kunde(k.id));
+    kunden = kunden.filter((x) => x.id !== k.id);
+    zeige();
+    meldung('Kunde gelöscht.');
+  } catch (err) {
+    if (istAbgemeldet(err, SEITE)) return;
+    if (err instanceof ApiFehler && err.status === 404) { await lade(); meldung('Der Kunde war schon gelöscht.'); return; }
+    meldung(fehlerText(err), null, 7000);
+  }
+}
+
+// ---------- Anlegen und Bearbeiten ----------
+let aktuell = null; // null = neuer Kunde
+
+const feld = (f) => $(`kunde-${f}`);
+
+// Länderliste wie im Editor: Deutschland, EU, weitere
+feld('country').replaceChildren(...countryOptions().map((g) => {
+  const optionen = g.options.map((c) => el('option', { value: c.code, text: c.name }));
+  return g.label ? el('optgroup', { label: g.label }, optionen) : optionen[0];
+}));
+
+function werte() {
+  const w = {};
+  for (const f of FELDER) w[f] = f === 'isPublic' ? feld(f).checked : feld(f).value;
+  return w;
+}
+
+function setzeHinweise(fehler) {
+  for (const f of MIT_HINWEIS) {
+    const m = fehler[f];
+    if (m) feld(f).setAttribute('aria-invalid', 'true'); else feld(f).removeAttribute('aria-invalid');
+    $(`kunde-${f}-hinweis`).textContent = m ?? '';
+    $(`kunde-${f}-hinweis`).classList.toggle('ist-fehler', Boolean(m));
+  }
+}
+
+function oeffneFormular(k = null) {
+  if (nurLesen) return;
+  aktuell = k;
+  const d = k?.data ?? {};
+  for (const f of FELDER) {
+    if (f === 'isPublic') feld(f).checked = Boolean(d.isPublic);
+    else if (f === 'country') feld(f).value = d.country || 'DE';
+    else feld(f).value = d[f] ?? '';
+  }
+  // Unbekanntes Land (z. B. aus einem Import): als Eintrag ergänzen, damit nichts verloren geht
+  if (d.country && feld('country').value !== d.country) {
+    feld('country').append(el('option', { value: d.country, text: countryName(d.country) }));
+    feld('country').value = d.country;
+  }
+  $('kunde-mehr').open = Boolean(d.vatId || d.reference || d.isPublic);
+  $('bearbeiten-titel').textContent = k ? 'Kunde bearbeiten' : 'Kunde anlegen';
+  $('kunde-speichern').textContent = k ? 'Speichern' : 'Anlegen';
+  $('kunde-meldung').textContent = '';
+  // Löschen nur bei bestehenden Kunden, leise unten im Dialog
+  $('kunde-loeschen-zeile').hidden = !k;
+  setzeHinweise({});
+  oeffneDialog($('bearbeiten'));
+  feld('name').focus();
+}
+
+// Fehler am Feld verschwinden, sobald man es korrigiert
+for (const f of MIT_HINWEIS) {
+  feld(f).addEventListener('input', () => {
+    if (feld(f).getAttribute('aria-invalid') !== 'true') return;
+    feld(f).removeAttribute('aria-invalid');
+    $(`kunde-${f}-hinweis`).textContent = '';
+    $(`kunde-${f}-hinweis`).classList.remove('ist-fehler');
+  });
+}
+
+$('neu').addEventListener('click', () => oeffneFormular());
+$('leer-neu').addEventListener('click', () => oeffneFormular());
+$('kunde-abbrechen').addEventListener('click', () => $('bearbeiten').close());
+$('kunde-loeschen').addEventListener('click', () => { if (aktuell) loeschen(aktuell); });
+
+$('kunde-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const w = werte();
+  const fehler = pruefeKunde(w);
+  setzeHinweise(fehler);
+  const erstes = MIT_HINWEIS.find((f) => fehler[f]);
+  if (erstes) {
+    if (['vatId', 'reference'].includes(erstes)) $('kunde-mehr').open = true;
+    feld(erstes).focus();
+    return;
+  }
+  const alt = aktuell;
+  const id = alt?.id ?? neueId();
+  await mitLadekreis($('kunde-speichern'), async () => {
+    try {
+      await api('PUT', ROUTEN.kunde(id), kundeZuBody(w, { id, alt }));
+      $('bearbeiten').close();
+      await lade();
+      hebeHervor(id);
+      meldung(alt ? 'Gespeichert.' : 'Kunde angelegt.', { href: ROUTEN.rechnungSchreiben(id), text: 'Rechnung schreiben' }, 6000);
+    } catch (err) {
+      if (istAbgemeldet(err, SEITE)) return;
+      if (err instanceof ApiFehler && err.status === 402) {
+        // Nichts geht verloren: Dialog zu, ruhiger Hinweis oben
+        $('bearbeiten').close();
+        zeigeGrenze(err);
+        $('grenze').scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      $('kunde-meldung').textContent = fehlerText(err);
+    }
+  });
+});
+
+// ---------- Start ----------
+async function start() {
+  let konto;
+  try {
+    konto = await ich();
+  } catch (err) {
+    if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(SEITE); return; }
+    $('laden').hidden = true;
+    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
+    $('fehler').hidden = false;
+    return;
+  }
+  if (!konto?.user) { zurAnmeldung(SEITE); return; }
+  $('email').textContent = konto.user.email ?? '';
+  nurLesen = konto.company?.role === 'accountant';
+  if (nurLesen) $('zusammenfassung').textContent = 'Die Kunden dieser Firma. Du siehst sie nur lesend.';
+  const ok = await lade();
+  $('laden').hidden = true;
+  if (ok) $('bereich').hidden = false;
+  $('inhalt').removeAttribute('aria-busy');
+}
+
+start();

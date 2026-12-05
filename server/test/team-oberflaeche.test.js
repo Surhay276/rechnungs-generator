@@ -16,7 +16,7 @@ const WEB = join(REPO_ROOT, 'web');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
 const html = (name) => lies(join(KONTO, name));
 const js = (name) => lies(join(KONTO, 'js', name));
-const SEITEN = { 'team.html': ['team.js', 'firmenwahl.js'], 'einladung.html': ['einladung.js'] };
+const SEITEN = { 'team.html': ['team.js', 'firmenwahl.js', 'navigation.js'], 'einladung.html': ['einladung.js'] };
 const SKRIPTE = ['team.js', 'team-logik.js', 'einladung.js', 'firmenwahl.js'];
 
 const cspMeta = (h) => h.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1] ?? null;
@@ -138,11 +138,16 @@ test('Firmenwahl: im Kopf aller angemeldeten Konto-Seiten, nicht auf Einladung u
 
 test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe sind markiert', () => {
   assert.match(lies(join(KONTO, 'css', 'konto.css')), /\[data-rolle="accountant"\] \[data-schreibt\] \{ display: none !important; \}/);
-  assert.match(html('index.html'), /<a class="k-knopf" href="\/" data-schreibt>/);
+  assert.match(html('index.html'), /<a class="k-knopf" href="\/\?neu=rechnung" data-schreibt>/);
   assert.match(html('index.html'), /id="umzug-karte"[^>]*data-schreibt/);
-  assert.match(html('index.html'), /href="\/konto\/team\.html"/);
+  // Team ist über die gemeinsame Navigation erreichbar (konto/js/navigation.js)
+  assert.match(js('navigation.js'), /\/konto\/team\.html/);
   assert.match(html('index.html'), /href="\/konto\/export\.html"/);
-  assert.match(html('angebote.html'), /an-neu" href="\/" data-schreibt>/);
+  assert.match(html('angebote.html'), /an-neu" href="\/\?neu=angebot" data-schreibt>/);
+  assert.match(html('serien.html'), /an-neu" href="\/\?neu=serie" data-schreibt>/);
+  for (const [name, weg] of [['angebote.html', 'angebot'], ['serien.html', 'serie']]) {
+    assert.match(html(name), new RegExp(`id="leer-neu" href="/\\?neu=${weg}" data-schreibt>`), name);
+  }
   assert.ok((js('angebote.js').match(/schreibt/g) ?? []).length >= 8);
   // Serien: ein Hauptknopf je Eintrag plus Menü, die Menüpunkte schreiben alle
   assert.ok((js('serien.js').match(/data-schreibt/g) ?? []).length >= 3);

@@ -9,6 +9,16 @@ try { if (localStorage.getItem('rechnungen:theme') === 'dark') document.document
 // damit das Formular nicht nach unten springt, wenn app.js ihn einblendet. app.js nimmt die Klasse wieder weg.
 try { if (localStorage.getItem('rechnungen:v3') === null) document.documentElement.classList.add('first-run'); } catch { /* ignorieren */ }
 
+// Startseite statt Editor (start.js): Klasse vor dem ersten Zeichnen setzen, damit der Editor nicht aufblitzt.
+// Ausnahmen: Die Cloud-Brücke öffnet mit ?rechnung= oder ?angebot= (und ?kunde=) direkt den Editor, ?neu= (start.js)
+// legt einen frischen Entwurf an und zeigt ebenfalls gleich den Editor, und nach einem
+// Neuladen in diesem Tab bleibt man dort, wo man war (sessionStorage 'saldwell:ansicht').
+try {
+  const p = new URLSearchParams(location.search);
+  const ansicht = sessionStorage.getItem('saldwell:ansicht');
+  if (!p.has('rechnung') && !p.has('angebot') && !p.has('neu') && !p.has('kunde') && ansicht !== 'editor') document.documentElement.classList.add('view-start');
+} catch { /* ignorieren: dann eben der Editor */ }
+
 // Immer die aktuelle Version zeigen: GitHub Pages erlaubt keine eigenen Cache-Regeln, und manche
 // Browser (z. B. In-App-Browser) halten alte Seiten lange vor. Daher: aktuelle Versionsnummer am
 // Cache vorbei abfragen und bei Abweichung die Seite einmal frisch laden.

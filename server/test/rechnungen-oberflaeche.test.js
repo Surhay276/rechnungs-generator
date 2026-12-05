@@ -38,12 +38,12 @@ test('rechnungen.html: CSP-Meta identisch zu web/index.html und konto/archiv.htm
   assert.equal(cspMeta(lies(join(KONTO, 'archiv.html'))), soll);
 });
 
-test('rechnungen.html: Grundgerüst, Modul-Skripte (Firmenwahl und Seite), keine Inline-Skripte, Handler oder Styles', () => {
+test('rechnungen.html: Grundgerüst, Modul-Skripte (Firmenwahl, Seite, Navigation), keine Inline-Skripte, Handler oder Styles', () => {
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Rechnungen · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
-  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/rechnungen.js']);
+  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/rechnungen.js', '/konto/js/navigation.js']);
   for (const m of skripte) {
     assert.match(m[1], /type="module"/);
     assert.equal(m[2].trim(), '');
@@ -99,7 +99,7 @@ test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Li
   assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
   assert.match(HTML, /id="ampel"[^>]*aria-live="polite"/);
   // Leerzustand nach gemeinsamem Muster: Icon, ein Satz, ein Knopf zum Editor
-  assert.match(HTML, /<div class="k-leer" id="liste-leer" hidden>[\s\S]*?class="k-leer-titel">Noch keine Rechnung<[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/" data-schreibt>Neue Rechnung<\/a>/);
+  assert.match(HTML, /<div class="k-leer" id="liste-leer" hidden>[\s\S]*?class="k-leer-titel">Noch keine Rechnung<[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/\?neu=rechnung" data-schreibt>Neue Rechnung schreiben<\/a>/);
   // Kein Treffer bei Filter oder Suche: ein Knopf setzt alles zurück
   assert.match(HTML, /<div class="k-leer" id="liste-keine" hidden>[\s\S]*?id="filter-zuruecksetzen">Alle zeigen<\/button>/);
   assert.match(HTML, /type="checkbox" role="switch"/);

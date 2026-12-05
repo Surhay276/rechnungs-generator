@@ -17,10 +17,12 @@
   <link rel="stylesheet" href="/konto/css/konto.css">
   <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/rechnungen.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
 </head>
-<body class="k-seite">
+<body class="k-seite k-seite--nav">
   <header class="k-kopf">
     <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
       <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
@@ -28,9 +30,9 @@
     </a>
     <div class="k-kopf-aktionen">
       <span class="r-email" id="email"></span>
-      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
     </div>
   </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
     <div class="k-seiten-skelett" id="laden">
@@ -46,7 +48,7 @@
             <h1 class="k-titel" id="titel">Rechnungen</h1>
             <p class="k-unter">Versenden, Zahlungen erfassen und sehen, was noch offen ist.</p>
           </div>
-          <a class="k-knopf k-knopf--zweit k-knopf--klein r-neu" href="/" data-schreibt>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein r-neu" href="/?neu=rechnung" data-schreibt>
             <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Neue Rechnung
           </a>
@@ -84,8 +86,8 @@
         <div class="k-leer" id="liste-leer" hidden>
           <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
           <p class="k-leer-titel">Noch keine Rechnung</p>
-          <p class="k-leer-text">Sobald du eine Rechnung abschließt, siehst du hier, was bezahlt ist und was noch offen.</p>
-          <a class="k-knopf k-knopf--klein" href="/" data-schreibt>Neue Rechnung</a>
+          <p class="k-leer-text">Sobald du eine Rechnung abschließt, kannst du sie hier versenden und ihren Zahlstatus verfolgen.</p>
+          <a class="k-knopf k-knopf--klein" href="/?neu=rechnung" data-schreibt>Neue Rechnung schreiben</a>
         </div>
         <div class="k-leer" id="liste-keine" hidden>
           <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>

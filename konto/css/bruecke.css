@@ -190,6 +190,13 @@ button.sw-ampel-punkt-knopf:hover, button.sw-ampel-punkt-knopf:focus-visible { o
 .sw-serie .modal-body p.field-hint { font-size: 13px; color: var(--text-3, #667085); }
 .sw-serie .btn[aria-busy="true"] { cursor: progress; opacity: .8; }
 
+/* Angebot im Editor: keine E-Rechnung, keine Dokumentart, keine Zahlungsfrist (konto/js/angebot-modus.js) */
+.sw-angebot-offen #export-xml,
+.sw-angebot-offen #export-xml-bar,
+.sw-angebot-offen .field:has(> #kind-select),
+.sw-angebot-offen #reference-fields,
+.sw-angebot-offen #payment-terms { display: none !important; }
+
 /* Kurze Meldung (über der Aktionsleiste) */
 .sw-meldung {
   position: fixed; z-index: 1000; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));

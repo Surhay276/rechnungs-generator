@@ -15,6 +15,9 @@ import { einblendenFolge } from './bewegung.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const SEITE = ROUTEN.seiteAngebote;
+// Nach „Zur Rechnung machen“: kurz bestätigen, dann in den Editor
+const WEITER_MS = 600;
+const WEITER_RUHIG_MS = 250;
 let angebote = [];
 
 // ---------- Liste ----------
@@ -162,7 +165,9 @@ async function umwandeln(a, knopfOderNull) {
   knopf.classList.add('ist-fertig');
   knopf.disabled = true;
   meldung('Rechnung angelegt. Sie öffnet sich im Editor.', { href: ziel, text: 'Jetzt öffnen' });
-  setTimeout(() => location.assign(ziel), 1200);
+  // Gleich weiter: nur so lange warten, bis Haken und Meldung zu sehen sind
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => location.assign(ziel), ruhig ? WEITER_RUHIG_MS : WEITER_MS);
 }
 
 // ---------- Senden ----------

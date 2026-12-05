@@ -217,9 +217,9 @@ test('Cloud-Brücke: Grenzen je Tarif, Entwürfe und Drosselung', () => {
 });
 
 test('Übersicht: Tarifnamen Free, Plus, Pro und Grenzen wie auf dem Server', async () => {
-  const js = lies(join(KONTO, 'js', 'uebersicht.js'));
+  const js = lies(join(KONTO, 'js', 'dashboard-logik.js'));
   const { GRENZEN } = await import('../daten/grenze.js');
-  for (const datei of ['uebersicht.js', 'cloud-bruecke.js']) {
+  for (const datei of ['dashboard-logik.js', 'cloud-bruecke.js']) {
     const text = lies(join(KONTO, 'js', datei));
     for (const [plan, g] of Object.entries(GRENZEN)) {
       const m = new RegExp(`${plan}: \\{ name: '[A-Za-z]+', grenze: (\\d+) \\}`).exec(text);

@@ -1,0 +1,160 @@
+/* Konto-Übersicht als Dashboard (konto/index.html): ergänzt konto.css und uebersicht.css.
+   Präfix d-. Bewegung über die Tokens aus bewegung.css, mit Rückfallwerten, solange es sie nicht gibt.
+   Alles Bewegte ist bei prefers-reduced-motion: reduce aus. */
+
+.d-raster { gap: 20px; }
+
+/* ---------- Kopf: Gruß, ein Satz, Hauptknopf ---------- */
+.d-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; padding: 4px 0 0; }
+.d-kopf-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 320px; }
+.d-gruss { font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+.d-satz { font-size: 16px; color: var(--text-2); min-height: 1.5em; overflow-wrap: anywhere; }
+.d-firma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.d-kopf-knoepfe { margin: 0; }
+
+/* ---------- Kacheln: Offen, Überfällig, Bezahlt ---------- */
+.d-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.d-kachel {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 18px 20px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs);
+  color: var(--text); text-decoration: none;
+  transition: border-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease)), box-shadow var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease)), transform var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease));
+}
+.d-kachel:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+.d-kachel:active { transform: scale(.985); }
+.d-kachel:focus-visible { outline: none; box-shadow: var(--ring); }
+.d-kachel-titel { font-size: 13px; font-weight: 500; color: var(--text-3); }
+.d-kachel-betrag { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-height: 30px; }
+.d-kachel-unter { font-size: 13px; color: var(--text-3); }
+/* Nur Überfällig bekommt Farbe, und nur über 0 (Text bleibt immer dabei) */
+.d-kachel.ist-warnung { border-color: var(--warning-border); }
+.d-kachel.ist-warnung .d-kachel-titel,
+.d-kachel.ist-warnung .d-kachel-betrag { color: var(--warning-text); }
+
+/* ---------- Zwei Spalten: Als Nächstes, Cloud-Backup ---------- */
+.d-spalten { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.d-karte { padding: 24px; gap: 14px; }
+.u-raster > .d-karte + .d-karte, .d-spalten > .k-karte + .k-karte { margin-top: 0; }
+.d-klein-link { font-size: 14px; font-weight: 500; }
+
+/* Schritte */
+.d-schritte { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.d-schritt {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px; border-radius: var(--radius-lg);
+  color: var(--text); text-decoration: none;
+  transition: background-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease));
+}
+a.d-schritt:hover { background: var(--surface-2); }
+a.d-schritt:focus-visible { outline: none; box-shadow: var(--ring); }
+.d-schritt-ikon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
+.d-schritt-ikon .k-ikon { width: 16px; height: 16px; }
+.d-schritt-ikon--ueberfaellig { background: var(--warning-soft); color: var(--warning-text); }
+.d-schritt--fertig .d-schritt-ikon { background: var(--success-soft); color: var(--success-text); }
+.d-schritt-text { flex: 1; min-width: 0; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+.d-schritt-link { flex: none; font-size: 14px; font-weight: 600; color: var(--primary); }
+
+/* Backup */
+#nutzung-karte { gap: 8px; }
+#nutzung-karte .u-titel { margin-bottom: 0; }
+#nutzung-karte .u-nutzung { font-size: 16px; margin-top: 6px; }
+#nutzung-karte .u-upgrade { margin-top: 8px; padding: 12px 14px; }
+#nutzung-karte .u-upgrade p { flex-basis: 100%; }
+.u-balken-fuellung { transition-duration: var(--dauer-lang, 320ms); }
+
+/* Mini-Anzeige in der Navigation */
+.d-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; transition: border-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease)); }
+.d-mini:hover { border-color: var(--border-strong); }
+.d-mini:focus-visible { outline: none; box-shadow: var(--ring); }
+.d-mini-titel { font-size: 13px; font-weight: 600; }
+.d-mini-zahl { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.d-mini-balken { display: block; height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.d-mini-fuellung { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+
+/* ---------- Letzte Rechnungen ---------- */
+.d-liste { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; }
+.d-liste > li + li { border-top: 1px solid var(--border); }
+.d-zeile {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 8px; border-radius: var(--radius-md);
+  color: var(--text); text-decoration: none;
+  transition: background-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease));
+}
+a.d-zeile:hover { background: var(--surface-2); }
+a.d-zeile:focus-visible { outline: none; box-shadow: var(--ring); }
+.d-zeile-links { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.d-zeile-kunde { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.d-zeile-unter { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.d-zeile-rechts { display: flex; align-items: center; gap: 12px; flex: none; }
+.d-zeile-betrag { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.d-pille { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
+.d-pille::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.d-pille--entwurf { color: var(--text-3); }
+.d-pille--ueberfaellig { background: var(--warning-soft); color: var(--warning-text); }
+.d-pille--teilweise { background: var(--warning-soft); color: var(--warning-text); }
+.d-pille--bezahlt { background: var(--success-soft); color: var(--success-text); }
+
+.d-leer { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px 8px; text-align: center; }
+.d-leer-ikon { width: 32px; height: 32px; color: var(--text-3); }
+
+/* ---------- Umzug: eingeklappt ---------- */
+.d-umzug { gap: 0; }
+.d-umzug[open] { gap: 16px; }
+.d-umzug-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; border-radius: var(--radius-md); }
+.d-umzug-kopf::-webkit-details-marker { display: none; }
+.d-umzug-kopf > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.d-umzug-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.d-umzug-pfeil { flex: none; color: var(--text-3); transition: transform var(--dauer-mittel, 200ms) var(--kurve-raus, var(--ease)); }
+.d-umzug[open] .d-umzug-pfeil { transform: rotate(180deg); }
+
+/* ---------- Ladeplatzhalter: gleiche Größe wie der Inhalt, kein Springen ---------- */
+.d-skelett { display: block; border-radius: var(--radius-sm); background: var(--surface-2); }
+.d-skelett--text { width: min(320px, 80%); height: 1.1em; margin-top: .2em; }
+.d-skelett--zahl { width: 120px; height: 28px; }
+li.d-skelett--zeile { height: 48px; margin: 4px 8px; border-radius: var(--radius-md); }
+li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .d-skelett { background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: d-schimmer 1.2s linear infinite; }
+  /* Kacheln, Schritte und Zeilen erscheinen leicht gestaffelt */
+  .d-kacheln.ist-geladen .d-kachel { animation: d-auftauchen var(--dauer-mittel, 200ms) var(--kurve-raus, var(--ease)) both; }
+  .d-kacheln.ist-geladen .d-kachel:nth-child(2) { animation-delay: 40ms; }
+  .d-kacheln.ist-geladen .d-kachel:nth-child(3) { animation-delay: 80ms; }
+  .d-schritt[style], .d-zeile[style] { animation: d-auftauchen var(--dauer-mittel, 200ms) var(--kurve-raus, var(--ease)) both; animation-delay: calc(var(--i, 0) * 40ms); }
+}
+@keyframes d-schimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes d-auftauchen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .d-kachel, .d-schritt, .d-zeile, .d-umzug-pfeil, .u-balken-fuellung { transition: none; }
+}
+
+/* ---------- Tablet und Handy ---------- */
+@media (max-width: 860px) {
+  .d-spalten { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .d-gruss { font-size: 24px; }
+  .d-satz { font-size: 15px; }
+  .d-kopf-knoepfe, .d-kopf-knoepfe > .k-knopf { width: 100%; }
+  .d-kacheln { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .d-kachel { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 14px 16px; }
+  .d-kachel-titel { flex: 1 1 auto; }
+  .d-kachel-betrag { font-size: 20px; min-height: 0; order: 2; }
+  .d-kachel-unter { flex-basis: 100%; order: 3; }
+  .d-karte { padding: 20px 16px; }
+  .d-zeile { flex-wrap: wrap; }
+  .d-zeile-rechts { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 360px) {
+  .d-kachel-betrag { font-size: 18px; }
+  .d-schritt-link { display: none; } /* ganze Zeile ist der Link */
+}
+@media print {
+  .d-kopf-knoepfe, .d-schritte, #nutzung-karte, .d-umzug { display: none !important; }
+}
+
+/* Ab 900 px steht „Neue Rechnung“ schon oben in der Seitenleiste: im Kopf nicht doppelt */
+@media (min-width: 900px) {
+  .k-seite--nav .d-kopf-knoepfe > .k-knopf[data-schreibt] { display: none; }
+}
+
+/* Nur eine Karte sichtbar (z. B. ganz neues Konto): volle Breite */
+.d-spalten:has(> .k-karte[hidden]) { grid-template-columns: minmax(0, 1fr); }
