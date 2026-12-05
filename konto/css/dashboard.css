@@ -51,8 +51,9 @@
   color: var(--text); text-decoration: none;
 }
 .d-kachel-pfeil { grid-area: pfeil; width: 20px; height: 20px; color: var(--text-3); opacity: 0; }
-.d-kachel:hover { border-color: var(--border-strong); background: var(--surface-2); }
-.d-kachel:hover .d-kachel-pfeil, .d-kachel:focus-visible .d-kachel-pfeil { opacity: 1; }
+@media (hover: hover) { .d-kachel:hover { border-color: var(--border-strong); background: var(--surface-2); } }
+.d-kachel:focus-visible .d-kachel-pfeil { opacity: 1; }
+@media (hover: hover) { .d-kachel:hover .d-kachel-pfeil { opacity: 1; } }
 .d-kachel:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-kachel-titel { grid-area: titel; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-3); }
 .d-kachel-betrag {
@@ -89,13 +90,13 @@
   display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 24px;
   color: var(--text); text-decoration: none;
 }
-a.d-schritt:hover { background: var(--surface-2); }
+@media (hover: hover) { a.d-schritt:hover { background: var(--surface-2); } }
 a.d-schritt:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
 .d-schritt .d-ikon { width: 32px; height: 32px; }
 .d-schritt .d-ikon .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .d-schritt-text { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .d-schritt-aktion { flex: none; font-size: 14px; font-weight: 600; color: var(--primary); white-space: nowrap; }
-a.d-schritt:hover .d-schritt-aktion { text-decoration: underline; text-underline-offset: 2px; }
+@media (hover: hover) { a.d-schritt:hover .d-schritt-aktion { text-decoration: underline; text-underline-offset: 2px; } }
 /* Leer: kein Kasten, Häkchen im Kreis, Titel und eine Zeile, mittig */
 .d-schritte-leer {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -112,7 +113,7 @@ a.d-schritt:hover .d-schritt-aktion { text-decoration: underline; text-underline
   grid-template-areas: "kunde datum betrag status" "nummer datum betrag status";
   color: var(--text); text-decoration: none;
 }
-a.d-zeile:hover { background: var(--surface-2); }
+@media (hover: hover) { a.d-zeile:hover { background: var(--surface-2); } }
 a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
 .d-zeile-kunde { grid-area: kunde; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500; overflow-wrap: anywhere; }
 .d-zeile-nummer { grid-area: nummer; font-size: 13px; line-height: 18px; color: var(--text-3); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -161,10 +162,10 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 
 /* ---------- Bewegung: Rand und Fläche 150 ms, Pfeil blendet ein, Balken füllt sich 400 ms ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .d-kachel { transition: border-color 150ms var(--kurve-standard), background-color 150ms var(--kurve-standard); }
-  .d-kachel-pfeil { transition: opacity 150ms var(--kurve-standard), transform 200ms var(--kurve-raus); transform: translate(-2px, 0); }
-  .d-kachel:hover .d-kachel-pfeil, .d-kachel:focus-visible .d-kachel-pfeil { transform: none; }
-  a.d-schritt, a.d-zeile { transition: background-color 150ms var(--kurve-standard); }
+  .d-kachel { transition: border-color var(--dauer-kurz) var(--kurve-standard), background-color var(--dauer-kurz) var(--kurve-standard); }
+  /* Pfeil blendet nur ein und bleibt an seiner Stelle */
+  .d-kachel-pfeil { transition: opacity var(--dauer-kurz) var(--kurve-standard); }
+  a.d-schritt, a.d-zeile { transition: background-color var(--dauer-kurz) var(--kurve-standard); }
 }
 
 /* ---------- Tablet und Handy (unter 900 px): eine Spalte, Kennzahlen als Zeilen in einer Karte ---------- */

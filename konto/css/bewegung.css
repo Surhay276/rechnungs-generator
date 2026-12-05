@@ -6,6 +6,7 @@
      --dauer-kurz     120ms  Hover, Fokus, kleine Zustände
      --dauer-mittel   200ms  Einblenden, Menüs, Dialoge
      --dauer-lang     320ms  Seitenwechsel, Zähler, Erfolg
+     --dauer-druck     60ms  Drücken (:active), damit der Knopf sofort reagiert
      --kurve-raus     weiches Auslaufen (Einblenden)
      --kurve-standard neutrale Kurve (Farbwechsel)
    Klassen
@@ -16,11 +17,13 @@
      .bestaetigt           kurzer Haken-Puls nach erfolgreichem Speichern
      .ampel-wechsel        Ampelpunkt, der Farbwechsel weich zeigt
      .zahl                 Zahl ohne Springen (tabellarische Ziffern)
-   Ohne Klasse (für alle Konto-Seiten, nur transform/opacity, nichts verschiebt das Layout)
-     Knöpfe: weiches Drücken mit kurzem Zurückfedern
-     Karten, die Links sind (Kennzahlen, Zeilen): beim Zeigen ein Hauch Hebung
-     Navigation: Symbol rückt beim Zeigen 1 px, aktiver Punkt blendet weich ein
-     Schalter und Haken: Daumen federt, Haken springt kurz
+   Ohne Klasse (für alle Konto-Seiten, nichts verschiebt das Layout)
+     Zeigen (hover, nur mit Maus): ändert nur Farbe, Hintergrund, Rahmenfarbe und Schatten, nie Lage oder Größe
+     Knöpfe (alle Varianten): beim Drücken scale(.98), weich zurück
+     Karten, die Links sind (Kennzahlen, Zeilen): beim Zeigen Rahmen und Schatten
+     Navigation: beim Zeigen nur Farben, aktiver Punkt ohne Einblenden
+     Schalter und Haken: Daumen gleitet, Haken springt kurz
+     Fokus: weicher 4 px Ring (--ring in konto.css), bei Knöpfen mit Schatten xs
      Dialoge, Menüs: Hintergrund blendet weich ein
    JavaScript dazu: konto/js/bewegung.js
    ========================================================================== */
@@ -31,6 +34,7 @@
   --dauer-lang: 320ms;
   --kurve-raus: cubic-bezier(.2, .8, .2, 1);
   --kurve-standard: cubic-bezier(.4, 0, .2, 1);
+  --dauer-druck: 60ms;
 }
 
 .zahl { font-variant-numeric: tabular-nums; }
@@ -68,36 +72,30 @@
 .bw-haken { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bw-bestaetigung { display: inline-flex; align-items: center; gap: 6px; color: var(--success-text); font-size: 14px; font-weight: 500; }
 
-/* ---------- Micro-Interaktionen für alle Konto-Seiten (Surhay 05.12.: hochwertiger, flüssiger) ----------
-   Nur transform, opacity und Farben (GPU, kein Layout), kurz (120 bis 200 ms), bei reduzierter Bewegung aus. */
+/* ---------- Micro-Interaktionen für alle Konto-Seiten (Surhay 05.12.: hochwertig, einheitlich, nichts springt) ----------
+   Zeigen (hover) ändert nur Farbe, Hintergrund, Rahmenfarbe und Schatten, nie Lage oder Größe.
+   Hover nur mit echter Maus (hover: hover), damit auf Touch nach dem Tippen nichts stehen bleibt.
+   Bewegung (transform) gibt es nur beim Drücken (:active). Bei reduzierter Bewegung alles aus. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Knöpfe: drücken und weich zurückfedern; Symbole im Knopf rücken beim Zeigen kaum merklich */
+  /* Knöpfe aller Varianten: Farben weich, beim Drücken ein Hauch kleiner */
   .k-knopf { transition: background-color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard),
     color var(--dauer-kurz) var(--kurve-standard), box-shadow var(--dauer-kurz) var(--kurve-standard), transform var(--dauer-mittel) var(--kurve-raus); }
-  .k-knopf:active:not(:disabled) { transform: scale(.97); transition-duration: 60ms; }
-  .k-knopf .k-ikon { transition: transform var(--dauer-mittel) var(--kurve-raus); }
-  .k-knopf:hover:not(:disabled) .k-ikon:first-child { transform: scale(1.06); }
+  .k-knopf:active:not(:disabled, [aria-disabled="true"]) { transform: scale(.98); transition-duration: var(--dauer-druck); }
 
-  /* Karten, die ganz Link sind: ein Hauch Hebung mit Schatten, beim Drücken zurück */
+  /* Karten, die ganz Link sind: beim Zeigen nur Rahmen und Schatten */
   .d-kachel, a.k-karte { transition: border-color var(--dauer-kurz) var(--kurve-standard), background-color var(--dauer-kurz) var(--kurve-standard),
-    box-shadow var(--dauer-mittel) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus); }
-  @media (hover: hover) {
-    .d-kachel:hover, a.k-karte:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm, 0 1px 3px rgb(16 24 40 / .1)); }
-  }
-  .d-kachel:active, a.k-karte:active { transform: none; transition-duration: 60ms; }
+    box-shadow var(--dauer-mittel) var(--kurve-standard); }
 
-  /* Zeilen in Listen: Pfeil oder Aktion rückt beim Zeigen leicht nach rechts */
-  .ei-pfeil, .d-schritt-aktion { transition: transform var(--dauer-mittel) var(--kurve-raus); }
-  .ei-link:hover .ei-pfeil, a.d-schritt:hover .d-schritt-aktion { transform: translateX(2px); }
+  /* Zeilen in Listen: Pfeil wird beim Zeigen nur dunkler */
+  .ei-pfeil { transition: color var(--dauer-kurz) var(--kurve-standard); }
 
-  /* Navigation: Symbol rückt beim Zeigen, aktiver Punkt kommt weich */
-  .k-nav-punkt .k-ikon { transition: transform var(--dauer-mittel) var(--kurve-raus), color var(--dauer-kurz) var(--kurve-standard); }
-  @media (hover: hover) { .k-nav-punkt:hover .k-ikon { transform: translateX(1px); } }
-  /* Kein Einblenden des aktiven Punkts: die Navigation steht bei jedem Seitenwechsel neu da und soll ruhig bleiben */
-  .k-nav-tab:active .k-ikon { transform: scale(.92); }
+  /* Navigation: Zeigen ändert nur Farben (Surhay 05.12.: Symbole dürfen beim Hovern nicht springen) */
+  .k-nav-punkt .k-ikon { transition: color var(--dauer-kurz) var(--kurve-standard); }
+  /* Kein Einblenden des aktiven Punkts: die Navigation steht bei jedem Seitenwechsel neu da und soll ruhig bleiben.
+     Drücken der Tab-Leiste regelt navigation.css */
 
-  /* Schalter: Daumen federt nach, beim Drücken kurz breiter (wie iOS) */
-  .r-schalter::after { transition: translate var(--dauer-mittel) cubic-bezier(.3, 1.4, .5, 1), width var(--dauer-kurz) var(--kurve-standard); }
+  /* Schalter: Daumen gleitet, beim Drücken kurz breiter (wie iOS) */
+  .r-schalter::after { transition: translate var(--dauer-mittel) var(--kurve-raus), width var(--dauer-kurz) var(--kurve-standard); }
   .r-schalter:active::after { width: 24px; }
   .r-schalter:checked:active::after { translate: 14px 0; }
 
@@ -107,14 +105,14 @@
   /* Textlinks: Unterstrich blendet ein statt zu springen */
   .k-link { text-decoration-line: underline; text-decoration-color: transparent; text-underline-offset: 3px;
     transition: text-decoration-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard); }
-  .k-link:hover { text-decoration-color: currentColor; }
 
   /* Hintergrund von Dialogen weich */
   dialog[open]::backdrop { animation: bw-ein var(--dauer-mittel) var(--kurve-standard); }
 }
-@media (prefers-reduced-motion: no-preference) and (pointer: coarse) {
-  /* Touch: kein Hover-Heben, das „klebt“ sonst nach dem Tippen */
-  .d-kachel:hover, a.k-karte:hover { transform: none; }
+@media (hover: hover) {
+  .d-kachel:hover, a.k-karte:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+  .ei-link:hover .ei-pfeil { color: var(--text-2); }
+  .k-link:hover { text-decoration-color: currentColor; }
 }
 
 @keyframes bw-ein { from { opacity: 0; } }

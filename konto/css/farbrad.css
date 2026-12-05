@@ -34,12 +34,12 @@
 .fr-farben .e-farbe::before {
   width: var(--kreis); background: var(--farbe);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
-  transition: scale .15s var(--ease);
 }
 .fr-farben .e-farbe::after {
-  width: calc(var(--kreis) + 8px); border: 2px solid transparent; box-sizing: border-box; transition: border-color .15s;
+  width: calc(var(--kreis) + 8px); border: 2px solid transparent; box-sizing: border-box; transition: border-color var(--dauer-kurz) var(--kurve-standard);
 }
-.fr-farben .e-farbe:hover::before { scale: 1.06; }
+/* Zeigen: nur der Ring färbt sich, der Kreis bleibt gleich groß */
+@media (hover: hover) { .fr-farben .e-farbe:not([aria-pressed="true"]):hover::after { border-color: var(--border-strong); } }
 .fr-farben .e-farbe[aria-pressed="true"] { box-shadow: none; }
 .fr-farben .e-farbe[aria-pressed="true"]::after { border-color: var(--farbe); }
 .fr-farben .e-farbe:focus-visible { outline: none; box-shadow: none; }
@@ -71,14 +71,14 @@
 /* Farbrad: ohne Kasten, klappt weich auf (Zeilenhöhe 0fr → 1fr), zu nicht sichtbar und nicht erreichbar */
 .fr-feld {
   display: grid; grid-template-rows: 0fr; visibility: hidden;
-  transition: grid-template-rows .22s var(--ease), visibility 0s linear .22s;
+  transition: grid-template-rows var(--dauer-mittel) var(--kurve-raus), visibility 0s linear var(--dauer-mittel);
 }
-.fr-feld.ist-offen { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .22s var(--ease); }
+.fr-feld.ist-offen { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--dauer-mittel) var(--kurve-raus); }
 .fr-innen {
   /* Seitlicher Puffer, damit Griff und Fokusring am Radrand nicht abgeschnitten werden */
   min-height: 0; overflow: hidden; margin: 0 -20px; padding: 0 20px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;
-  transition: padding .22s var(--ease);
+  transition: padding var(--dauer-mittel) var(--kurve-raus);
 }
 .fr-feld.ist-offen .fr-innen { padding-block: 16px 6px; }
 .fr-rad {
@@ -114,9 +114,9 @@
 .fr-segment-teil {
   display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 20px; border-radius: 6px;
   font-size: 14px; font-weight: 600; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color .15s, color .15s, box-shadow .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), box-shadow var(--dauer-kurz) var(--kurve-standard);
 }
-.fr-segment-teil:hover { color: var(--text); }
+@media (hover: hover) { .fr-segment-teil:hover { color: var(--text); } }
 .fr-segment-teil:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .fr-segment-teil:has(input:focus-visible) { box-shadow: var(--ring); }
 
@@ -136,7 +136,7 @@
   font-size: 8px; line-height: 1.2; font-variant-numeric: tabular-nums;
 }
 .fr-blatt-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 20px; }
-.fr-blatt-titel { font-size: 13px; font-weight: 700; letter-spacing: -.01em; color: var(--fr-titel); transition: color .15s; }
+.fr-blatt-titel { font-size: 13px; font-weight: 700; letter-spacing: -.01em; color: var(--fr-titel); transition: color var(--dauer-kurz) var(--kurve-standard); }
 .fr-blatt-logo { display: flex; justify-content: flex-end; max-width: 64px; height: 22px; }
 .fr-blatt-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .fr-blatt-adresse { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 6px; }
@@ -146,14 +146,14 @@
 .fr-blatt-zeile { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 5px; white-space: nowrap; }
 .fr-blatt-tabkopf {
   background: var(--fr-kopf-grund); color: var(--fr-kopf-schrift); font-weight: 600; border-radius: 1px;
-  box-shadow: inset 0 -1.5px 0 var(--fr-kopf-linie); transition: background-color .15s, color .15s;
+  box-shadow: inset 0 -1.5px 0 var(--fr-kopf-linie); transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
 .fr-blatt-posten { padding-block: 6px; border-bottom: 1px solid #EAECF0; }
 .fr-blatt-posten i:first-child { width: 55%; }
 .fr-blatt-posten i:last-child { width: 20%; }
 .fr-blatt-gesamt {
   margin: 4px 0 0 32%; background: var(--fr-gesamt-grund); color: var(--fr-gesamt-schrift); font-weight: 700;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
 /* Fußzeile nur auf dem großen Blatt (Desktop), unten angesetzt */
 .fr-blatt-fuss { display: none; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid #EAECF0; }
@@ -175,5 +175,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fr-farben .e-farbe::before, .fr-blatt *, .fr-feld, .fr-feld.ist-offen, .fr-innen { transition: none; }
+  .fr-farben .e-farbe::after, .fr-blatt *, .fr-feld, .fr-feld.ist-offen, .fr-innen { transition: none; }
 }

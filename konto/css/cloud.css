@@ -67,7 +67,7 @@ a.c-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 .c-mehr[hidden] { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .c-balken-fuellung { transition: width 400ms var(--kurve-raus); }
+  .c-balken-fuellung { transition: width var(--dauer-lang) var(--kurve-raus); }
 }
 
 /* Schmaler: Datum unter den Betrag */

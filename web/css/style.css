@@ -21,6 +21,7 @@
   --primary-soft-2: #CCFBEF;
   --on-primary: #FFFFFF;
   --ring: 0 0 0 4px #CCFBEF;
+  --ring-weich: 0 0 0 4px #CCFBEF;
   --error: #D92D20;
   --error-text: #B42318;
   --error-soft: #FEF3F2;
@@ -62,6 +63,7 @@
   --primary-soft-2: rgb(46 211 183 / .22);
   --on-primary: #06201C;
   --ring: 0 0 0 4px rgb(46 211 183 / .25);
+  --ring-weich: 0 0 0 4px rgb(46 211 183 / .25);
   --error: #F97066;
   --error-text: #FDA29B;
   --error-soft: rgb(240 68 56 / .1);
@@ -100,27 +102,27 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: var(--tap); padding: 0 16px; border-radius: var(--radius-md); border: 1px solid transparent;
   font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s, transform .1s;
   -webkit-tap-highlight-color: transparent;
 }
-.btn:active { transform: scale(.98); }
 .btn .icon { width: 18px; height: 18px; }
 .btn-primary { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-xs); }
-.btn-primary:hover { background: var(--primary-hover); }
+@media (hover: hover) { .btn-primary:hover { background: var(--primary-hover); } }
 .btn-secondary { background: var(--surface); color: var(--text-2); border-color: var(--border-strong); box-shadow: var(--shadow-xs); }
-.btn-secondary:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .btn-secondary:hover { background: var(--surface-2); color: var(--text); } }
 .btn-ghost { background: transparent; color: var(--text-3); }
-.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .btn-ghost:hover { background: var(--surface-2); color: var(--text); } }
 .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .btn-block { width: 100%; }
 .btn.is-invalid { border-color: var(--error-border); color: var(--error-text); box-shadow: 0 0 0 4px var(--error-soft); }
 .icon-btn {
   position: relative; display: grid; place-items: center; flex: none;
   width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-md);
-  background: none; color: var(--text-3); cursor: pointer; transition: background-color .15s, color .15s;
+  background: none; color: var(--text-3); cursor: pointer;
 }
-.icon-btn:hover { background: var(--surface-2); color: var(--text); }
-.icon-btn.danger:hover { background: var(--error-soft); color: var(--error-text); }
+@media (hover: hover) {
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+  .icon-btn.danger:hover { background: var(--error-soft); color: var(--error-text); }
+}
 .onboarding {
   display: flex; align-items: center; gap: 16px; padding: 16px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); /* ruhige Karte wie die übrigen, kein farbiger Balken */
@@ -188,7 +190,7 @@ dialog.modal[open] { animation: pop-in .18s var(--ease); }
 .icon-btn.has-error::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--error); box-shadow: 0 0 0 2px var(--surface); }
 .link-btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--primary); font-size: 14px; font-weight: 600; cursor: pointer; border-radius: var(--radius-sm); }
 .link-btn .icon { width: 16px; height: 16px; stroke-width: 2; }
-.link-btn:hover { text-decoration: underline; }
+@media (hover: hover) { .link-btn:hover { text-decoration: underline; } }
 
 /* ---------- Formularfelder ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -199,10 +201,10 @@ dialog.modal[open] { animation: pop-in .18s var(--ease); }
   width: 100%; min-width: 0; min-height: var(--tap); padding: 8px 12px;
   font: inherit; font-size: 16px; color: var(--text);
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-xs);
-  transition: border-color .15s, box-shadow .15s;
+  transition: border-color var(--dauer-kurz) var(--kurve-standard), box-shadow var(--dauer-kurz) var(--kurve-standard);
 }
 .input.mono { font-size: 16px; } /* < 16 px würde iOS beim Antippen hineinzoomen */
-.input:focus-visible { border-color: var(--primary); box-shadow: var(--shadow-xs), var(--ring); }
+.input:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), var(--ring-weich); }
 .input::placeholder { color: var(--text-3); opacity: .8; }
 .input:disabled { background: var(--surface-2); color: var(--text-3); }
 textarea.input { resize: vertical; line-height: 1.45; }
@@ -257,9 +259,8 @@ select.input::-ms-expand { display: none; }
   min-height: var(--tap); padding: 0 16px; border-radius: 99px; cursor: pointer;
   border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2);
   font: inherit; font-size: 14px; font-weight: 500; line-height: 1.25; text-align: center; white-space: nowrap;
-  transition: background-color .15s, color .15s, border-color .15s;
 }
-.chip:hover { background: var(--surface-2); }
+@media (hover: hover) { .chip:hover { background: var(--surface-2); } }
 .chip.is-active { background: var(--text); border-color: var(--text); color: var(--bg); }
 /* Feldgruppen im Editor: die Legende nimmt nicht am Flex-Abstand teil, daher eigener Abstand zu den Chips */
 .step-panel fieldset.field > legend.field-label { display: flex; align-items: center; min-height: 20px; padding: 0; margin-bottom: 8px; }
@@ -276,7 +277,7 @@ select.input::-ms-expand { display: none; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-#payment-chips [data-days="custom"]:hover { background: var(--primary-soft); }
+@media (hover: hover) { #payment-chips [data-days="custom"]:hover { background: var(--primary-soft); } }
 #payment-chips [data-days="custom"].is-active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 #due-custom { margin-top: 4px; }
 #due-hint { margin-top: 2px; }
@@ -301,12 +302,13 @@ select.input::-ms-expand { display: none; }
 .ac-option { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; }
 .ac-option strong { font-size: 14px; font-weight: 600; color: var(--text); }
 .ac-option span { font-size: 13px; color: var(--text-3); }
-.ac-option:hover, .ac-option[aria-selected="true"] { background: var(--primary-soft); }
+.ac-option[aria-selected="true"] { background: var(--primary-soft); }
+@media (hover: hover) { .ac-option:hover { background: var(--primary-soft); } }
 .ac-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 2px 12px; border-top: 1px solid var(--border); background: var(--surface-2); }
 .ac-note { margin: 0; font-size: 11px; color: var(--text-3); }
 .ac-near { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .ac-near .icon { width: 14px; height: 14px; stroke-width: 2; }
-.ac-near:hover { background: var(--primary-soft); }
+@media (hover: hover) { .ac-near:hover { background: var(--primary-soft); } }
 .modal-text { display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--text-2); }
 .modal-text ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .modal-legal { font-size: 12px !important; color: var(--text-3) !important; }
@@ -333,9 +335,8 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   height: var(--tap); min-width: var(--tap); padding: 0 14px 0 10px;
   border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-xs);
   font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2); white-space: nowrap; cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
 }
-.zurueck-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+@media (hover: hover) { .zurueck-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); } }
 .zurueck-btn .icon { width: 18px; height: 18px; }
 @media (max-width: 640px) {
   .zurueck-btn { width: var(--tap); padding: 0; }
@@ -349,7 +350,7 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   border: 0; border-radius: var(--radius-md); background: none; cursor: pointer;
   font-size: 14px; font-weight: 500; color: var(--text-3); white-space: nowrap;
 }
-.step:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .step:hover { background: var(--surface-2); color: var(--text); } }
 .step-no { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--border-strong); font-size: 12px; font-weight: 600; }
 .step.is-active { color: var(--text); font-weight: 600; }
 .step.is-active .step-no { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
@@ -423,9 +424,8 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .export-option {
   display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left; cursor: pointer;
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
-  transition: border-color .15s, background-color .15s;
 }
-.export-option:hover { border-color: var(--primary); background: var(--primary-soft); }
+@media (hover: hover) { .export-option:hover { border-color: var(--primary); background: var(--primary-soft); } }
 .export-option strong { display: block; font-size: 15px; }
 .export-option small { display: block; font-size: 13px; color: var(--text-3); }
 .export-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary); flex: none; }
@@ -446,7 +446,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .zoom-btn .icon { width: 18px; height: 18px; }
 .zoom-level { font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; border-block: 1px solid var(--border); }
 .zoom-level.is-fit { color: var(--primary); }
-.zoom-btn:hover:not(:disabled), .zoom-level:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .zoom-btn:hover:not(:disabled), .zoom-level:hover { background: var(--surface-2); color: var(--text); } }
 .zoom-btn:disabled { color: var(--border-strong); cursor: default; }
 
 /* Das Blatt: immer hell, egal welches App-Design */
@@ -502,7 +502,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 }
 .inv-qr-missing .icon { width: 8mm; height: 8mm; stroke-width: 1.5; color: #dc6803; }
 .inv-qr-missing strong { font-size: 7.5pt; }
-.inv-qr-missing:hover { background: #fef0c7; }
+@media (hover: hover) { .inv-qr-missing:hover { background: #fef0c7; } }
 .giro-warning { color: var(--warning-text) !important; font-weight: 500; }
 .bank-summary.is-invalid .bank-iban, .bank-missing { color: var(--warning-text); font-weight: 500; }
 .inv-qr figcaption { max-width: 28mm; font-size: 6.8pt; line-height: 1.3; color: #475467; text-align: center; }
@@ -748,12 +748,15 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
    Werte wie konto/css/bewegung.css (120/200/320 ms, cubic-bezier(.2, .8, .2, 1)),
    hier eigenständig, weil die Gratis-App keine Konto-Dateien lädt.
    Nur opacity und translate: kein Layout-Sprung. Bei prefers-reduced-motion aus.
+   Hover ändert nur Farbe, Hintergrund, Rahmenfarbe und Schatten, nie die Geometrie,
+   und greift nur mit echtem Zeiger (@media (hover: hover)), damit auf Touch nichts hängen bleibt.
    ========================================================================== */
 :root {
   --dauer-kurz: 120ms;
   --dauer-mittel: 200ms;
   --dauer-lang: 320ms;
   --kurve-raus: cubic-bezier(.2, .8, .2, 1);
+  --kurve-standard: cubic-bezier(.4, 0, .2, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Schrittwechsel: der neue Schritt blendet sanft ein (läuft, sobald hidden wegfällt) */
@@ -768,16 +771,18 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   .input[aria-invalid="true"] { transition: border-color var(--dauer-mittel), background-color var(--dauer-mittel), box-shadow var(--dauer-mittel); }
   /* Speichern bestätigt: Status in der Kopfzeile leuchtet kurz in der Erfolgsfarbe auf */
   .save-state.is-saved { animation: ga-gespeichert 1200ms var(--kurve-raus); }
-  /* Knöpfe und Chips: weicher Farbwechsel */
-  .chip, .tab, .export-option, .step { transition: background-color var(--dauer-kurz) var(--kurve-raus), color var(--dauer-kurz) var(--kurve-raus), border-color var(--dauer-kurz) var(--kurve-raus), box-shadow var(--dauer-kurz) var(--kurve-raus); }
+  /* Knöpfe, Chips und Listen: weicher Farbwechsel, dazu ein kurzes Eindrücken (transform verschiebt kein Layout) */
+  .btn, .icon-btn, .chip, .tab, .export-option, .step, .zurueck-btn, .zoom-btn, .zoom-level, .ac-option, .ac-near, .info-btn, .inv-qr-missing {
+    transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard), box-shadow var(--dauer-kurz) var(--kurve-standard), transform 60ms var(--kurve-standard);
+  }
+  :is(.btn, .icon-btn, .chip, .zurueck-btn):active:not(:disabled) { transform: scale(.98); }
   .more[open] > :not(summary) { animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) backwards; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* Vorhandene Bewegungen (Dialoge, Seitenfenster, Toast, Schalter) abschalten */
   dialog.modal[open], .drawer[open] { animation: none; }
   .toast { transition: opacity var(--dauer-kurz); translate: -50% 0; }
-  .switch-track::after, .item-toggle .icon, .btn { transition: none; }
-  .btn:active { transform: none; }
+  .switch-track::after, .item-toggle .icon { transition: none; }
 }
 @keyframes ga-einblenden { from { opacity: 0; translate: 0 6px; } }
 @keyframes ga-einblenden-ruhig { from { opacity: 0; } }
@@ -848,7 +853,8 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   margin: 0 0 0 2px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
 }
 .info-btn .icon { width: 18px; height: 18px; }
-.info-btn:hover, .info-btn[aria-describedby] { color: var(--primary); }
+.info-btn[aria-describedby] { color: var(--primary); }
+@media (hover: hover) { .info-btn:hover { color: var(--primary); } }
 .info-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 .info-btn::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
 .tooltip {
@@ -1026,7 +1032,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 16px); scroll-padding-bo
 .blatt .modal-body h2 { padding-right: 40px; }
 .modal-zu { position: absolute; top: 12px; right: 12px; }
 .btn-verwerfen { color: var(--error-text); }
-.btn-verwerfen:hover { background: var(--error-soft); color: var(--error-text); border-color: var(--error-border); }
+@media (hover: hover) { .btn-verwerfen:hover { background: var(--error-soft); color: var(--error-text); border-color: var(--error-border); } }
 @media (max-width: 480px) {
   dialog.modal.blatt { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; }
   dialog.modal.blatt[open] { animation: blatt-hoch .24s var(--ease); }

@@ -29,9 +29,9 @@
 .r-filter label > span {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px;
   border-radius: 7px; font-size: 14px; font-weight: 500; color: var(--text-3); white-space: nowrap;
-  transition: background-color .15s, color .15s, box-shadow .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), box-shadow var(--dauer-kurz) var(--kurve-standard);
 }
-.r-filter label:hover > span { color: var(--text); }
+@media (hover: hover) { .r-filter label:hover > span { color: var(--text); } }
 .r-filter input:checked + span { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .r-filter input:focus-visible + span { box-shadow: var(--ring); }
 .r-filter-zahl { font-size: 12px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -48,7 +48,7 @@
   min-height: 36px; padding: 0 14px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--border-strong);
   color: var(--text-2); background: var(--surface);
 }
-.r-werkzeuge .r-filter label:hover > span { background: var(--surface-2); }
+@media (hover: hover) { .r-werkzeuge .r-filter label:hover > span { background: var(--surface-2); } }
 .r-werkzeuge .r-filter input:checked + span { background: var(--text); color: var(--surface); box-shadow: none; }
 .r-werkzeuge .r-filter input:checked + span .r-filter-zahl { color: inherit; opacity: .7; }
 .r-werkzeuge .r-filter input:focus-visible + span { box-shadow: var(--ring); }
@@ -75,7 +75,7 @@
 .r-tabelle th:last-child, .r-tabelle td:last-child { padding-right: 0; }
 .r-tabelle tbody tr:last-child td { border-bottom: 0; }
 /* Die ganze Zeile ist Tipp-Bereich (öffnet den Verlauf); Knöpfe und Menü darin behalten ihre eigene Aktion */
-.r-tabelle tbody tr { cursor: pointer; transition: background-color .15s; }
+.r-tabelle tbody tr { cursor: pointer; transition: background-color var(--dauer-kurz) var(--kurve-standard); }
 @media (hover: hover) {
   .r-tabelle tbody tr:hover { background: var(--surface-2); }
 }
@@ -109,10 +109,11 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 .r-mehr, .r-schnell {
   display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
 .r-mehr .k-ikon, .r-schnell .k-ikon { width: 20px; height: 20px; }
-.r-mehr:hover, .r-mehr[aria-expanded="true"], .r-schnell:hover { background: var(--surface-3, var(--border)); color: var(--text); }
+.r-mehr[aria-expanded="true"] { background: var(--surface-3, var(--border)); color: var(--text); }
+@media (hover: hover) { .r-mehr:hover, .r-schnell:hover { background: var(--surface-3, var(--border)); color: var(--text); } }
 .r-schnell { color: var(--primary); }
 .r-mehr:focus-visible, .r-schnell:focus-visible { outline: none; box-shadow: var(--ring); }
 .r-menue {
@@ -130,8 +131,10 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   background: none; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
 .r-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); stroke-width: 2; }
-.r-menue-punkt:hover, .r-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; outline: none; }
-.r-menue-punkt:hover .k-ikon, .r-menue-punkt:focus-visible .k-ikon { color: var(--text-2); }
+.r-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; outline: none; }
+@media (hover: hover) { .r-menue-punkt:hover { background: var(--surface-2); color: var(--text); box-shadow: none; outline: none; } }
+.r-menue-punkt:focus-visible .k-ikon { color: var(--text-2); }
+@media (hover: hover) { .r-menue-punkt:hover .k-ikon { color: var(--text-2); } }
 .r-menue-trenner { height: 1px; margin: 4px 2px; background: var(--border); }
 
 /* ---------- Info-Knopf und Sprechblase (wie in der App) ---------- */
@@ -140,7 +143,8 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   margin: 0 0 0 4px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
 }
 .r-info .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
-.r-info:hover, .r-info[aria-describedby] { color: var(--primary); }
+.r-info[aria-describedby] { color: var(--primary); }
+@media (hover: hover) { .r-info:hover { color: var(--primary); } }
 .r-info:focus-visible { outline: none; box-shadow: var(--ring); }
 .r-info::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
 /* Info-Knopf direkt nach einem Kontrollkästchen (label.k-haken): das i sitzt auf der ersten Textzeile
@@ -173,7 +177,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 
 .r-er-felder {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
-  padding-top: 20px; border-top: 1px solid var(--border); transition: opacity .2s;
+  padding-top: 20px; border-top: 1px solid var(--border); transition: opacity var(--dauer-mittel) var(--kurve-standard);
 }
 .r-zahl-feld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .r-zahl-eingabe { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -215,7 +219,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   display: grid; place-items: center; width: 36px; height: 36px; flex: none; margin: -4px -6px 0 0; padding: 0;
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
 }
-.r-schliessen:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .r-schliessen:hover { background: var(--surface-2); color: var(--text); } }
 .r-schliessen .k-ikon { width: 20px; height: 20px; }
 .r-dialog-inhalt { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 8px; overflow-y: auto; overscroll-behavior: contain; }
 .r-dialog-fuss { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px; }
@@ -234,7 +238,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   display: inline-flex; flex-direction: column; gap: 4px; flex: none; padding: 6px;
   border-radius: 99px; background: var(--surface-2);
 }
-.r-licht { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); transition: background-color .25s, box-shadow .25s; }
+.r-licht { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-3); transition: background-color var(--dauer-mittel) var(--kurve-standard), box-shadow var(--dauer-mittel) var(--kurve-standard); }
 .r-ampel[data-stufe="rot"] .r-licht--rot { background: #F04438; box-shadow: 0 0 0 3px rgb(240 68 56 / .18); }
 .r-ampel[data-stufe="gelb"] .r-licht--gelb { background: #F79009; box-shadow: 0 0 0 3px rgb(247 144 9 / .2); }
 .r-ampel[data-stufe="gruen"] .r-licht--gruen { background: #17B26A; box-shadow: 0 0 0 3px rgb(23 178 106 / .18); }
@@ -266,9 +270,9 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 .r-option span {
   display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px;
   border: 1px solid var(--border-strong); border-radius: 99px; font-size: 14px; font-weight: 500; color: var(--text-2);
-  transition: background-color .15s, color .15s, border-color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard);
 }
-.r-option:hover span { background: var(--surface-2); }
+@media (hover: hover) { .r-option:hover span { background: var(--surface-2); } }
 .r-option input:checked + span { background: var(--primary-soft); border-color: var(--primary-soft-2); color: var(--primary); }
 .r-option input:focus-visible + span { box-shadow: var(--ring); }
 
@@ -280,7 +284,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 }
 .r-weitere-kopf::-webkit-details-marker { display: none; }
 .r-weitere-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
-.r-weitere-kopf .k-ikon { width: 20px; height: 20px; color: var(--text-3); transition: rotate .2s var(--ease); }
+.r-weitere-kopf .k-ikon { width: 20px; height: 20px; color: var(--text-3); transition: rotate var(--dauer-mittel) var(--kurve-raus); }
 .r-weitere[open] .r-weitere-kopf .k-ikon { rotate: 180deg; }
 .r-weitere-inhalt { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 4px; }
 
@@ -303,9 +307,9 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   /* Maße wie .k-knopf--klein + --zweit (konto.css) */
   flex: none; display: inline-flex; align-items: center; min-height: var(--knopf-klein); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
   background: var(--surface); color: var(--text-2); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard);
 }
-.r-mini-knopf:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .r-mini-knopf:hover { background: var(--surface-2); color: var(--text); } }
 .r-mini-knopf.ist-gefahr { border-color: var(--error-border); color: var(--error-text); background: var(--error-soft); }
 .r-mini-knopf:disabled { opacity: .6; cursor: progress; }
 #verlauf-status:empty { display: none; }

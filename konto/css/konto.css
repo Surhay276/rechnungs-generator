@@ -101,7 +101,7 @@
   --primary-soft: var(--teal-50);
   --primary-soft-2: var(--teal-100);
   --on-primary: #FFFFFF;
-  /* Fokus-Ring: innen Fläche, außen Teal, gut sichtbar auf jedem Grund (WCAG 2.4.7) */
+  /* Fokus-Ring wie Untitled UI (Ring mit 2 px Abstand in Markenfarbe): gut sichtbar auf jedem Grund (WCAG 2.4.7) */
   --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
   --ring-weich: 0 0 0 4px var(--teal-100);
   /* Logo: Markenfarbe aus den Saldwell-Markendateien (saldwell.com), bewusst nur hier, nie für Bedienelemente */
@@ -263,7 +263,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: 13px; color: var(--text-3);
 }
 .k-fuss a { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; color: inherit; }
-.k-fuss a:hover { color: var(--text); }
+@media (hover: hover) { .k-fuss a:hover { color: var(--text); } }
 /* Leitsatz, dezent: auf schmalen Bildschirmen eigene Zeile unter den Links, breit in derselben Zeile */
 .k-fuss-slogan { flex-basis: 100%; text-align: center; font-size: 12px; letter-spacing: .01em; opacity: .8; }
 @media (min-width: 900px) {
@@ -417,24 +417,27 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 1px solid transparent; border-radius: var(--radius-md);
   background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-xs);
   font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s, transform .1s, opacity .15s;
+  transition: background-color .15s, color .15s, border-color .15s, opacity .15s; /* Tokens und Drücken: bewegung.css */
   -webkit-tap-highlight-color: transparent;
 }
-.k-knopf:hover { background: var(--primary-hover); }
-.k-knopf:active { transform: scale(.98); }
 .k-knopf .k-ikon { width: 20px; height: 20px; stroke-width: 1.75; } /* auch mit k-ikon--sm: 20 px, also Strich 1,75 */
 .k-knopf--zweit { background: var(--surface); color: var(--text-2); border-color: var(--border-strong); }
-.k-knopf--zweit:hover { background: var(--surface-2); color: var(--text); }
 .k-knopf--geist { background: transparent; color: var(--text-3); box-shadow: none; }
-.k-knopf--geist:hover { background: var(--surface-2); color: var(--text); }
 .k-knopf--gefahr { background: var(--error); color: #fff; }
-.k-knopf--gefahr:hover { background: var(--error-text); }
 /* Weiß auf hellem Rot (#F97066) hätte im Dunkelmodus nur 2,8 : 1: dort das kräftige Rot (4,8 : 1) */
 :root[data-theme="dark"] .k-knopf--gefahr { background: #D92D20; }
-:root[data-theme="dark"] .k-knopf--gefahr:hover { background: #B42318; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-knopf--gefahr { background: #D92D20; } }
-/* Fokusring für alle Knöpfe, auch die ohne eigenen Schatten (Geist) (WCAG 2.4.7) */
-.k-knopf:focus-visible, .k-knopf--geist:focus-visible { box-shadow: var(--ring); }
+/* Zeigen nur mit Maus (auf Touch bliebe die Farbe nach dem Tippen stehen); nur Farben, nie Lage oder Größe */
+@media (hover: hover) {
+  .k-knopf:hover { background: var(--primary-hover); }
+  .k-knopf--zweit:hover, .k-knopf--geist:hover { background: var(--surface-2); color: var(--text); }
+  .k-knopf--gefahr:hover { background: var(--error-text); }
+  :root[data-theme="dark"] .k-knopf--gefahr:hover { background: #B42318; }
+}
+@media (hover: hover) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-knopf--gefahr:hover { background: #B42318; } }
+/* Fokusring für alle Knöpfe nach Untitled UI: Ring plus Schatten xs, Geist ohne Schatten (WCAG 2.4.7) */
+.k-knopf:focus-visible { box-shadow: var(--ring), var(--shadow-xs); }
+.k-knopf--geist:focus-visible { box-shadow: var(--ring); }
 .k-knopf--block { width: 100%; }
 .k-knopf--klein { min-height: var(--knopf-klein); padding: 6px 12px; font-size: 14px; }
 .k-knopf:disabled, .k-knopf[aria-disabled="true"] { opacity: .6; cursor: not-allowed; transform: none; }
@@ -446,7 +449,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .k-aktionen { display: flex; flex-wrap: wrap; gap: 10px; }
 .k-link { color: var(--primary); font-weight: 600; text-decoration: none; border-radius: var(--radius-sm); }
-.k-link:hover { text-decoration: underline; }
+@media (hover: hover) { .k-link:hover { text-decoration: underline; } }
 /* Frage und Link auf einer Grundlinie; wird es eng, bricht der Link sauber in die nächste Zeile */
 .k-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 6px; font-size: 15px; line-height: 1.5; color: var(--text-3); text-align: center; }
 .k-links > * { display: inline-flex; align-items: center; min-height: 44px; }
@@ -592,7 +595,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   /* Ladekreise drehen langsam weiter, sonst sieht man nicht, dass etwas passiert */
   .k-knopf[aria-busy="true"]::before, .k-laden::before { animation: k-drehen 2s linear infinite !important; }
-  .k-knopf:active { transform: none; }
 }
 
 /* ---------- Barrierefreiheit: Fokus nie unter festen Leisten (WCAG 2.4.7, 2.4.11) ----------
@@ -735,12 +737,12 @@ input[type="password"] { font-feature-settings: "calt" 0; }
   font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent;
 }
 .k-textknopf::after { content: ""; position: absolute; inset: min(0px, calc(50% - var(--k-ziel) / 2)) min(0px, calc(50% - var(--k-ziel) / 2)); }
-.k-textknopf:hover { text-decoration: underline; }
+@media (hover: hover) { .k-textknopf:hover { text-decoration: underline; } }
 .k-textknopf:focus-visible { outline: none; box-shadow: var(--ring); }
 .k-textknopf[aria-busy="true"] { cursor: progress; opacity: .7; }
 .k-textknopf[aria-disabled="true"] { color: var(--text-3); font-weight: 500; cursor: default; text-decoration: none; }
 .k-postfach-zurueck { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; color: var(--text-3); }
-.k-postfach-zurueck:hover { color: var(--text); text-decoration: none; }
+@media (hover: hover) { .k-postfach-zurueck:hover { color: var(--text); text-decoration: none; } }
 .k-postfach-zurueck .k-ikon, .k-postfach-zurueck .k-ikon-platz { width: 16px; height: 16px; stroke-width: 2; }
 @media (pointer: coarse), (max-width: 899.98px) {
   /* Zeilen selbst 44 px hoch, damit sich die Trefferflächen von „Erneut senden“ und „Ändern“ nicht überlappen */

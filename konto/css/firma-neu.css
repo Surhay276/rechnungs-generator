@@ -9,9 +9,9 @@
 .fn-rund {
   display: grid; place-items: center; width: 44px; height: 44px; flex: none;
   border-radius: 99px; color: var(--text-2); text-decoration: none;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
-.fn-rund:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .fn-rund:hover { background: var(--surface-2); color: var(--text); } }
 .fn-rund:focus-visible { box-shadow: var(--ring); }
 .fn-rund .k-ikon, .fn-rund .k-ikon-platz { width: 20px; height: 20px; }
 

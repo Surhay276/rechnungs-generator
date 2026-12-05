@@ -37,7 +37,7 @@
   transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), color var(--k-nav-dauer-kurz) var(--k-nav-kurve);
   -webkit-tap-highlight-color: transparent;
 }
-.k-nav-punkt .k-ikon { color: var(--text-3); transition: color var(--k-nav-dauer-kurz) var(--k-nav-kurve), translate var(--k-nav-dauer-mittel) var(--k-nav-kurve); }
+.k-nav-punkt .k-ikon { color: var(--text-3); transition: color var(--k-nav-dauer-kurz) var(--k-nav-kurve); }
 .k-nav-punkt:hover { background: var(--surface-2); color: var(--text); }
 .k-nav-punkt:hover .k-ikon { color: var(--text-2); }
 .k-nav-punkt:active { background: var(--surface-3); }
@@ -65,11 +65,10 @@
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); cursor: pointer;
   transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), color var(--k-nav-dauer-kurz) var(--k-nav-kurve);
 }
-.k-nav-abmelden .k-ikon { color: var(--text-3); transition: color var(--k-nav-dauer-kurz) var(--k-nav-kurve), translate var(--k-nav-dauer-kurz) var(--k-nav-kurve); }
+.k-nav-abmelden .k-ikon { color: var(--text-3); transition: color var(--k-nav-dauer-kurz) var(--k-nav-kurve); }
 /* Abmelden ist eine „gefährliche“ Aktion: beim Zeigen und mit Tastaturfokus im Fehlerton (Design-System) */
 .k-nav-abmelden:hover, .k-nav-abmelden:focus-visible { background: var(--error-soft); color: var(--error-text); }
 .k-nav-abmelden:hover .k-ikon, .k-nav-abmelden:focus-visible .k-ikon { color: var(--error-text); }
-@media (prefers-reduced-motion: no-preference) { .k-nav-abmelden:hover .k-ikon { translate: 2px 0; } }
 .k-nav-abmelden:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--error) 24%, transparent); }
 .k-nav-abmelden[aria-busy="true"] { cursor: progress; opacity: .7; }
 @media (pointer: coarse) { .k-nav-abmelden { width: 44px; height: 44px; } }
@@ -112,8 +111,6 @@
   }
   .k-nav-leiste:hover, .k-nav-leiste:focus-within { scrollbar-color: var(--border-strong) transparent; }
   .k-nav-neu { margin-bottom: 12px; }
-  .k-nav-neu .k-ikon { transition: rotate var(--k-nav-dauer-mittel) var(--k-nav-kurve); }
-  .k-nav-neu:hover .k-ikon { rotate: 90deg; }
   /* Alles fließt von oben nach unten, ohne Leerraum in der Mitte: Konto-Punkte nach einer Linie,
      darunter direkt Tarif-Karte und Nutzerzeile. Freie Höhe bleibt unten. */
   .k-nav-unten { display: flex; flex-direction: column; gap: 12px; }
@@ -257,8 +254,7 @@
 
 /* ---------- Ohne Bewegung ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .k-nav-punkt, .k-nav-punkt .k-ikon, .k-nav-abmelden, .k-nav-tab, .k-nav-tab .k-ikon, .k-nav-fab, .k-nav-zu, .k-nav-neu .k-ikon { transition: none; }
-  .k-nav-neu:hover .k-ikon { rotate: none; }
+  .k-nav-punkt, .k-nav-punkt .k-ikon, .k-nav-abmelden, .k-nav-tab, .k-nav-tab .k-ikon, .k-nav-fab, .k-nav-zu { transition: none; }
   .k-nav-tab:active .k-ikon { scale: none; }
   .k-nav-fab:active { transform: none; }
   .k-nav-blatt, .k-nav-blatt::backdrop { animation: none !important; transition: none !important; }

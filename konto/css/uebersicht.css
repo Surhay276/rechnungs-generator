@@ -18,7 +18,7 @@
 /* Nutzung: ruhiger Balken, kein Rot */
 .u-nutzung { font-size: 20px; font-weight: 600; letter-spacing: -.015em; color: var(--text); font-variant-numeric: tabular-nums; }
 .u-balken { height: 8px; margin: 4px 0 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
-.u-balken-fuellung { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width .4s var(--ease); }
+.u-balken-fuellung { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--dauer-lang) var(--kurve-raus); }
 .u-balken.ist-voll .u-balken-fuellung { background: color-mix(in srgb, var(--primary) 70%, var(--surface)); }
 .u-upgrade {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
@@ -33,7 +33,7 @@
 .u-tabelle th { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
 .u-tabelle td { padding: 12px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
 .u-tabelle tbody tr:last-child td { border-bottom: 0; }
-.u-tabelle tbody tr:hover td { background: var(--surface-2); }
+@media (hover: hover) { .u-tabelle tbody tr:hover td { background: var(--surface-2); } }
 .u-nummer { font-family: var(--mono); font-size: 13px; color: var(--text); white-space: nowrap; }
 /* Ohne Nummer ist es Text, keine ID: normale Schrift */
 .u-nummer--leer { font-family: var(--font); font-size: 13px; font-style: italic; color: var(--text-3); }

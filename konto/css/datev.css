@@ -11,9 +11,9 @@
 .dv-zurueck {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px;
   border-radius: 99px; color: var(--text-2); text-decoration: none;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
-.dv-zurueck:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .dv-zurueck:hover { background: var(--surface-2); color: var(--text); } }
 .dv-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
 .dv-zurueck .k-ikon, .dv-zurueck .k-ikon-platz { width: 20px; height: 20px; }
 /* Titel 24 px mit Zeile 30 px: 7 px Abstand bringen seine Mitte auf die Mitte des Pfeils (22 px) */
