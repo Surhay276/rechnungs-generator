@@ -135,7 +135,23 @@ async function protokoll(conn, konto, action, details) {
  * keine gleichzeitigen Kunden über die Grenze). READ COMMITTED: Zählen nach der Sperre
  * sieht den neuesten bestätigten Stand.
  */
+// Deadlocks (z. B. durch Trigger auf audit_log bei vielen gleichzeitigen Schreibern) sind kurzlebig:
+// die Transaktion ist dann schon zurückgerollt und darf ohne Folgen neu laufen.
+const WIEDERHOLBAR = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT']);
+export const VERSUCHE = 3;
+
 async function inTransaktion(pool, companyId, fn) {
+  for (let versuch = 1; ; versuch++) {
+    try {
+      return await einmalInTransaktion(pool, companyId, fn);
+    } catch (err) {
+      if (!WIEDERHOLBAR.has(err?.code) || versuch >= VERSUCHE) throw err;
+      await new Promise((r) => setTimeout(r, 25 * versuch + Math.floor(Math.random() * 25)));
+    }
+  }
+}
+
+async function einmalInTransaktion(pool, companyId, fn) {
   const conn = await pool.getConnection();
   try {
     await conn.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
