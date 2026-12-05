@@ -1,5 +1,5 @@
 // „Anpassen“ auf der Konto-Übersicht: ein Schalter je Bereich (Kennzahlen, Als Nächstes, Einrichtung,
-// Cloud-Backup, Letzte Rechnungen, Tarif-Hinweis). Was mit dem X weggeklickt wurde, kommt hier zurück.
+// Cloud-Backup, Letzte Rechnungen). Der Tarif-Hinweis bleibt immer sichtbar. Was mit dem X weggeklickt wurde, kommt hier zurück.
 // Jeder Schalter wirkt sofort und wird im Konto gespeichert (PUT /api/konto/ansicht), eine Kopie im
 // localStorage hält ansicht-platz.js für den nächsten Seitenaufbau (keine Layout-Sprünge). Logik: ansicht-logik.js.
 // Ausgabe ins DOM nur über createElement und textContent (strenge CSP).
@@ -7,8 +7,6 @@ import { api } from './api.js';
 import { ikon } from './ikonen.js';
 import { einblenden } from './bewegung.js';
 import { zeigeEinrichtung } from './einrichtung-karte.js';
-import { hinweiseAbgleichen } from './upgrade-ui.js';
-import { PAUSE_SCHLUESSEL, pausiert } from './upgrade-logik.js';
 import { MERKER, PER_CSS, ausMerker, merkerWert, schalte, angeboteneBereiche, normalisiere } from './ansicht-logik.js';
 
 const $ = (id) => document.getElementById(id);
@@ -39,15 +37,9 @@ function wende(aus) {
   const perCss = normalisiere(aus).filter((k) => PER_CSS.includes(k)).join(' ');
   if (perCss) document.documentElement.setAttribute('data-d-aus', perCss);
   else document.documentElement.removeAttribute('data-d-aus');
-  hinweiseAbgleichen();
 }
 
-/** Schalter „Tarif-Hinweis“ ist an, wenn er weder abgeschaltet noch für 14 Tage weggeklickt ist. */
-function istAn(key) {
-  if (stand.aus.includes(key)) return false;
-  if (key === 'upgrade') return !pausiert(lies(PAUSE_SCHLUESSEL));
-  return true;
-}
+const istAn = (key) => !stand.aus.includes(key);
 
 function zeile(b) {
   const id = `d-ansicht-${b.key}`;
@@ -64,9 +56,7 @@ function zeile(b) {
 }
 
 function zeichne() {
-  const bereiche = angeboteneBereiche({
-    einrichtung: stand.einrichtung, plan: konto?.company?.plan ?? null, rolle: konto?.company?.role ?? null,
-  });
+  const bereiche = angeboteneBereiche({ einrichtung: stand.einrichtung });
   const liste = $('d-ansicht-liste');
   // Fokus bleibt auf demselben Schalter, wenn die Liste neu gezeichnet wird
   const fokus = document.activeElement?.dataset?.bereich;
@@ -80,8 +70,6 @@ async function umschalten(key, schalter) {
   const vorher = stand.aus;
   const an = schalter.checked;
   stand = { ...stand, aus: schalte(vorher, key, an) };
-  // Wieder einschalten holt auch einen weggeklickten Tarif-Hinweis zurück
-  if (key === 'upgrade' && an) schreib(PAUSE_SCHLUESSEL, null);
   if (key === 'einrichtung' && !an) $('einrichtung').hidden = true;
   wende(stand.aus);
   schalter.disabled = true;
@@ -132,9 +120,11 @@ export function starteAnsicht(kontoDaten) {
   knopf.addEventListener('click', () => ($('d-ansicht').hidden ? oeffne() : schliesse()));
   $('d-ansicht-fertig').addEventListener('click', schliesse);
   $('d-ansicht').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); schliesse(); } });
-  api('GET', PFAD).then((neu) => {
+  // Abgleich erst, wenn der Browser Luft hat: die Zahlen der Übersicht laden zuerst
+  const spaeter = window.requestIdleCallback ?? ((f) => setTimeout(f, 300));
+  spaeter(() => api('GET', PFAD).then((neu) => {
     stand = neu;
     if (merkerWert(neu.aus) !== merkerWert(ausMerker(lies(MERKER)))) wende(neu.aus);
     if (!$('d-ansicht').hidden) zeichne();
-  }).catch(() => { /* Merker reicht */ });
+  }).catch(() => { /* Merker reicht */ }), { timeout: 2000 });
 }

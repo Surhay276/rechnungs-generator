@@ -30,12 +30,15 @@ test('leseAus: Einrichtung kommt aus ausgeblendet, Unbekanntes fällt weg', () =
 test('setzeAus behält die Einrichtung und schreibt einrichtung als ausgeblendet', () => {
   const alt = { erledigt: ['bezahlung'], gestartet: true, uebernahme: 'ja', ausgeblendet: false };
   const neu = setzeAus(alt, ['einrichtung', 'backup', 'upgrade'], new Date('2026-12-05T10:00:00Z'));
+  // 'upgrade' (Tarif-Hinweis) lässt sich nicht mehr ausblenden und fällt weg
   assert.deepEqual(neu.erledigt, ['bezahlung']);
   assert.equal(neu.gestartet, true);
   assert.equal(neu.uebernahme, 'ja');
   assert.equal(neu.ausgeblendet, true);
-  assert.deepEqual(neu.ansicht, { aus: ['backup', 'upgrade'] });
-  assert.deepEqual(leseAus(neu), ['einrichtung', 'backup', 'upgrade']);
+  assert.deepEqual(neu.ansicht, { aus: ['backup'] });
+  assert.deepEqual(leseAus(neu), ['einrichtung', 'backup']);
+  // Alter gespeicherter Wert mit 'upgrade' wird ignoriert
+  assert.deepEqual(leseAus({ ansicht: { aus: ['upgrade', 'kacheln'] } }), ['kacheln']);
   // Wieder einblenden
   assert.deepEqual(leseAus(setzeAus(neu, [])), []);
 });
@@ -49,7 +52,7 @@ test('PUT /api/konto/einrichtung (aendere) verliert die Ansicht nicht', () => {
 });
 
 test('Merker und Schalter', () => {
-  assert.deepEqual(normalisiere(['upgrade', 'kacheln', 'kacheln', 'x']), ['kacheln', 'upgrade']);
+  assert.deepEqual(normalisiere(['upgrade', 'kacheln', 'kacheln', 'x']), ['kacheln']);
   assert.deepEqual(ausMerker('backup  kacheln quatsch'), ['kacheln', 'backup']);
   assert.deepEqual(ausMerker(null), []);
   assert.equal(merkerWert(['rechnungen', 'kacheln']), 'kacheln rechnungen');
@@ -57,16 +60,14 @@ test('Merker und Schalter', () => {
   assert.deepEqual(schalte(['kacheln', 'backup'], 'kacheln', true), ['backup']);
 });
 
-test('Angebotene Schalter: Einrichtung nur solange offen, Tarif-Hinweis nur mit größerem Tarif', () => {
+test('Angebotene Schalter: Einrichtung nur solange offen, nie ein Schalter für den Tarif-Hinweis', () => {
   const keys = (p) => angeboteneBereiche(p).map((b) => b.key);
-  assert.deepEqual(keys({ einrichtung: true, plan: 'free', rolle: 'owner' }), [...SCHLUESSEL]);
-  assert.deepEqual(keys({ einrichtung: false, plan: 'pro', rolle: 'owner' }), ['kacheln', 'schritte', 'backup', 'rechnungen']);
-  assert.ok(!keys({ plan: 'free', rolle: 'accountant' }).includes('upgrade'));
-  assert.ok(keys({ plan: 'plus', rolle: 'member' }).includes('upgrade'));
+  assert.deepEqual(keys({ einrichtung: true }), [...SCHLUESSEL]);
+  assert.deepEqual(keys({ einrichtung: false }), ['kacheln', 'schritte', 'backup', 'rechnungen']);
+  assert.ok(!SCHLUESSEL.includes('upgrade'));
 });
 
-test('Abgeschalteter Tarif-Hinweis bleibt aus, auch ohne Pause', () => {
+test('Tarif-Hinweis ist immer sichtbar, auch auf der Übersicht', () => {
   const karte = tarifKarte({ plan: 'free', erstellt: 1, grenze: 3 });
   assert.equal(upgradeZeigen({ karte, pfad: '/konto/' }), true);
-  assert.equal(upgradeZeigen({ karte, pfad: '/konto/', abgeschaltet: true }), false);
 });

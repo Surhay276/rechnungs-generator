@@ -66,8 +66,9 @@ test('Höchstens ein Hinweis pro Bildschirm, nie im Editor oder beim Senden', ()
   assert.equal(upgradeZeigen({ karte: pro, pfad: '/konto/rechnungen.html', jetzt: JETZT }), false);
   assert.equal(upgradeZeigen({ karte: null, pfad: '/konto/', jetzt: JETZT }), false);
   assert.equal(upgradeZeigen({ karte: free, pfad: '/konto/rechnungen.html', sperreSichtbar: true, jetzt: JETZT }), false);
-  assert.equal(upgradeZeigen({ karte: free, pfad: '/konto/kunden.html', pause: String(JETZT - TAG), jetzt: JETZT }), false);
-  assert.equal(upgradeZeigen({ karte: free, pfad: '/konto/kunden.html', pause: String(JETZT - 20 * TAG), jetzt: JETZT }), true);
+  // Kein Wegklicken mehr (Surhay 05.12.): ein alter Pausen-Merker zählt nicht
+  assert.equal(upgradeZeigen({ karte: free, pfad: '/konto/kunden.html', pause: String(JETZT - TAG), jetzt: JETZT }), true);
+  assert.equal(upgradeZeigen({ karte: free, pfad: '/konto/', jetzt: JETZT }), true);
   for (const pfad of ['/', '/konto/senden.html', '/konto/senden.html?r=1', '/konto/cloud.html']) {
     assert.equal(ruhigeSeite(pfad), true, pfad);
     assert.equal(upgradeZeigen({ karte: free, pfad, jetzt: JETZT }), false, pfad);
@@ -95,13 +96,14 @@ test('Einbindung: keine Pop-ups, kein Countdown, Ausgabe nur per textContent, Lu
     assert.doesNotMatch(text, /\d+,\d{2}\s*€/, 'keine Preise im Code, nur Link zur Preisseite');
   }
   assert.match(ui, /from '\.\/ikonen\.js'/);
-  assert.match(ui, /'aria-label': 'Hinweis für 14 Tage ausblenden'/);
+  // Tarif-Hinweis bleibt immer: kein X zum Wegklicken
+  assert.doesNotMatch(ui, /ausblenden|k-tarif-zu|-zu`/);
   assert.match(ui, /target: '_blank', rel: 'noopener'/);
   assert.match(nav, /from '\.\/upgrade-ui\.js'/);
   assert.match(nav, /ladeMitCache\('\/api\/nutzung'/);
   assert.match(nav, /starteUpgradeHinweise\(\)/);
   const css = lies('konto/css/navigation.css');
-  for (const klasse of ['.k-tarif-karte', '.k-tarif-chip', '.k-tarif-zu', '.r-plan.k-sperre', '.k-nav-blatt-tarif']) {
+  for (const klasse of ['.k-tarif-karte', '.k-tarif-chip', '.r-plan.k-sperre', '.k-nav-blatt-tarif']) {
     assert.ok(css.includes(klasse), klasse);
   }
 });

@@ -5,7 +5,8 @@
 // damit beide Wege denselben Stand haben. Die Seite hält dieselbe Liste in konto/js/ansicht-logik.js
 // (Test server/test/ansicht-unit.test.js prüft, dass beide gleich sind).
 
-export const ANSICHT_BEREICHE = Object.freeze(['kacheln', 'schritte', 'einrichtung', 'backup', 'rechnungen', 'upgrade']);
+// Der Tarif-Hinweis ist immer sichtbar (Surhay 05.12.): kein Bereich mehr, alte gespeicherte Werte fallen weg.
+export const ANSICHT_BEREICHE = Object.freeze(['kacheln', 'schritte', 'einrichtung', 'backup', 'rechnungen']);
 
 const istObjekt = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 

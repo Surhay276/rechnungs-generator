@@ -4,7 +4,7 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
-import { ich } from './navigation.js';
+import { ich, zeigeBackupMini } from './navigation.js';
 import {
   planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
   zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText, leereSchritte,
@@ -164,7 +164,9 @@ function zeigeBackup(d, ruhig = false) {
   }
 
   // Der Tarif-Hinweis steht wie auf allen Seiten nur in der Tarif-Karte der Navigation (upgrade-ui.js):
-  // höchstens ein Hinweis pro Bildschirm, hier also kein zweiter Link.
+  // höchstens ein Hinweis pro Bildschirm, hier also kein zweiter Link. Die Zahlen sind dieselben wie
+  // GET /api/nutzung (server/dashboard/README.md), daher keine eigene Anfrage der Navigation.
+  if (d.backup) zeigeBackupMini({ ...d.backup, monat: d.monat });
 }
 
 // ---------- Letzte Rechnungen ----------
