@@ -8,7 +8,8 @@ import { einsetzen, PFADE_EINSTELLUNGEN } from '../daten/assets.js';
 import { rechnungSpeichern, nummerVorschlag } from '../daten/rechnung-speichern.js';
 import { erlaubt } from '../plus/tarif.js';
 import { heuteBerlin } from '../archiv/index.js';
-import { finalizeInvoice } from '../../shared/lock.js';
+import { finalizeInvoice, settingsFor } from '../../shared/lock.js';
+import { validateInvoiceFields } from '../../shared/validate.js';
 import { formatDate } from '../../shared/dates.js';
 import { DEFAULT_NUMBER_FORMAT } from '../../shared/numbering.js';
 import { designAus } from '../angebote/pdf.js';
@@ -37,7 +38,9 @@ export function wunschtagVon(serie) {
 /**
  * Legt die Rechnung zu einem Termin an (in der laufenden Transaktion, Firma schon gesperrt).
  * modus 'entwurf' speichert einen Entwurf, sonst wird abgeschlossen und festgeschrieben.
- * @returns {Promise<string>} clientId der neuen Rechnung
+ * Fehlen Pflichtangaben (shared/validate.js), wird nicht abgeschlossen: Die Rechnung bleibt ein
+ * Entwurf, damit keine fehlerhafte Rechnung unveränderlich festgeschrieben und versendet wird.
+ * @returns {Promise<{ clientId: string, entwurfGrund: string|null }>}
  */
 export async function rechnungFuerTermin(conn, { serie, termin, firma, jetzt }) {
   const roh = repo.jsonLesen(firma.settings) ?? {};
@@ -48,14 +51,30 @@ export async function rechnungFuerTermin(conn, { serie, termin, firma, jetzt }) 
   let data = rechnungAusVorlage(repo.jsonLesen(serie.data), {
     termin, intervall: serie.interval_unit, anzahl: serie.interval_count, clientId, nummer, jetztMs: jetzt.getTime(),
   });
+  let entwurfGrund = null;
   if (serie.mode !== 'entwurf') {
     // Abschließen wie in der App: Firmendaten (mit Logo), Kleinunternehmer und Design einfrieren
     const settings = (await einsetzen(conn, serie.company_id, roh, PFADE_EINSTELLUNGEN)) ?? {};
-    data = finalizeInvoice(data, settings, { design: designAus(settings), now: jetzt.getTime() });
+    const luecken = pflichtLuecken(data, settings, termin);
+    if (luecken.length) entwurfGrund = luecken[0];
+    else data = finalizeInvoice(data, settings, { design: designAus(settings), now: jetzt.getTime() });
   }
   await rechnungSpeichern(conn, { companyId: serie.company_id, userId: null, clientId, data, version: undefined, jetzt });
-  return clientId;
+  return { clientId, entwurfGrund };
 }
+
+/** Fehlende Pflichtangaben als Texte (leer = alles da). Die Prüfung selbst steht in shared/validate.js. */
+export function pflichtLuecken(data, settings, heute) {
+  try {
+    return validateInvoiceFields(data, settingsFor(data, settings), { today: heute }).map((f) => f.message).filter(Boolean);
+  } catch {
+    return ['Die Rechnung ließ sich nicht prüfen.'];
+  }
+}
+
+/** Text für last_error, wenn eine Serienrechnung wegen fehlender Angaben ein Entwurf blieb. */
+export const entwurfText = (termin, grund) =>
+  `Die Rechnung vom ${formatDate(termin)} liegt als Entwurf bereit, weil etwas fehlt: ${grund} Ergänze es in der Rechnung und in der Serie.`;
 
 /** Empfänger für den Versand: eingestellte Adresse oder die E-Mail des Kunden aus der Vorlage. */
 export function empfaengerVon(serie) {
@@ -125,8 +144,9 @@ async function einTermin(pool, { id, companyId, heute, jetzt }) {
     }
     await conn.query('SAVEPOINT serie_rechnung');
     let clientId;
+    let entwurfGrund;
     try {
-      clientId = await rechnungFuerTermin(conn, { serie, termin, firma, jetzt });
+      ({ clientId, entwurfGrund } = await rechnungFuerTermin(conn, { serie, termin, firma, jetzt }));
     } catch (err) {
       // Anfragefehler (Grenze erreicht, Nummer vergeben, ...): Termin als Fehler vermerken und weiterschalten.
       // Andere Fehler (Datenbank weg) brechen ab, der Termin kommt beim nächsten Lauf wieder.
@@ -140,13 +160,15 @@ async function einTermin(pool, { id, companyId, heute, jetzt }) {
       );
       return { fehler: text };
     }
-    await conn.query('UPDATE recurring_runs SET invoice_client_id = ? WHERE recurring_id = ? AND run_date = ?', [clientId, id, termin]);
+    const hinweis = entwurfGrund ? kurz(entwurfText(termin, entwurfGrund)) : null;
+    await conn.query('UPDATE recurring_runs SET invoice_client_id = ?, error = ? WHERE recurring_id = ? AND run_date = ?',
+      [clientId, hinweis, id, termin]);
     await conn.query(
-      `UPDATE recurring_invoices SET next_date = ?, active = ?, run_count = run_count + 1, last_run_at = ?, last_error = NULL
+      `UPDATE recurring_invoices SET next_date = ?, active = ?, run_count = run_count + 1, last_run_at = ?, last_error = ?
         WHERE id = ?`,
-      [naechster, aktiv, jetzt, id],
+      [naechster, aktiv, jetzt, hinweis, id],
     );
-    return { erstellt: clientId, serie, termin };
+    return { erstellt: clientId, serie, termin, entwurf: Boolean(entwurfGrund) };
   });
 }
 
@@ -177,7 +199,8 @@ export async function serienLauf(pool, { jetzt = new Date(), log = console, vers
         if (r.schonErledigt) continue;
         if (r.fehler) { fehler++; break; }
         erstellt++;
-        if (r.serie.mode === 'senden') {
+        if (r.entwurf) fehler++;
+        else if (r.serie.mode === 'senden') {
           const f = await nachVersand(pool, { serie: r.serie, termin: r.termin, clientId: r.erstellt, versenden, log });
           if (f) fehler++;
         }

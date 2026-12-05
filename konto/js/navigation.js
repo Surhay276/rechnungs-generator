@@ -15,8 +15,11 @@
 //   'saldwell:vorladen' mit detail { bereich, href, grund }   (grund: 'absicht' oder 'leerlauf')
 // bereich ist die id aus NAV_BEREICHE (z. B. 'rechnungen') oder null, href der Pfad ohne Anker.
 import { api } from './api.js';
-import { ladeIchMitCache } from './zwischenspeicher.js';
+import { ladeIchMitCache, ladeMitCache } from './zwischenspeicher.js';
 import { ikon } from './ikonen.js';
+// Ruhige Tarif-Karte mit Upgrade-Link (nur Free und Plus) und einheitliche Sperr-Kästen: upgrade-ui.js
+import { tarifKarteElement, tarifZeileElement, karteGezeigt, starteUpgradeHinweise } from './upgrade-ui.js';
+import { raeumeLokalAuf } from './anmelde-weg.js';
 
 const BREIT = '(min-width: 900px)';
 const STB = 'accountant';
@@ -93,11 +96,7 @@ export function ich() {
 export async function abmelden(knopf) {
   knopf?.setAttribute('aria-busy', 'true');
   try { await api('POST', '/api/konto/abmelden'); } catch { /* trotzdem weiter */ }
-  try {
-    localStorage.removeItem('saldwell:cloud:v1');
-    localStorage.removeItem('saldwell-archiv-hochgeladen');
-    localStorage.removeItem('saldwell:einrichtung:aus');
-  } catch { /* egal */ }
+  raeumeLokalAuf();
   location.replace('/konto/anmelden.html');
 }
 
@@ -201,6 +200,8 @@ function baueBlatt(aktiv) {
     blattGruppe(imBlatt(BEREICHE), aktiv, null, null),
     blattGruppe([...imBlatt(ABLAGE), BACKUP], aktiv, 'Ablage', 'k-nav-blatt-ablage'),
     blattGruppe(imBlatt(KONTO), aktiv, 'Konto', 'k-nav-blatt-konto'),
+    // Tarif und Nutzung knapp über dem Abmelden (füllt zeigeBackupMini, auf der Übersicht bleibt es leer)
+    el('div', { klasse: 'k-nav-blatt-tarif', 'data-nav-tarif': true, hidden: true }),
     kontoZeile('k-nav-abmelden-blatt'),
   ]);
   const dlg = el('dialog', { klasse: 'k-nav-blatt', id: 'k-nav-blatt', 'aria-labelledby': 'k-nav-blatt-titel' }, [innen]);
@@ -484,7 +485,12 @@ export function baueNavigation() {
   try { performance.mark('k-nav-fertig'); } catch { /* ohne Messpunkt */ }
 
   rolleAnwenden(document.documentElement.dataset.rolle ?? null);
-  document.addEventListener('konto:firma', (e) => rolleAnwenden(e.detail?.rolle ?? document.documentElement.dataset.rolle ?? null));
+  document.addEventListener('konto:firma', (e) => {
+    rolleAnwenden(e.detail?.rolle ?? document.documentElement.dataset.rolle ?? null);
+    // Steuerberatung sieht keinen Upgrade-Link: Karte mit der neuen Rolle neu bauen
+    if (letzterStand) zeigeBackupMini(letzterStand);
+  });
+  starteUpgradeHinweise();
 
   // Kopfhöhe für die Lage der Seitenleiste merken
   const kopf = document.querySelector('header.k-kopf');
@@ -497,7 +503,9 @@ export function baueNavigation() {
   ich().then((daten) => { if (daten?.user?.email) zeigeEmail(daten.user.email); }).catch(() => { /* Seite kümmert sich */ });
   // Backup-Stand auf jeder Seite; die Übersicht hat ihn schon aus /api/dashboard
   if (aktiv !== 'uebersicht') {
-    api('GET', '/api/nutzung').then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
+    // Aus dem Zwischenspeicher sofort, frische Zahlen zeichnen die Karte neu
+    ladeMitCache('/api/nutzung', { beiFrisch: (n) => { if (n) zeigeBackupMini(n); } })
+      .then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
   }
   return teile;
 }
@@ -633,28 +641,32 @@ export function backupSlot() {
 
 const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
 
+let letzterStand = null;
+
 /**
- * Kleine Cloud-Backup-Anzeige in der Navigation: „2 von 3 diesen Monat“ mit Balken.
- * Die Übersicht ruft sie mit ihren Zahlen auf, alle anderen Seiten holen /api/nutzung.
- * @param {{ erstellt: number, grenze: number }} stand
+ * Kleine Tarif-Karte in der Navigation: Cloud-Backup mit Tarif-Chip, „2 von 3 Sicherungen im Dezember“ und
+ * Balken, für Free darunter ein ruhiger Link „Upgrade“ (Plus: dezent „Pro ansehen“, Pro: nichts; Regeln in
+ * upgrade-logik.js). Die Übersicht hat ihre eigene Backup-Karte, alle anderen Seiten holen /api/nutzung.
+ * @param {{ erstellt: number, grenze: number, plan?: string, monat?: string }} stand
  */
-export function zeigeBackupMini({ erstellt, grenze } = {}) {
-  const g = Math.max(1, Number(grenze) || 1);
-  const e = Math.min(Math.max(0, Number(erstellt) || 0), g);
-  const fuellung = el('span', { klasse: 'k-nav-mini-fuellung' });
-  fuellung.style.width = `${Math.round((e * 100) / g)}%`;
+export function zeigeBackupMini(stand = {}) {
+  letzterStand = stand;
+  const kontext = { rolle: document.documentElement.dataset.rolle ?? null };
+  const g = Math.max(1, Number(stand.grenze) || 1);
+  const e = Math.min(Math.max(0, Number(stand.erstellt) || 0), g);
   const slot = backupSlot();
-  slot.replaceChildren(el('a', { klasse: 'k-nav-mini', href: '/konto/cloud.html' }, [
-    el('span', { klasse: 'k-nav-mini-titel', text: 'Cloud-Backup' }),
-    el('span', { klasse: 'k-nav-mini-zahl', text: `${zahl(e)} von ${zahl(g)} diesen Monat` }),
-    el('span', { klasse: 'k-nav-mini-balken' }, [fuellung]),
-  ]));
+  slot.replaceChildren(tarifKarteElement(stand, kontext));
   slot.hidden = false;
-  // Gleicher Stand rechts neben „Cloud-Backup“ im Blatt „Mehr“
+  // Gleicher Stand rechts neben „Cloud-Backup“ im Blatt „Mehr“, Tarif und Upgrade unten im Blatt
   for (const z of teile?.nav.querySelectorAll('[data-nav-backup-zahl]') ?? []) {
     z.textContent = `${zahl(e)} von ${zahl(g)}`;
     z.hidden = false;
   }
+  for (const platz of teile?.nav.querySelectorAll('[data-nav-tarif]') ?? []) {
+    platz.replaceChildren(tarifZeileElement(stand, kontext));
+    platz.hidden = false;
+  }
+  karteGezeigt(stand, kontext);
 }
 
 baueNavigation();

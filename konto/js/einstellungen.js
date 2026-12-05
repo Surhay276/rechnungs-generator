@@ -7,6 +7,7 @@ import { ich } from './navigation.js';
 import {
   KONTO_PFADE, spracheVon, nameAusEingabe, pruefeName, nameGeaendert, ausstehendText,
 } from './kontodaten-logik.js';
+import { zurAnmeldung as geheZurAnmeldung, raeumeLokalAuf } from './anmelde-weg.js';
 import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from './einstellungen-logik.js';
 import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
@@ -17,8 +18,15 @@ const $ = (id) => document.getElementById(id);
 const zustand = { plan: null, user: null };
 const planListe = $('plan'); // skelett() ersetzt den Inhalt der Hülle, die Liste kommt danach zurück
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/einstellungen.html');
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
+
+/** Konto gelöscht: Navigation weg (führt nur noch zur Anmeldung) und lokale Merker räumen wie beim Abmelden. */
+function kontoWeg() {
+  const nav = document.getElementById('k-nav');
+  if (nav) nav.hidden = true;
+  document.body.classList.remove('k-seite--nav');
+  raeumeLokalAuf();
 }
 
 function zeigeFehler(id, text) {
@@ -105,6 +113,7 @@ $('loeschen-form').addEventListener('submit', async (e) => {
     if (archiv) body.archivExportiert = true;
     const ergebnis = await api('POST', PFADE.loeschen, body);
     dlg.close();
+    kontoWeg();
     $('bereiche').hidden = true;
     $('email').textContent = '';
     $('erfolg-text').textContent = erfolgText(ergebnis);

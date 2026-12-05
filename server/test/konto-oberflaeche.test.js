@@ -308,7 +308,9 @@ test('Auth-Seiten: Modus-Knopf, Linkzeile auf einer Grundlinie, Fußzeile mit sa
 test('Cloud-Brücke: Konto-Knopf in der Kopfzeile der App, kein schwebendes Abzeichen über Formular oder Leiste', () => {
   const js = lies(join(KONTO, 'js', 'cloud-bruecke.js'));
   assert.match(js, /querySelector\('\.topbar-actions'\)/);
-  assert.match(js, /klasse: 'icon-btn sw-konto sw-konto--anmelden'/);
+  // Ohne Sitzung kein Gastzustand mehr: weiter zur Anmeldung, danach zurück an dieselbe Stelle
+  assert.doesNotMatch(js, /sw-konto--anmelden|zeigeAnmelden/);
+  assert.match(js, /import \{ zurAnmeldung as zurAnmeldungWeg \} from '\.\/anmelde-weg\.js'/);
   assert.match(js, /menueKonto\(\)/, 'angemeldet: Cloud-Stand im Menü „Mehr“');
   const css = lies(join(KONTO, 'css', 'bruecke.css'));
   assert.doesNotMatch(css, /\.sw-cloud \{/, 'altes schwebendes Abzeichen');

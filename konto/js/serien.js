@@ -6,6 +6,9 @@ import {
   ROUTEN, INTERVALLE, MODI, PLATZHALTER_TIPP, mapSerienListe, serieZuBody, pruefeSerie, platzhalterVorschau,
   laufText, rechnungIdAus, heuteBerlin, fehlerText, serieZeile,
 } from './angebote-felder.js';
+import { serienVorschlag } from './angebote-editor.js';
+import { vorlagenAus, filterVorlagen, istBeendet, ersetztTermin } from './serien-logik.js';
+import { geld } from './rechnungen-logik.js';
 import {
   $, el, ikon, IKON, datum, zeit, istAbgemeldet, zurAnmeldung, menue, frage, meldung, zeigeFehlerMeldung, planBlock,
   oeffneDialog, mitLadekreis, infoKnopf, metaTeile,
@@ -35,14 +38,15 @@ function verlauf(s) {
 function eintrag(s) {
   // Alle Aktionen im Menü „…“; während einer Anfrage dreht der Menü-Knopf
   let menueKnopf = null;
+  const beendet = istBeendet(s, heuteBerlin());
   const mehr = menue(`Aktionen für ${s.name || 'diese Serie'}`, [
-    { text: 'Bearbeiten', ikon: IKON.editor, aktion: () => oeffneBearbeiten(s), schreibt: true },
+    { text: beendet ? 'Enddatum ändern' : 'Bearbeiten', ikon: IKON.editor, aktion: () => oeffneBearbeiten(s), schreibt: true },
     { text: 'Jetzt erstellen', ikon: IKON.jetzt, aktion: () => jetztErstellen(s, menueKnopf), schreibt: true },
-    s.aktiv
+    beendet ? null : s.aktiv
       ? { text: 'Pausieren', ikon: IKON.pause, aktion: () => umschalten(s, menueKnopf), schreibt: true }
       : { text: 'Fortsetzen', ikon: IKON.weiter, aktion: () => umschalten(s, menueKnopf), schreibt: true },
     { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(s), schreibt: true },
-  ]);
+  ].filter(Boolean));
   menueKnopf = mehr.querySelector('.an-menue-knopf');
   mehr.setAttribute('data-schreibt', ''); // nur schreibende Punkte darin
 
@@ -58,7 +62,7 @@ function eintrag(s) {
       s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Letztes Mal nicht geklappt: ${s.letzterFehler}` })]) : null,
     ]),
     el('div', { klasse: 'an-zeile-rechts' }, [
-      el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
+      el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : beendet ? 'Beendet' : 'Pausiert' }),
     ]),
     mehr,
   ]);
@@ -72,10 +76,14 @@ function zeige() {
   $('neu').hidden = leer; // leer: nur der Knopf im Leerzustand
   $('liste').replaceChildren(...serien.map(eintrag));
   const aktiv = serien.filter((s) => s.aktiv).length;
+  const beendet = serien.filter((s) => istBeendet(s, heuteBerlin())).length;
+  const pausiert = serien.length - aktiv - beendet;
   if (serien.length) {
-    $('zusammenfassung').textContent = aktiv === serien.length
-      ? `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'}`
-      : `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'} · ${serien.length - aktiv} pausiert`;
+    $('zusammenfassung').textContent = [
+      `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'}`,
+      pausiert ? `${pausiert} pausiert` : '',
+      beendet ? `${beendet} beendet` : '',
+    ].filter(Boolean).join(' · ');
   }
 }
 
@@ -106,13 +114,24 @@ const hebeHervor = (id) => document.querySelector(`.an-eintrag[data-id="${CSS.es
 
 // ---------- Aktionen ----------
 async function jetztErstellen(s, knopf) {
+  // Liegt der nächste Termin innerhalb eines Intervalls, ersetzt die Rechnung ihn (sonst zwei Rechnungen für denselben Zeitraum)
+  if (s.aktiv && ersetztTermin(s, heuteBerlin())) {
+    const ok = await frage({
+      titel: 'Jetzt eine Rechnung erstellen?',
+      text: `Sie ersetzt die geplante Rechnung am ${datum(s.naechstesDatum)}. Danach geht es im gewohnten Abstand weiter.`,
+      ja: 'Jetzt erstellen',
+    });
+    if (!ok) return;
+  }
   await mitLadekreis(knopf, async () => {
     try {
       const antwort = await api('POST', ROUTEN.serieJetzt(s.id));
       const id = rechnungIdAus(antwort);
       await lade();
       hebeHervor(s.id);
-      meldung('Rechnung erstellt.', id ? { href: ROUTEN.editorRechnung(id), text: 'Im Editor öffnen' } : null, 7000);
+      const link = id ? { href: ROUTEN.editorRechnung(id), text: 'Im Editor öffnen' } : null;
+      if (antwort?.fehlt) meldung('Als Entwurf erstellt, weil noch etwas fehlt. Ergänz es im Editor.', link, 10000);
+      else meldung('Rechnung erstellt.', link, 7000);
     } catch (err) {
       if (!istAbgemeldet(err, SEITE)) zeigeFehlerMeldung(err);
     }
@@ -122,10 +141,12 @@ async function jetztErstellen(s, knopf) {
 async function umschalten(s, knopf) {
   await mitLadekreis(knopf, async () => {
     try {
-      await api('PUT', ROUTEN.serie(s.id), serieZuBody(s, { aktiv: !s.aktiv, version: s.version }));
+      const neu = await api('PUT', ROUTEN.serie(s.id), serieZuBody(s, { aktiv: !s.aktiv, version: s.version }));
       await lade();
       hebeHervor(s.id);
-      meldung(s.aktiv ? 'Pausiert.' : 'Läuft wieder.');
+      // Verpasste Termine überspringt der Server: den neuen Termin nennen
+      const naechstes = typeof neu?.naechstesDatum === 'string' ? neu.naechstesDatum : '';
+      meldung(s.aktiv ? 'Pausiert.' : naechstes ? `Läuft wieder. Nächste Rechnung am ${datum(naechstes)}.` : 'Läuft wieder.');
     } catch (err) {
       if (!istAbgemeldet(err, SEITE)) zeigeFehlerMeldung(err);
     }
@@ -150,8 +171,9 @@ async function loeschen(s) {
   }
 }
 
-// ---------- Bearbeiten ----------
-let aktuelle = null;
+// ---------- Bearbeiten und Anlegen ----------
+let aktuelle = null; // bestehende Serie (Bearbeiten)
+let vorlageId = null; // Rechnung als Vorlage (Anlegen)
 
 // Modus-Auswahl als Karten mit einem kurzen Satz (einmal aufbauen)
 $('serie-modi').append(...Object.entries(MODI).map(([wert, m]) => el('label', { klasse: 'an-wahl-karte' }, [
@@ -183,8 +205,13 @@ $('serie-modi').addEventListener('change', aktualisiereFormular);
 const HINWEISE = { name: 'serie-name', naechstesDatum: 'serie-naechstes', endDatum: 'serie-ende', empfaenger: 'serie-empfaenger' };
 const STANDARD_HINWEIS = { endDatum: 'Leer lassen, wenn sie einfach weiterläuft.' };
 
-function oeffneBearbeiten(s) {
-  aktuelle = s;
+function oeffneBearbeiten(s, { neu = null } = {}) {
+  aktuelle = neu ? null : s;
+  vorlageId = neu?.id ?? null;
+  $('bearbeiten-titel').textContent = neu ? 'Serie anlegen' : 'Serie bearbeiten';
+  $('serie-speichern').textContent = neu ? 'Serie anlegen' : 'Speichern';
+  $('serie-vorlage-info').hidden = !neu;
+  $('serie-vorlage-info').textContent = neu ? `Vorlage: ${neu.beschreibung}` : '';
   $('serie-name').value = s.name;
   $('serie-intervall').value = s.intervall;
   $('serie-naechstes').value = s.naechstesDatum;
@@ -206,11 +233,11 @@ function oeffneBearbeiten(s) {
 $('serie-abbrechen').addEventListener('click', () => $('bearbeiten').close());
 $('serie-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!aktuelle) return;
+  if (!aktuelle && !vorlageId) return;
   const w = werte();
   const fehler = pruefeSerie(w, heuteBerlin());
   // Ein Datum in der Vergangenheit, das schon so gespeichert war (z. B. pausiert), nicht blockieren
-  if (fehler.naechstesDatum && w.naechstesDatum === aktuelle.naechstesDatum && w.naechstesDatum) delete fehler.naechstesDatum;
+  if (aktuelle && fehler.naechstesDatum && w.naechstesDatum === aktuelle.naechstesDatum && w.naechstesDatum) delete fehler.naechstesDatum;
   for (const [f, id] of Object.entries(HINWEISE)) {
     const m = fehler[f];
     if (m) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
@@ -221,12 +248,18 @@ $('serie-form').addEventListener('submit', async (e) => {
   if (erstes) { $(HINWEISE[erstes]).focus(); return; }
   await mitLadekreis($('serie-speichern'), async () => {
     try {
-      await api('PUT', ROUTEN.serie(aktuelle.id), serieZuBody(w, { aktiv: aktuelle.aktiv, version: aktuelle.version }));
-      const id = aktuelle.id;
+      let id;
+      if (aktuelle) {
+        await api('PUT', ROUTEN.serie(aktuelle.id), serieZuBody(w, { aktiv: aktuelle.aktiv, version: aktuelle.version }));
+        id = aktuelle.id;
+      } else {
+        id = (await api('POST', ROUTEN.serien, serieZuBody(w, { quelle: { vonRechnung: vorlageId } })))?.id;
+      }
+      const angelegt = !aktuelle;
       $('bearbeiten').close();
       await lade();
-      hebeHervor(id);
-      meldung('Gespeichert.');
+      if (id) hebeHervor(id);
+      meldung(angelegt ? 'Serie angelegt.' : 'Gespeichert.');
     } catch (err) {
       if (istAbgemeldet(err, SEITE)) return;
       if (err instanceof ApiFehler && err.status === 402) { $('bearbeiten').close(); zeigeFehlerMeldung(err); return; }
@@ -234,6 +267,86 @@ $('serie-form').addEventListener('submit', async (e) => {
     }
   });
 });
+
+// ---------- Neue Serie: bestehende Rechnung als Vorlage ----------
+let vorlagen = null;
+
+function zeigeVorlagen() {
+  const liste = filterVorlagen(vorlagen ?? [], $('vorlage-suche').value);
+  $('vorlage-suche-feld').hidden = !vorlagen || vorlagen.length < 6;
+  if (!vorlagen?.length) {
+    $('vorlage-status').textContent = 'Du hast noch keine Rechnung im Konto. Schreib die erste, danach legst du fest, wie oft sie kommt.';
+  } else {
+    $('vorlage-status').textContent = liste.length ? '' : 'Keine Rechnung passt zur Suche.';
+  }
+  $('vorlage-liste').replaceChildren(...liste.map((r) => {
+    const knopf = el('button', { type: 'button', klasse: 'sv-wahl' }, [
+      el('span', { klasse: 'sv-kunde', text: r.kunde || 'Ohne Kunde' }),
+      el('span', { klasse: 'sv-betrag', text: r.bruttoCent == null ? '' : geld(r.bruttoCent, r.waehrung) }),
+      el('span', { klasse: 'sv-meta', text: [r.nummer, r.datum ? datum(r.datum) : '', r.entwurf ? 'Entwurf' : ''].filter(Boolean).join(' · ') }),
+    ]);
+    knopf.addEventListener('click', () => waehleVorlage(r, knopf));
+    return el('li', {}, [knopf]);
+  }));
+}
+
+async function oeffneVorlagen() {
+  $('vorlage-suche').value = '';
+  oeffneDialog($('vorlage'));
+  if (!vorlagen) {
+    $('vorlage-status').textContent = 'Rechnungen werden geladen …';
+    try {
+      vorlagen = vorlagenAus(await api('GET', '/api/rechnungen'));
+    } catch (err) {
+      if (istAbgemeldet(err, SEITE)) return;
+      $('vorlage-status').textContent = freundlicherFehler(err, 'Deine Rechnungen konnten gerade nicht geladen werden.');
+      return;
+    }
+  }
+  zeigeVorlagen();
+  ($('vorlage-liste').querySelector('button') ?? $('vorlage-neu')).focus();
+}
+
+async function waehleVorlage(r, knopf) {
+  const arbeit = async () => {
+    let inv = null;
+    try {
+      inv = (await api('GET', `/api/rechnungen/${encodeURIComponent(r.clientId)}`))?.data ?? null;
+    } catch (err) {
+      if (istAbgemeldet(err, SEITE)) return;
+      $('vorlage-status').textContent = freundlicherFehler(err, 'Diese Rechnung konnte gerade nicht geladen werden.');
+      return;
+    }
+    $('vorlage').close();
+    const v = serienVorschlag(inv ?? { customer: { name: r.kunde }, date: r.datum }, heuteBerlin());
+    const beschreibung = [r.nummer, r.kunde].filter(Boolean).join(', ') || 'gewählte Rechnung';
+    oeffneBearbeiten(v, { neu: { id: r.clientId, beschreibung } });
+  };
+  await (knopf ? mitLadekreis(knopf, arbeit) : arbeit());
+}
+
+$('vorlage-suche').addEventListener('input', zeigeVorlagen);
+$('vorlage-abbrechen').addEventListener('click', () => $('vorlage').close());
+for (const id of ['neu', 'leer-neu']) {
+  $(id).addEventListener('click', (e) => {
+    // Ohne JavaScript bleibt der Link auf den Editor; mit Auswahl zuerst die Vorlage
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    oeffneVorlagen();
+  });
+}
+
+/** /konto/serien.html?vorlage=<Rechnung>: direkt mit dieser Rechnung anlegen (aus „Rechnungen“). */
+async function vorlageAusAdresse() {
+  const id = new URLSearchParams(location.search).get('vorlage');
+  if (!id) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    vorlagen ??= vorlagenAus(await api('GET', '/api/rechnungen'));
+  } catch { return; }
+  const r = vorlagen.find((x) => x.clientId === id);
+  if (r) await waehleVorlage(r, null);
+}
 
 // ---------- Start ----------
 async function start() {
@@ -254,6 +367,7 @@ async function start() {
   $('bereich').hidden = false;
   einblendenFolge($('liste'));
   $('inhalt').removeAttribute('aria-busy');
+  await vorlageAusAdresse();
 }
 
 start();

@@ -108,7 +108,7 @@ test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Li
 
 test('Skripte: Anmeldung, API über api.js, Berliner Zeit', () => {
   const haupt = jsText('rechnungen.js');
-  assert.match(haupt, /anmelden\.html\?weiter=\/konto\/rechnungen\.html/);
+  assert.match(haupt, /import \{ zurAnmeldung as geheZurAnmeldung \} from '\.\/anmelde-weg\.js'/, 'Rücksprung mit Query über anmelde-weg.js');
   for (const name of ['rechnungen.js', 'rechnungen-dialoge.js', 'rechnungen-mahnung.js']) {
     assert.match(jsText(name), /import \{ api \} from '\.\/api\.js'/, `${name}: schreibt nicht über api.js`);
     assert.doesNotMatch(jsText(name), /\bfetch\(/, `${name}: fetch direkt statt api.js`);
@@ -501,7 +501,7 @@ test('Liste: eine Hauptaktion je Zeile und höchstens ein kurzer Hinweis', () =>
   assert.equal(L.hauptAktion({ ...basis, status: 'bezahlt', offenCent: 0 }), null, 'bezahlt, aber nie versendet: kein Senden als Hauptknopf');
   // „Senden“ steht als Symbol-Knopf in der Zeile und nicht noch einmal im Menü; alles andere im Überlaufmenü
   const haupt = jsText('rechnungen.js');
-  assert.match(haupt, /if \(haupt !== 'senden'\) liste\.push/);
+  assert.match(haupt, /if \(haupt !== 'senden' && r\.status !== 'storniert'\) liste\.push/);
   assert.match(haupt, /ikon: 'more-vertical'/);
   assert.match(haupt, /hauptAktion\(r\) === 'senden'[\s\S]*?ikon: 'send'/);
   // Die ganze Zeile öffnet das Detail (Verlauf), Knöpfe und Menü darin nicht

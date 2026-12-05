@@ -5,11 +5,12 @@
 // Braucht eine eigene Test-Datenbank (DB_NAME enthält "test", wie bei den Server-Tests) und
 // Playwright mit Chromium (wird nicht über package.json installiert, z. B. global: npm i -g playwright).
 // Ablauf: Migrationen, Server über buildApp auf einem freien Port, ohne SMTP (Mails landen im Speicher),
-// dann drei Abläufe im Browser:
-//   1. Gast: Willkommensseite nur mit Datenschutz-Zustimmung, Firmendaten, Erfolg, beim Neuladen kein Willkommen,
-//      neue Sitzung: Willkommen einmal, Firmendaten werden nicht noch einmal gefragt
-//   2. Export: nur die Steuernummer fehlt, das Fenster „fehlende Angaben“ fragt genau diese ab
-//   3. Konto: registrieren, bestätigen, Einrichtung mit Übernahme, Dashboard, keine Dubletten nach der Cloud-Brücke
+// dann zwei Abläufe im Browser:
+//   1. Ohne Konto: Rechnungen gibt es nur noch mit Konto. / und /?neu=rechnung führen zur Anmeldung
+//      (mit ?weiter=), die Konto-Seiten selbst bleiben erreichbar. Die früheren Gast-Abläufe (Willkommen
+//      „Ohne Konto weiter“, Export als Gast) entfallen, weil es die kontolose App nicht mehr gibt.
+//   2. Konto: registrieren, bestätigen, Einrichtung mit Übernahme alter Browser-Daten, Dashboard,
+//      keine Dubletten nach der Cloud-Brücke
 // Angelegte Nutzer und Firmen werden danach wieder gelöscht (nur die eigenen, über ihre IDs).
 // Bei Fehlern: Bildschirmfotos im Temp-Ordner, Exit-Code 1.
 import { createServer } from 'node:net';
@@ -24,7 +25,7 @@ import { createDb } from '../server/db/pool.js';
 import { migrate } from '../server/db/migrate.js';
 import { createMemoryMailer } from '../server/mail/index.js';
 import { emptySettings, newInvoice, normalize, emptyCustomer } from '../web/js/store.js';
-import { STORE_KEY, ONBOARDING_KEY } from '../shared/speicher-schluessel.js';
+import { STORE_KEY } from '../shared/speicher-schluessel.js';
 
 const env = process.env;
 const PASSWORT = 'e2e-sehr-geheimes-passwort';
@@ -133,14 +134,7 @@ function rechnung(base, kunde, beschreibung, preis) {
 const KUNDE_A = { id: 'e2e-kunde-a', name: 'Kunde Muster GmbH', street: 'Hauptstraße 5', zip: '12043', city: 'Berlin' };
 const KUNDE_B = { id: 'e2e-kunde-b', name: 'Beispiel Bäckerei', street: 'Marktplatz 2', zip: '20095', city: 'Hamburg' };
 
-/** Gaststand mit einem Entwurf, bei dem nur die Steuernummer der eigenen Firma fehlt. */
-function storeNurSteuerFehlt() {
-  const base = { settings: firma(), customers: [], invoices: [] };
-  const inv = rechnung(base, KUNDE_A, 'Beratung', '100,00');
-  return normalize({ ...base, currentId: inv.id });
-}
-
-/** Gaststand mit vollständiger Firma, zwei Entwürfen und zwei Kunden (für die Übernahme ins Konto). */
+/** Alter Browser-Stand (aus der Zeit der kontolosen App) mit vollständiger Firma, zwei Entwürfen und zwei Kunden (für die Übernahme ins Konto). */
 function storeFuerUebernahme() {
   const base = { settings: firma({ taxId: STEUERNUMMER }), customers: [{ ...emptyCustomer(), ...KUNDE_A }, { ...emptyCustomer(), ...KUNDE_B }], invoices: [] };
   rechnung(base, KUNDE_A, 'Beratung', '100,00');
@@ -149,18 +143,17 @@ function storeFuerUebernahme() {
 }
 
 /** Neuer Browser-Kontext; externe Adressen (Adresssuche, Kurse) werden blockiert, damit nichts hängt. */
-async function neuerKontext(browser, baseURL, { store = null, onboarding = null } = {}) {
+async function neuerKontext(browser, baseURL, { store = null } = {}) {
   const ctx = await browser.newContext({ baseURL, locale: 'de-DE', viewport: { width: 1280, height: 900 } });
   ctx.setDefaultTimeout(TIMEOUT);
   await ctx.route((url) => url.origin !== baseURL, (route) => route.abort());
-  if (store || onboarding) {
+  if (store) {
     // Nur beim ersten Laden setzen, danach gehört der Speicher der App
-    await ctx.addInitScript(({ keys, store: s, onboarding: o }) => {
+    await ctx.addInitScript(({ key, store: s }) => {
       if (localStorage.getItem('e2e:vorbelegt')) return;
       localStorage.setItem('e2e:vorbelegt', '1');
-      if (s) localStorage.setItem(keys.store, JSON.stringify(s));
-      if (o) localStorage.setItem(keys.onboarding, JSON.stringify(o));
-    }, { keys: { store: STORE_KEY, onboarding: ONBOARDING_KEY }, store, onboarding });
+      localStorage.setItem(key, JSON.stringify(s));
+    }, { key: STORE_KEY, store });
   }
   return ctx;
 }
@@ -177,167 +170,32 @@ async function appBereit(page) {
   });
 }
 
-/** Von der Startseite in den Editor („Weiter bearbeiten“), falls die Startseite zu sehen ist. */
-async function zumEditor(page) {
-  const weiter = page.locator('#start-weiter');
-  if (await weiter.isVisible()) await weiter.click();
-  await page.locator('.step[data-step="1"]').waitFor({ state: 'visible' });
-}
-
-/** Datenschutz-Zustimmung auf der Willkommensseite per Klick setzen (wie ein Nutzer). */
-async function zustimmen(page) {
-  const haken = page.locator('#wk-datenschutz');
-  await haken.check().catch(async () => {
-    // Falls das Kästchen selbst verdeckt gestaltet ist: auf den Text der Beschriftung klicken (nicht auf den Link)
-    await page.locator('label.wk-haekchen').click({ position: { x: 8, y: 8 } });
-  });
-  erwarte(await haken.isChecked(), 'Datenschutz-Kästchen lässt sich nicht anhaken');
-}
-
 // ---------- Abläufe ----------
 
-async function ablaufGast(browser, baseURL) {
+async function ablaufOhneKonto(browser, baseURL) {
   const ctx = await neuerKontext(browser, baseURL);
   const page = await ctx.newPage();
   aktuelleSeite = page;
-  const dialog = page.locator('#willkommen');
   try {
-    await schritt('Erster Besuch zeigt die Willkommensseite mit Wahl Konto oder ohne Konto', async () => {
-      await page.goto('/');
-      await dialog.waitFor({ state: 'visible' });
-      await dialog.getByRole('heading', { name: 'Willkommen bei Saldwell' }).waitFor();
-      await dialog.getByRole('link', { name: 'Kostenloses Konto erstellen' }).waitFor();
-      await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).waitFor();
-      erwarte(!(await page.locator('#wk-datenschutz').isChecked()), 'Datenschutz ist schon angehakt');
+    await schritt('/ ohne Sitzung leitet zur Anmeldung um (302, no-store)', async () => {
+      const r = await ctx.request.get('/', { maxRedirects: 0 });
+      erwarte(r.status() === 302, `HTTP ${r.status()}`);
+      erwarte(r.headers().location === '/konto/anmelden.html', `Location: ${r.headers().location}`);
+      erwarte(r.headers()['cache-control'] === 'no-store', `Cache-Control: ${r.headers()['cache-control']}`);
     });
-    await schritt('Ohne Zustimmung geht es nicht weiter (auch nicht mit Escape)', async () => {
-      await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).click();
-      await page.locator('#wk-datenschutz-fehler').waitFor({ state: 'visible' });
-      await page.keyboard.press('Escape');
-      await pause(300);
-      erwarte(await page.evaluate(() => document.getElementById('willkommen').open), 'Willkommensseite ließ sich ohne Zustimmung schließen');
-      erwarte(await dialog.getByRole('heading', { name: 'Willkommen bei Saldwell' }).isVisible(), 'Firmendaten ohne Zustimmung erreicht');
-      return (await page.locator('#wk-datenschutz-fehler').textContent())?.trim();
+    await schritt('/?neu=rechnung im Browser landet auf der Anmeldung, das Ziel kommt als ?weiter= mit', async () => {
+      await page.goto('/?neu=rechnung');
+      await page.waitForURL(/\/konto\/anmelden\.html/);
+      const weiter = new URL(page.url()).searchParams.get('weiter');
+      erwarte(weiter === '/?neu=rechnung', `weiter="${weiter}"`);
+      erwarte(await page.locator('#willkommen').count() === 0, 'Gast-Willkommen der App ist zu sehen');
+      return weiter;
     });
-    await schritt('Zustimmung anklicken, „Ohne Konto weiter“ öffnet Schritt 1 „Deine Firma“', async () => {
-      await zustimmen(page);
-      await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).click();
-      await dialog.getByRole('heading', { name: 'Deine Firma' }).waitFor();
-      erwarte(await page.locator('#wk-datenschutz-fehler').isHidden(), 'Fehlermeldung zur Zustimmung bleibt stehen');
-    });
-    await schritt('Name und Anschrift eintragen, „Weiter“ zu Schritt 2 „Deine Steuer“', async () => {
-      await dialog.getByLabel('Name oder Firma').fill('E2E Gastfirma');
-      await dialog.getByLabel('Straße und Hausnummer').fill('Teststraße 1');
-      await dialog.getByLabel('PLZ').fill('10115');
-      await dialog.getByLabel('Ort').fill('Berlin');
-      await dialog.getByRole('button', { name: 'Weiter' }).click();
-      await dialog.getByRole('heading', { name: 'Deine Steuer' }).waitFor();
-    });
-    await schritt('Steuernummer eintragen und speichern', async () => {
-      await dialog.getByLabel('Steuernummer oder USt-IdNr.').fill(STEUERNUMMER);
-      await dialog.getByRole('button', { name: 'Speichern' }).click();
-    });
-    await schritt('Abschluss „Alles bereit.“ bleibt stehen, bis jemand wählt', async () => {
-      await dialog.getByRole('heading', { name: 'Alles bereit.' }).waitFor();
-      await pause(1500);
-      erwarte(await page.evaluate(() => document.getElementById('willkommen').open), 'Abschluss hat sich von selbst geschlossen');
-    });
-    await schritt('„Erst umsehen“ schließt die Seite', async () => {
-      await dialog.getByRole('button', { name: 'Erst umsehen' }).click();
-      await dialog.waitFor({ state: 'hidden' });
-    });
-    await schritt('Fokus landet danach nicht auf body', async () => {
-      const fokus = await page.evaluate(() => {
-        const el = document.activeElement;
-        return el && el !== document.body ? el.id || el.tagName : null;
-      });
-      erwarte(fokus, 'Fokus liegt auf body');
-      return fokus;
-    });
-    await schritt('Firmendaten im Browser gespeichert', async () => {
-      await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.settings?.company?.name === 'E2E Gastfirma', STORE_KEY);
-      const c = (await leseStore(page)).settings.company;
-      erwarte(c.street === 'Teststraße 1' && c.zip === '10115' && c.city === 'Berlin', `Anschrift falsch gespeichert: ${c.street}, ${c.zip} ${c.city}`);
-      erwarte(c.taxId === STEUERNUMMER, `Steuernummer erwartet ${STEUERNUMMER}, gefunden "${c.taxId}"`);
-    });
-    await schritt('Nach dem Neuladen kein Willkommensfenster mehr', async () => {
-      await page.reload();
-      await appBereit(page);
-      await pause(800);
-      erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Willkommensfenster ist wieder offen');
-    });
-    await schritt('Neue Sitzung: Willkommen einmal, ohne Zustimmungsfeld, Firmendaten nicht noch einmal gefragt', async () => {
-      // Neuer Tab = neuer sessionStorage, localStorage (Zustimmung, Firmendaten) bleibt
-      const p2 = await ctx.newPage();
-      aktuelleSeite = p2;
-      await p2.goto('/');
-      const w = p2.locator('#willkommen');
-      await w.waitFor({ state: 'visible' });
-      erwarte(await p2.locator('#wk-zustimmung').isHidden(), 'Zustimmung wird erneut abgefragt');
-      await w.getByRole('button', { name: 'Ohne Konto weiter' }).click();
-      await w.waitFor({ state: 'hidden' });
-      erwarte(!(await p2.evaluate(() => document.getElementById('willkommen').open)), 'Firmendaten werden noch einmal abgefragt');
-      await p2.close();
-      aktuelleSeite = page;
-    });
-  } finally {
-    await ctx.close();
-  }
-}
-
-async function ablaufExport(browser, baseURL) {
-  const store = storeNurSteuerFehlt();
-  const onboarding = { gast: { gesehen: new Date().toISOString(), erledigt: null, datenschutz: new Date().toISOString() } };
-  const ctx = await neuerKontext(browser, baseURL, { store, onboarding });
-  const page = await ctx.newPage();
-  aktuelleSeite = page;
-  // Das PDF öffnet sich in einem neuen Tab: einfach wieder schließen
-  ctx.on('page', (p) => { if (p !== page) p.close().catch(() => {}); });
-  const fa = page.locator('#fehlende-angaben');
-  try {
-    await schritt('Gast mit Entwurf und Zustimmung: Willkommen einmal pro Sitzung, „Ohne Konto weiter“, Firmendaten „Später“', async () => {
-      await page.goto('/');
-      const w = page.locator('#willkommen');
-      await w.waitFor({ state: 'visible' });
-      erwarte(await page.locator('#wk-zustimmung').isHidden(), 'Zustimmung wird trotz Zustimmung abgefragt');
-      await w.getByRole('button', { name: 'Ohne Konto weiter' }).click();
-      // Steuernummer fehlt: Firmendaten-Schritt, hier bewusst später
-      await page.locator('#wk-spaeter').click();
-      await w.waitFor({ state: 'hidden' });
-      await appBereit(page);
-      await page.reload();
-      await appBereit(page);
-      await pause(800);
-      erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Willkommen erscheint in derselben Sitzung noch einmal');
-    });
-    await schritt('Export starten (Schritt 3, „PDF exportieren“)', async () => {
-      await zumEditor(page);
-      await page.locator('.step[data-step="3"]').click();
-      await page.locator('#next-step').click();
-      await fa.waitFor({ state: 'visible' });
-    });
-    await schritt('Fenster fragt nur die Steuernummer ab', async () => {
-      const sichtbar = await fa.locator('.wk-feld:not([hidden]) input').evaluateAll((els) => els.map((e) => e.id));
-      erwarte(sichtbar.length === 1 && sichtbar[0] === 'fa-steuer', `Sichtbare Felder: ${sichtbar.join(', ') || 'keine'}`);
-      await fa.getByRole('heading', { name: 'Für die Rechnung fehlt noch' }).waitFor();
-      return 'fa-steuer';
-    });
-    await schritt('Steuernummer eintragen, „Speichern und weiter“', async () => {
-      await fa.getByLabel('Steuernummer oder USt-IdNr.').fill(STEUERNUMMER);
-      await fa.getByRole('button', { name: 'Speichern und weiter' }).click();
-      await fa.waitFor({ state: 'hidden' });
-    });
-    const fin = page.locator('#finalize');
-    await schritt('Export läuft weiter: „Rechnung abschließen?“', async () => {
-      await fin.waitFor({ state: 'visible' });
-      await fin.getByRole('heading', { name: 'Rechnung abschließen?' }).waitFor();
-    });
-    await schritt('Abschließen erzeugt das PDF und schreibt die Rechnung fest', async () => {
-      await fin.getByRole('button', { name: 'Abschließen & PDF exportieren' }).click();
-      await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.invoices?.[0]?.status === 'erstellt', STORE_KEY, { timeout: 30_000 });
-      const s = await leseStore(page);
-      erwarte(s.settings.company.taxId === STEUERNUMMER, `Steuernummer nicht in den Firmendaten: "${s.settings.company.taxId}"`);
-      erwarte(s.invoices[0].snapshot?.company?.taxId === STEUERNUMMER, 'Steuernummer fehlt in der festgeschriebenen Rechnung');
+    await schritt('Konto-Seiten und Dateien der App bleiben ohne Sitzung erreichbar', async () => {
+      for (const pfad of ['/konto/anmelden.html', '/konto/registrieren.html', '/js/boot.js', '/shared/money.js']) {
+        const r = await ctx.request.get(pfad, { maxRedirects: 0 });
+        erwarte(r.status() === 200, `${pfad}: HTTP ${r.status()}`);
+      }
     });
   } finally {
     await ctx.close();
@@ -449,7 +307,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
     await schritt('Editor öffnen (Cloud-Brücke), kein Willkommensfenster', async () => {
       await page.goto('/?editor');
       await appBereit(page);
-      erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Gast-Willkommen erscheint trotz Konto');
+      erwarte(!(await page.evaluate(() => document.getElementById('willkommen')?.open)), 'Gast-Willkommen erscheint trotz Konto');
     });
     await schritt('Nach 5 s Abgleich: keine Dubletten', async () => {
       await pause(5000);
@@ -486,9 +344,9 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
           });
         });
         await p2.goto('/?editor');
-        await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
+        await p2.waitForSelector('#sw-konto', { state: 'attached' });
         await pause(1500);
-        await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
+        await p2.waitForSelector('#sw-konto', { state: 'attached' });
         const funde = await p2.evaluate(() => ({ w: Boolean(sessionStorage.getItem('e2e:gast-willkommen')), h: Boolean(sessionStorage.getItem('e2e:gast-hinweis')) }));
         erwarte(!funde.w, 'Gast-Willkommen blitzt auf');
         erwarte(!funde.h, '„Deine Rechnungen liegen nur in diesem Browser“ erscheint trotz Konto');
@@ -571,9 +429,8 @@ async function main() {
     });
     await schritt('Chromium starten', async () => { browser = await chromium.launch(); });
 
-    await ablauf('1. Gast: Willkommensfenster', () => ablaufGast(browser, baseURL));
-    await ablauf('2. Export: nur fehlende Angaben', () => ablaufExport(browser, baseURL));
-    await ablauf('3. Konto: Registrierung und Einrichtung', () => ablaufKonto(browser, baseURL, { app, mailer, pool: db.pool, angelegt }));
+    await ablauf('1. Ohne Konto: Umleitung zur Anmeldung', () => ablaufOhneKonto(browser, baseURL));
+    await ablauf('2. Konto: Registrierung und Einrichtung', () => ablaufKonto(browser, baseURL, { app, mailer, pool: db.pool, angelegt }));
   } catch (err) {
     if (!(err instanceof AbbruchFehler)) { log(`  ✗ ${err?.stack ?? err}`); fehler.push(String(err?.message ?? err)); }
   } finally {

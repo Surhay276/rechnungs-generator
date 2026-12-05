@@ -2,6 +2,7 @@
 // Nur der Inhaber verwaltet; alle anderen sehen die Liste lesend und können die Firma verlassen.
 // Ausgabe ins DOM nur über textContent (strenge CSP). API-Pfade und Feldnamen: team-logik.js.
 import { api } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import {
   PFADE, mapTeam, meineRolle, rechte, rollenName, datumText, grenzenZeile, vollText, hatPlatz,
   mitgliedAktionen, einladungKoerper, rolleKoerper, siehtAusWieEmail, fehlerArt, fehlerText, upgradeUrl,
@@ -28,9 +29,8 @@ function el(tag, eigenschaften = {}, kinder = []) {
 // ---------- Zustand ----------
 const zustand = { ich: null, rolle: 'member', team: null, ziel: null, frage: null };
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/team.html');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 let meldungZeit;
 function melde(textInhalt) {
@@ -202,11 +202,13 @@ function zeigeTeam() {
   $('verlassen-zeile').hidden = !(r.verlassen && t.mitglieder.some((m) => m.ich));
 }
 
+// praefix '' für den Kasten der Seite (ids plan, plan-link, plan-text), sonst 'einladen' oder 'rolle'
 function zeigePlanIn(praefix, err) {
-  $(`${praefix}-plan-link`).href = upgradeUrl(err?.daten);
-  const text = err?.message && /Saldwell/.test(err.message) ? err.message : $(`${praefix}-plan-text`).textContent;
-  $(`${praefix}-plan-text`).textContent = text;
-  $(`${praefix}-plan`).hidden = false;
+  const id = (teil) => (praefix ? `${praefix}-${teil}` : teil);
+  $(id('plan-link')).href = upgradeUrl(err?.daten);
+  const text = err?.message && /Saldwell/.test(err.message) ? err.message : $(id('plan-text')).textContent;
+  $(id('plan-text')).textContent = text;
+  $(id('plan')).hidden = false;
 }
 
 async function ladeTeam() {
@@ -218,7 +220,7 @@ async function ladeTeam() {
     const art = fehlerArt(err);
     if (art === 'abgemeldet') { zurAnmeldung(); return; }
     $('personen-laden').hidden = true;
-    if (art === 'plan') { zeigePlanIn('plan', err); return; }
+    if (art === 'plan') { zeigePlanIn('', err); return; }
     zeigeFehler($('personen-fehler'), {
       text: freundlicherFehler(err, zustand.team ? 'Die Liste konnte gerade nicht neu geladen werden.' : 'Dein Team konnte gerade nicht geladen werden.'),
       nochmal: ladeTeam,

@@ -9,6 +9,7 @@ import { auslagern, einsetzen, PFADE_RECHNUNG } from './assets.js';
 import { STATUS, istObjekt, rechnungsSpalten } from './spalten.js';
 import * as repo from './repo.js';
 import { festschreiben } from '../archiv/festschreiben.js';
+import { stornoPruefen } from '../zahlung/storno.js';
 import { naechsteNummer } from '../archiv/nummernkreis.js';
 import { DEFAULT_NUMBER_FORMAT, numberPatternError, sequenceOf } from '../../shared/numbering.js';
 
@@ -29,7 +30,11 @@ export const konflikt = (aktuell) => anfragefehler(409, 'conflict',
   aktuell ? { aktuell } : undefined);
 export const gesperrt = () => anfragefehler(409, 'locked',
   'Diese Rechnung ist abgeschlossen und kann nicht mehr geändert werden. Erstelle für Korrekturen eine Stornorechnung.');
-export const nichtGefunden = () => anfragefehler(404, 'not_found', 'Nicht gefunden.');
+export const nichtGefunden = (meldung = 'Das gibt es nicht mehr. Vielleicht wurde es inzwischen gelöscht. Lade die Seite neu und versuche es noch einmal.') =>
+  anfragefehler(404, 'not_found', meldung);
+const FIRMA_FEHLT = 'Deine Firma wurde nicht gefunden. Melde dich bitte neu an und versuche es noch einmal.';
+const RECHNUNG_FEHLT = 'Diese Rechnung gibt es nicht mehr. Vielleicht wurde sie inzwischen gelöscht. Lade die Liste neu und versuche es noch einmal.';
+export const STATUS_UNGUELTIG = 'Die Rechnung hat einen unbekannten Status. Speichere sie als Entwurf oder schließe sie ab.';
 export const ungueltig = (meldung) => anfragefehler(400, 'invalid_data', meldung);
 
 /**
@@ -42,14 +47,14 @@ export const ungueltig = (meldung) => anfragefehler(400, 'invalid_data', meldung
 export async function rechnungSpeichern(conn, { companyId, userId = null, clientId, data, version, jetzt = new Date() }) {
   if (!istObjekt(data)) throw ungueltig('Die Daten fehlen oder sind kein Objekt.');
   if (data.id !== clientId) throw ungueltig('Die ID in den Daten passt nicht zur Adresse.');
-  if (!STATUS.includes(data.status)) throw ungueltig('Der Status muss "entwurf" oder "erstellt" sein.');
+  if (!STATUS.includes(data.status)) throw ungueltig(STATUS_UNGUELTIG);
   const abschluss = data.status === 'erstellt';
 
   // Beim Abschluss und bei neuen Rechnungen zuerst die Firma sperren: gleichzeitige
   // Anfragen laufen nacheinander, die Grenzen lassen sich nicht überlaufen
   const neu = version === undefined;
   const firma = await repo.firmaLesen(conn, companyId, { sperren: abschluss || neu });
-  if (!firma) throw nichtGefunden();
+  if (!firma) throw nichtGefunden(FIRMA_FEHLT);
   const vorhanden = await repo.rechnungLesen(conn, companyId, clientId, { sperren: true });
   // Im Konflikt den aktuellen Stand mit eingesetztem Logo zurückgeben
   const aktuell = async () => ({
@@ -61,11 +66,15 @@ export async function rechnungSpeichern(conn, { companyId, userId = null, client
   if (version === undefined) {
     if (lebt) throw konflikt(await aktuell());
   } else {
-    if (!lebt) throw nichtGefunden();
+    if (!lebt) throw nichtGefunden(RECHNUNG_FEHLT);
     if (vorhanden.version !== version) throw konflikt(await aktuell());
   }
 
-  if (abschluss) {
+  const storno = data.kind === 'storno';
+  if (abschluss && storno) {
+    // Storno: Bezug prüfen (unter der Firmensperre, siehe oben). Zählt nicht zur Monatsgrenze.
+    await stornoPruefen(conn, companyId, data);
+  } else if (abschluss) {
     const grenze = grenzeFuer(firma.plan);
     const { von, bis } = berlinerMonat(jetzt);
     const erstellt = await repo.erstelltImZeitraum(conn, companyId, von, bis);

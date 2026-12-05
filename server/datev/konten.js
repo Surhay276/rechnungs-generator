@@ -53,6 +53,13 @@ export const VORGABEN = Object.freeze({
   }),
 });
 
+/**
+ * Kleinunternehmer bis 2025: DATEV hat die Konten zum 1.1.2026 geändert (8195/4185 → 8192/4184).
+ * Für Belege vor 2026 gilt als Vorgabe das alte Konto, außer es ist ein eigenes Konto eingestellt.
+ */
+export const KLEINUNTERNEHMER_BIS_2025 = Object.freeze({ SKR03: 8195, SKR04: 4185 });
+export const KONTENWECHSEL_2026 = '2026-01-01';
+
 /** Sachkonto aus der Vorgabe (4 Stellen) auf die eingestellte Länge bringen: 8400 → 84000 bei 5 Stellen. */
 export const aufLaenge = (konto, laenge) => Number(String(konto).padEnd(laenge, '0'));
 
@@ -86,6 +93,9 @@ export function einstellungenMitVorgaben(roh = {}) {
     sammeldebitor: r.sammeldebitor ?? v.sammeldebitor,
     debitorStart: r.debitorStart ?? v.debitorStart,
     erloeskonten: { ...v.erloeskonten, ...(r.erloeskonten ?? {}) },
+    // Altes Kleinunternehmer-Konto für Belege vor 2026, nur wenn kein eigenes eingestellt ist (siehe gegenkontoFuer)
+    erloeskontenVor2026: Number.isInteger(r.erloeskonten?.kleinunternehmer) ? {}
+      : { kleinunternehmer: aufLaenge(KLEINUNTERNEHMER_BIS_2025[kontenrahmen], sachkontenlaenge) },
     buSchluessel: { ...(r.buSchluessel ?? {}) },
     geldkonto: r.geldkonto ?? v.geldkonto,
     zahlungen: Boolean(r.zahlungen),
@@ -96,8 +106,18 @@ export function einstellungenMitVorgaben(roh = {}) {
 
 /** Öffentliche Sicht (ohne interne Zuordnung). */
 export function einstellungenSicht(e) {
-  const { debitorZuordnung, naechsterDebitor, ...rest } = e;
+  const { debitorZuordnung, naechsterDebitor, erloeskontenVor2026, ...rest } = e;
   return rest;
+}
+
+/**
+ * Erlöskonto eines Steuerfalls für einen Beleg mit Datum (ISO). Vor 2026 gelten die alten Vorgaben
+ * (Kleinunternehmer 8195/4185), ab 2026 die aktuellen (8192/4184). Eigene Konten gelten immer.
+ */
+export function gegenkontoFuer(e, fall, datum) {
+  const alt = e.erloeskontenVor2026?.[fall];
+  if (alt !== undefined && typeof datum === 'string' && datum < KONTENWECHSEL_2026) return alt;
+  return e.erloeskonten[fall];
 }
 
 /** Sind Berater- und Mandantennummer da? */

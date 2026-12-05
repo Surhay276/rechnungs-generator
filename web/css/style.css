@@ -283,9 +283,6 @@ select.input::-ms-expand { display: none; }
 /* Leistungsdatum: drei Optionen in einer Reihe; wo das nicht passt, siehe max-width: 480px */
 #service-chips .chip { flex: 0 1 auto; padding: 0 14px; }
 #service-fields { margin-top: 4px; }
-/* Darstellung (Einstellungen): Hell / Dunkel mit Symbol */
-#theme-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
-#theme-chips .chip .icon { width: 16px; height: 16px; }
 
 .more summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--primary); list-style: none; padding: 4px 0; }
 .more summary::-webkit-details-marker { display: none; }
@@ -325,18 +322,11 @@ html.pdf-busy #next-step, html.pdf-busy #export-pdf, html.pdf-busy #sumbar-actio
 }
 .topbar-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .topbar-title > div { min-width: 0; }
-/* Saldwell-Zeichen wie auf saldwell.com (assets/brand/saldwell-mark-light/-dark.svg) */
-.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: none; }
-.brand-logo { display: block; width: 100%; height: 100%; }
-.brand-logo-grund { fill: #0F6E63; }
-.brand-logo-balken { fill: #FFFFFF; }
-[data-theme="dark"] .brand-logo-grund { fill: #3CC4A8; }
-[data-theme="dark"] .brand-logo-balken { fill: #06201C; }
 h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .save-state { font-size: 12px; color: var(--text-3); white-space: nowrap; }
 .topbar-actions { display: flex; justify-content: flex-end; gap: 4px; }
 /* Zurück zur Übersicht: ganz links vor dem Titel wie in einer App-Leiste (iOS/Android). Am Desktop mit Text,
-   am Handy nur der Pfeil als 44-px-Knopf. Auf der Startseite verborgen (html.view-start #open-start) */
+   am Handy nur der Pfeil als 44-px-Knopf. Führt zur Übersicht im Konto. */
 .zurueck-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
   height: var(--tap); min-width: var(--tap); padding: 0 14px 0 10px;
@@ -351,8 +341,6 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   .zurueck-btn .zurueck-text { display: none; }
   .zurueck-btn .icon { width: 20px; height: 20px; }
 }
-/* Im Editor ersetzt der Zurück-Knopf das Saldwell-Zeichen (sonst zwei Symbole nebeneinander vor dem Titel) */
-html:not(.view-start) .topbar .brand-mark { display: none; }
 
 .stepper { display: flex; align-items: center; gap: 4px; }
 .step {
@@ -388,7 +376,7 @@ html:not(.view-start) .topbar .brand-mark { display: none; }
 /* Tab-Fokus und Sprungziele nicht unter der festen Kopfzeile oder der Aktionsleiste verstecken */
 html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bottom: 96px; }
 /* Überschriften, die nur per Skript den Fokus bekommen (Ansichtswechsel), brauchen keinen Rahmen */
-#doc-title:focus, #start-titel:focus { outline: none; }
+#doc-title:focus { outline: none; }
 
 /* Aktionsleiste unten im Formular (wie Qonto) */
 .actionbar {
@@ -537,93 +525,14 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 16px 24px; border-bottom: 1px solid var(--border); }
 .drawer-head h2 { font-size: 18px; font-weight: 700; }
 .drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px calc(24px + env(safe-area-inset-bottom)); background: var(--bg); }
-.drawer-intro { font-size: 14px; color: var(--text-3); }
-.settings-card { display: flex; flex-direction: column; gap: 16px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); }
-.settings-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.settings-card-head h3 { font-size: 16px; font-weight: 700; }
-.settings-status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--warning-soft); color: var(--warning-text); white-space: nowrap; }
-.settings-status.is-ok { background: var(--success-soft); color: var(--success-text); }
-.form-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px; }
-.form-grid .col-full { grid-column: span 6; }
-.form-grid .col-half { grid-column: span 3; }
-.form-grid .col-zip { grid-column: span 2; }
-.form-grid .col-city { grid-column: span 4; }
 .req { color: var(--error); font-weight: 600; }
-.data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.danger-text { color: var(--error-text); }
-.danger-text:hover { background: var(--error-soft); color: var(--error-text); }
-
-/* Rechnungsdesign */
-.design-row { display: flex; gap: 20px; align-items: flex-start; }
-.design-controls { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
-.swatch {
-  position: relative; width: 36px; height: 36px; flex: none; border-radius: 50%; cursor: pointer; padding: 0;
-  border: 0; background: var(--swatch); box-shadow: inset 0 0 0 1px rgb(16 24 40 / .12);
-  transition: transform .15s;
-}
-.swatch::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; transition: border-color .15s; }
-.swatch:hover { transform: scale(1.06); }
-.swatch.is-active::after { border-color: var(--text); }
-.swatch:focus-visible { box-shadow: inset 0 0 0 1px rgb(16 24 40 / .12), var(--ring); }
-/* Eigene Farbe: Farbrad, darin die gewählte Farbe */
-.swatch-custom { display: grid; place-items: center; background: conic-gradient(from 0deg, #f04438, #f79009, #fac515, #17b26a, #06aed4, #2e90fa, #7a5af8, #ee46bc, #f04438); }
-.swatch-custom::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--swatch, transparent); box-shadow: 0 0 0 2px #fff; opacity: 0; transition: opacity .15s; }
-.swatch-custom.is-active::before { opacity: 1; }
-.swatch-custom[aria-expanded="true"]::after { border-color: var(--text); }
-/* Farbrad: Farbton rundherum (conic), Sättigung zur Mitte hin weiß (radial); Helligkeit regelt der Schieber */
-.wheel-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-2); }
 .wheel {
   position: relative; flex: none; width: min(200px, 100%); aspect-ratio: 1; border-radius: 50%; cursor: crosshair; touch-action: none;
   background: radial-gradient(circle closest-side, #fff, rgb(255 255 255 / 0)), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
   box-shadow: inset 0 0 0 1px rgb(16 24 40 / .1);
 }
-.wheel-handle {
-  position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid #fff; cursor: grab;
-  box-shadow: 0 0 0 1px rgb(16 24 40 / .35), 0 2px 6px rgb(16 24 40 / .35);
-}
-.wheel-handle:focus-visible { box-shadow: 0 0 0 1px rgb(16 24 40 / .35), var(--ring); }
-.wheel-side { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.value-range {
-  --range-to: #fff; -webkit-appearance: none; appearance: none; width: 100%; height: 14px; margin: 8px 0; border-radius: 99px; cursor: pointer;
-  background: linear-gradient(to right, #000, var(--range-to)); box-shadow: inset 0 0 0 1px rgb(16 24 40 / .12);
-}
-.value-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 1px rgb(16 24 40 / .25), 0 2px 6px rgb(16 24 40 / .3); }
-.value-range::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 1px rgb(16 24 40 / .25), 0 2px 6px rgb(16 24 40 / .3); }
-.value-range:focus-visible { box-shadow: inset 0 0 0 1px rgb(16 24 40 / .12), var(--ring); }
-.wheel-preview { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.wheel-swatch { width: 32px; height: 32px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px rgb(16 24 40 / .15); }
-.wheel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.wheel-actions .btn { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 10px; }
-.hex-field { position: relative; display: block; width: 132px; margin-top: 10px; }
-.hex-field .input { padding-left: 36px; text-transform: uppercase; }
-.hex-field .input.is-invalid { border-color: var(--error); }
-.hex-dot { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(16 24 40 / .15); pointer-events: none; }
-/* Mini-Vorschau: immer hell wie das echte Blatt */
-.design-sample {
-  --ink: #1D2939; --ink-fill: #1D2939; --ink-on: #fff; --ink-soft: #E8EAEB;
-  flex: none; width: 148px; display: flex; flex-direction: column; gap: 5px; padding: 12px;
-  background: #fff; color: #344054; color-scheme: light; border-radius: var(--radius-md);
-  box-shadow: 0 0 0 1px rgb(16 24 40 / .08), 0 4px 12px rgb(16 24 40 / .08); font-size: 8px; line-height: 1.2;
-}
-.ds-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 4px; letter-spacing: -.01em; }
-.ds-head, .ds-row, .ds-total { white-space: nowrap; display: flex; justify-content: space-between; gap: 8px; padding: 4px 5px; }
-.ds-head { background: var(--ink-fill); color: var(--ink-on); font-weight: 600; border-radius: 1px; }
-.head-light .ds-head { background: var(--ink-soft); color: var(--ink); box-shadow: inset 0 -1.5px 0 var(--ink-fill); }
-.ds-row { border-bottom: 1px solid #eaecf0; }
-.ds-row i { display: block; height: 4px; border-radius: 2px; background: #e4e7ec; }
-.ds-row i:first-child { width: 55%; }
-.ds-row i:last-child { width: 22%; }
-.ds-total { margin-left: 30%; background: var(--ink-soft); color: var(--ink); font-weight: 700; }
 
-.logo-row { display: flex; gap: 16px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-.logo-preview { position: relative; display: grid; place-items: center; width: 112px; height: 72px; flex: none; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: #fff; color: #98a2b3; overflow: hidden; }
-/* Logo vollständig zeigen: Bild füllt die Box, object-fit verkleinert es ohne Beschnitt */
-.logo-preview img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }
-.logo-actions { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.logo-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.invoice-list, .customer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.invoice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .invoice-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "open amount actions" "open badge actions"; gap: 2px 12px; align-items: center;
   padding: 8px 8px 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
@@ -641,10 +550,6 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .badge-erstellt { background: var(--success-soft); color: var(--success-text); gap: 4px; }
 .badge .icon { width: 12px; height: 12px; }
 .icon-btn:disabled { opacity: .35; cursor: not-allowed; background: none; }
-.customer-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.customer-list li span { display: flex; flex-direction: column; min-width: 0; }
-.customer-list small { color: var(--text-3); font-size: 13px; }
-.customer-list .empty { color: var(--text-3); font-size: 14px; border-style: dashed; padding: 14px; }
 
 /* ---------- Toast & Footer ---------- */
 .toast {
@@ -718,11 +623,6 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 @media (max-width: 640px) {
   .onboarding { flex-wrap: wrap; }
   .onboarding .btn, .locked-actions .btn { width: 100%; }
-  .form-grid .col-half { grid-column: span 6; }
-  .settings-card { padding: 14px; }
-  .design-row { flex-direction: column-reverse; gap: 14px; }
-  .design-sample { width: 100%; max-width: 240px; }
-  .logo-row { align-items: flex-start; }
   .title-prefix { display: none; }
   .step-label { font-size: 12px; }
   .step:not(.is-active) .step-label { display: none; }
@@ -737,12 +637,11 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 }
 
 @media (max-width: 400px) {
-  .topbar .brand-mark { display: none; }
   .topbar-actions { gap: 0; }
   /* Editor: die Rechnungsnummer soll lesbar bleiben, auch mit den zusätzlichen Knöpfen der Cloud-Brücke */
-  html:not(.view-start) .topbar { column-gap: 8px; }
-  html:not(.view-start) .topbar h1 { font-size: 16px; }
-  html:not(.view-start) .topbar-actions .icon-btn { width: 36px; }
+  html .topbar { column-gap: 8px; }
+  html .topbar h1 { font-size: 16px; }
+  html .topbar-actions .icon-btn { width: 36px; }
   /* Galaxy Fold (zugeklappt) & sehr schmale Handys */
   .locked-note { padding: 14px; }
   .modal-body { padding: 20px 16px; }
@@ -753,12 +652,6 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   .bank-summary { flex-direction: column; align-items: flex-start; }
   .drawer-head { padding: 12px 12px 12px 16px; }
   .drawer-body { padding: 16px 12px calc(20px + env(safe-area-inset-bottom)); gap: 12px; }
-  .settings-card { padding: 14px 12px; gap: 14px; }
-  .settings-card-head { flex-wrap: wrap; gap: 6px 12px; }
-  .logo-row { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .logo-preview { width: 100%; height: 64px; }
-  .form-grid { grid-template-columns: 1fr; }
-  .form-grid > .field { grid-column: 1 / -1 !important; }
   .switch { gap: 10px; }
   .grid-2 { grid-template-columns: 1fr; }
   .grid-2 > * { grid-column: 1 / -1; }
@@ -783,13 +676,13 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   .sumbar .btn { padding: 0 12px; }
   .sumbar .btn .icon { display: none; }
   .input-group > select.input { min-width: 72px; }
-  html:not(.view-start) .topbar h1 { font-size: 14px; }
+  html .topbar h1 { font-size: 14px; }
   /* Sehr schmal mit Cloud-Brücke (bis zu zwei Knöpfe mehr): Nummer in eine eigene Zeile, Knöpfe darunter.
      Schon vor dem Einfügen der Knöpfe, damit die Kopfzeile nicht nachträglich springt */
-  html:not(.view-start):has(script[src*="cloud-bruecke"]) .topbar,
-  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(4)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; row-gap: 4px; }
-  html:not(.view-start):has(script[src*="cloud-bruecke"]) .topbar-actions,
-  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(4)) .topbar-actions { justify-content: flex-end; }
+  html:has(script[src*="cloud-bruecke"]) .topbar,
+  html .topbar:has(.topbar-actions > :nth-child(4)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; row-gap: 4px; }
+  html:has(script[src*="cloud-bruecke"]) .topbar-actions,
+  html .topbar:has(.topbar-actions > :nth-child(4)) .topbar-actions { justify-content: flex-end; }
 }
 
 /* ==========================================================================
@@ -811,10 +704,6 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .toast:not(.show) { pointer-events: none !important; }
 /* Meldung unten nicht über die Aktionsleiste legen (Weiter/PDF bleibt sichtbar) */
 @media (min-width: 1101px) { .toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }
-/* Impressum und Datenschutz am Ende der Einstellungen */
-.settings-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 4px 0 8px; }
-.settings-legal a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 4px; font-size: 13px; color: var(--text-3); border-radius: var(--radius-sm); }
-.settings-legal a:hover { color: var(--text); }
 .footer a { border-radius: 4px; }
 
 @media (max-width: 640px) {
@@ -838,8 +727,6 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   .topbar { column-gap: 4px; }
   .topbar-actions .icon-btn { width: var(--tap); }
 }
-/* Fold zugeklappt (280 px): Start, Rechnungen und Einstellungen lassen dem Titel („RE-2026-0002“) genug Platz.
-   Mit den Knöpfen der Cloud-Brücke greift die zweizeilige Kopfzeile aus dem Block „max-width: 360px“ */
 /* Touch: Trefferflächen 44 px auch für Zoom und Toast */
 @media (pointer: coarse) {
   .zoom-btn, .zoom-level { height: 44px; }
@@ -943,10 +830,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   .prepayment { grid-template-columns: 1fr 1fr; }
   .prepayment > .icon-btn { justify-self: end; }
 }
-
 /* ---------- Info-Knopf (Standard-Icon) und Sprechblase ---------- */
-.settings-card-head { justify-content: flex-start; }
-.settings-card-head .settings-status, .settings-card-head #design-reset { margin-left: auto; }
 .info-btn {
   position: relative; flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0;
   margin: 0 0 0 2px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
@@ -976,15 +860,6 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .hint-row .link-btn { min-height: 24px; font-size: 13px; }
 .saved-customer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .saved-customer .field-hint { margin: 0; flex: 1 1 220px; }
-
-/* ---------- Kunden in den Einstellungen bearbeiten ---------- */
-.customer-list li.is-editing { flex-direction: column; align-items: stretch; padding: 14px; }
-.customer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-/* Name bekommt Platz; wird es zu eng, rutschen die Knöpfe in die nächste Zeile statt den Namen Wort für Wort umzubrechen */
-.customer-row > span { display: flex; flex-direction: column; flex: 1 1 150px; min-width: 0; overflow-wrap: break-word; }
-.customer-row .row-actions { display: flex; gap: 4px; margin-left: auto; }
-.customer-edit { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-
 /* ---------- Aktionsleiste immer an derselben Stelle (unten im Fenster) ---------- */
 @media (min-width: 1101px) {
   .editor { min-height: calc(100dvh - var(--header-h, 65px) - 24px); }
@@ -997,138 +872,17 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   .hint-row .link-btn, .field-warn-action { min-height: 44px; }
 }
 
-/* ---------- Onboarding (Gast) ---------- */
+/* ---------- Kleine Fenster (.wk) ---------- */
 /* Seitenwechsel Website → App (gleiche Domain): sanft überblenden statt hart umschalten.
    Die Website meldet sich ebenfalls an (@view-transition), sonst greift die Regel nicht. Ohne Bewegung: aus. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
 }
-/* Kopf der Willkommensseite: Logo und Name wie im Kopf der Website (links oben, gleiche Höhe) */
-.wk-kopf { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: 64px; padding-inline: clamp(20px, 4vw, 32px); }
-.wk-marke { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; color: var(--text); text-decoration: none; border-radius: 8px; }
-.wk-marke .brand-mark { width: 28px; height: 28px; }
-a.wk-marke { min-height: 44px; }
-a.wk-marke:focus-visible { outline: none; box-shadow: var(--wk-ring); }
-/* Inhalt kommt ruhig herein: die Willkommensseite Zeile für Zeile, jeder weitere Schritt als Ganzes (gleiche Bewegung) */
-@media (prefers-reduced-motion: no-preference) {
-  .wk-seite[open] [data-wk-schritt="start"]:not([hidden]) :is(.wk-haupt > *, .wk-vorschau-platz, .wk-aktionen) { animation: wk-herein .42s cubic-bezier(.2, 0, 0, 1) both; }
-  .wk-seite[open] [data-wk-schritt="start"] .wk-haupt > :nth-child(2) { animation-delay: .04s; }
-  .wk-seite[open] [data-wk-schritt="start"] .wk-haupt > :nth-child(3) { animation-delay: .08s; }
-  .wk-seite[open] [data-wk-schritt="start"] :is(.wk-haupt > :nth-child(4), .wk-vorschau-platz) { animation-delay: .12s; }
-  .wk-seite[open] [data-wk-schritt="start"] :is(.wk-haupt > :nth-child(n+5), .wk-aktionen) { animation-delay: .16s; }
-  .wk-seite[open] .wk-schritt:not([data-wk-schritt="start"]):not([hidden]) { animation: wk-herein .32s cubic-bezier(.2, 0, 0, 1) both; }
-  .wk-kopf { animation: ga-einblenden-ruhig .3s ease both; }
-}
-@keyframes wk-herein { from { opacity: 0; translate: 0 10px; } }
-/* Willkommensfenster beim ersten Besuch (web/js/onboarding.js). Nutzt dialog.modal, nur Tokens, dunkel automatisch. */
+/* Kleine Fenster mit Feldern, z. B. „fehlende Angaben“ beim Export. Nutzt dialog.modal, nur Tokens, dunkel automatisch. */
 dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
 .wk .modal-body { gap: 14px; }
 .wk .wk-lead { font-size: 15px; color: var(--text-2); }
-/* Willkommen als ganze Seite statt Fenster: füllt den Bildschirm, Inhalt schmal.
-   Jeder Schritt füllt die Höhe; Titel stehen immer an derselben Stelle (gleich hoher Bereich .wk-oben darüber),
-   die Knöpfe am unteren Rand (.wk-aktionen klebt am Ende des Inhalts, nicht fest: mit Bildschirmtastatur erreichbar). */
-dialog.wk-seite {
-  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
-  border-radius: 0; box-shadow: none; background: var(--bg); overflow-x: hidden;
-}
-dialog.wk-seite[open] { display: flex; flex-direction: column; animation: none; }
-dialog.wk-seite::backdrop { background: var(--bg); backdrop-filter: none; }
-dialog.wk-seite .wk-schritt {
-  flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px;
-  --wk-rand: 20px;
-  width: 100%; max-width: 440px; margin: 0 auto; padding: 72px var(--wk-rand) 0;
-}
-.wk-seite .modal-body h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.wk-seite .modal-body h2 + .wk-lead { margin-top: -8px; }
-.wk-seite .modal-icon { width: 56px; height: 56px; margin: 0 0 0 8px; }
-.wk-oben { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 96px; padding-bottom: 8px; }
-/* Zurück-Pfeil links oben, Trefferfläche 44 × 44 px, Pfeil bündig mit dem Inhalt */
-.wk-zurueck {
-  display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; padding: 0;
-  border: 0; border-radius: 10px; background: none; color: var(--text-2); cursor: pointer;
-}
-.wk-zurueck .icon { width: 20px; height: 20px; }
-.wk-zurueck:hover { background: var(--surface-2); color: var(--text); }
-.wk-zurueck:focus-visible { outline: none; box-shadow: var(--wk-ring); }
-/* Schrittanzeige (Untitled UI „Text with line“): je Schritt ein dünner Balken, aktiv und erledigt in Akzentfarbe */
-.wk-fortschritt { display: flex; flex-direction: column; gap: 8px; }
-.wk-segmente { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.wk-segment { height: 4px; border-radius: 2px; background: var(--border); }
-.wk-segment[data-stand="aktiv"], .wk-segment[data-stand="erledigt"] { background: var(--primary); }
-.wk-schrittzahl { font-size: 13px; font-weight: 500; color: var(--text-3); }
-/* Der Weg auf der Willkommensseite: drei Zeilen mit kleinen Nummernkreisen, verbunden durch eine feine Linie */
-.wk-weg { display: flex; flex-direction: column; margin: 4px 0 0; padding: 0; list-style: none; }
-.wk-weg li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 15px; font-weight: 500; color: var(--text); }
-.wk-weg li:not(:last-child)::before { content: ""; position: absolute; left: 11.5px; top: calc(50% + 15px); height: 10px; width: 1px; background: var(--border-strong); }
-.wk-weg-nr {
-  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  border: 1.5px solid var(--border-strong); font-size: 12px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums;
-}
-.wk-seite .wk-lokal { font-size: 13px; color: var(--text-3); }
-/* Knöpfe unten: klebt am unteren Rand, solange der Inhalt länger ist. Fläche in Seitenfarbe, darüber eine feine Linie,
-   nur solange noch Inhalt darunter liegt (Scroll-Zeitleiste des Fensters; ohne Überlauf oder ganz unten keine Linie).
-   Kein Verlauf: der legte sich im Dunkelmodus als dunkler Rand über das helle Vorschau-Blatt. */
-.wk-aktionen {
-  position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 4px;
-  margin: auto calc(-1 * var(--wk-rand)) 0; padding: 16px var(--wk-rand) max(20px, env(safe-area-inset-bottom));
-  border-top: 1px solid transparent; background: var(--bg);
-}
-@supports (animation-timeline: scroll()) {
-  .wk-aktionen { animation: wk-kante linear both; animation-timeline: scroll(nearest block); }
-}
-@keyframes wk-kante { from, 98% { border-top-color: var(--border); } to { border-top-color: transparent; } }
-.wk-aktionen > .btn { width: 100%; min-height: 48px; justify-content: center; }
-/* Willkommen: Zustimmung und Wahl stehen unten, kleben aber nicht (sonst decken sie auf kleinen Bildschirmen den Weg zu).
-   Bei sehr wenig Höhe (Bildschirmtastatur unter Android) klebt auch sonst nichts. */
-[data-wk-schritt="start"] .wk-aktionen { position: static; gap: 12px; }
-[data-wk-schritt="start"] .wk-aktionen { animation: none; }
-@media (max-height: 480px) {
-  .wk-aktionen { position: static; animation: none; }
-}
-/* Wenig Höhe (z. B. Fold 280 × 653 am Server mit Konto, ohne Konto und Anmelden): Willkommen unter dem Titel enger,
-   damit alles ohne Scrollen passt. Der Titel bleibt an derselben Stelle wie in den anderen Schritten. */
-@media (max-height: 700px) and (max-width: 899px) {
-  .wk-weg { margin-top: 0; }
-  .wk-weg li { min-height: 34px; }
-  .wk-weg li:not(:last-child)::before { top: calc(50% + 13px); height: 8px; }
-  [data-wk-schritt="start"] .wk-aktionen { gap: 8px; padding-top: 8px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-  .wk-wahl { gap: 8px; }
-  .wk-haekchen { padding-top: 6px; }
-  /* Abschluss ohne Vorschau: sonst rutscht das helle Blatt halb unter die Knöpfe */
-  .wk-fertig .wk-vorschau-platz { display: none; }
-}
-/* Noch weniger Höhe (z. B. 320 × 568 am Server mit Konto, Anmelden und Zustimmung): Abstände in allen Schritten
-   gleich etwas enger, damit Willkommen ohne Scrollen passt. Titel bleiben beim Weiterklicken an derselben Stelle. */
-@media (max-height: 600px) and (max-width: 899px) {
-  dialog.wk-seite .wk-schritt { gap: 12px; padding-top: 64px; }
-  .wk-seite .wk-haupt { gap: 12px; }
-  .wk-seite .modal-body h2 + .wk-lead { margin-top: -4px; }
-  .wk-oben { min-height: 84px; gap: 8px; padding-bottom: 0; }
-  .wk-weg li { min-height: 32px; }
-  .wk-weg li:not(:last-child)::before { height: 6px; }
-  [data-wk-schritt="start"] .wk-aktionen { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-}
-.wk-textknopf {
-  min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: none;
-  font: inherit; font-size: 15px; font-weight: 600; color: var(--text-2); cursor: pointer;
-}
-@media (hover: hover) { .wk-textknopf:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; } }
-.wk-textknopf:focus-visible { outline: none; box-shadow: var(--wk-ring); }
-.wk-wahl { display: flex; flex-direction: column; gap: 12px; }
-.wk-wahl .btn { width: 100%; min-height: 48px; justify-content: center; text-decoration: none; }
-.wk-anmelden { text-align: center; font-size: 14px; }
-.wk-anmelden a, .wk-haekchen a { color: var(--primary); font-weight: 600; }
-.wk-zustimmung { display: flex; flex-direction: column; gap: 6px; }
-.wk-zustimmung[hidden] { display: none; }
-.wk-haekchen { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding-top: 10px; font-size: 14px; color: var(--text-2); cursor: pointer; }
-.wk-haekchen input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
-.wk-haekchen input:focus-visible { outline: none; box-shadow: var(--wk-ring); border-radius: 4px; }
-.wk-haekchen input[aria-invalid] { outline: 2px solid var(--error, #D92D20); outline-offset: 2px; border-radius: 4px; }
-/* boot.js: Bis die Willkommensseite steht, nichts von der App dahinter zeigen (kein Aufblitzen).
-   Sicherheitsnetz: nach 3 s verschwindet die Abdeckung von selbst, falls ein Skript nicht lädt. */
-html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: var(--bg); animation: wk-vorab-weg 0s 3s forwards; }
-@keyframes wk-vorab-weg { to { visibility: hidden; } }
 /* Felder: auch im Fenster „fehlende Angaben“ (web/js/fehlende-angaben.js) */
 .wk-felder { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
 .wk-voll { grid-column: 1 / -1; }
@@ -1139,98 +893,21 @@ html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 21474830
   color: var(--success-text); opacity: 0; transform: scale(.6);
 }
 .wk-feld.is-valid .wk-ok { opacity: 1; transform: none; }
-.wk-haupt { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-/* Umsatzsteuer: zwei große Auswahlkarten statt Schalter */
-.wk-karten { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
-.wk-karte-rahmen { position: relative; }
-.wk-karte {
-  display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 14px 48px 14px 16px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); cursor: pointer;
-}
-.wk-karte:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border-strong)); }
-.wk-karte:has(input:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: color-mix(in srgb, var(--primary-soft) 60%, var(--surface)); }
-.wk-karte:has(input:focus-visible) { box-shadow: inset 0 0 0 1px var(--primary), var(--wk-ring); }
-.wk-karte input {
-  flex: none; appearance: none; width: 20px; height: 20px; margin: 1px 0 0; border: 1.5px solid var(--border-strong);
-  border-radius: 50%; background: var(--surface); cursor: pointer;
-}
-.wk-karte input:checked { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 4px var(--surface); }
-/* Eigenen Ring des Radios nur weglassen, wenn die Karte ihn per :has() übernimmt */
-@supports selector(:has(*)) { .wk-karte input:focus-visible { outline: none; } }
-.wk-karte-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.wk-karte-titel { font-size: 15px; font-weight: 600; color: var(--text); }
-.wk-karte-satz { font-size: 14px; color: var(--text-2); }
-.wk-karte-rahmen .wk-karte-info { position: absolute; top: 15px; right: 14px; margin: 0; }
-/* Live-Vorschau: Ausschnitt eines Rechnungsblatts. Das Blatt bleibt wie Papier auch im Dunkelmodus hell,
-   daher hier feste Farben (nur für das Blatt und seine Schrift). Platzhalter gedämpft, aber mit 3,3 : 1 lesbar
-   (vorher 2,6 : 1); echte Angaben stehen mit 7,7 : 1 deutlich kräftiger. */
-.wk-vorschau { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
-.wk-vorschau-titel { font-size: 13px; font-weight: 500; color: var(--text-3); }
-.wk-blatt {
-  --blatt-text: #101828; --blatt-text-2: #475467; --blatt-leer: #858E9F; --blatt-fuellung: #F2F4F7;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 196px; padding: 18px 20px;
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: #fff;
-  box-shadow: var(--shadow-sm); color: var(--blatt-text); overflow: hidden;
-}
-.wk-blatt p { max-width: 100%; margin: 0; overflow-wrap: anywhere; }
-.wk-blatt .wk-blatt-absender { margin-bottom: 12px; padding-bottom: 3px; border-bottom: 1px solid #D0D5DD; font-size: 10px; line-height: 1.4; color: var(--blatt-text-2); }
-.wk-blatt .wk-blatt-name { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--blatt-text); }
-.wk-blatt .wk-blatt-zeile { font-size: 13px; line-height: 1.45; color: var(--blatt-text-2); }
-.wk-blatt .wk-blatt-steuer { margin-top: 6px; font-size: 12px; }
-.wk-blatt .wk-blatt-hinweis { order: 10; margin-top: 10px; font-size: 11px; color: var(--blatt-text-2); }
-.wk-blatt .is-leer { color: var(--blatt-leer); }
-.wk-blatt-balken { display: block; width: 72%; height: 8px; margin-top: 10px; border-radius: 4px; background: var(--blatt-fuellung); }
-.wk-blatt .wk-blatt-balken-titel { width: 38%; height: 12px; margin-top: 18px; background: #E4E7EC; }
-.wk-blatt .wk-blatt-balken-kurz { width: 48%; }
-/* Willkommen am Handy ohne Vorschau (dort zählt der Weg); ab 900 px steht sie rechts wie in den anderen Schritten */
-[data-wk-schritt="start"] .wk-vorschau-platz { display: none; }
 .wk h2:focus { outline: none; box-shadow: none; }
-.wk-fertig h2:focus { outline: none; box-shadow: none; }
-/* Nur für Screenreader (Frage zu den Auswahlkarten) */
-.wk-unsichtbar { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* Fokusring der Knöpfe in den kleinen Fenstern und der Erfolgskarte: Teal mit Abstand, Kontrast mindestens 3 : 1 (hell und dunkel).
    .btn-primary und .btn-secondary überschreiben sonst den Ring mit ihrem Schatten. */
 .wk, .erfolg { --wk-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
 .wk :is(.btn, .info-btn):focus-visible, .erfolg :is(a, button):focus-visible { outline: none; box-shadow: var(--wk-ring); }
-.wk-haken { background: var(--success-soft); color: var(--success-text); box-shadow: 0 0 0 8px color-mix(in srgb, var(--success-soft) 50%, transparent); }
-.wk-seite .wk-haken { width: 64px; height: 64px; }
-.wk-seite .wk-haken .icon { width: 30px; height: 30px; }
-/* Ab 900 px: Inhalt links, Vorschau rechts (auf Höhe des Titels). Alle Schritte (auch Willkommen und Abschluss) nutzen
-   dasselbe Raster und sind gleich hoch: Titel, linke Kante und Knöpfe bleiben beim Weiterklicken an ihrer Stelle.
-   Die Knöpfe kleben hier nicht. */
-@media (min-width: 900px) {
-  dialog.wk-seite .wk-schritt {
-    flex: 0 0 auto; min-height: 660px; margin: clamp(0px, calc((100dvh - 740px) / 2), 160px) auto 0;
-    display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 360px); grid-template-rows: auto 1fr;
-    grid-template-areas: "haupt vorschau" "aktionen vorschau"; justify-content: center; gap: 0 80px;
-    max-width: 920px;
-  }
-  .wk-schritt .wk-haupt { grid-area: haupt; }
-  .wk-schritt .wk-vorschau-platz { grid-area: vorschau; padding-top: 112px; }
-  [data-wk-schritt="start"] .wk-vorschau-platz { display: block; }
-  .wk-schritt .wk-vorschau { margin: 0; }
-  .wk-schritt .wk-aktionen { grid-area: aktionen; align-self: end; }
-  .wk-aktionen { position: static; margin-inline: 0; padding-inline: 0; animation: none; }
-  .wk-blatt { min-height: 240px; padding: 24px 28px; }
-}
 @media (max-width: 340px) {
   .wk-felder { grid-template-columns: minmax(0, 1fr); }
   .wk .modal-body { padding: 18px 14px; }
-  dialog.wk-seite .wk-schritt { --wk-rand: 16px; }
-  .wk-seite .modal-body h2 { font-size: 23px; }
-  .wk-karte { padding-left: 14px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wk-ok { transition: opacity var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus); }
-  .wk-karte { transition: border-color var(--dauer-kurz) var(--kurve-raus), background-color var(--dauer-kurz) var(--kurve-raus); }
-  .wk-haken { animation: wk-puls var(--dauer-lang) var(--kurve-raus) 60ms both; }
-  .wk-haken .icon { stroke-dasharray: 24; stroke-dashoffset: 24; animation: wk-strich var(--dauer-lang) var(--kurve-raus) 120ms forwards; }
-  @keyframes wk-puls { from { opacity: 0; scale: .6; } 70% { scale: 1.06; } }
-  @keyframes wk-strich { to { stroke-dashoffset: 0; } }
 }
 
 /* ---------- Export: fehlende Angaben und erste Rechnung ---------- */
-/* Fenster #fehlende-angaben nutzt die Felder des Gast-Onboardings (.wk-feld). Ausgeblendete Felder wirklich weg. */
+/* Fenster #fehlende-angaben: ausgeblendete Felder wirklich weg. */
 .wk-feld[hidden] { display: none; }
 /* Erfolgskarte nach dem ersten Export: sitzt über dem Toast, damit „PDF gespeichert · Öffnen“ sichtbar bleibt */
 .erfolg {
@@ -1249,8 +926,6 @@ html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 21474830
 .erfolg-haken .icon { width: 20px; height: 20px; }
 .erfolg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
 .erfolg-text strong { font-weight: 600; }
-.erfolg-zusatz { color: var(--text-2); font-size: 13px; }
-a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .erfolg-zu { margin-left: 4px; }
 @media (max-width: 1100px) {
   /* Platz für einen zweizeiligen Toast darunter (lange Dateinamen, schmale Geräte) */
@@ -1266,279 +941,9 @@ a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: unde
   .erfolg.is-offen .erfolg-haken { animation: erfolg-haken var(--dauer-lang) var(--kurve-raus) 80ms both; }
   @keyframes erfolg-haken { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
 }
-
-/* ---------- Startseite ---------- */
-/* boot.js setzt html.view-start vor dem ersten Zeichnen: Editor, Schritte und Summenleiste ausblenden */
-.start-marke { display: none; }
-html.view-start #start[hidden] { display: block !important; }
-html.view-start .stepper, html.view-start .view-switch, html.view-start main.layout, html.view-start .sumbar,
-html.view-start .topbar-title > div, html.view-start #open-start { display: none !important; }
-/* Aktionen in der Spalte, die den Rest füllt (rechtsbündig): Knöpfe, die die Cloud-Brücke später vorn einfügt,
-   schieben weder die Leiste noch die vorhandenen Knöpfe (kein Layout-Sprung). Titel nur so breit wie nötig. */
-html.view-start .topbar { grid-template-columns: minmax(0, auto) 1fr; }
-/* Bis start.js die Startseite einmal gezeichnet hat (boot.js setzt html.start-laedt), Inhalt und Fußzeile
-   unsichtbar halten: sonst springt die Fußzeile, wenn Liste, Konto-Zeile und Einrichtung erscheinen.
-   Ohne Skript (Fehler) zeigt die Animation beides nach spätestens 1,5 s trotzdem. */
-html.start-laedt #start, html.start-laedt .footer { visibility: hidden; animation: start-zeigen 0s 1.5s forwards; }
-@keyframes start-zeigen { to { visibility: visible; } }
-html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.015em; }
-
-/* Aufbau wie Untitled UI: Kopf, eine Fläche oben (Startkarte bzw. Kennzahlen), darunter ruhige Karten.
-   Rahmen statt Schatten, Karten 12 px Radius, 24 px Abstand. */
-.start { max-width: 1000px; margin: 0 auto; padding: 40px 32px 8px; }
-.start > * + * { margin-top: 24px; }
-.start-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
-.start-kopf h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 38px; white-space: normal; overflow: visible; }
-.start-satz { margin-top: 4px; color: var(--text-3); font-size: 16px; line-height: 24px; }
-.start-aktionen { display: flex; flex-wrap: wrap; gap: 12px; }
-.start-konto { margin-top: -16px; font-size: 14px; color: var(--text-3); }
-.start-konto + * { margin-top: 24px; }
-.start-konto a { color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-
-/* Featured Icon: Kreis 40 px im hellen Markenton, Icon 20 px */
-.start-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--teal-100); color: var(--teal-700); }
-[data-theme="dark"] .start-icon { background: var(--primary-soft); color: var(--teal-300); }
-
-.start-karte { padding: 20px 24px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); min-width: 0; }
-.start-karte h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
-.start-karte-kopf { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 8px; }
-.start-karte-titel { flex: 1 1 160px; min-width: 0; }
-.start-lokal-text { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.start-karte-kopf .link-btn { white-space: nowrap; align-self: flex-start; }
-/* Ohne Rechnungen unsichtbar, behält aber seine Höhe: die Karte springt nicht, wenn der Link erscheint */
-.start-karte-kopf .link-btn[hidden] { display: inline-flex !important; visibility: hidden; }
-
-
-/* Kennzahlen (Untitled UI „Metric with icon“) */
-.start-kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.start-kachel {
-  display: flex; flex-direction: column; min-width: 0; min-height: 172px; padding: 24px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
-}
-.start-kachel .start-icon { margin-bottom: 16px; }
-.start-kachel-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-3); }
-.start-kachel-wert { margin-top: 4px; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 38px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.start-kachel-info { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
-
-/* Letzte Rechnungen */
-.start-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
-
-.start-lokal { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--text-3); }
-.start-lokal .icon { width: 16px; height: 16px; }
-.start-lokal .link-btn { min-height: 24px; padding: 0 2px; }
-.start-lokal-punkt { color: var(--border-strong); }
-
-.start-liste { list-style: none; margin: 0; padding: 0; }
-.start-liste { margin: 0 -12px -8px; }
-.start-liste li + li { border-top: 1px solid var(--border); }
-.start-zeile {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 16px;
-  width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-md);
-  background: none; text-align: left; cursor: pointer;
-}
-.start-zeile:hover { background: var(--bg); }
-.start-zeile:active { transform: scale(.99); }
-.start-zeile-haupt { display: flex; flex-direction: column; min-width: 0; }
-.start-zeile-nummer { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
-/* Kundenname nicht kürzen: lange Namen dürfen umbrechen */
-.start-zeile-kunde { font-size: 13px; color: var(--text-3); overflow-wrap: break-word; }
-.start-zeile-datum { font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.start-zeile-betrag { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* Status-Chip (Untitled UI Badge mit Punkt) */
-.start-pill {
-  justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 86px; height: 22px; padding: 0 8px; border-radius: 999px;
-  font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap;
-  background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
-}
-.start-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
-.start-pill--erstellt { background: var(--success-soft); color: var(--success-text); border-color: transparent; }
-.start-pill--entwurf { border-style: dashed; border-color: var(--border-strong); }
-.start-pill--storniert { color: var(--text-3); text-decoration: line-through; }
-
-/* Leerer Zustand (Untitled UI Empty state): kleine Illustration, Titel, eine Zeile, ein Knopf */
-.start-leer { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 16px 12px; }
-.start-leer-bild { display: block; width: 120px; height: 96px; margin-bottom: 16px; }
-.start-leer-bild .ring { fill: none; stroke: var(--text-3); stroke-width: 1; opacity: .12; }
-.start-leer-bild .blatt { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }
-.start-leer-bild .zeile { fill: var(--primary); opacity: .2; }
-.start-leer-bild .plus-kreis { fill: var(--teal-100); stroke: var(--surface); stroke-width: 3; }
-.start-leer-bild .plus { fill: none; stroke: var(--teal-700); stroke-width: 2; stroke-linecap: round; }
-[data-theme="dark"] .start-leer-bild .ring { opacity: .2; }
-[data-theme="dark"] .start-leer-bild .zeile { opacity: .35; }
-[data-theme="dark"] .start-leer-bild .plus-kreis { fill: var(--teal-900); }
-[data-theme="dark"] .start-leer-bild .plus { stroke: var(--teal-300); }
-.start-leer h3 { font-size: 16px; font-weight: 600; line-height: 24px; }
-.start-leer p { max-width: 340px; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
-.start-leer .btn { margin-top: 20px; }
-
-
-/* Fußzeile auf der Startseite mit mehr Luft */
-html.view-start .footer { margin-top: 40px; font-size: 13px; }
-
-/* Mikroanimationen: nur ohne reduzierte Bewegung, 150 bis 300 ms (Tokens wie im Konto) */
-@media (prefers-reduced-motion: no-preference) {
-  .start.is-animiert .start-kopf, .start.is-animiert .start-kachel, .start.is-animiert .start-konto, .start.is-animiert .start-karte,
-  .start.is-animiert .start-liste li {
-    animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) both;
-  }
-  .start.is-animiert .start-kachel:nth-child(2) { animation-delay: 40ms; }
-  .start.is-animiert .start-kachel:nth-child(3) { animation-delay: 80ms; }
-  .start.is-animiert .start-konto { animation-delay: 80ms; }
-  .start.is-animiert .start-karte, .start.is-animiert .start-liste li:first-child { animation-delay: 120ms; }
-  .start.is-animiert .start-liste li:nth-child(2) { animation-delay: 160ms; }
-  .start.is-animiert .start-liste li:nth-child(3) { animation-delay: 200ms; }
-  .start.is-animiert .start-liste li:nth-child(4) { animation-delay: 240ms; }
-  .start.is-animiert .start-liste li:nth-child(5) { animation-delay: 280ms; }
-}
-
-@media (max-width: 1100px) {
-  html.view-start .topbar { grid-template-areas: "title actions"; }
-  .start { padding: 32px 24px 8px; }
-}
-@media (max-width: 900px) {
-  .start-kacheln { gap: 16px; }
-  .start-kachel { padding: 20px; min-height: 0; }
-  .start-kachel-wert { font-size: 24px; line-height: 32px; }
-}
-@media (max-width: 640px) {
-  .start > * + * { margin-top: 16px; }
-  .start-kopf { align-items: stretch; flex-direction: column; margin-bottom: 24px; }
-  .start-kopf h1 { font-size: 24px; line-height: 32px; }
-  .start-aktionen { flex-direction: column-reverse; }
-  .start-aktionen .btn { width: 100%; }
-  .start-karte { padding: 16px 20px 20px; }
-  .start-lokal-punkt { display: none; }
-  .start-lokal .link-btn { flex-basis: 100%; justify-content: flex-start; padding: 0; }
-  /* Kennzahlen als Zeilen in einer Karte (Icon 32 px, Bezeichnung links, Betrag rechts) */
-  .start-kacheln {
-    grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 20px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
-  }
-  .start-kachel {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon label wert" "icon info wert";
-    align-items: center; column-gap: 12px; min-height: 64px; padding: 12px 0; background: none; border: 0; border-radius: 0; box-shadow: none;
-  }
-  .start-kachel + .start-kachel { border-top: 1px solid var(--border); }
-  .start-kachel .start-icon { grid-area: icon; width: 32px; height: 32px; margin: 0; }
-  .start-kachel .start-icon .icon { width: 16px; height: 16px; }
-  .start-kachel-label { grid-area: label; color: var(--text-2); }
-  .start-kachel-info { grid-area: info; margin: 0; font-size: 13px; line-height: 18px; }
-  .start-kachel-wert { grid-area: wert; margin: 0; font-size: 18px; line-height: 28px; text-align: right; white-space: nowrap; }
-  .start-zeile { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "haupt betrag" "datum pill"; }
-  .start-zeile-haupt { grid-area: haupt; }
-  .start-zeile-betrag { grid-area: betrag; }
-  .start-zeile-datum { grid-area: datum; }
-  .start-pill { grid-area: pill; }
-}
-@media (max-width: 360px) {
-  .start { padding: 16px 12px 8px; }
-  .start-karte { padding: 16px; }
-  .start-kacheln { padding: 4px 16px; }
-  .start-zeile { padding: 8px; column-gap: 10px; }
-  .start-liste { margin-inline: -8px; }
-  .start-kachel-wert { font-size: 16px; }
-}
-@media (pointer: coarse) {
-  .start-zeile { min-height: 56px; }
-  .start-karte-kopf .link-btn { min-height: 44px; }
-  .start-lokal .link-btn { min-height: 44px; }
-}
-
-/* ---------- Profil und erste Schritte (Gast) ---------- */
-/* Erste Schritte (Muster Checkliste): Kopf mit Zähler, dünner Balken, drei Zeilen. Erledigt gedämpft und durchgestrichen,
-   die nächste offene Zeile mit Pfeil hervorgehoben. Keine farbigen Hinweisflächen. */
-.erste-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.erste-zaehler { flex: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.erste-balken { height: 6px; margin: 12px 0 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.erste-balken-wert { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); }
-.erste-liste { list-style: none; margin: 0 -12px -8px; padding: 0; }
-.erste-liste li + li { border-top: 1px solid var(--border); }
-.erste-schritt {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 12px;
-  border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2);
-  font: inherit; font-size: 15px; line-height: 22px; text-align: left; cursor: pointer;
-}
-.erste-schritt:hover { background: var(--bg); color: var(--text); }
-.erste-schritt:focus-visible { outline: none; box-shadow: var(--ring); }
-.erste-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
-.erste-haken {
-  display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%;
-  border: 1.5px solid var(--border-strong); color: transparent;
-}
-.erste-haken .icon { width: 13px; height: 13px; stroke-width: 3; }
-.erste-pfeil { flex: none; width: 18px; height: 18px; color: var(--text-3); opacity: 0; }
-/* Nächste offene Zeile: kräftiger Text, Ring in Markenfarbe, Pfeil */
-.erste-schritt.is-naechster { color: var(--text); font-weight: 600; }
-.erste-schritt.is-naechster .erste-haken { border-color: var(--primary); }
-.erste-schritt.is-naechster .erste-pfeil { opacity: 1; color: var(--primary); }
-.erste-schritt:hover .erste-pfeil { opacity: 1; }
-/* Erledigt: gefüllter Haken, Text gedämpft und durchgestrichen, nicht mehr antippbar */
-.erste-schritt.is-erledigt { color: var(--text-3); cursor: default; }
-.erste-schritt.is-erledigt:hover { background: none; }
-.erste-schritt.is-erledigt .erste-text { text-decoration: line-through; text-decoration-color: var(--border-strong); }
-.erste-schritt.is-erledigt .erste-haken { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
-.erste-schritt.is-erledigt .erste-pfeil { opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .erste-balken-wert { transition: width var(--dauer-lang) var(--kurve-raus); }
-  .erste-haken { transition: background-color var(--dauer-mittel) var(--kurve-raus), border-color var(--dauer-mittel) var(--kurve-raus), color var(--dauer-mittel) var(--kurve-raus); }
-  .erste-schritt { transition: background-color var(--dauer-kurz) var(--kurve-raus); }
-  .erste-pfeil { transition: opacity var(--dauer-kurz) var(--kurve-raus), translate var(--dauer-kurz) var(--kurve-raus); }
-  .erste-schritt.is-naechster:hover .erste-pfeil { translate: 2px 0; }
-}
-/* .start-kacheln setzt margin: 0: Abstand zur Karte darüber wie zwischen den anderen Karten */
-.erste-schritte + .start-kacheln { margin-top: 24px; }
-@media (max-width: 640px) { .erste-schritte + .start-kacheln { margin-top: 16px; } }
-@media (max-width: 360px) { .erste-liste { margin-inline: -8px; } .erste-schritt { padding-inline: 8px; } }
-
-/* Profil-Knopf ganz rechts: rund wie ein Avatar, sonst wie die anderen Symbolknöpfe */
-.profil-knopf { border-radius: 50%; }
-.profil-knopf .icon { width: 22px; height: 22px; }
-.profil-knopf[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
-.profil-knopf:focus-visible { outline: none; box-shadow: var(--ring); }
-/* Am Server zeigt die Cloud-Brücke ihr eigenes Profil: schon vor profil.js ausblenden (kein Springen) */
-html:has(script[src*="cloud-bruecke"]) .profil-knopf { display: none; }
-/* Konto-Knopf der Cloud-Brücke sitzt rechts außen, wie das Profil in der statischen Kopie */
+/* ---------- Konto-Knopf ---------- */
+/* Konto-Knopf der Cloud-Brücke sitzt rechts außen */
 .topbar-actions > .sw-konto { order: 1; }
-/* Editor auf sehr schmalen Handys: die Rechnungsnummer braucht den Platz (Fold 280 px: „RE-2026-0002“ ganz lesbar).
-   Ab 341 px (übliche Handys mit 360 bis 430 px) passt das Profil daneben, ohne die Nummer zu kürzen.
-   Darunter bleibt es auf der Startseite, ein Tipp auf „Zurück“ führt dorthin. */
-@media (max-width: 340px) { html:not(.view-start) .profil-knopf { display: none; } }
-/* Sehr schmal (Fold 280 px): Titel, Rechnungen, Einstellungen und Profil in einer Zeile.
-   Die Knöpfe behalten ihre volle Trefferfläche (44 × 44 px mit Touch), auch der Konto-Knopf der Cloud-Brücke
-   (dort sonst 36 px). Platz ist genug, auch mit vier Knöpfen: keine waagerechte Scrollleiste. */
-@media (max-width: 320px) {
-  html.view-start .topbar .start-marke { font-size: 17px; }
-  html.view-start .topbar-actions .icon-btn { width: var(--tap); }
-}
-
-/* Fenster „Dein Konto“: am Handy Blatt von unten (.blatt), am PC kleines Fenster unter dem Knopf */
-.profil-fenster .modal-body { gap: 8px; }
-.profil-fenster h2 { margin-top: 4px; }
-.profil-fenster p { color: var(--text-3); }
-.profil-bild { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
-.profil-bild .icon { width: 26px; height: 26px; }
-.profil-aktionen { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 12px; }
-.profil-aktionen .btn { width: 100%; }
-.profil-aktionen .link-btn { align-self: center; min-height: 44px; padding: 0 12px; }
-.profil-bald:not(:empty) { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; line-height: 20px; color: var(--text-2); text-align: center; }
-.profil-bald a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-.profil-fenster .profil-lokal { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; font-size: 13px; line-height: 18px; text-align: center; }
-.profil-lokal .icon { flex: none; width: 14px; height: 14px; }
-@media (min-width: 481px) {
-  dialog.modal.profil-fenster {
-    position: fixed; inset: calc(var(--header-h, 65px) + 8px) 16px auto auto; margin: 0; width: 340px;
-    border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
-  }
-  dialog.modal.profil-fenster::backdrop { background: rgb(12 17 29 / .12); backdrop-filter: none; }
-  .profil-fenster .modal-body { padding: 20px; }
-  .profil-fenster .modal-zu { top: 8px; right: 8px; }
-  .profil-fenster .profil-lokal { justify-content: flex-start; align-items: flex-start; text-align: left; }
-  .profil-lokal .icon { margin-top: 2px; }
-}
-@media (min-width: 481px) and (prefers-reduced-motion: no-preference) {
-  dialog.modal.profil-fenster[open] { animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus); }
-}
-@media print { .profil-knopf { display: none !important; } }
 
 /* ==========================================================================
    Bausteine angleichen: gleiche Teal-Skala und Knopfmaße wie im Konto (konto/css/konto.css).

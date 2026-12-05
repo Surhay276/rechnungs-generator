@@ -3,6 +3,7 @@
 // Nur lesend, auch für Steuerberater. Datenquellen: GET /api/dashboard (backup), GET /api/rechnungen.
 // Ausgabe ins DOM nur über createElement und textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import { centZuText } from './sync-logik.js';
 import { ikon } from './ikonen.js';
 import { leerZustand, zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
@@ -22,9 +23,8 @@ function el(tag, eigenschaften = {}, kinder = []) {
   return e;
 }
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/cloud.html');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 const istAbgemeldet = (err) => err instanceof ApiFehler && err.status === 401;
 const nurLesen = () => document.documentElement.dataset.rolle === 'accountant';

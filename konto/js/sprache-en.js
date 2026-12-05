@@ -999,6 +999,8 @@ export const WOERTER = {
   'Zum Konto': 'Go to account',
   'Zum Team': 'Go to team',
   'Zur Anmeldung': 'Go to sign-in',
+  'Zur Website': 'To the website',
+  'Zur Startseite': 'To the homepage',
   'Zur App': 'Go to app',
   'Zur Gratis-App': 'Go to the free app',
   'Zur Rechnung gemacht': 'Turned into invoice',

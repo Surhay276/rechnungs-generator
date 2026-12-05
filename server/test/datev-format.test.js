@@ -6,7 +6,7 @@ import {
   BUCHUNG_SPALTEN, DEBITOR_SPALTEN, buchungZeile, debitorZeile, buchungsstapelDatei, debitorenDatei,
 } from '../datev/format.js';
 import {
-  VORGABEN, vorgabenFuer, einstellungenMitVorgaben, einstellungenPruefen, wirtschaftsjahr, aufLaenge, debitorBereich,
+  VORGABEN, vorgabenFuer, einstellungenMitVorgaben, einstellungenPruefen, wirtschaftsjahr, aufLaenge, debitorBereich, einstellungenSicht,
 } from '../datev/konten.js';
 import { rechnungsBuchungen, zahlungsBuchung, kundenSchluessel, steuerfall } from '../datev/buchungen.js';
 import { zeitraumPruefen, dateienBauen } from '../datev/export.js';
@@ -266,6 +266,26 @@ test('Kleinunternehmer (aus der eingefrorenen Kopie): 8192, keine Steuer', () =>
   // ohne Kopie gilt die Firmeneinstellung
   const r2 = rechnungsBuchungen(rechnung(basis()), { einstellungen: E04, firmenSettings: { kleinunternehmer: true }, debitor: 10000 });
   assert.equal(r2.buchungen[0].gegenkonto, 4184);
+});
+
+test('Kleinunternehmer vor 2026: alte Konten 8195/4185, eigenes Konto gilt immer', () => {
+  const inv = basis({ date: '2025-12-15', snapshot: { company: {}, kleinunternehmer: true } });
+  const alt = rechnungsBuchungen(rechnung(inv), { einstellungen: E, debitor: 10000 });
+  assert.equal(alt.buchungen[0].gegenkonto, 8195);
+  const alt04 = rechnungsBuchungen(rechnung(inv), { einstellungen: E04, debitor: 10000 });
+  assert.equal(alt04.buchungen[0].gegenkonto, 4185);
+  // Sachkontenlänge 5
+  const E5 = einstellungenMitVorgaben({ kontenrahmen: 'SKR03', sachkontenlaenge: 5 });
+  assert.equal(rechnungsBuchungen(rechnung(inv), { einstellungen: E5, debitor: 100000 }).buchungen[0].gegenkonto, 81950);
+  // Ab 1.1.2026 das neue Konto
+  const neu = rechnungsBuchungen(rechnung({ ...inv, date: '2026-01-01' }), { einstellungen: E, debitor: 10000 });
+  assert.equal(neu.buchungen[0].gegenkonto, 8192);
+  // Eigenes Konto: für alle Zeiträume
+  const eigen = einstellungenMitVorgaben({ kontenrahmen: 'SKR03', erloeskonten: { kleinunternehmer: 8190 } });
+  assert.equal(rechnungsBuchungen(rechnung(inv), { einstellungen: eigen, debitor: 10000 }).buchungen[0].gegenkonto, 8190);
+  // Andere Steuerfälle bleiben unberührt, die Sicht zeigt das interne Feld nicht
+  assert.equal(rechnungsBuchungen(rechnung(basis({ date: '2025-12-15' })), { einstellungen: E, debitor: 10000 }).buchungen[0].gegenkonto, 8400);
+  assert.equal('erloeskontenVor2026' in einstellungenSicht(E), false);
 });
 
 test('Reverse Charge: EU-Kunde 8336 mit USt-IdNr., Inland 8337, Drittland 8338', () => {

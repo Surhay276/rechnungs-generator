@@ -1000,6 +1000,8 @@ export const WOERTER = {
   'Zum Konto': 'Hesaba git',
   'Zum Team': 'Ekibe git',
   'Zur Anmeldung': 'Girişe git',
+  'Zur Website': 'Web sitesine git',
+  'Zur Startseite': 'Ana sayfaya git',
   'Zur App': 'Uygulamaya git',
   'Zur Gratis-App': 'Ücretsiz uygulamaya git',
   'Zur Rechnung gemacht': 'Faturaya dönüştürüldü',

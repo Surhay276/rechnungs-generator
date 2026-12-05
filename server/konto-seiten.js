@@ -12,7 +12,7 @@ export const BRUECKE_ZEILE = '<script type="module" src="/konto/js/cloud-bruecke
 // Hinweis für die App, dass eine Sitzung mitkam. Mit Datenbank nur bei gültiger Sitzung, ohne Datenbank
 // schon beim Cookie (dann nur ein Hinweis). Die App blendet damit Gast-Willkommen und Gast-Hinweise aus,
 // bevor die Brücke /api/konto/ich kennt, und der Zurück-Knopf im Editor führt in die Übersicht (start.js).
-// Läuft die Sitzung ab, zeigt die Brücke „Anmelden“ und die App fällt auf den Gast-Zustand zurück.
+// Ohne Sitzung kommt die App gar nicht mehr an (Umleitung zur Anmeldung, siehe zielAnmeldung).
 export const SITZUNG_ZEILE = '<meta name="saldwell-sitzung" content="1">';
 
 /** Kam ein (nicht leeres) Sitzungs-Cookie mit? Name in Test und Produktion siehe server/auth/index.js. */
@@ -42,13 +42,54 @@ async function alsText(payload) {
   return null;
 }
 
-/** Pfad ohne Query: nur / und /index.html bekommen die Brücke. */
+/** Rohpfad ohne Query genau / oder /index.html (so prüft auch server/auth/index.js, ob es die Sitzung lädt). */
+function istKanonischerStart(request) {
+  const pfad = String(request.url).split('?')[0];
+  return pfad === '/' || pfad === '/index.html';
+}
+
+/**
+ * Pfad ohne Query: nur / und /index.html bekommen die Brücke. Auch kodierte Schreibweisen wie
+ * /%69ndex.html zählen, denn @fastify/static liefert dafür ebenfalls web/index.html aus.
+ */
 function istAppStart(request) {
-  const pfad = request.url.split('?')[0];
+  if (istKanonischerStart(request)) return true;
+  let pfad;
+  try { pfad = decodeURIComponent(String(request.url).split('?')[0]); } catch { return false; }
   return pfad === '/' || pfad === '/index.html';
 }
 
 export const UEBERSICHT = '/konto/';
+export const ANMELDUNG = '/konto/anmelden.html';
+
+/**
+ * Ist die Anfrage angemeldet? Mit Datenbank zählt die echt geprüfte Sitzung (request.konto aus
+ * server/auth/index.js), ohne Datenbank nur das Cookie. Ausnahmen: HEAD und kodierte Schreibweisen
+ * wie /%69ndex.html. Dafür lädt server/auth/index.js keine Sitzung (nur GET auf genau / oder /index.html),
+ * also entscheidet auch mit Datenbank das Cookie. Sonst entstünde nach der Anmeldung eine Schleife.
+ * Mehr als die öffentliche web/index.html gibt es so nicht zu sehen, die Daten prüft die API selbst.
+ */
+export function istAngemeldet(request, { sitzungGeprueft = false } = {}) {
+  if (sitzungGeprueft && request.method === 'GET' && istKanonischerStart(request)) return Boolean(request.konto?.user?.id);
+  return Boolean(request.konto?.user?.id) || hatSitzungsCookie(request.headers.cookie);
+}
+
+/**
+ * Ziel der Umleitung zur Anmeldung, wenn diese Anfrage ohne Konto kam, sonst null.
+ * Rechnungen gibt es nur noch mit Konto: GET und HEAD auf / oder /index.html (auch mit Query wie
+ * /?neu=rechnung oder /?rechnung=…) ohne Sitzung gehen zu /konto/anmelden.html. Mit Query kommt der
+ * ursprüngliche Pfad samt Query als ?weiter= mit (URL-kodiert), damit nach der Anmeldung der Editor
+ * aufgeht. Ohne Query entfällt ?weiter=: dann führt die Anmeldung in die Übersicht wie bisher.
+ * Konto-Seiten und alle übrigen Dateien (/js, /css, /shared, /fonts, /konto/…) bleiben öffentlich.
+ * Kein offener Redirect: Location ist immer ein eigener Pfad, ?weiter= beginnt immer mit genau einem /.
+ */
+export function zielAnmeldung(request, opts = {}) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  if (!istAppStart(request) || istAngemeldet(request, opts)) return null;
+  const url = String(request.url);
+  if (!url.includes('?')) return ANMELDUNG;
+  return `${ANMELDUNG}?weiter=${encodeURIComponent(url)}`;
+}
 
 /**
  * Soll diese Anfrage direkt in die Übersicht (/konto/) umgeleitet werden?
@@ -56,7 +97,7 @@ export const UEBERSICHT = '/konto/';
  *  - GET auf genau / oder /index.html, ohne Query. Mit Query (/?neu=rechnung, /?rechnung=…, /?angebot=…,
  *    /?kunde=…, /?editor nach einem Neuladen der Cloud-Brücke) öffnet die App den Editor wie bisher.
  *  - gültige Sitzung (request.konto aus server/auth/index.js, also echt aufgelöst, nicht nur ein Cookie).
- *    Abgelaufene oder unbekannte Sitzung: keine Umleitung, die Gratis-App startet als Gast.
+ *    Abgelaufene oder unbekannte Sitzung: Umleitung zur Anmeldung (zielAnmeldung).
  *  - Einstieg von außen: Adresse getippt, Lesezeichen oder Link von einer anderen Seite
  *    (Sec-Fetch-Site none oder cross-site, ältere Browser ohne den Kopf ebenso). Ein Link innerhalb von
  *    Saldwell auf / (Sec-Fetch-Site same-origin, z. B. „Weiter“ bei offenen Entwürfen) öffnet den Editor.
@@ -76,8 +117,8 @@ export function sollZurUebersicht(request) {
  * @param {() => string} [opts.webVersion] Version der Gratis-App (?v= der Shared-Imports), Standard: web/version.json
  * @param {boolean} [opts.production] Produktion: Konto-Version nur einmal berechnen
  * @param {object|null} [opts.pool] Mit Datenbank prüft das Konto-Plugin die Sitzung am Einstieg echt:
- *   Angemeldete landen in der Übersicht, der Sitzungs-Hinweis kommt nur bei gültiger Sitzung.
- *   Ohne Datenbank bleibt es beim Hinweis nach dem Cookie und es gibt keine Umleitung.
+ *   Angemeldete landen in der Übersicht, ohne gültige Sitzung geht es zur Anmeldung.
+ *   Ohne Datenbank entscheidet das Cookie (Anmeldung ja oder nein), eine Umleitung in die Übersicht gibt es nicht.
  */
 export async function kontoSeitenPlugin(app, opts = {}) {
   const kontoRoot = opts.kontoRoot ?? join(REPO_ROOT, 'konto');
@@ -118,17 +159,17 @@ export async function kontoSeitenPlugin(app, opts = {}) {
   // /konto ohne Schrägstrich → /konto/ (der Wildcard von web/ würde sonst 404 liefern)
   app.get('/konto', (request, reply) => reply.redirect('/konto/', 301));
 
-  // Angemeldete, die die App-Adresse von außen öffnen: gleich in die Übersicht (die Gast-Startseite
-  // braucht es mit Konto nicht). Läuft nach dem Sitzungs-Hook von server/auth/index.js (früher registriert).
-  if (sitzungGeprueft) {
-    app.addHook('onRequest', async (request, reply) => {
-      if (!sollZurUebersicht(request)) return;
-      reply.header('Cache-Control', 'no-store');
-      reply.header('Vary', 'Cookie');
-      await reply.redirect(UEBERSICHT, 302);
-      return reply;
-    });
-  }
+  // Einstieg der App: ohne Konto zur Anmeldung (Rechnungen nur noch mit Konto), Angemeldete von außen
+  // gleich in die Übersicht. Läuft nach dem Sitzungs-Hook von server/auth/index.js (früher registriert).
+  app.addHook('onRequest', async (request, reply) => {
+    const ziel = zielAnmeldung(request, { sitzungGeprueft })
+      ?? (sitzungGeprueft && sollZurUebersicht(request) ? UEBERSICHT : null);
+    if (!ziel) return;
+    reply.header('Cache-Control', 'no-store');
+    reply.header('Vary', 'Cookie');
+    await reply.redirect(ziel, 302);
+    return reply;
+  });
 
   // Cloud-Brücke in die ausgelieferte Gratis-App einfügen (nur GET, nur HTML, nur / und /index.html)
   app.addHook('onSend', async (request, reply, payload) => {
@@ -143,8 +184,8 @@ export async function kontoSeitenPlugin(app, opts = {}) {
     reply.removeHeader('last-modified');
     // Die Antwort hängt vom Sitzungs-Cookie ab
     reply.header('Vary', 'Cookie');
-    // Mit Datenbank zählt die echte Sitzung (abgelaufen: Gast), ohne nur das Cookie
-    const sitzung = sitzungGeprueft ? Boolean(request.konto?.user?.id) : hatSitzungsCookie(request.headers.cookie);
+    // Mit Datenbank zählt die echte Sitzung, ohne nur das Cookie (Ausnahmen siehe istAngemeldet)
+    const sitzung = istAngemeldet(request, { sitzungGeprueft });
     return fuegeBrueckeEin(html, { sitzung });
   });
 }

@@ -17,9 +17,8 @@ const DUNKEL = arg.modus === 'dunkel';
 
 const klick = (sel) => async (p) => { await p.click(sel); await p.waitForTimeout(400); };
 const SEITEN = [
-  ['app', '/', null, false],
-  ['app-einstellungen', '/', klick('#open-settings'), false],
-  ['app-archiv', '/', klick('#open-archive'), false],
+  ['app', '/', null, true],
+  ['app-archiv', '/', klick('#open-archive'), true],
   ['anmelden', '/konto/anmelden.html', null, false],
   ['registrieren', '/konto/registrieren.html', null, false],
   ['uebersicht', '/konto/', null, true],

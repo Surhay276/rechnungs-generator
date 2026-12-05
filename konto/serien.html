@@ -76,9 +76,30 @@
     <div id="fehler" hidden></div>
   </main>
 
+  <dialog class="an-dialog" id="vorlage" aria-labelledby="vorlage-titel" aria-describedby="vorlage-text">
+    <div class="k-formular">
+      <h2 class="an-dialog-titel" id="vorlage-titel">Neue wiederkehrende Rechnung</h2>
+      <p class="k-unter" id="vorlage-text">Wähl eine Rechnung als Vorlage. Saldwell schreibt sie dann regelmäßig neu, mit neuer Nummer und neuem Datum.</p>
+      <div class="k-feld" id="vorlage-suche-feld" hidden>
+        <label class="k-label k-nur-sr" for="vorlage-suche">Rechnung suchen</label>
+        <input class="k-eingabe" id="vorlage-suche" type="search" placeholder="Kunde oder Nummer" autocomplete="off">
+      </div>
+      <p class="k-klein an-meta" id="vorlage-status" role="status"></p>
+      <ul class="sv-liste" id="vorlage-liste" aria-labelledby="vorlage-titel"></ul>
+      <div class="an-dialog-knoepfe sv-knoepfe">
+        <a class="k-knopf k-knopf--zweit" id="vorlage-neu" href="/?neu=serie">
+          <span class="k-ikon-platz" data-ikon="plus"></span>
+          Neue Rechnung schreiben
+        </a>
+        <button type="button" class="k-knopf k-knopf--geist" id="vorlage-abbrechen">Abbrechen</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="an-dialog" id="bearbeiten" aria-labelledby="bearbeiten-titel">
     <form class="k-formular" id="serie-form" method="dialog" novalidate>
       <h2 class="an-dialog-titel" id="bearbeiten-titel">Serie bearbeiten</h2>
+      <p class="k-klein an-meta" id="serie-vorlage-info" hidden></p>
       <div class="k-feld">
         <label class="k-label" for="serie-name">Name</label>
         <input class="k-eingabe" id="serie-name" name="name" type="text" maxlength="120" autocomplete="off" required aria-describedby="serie-name-hinweis">

@@ -272,3 +272,72 @@ dbTest('Jetzt erstellen, ändern, löschen, Eingaben', async () => {
   assert.equal((await f.anfrage('GET', `/api/serien/${id}`)).statusCode, 404);
   assert.equal((await f.anfrage('GET', '/api/serien')).json().serien.length, 0);
 });
+
+dbTest('Fortsetzen überspringt verpasste Termine, Monatsende bleibt, Jetzt erstellen ersetzt den nächsten Termin', async () => {
+  const f = await neueFirma();
+  const heute = heuteBerlin();
+  // Monatsende als Start: Wunschtag 31, auch wenn später nur der Termin unverändert mitgeschickt wird
+  const r = await f.anfrage('POST', '/api/serien', { data: vorlage(), name: 'Ende', intervall: 'monat', naechstesDatum: '2099-04-30', modus: 'entwurf' });
+  assert.equal(r.statusCode, 200, r.body);
+  let s = r.json();
+  const p = await f.anfrage('PUT', `/api/serien/${s.id}`, { version: s.version, aktiv: false, naechstesDatum: s.naechstesDatum, name: s.name });
+  assert.equal(p.statusCode, 200, p.body);
+  const [[roh]] = await pool.query('SELECT data FROM recurring_invoices WHERE id = ?', [s.id]);
+  assert.equal((typeof roh.data === 'string' ? JSON.parse(roh.data) : roh.data)._serie.tag, 31);
+
+  // Pausiert mit Termin in der Vergangenheit: Fortsetzen springt auf den ersten Termin ab heute
+  await pool.query("UPDATE recurring_invoices SET next_date = '2020-01-15' WHERE id = ?", [s.id]);
+  s = (await f.anfrage('GET', `/api/serien/${s.id}`)).json();
+  const w = await f.anfrage('PUT', `/api/serien/${s.id}`, { version: s.version, aktiv: true, naechstesDatum: s.naechstesDatum });
+  assert.equal(w.statusCode, 200, w.body);
+  assert.ok(w.json().naechstesDatum >= heute, w.json().naechstesDatum);
+  await serienLauf(pool, { jetzt: new Date(), log: stumm, nurFirmen: [f.companyId] });
+  assert.ok((await rechnungen(f.companyId)).length <= 1, 'keine rückdatierten Rechnungen');
+
+  // Beendete Serie lässt sich nicht ohne neues Enddatum fortsetzen
+  const b = await f.anfrage('POST', '/api/serien', { data: vorlage(), name: 'Alt', intervall: 'monat', naechstesDatum: '2099-01-10', endDatum: '2099-03-01', modus: 'entwurf' });
+  await pool.query("UPDATE recurring_invoices SET next_date = '2020-01-10', end_date = '2020-03-01', active = 0 WHERE id = ?", [b.json().id]);
+  const bs = (await f.anfrage('GET', `/api/serien/${b.json().id}`)).json();
+  const bw = await f.anfrage('PUT', `/api/serien/${bs.id}`, { version: bs.version, aktiv: true });
+  assert.equal(bw.statusCode, 400);
+  assert.equal(bw.json().code, 'series_ended');
+
+  // Jetzt erstellen kurz vor dem Termin: der geplante Termin entfällt
+  const n = await f.anfrage('POST', '/api/serien', { data: vorlage(), name: 'Bald', intervall: 'monat', naechstesDatum: heute, modus: 'entwurf' });
+  const ns = n.json();
+  const j = await f.anfrage('POST', `/api/serien/${ns.id}/jetzt`);
+  assert.equal(j.statusCode, 200, j.body);
+  assert.ok(j.json().naechstesDatum > heute);
+  assert.equal((await f.anfrage('GET', `/api/serien/${ns.id}`)).json().naechstesDatum, j.json().naechstesDatum);
+});
+
+dbTest('Serie aus umgewandeltem Angebot ohne Angebotsbezug, Storno als Vorlage abgelehnt, Lücken bleiben Entwurf', async () => {
+  const f = await neueFirma();
+  const quelle = vorlage();
+  quelle.intro = 'Zu unserem Angebot A-2026-001 vom 01.11.2026\n\nVielen Dank.';
+  quelle.offerReference = { clientId: 'x', number: 'A-2026-001', date: '2026-11-01' };
+  const r = await f.anfrage('POST', '/api/serien', { data: quelle, name: 'Aus Angebot', intervall: 'monat', naechstesDatum: '2099-01-01', modus: 'entwurf' });
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(r.json().data.intro, 'Vielen Dank.');
+  assert.equal(r.json().data.offerReference, undefined);
+
+  const storno = vorlage();
+  storno.kind = 'storno';
+  assert.equal((await f.anfrage('PUT', `/api/rechnungen/${storno.id}`, { data: storno })).statusCode, 200);
+  const st = await f.anfrage('POST', '/api/serien', { vonRechnung: storno.id, name: 'S', intervall: 'monat', naechstesDatum: '2099-01-01', modus: 'entwurf' });
+  assert.equal(st.statusCode, 400);
+
+  // Abschließen mit fehlenden Pflichtangaben: Rechnung bleibt Entwurf, Hinweis an der Serie
+  const luecke = vorlage();
+  luecke.customer.name = '';
+  const l = await f.anfrage('POST', '/api/serien', { data: luecke, name: 'Lücke', intervall: 'monat', naechstesDatum: heuteBerlin(), modus: 'abschliessen' });
+  assert.equal(l.statusCode, 200, l.body);
+  const j = await f.anfrage('POST', `/api/serien/${l.json().id}/jetzt`);
+  assert.equal(j.statusCode, 200, j.body);
+  assert.equal(j.json().status, 'entwurf');
+  assert.ok(j.json().fehlt);
+  const g = (await f.anfrage('GET', `/api/serien/${l.json().id}`)).json();
+  assert.match(g.letzterFehler, /als Entwurf bereit/);
+  const inv = (await f.anfrage('GET', `/api/rechnungen/${j.json().invoiceClientId}`)).json();
+  assert.equal(inv.status, 'entwurf');
+});

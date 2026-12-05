@@ -117,7 +117,7 @@ test('cloud: Texte deutsch ohne Gedankenstriche, DOM nur über textContent, API 
   assert.doesNotMatch(LOGIK_JS, /\bdocument\b|\bwindow\b/, 'Logik ohne DOM');
   // Nur lesend: keine schreibenden Aufrufe
   assert.doesNotMatch(JS, /api\('(?:POST|PUT|PATCH|DELETE)'/);
-  assert.match(JS, /anmelden\.html\?weiter=\/konto\/cloud\.html/);
+  assert.match(JS, /import \{ zurAnmeldung as geheZurAnmeldung \} from '\.\/anmelde-weg\.js'/, 'Rücksprung mit Query über anmelde-weg.js');
 });
 
 test('cloud.css: keine festen Farben, Tokens aus konto.css', () => {

@@ -189,7 +189,7 @@ test('Info-Knopf nach Kontrollkästchen: auf der ersten Textzeile ausgerichtet (
 test('Skripte: api.js, Pfade nur in export-logik.js, kein innerHTML, keine Gedankenstriche', () => {
   const js = jsText('export.js');
   assert.match(js, /import \{ api, ApiFehler \} from '\.\/api\.js'/);
-  assert.match(js, /anmelden\.html\?weiter=\/konto\/export\.html/);
+  assert.match(js, /import \{ zurAnmeldung as geheZurAnmeldung \} from '\.\/anmelde-weg\.js'/, 'Rücksprung mit Query über anmelde-weg.js');
   assert.doesNotMatch(js, /'\/api\//, 'API-Pfade gehören in export-logik.js');
   for (const name of JS) {
     assert.doesNotMatch(jsText(name), /\.(?:innerHTML|outerHTML)\b|insertAdjacentHTML|document\.write/, name);
