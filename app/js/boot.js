@@ -7,7 +7,27 @@ try { if (localStorage.getItem('rechnungen:theme') === 'dark') document.document
 
 // Erster Besuch (noch nichts gespeichert): Der Hinweis „Firmendaten eintragen“ steht gleich da (CSS .first-run),
 // damit das Formular nicht nach unten springt, wenn app.js ihn einblendet. app.js nimmt die Klasse wieder weg.
-try { if (localStorage.getItem('rechnungen:v3') === null) document.documentElement.classList.add('first-run'); } catch { /* ignorieren */ }
+// Gleiches gilt, wenn gespeicherte Firmendaten offensichtlich unvollständig sind (grobe Vorprüfung; app.js entscheidet endgültig).
+try {
+  const roh = localStorage.getItem('rechnungen:v3');
+  const c = roh === null ? null : JSON.parse(roh)?.settings?.company ?? {};
+  const fehlt = (v) => !String(v ?? '').trim();
+  if (c === null || ['name', 'street', 'zip', 'city'].some((k) => fehlt(c[k])) || (fehlt(c.taxId) && fehlt(c.vatId))
+    || (fehlt(c.legalForm) && /\b(GmbH|UG|AG|KG|OHG|eG|e\. ?K\.)(\b|$)/.test(String(c.name ?? '')))) {
+    document.documentElement.classList.add('first-run');
+  }
+} catch { /* ignorieren */ }
+
+// Startseite statt Editor (start.js): Klasse vor dem ersten Zeichnen setzen, damit der Editor nicht aufblitzt.
+// Ausnahmen: Die Cloud-Brücke öffnet mit ?rechnung= oder ?angebot= (und ?kunde=) direkt den Editor, ?neu= (start.js)
+// legt einen frischen Entwurf an und zeigt ebenfalls gleich den Editor, und nach einem
+// Neuladen in diesem Tab bleibt man dort, wo man war (sessionStorage 'saldwell:ansicht').
+// start-laedt hält Startseite und Fußzeile unsichtbar, bis start.js sie einmal gezeichnet hat (kein Layout-Sprung).
+try {
+  const p = new URLSearchParams(location.search);
+  const ansicht = sessionStorage.getItem('saldwell:ansicht');
+  if (!p.has('rechnung') && !p.has('angebot') && !p.has('neu') && !p.has('kunde') && ansicht !== 'editor') document.documentElement.classList.add('view-start', 'start-laedt');
+} catch { /* ignorieren: dann eben der Editor */ }
 
 // Immer die aktuelle Version zeigen: GitHub Pages erlaubt keine eigenen Cache-Regeln, und manche
 // Browser (z. B. In-App-Browser) halten alte Seiten lange vor. Daher: aktuelle Versionsnummer am

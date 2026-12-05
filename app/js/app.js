@@ -6,18 +6,22 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../shared/invoice.js?v=29';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=29';
+} from '../shared/invoice.js?v=40';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=40';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=29';
-import { renderPreview, setupZoom } from './preview.js?v=29';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=29';
-import { saveOriginal } from './originals.js?v=29';
-import { initSettingsPanel } from './settings-panel.js?v=29';
-import { initArchivePanel } from './archive-panel.js?v=29';
-import { attachAddressLookup, locatePlace } from './address.js?v=29';
-import { fetchRate } from '../shared/fx.js?v=29';
+} from './store.js?v=40';
+import { renderPreview, setupZoom } from './preview.js?v=40';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=40';
+import { saveOriginal } from './originals.js?v=40';
+import { initSettingsPanel } from './settings-panel.js?v=40';
+import { initArchivePanel } from './archive-panel.js?v=40';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=40';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=40';
+import { attachAddressLookup, locatePlace } from './address.js?v=40';
+import { fetchRate } from '../shared/fx.js?v=40';
+import { initStart } from './start.js?v=40';
+import './barrierefrei.js?v=40'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -758,6 +762,13 @@ async function exportDocument(mode) {
   if (isLocked(inv)) { (mode === 'pdf' ? downloadPdf : downloadXml)(inv); return; }
   exportMode = mode;
   const errors = currentIssues().filter(isError);
+  // Fehlen Angaben zur eigenen Firma, genau die im kleinen Fenster abfragen und danach weitermachen.
+  // Was das Fenster nicht abfragt (Rechtsform, Register, BIC), öffnet beim nächsten Durchlauf die Einstellungen.
+  const fehlend = fehlendeAngaben(errors, { mode, company: settings().company });
+  if (fehlend.felder.length) {
+    if (await angabenFenster.frage(fehlend)) exportDocument(mode);
+    return;
+  }
   if (errors.length) {
     showAllErrors = true;
     renderFieldErrors();
@@ -781,6 +792,7 @@ async function exportDocument(mode) {
     const note = stored ? '' : '. Bitte die Datei aufbewahren, der Browser konnte kein Original ablegen';
     if (mode === 'pdf') deliverPdf(docs.pdf, docs.pdfName, tab, `${docs.zugferd ? ' (mit E-Rechnung)' : ''}${note}`);
     else deliverXml(docs.xml, docs.xmlName);
+    erfolgsKarte.nachExport();
   } catch (err) {
     tab?.close();
     console.error(err);
@@ -848,6 +860,8 @@ function renderSaveState(saved) {
   }
   if (saved === false) { $('#save-state').textContent = 'Speichern nicht möglich: Speicher voll (Logo zu groß?)'; return; }
   $('#save-state').textContent = saved ? `Entwurf · gespeichert um ${timeFmt.format(new Date())}` : 'Entwurf · wird automatisch gespeichert';
+  // Kurzer Puls als Bestätigung (CSS „Micro-Animationen“, bei reduzierter Bewegung aus)
+  if (saved) { const s = $('#save-state'); s.classList.remove('is-saved'); void s.offsetWidth; s.classList.add('is-saved'); }
 }
 
 function update() {
@@ -950,7 +964,15 @@ themeBtn.addEventListener('click', () => {
   applyTheme(nextTheme);
 });
 
+// ---------- Gast-Onboarding ----------
+// Vor dem ersten update(): renderOnboarding() entfernt .first-run, daran erkennt das Modul den ersten Besuch.
+// Daten speichert es wie die Einstellungen (setPath + update), Kleinunternehmer ändert die Steuerarten der Leistungen.
+initGuestOnboarding({ settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); } });
+const erfolgsKarte = initErfolgsKarte();
+const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
+
 // ---------- Start ----------
 fillForm();
 setStep(1);
 update();
+initStart({ open: archive.open, neueRechnung: archive.neueRechnung, renderArchive: archive.render, openDrawer, openSettings: (feld) => settingsPanel.open(feld) });
