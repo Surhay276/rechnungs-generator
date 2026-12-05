@@ -9,14 +9,13 @@ Language: de · Canonical: https://saldwell.de/ · App: https://saldwell.de/app/
 Geprüft vor dem Versand, damit sie beim ersten Mal stimmt. Für Selbstständige und kleine Firmen.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 - Ohne Anmeldung
-- XRechnung und ZUGFeRD
 - Unbegrenzt kostenlos
-Made in Germany · Firmensitz Berlin · Server in Deutschland
+- Made in Germany
 - Getestet mit dem offiziellen Prüfprogramm
 - XRechnung 3.0
 - ZUGFeRD
 - PDF
-- Rechnungen bleiben auf deinem Gerät
+- Rechnungen bleiben auf Ihrem Gerät
 - QR-Code zum Bezahlen
 - Ohne Werbung
 - Gemacht in Berlin
@@ -25,7 +24,7 @@ Made in Germany · Firmensitz Berlin · Server in Deutschland
 
 ### Kunde eintragen
 
-Den Ort ergänzt Saldwell aus der PLZ. Stammkunden wählst du mit einem Klick.
+Den Ort ergänzt Saldwell aus der PLZ. Stammkunden wählen Sie mit einem Klick.
 
 ### Leistung erfassen
 
@@ -33,15 +32,15 @@ Menge und Preis eintragen. Summe und Steuer rechnet Saldwell.
 
 ### Prüfen und herunterladen
 
-Saldwell prüft die Pflichtangaben. Du lädst PDF, XRechnung oder ZUGFeRD herunter.
+Saldwell prüft die Pflichtangaben. Sie laden PDF, XRechnung oder ZUGFeRD herunter.
 
-## Alles, was deine Rechnung braucht.
+## Alles, was Ihre Rechnung braucht.
 
-Schlank gebaut, damit du schnell fertig bist.
+Schlank gebaut, damit Sie schnell fertig sind.
 
 ### Stimmt beim ersten Mal
 
-Saldwell prüft jede Pflichtangabe, bevor du sendest.
+Saldwell prüft jede Pflichtangabe, bevor Sie senden.
 
 ### E-Rechnung mit einem Klick
 
@@ -53,19 +52,19 @@ Das Format, das Firmen jetzt annehmen müssen. Getestet mit dem offiziellen Prü
 
 ### Schneller bezahlt
 
-Dein Kunde scannt den QR-Code mit der Banking-App und zahlt. Ohne Abtippen.
+Ihr Kunde scannt den QR-Code mit der Banking-App und zahlt. Ohne Abtippen.
 
 ### Fertig heißt fertig
 
-Abgeschlossene Rechnungen sperrt Saldwell in deinem Browser. Korrigieren geht per Storno oder neuer Rechnung.
+Abgeschlossene Rechnungen sperrt Saldwell in Ihrem Browser. Korrigieren geht per Storno oder neuer Rechnung.
 
-### Deine Daten bleiben bei dir
+### Ihre Daten bleiben bei Ihnen
 
-Gespeichert wird nur auf deinem Gerät. Kein Konto, keine Werbung.
+Gespeichert wird nur auf Ihrem Gerät. Kein Konto, keine Werbung.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
 Ohne Anmeldung. Unbegrenzt kostenlos.
 
-## Dein Preis bleibt fest. Du bleibst frei.
+## Ihr Preis bleibt fest. Sie bleiben frei.
 
 Bei Saldwell
 - Unbegrenzt kostenlos im Browser
@@ -78,11 +77,11 @@ Oft woanders
 - Lange Laufzeit
 - Alte Rechnungen kosten extra
 Plus startet bald. [Vormerken kostet nichts.](https://saldwell.de/warteliste/)
-[So wechselst du in 3 Schritten](https://saldwell.de/wechseln/)
+[So wechseln Sie in 3 Schritten](https://saldwell.de/wechseln/)
 
-## Die E-Rechnung ist da. Du bist bereit.
+## Die E-Rechnung ist da. Sie sind bereit.
 
-Mit Saldwell schreibst du sie heute schon. Gratis.
+Mit Saldwell schreiben Sie sie heute schon. Gratis.
 heute
 2025
 Empfangen für alle Firmen.
@@ -132,19 +131,19 @@ Gründerpreis: 47,99 € im Jahr
 Kostenlos und unverbindlich.
 - Alles aus Plus, plus:
 - Bis zu 3 Nutzer und 3 Firmen
-- Zugang für deinen Steuerberater
+- Zugang für Ihren Steuerberater
 - Mahnungen automatisch
-- Wir ziehen deine Daten für dich um
-Gründerpreis für die ersten 100 bestätigten Anmeldungen auf der Warteliste. Weil wir gerade starten, behältst du ihn dauerhaft. Für alle danach gilt der durchgestrichene Normalpreis, 24 Monate fest.
+- Wir ziehen Ihre Daten für Sie um
+Gründerpreis für die ersten 100 bestätigten Anmeldungen auf der Warteliste. Weil wir gerade starten, behalten Sie ihn dauerhaft. Für alle danach gilt der durchgestrichene Normalpreis, 24 Monate fest.
 [Alle Funktionen und Preise im Vergleich](https://saldwell.de/preise/)
 
 ## Häufige Fragen
 
-Noch etwas offen? [Schreib uns.](#kontakt)
+Noch etwas offen? [Schreiben Sie uns.](#kontakt)
 
 **Ist Saldwell wirklich kostenlos?**
 
-Ja. Im Browser unbegrenzt, ohne Anmeldung und ohne Werbung auf deinen Rechnungen. Plus und Pro kommen dazu, Free bleibt.
+Ja. Im Browser unbegrenzt, ohne Anmeldung und ohne Werbung auf Ihren Rechnungen. Plus und Pro kommen dazu, Free bleibt.
 
 **Ist das eine gültige E-Rechnung?**
 
@@ -156,21 +155,21 @@ Ja. Saldwell rechnet dann ohne Umsatzsteuer und setzt den Hinweis nach § 19 USt
 
 **Wo liegen meine Daten?**
 
-Nur in deinem Browser. Lade ab und zu eine Sicherung als Datei herunter, dann bleibt alles sicher, auch beim Gerätewechsel.
+Nur in Ihrem Browser. Laden Sie ab und zu eine Sicherung als Datei herunter, dann bleibt alles sicher, auch beim Gerätewechsel.
 
 **Wann kommen Plus und Pro?**
 
-Plus und Pro kommen bald, einen festen Termin gibt es noch nicht. Auf der [Warteliste](https://saldwell.de/warteliste/) erfährst du es zuerst, unverbindlich. Geplant ist: Deine Rechnungen aus Free nimmst du mit.
+Plus und Pro kommen bald, einen festen Termin gibt es noch nicht. Auf der [Warteliste](https://saldwell.de/warteliste/) erfahren Sie es zuerst, unverbindlich. Geplant ist: Ihre Rechnungen aus Free nehmen Sie mit.
 
 **Kann ich Plus und Pro jederzeit kündigen?**
 
-So ist es geplant: monatlich mit einem Klick, ohne Brief. Dein Archiv bleibt danach 8 Jahre kostenlos lesbar. Alle Bedingungen siehst du, bevor du etwas buchst.
+So ist es geplant: monatlich mit einem Klick, ohne Brief. Ihr Archiv bleibt danach 8 Jahre kostenlos lesbar. Alle Bedingungen sehen Sie, bevor Sie etwas buchen.
 
 **Was, wenn Saldwell nicht zu mir passt?**
 
-Dann gehst du einfach. Ohne Konto, ohne Vertrag, ohne Kündigung. Deine Daten nimmst du als Datei mit.
+Dann gehen Sie einfach. Ohne Konto, ohne Vertrag, ohne Kündigung. Ihre Daten nehmen Sie als Datei mit.
 
-## Schreib uns.
+## Schreiben Sie uns.
 
 Wir antworten persönlich, meist am nächsten Werktag.
 Lieber direkt? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)

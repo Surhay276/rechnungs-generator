@@ -64,19 +64,19 @@ L = {
   'tr': {
     'home': '/tr/', 'skip': 'İçeriğe geç', 'logo': 'Saldwell ana sayfa', 'nav_label': 'Ana menü',
     'nav': [('Özellikler', '/tr/#funktionen'), ('E-fatura', '/tr/#e-rechnung'), ('Fiyatlar', '/tr/#preise'), ('FAQ', '/tr/#faq'), ('İletişim', '/tr/#kontakt')],
-    'nav_cta': 'Ücretsiz fatura oluştur', 'lang_label': 'Dil seç: Türkçe', 'flag': 'tr', 'code': 'TR',
-    'theme': 'Koyu temayı aç', 'head_cta': 'Ücretsiz başla', 'menu': 'Menüyü aç',
+    'nav_cta': 'Ücretsiz fatura oluşturun', 'lang_label': 'Dil seçin: Türkçe', 'flag': 'tr', 'code': 'TR',
+    'theme': 'Koyu temayı açın', 'head_cta': 'Ücretsiz başlayın', 'menu': 'Menüyü açın',
     'claim': 'Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.',
     'f_pages': 'Sayfalar', 'f_legal': 'Yasal',
-    'f_links': [('Özellikler', '/tr/#funktionen'), ('Fiyatlar', '/tr/#preise'), ('Rehber', '/tr/rehber/'), ('FAQ', '/tr/#faq'), ('İletişim', '/tr/#kontakt'), ('Uygulamaya git', '/app/')],
+    'f_links': [('Özellikler', '/tr/#funktionen'), ('Fiyatlar', '/tr/#preise'), ('Rehber', '/tr/rehber/'), ('FAQ', '/tr/#faq'), ('İletişim', '/tr/#kontakt'), ('Uygulamaya gidin', '/app/')],
     'f_legal_links': [('Künye (Almanca)', '/impressum.html'), ('Gizlilik (Almanca)', '/datenschutz.html')],
     'og_locale': 'tr_TR', 'crumb_label': 'Sayfa yolu', 'crumb_home': 'Ana sayfa', 'hub_name': 'Rehber', 'hub': '/tr/rehber/',
     'toc': 'İçindekiler', 'stand': 'Güncelleme: Aralık 2026', 'read': 'Okuma süresi: {n} dk.', 'faq': 'Sık sorulan sorular', 'sources': 'Kaynaklar',
     'sources_note': 'Tüm bağlantılar en son 4 Aralık 2026’da kontrol edildi. Kaynakların çoğu Almancadır.',
     'disclaimer': '<strong>Hukuki veya vergi danışmanlığı değildir.</strong> Bu rehber, Aralık 2026 itibarıyla bildiğimiz kadarıyla genel bilgi verir. Kanunlar ve maliye idaresinin açıklamaları değişebilir. Kendi durumunuz için lütfen vergi danışmanınıza veya vergi dairenize danışın.',
-    'related': 'Devamını oku', 'read_more': 'Oku',
+    'related': 'Devamını okuyun', 'read_more': 'Okuyun',
     'cta_h': 'Sıradaki faturanız. Hiç stressiz.', 'cta_p': 'Tarayıcıda ücretsiz, kayıt yok.',
-    'cta_btn': 'Ücretsiz başla', 'cta_2': 'Fiyatları gör', 'pricing': '/tr/fiyatlar/', 'reader': '/tr/e-fatura-goruntule/',
+    'cta_btn': 'Ücretsiz başlayın', 'cta_2': 'Fiyatları görün', 'pricing': '/tr/fiyatlar/', 'reader': '/tr/e-fatura-goruntule/',
     'author': 'Hüseyin Surhay Yilmaz',
   },
 }
@@ -260,10 +260,10 @@ def page(m: dict, body_main: str, ld: list) -> str:
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=28">
+  <link rel="stylesheet" href="/css/site.css?v=29">
   <link rel="stylesheet" href="/css/pages/ratgeber.css?v={CSS_V}">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=18" defer></script>
+  <script src="/js/site.js?v=19" defer></script>
   <script type="application/ld+json">{jsonld(ld)}</script>
 </head>
 <body>

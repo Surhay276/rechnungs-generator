@@ -9,9 +9,8 @@ Language: en · Canonical: https://saldwell.com/ · App: https://saldwell.com/ap
 Checked before sending, so it is right the first time. For freelancers and small businesses.
 [Write an invoice for free](https://saldwell.com/app/)
 - No sign-up
-- XRechnung and ZUGFeRD
 - Free without limits
-Made in Germany · Based in Berlin · Servers in Germany
+- Made in Germany
 - Tested with the official validator
 - XRechnung 3.0
 - ZUGFeRD

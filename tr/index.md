@@ -7,37 +7,36 @@ Language: tr · Canonical: https://saldwell.com/tr/ · App: https://saldwell.com
 ## 5 dakikada hazır e‑fatura.
 
 Göndermeden önce kontrol edilir, ilk seferde doğru olur. Serbest çalışanlar ve küçük firmalar için.
-[Ücretsiz fatura oluştur](https://saldwell.com/app/)
+[Ücretsiz fatura oluşturun](https://saldwell.com/app/)
 - Kayıt gerekmez
-- XRechnung ve ZUGFeRD
 - Sınırsız ücretsiz
-Made in Germany · Merkez Berlin · Sunucular Almanya’da
+- Made in Germany
 - Resmi doğrulama aracıyla test edildi
 - XRechnung 3.0
 - ZUGFeRD
 - PDF
-- Faturalar cihazında kalır
+- Faturalar cihazınızda kalır
 - Ödeme için QR kod
 - Reklamsız
 - Berlin’de yapıldı
 
 ## 3 adımda hazır fatura.
 
-### Müşteriyi gir
+### Müşteriyi girin
 
-Saldwell şehri posta kodundan tamamlar. Düzenli müşterilerini tek tıkla seçersin.
+Saldwell şehri posta kodundan tamamlar. Düzenli müşterilerinizi tek tıkla seçersiniz.
 
-### Hizmeti ekle
+### Hizmeti ekleyin
 
-Miktar ve fiyatı gir. Toplamı ve vergiyi Saldwell hesaplar.
+Miktar ve fiyatı girin. Toplamı ve vergiyi Saldwell hesaplar.
 
-### Kontrol et ve indir
+### Kontrol edin ve indirin
 
-Saldwell zorunlu bilgileri kontrol eder. PDF, XRechnung veya ZUGFeRD olarak indirirsin.
+Saldwell zorunlu bilgileri kontrol eder. PDF, XRechnung veya ZUGFeRD olarak indirirsiniz.
 
-## Faturanın ihtiyacı olan her şey.
+## Faturanızın ihtiyacı olan her şey.
 
-Sade tasarlandı, hızlıca bitirmen için.
+Sade tasarlandı, hızlıca bitirmeniz için.
 
 ### İlk seferde doğru
 
@@ -53,19 +52,19 @@ Almanya’da firmaların artık kabul etmesi gereken format. Resmi doğrulama ar
 
 ### Daha hızlı ödeme
 
-Müşterin QR kodu banka uygulamasıyla tarar ve öder. Elle yazmadan.
+Müşteriniz QR kodu banka uygulamasıyla tarar ve öder. Elle yazmadan.
 
 ### Bitti demek bitti
 
-Saldwell tamamlanan faturaları tarayıcında kilitler. Düzeltme iptal faturası veya yeni faturayla yapılır.
+Saldwell tamamlanan faturaları tarayıcınızda kilitler. Düzeltme iptal faturası veya yeni faturayla yapılır.
 
-### Verilerin sende kalır
+### Verileriniz sizde kalır
 
-Yalnızca cihazına kaydedilir. Hesap yok, reklam yok.
-[Ücretsiz fatura oluştur](https://saldwell.com/app/)
+Yalnızca cihazınıza kaydedilir. Hesap yok, reklam yok.
+[Ücretsiz fatura oluşturun](https://saldwell.com/app/)
 Kayıt yok. Sınırsız ücretsiz.
 
-## Fiyatın sabit kalır. Sen özgür kalırsın.
+## Fiyatınız sabit kalır. Siz özgür kalırsınız.
 
 Saldwell’de
 - Tarayıcıda sınırsız ücretsiz
@@ -80,9 +79,9 @@ Saldwell’de
 Plus yakında başlıyor. [Yer ayırmak ücretsiz.](https://saldwell.com/tr/bekleme-listesi/)
 [3 adımda geçiş](https://saldwell.com/tr/gecis/)
 
-## E-fatura geldi. Sen hazırsın.
+## E-fatura geldi. Siz hazırsınız.
 
-Saldwell ile bugünden yazarsın. Ücretsiz.
+Saldwell ile bugünden yazarsınız. Ücretsiz.
 bugün
 2025
 Tüm firmalar için alma.
@@ -91,18 +90,18 @@ Tüm firmalar için alma.
 2028
 Tüm firmalar için gönderim.
 Almanya’da firmalar arası faturalar. Vergi danışmanlığı değildir. Kaynak: [Alman Maliye Bakanlığı](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
-[2025, 2027 ve 2028’den itibaren neler geçerli](https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/)[E-faturayı ücretsiz kontrol et](https://saldwell.com/tr/e-fatura-goruntule/)
+[2025, 2027 ve 2028’den itibaren neler geçerli](https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/)[E-faturayı ücretsiz kontrol edin](https://saldwell.com/tr/e-fatura-goruntule/)
 
-## Ücretsiz başla. Adil kal.
+## Ücretsiz başlayın. Adil kalın.
 
 Plus ve Pro yakında geliyor. Tüm fiyatlara KDV dahildir.
 
 ### Free
 
-Fatura yaz ve kendin gönder.
+Fatura yazın ve kendiniz gönderin.
 0 €
 Süresiz. Kayıt gerekmez.
-[Ücretsiz başla](https://saldwell.com/app/)
+[Ücretsiz başlayın](https://saldwell.com/app/)
 - Sınırsız fatura
 - Tek tıkla e-fatura
 - Göndermeden önce kontrol edilir
@@ -114,11 +113,11 @@ Süresiz. Kayıt gerekmez.
 Zaman kazanmak isteyen serbest çalışanlar için.
 ~~5,99 €~~ 2,99 € / ay
 Kurucu fiyatı: yılda 35,99 €
-[Kurucu fiyatını al](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
+[Kurucu fiyatını alın](https://saldwell.com/tr/bekleme-listesi/?plan=plus&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Free’deki her şey, ayrıca:
-Doğrudan e-postayla gönder
-Kimin ödediğini gör
+Doğrudan e-postayla gönderin
+Kimin ödediğini görün
 - Teklifler ve otomatik hatırlatmalar
 - 8 yıl güvenli çevrimiçi arşiv
 - Gerçek insanlardan destek
@@ -128,23 +127,23 @@ Kimin ödediğini gör
 Ekipler ve birden fazla firma için.
 ~~11,99 €~~ 3,99 € / ay
 Kurucu fiyatı: yılda 47,99 €
-[Kurucu fiyatını al](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
+[Kurucu fiyatını alın](https://saldwell.com/tr/bekleme-listesi/?plan=pro&billing=yearly)
 Ücretsiz ve bağlayıcı değil.
 - Plus’taki her şey, ayrıca:
 - 3 kullanıcıya ve 3 firmaya kadar
-- Mali müşavirin için erişim
+- Mali müşaviriniz için erişim
 - Otomatik ihtarlar
-- Verilerini senin için taşırız
-Bekleme listesindeki ilk 100 onaylı kayıt için kurucu fiyatı. Yeni başladığımız için bu fiyat kalıcı olarak senin. Sonrakiler için üstü çizili normal fiyat geçerli, 24 ay sabit.
+- Verilerinizi sizin için taşırız
+Bekleme listesindeki ilk 100 onaylı kayıt için kurucu fiyatı. Yeni başladığımız için bu fiyat kalıcı olarak sizin. Sonrakiler için üstü çizili normal fiyat geçerli, 24 ay sabit.
 [Tüm özellikler ve fiyatlar](https://saldwell.com/tr/fiyatlar/)
 
 ## Sık sorulan sorular
 
-Başka sorun mu var? [Bize yaz.](#kontakt)
+Başka sorunuz mu var? [Bize yazın.](#kontakt)
 
 **Saldwell gerçekten ücretsiz mi?**
 
-Evet. Tarayıcıda sınırsız, kayıt olmadan ve faturalarında reklam olmadan. Plus ve Pro eklenir, Free kalır.
+Evet. Tarayıcıda sınırsız, kayıt olmadan ve faturalarınızda reklam olmadan. Plus ve Pro eklenir, Free kalır.
 
 **Bu geçerli bir e-fatura mı?**
 
@@ -156,26 +155,26 @@ Evet. Saldwell bu durumda KDV’siz fatura keser ve § 19 UStG notunu ekler.
 
 **Verilerim nerede saklanıyor?**
 
-Sadece tarayıcında. Arada bir yedek dosyası indir, böylece cihaz değiştirsen bile her şey güvende kalır.
+Sadece tarayıcınızda. Arada bir yedek dosyası indirin, böylece cihaz değiştirseniz bile her şey güvende kalır.
 
 **Plus ve Pro ne zaman geliyor?**
 
-Plus ve Pro yakında geliyor, henüz kesin bir tarih yok. [Bekleme listesinde](https://saldwell.com/tr/bekleme-listesi/) ilk sen öğrenirsin, bağlayıcı değil. Plan şu: Free’deki faturalarını yanına alırsın.
+Plus ve Pro yakında geliyor, henüz kesin bir tarih yok. [Bekleme listesinde](https://saldwell.com/tr/bekleme-listesi/) ilk siz öğrenirsiniz, bağlayıcı değil. Plan şu: Free’deki faturalarınızı yanınıza alırsınız.
 
 **Plus ve Pro’yu istediğim zaman iptal edebilir miyim?**
 
-Plan şu: aylık, tek tıkla, mektup yok. Arşivin sonrasında 8 yıl ücretsiz okunabilir kalır. Bir şey satın almadan önce tüm koşulları görürsün.
+Plan şu: aylık, tek tıkla, mektup yok. Arşiviniz sonrasında 8 yıl ücretsiz okunabilir kalır. Bir şey satın almadan önce tüm koşulları görürsünüz.
 
 **Saldwell bana uymazsa ne olur?**
 
-O zaman gidersin. Hesap yok, sözleşme yok, iptal yok. Verilerini dosya olarak yanına alırsın.
+O zaman gidersiniz. Hesap yok, sözleşme yok, iptal yok. Verilerinizi dosya olarak yanınıza alırsınız.
 
-## Bize yaz.
+## Bize yazın.
 
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
-Doğrudan mı yazmak istersin? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
+Doğrudan mı yazmak istersiniz? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Fatura gitti. Kafa rahat.
-[Ücretsiz başla](https://saldwell.com/app/) [Fiyatları gör](https://saldwell.com/tr/fiyatlar/)
+[Ücretsiz başlayın](https://saldwell.com/app/) [Fiyatları görün](https://saldwell.com/tr/fiyatlar/)
 Make it easy, not hard.
 
 ---
