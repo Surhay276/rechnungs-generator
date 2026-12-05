@@ -1,12 +1,13 @@
 // Einrichtung (Konto-Onboarding): reine Logik von Server (schritte.js) und Seite (einrichtung-logik.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { berechneSchritte, aendere, leseGespeichert, firmenNameAus, SCHLUESSEL } from '../einrichtung/schritte.js';
+import { berechneSchritte, aendere, leseGespeichert, firmenNameAus, sollZurEinrichtung, SCHLUESSEL } from '../einrichtung/schritte.js';
+import { istUebersicht, darfEinrichten } from '../einrichtung/umleitung.js';
 import {
   teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn, mitFirma, firmaFelder, mitBezahlung,
   ibanKompakt, ibanLesbar, zaehleGastDaten, uebernahmeFragen, merkeWahl, gespeicherteWahl, einstellungenInGast,
   schonAbgeglichen, ablauf, schrittAusHash, schrittText, fundText, vollstaendig,
-  UEBERNAHME_KEY, ABGELEGT_KEY,
+  UEBERNAHME_KEY, ABGELEGT_KEY, steuerWahl, mitSteuerWahl, vorschauDaten,
 } from '../../konto/js/einrichtung-logik.js';
 import { STORE_KEY, CLOUD_KEY } from '../../konto/js/sync-logik.js';
 import { mindestangabenVollstaendig } from '../../shared/firma-minimum.js';
@@ -74,12 +75,15 @@ test('bezahlung: IBAN oder gespeichert; erste-rechnung aus abgeschlossenen Rechn
 });
 
 test('gespeicherter Stand: Unsinn fällt weg, aendere ergänzt und setzt', () => {
-  assert.deepEqual(leseGespeichert('kaputt'), { erledigt: [], ausgeblendet: false, uebernahme: null });
-  assert.deepEqual(leseGespeichert({ erledigt: ['x', 'bezahlung', 'bezahlung'], ausgeblendet: 'ja', uebernahme: 'vielleicht' }),
-    { erledigt: ['bezahlung'], ausgeblendet: false, uebernahme: null });
+  assert.deepEqual(leseGespeichert('kaputt'), { erledigt: [], ausgeblendet: false, gestartet: false, uebernahme: null });
+  assert.deepEqual(leseGespeichert({ erledigt: ['x', 'bezahlung', 'bezahlung'], ausgeblendet: 'ja', gestartet: 'ja', uebernahme: 'vielleicht' }),
+    { erledigt: ['bezahlung'], ausgeblendet: false, gestartet: false, uebernahme: null });
   const jetzt = new Date('2026-12-05T10:00:00Z');
   const a = aendere(null, { erledigt: ['bezahlung'], uebernahme: 'ja' }, jetzt);
-  assert.deepEqual(a, { erledigt: ['bezahlung'], ausgeblendet: false, aktualisiert: jetzt.toISOString(), uebernahme: 'ja' });
+  assert.deepEqual(a, { erledigt: ['bezahlung'], ausgeblendet: false, gestartet: false, aktualisiert: jetzt.toISOString(), uebernahme: 'ja' });
+  // gestartet lässt sich setzen, aber nicht zurücknehmen
+  assert.equal(aendere(a, { gestartet: true }, jetzt).gestartet, true);
+  assert.equal(aendere(aendere(a, { gestartet: true }), { gestartet: false }).gestartet, true);
   const b = aendere(a, { ausgeblendet: true }, jetzt);
   assert.equal(b.ausgeblendet, true);
   assert.equal(b.uebernahme, 'ja');
@@ -199,24 +203,72 @@ test('einstellungenInGast: gleicher Stand in der App, nur wenn es dort einen gib
 // ---------- Ablauf ----------
 
 test('ablauf, Sprungmarken und Texte', () => {
-  assert.deepEqual(ablauf({ mitUebernahme: true }), ['uebernahme', 'firma', 'bezahlung']);
+  assert.deepEqual(ablauf({ mitUebernahme: true }), ['uebernahme', 'steuer', 'firma', 'bezahlung']);
   const schritte = ablauf({ mitUebernahme: false });
-  assert.deepEqual(schritte, ['firma', 'bezahlung']);
+  assert.deepEqual(schritte, ['steuer', 'firma', 'bezahlung']);
+  assert.equal(schrittAusHash('#schritt=steuer', schritte), 'steuer');
   assert.equal(schrittAusHash('#schritt=bezahlung', schritte), 'bezahlung');
   assert.equal(schrittAusHash('#schritt=uebernahme', schritte), null);
   assert.equal(schrittAusHash('#schritt=<x>', schritte), null);
   assert.equal(schrittAusHash('', schritte), null);
   // Erledigtes fällt weg: vollständige Firmendaten (z. B. aus der Gratis-App) fragen wir nicht noch einmal
   const firmaVoll = { company: { name: 'A GmbH', street: 'Weg 1', zip: '10115', city: 'Berlin', taxId: '12/345/67890' } };
-  assert.deepEqual(ablauf({ mitUebernahme: false, settings: null }), ['firma', 'bezahlung']);
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: null }), ['steuer', 'firma', 'bezahlung']);
   assert.deepEqual(ablauf({ mitUebernahme: false, settings: firmaVoll }), ['bezahlung']);
   assert.deepEqual(ablauf({ mitUebernahme: true, settings: { company: { ...firmaVoll.company, iban: 'DE02120300000000202051' } } }), ['uebernahme']);
-  assert.deepEqual(ablauf({ mitUebernahme: false, settings: { company: { name: 'A GmbH' } } }), ['firma', 'bezahlung'], 'unvollständig bleibt');
-  // Ausdrücklich angesprungen (Einstellungen: Firmendaten bearbeiten) bleibt der Schritt
-  assert.deepEqual(ablauf({ mitUebernahme: false, settings: firmaVoll, ziel: 'firma' }), ['firma', 'bezahlung']);
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: { company: { name: 'A GmbH' } } }), ['steuer', 'firma', 'bezahlung'], 'unvollständig bleibt');
+  // Ausdrücklich angesprungen (Einstellungen: Firmendaten bearbeiten) bleibt der Schritt, mit Steuerfrage davor
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: firmaVoll, ziel: 'firma' }), ['steuer', 'firma', 'bezahlung']);
   assert.equal(schrittText(0, 3), 'Schritt 1 von 3');
   assert.equal(fundText({ rechnungen: 3, kunden: 2, firma: true }), 'Wir haben 3 Rechnungen, 2 Kunden und deine Firmendaten in diesem Browser gefunden.');
   assert.equal(fundText({ rechnungen: 1, kunden: 0, firma: false }), 'Wir haben 1 Rechnung in diesem Browser gefunden.');
   assert.equal(fundText({ rechnungen: 0, kunden: 1, firma: true }), 'Wir haben 1 Kunden und deine Firmendaten in diesem Browser gefunden.');
   assert.equal(fundText({ rechnungen: 0, kunden: 0, firma: false }), '');
+});
+
+// ---------- Steuerstatus, Vorschau, Umleitung in die Einrichtung ----------
+
+test('steuerWahl: erst gewählt, wenn gespeichert; mitSteuerWahl setzt nur den Status', () => {
+  assert.equal(steuerWahl(null), null);
+  assert.equal(steuerWahl({ company: { name: '' } }), null, 'neues Konto: nichts vorausgewählt');
+  assert.equal(steuerWahl({ company: { name: 'A' }, kleinunternehmer: false }), 'mit');
+  assert.equal(steuerWahl({ company: { name: '' }, kleinunternehmer: true }), 'klein');
+  const s = mitSteuerWahl(FIRMA, 'mit');
+  assert.equal(s.kleinunternehmer, false);
+  assert.equal(s.company.taxId, '12/345/67890');
+  assert.equal(mitSteuerWahl(null, 'klein').kleinunternehmer, true);
+});
+
+test('vorschauDaten: Platzhalter, Kennung je nach Art, § 19 bei Kleinunternehmern', () => {
+  const leer = vorschauDaten({});
+  assert.deepEqual(leer.name, { text: 'Deine Firma', leer: true });
+  assert.equal(leer.initial, 'S');
+  assert.equal(leer.ust, 'zzgl. 19 % USt.');
+  const v = vorschauDaten({ name: ' muster ', zip: '10115', city: 'Berlin', steuer: 'de 123 456 789', iban: 'de02120300000000202051' }, { klein: true });
+  assert.deepEqual(v.name, { text: 'muster', leer: false });
+  assert.equal(v.initial, 'M');
+  assert.equal(v.ort.text, '10115 Berlin');
+  assert.equal(v.steuer.text, 'USt-IdNr.: DE123456789');
+  assert.equal(v.bank.text, 'IBAN DE02 1203 0000 0000 2020 51');
+  assert.match(v.ust, /§ 19 UStG/);
+  assert.equal(vorschauDaten({ steuer: '12/345/67890' }).steuer.text, 'Steuernummer: 12/345/67890');
+});
+
+test('sollZurEinrichtung: nur einmal und nur mit fehlenden Mindestangaben', () => {
+  assert.equal(sollZurEinrichtung({}), true, 'neues Konto');
+  assert.equal(sollZurEinrichtung({ gespeichert: { gestartet: true } }), false, 'schon geöffnet');
+  assert.equal(sollZurEinrichtung({ settings: FIRMA }), false, 'Firma vollständig (z. B. aus der Gratis-App)');
+  assert.equal(sollZurEinrichtung({ gespeichert: 'kaputt', settings: null }), true);
+});
+
+test('Umleitung greift nur für die Übersicht und nur für Personen, die einrichten dürfen', () => {
+  assert.equal(istUebersicht({ method: 'GET', url: '/konto/' }), true);
+  assert.equal(istUebersicht({ method: 'GET', url: '/konto/index.html?x=1' }), true);
+  assert.equal(istUebersicht({ method: 'GET', url: '/konto/rechnungen.html' }), false);
+  assert.equal(istUebersicht({ method: 'POST', url: '/konto/' }), false);
+  const konto = { user: { id: 'u', emailVerified: true }, company: { id: 'c', role: 'owner' } };
+  assert.equal(darfEinrichten(konto), true);
+  assert.equal(darfEinrichten(null), false);
+  assert.equal(darfEinrichten({ ...konto, user: { id: 'u', emailVerified: false } }), false);
+  assert.equal(darfEinrichten({ ...konto, company: { id: 'c', role: 'accountant' } }), false, 'Steuerberater nur lesend');
 });

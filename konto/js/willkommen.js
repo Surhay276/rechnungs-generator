@@ -1,9 +1,15 @@
-// Einrichtung nach der Registrierung (konto/willkommen.html): höchstens drei kurze Schritte.
+// Einrichtung nach der Registrierung (konto/willkommen.html), Aufbau nach Mobbin/Untitled UI
+// (Vorgabe: /mnt/project-files/saldwell/onboarding-konto/vorbilder.md):
+//   0. Willkommen: der Weg in drei Punkten, "Los geht's" oder "Später einrichten" (zählt nicht als Schritt)
 //   1. Daten aus diesem Browser übernehmen? (nur wenn die Gratis-App hier Daten hat)
 //      "Übernehmen" lädt sofort hoch (gast-uebernahme.js), nicht erst beim nächsten Öffnen des Editors.
-//   2. Deine Firma: nur die Pflichtangaben nach § 14 UStG und Kleinunternehmer ja/nein
-//   3. Bezahlt werden (optional): IBAN und Zahlungsziel
-// Danach ein kurzer Erfolgsmoment und der Weg aufs Dashboard, nicht in den Editor.
+//   2. Wie rechnest du ab? Kleinunternehmer oder mit Umsatzsteuer (Auswahlkarten, sofort gespeichert)
+//   3. Deine Firma: Pflichtangaben nach § 14 UStG; das Steuerfeld heißt je nach Wahl "Steuernummer"
+//      (Kleinunternehmer brauchen keine USt-IdNr.) oder "Steuernummer oder USt-IdNr."
+//   4. Wie wirst du bezahlt? (optional): IBAN und Zahlungsziel
+// Am PC rechts eine Live-Vorschau des Rechnungskopfs. Danach "Alles bereit." mit "Erste Rechnung schreiben".
+// Beim Öffnen merkt sich der Server "gestartet": die Übersicht leitet danach nicht mehr hierher um
+// (server/einrichtung/umleitung.js).
 // Prüfung der Firmendaten mit derselben Logik wie der Export (shared/firma-minimum.js).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
@@ -12,10 +18,11 @@ import {
   ablauf, schrittAusHash, schrittText, fundText, zaehleGastDaten, uebernahmeFragen, gespeicherteWahl, merkeWahl,
   gastEinstellungen, vollstaendig, mitFirma, firmaFelder, mitBezahlung, ibanKompakt, ibanLesbar,
   teileSteuerkennung, ZAHLUNGSZIELE, uebernahmeText, uebernahmeHinweis, hatAbgelegt, holeAbgelegtZurueck,
+  SCHRITTE, steuerWahl, mitSteuerWahl, vorschauDaten,
 } from './einrichtung-logik.js';
 import { uebernimmGastDaten, uebernimmGastFirma } from './gast-uebernahme.js';
 import { speichereEinstellungen } from './firma-speichern.js';
-import { fehlendeMindestangaben, hatFirmenname, mindestangabenVollstaendig } from '../../shared/firma-minimum.js';
+import { fehlendeMindestangaben, hatFirmenname, mindestangabenVollstaendig, steuerfeldTexte } from '../../shared/firma-minimum.js';
 import { isValidIBAN } from '../../shared/checks.js';
 import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js';
 
@@ -25,13 +32,14 @@ const TEXTE = Object.freeze({
   speicherVoll: 'Dein Browser lässt gerade nichts speichern. Versuch es bitte noch einmal.',
   ibanFalsch: 'Diese IBAN stimmt nicht. Prüf sie bitte noch einmal.',
   pruefen: 'Bitte prüf die markierten Felder.',
+  ustWaehlen: 'Bitte wähle eins aus.',
   speichert: 'Speichert …',
   uebernimmt: 'Wird übernommen …',
   uebernimmtZahl: (fertig, gesamt) => `Wird übernommen … ${fertig} von ${gesamt}`,
   uebernahmeSpaeter: 'Hat gerade nicht geklappt. Deine Daten kommen beim nächsten Öffnen des Editors in dein Konto.',
   zurueckNichtLeer: 'Hier liegen schon neue Daten. Die alten bleiben beiseitegelegt.',
-  fertigMitBank: 'Firmendaten und Bankverbindung sind gespeichert.',
-  fertigOhneBank: 'Deine Firmendaten sind gespeichert.',
+  fertigMitBank: 'Deine Angaben und deine Bankverbindung stehen ab jetzt auf jeder Rechnung.',
+  fertigOhneBank: 'Deine Angaben stehen ab jetzt auf jeder Rechnung.',
   fertigOffen: 'Fehlende Angaben trägst du später unter Einstellungen nach.',
 });
 
@@ -53,6 +61,8 @@ const zustand = {
   cloudSettings: null, // Einstellungen der Firma in der Cloud (GET /api/firma)
   version: 0,
   vorbelegt: false, // Formular "Deine Firma" schon einmal gefüllt
+  klein: false, // Steuerstatus aus Schritt "Wie rechnest du ab?"
+  mitStart: false, // Willkommensseite vor dem ersten Schritt
   beruehrt: new Set(),
 };
 
@@ -68,14 +78,27 @@ function zeigeFortschritt() {
   balken.setAttribute('aria-valuenow', String(nr + 1));
   // Screenreader sagen sonst „67 Prozent“ statt „Schritt 2 von 3“
   balken.setAttribute('aria-valuetext', schrittText(nr, n));
-  // Breite als Skalierung (nur transform, weich per CSS)
-  $('balken-fuellung').style.transform = `scaleX(${(nr + 1) / n})`;
+  // Ein Segment je Schritt (Untitled UI „Progress steps“): erledigt, aktuell, offen
+  while (balken.children.length < n) balken.append(document.createElement('span'));
+  while (balken.children.length > n) balken.lastElementChild.remove();
+  [...balken.children].forEach((seg, i) => {
+    seg.className = `wk-segment${i < nr ? ' ist-erledigt' : i === nr ? ' ist-aktuell' : ''}`;
+  });
 }
 
-const ALLE_ANSICHTEN = ['ansicht-laden', 'schritt-uebernahme', 'schritt-firma', 'schritt-bezahlung', 'schritt-fertig', 'ansicht-fehler'];
+const ALLE_ANSICHTEN = [
+  'ansicht-laden', 'schritt-start', 'schritt-uebernahme', 'schritt-steuer', 'schritt-firma', 'schritt-bezahlung',
+  'schritt-fertig', 'ansicht-fehler',
+];
+/** Schritte mit Live-Vorschau des Rechnungskopfs (am PC rechts, auf dem Handy ausgeblendet). */
+const MIT_VORSCHAU = new Set(['schritt-steuer', 'schritt-firma', 'schritt-bezahlung']);
 
 function zeige(id, richtung = 'vor') {
   for (const a of ALLE_ANSICHTEN) $(a).hidden = a !== id;
+  $('vorschau').hidden = !MIT_VORSCHAU.has(id);
+  $('inhalt').classList.toggle('wk-haupt--geteilt', MIT_VORSCHAU.has(id));
+  // „Später einrichten“ oben rechts nur in den Schritten (Willkommen hat ihn unten, Fertig braucht ihn nicht)
+  $('kopf-spaeter').hidden = !(id.startsWith('schritt-') && id !== 'schritt-start' && id !== 'schritt-fertig');
   const ansicht = $(id);
   ansicht.dataset.richtung = richtung;
   $('inhalt').removeAttribute('aria-busy');
@@ -96,15 +119,26 @@ function geheZu(index, richtung = 'vor') {
   const key = zustand.schritte[zustand.index];
   try { history.replaceState(null, '', `#schritt=${key}`); } catch { /* egal */ }
   zeigeFortschritt();
+  if (key === 'steuer') fuelleSteuer();
   if (key === 'firma') fuelleFirma();
   if (key === 'bezahlung') fuelleBezahlung();
-  // Zurück gibt es nicht im ersten Schritt
-  for (const k of document.querySelectorAll(`#schritt-${key} [data-zurueck]`)) k.hidden = zustand.index === 0;
+  aktualisiereVorschau();
+  // Zurück gibt es nicht im ersten Schritt (außer zurück zur Willkommensseite)
+  for (const k of document.querySelectorAll(`#schritt-${key} [data-zurueck]`)) k.hidden = zustand.index === 0 && !zustand.mitStart;
   zeige(`schritt-${key}`, richtung);
 }
 
 const weiter = () => geheZu(zustand.index + 1, 'vor');
-const zurueck = () => geheZu(zustand.index - 1, 'zurueck');
+const zurueck = () => {
+  if (zustand.index === 0 && zustand.mitStart) { zeigeStart('zurueck'); return; }
+  geheZu(zustand.index - 1, 'zurueck');
+};
+
+function zeigeStart(richtung = 'vor') {
+  try { history.replaceState(null, '', location.pathname); } catch { /* egal */ }
+  $('fortschritt').hidden = true;
+  zeige('schritt-start', richtung);
+}
 
 function zeigeFertig() {
   try { history.replaceState(null, '', location.pathname); } catch { /* egal */ }
@@ -112,6 +146,9 @@ function zeigeFertig() {
   const mitBank = Boolean(zustand.settings?.company?.iban);
   const firmaOk = mindestangabenVollstaendig(vollstaendig(zustand.settings));
   $('fertig-text').textContent = !firmaOk ? TEXTE.fertigOffen : mitBank ? TEXTE.fertigMitBank : TEXTE.fertigOhneBank;
+  // Ohne vollständige Firmendaten ist die Übersicht (mit der Einrichtungs-Karte) der bessere nächste Schritt
+  $('erste-rechnung').hidden = !firmaOk;
+  $('zum-dashboard').classList.toggle('k-knopf--zweit', firmaOk);
   // Nach "Neu starten" noch einmal umentscheiden können (kleiner Textknopf)
   $('zurueckholen').hidden = !(gespeicherteWahl(localStorage) === 'nein' && hatAbgelegt(localStorage));
   zeige('schritt-fertig');
@@ -283,6 +320,81 @@ function richteUebernahmeEin() {
   $('uebernahme-weiter').addEventListener('click', () => weiter());
 }
 
+// ---------- Schritt: Wie rechnest du ab? ----------
+
+const formSteuer = () => $('form-steuer');
+const gewaehlt = () => formSteuer().querySelector('input[name="ust"]:checked')?.value ?? null;
+
+function fuelleSteuer() {
+  const wahl = gewaehlt() ?? steuerWahl(zustand.settings);
+  for (const r of formSteuer().querySelectorAll('input[name="ust"]')) r.checked = r.value === wahl;
+}
+
+function richteSteuerEin() {
+  const f = formSteuer();
+  const zeigeTipp = (an) => {
+    $('klein-info').hidden = !an;
+    $('klein-info-knopf').setAttribute('aria-expanded', String(an));
+  };
+  $('klein-info-knopf').addEventListener('click', () => zeigeTipp($('klein-info').hidden));
+  // Escape schließt die Erklärung wieder, der Fokus bleibt am Knopf
+  $('klein-info-knopf').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !$('klein-info').hidden) { ev.preventDefault(); zeigeTipp(false); }
+  });
+  f.addEventListener('change', () => {
+    $('f-ust-hinweis').textContent = '';
+    zustand.klein = gewaehlt() === 'klein';
+    aktualisiereVorschau();
+  });
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const meldung = $('meldung-steuer');
+    leereMeldung(meldung);
+    const wahl = gewaehlt();
+    if (!wahl) {
+      $('f-ust-hinweis').textContent = TEXTE.ustWaehlen;
+      f.querySelector('input[name="ust"]').focus();
+      return;
+    }
+    zustand.klein = wahl === 'klein';
+    // Gleich speichern: wer danach „Später einrichten“ wählt, hat den Steuerstatus trotzdem im Konto
+    if (zustand.klein === (zustand.settings?.kleinunternehmer === true) && hatFirmenname(zustand.settings)) { weiter(); return; }
+    sperreKnoepfe(f, true);
+    try {
+      await speichere((basis) => mitSteuerWahl(basis, wahl));
+      weiter();
+    } catch (err) {
+      zeigeMeldung(meldung, err instanceof ApiFehler ? fehlerText(err) : TEXTE.speichernFehler);
+    } finally {
+      sperreKnoepfe(f, false);
+    }
+  });
+}
+
+// ---------- Live-Vorschau (Rechnungskopf) ----------
+
+function setzeVorschau(id, feld) {
+  const el = $(id);
+  el.textContent = feld.text;
+  el.classList.toggle('ist-leer', feld.leer);
+}
+
+function aktualisiereVorschau() {
+  const f = formFirma();
+  const e = {
+    name: f.elements.name.value, street: f.elements.street.value, zip: f.elements.zip.value,
+    city: f.elements.city.value, steuer: f.elements.steuer.value, iban: formBezahlung().elements.iban.value,
+  };
+  const v = vorschauDaten(e, { klein: zustand.klein });
+  setzeVorschau('v-name', v.name);
+  setzeVorschau('v-strasse', v.strasse);
+  setzeVorschau('v-ort', v.ort);
+  setzeVorschau('v-steuer', v.steuer);
+  setzeVorschau('v-bank', v.bank);
+  $('v-initial').textContent = v.initial;
+  $('v-ust').textContent = v.ust;
+}
+
 // ---------- Schritt: Deine Firma ----------
 
 const formFirma = () => $('form-firma');
@@ -291,17 +403,25 @@ function leseFirma() {
   const f = formFirma();
   return {
     name: f.elements.name.value, street: f.elements.street.value, zip: f.elements.zip.value,
-    city: f.elements.city.value, steuer: f.elements.steuer.value, kleinunternehmer: f.elements.kleinunternehmer.checked,
+    city: f.elements.city.value, steuer: f.elements.steuer.value, kleinunternehmer: zustand.klein,
   };
 }
 
+/** Beschriftung des Steuerfelds je nach Steuerstatus (Kleinunternehmer: nur „Steuernummer“). */
+function beschrifteSteuerfeld() {
+  const t = steuerfeldTexte(zustand.klein);
+  $('f-steuer-label').textContent = t.label;
+  $('f-steuer').placeholder = t.platzhalter;
+  $('f-steuer-info').textContent = t.hinweis;
+}
+
 function fuelleFirma() {
-  if (zustand.vorbelegt) return;
+  beschrifteSteuerfeld();
+  if (zustand.vorbelegt) { pruefeFirma(); return; }
   zustand.vorbelegt = true;
   const werte = firmaFelder(zustand.settings);
   const f = formFirma();
   for (const k of ['name', 'street', 'zip', 'city', 'steuer']) f.elements[k].value = werte[k] ?? '';
-  f.elements.kleinunternehmer.checked = werte.kleinunternehmer;
   zustand.beruehrt = new Set(Object.keys(FELDER).filter((k) => String(werte[k] ?? '').trim()));
   pruefeFirma();
 }
@@ -330,6 +450,7 @@ function richteFirmaEin() {
     if (ev.target.name in FELDER && ev.target.getAttribute('aria-invalid') === 'true') zustand.beruehrt.add(ev.target.name);
     // Alles passt wieder: alte Meldung "Bitte prüf …" weg
     if (pruefeFirma() === 0) leereMeldung($('meldung-firma'));
+    aktualisiereVorschau();
   });
   f.addEventListener('focusout', (ev) => {
     if (!(ev.target.name in FELDER) || !ev.target.value.trim()) return;
@@ -340,17 +461,6 @@ function richteFirmaEin() {
     }
     zustand.beruehrt.add(ev.target.name);
     pruefeFirma();
-  });
-  // Ohne Firmendaten geht es trotzdem weiter: die Karte „Einrichtung“ auf dem Dashboard erinnert daran.
-  $('firma-spaeter').addEventListener('click', () => weiter());
-  const zeigeTipp = (an) => {
-    $('klein-info').hidden = !an;
-    $('klein-info-knopf').setAttribute('aria-expanded', String(an));
-  };
-  $('klein-info-knopf').addEventListener('click', () => zeigeTipp($('klein-info').hidden));
-  // Escape schließt die Erklärung wieder, der Fokus bleibt am Knopf
-  $('klein-info-knopf').addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && !$('klein-info').hidden) { ev.preventDefault(); zeigeTipp(false); }
   });
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -402,7 +512,7 @@ function pruefeIban({ zeigen = false } = {}) {
 
 function richteBezahlungEin() {
   const f = formBezahlung();
-  f.elements.iban.addEventListener('input', () => pruefeIban());
+  f.elements.iban.addEventListener('input', () => { pruefeIban(); aktualisiereVorschau(); });
   f.elements.iban.addEventListener('focusout', () => {
     if (pruefeIban({ zeigen: true }) && f.elements.iban.value.trim()) f.elements.iban.value = ibanLesbar(f.elements.iban.value);
   });
@@ -480,15 +590,24 @@ async function start() {
 
   // Erledigte Schritte überspringen (maßgeblich ist, was schon im Konto liegt);
   // ein ausdrücklich angesprungener Schritt (#schritt=firma aus den Einstellungen) bleibt
-  const ziel = schrittAusHash(location.hash, ['uebernahme', 'firma', 'bezahlung']);
+  const ziel = schrittAusHash(location.hash, SCHRITTE);
   zustand.schritte = ablauf({ mitUebernahme, settings: zustand.cloudSettings, ziel });
+  zustand.klein = zustand.settings.kleinunternehmer === true;
+  // Willkommensseite nur beim regulären Einstieg mit offener Firma, nicht beim Sprung aus den Einstellungen
+  zustand.mitStart = !ziel && zustand.schritte.includes('firma');
+  // Einmal geöffnet: die Übersicht leitet nicht mehr hierher um
+  api('PUT', '/api/konto/einrichtung', { gestartet: true }).catch(() => {});
   if (zustand.schritte.includes('uebernahme')) richteUebernahmeEin();
+  richteSteuerEin();
   richteFirmaEin();
   richteBezahlungEin();
   $('alte-daten').addEventListener('click', holeAlteDatenZurueck);
   for (const k of document.querySelectorAll('[data-zurueck]')) k.addEventListener('click', zurueck);
 
-  geheZu(ziel && zustand.schritte.includes(ziel) ? zustand.schritte.indexOf(ziel) : 0);
+  $('los').addEventListener('click', () => geheZu(0, 'vor'));
+  if (zustand.mitStart) zeigeStart();
+  else if (!zustand.schritte.length) zeigeFertig();
+  else geheZu(ziel && zustand.schritte.includes(ziel) ? zustand.schritte.indexOf(ziel) : 0);
   addEventListener('hashchange', () => {
     const neu = schrittAusHash(location.hash, zustand.schritte);
     if (neu && neu !== zustand.schritte[zustand.index]) geheZu(zustand.schritte.indexOf(neu));

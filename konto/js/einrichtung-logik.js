@@ -3,7 +3,7 @@
 // Speicher (localStorage) wird als Parameter übergeben, damit die Tests ihn ersetzen können.
 import { STORE_KEY, istLeererEntwurf } from './sync-logik.js';
 import { leseStore, leseGemerkt } from './cloud-upload.js';
-import { angezeigteSteuerkennung, wendeSteuerkennungAn, mindestangabenVollstaendig } from '../../shared/firma-minimum.js';
+import { angezeigteSteuerkennung, wendeSteuerkennungAn, mindestangabenVollstaendig, teileSteuerkennung as teileSteuerkennungIntern } from '../../shared/firma-minimum.js';
 import { TARIFE, NAECHSTER } from './tarife.js';
 
 // Steuernummer oder USt-IdNr. in einem Feld: gleiche Regeln wie im Gast-Onboarding der App
@@ -177,21 +177,66 @@ export function einstellungenInGast(storage, settings) {
 // ---------- Ablauf ----------
 
 /**
- * Schritte der Seite in ihrer Reihenfolge. Die Übernahme nur, wenn es etwas zu übernehmen gibt.
- * Mit settings fallen erledigte Schritte weg: vollständige Firmendaten (wie in der Gratis-App eingegeben)
- * fragen wir nicht noch einmal, eine eingetragene IBAN auch nicht. Ein ausdrücklich angesprungener
- * Schritt (ziel, z. B. #schritt=firma aus den Einstellungen) bleibt immer.
+ * Schritte der Seite in ihrer Reihenfolge: Übernahme (nur wenn es etwas zu übernehmen gibt), Steuer
+ * (Kleinunternehmer oder mit Umsatzsteuer), Firma, Bezahlung. Steuer und Firma gehören zusammen: erst die Wahl,
+ * dann das passende Steuerfeld. Mit settings fallen erledigte Schritte weg: vollständige Firmendaten fragen
+ * wir nicht noch einmal, eine eingetragene IBAN auch nicht. Ein ausdrücklich angesprungener Schritt
+ * (ziel, z. B. #schritt=firma aus den Einstellungen) bleibt immer, die Steuerfrage davor dann auch.
  * @param {{ mitUebernahme: boolean, settings?: object|null, ziel?: string|null }} p
  */
 export function ablauf({ mitUebernahme, settings, ziel = null }) {
   const pruefen = settings !== undefined;
   const firmaFertig = pruefen && mindestangabenVollstaendig(vollstaendig(settings));
   const bankFertig = pruefen && text(settings?.company?.iban) !== '';
+  const mitFirmaSchritt = !firmaFertig || ziel === 'firma' || ziel === 'steuer';
   return [
     ...(mitUebernahme ? ['uebernahme'] : []),
-    ...(!firmaFertig || ziel === 'firma' ? ['firma'] : []),
+    ...(mitFirmaSchritt ? ['steuer', 'firma'] : []),
     ...(!bankFertig || ziel === 'bezahlung' ? ['bezahlung'] : []),
   ];
+}
+
+/** Bekannte Schritte für #schritt=… */
+export const SCHRITTE = Object.freeze(['uebernahme', 'steuer', 'firma', 'bezahlung']);
+
+/**
+ * Steuerstatus zum Vorbelegen: 'klein' oder 'mit', null wenn noch nie gewählt.
+ * Als gewählt gilt er, sobald die Firma einen Namen hat (dann wurde er in der App oder hier gespeichert).
+ */
+export function steuerWahl(settings) {
+  if (!istObjekt(settings)) return null;
+  if (settings.kleinunternehmer === true) return 'klein';
+  return text(settings.company?.name) ? 'mit' : null;
+}
+
+/** Nur der Steuerstatus geändert (neues Objekt). */
+export function mitSteuerWahl(settings, wahl) {
+  const s = vollstaendig(settings);
+  s.kleinunternehmer = wahl === 'klein';
+  return s;
+}
+
+/**
+ * Inhalt der Live-Vorschau (Rechnungskopf) aus den Eingaben. Leere Felder zeigen ihren Platzhalter.
+ * @param {{ name?: string, street?: string, zip?: string, city?: string, steuer?: string, iban?: string }} e
+ * @param {{ klein?: boolean }} [o]
+ * @returns {{ name: { text: string, leer: boolean }, strasse: {...}, ort: {...}, steuer: {...}, bank: {...}, initial: string, ust: string }}
+ */
+export function vorschauDaten(e = {}, { klein = false } = {}) {
+  const feld = (wert, platzhalter) => (text(wert) ? { text: text(wert), leer: false } : { text: platzhalter, leer: true });
+  const ort = [text(e.zip), text(e.city)].filter(Boolean).join(' ');
+  const kennung = teileSteuerkennungIntern(e.steuer);
+  const steuerText = kennung.feld === 'vatId' ? `USt-IdNr.: ${kennung.wert}` : kennung.feld ? `Steuernummer: ${kennung.wert}` : '';
+  const iban = ibanLesbar(e.iban);
+  return {
+    name: feld(e.name, 'Deine Firma'),
+    strasse: feld(e.street, 'Straße und Hausnummer'),
+    ort: feld(ort, 'PLZ Ort'),
+    steuer: feld(steuerText, 'Steuernummer'),
+    bank: feld(iban ? `IBAN ${iban}` : '', 'IBAN'),
+    initial: ([...text(e.name)][0] ?? 'S').toUpperCase(),
+    ust: klein ? 'Kein Ausweis der Umsatzsteuer, § 19 UStG.' : 'zzgl. 19 % USt.',
+  };
 }
 
 /** Schritt aus dem Fragment (#schritt=firma). Nur bekannte Schritte, sonst null. */

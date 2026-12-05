@@ -7,21 +7,114 @@
    ========================================================================== */
 
 /* ---------- Seite ---------- */
-.wk-haupt { max-width: calc(480px + 2 * var(--rand)); }
+/* Aufbau nach Mobbin (Acctual, Contra, Fresha) und Untitled UI: eine Frage je Bildschirm in einer ruhigen
+   Spalte ohne Karte, oben ein Balken mit einem Segment je Schritt. Ab 960 px bei Steuer, Firma und Bezahlung
+   ein geteiltes Bild: links das Formular (max. 480 px), rechts eine Live-Vorschau des Rechnungskopfs. */
+.wk-haupt { max-width: calc(480px + 2 * var(--rand)); padding-top: 48px; }
+.wk-spalte { display: flex; flex-direction: column; min-width: 0; }
+.wk-vorschau[hidden] { display: none; }
+@media (min-width: 960px) {
+  .wk-haupt--geteilt {
+    max-width: calc(1040px + 2 * var(--rand));
+    display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 64px; align-items: start;
+  }
+}
+
+/* Ansichten ohne Kartenrahmen: Überschrift als Frage, darunter das Formular */
+.wk-ansicht { display: flex; flex-direction: column; gap: 24px; }
+.wk-ansicht[hidden] { display: none; }
+.wk-titel { font-size: 28px; line-height: 1.2; }
+.wk-ansicht .k-unter { font-size: 16px; }
+
+/* Oben rechts „Später einrichten“: ruhiger Textlink */
+.wk-kopf-link {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; border-radius: var(--radius-sm);
+  color: var(--text-3); font-size: 14px; font-weight: 500; text-decoration: none;
+}
+.wk-kopf-link:hover { color: var(--text); }
+.wk-kopf-link[hidden] { display: none; }
 
 /* Fokusring: Teal mit Abstand, Kontrast mindestens 3 : 1 (hell und dunkel). Der helle Ring aus konto.css
    ist auf Weiß kaum zu sehen, und .k-knopf überschreibt ihn mit seinem Schatten. */
-.wk-haupt, .ei-karte { --wk-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
-.wk-haupt :is(a, button):focus-visible, .ei-karte :is(a, button):focus-visible,
-.wk-schalter input:focus-visible + .wk-schalter-bahn, .wk-chip input:focus-visible + span { outline: none; box-shadow: var(--wk-ring); }
+.wk-haupt, .ei-karte, .k-kopf { --wk-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.wk-haupt :is(a, button):focus-visible, .ei-karte :is(a, button):focus-visible, .wk-kopf-link:focus-visible,
+.wk-chip input:focus-visible + span,
+.wk-wahlkarte:has(input:focus-visible) { outline: none; box-shadow: var(--wk-ring); }
 
-.wk-fortschritt { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+/* Fortschritt: ein Segment je Schritt (Untitled UI Progress steps), darunter „Schritt 2 von 3“ */
+.wk-fortschritt { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.wk-fortschritt[hidden] { display: none; }
 .wk-zaehler { font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.wk-balken { position: relative; height: 4px; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
-.wk-balken-fuellung {
-  position: absolute; inset: 0; border-radius: inherit; background: var(--primary);
+.wk-segmente { display: flex; gap: 8px; }
+.wk-segment { position: relative; flex: 1; height: 4px; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
+.wk-segment::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--primary);
   transform-origin: left center; transform: scaleX(0);
 }
+.wk-segment.ist-erledigt::after, .wk-segment.ist-aktuell::after { transform: scaleX(1); }
+
+/* Willkommen: Featured Icon, Titel, der Weg als Liste, Hauptknopf */
+.wk-start { align-items: flex-start; }
+.wk-weg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.wk-weg-punkt { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
+.wk-weg-punkt + .wk-weg-punkt { border-top: 1px solid var(--border); }
+.wk-weg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wk-weg-text strong { font-size: 15px; font-weight: 600; color: var(--text); }
+.wk-weg-text span { font-size: 14px; color: var(--text-3); }
+.wk-start-aktionen { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
+.wk-start-aktionen .wk-textknopf { align-self: center; text-decoration: none; }
+.wk-start-aktionen .k-knopf[hidden] { display: none; }
+
+/* Auswahlkarten (Wie rechnest du ab?): ganze Karte klickbar, Radio rechts */
+.wk-karten { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.wk-wahlkarte {
+  position: relative; display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 16px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); cursor: pointer;
+}
+.wk-wahlkarte:hover { background: var(--surface-2); }
+.wk-wahlkarte input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wk-wahlkarte:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.wk-wahl-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.wk-wahl-text strong { font-size: 15px; font-weight: 600; color: var(--text); }
+.wk-wahl-text span { font-size: 14px; color: var(--text-2); }
+.wk-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); }
+.wk-wahlkarte:has(input:checked) .wk-radio { border: 6px solid var(--primary); }
+.wk-info-zeile { margin-top: -8px; }
+.wk-info-knopf { padding: 0; color: var(--text-2); }
+.wk-info-knopf .k-ikon { color: var(--text-3); }
+
+/* Live-Vorschau: ein Stück Rechnung, Platzhalter in Grau */
+.wk-vorschau {
+  position: sticky; top: 96px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 40px 32px; border-radius: var(--radius-xl); background: var(--surface-2);
+}
+.wk-blatt {
+  width: 100%; max-width: 380px; aspect-ratio: 1 / 1.25; display: flex; flex-direction: column; gap: 20px; padding: 28px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: 0 12px 32px -12px rgb(16 24 40 / .18);
+}
+.wk-blatt-kopf { display: flex; align-items: center; justify-content: space-between; }
+.wk-blatt-logo {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--primary); color: var(--surface); font-weight: 700; font-size: 16px;
+}
+.wk-blatt-art { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.wk-blatt-absender { display: flex; flex-direction: column; gap: 2px; }
+.wk-v-name { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.wk-v-zeile { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.wk-blatt .ist-leer { color: var(--text-3); opacity: .6; }
+.wk-blatt-zeilen { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.wk-blatt-zeilen span { height: 8px; border-radius: 4px; background: var(--surface-3); }
+.wk-blatt-zeilen span:nth-child(2) { width: 80%; }
+.wk-blatt-zeilen span:nth-child(3) { width: 60%; }
+.wk-blatt-summe {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto;
+  padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3);
+}
+.wk-blatt-betrag { width: 64px; height: 10px; border-radius: 4px; background: var(--surface-3); }
+.wk-v-bank { font-size: 12px; }
+.wk-vorschau-text { font-size: 13px; font-weight: 500; color: var(--text-3); }
+/* Auf Handy und Tablet keine Vorschau: das Formular hat Vorrang */
+@media (max-width: 959.98px) { .wk-vorschau { display: none; } }
 
 /* Felder mit Haken bei gültiger Eingabe */
 .wk-huelle { position: relative; display: flex; }
@@ -39,27 +132,9 @@
 .wk-zeile { display: grid; grid-template-columns: minmax(120px, 3fr) 5fr; gap: 12px; }
 .wk-zeilen-hinweis { margin-top: -10px; }
 
-/* Schalter "Ich bin Kleinunternehmer" */
-.wk-schalter-zeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.wk-schalter { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 15px; color: var(--text-2); }
-.wk-schalter input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.wk-schalter-bahn {
-  position: relative; flex: none; width: 40px; height: 24px; border-radius: 99px;
-  background: var(--surface-3); border: 1px solid var(--border-strong);
-}
-.wk-schalter-bahn::after {
-  content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--surface); box-shadow: var(--shadow-sm);
-}
-.wk-schalter input:checked + .wk-schalter-bahn { background: var(--primary); border-color: var(--primary); }
-.wk-schalter input:checked + .wk-schalter-bahn::after { transform: translateX(16px); }
-.wk-info {
-  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
-  border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
-}
-.wk-info:hover, .wk-info[aria-expanded="true"] { background: var(--surface-2); color: var(--primary); }
+/* Erklärung „Bin ich Kleinunternehmer?“ */
 .wk-tipp {
-  margin-top: -8px; padding: 10px 12px; border-radius: var(--radius-md);
+  padding: 10px 12px; border-radius: var(--radius-md);
   background: var(--surface-2); font-size: 13px; line-height: 1.5; color: var(--text-2);
 }
 
@@ -112,7 +187,9 @@
 }
 
 /* Navigation unten: Zurück links, Weiter rechts, "Später erledigen" als Textlink */
-.wk-navi { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.wk-navi { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.wk-navi [data-zurueck] { gap: 6px; padding-left: 8px; }
+.wk-navi [data-zurueck][hidden] { display: none; }
 .wk-navi > .k-knopf[type="submit"] { margin-left: auto; min-width: 120px; }
 .wk-spaeter {
   min-height: 44px; padding: 0 8px; margin-left: auto; border: 0; border-radius: var(--radius-sm);
@@ -121,8 +198,9 @@
 .wk-spaeter:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 .wk-spaeter + .k-knopf[type="submit"] { margin-left: 0; }
 
-/* Erfolg */
-.wk-fertig { padding-top: 40px; padding-bottom: 40px; }
+/* Erfolg: zentriert wie die Willkommensseite */
+.wk-fertig { align-items: center; text-align: center; padding-top: 24px; }
+.wk-fertig .wk-start-aktionen { max-width: 360px; }
 
 /* ---------- Karte "Einrichtung" auf dem Dashboard ---------- */
 /* Ruhig wie die Gast-Startseite: Titel, kleiner Ring mit „1/3“, offene Punkte als Zeilen (48 px),
@@ -173,11 +251,13 @@ a.ei-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 @keyframes wk-von-rechts { from { opacity: 0; transform: translateX(16px); } }
 @keyframes wk-von-links { from { opacity: 0; transform: translateX(-16px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .wk-balken-fuellung { transition: transform var(--dauer-lang) var(--kurve-raus); }
+  .wk-segment::after { transition: transform var(--dauer-lang) var(--kurve-raus); }
+  .wk-wahlkarte, .wk-radio { transition: background-color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard), border-width var(--dauer-kurz) var(--kurve-raus); }
+  .wk-blatt .wk-v-name, .wk-blatt .wk-v-zeile { transition: color var(--dauer-kurz) var(--kurve-standard), opacity var(--dauer-kurz) var(--kurve-standard); }
+  .wk-start:not([hidden]) { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus); }
   .wk-schritt[data-richtung="vor"] { animation: wk-von-rechts var(--dauer-mittel) var(--kurve-raus); }
   .wk-schritt[data-richtung="zurueck"] { animation: wk-von-links var(--dauer-mittel) var(--kurve-raus); }
   .wk-ok { transition: opacity var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
-  .wk-schalter-bahn, .wk-schalter-bahn::after { transition: background-color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard), transform var(--dauer-mittel) var(--kurve-raus); }
   .wk-chip span { transition: background-color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard); }
   /* Erfolg: Kreis pulst kurz (bw-puls), der Haken zeichnet sich (bw-haken), wie .bestaetigt */
   .wk-fertig:not([hidden]) .wk-haken, .wk-erfolg-zeile:not([hidden]) .wk-erfolg-haken { animation: bw-puls var(--dauer-lang) var(--kurve-raus) 60ms both; }
@@ -191,13 +271,20 @@ a.ei-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 }
 
 /* ---------- Kleine Bildschirme ---------- */
+@media (max-width: 599.98px) {
+  .wk-haupt { padding-top: 24px; }
+  .wk-titel { font-size: 24px; }
+  /* Knopfleiste: Weiter über die volle Breite, Zurück als ruhiger Knopf darunter */
+  .wk-navi { flex-wrap: wrap; }
+  .wk-navi > .k-knopf[type="submit"] { flex: 1 1 100%; order: -1; margin-left: 0; }
+  .wk-navi [data-zurueck] { margin-right: auto; }
+}
 @media (max-width: 360px) {
   .wk-zeile { grid-template-columns: 1fr; gap: 16px; }
   .wk-zeilen-hinweis { margin-top: 0; }
   .wk-navi { flex-wrap: wrap; }
   .wk-navi > .k-knopf[type="submit"] { flex: 1 1 100%; order: -1; }
   .wk-spaeter { margin-left: auto; }
-  .wk-schalter { font-size: 14px; gap: 10px; }
 }
 
 /* Ladekreis am Textknopf dreht auch bei reduzierter Bewegung langsam weiter (wie in konto.css) */
