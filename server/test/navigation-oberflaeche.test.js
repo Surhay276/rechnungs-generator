@@ -121,8 +121,8 @@ test('navigation.js: Symbole nur aus ikonen.js (Lucide), keine eigenen Pfade', (
     assert.ok(symbole.includes(name), `${name} wird genutzt`);
   }
   for (const name of new Set(symbole)) assert.match(ikonen, new RegExp(`\\n {2}'?${name}'?: \\[`), `${name} fehlt in ikonen.js`);
-  // Gleiche Strichstärke überall in der Navigation
-  assert.match(NAV_CSS, /\.k-nav \.k-ikon > \* \{ vector-effect: non-scaling-stroke; \}/);
+  // Gleiche Strichstärke überall: Navigation übernimmt Strich 2 aus .k-ikon und überschreibt ihn nicht
+  assert.doesNotMatch(NAV_CSS, /stroke-width|vector-effect/);
 });
 
 test('navigation.js: Blatt „Mehr“ als gruppierte Liste mit Pfeil, Abmelden unten; Seitenleiste mit Ablage und Konto', () => {

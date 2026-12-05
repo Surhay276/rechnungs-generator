@@ -2,13 +2,13 @@
 // Ohne DOM, damit node --test sie prüfen kann. Die Seite ist der eine Ort für alle Einstellungen:
 // angemeldet öffnet auch das Zahnrad der Gratis-App diese Seite (web/js/settings-panel.js).
 // Geprüft wird mit derselben Logik wie beim Export (shared/firma-minimum.js, shared/checks.js).
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js';
+import { fehlendeMindestangaben, steuerfeldTexte } from '../../shared/firma-minimum.js';
 import { isValidEmail, isValidIBAN, isValidBIC, vatIdError, cleanIBAN, formatIBAN } from '../../shared/checks.js';
 import { numberPatternError, nextInvoiceNumber, DEFAULT_NUMBER_FORMAT } from '../../shared/numbering.js';
 import { LEGAL_FORMS } from '../../shared/tax.js';
 import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex } from '../../shared/color.js';
 
-export { LEGAL_FORMS, PRESET_COLORS, DEFAULT_COLOR, normalizeHex };
+export { LEGAL_FORMS, PRESET_COLORS, DEFAULT_COLOR, normalizeHex, steuerfeldTexte };
 
 /** Bereiche der Seite in ihrer Reihenfolge. Nur „konto“ sieht jede Rolle, die anderen schreiben. */
 export const BEREICHE = Object.freeze(['firma', 'rechnung', 'erinnerungen', 'konto']);

@@ -8,7 +8,7 @@
  *
  * Die Prüfung nutzt dieselbe Logik wie der Export (checkInvoice), damit es keine zweite Wahrheit gibt.
  */
-import { checkInvoice, isError } from './validate.js?v=51';
+import { checkInvoice, isError } from './validate.js?v=52';
 
 /** Felder in der Reihenfolge, in der das Onboarding sie zeigt. */
 export const MINDESTFELDER = Object.freeze([
@@ -38,6 +38,29 @@ export const mindestangabenVollstaendig = (settings) => fehlendeMindestangaben(s
 export const hatFirmenname = (settings) => String(settings?.company?.name ?? '').trim() !== '';
 
 // ---------- Steuernummer oder USt-IdNr. in einem Feld ----------
+
+const STEUERFELD_KLEIN = Object.freeze({
+  label: 'Steuernummer',
+  platzhalter: '12/345/67890',
+  hinweis: 'Steht auf dem Brief vom Finanzamt.',
+  fehlt: 'Bitte deine Steuernummer angeben.',
+});
+const STEUERFELD_REGEL = Object.freeze({
+  label: 'Steuernummer oder USt-IdNr.',
+  platzhalter: '12/345/67890',
+  hinweis: 'Eine von beiden reicht.',
+  fehlt: 'Bitte Steuernummer oder USt-IdNr. angeben.',
+});
+
+/**
+ * Texte des Steuerfelds je nach Steuerstatus, damit alle Oberflächen gleich sprechen.
+ * Kleinunternehmer (§ 19 UStG) haben in aller Regel nur eine Steuernummer: Die USt-IdNr. wird dann nicht
+ * beworben, eine eingegebene aber weiter akzeptiert (teileSteuerkennung). Pflicht bleibt eins von beiden
+ * (§ 14 Abs. 4 Nr. 2 UStG).
+ * @param {boolean} klein true bei Kleinunternehmer
+ * @returns {Readonly<{ label: string, platzhalter: string, hinweis: string, fehlt: string }>}
+ */
+export const steuerfeldTexte = (klein) => (klein ? STEUERFELD_KLEIN : STEUERFELD_REGEL);
 
 const text = (x) => String(x ?? '').trim();
 

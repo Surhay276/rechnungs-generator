@@ -9,12 +9,12 @@
 import {
   nameError, nameWarning, streetError, streetWarning, checkZip, cityError, cityWarning, isValidEmail, isValidPhone,
   isValidTaxNumber, vatIdError, vatIdCountry, isValidIBAN, isValidBIC, leitwegIdError, looksLikeLeitwegId, looksLikeGibberish,
-} from './checks.js?v=51';
-import { toCents, toQuantityUnits, toPriceUnits, toPercent, parseScaled, isEmptyNumber } from './money.js?v=51';
-import { discountCents, lineBase, invoiceTotals } from './calc.js?v=51';
-import { isValidIsoDate, dueDate, serviceModeOf, daysBetween, addDays, todayIso } from './dates.js?v=51';
-import { TAX_TYPES, taxTypeOf, taxKeyOf, isEU, CURRENCIES, LEGAL_FORMS, guessLegalForm, kindOf } from './tax.js?v=51';
-import { sequenceOf, sameNumber, numberPatternError } from './numbering.js?v=51';
+} from './checks.js?v=52';
+import { toCents, toQuantityUnits, toPriceUnits, toPercent, parseScaled, isEmptyNumber } from './money.js?v=52';
+import { discountCents, lineBase, invoiceTotals } from './calc.js?v=52';
+import { isValidIsoDate, dueDate, serviceModeOf, daysBetween, addDays, todayIso } from './dates.js?v=52';
+import { TAX_TYPES, taxTypeOf, taxKeyOf, isEU, CURRENCIES, LEGAL_FORMS, guessLegalForm, kindOf } from './tax.js?v=52';
+import { sequenceOf, sameNumber, numberPatternError } from './numbering.js?v=52';
 
 const filled = (value) => String(value ?? '').trim() !== '';
 export const isError = (issue) => issue.level !== 'warning';
@@ -90,9 +90,8 @@ export function checkInvoice(inv, settings = {}, context = {}) {
   if (!filled(c.taxId) && !filled(c.vatId)) {
     // § 14 Abs. 4 Nr. 2 UStG, für Kleinunternehmer § 34a Satz 1 Nr. 2 UStDV: eine der Kennungen ist Pflicht (Steuernummer reicht).
     // Nur die Kleinbetragsrechnung (§ 33 UStDV) kommt ohne aus; die E-Rechnung nie (BR-CO-26).
-    const message = ku
-      ? 'Bitte deine Steuernummer angeben. Als Kleinunternehmer reicht sie, eine USt-IdNr. brauchst du nicht (§ 34a UStDV).'
-      : 'Bitte Steuernummer oder USt-IdNr. angeben.';
+    // Texte wie steuerfeldTexte in firma-minimum.js (Kleinunternehmer haben in aller Regel nur die Steuernummer)
+    const message = ku ? 'Bitte deine Steuernummer angeben.' : 'Bitte Steuernummer oder USt-IdNr. angeben.';
     if (kleinbetrag) warn('company.taxId', `${message} Bei Rechnungen bis 250 Euro darf sie fehlen (§ 33 UStDV).`);
     else if (eRechnung) error('company.taxId', `${message} Die E-Rechnung braucht sie immer.`);
     else error('company.taxId', message);

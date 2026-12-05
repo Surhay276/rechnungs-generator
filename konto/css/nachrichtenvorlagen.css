@@ -64,7 +64,7 @@
   color: var(--text-3); background: none; border: 0; border-radius: var(--radius-md); cursor: pointer;
   transition: background-color .15s, color .15s;
 }
-.nv-icon-knopf .k-ikon { width: 18px; height: 18px; }
+.nv-icon-knopf .k-ikon { width: 20px; height: 20px; }
 .nv-icon-knopf:hover { background: var(--surface-3); color: var(--text); }
 .nv-eintrag-loeschen:hover { background: var(--error-soft); color: var(--error-text); }
 .nv-icon-knopf[hidden] { display: none; }

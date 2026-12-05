@@ -36,7 +36,7 @@ export const IKON = Object.freeze({
   weiter: 'play',
   wiederholen: 'repeat',
   jetzt: 'file-plus',
-  hinweis: 'alert',
+  hinweis: 'alert-triangle', // Warnung (ruhig, gelb), nicht Fehler
   serie: 'repeat',
 });
 

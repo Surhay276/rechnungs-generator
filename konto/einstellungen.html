@@ -94,7 +94,7 @@
           </div>
         </div>
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name">Steuer</h2><p class="e-unter">Steuernummer oder USt-IdNr. reicht.</p></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Steuer</h2><p class="e-unter" id="f-steuer-unter">Eine von beiden reicht.</p></div>
           <div class="e-felder">
             <div class="k-feld e-halb" data-feld="company.taxId">
               <label class="k-label" for="f-company-taxId">Steuernummer</label>
@@ -102,7 +102,7 @@
               <p class="k-feld-hinweis ist-fehler" id="f-company-taxId-fehler" aria-live="polite"></p>
             </div>
             <div class="k-feld e-halb" data-feld="company.vatId">
-              <label class="k-label" for="f-company-vatId">USt-IdNr.</label>
+              <label class="k-label" for="f-company-vatId">USt-IdNr. <span class="e-optional" id="f-company-vatId-optional" hidden>optional</span></label>
               <input class="k-eingabe" id="f-company-vatId" data-setting="company.vatId" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="DE123456789" aria-describedby="f-company-vatId-fehler">
               <p class="k-feld-hinweis ist-fehler" id="f-company-vatId-fehler" aria-live="polite"></p>
             </div>

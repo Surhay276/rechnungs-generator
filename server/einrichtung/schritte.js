@@ -20,7 +20,7 @@ const gefuellt = (x) => typeof x === 'string' && x.trim() !== '';
 
 /**
  * Gespeicherten Stand (JSON-Spalte) robust lesen. Unbekanntes fällt weg.
- * @returns {{ erledigt: string[], ausgeblendet: boolean, uebernahme: 'ja'|'nein'|null }}
+ * @returns {{ erledigt: string[], ausgeblendet: boolean, gestartet: boolean, uebernahme: 'ja'|'nein'|null }}
  */
 export function leseGespeichert(wert) {
   const z = istObjekt(wert) ? wert : {};
@@ -30,6 +30,7 @@ export function leseGespeichert(wert) {
   return {
     erledigt,
     ausgeblendet: z.ausgeblendet === true,
+    gestartet: z.gestartet === true,
     uebernahme: UEBERNAHME_WERTE.includes(z.uebernahme) ? z.uebernahme : null,
   };
 }
@@ -37,6 +38,7 @@ export function leseGespeichert(wert) {
 /**
  * Wendet eine Änderung (Body von PUT /api/konto/einrichtung) auf den gespeicherten Stand an.
  * erledigt wird ergänzt (nie entfernt), ausgeblendet und uebernahme werden gesetzt.
+ * gestartet (Einrichtung einmal geöffnet) lässt sich nur setzen, nicht zurücknehmen.
  */
 export function aendere(gespeichert, aenderung = {}, jetzt = new Date()) {
   const alt = leseGespeichert(gespeichert);
@@ -46,6 +48,7 @@ export function aendere(gespeichert, aenderung = {}, jetzt = new Date()) {
   const neu = {
     erledigt: SCHLUESSEL.filter((k) => erledigt.has(k)),
     ausgeblendet: typeof aenderung.ausgeblendet === 'boolean' ? aenderung.ausgeblendet : alt.ausgeblendet,
+    gestartet: alt.gestartet || aenderung.gestartet === true,
     aktualisiert: jetzt.toISOString(),
   };
   if (uebernahme) neu.uebernahme = uebernahme;
@@ -58,7 +61,7 @@ export function aendere(gespeichert, aenderung = {}, jetzt = new Date()) {
  * @param {object|null} p.settings     Einstellungen der Firma (companies.settings)
  * @param {boolean}     p.hatErstellte mindestens eine abgeschlossene Rechnung
  * @param {object|null} p.gespeichert  users.onboarding
- * @returns {{ schritte: { key: string, erledigt: boolean, optional: boolean }[], ausgeblendet: boolean, fertig: boolean }}
+ * @returns {{ schritte: { key: string, erledigt: boolean, optional: boolean }[], ausgeblendet: boolean, gestartet: boolean, fertig: boolean }}
  */
 export function berechneSchritte({ settings = null, hatErstellte = false, gespeichert = null } = {}) {
   const g = leseGespeichert(gespeichert);
@@ -76,7 +79,18 @@ export function berechneSchritte({ settings = null, hatErstellte = false, gespei
       erledigt: abgeleitet[key] || (!NUR_ABGELEITET.has(key) && g.erledigt.includes(key)),
       optional: OPTIONAL.has(key),
     }));
-  return { schritte, ausgeblendet: g.ausgeblendet, fertig: schritte.every((x) => x.erledigt) };
+  return { schritte, ausgeblendet: g.ausgeblendet, gestartet: g.gestartet, fertig: schritte.every((x) => x.erledigt) };
+}
+
+/**
+ * Soll die Übersicht zuerst in die Einrichtung (/konto/willkommen.html) führen?
+ * Nur einmal: solange die Einrichtung nie geöffnet wurde und die Mindestangaben der Firma fehlen.
+ * Wer sie einmal gesehen (und z. B. „Später“ gewählt) hat, landet wieder auf der Übersicht.
+ */
+export function sollZurEinrichtung({ gespeichert = null, settings = null } = {}) {
+  // Schon einmal etwas gespeichert (Karte ausgeblendet, Wahl getroffen, Schritt erledigt): kein Neuling mehr
+  if (istObjekt(gespeichert)) return false;
+  return !mindestangabenVollstaendig(istObjekt(settings) ? settings : {});
 }
 
 /** Name für companies.name aus den Einstellungen: getrimmt, höchstens 200 Zeichen, sonst null. */

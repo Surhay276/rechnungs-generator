@@ -221,11 +221,13 @@ function ikon(name) {
   }
   return svg;
 }
+// Lucide-Formen wie in konto/js/ikonen.js (gleiche Bedeutung: Angebot file-check, Serie repeat,
+// Übersicht home, Mehr more-horizontal). Hier als Pfade, weil die App kein ikonen.js lädt.
 const PFAD = {
-  mehr: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
-  angebot: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z', 'M14 2v6h6', 'M9 13h6', 'M9 17h4'],
-  serie: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
-  uebersicht: ['M3 3h7v7H3Z', 'M14 3h7v7h-7Z', 'M14 14h7v7h-7Z', 'M3 14h7v7H3Z'],
+  mehr: ['M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0', 'M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0', 'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0'],
+  angebot: ['M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z', 'M14 2v4a2 2 0 0 0 2 2h4', 'm9 15 2 2 4-4'],
+  serie: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'm7 22-4-4 4-4', 'M21 13v1a4 4 0 0 1-4 4H3'],
+  uebersicht: ['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8', 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
   liste: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
 };
 /** „i“-Knopf wie in der App: die Sprechblase zeigt web/js/ui.js (.info-btn[data-tip]). */

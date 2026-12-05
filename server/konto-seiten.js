@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT } from './config.js';
 import { kontoAssets, kontoAssetHandler } from './konto-assets.js';
+import { einrichtungUmleitung } from './einrichtung/umleitung.js';
 
 export const BRUECKE_ZEILE = '<script type="module" src="/konto/js/cloud-bruecke.js"></script>';
 
@@ -138,6 +139,8 @@ export async function kontoSeitenPlugin(app, opts = {}) {
     kontoRoot, sharedRoot: opts.sharedRoot ?? join(REPO_ROOT, 'shared'), webVersion, festeVersion: Boolean(opts.production),
   });
   app.decorate('kontoAssets', assets);
+  // Erster Besuch der Übersicht mit offener Einrichtung: zuerst /konto/willkommen.html (vor dem Ausliefern)
+  if (opts.pool) app.addHook('onRequest', einrichtungUmleitung(opts.pool));
   app.addHook('onRequest', kontoAssetHandler(assets));
 
   // Gleiche Cache-Regeln wie server/app.js: HTML immer prüfen, Dateien mit ?v= lange

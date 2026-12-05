@@ -283,7 +283,8 @@ test('Kleinunternehmer: eine Kennung bleibt Pflicht (§ 34a UStDV), die Steuernu
   s.company.taxId = '';
   const fehler = validateInvoiceFields(sampleInvoice(), s, ctx);
   assert.deepEqual(fields(fehler), ['company.taxId']);
-  assert.match(fehler[0].message, /reicht sie, eine USt-IdNr\. brauchst du nicht/);
+  assert.equal(fehler[0].message, 'Bitte deine Steuernummer angeben.');
+  assert.doesNotMatch(fehler[0].message, /USt-IdNr/, 'Kleinunternehmer brauchen keine USt-IdNr.');
   // E-Rechnung: BR-CO-26 verlangt eine Kennung, mit verständlichem Text
   const e = validateEInvoiceFields(sampleInvoice(), s, ctx).find((x) => x.field === 'company.taxId');
   assert.match(e.message, /E-Rechnung braucht sie immer/);

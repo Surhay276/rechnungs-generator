@@ -7,6 +7,28 @@
 //               der Platzhalter hat schon die Größe, damit nichts springt)
 // Ausgabe nur über DOM-Methoden (strenge CSP, kein innerHTML).
 //
+// Regeln (nach Untitled UI)
+//   Strich immer 2 (nie 1,5, 1,75, 2,5 oder 3 mischen), keine gefüllten Symbole, keine Emojis oder
+//   Unicode-Zeichen (✓ ✕ ⋮ ⓘ ⚠ …) als Symbol.
+//   Größen: 16 px in Chips und kleinen Feldhinweisen (Klasse k-ikon--sm), 20 px in Navigation, Knöpfen
+//   und Listen (k-ikon, Standard), 24 px nur in Featured-Icon-Kacheln (k-featured, siehe konto.css).
+//   Featured Icon: <span class="k-featured k-featured--lg" aria-hidden="true"><span class="k-ikon-platz" data-ikon="file-text"></span></span>
+//   Varianten --erfolg, --fehler, --warnung, --neutral; Größen --sm 32, --md 40, --lg 48, --xl 56 px.
+//
+// Bedeutung: ein Begriff, ein Symbol, überall gleich
+//   Übersicht       home              Rechnung        file-text         Neue Rechnung   file-plus
+//   Angebot         file-check        Kunde           users             Serie           repeat
+//   Firma           building          Steuer          percent           Bank, Zahlung   landmark
+//   Geld eingegangen banknote         Archiv          archive           Export          download
+//   ZIP/Paket       file-archive      Doku            book-open         Team            user-plus
+//   Person, Konto   user              Einstellungen   settings          Cloud-Backup    cloud
+//   E-Mail          mail              Senden          send              Erinnerung      bell
+//   Fällig, Zeit    clock             Passwort        lock              Datenschutz     shield
+//   Bearbeiten      pencil            Löschen         trash             Mehr            more-horizontal
+//   Erfolg, fertig  check-circle (Haken allein: check)                  Info            info
+//   Warnung         alert-triangle    Fehler          alert (Kreis mit Ausrufezeichen)
+//   Upgrade, Plus   sparkles          Neu laden       rotate-cw
+//
 // ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
 // All other copyright (c) for Lucide are held by Lucide Contributors 2022. Permission to use, copy, modify,
 // and/or distribute this software for any purpose with or without fee is hereby granted, provided that the
@@ -91,12 +113,38 @@ export const IKONEN = Object.freeze({
   'bookmark-plus': ['m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z', 'M12 7v6', 'M15 10H9'],
   // Ergänzt für Passwortfelder (Anmelden, Registrieren, Einladung)
   'eye-off': ['M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49', 'M14.084 14.158a3 3 0 0 1-4.242-4.242', 'M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143', 'm2 2 20 20'],
+
+  // Ergänzt für die Bedeutungstabelle oben (Steuer, Bank, Doku, Upgrade, Fehler, Neu laden)
+  percent: ['M19 5 5 19', c(6.5, 6.5, 2.5), c(17.5, 17.5, 2.5)],
+  landmark: ['M10 18v-7', 'M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z', 'M14 18v-7', 'M18 18v-7', 'M3 22h18', 'M6 18v-7'],
+  'credit-card': [r(2, 5, 20, 14, 2), 'M2 10h20'],
+  'book-open': ['M12 7v14', 'M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'],
+  sparkles: ['M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z', 'M20 3v4', 'M22 5h-4', 'M4 17v2', 'M5 18H3'],
+  'x-circle': [c(12, 12, 10), 'm15 9-6 6', 'm9 9 6 6'],
+  'rotate-cw': ['M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8', 'M21 3v5h-5'],
+  'user-round': [c(12, 8, 5), 'M20 21a8 8 0 0 0-16 0'],
+  list: ['M3 12h.01', 'M3 18h.01', 'M3 6h.01', 'M8 12h13', 'M8 18h13', 'M8 6h13'],
 });
+
+// Lucide-Namen als zweite Schreibweise (gleiche Formen, damit Bedeutung und Name nie auseinanderlaufen)
+const ALIAS = Object.freeze({
+  'building-2': 'building',
+  'circle-check': 'check-circle',
+  'circle-alert': 'alert',
+  'circle-x': 'x-circle',
+  'triangle-alert': 'alert-triangle',
+  ellipsis: 'more-horizontal',
+});
+
+/** Formen eines Symbols (Alias aufgelöst, Unbekanntes wird zum Fehler-Kreis). */
+export function ikonFormen(name) {
+  return IKONEN[name] ?? IKONEN[ALIAS[name]] ?? IKONEN.alert;
+}
 
 /**
  * Symbol als SVG-Element.
  * @param {string} name Schlüssel aus IKONEN
- * @param {string} [klasse] CSS-Klasse (Standard k-ikon: 20 px, Linie in currentColor)
+ * @param {string} [klasse] CSS-Klasse (Standard k-ikon: 20 px, Linie in currentColor; k-ikon k-ikon--sm: 16 px)
  */
 export function ikon(name, klasse = 'k-ikon') {
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -104,7 +152,7 @@ export function ikon(name, klasse = 'k-ikon') {
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
-  for (const form of IKONEN[name] ?? IKONEN.alert) {
+  for (const form of ikonFormen(name)) {
     if (typeof form === 'string') {
       const p = document.createElementNS(SVG_NS, 'path');
       p.setAttribute('d', form);
@@ -117,6 +165,20 @@ export function ikon(name, klasse = 'k-ikon') {
     }
   }
   return svg;
+}
+
+/**
+ * Featured Icon (Untitled UI): Symbol in heller runder Kachel mit Ring, für Schrittköpfe, Leerzustände,
+ * Erfolg und Fehler. Rein dekorativ (aria-hidden), der Text daneben trägt die Aussage.
+ * @param {string} name Schlüssel aus IKONEN
+ * @param {{ groesse?: 'sm'|'md'|'lg'|'xl', ton?: ''|'erfolg'|'fehler'|'warnung'|'neutral' }} [o]
+ */
+export function featured(name, { groesse = 'lg', ton = '' } = {}) {
+  const kachel = document.createElement('span');
+  kachel.className = ['k-featured', `k-featured--${groesse}`, ton ? `k-featured--${ton}` : ''].filter(Boolean).join(' ');
+  kachel.setAttribute('aria-hidden', 'true');
+  kachel.append(ikon(name));
+  return kachel;
 }
 
 /** Ersetzt alle Platzhalter <span data-ikon="name"> unterhalb von wurzel durch das SVG (behält die Klassen). */

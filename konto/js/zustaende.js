@@ -1,47 +1,36 @@
 // Gemeinsame Zustände der Konto-Arbeitsseiten (Rechnungen, Angebote, Serien, Archiv, Team, Export):
-// Leerzustand (kleines Icon, ein Satz, ein Knopf), Fehler mit „Nochmal versuchen“, freundliche
+// Leerzustand (Featured Icon, ein Satz, ein Knopf), Fehler mit „Nochmal versuchen“, freundliche
 // Fehlertexte ohne technische Codes und der Hinweis für Steuerberater (nur lesen).
 // Gehört zu den Klassen .k-leer, .k-fehlerbox und .k-seiten-skelett in konto/css/konto.css.
 // DOM nur über textContent und createElementNS (strenge CSP).
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { ikon } from './ikonen.js';
 
-/** Kleine Icons (Pfade im 24er-Raster wie im Rest des Kontos). */
+/** Symbole der Leerzustände: Namen aus ikonen.js (gleiche Bedeutung wie in der Navigation). */
 export const LEER_IKON = Object.freeze({
-  rechnung: ['M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z', 'M8 8h8', 'M8 12h8', 'M8 16h5'],
-  angebot: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z', 'M14 2v6h6', 'M9 13h6', 'M9 17h4'],
-  serie: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
-  archiv: ['M3 4h18v4H3Z', 'M5 8v12h14V8', 'M10 12h4'],
-  team: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M9 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z', 'M19 8v6', 'M22 11h-6'],
-  export: ['M12 3v12', 'm7 10 5 5 5-5', 'M5 21h14'],
-  suche: ['M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Z', 'm20 20-3.5-3.5'],
-  plus: ['M12 5v14', 'M5 12h14'],
+  rechnung: 'file-text',
+  angebot: 'file-check',
+  serie: 'repeat',
+  archiv: 'archive',
+  team: 'user-plus',
+  export: 'download',
+  suche: 'search',
+  plus: 'plus',
 });
 
-function ikon(pfade, klasse = 'k-ikon') {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', klasse);
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
-}
-
 /**
- * Leerzustand bauen: kleines Icon, ein Satz, höchstens ein Knopf.
- * @param {{ ikon?: string[], titel: string, text?: string, knopf?: { text: string, href?: string, los?: Function, ikon?: string[], schreibt?: boolean } }} o
+ * Leerzustand bauen: Featured Icon (span.k-leer-zeichen), ein Satz, höchstens ein Knopf.
+ * @param {{ ikon?: string, titel: string, text?: string, knopf?: { text: string, href?: string, los?: Function, ikon?: string, schreibt?: boolean } }} o
+ *   ikon: Name aus ikonen.js
  * @returns {HTMLElement}
  */
-export function leerZustand({ ikon: pfade = LEER_IKON.rechnung, titel, text = '', knopf = null }) {
+export function leerZustand({ ikon: name = LEER_IKON.rechnung, titel, text = '', knopf = null }) {
   const box = document.createElement('div');
   box.className = 'k-leer einblenden';
   const zeichen = document.createElement('span');
   zeichen.className = 'k-leer-zeichen';
-  zeichen.append(ikon(pfade));
+  zeichen.setAttribute('aria-hidden', 'true');
+  zeichen.append(ikon(name));
   const t = document.createElement('p');
   t.className = 'k-leer-titel';
   t.textContent = titel;
