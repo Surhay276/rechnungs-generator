@@ -185,7 +185,13 @@ function oeffneVersand(a) {
   $('versand-kopie').checked = false;
   $('versand-meldung').textContent = '';
   oeffneDialog($('versand'));
-  (a.email ? $('versand-nachricht') : $('versand-an')).focus();
+  (a.email ? $('versand-betreff') : $('versand-an')).focus();
+  // Vorlage sichtbar vorbefüllen: Was im Feld steht, steht genau so in der Mail
+  api('GET', ROUTEN.angebotVersandVorlage(a.id)).then((v) => {
+    if (versandAngebot !== a) return;
+    if (v?.betreff) $('versand-betreff').value = v.betreff;
+    if (typeof v?.nachricht === 'string' && !$('versand-nachricht').value) $('versand-nachricht').value = v.nachricht;
+  }).catch(() => { /* ohne Vorlage: leeres Feld, der Server nimmt dann den Standardtext */ });
 }
 
 $('versand-abbrechen').addEventListener('click', () => $('versand').close());

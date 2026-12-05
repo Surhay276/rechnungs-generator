@@ -41,7 +41,7 @@ beimAbsenden(form, meldung, {
     if (!mailOk) return 'Bitte gib eine gültige E-Mail-Adresse ein.';
     if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
     if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
-    if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
+    if (!zustimmung.checked) return 'Bitte akzeptiere AGB und Datenschutzerklärung.';
     return '';
   },
   async senden() {

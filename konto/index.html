@@ -18,7 +18,6 @@
   <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/uebersicht.css">
   <link rel="stylesheet" href="/konto/css/dashboard.css">
-  <link rel="stylesheet" href="/konto/css/umzug.css">
   <link rel="stylesheet" href="/konto/css/navigation.css">
   <link rel="stylesheet" href="/konto/css/willkommen.css">
   <script type="module" src="/konto/js/uebersicht.js"></script>
@@ -151,35 +150,6 @@
         </div>
       </section>
 
-      <details class="k-karte d-karte d-umzug" id="umzug-karte" data-schreibt hidden>
-        <summary class="d-umzug-kopf">
-          <span>
-            <span class="u-titel" id="umzug-titel">Daten mitbringen</span>
-            <span class="k-klein d-umzug-unter">Aus der Gratis-App oder als Kundenliste aus sevdesk, Lexware und anderen Programmen.</span>
-          </span>
-          <svg class="k-ikon d-umzug-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <div class="u-umzug">
-          <div class="u-schritt">
-            <h3 class="u-untertitel">Sicherung der Gratis-App</h3>
-            <p class="k-klein">Die JSON-Datei aus „Einstellungen“ → „Sicherung herunterladen“. Vorhandenes bleibt unverändert.</p>
-            <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
-              <input type="file" id="sicherung-datei" accept=".json,application/json" class="k-nur-sr">
-              Sicherung wählen
-            </label>
-            <div class="u-ergebnis" id="sicherung-ergebnis" aria-live="polite"></div>
-          </div>
-          <div class="u-schritt">
-            <h3 class="u-untertitel">Kunden als CSV</h3>
-            <p class="k-klein">Export aus sevdesk, Lexware oder eine eigene Tabelle mit Kopfzeile.</p>
-            <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
-              <input type="file" id="csv-datei" accept=".csv,text/csv,text/plain" class="k-nur-sr">
-              CSV wählen
-            </label>
-            <div class="u-ergebnis" id="csv-ergebnis" aria-live="polite"></div>
-          </div>
-        </div>
-      </details>
     </div>
 
   </main>

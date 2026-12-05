@@ -154,10 +154,15 @@ export function rechnungsMail({ data, settings, sprache = 'de', betreff, nachric
     satz += ` ${e.faellig <= (e.datum ?? '') ? t.sofort : t.zahlbar(datumText(e.faellig, sp))}`;
   }
   absaetze.push(satz);
+  // Eigener Text ersetzt die Vorlage ganz: Der Versand-Dialog füllt das Feld mit der Vorlage vor,
+  // so steht in der Mail genau das, was im Feld stand (keine doppelte Anrede, kein doppelter Gruß).
   const eigene = typeof nachricht === 'string' ? nachricht.trim() : '';
-  if (eigene) absaetze.push(eigene);
-  absaetze.push(t.anhang[anhang] ?? t.anhang.beide);
-  absaetze.push(e.firma ? `${t.gruss}\n${e.firma}` : t.gruss);
+  if (eigene) {
+    absaetze.splice(0, absaetze.length, ...eigene.split(/\n[ \t]*\n/).map((a) => a.trim()).filter(Boolean));
+  } else {
+    absaetze.push(t.anhang[anhang] ?? t.anhang.beide);
+    absaetze.push(e.firma ? `${t.gruss}\n${e.firma}` : t.gruss);
+  }
 
   const subject = (typeof betreff === 'string' && betreff.trim()) ? betreff.trim() : vorschlagBetreff(data, settings, sp);
   const text = `${[...absaetze, t.fuss].join('\n\n')}\n`;
@@ -190,5 +195,18 @@ export function vorlage(data, settings, { sprache } = {}) {
   const sp = spracheAus(sprache) ?? spracheFuerKunde(data);
   const an = String(data?.customer?.email ?? '').trim();
   const mail = rechnungsMail({ data, settings, sprache: sp, anhang: 'beide' });
-  return { an, sprache: sp, betreff: mail.subject, nachricht: '', text: mail.text, html: mail.html, anhang: 'beide' };
+  return { an, sprache: sp, betreff: mail.subject, nachricht: vorlageText(data, settings, sp), text: mail.text, html: mail.html, anhang: 'beide' };
+}
+
+/**
+ * Text der Vorlage zum Bearbeiten im Versand-Dialog: Anrede, Rechnungssatz und Gruß,
+ * ohne den Satz zum Anhang (der hängt von der Wahl im Dialog ab) und ohne Fußzeile.
+ */
+export function vorlageText(data, settings, sprache = 'de') {
+  const sp = spracheAus(sprache) ?? 'de';
+  const t = TEXTE[sp];
+  const voll = rechnungsMail({ data, settings, sprache: sp }).text;
+  const ohneFuss = voll.slice(0, voll.lastIndexOf(t.fuss)).trim();
+  const absaetze = ohneFuss.split('\n\n').filter((a) => !Object.values(t.anhang).includes(a));
+  return absaetze.join('\n\n');
 }

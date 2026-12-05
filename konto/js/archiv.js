@@ -34,7 +34,6 @@ function ikon(pfade) {
   }
   return svg;
 }
-const IKON_KOPIEREN = ['M9 9h11v11H9z', 'M5 15H4V4h11v1'];
 const IKON_HAKEN = ['M20 6 9 17l-5-5'];
 const IKON_LADEN = ['M12 4v12', 'm7 11 5 5 5-5', 'M5 20h14'];
 
@@ -57,8 +56,6 @@ function zeit(wert) {
   return Number.isNaN(d.getTime()) ? '' : zeitFormat.format(d);
 }
 
-/** Prüfsumme gekürzt: erste 8 und letzte 4 Zeichen. */
-const kurz = (hash) => (typeof hash === 'string' && hash.length > 16 ? `${hash.slice(0, 8)}…${hash.slice(-4)}` : String(hash ?? ''));
 
 /** Antwort als Liste: entweder direkt ein Array oder unter einem der Schlüssel. */
 function alsListe(daten, ...schluessel) {
@@ -94,6 +91,8 @@ function zeigePruefung(p) {
     ...(fehler.some((f) => f.art === 'kette') ? [] : ketteFehler.map((f) => ({ art: 'kette', seq: f.seq, grund: f.grund }))),
   ];
   const ok = p?.ok !== false && alle.length === 0;
+  // Läuft still: sichtbar nur, wenn etwas nicht stimmt
+  $('pruefung').hidden = ok;
   const geprueft = zeit(p?.geprueftAm ?? p?.zeit ?? new Date());
   zeile.dataset.zustand = ok ? 'ok' : 'fehler';
   zeile.querySelector('.a-pruef-zeichen').replaceChildren(ikon(ok ? IKON_HAKEN : ['M12 8v5', 'M12 16.5v.5']));
@@ -126,37 +125,16 @@ function feld(r, ...namen) {
   return null;
 }
 
-function kopierKnopf(hash) {
-  const knopf = el('button', { type: 'button', klasse: 'a-kopieren', title: 'Prüfsumme kopieren', 'aria-label': 'Prüfsumme kopieren' }, [ikon(IKON_KOPIEREN)]);
-  knopf.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(hash);
-    } catch {
-      return; // ohne Zwischenablage bleibt der volle Wert im title lesbar
-    }
-    knopf.replaceChildren(ikon(IKON_HAKEN));
-    knopf.setAttribute('aria-label', 'Kopiert');
-    knopf.classList.add('ist-kopiert');
-    setTimeout(() => {
-      knopf.replaceChildren(ikon(IKON_KOPIEREN));
-      knopf.setAttribute('aria-label', 'Prüfsumme kopieren');
-      knopf.classList.remove('ist-kopiert');
-    }, 1600);
-  });
-  return knopf;
-}
-
 function dateiLinks(r, nummer) {
   const id = feld(r, 'clientId', 'id');
   const doks = alsListe(feld(r, 'dokumente', 'documents'));
   const arten = new Map(doks.map((d) => [feld(d, 'art', 'kind'), d]));
-  const links = ['json', 'pdf', 'xml'].filter((art) => arten.has(art)).map((art) => {
+  const links = ['pdf', 'xml'].filter((art) => arten.has(art)).map((art) => {
     const d = arten.get(art);
     const a = el('a', {
       klasse: 'a-datei',
       href: `/api/archiv/${encodeURIComponent(id)}/dateien/${art}`,
       download: '',
-      title: d?.sha256 ? `SHA-256 ${d.sha256}` : null,
       'aria-label': `${DATEI_NAMEN[art]} von ${nummer} herunterladen`,
     }, [ikon(IKON_LADEN), el('span', { text: DATEI_NAMEN[art] })]);
     return a;
@@ -176,17 +154,12 @@ function zeigeRechnungen(liste) {
     const nummer = String(feld(r, 'nummer', 'finalNumber', 'number') ?? 'ohne Nummer');
     const cent = feld(r, 'bruttoCents', 'totalGrossCents', 'brutto');
     const betrag = cent == null ? '' : centZuText(cent, feld(r, 'waehrung', 'currency') || 'EUR');
-    const hash = feld(r, 'sha256', 'contentSha256');
-    const pruefsumme = hash
-      ? el('span', { klasse: 'a-hash' }, [el('code', { title: hash, text: kurz(hash) }), kopierKnopf(hash)])
-      : el('span', { klasse: 'k-klein', text: 'folgt' });
     return el('tr', {}, [
       el('td', { klasse: 'a-nummer', 'data-label': 'Nummer', text: nummer }),
       el('td', { klasse: 'a-datum', 'data-label': 'Datum', text: datum(feld(r, 'datum', 'issueDate')) }),
       el('td', { klasse: 'a-kunde', 'data-label': 'Kunde', text: feld(r, 'kunde', 'customerName') || 'Kein Kunde' }),
       el('td', { klasse: 'a-zahl', 'data-label': 'Betrag', text: betrag }),
       el('td', { klasse: 'a-dateien-zelle', 'data-label': 'Dateien' }, [dateiLinks(r, nummer)]),
-      el('td', { klasse: 'a-hash-zelle', 'data-label': 'Prüfsumme' }, [pruefsumme]),
     ]);
   }));
   einblendenFolge($('rechnungen-liste'));
@@ -348,12 +321,12 @@ $('protokoll').addEventListener('toggle', () => {
 $('protokoll-mehr').addEventListener('click', () => ladeProtokoll());
 
 // ---------- Export: Sprache ----------
-for (const radio of document.querySelectorAll('input[name="sprache"]')) {
-  radio.addEventListener('change', () => {
-    const lang = encodeURIComponent(radio.value);
-    $('export-zip').href = `/api/archiv/export.zip?lang=${lang}`;
-    $('export-doku').href = `/api/archiv/verfahrensdokumentation?lang=${lang}`;
-  });
+// Keine eigene Auswahl: Die Dokumentation kommt in der Sprache des Browsers (Deutsch, Englisch oder Türkisch).
+{
+  const kurz = String(navigator.language || 'de').slice(0, 2).toLowerCase();
+  const lang = ['de', 'en', 'tr'].includes(kurz) ? kurz : 'de';
+  $('export-zip').href = `/api/archiv/export.zip?lang=${lang}`;
+  $('export-doku').href = `/api/archiv/verfahrensdokumentation?lang=${lang}`;
 }
 
 // ---------- Start ----------

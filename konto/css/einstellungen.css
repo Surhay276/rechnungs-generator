@@ -45,3 +45,9 @@
   .e-kopf { gap: 12px; }
   .e-symbol { width: 36px; height: 36px; }
 }
+
+/* Darstellung: ein Knopf, Text passend zum aktuellen Modus (thema.js schaltet um) */
+.e-zeile dd .e-thema { margin-top: -6px; }
+.e-thema-hell { display: none; }
+:root[data-theme="dark"] .e-thema-dunkel { display: none; }
+:root[data-theme="dark"] .e-thema-hell { display: inline; }

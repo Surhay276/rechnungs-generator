@@ -111,10 +111,10 @@ test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dia
 });
 
 test('kunden.html: leerer Zustand mit CSV-Import, Löschen erklärt GoBD', () => {
-  assert.match(HTML, /href="\/konto\/#umzug-karte">Kunden als CSV importieren<\/a>/);
+  assert.match(HTML, /href="\/konto\/einstellungen\.html#umzug-karte">Kunden als CSV importieren<\/a>/);
   assert.match(JS, /behalten ihre Adresse unverändert \(Aufbewahrungspflicht nach GoBD\)/);
-  assert.match(lies(join(KONTO, 'js', 'uebersicht.js')), /location\.hash === '#umzug-karte'[\s\S]{0,80}\$\('umzug-karte'\)\.open = true/);
-  assert.match(lies(join(KONTO, 'index.html')), /id="umzug-karte"/);
+  assert.match(lies(join(KONTO, 'js', 'umzug.js')), /location\.hash === '#umzug-karte'[\s\S]{0,80}karte\.open = true/);
+  assert.match(lies(join(KONTO, 'einstellungen.html')), /id="umzug-karte"/);
 });
 
 test('kunden.html: Formular hat dieselben Felder wie der Editor', () => {
@@ -169,7 +169,7 @@ test('leererKunde entspricht emptyCustomer der Gratis-App', () => {
 test('ROUTEN', () => {
   assert.equal(ROUTEN.kunde('a b'), '/api/kunden/a%20b');
   assert.equal(ROUTEN.rechnungSchreiben('k-1'), '/?kunde=k-1');
-  assert.equal(ROUTEN.importieren, '/konto/#umzug-karte');
+  assert.equal(ROUTEN.importieren, '/konto/einstellungen.html#umzug-karte');
   assert.ok(ID_MUSTER.test('3f2b9c4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f'));
 });
 

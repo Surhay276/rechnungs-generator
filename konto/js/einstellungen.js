@@ -5,6 +5,7 @@ import { api } from './api.js';
 import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from './einstellungen-logik.js';
 import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
+import { richteUmzugEin } from './umzug.js';
 
 const $ = (id) => document.getElementById(id);
 const zustand = { plan: null };
@@ -138,6 +139,7 @@ async function start() {
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');
   einblendenFolge($('bereiche'));
+  richteUmzugEin();
 
   await ladePlan();
 }

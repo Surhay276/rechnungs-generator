@@ -13,6 +13,7 @@ export const ROUTEN = Object.freeze({
   angebotStatus: (id) => `/api/angebote/${e(id)}/status`,
   angebotPdf: (id) => `/api/angebote/${e(id)}/pdf`,
   angebotVersand: (id) => `/api/angebote/${e(id)}/versand`,
+  angebotVersandVorlage: (id) => `/api/angebote/${e(id)}/versand-vorlage`,
   angebotUmwandeln: (id) => `/api/angebote/${e(id)}/umwandeln`,
   serien: '/api/serien',
   serie: (id) => `/api/serien/${e(id)}`,

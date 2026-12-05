@@ -170,10 +170,6 @@
         <ul class="start-liste" id="start-liste"></ul>
         <p class="start-leer" id="start-leer">Hier erscheinen deine Rechnungen, sobald du die erste angelegt hast.</p>
       </section>
-      <div class="start-hinweis" id="start-hinweis">
-        <span class="start-hinweis-icon" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
-        <p><span>Deine Rechnungen liegen nur in diesem Browser.</span> <span id="start-sichern"></span></p>
-      </div>
     </section>
 
     <main class="layout" id="inhalt" data-view="edit">
@@ -407,12 +403,6 @@
         <a href="https://saldwell.com/nutzungsbedingungen.html">Nutzungsbedingungen</a> ·
         <a href="https://saldwell.com/kontakt.html">Kontakt</a>
       </p>
-      <p>
-        Gebaut von <a href="https://github.com/Surhay276">Hüseyin Surhay Yilmaz</a> ·
-        <a href="https://github.com/Surhay276/rechnungs-generator">Quellcode auf GitHub</a> ·
-        Alle Daten bleiben lokal in deinem Browser.
-      </p>
-      <p>Die App fragt nur diese Dienste ab: den getippten Adresstext bei Photon (komoot) für Adressvorschläge, die PLZ bei der OpenPLZ API für den Ort und bei Fremdwährung Währung und Datum bei Frankfurter (EZB-Kurse). Deinen Standort, auf ca. 1 km gerundet, nur wenn du ihn freigibst.</p>
     </footer>
   </div>
 
@@ -442,7 +432,7 @@
     <form method="dialog" class="modal-body">
       <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
       <h2 id="finalize-title">Rechnung abschließen?</h2>
-      <p id="finalize-desc">Danach ist <strong id="finalize-number"></strong> festgeschrieben und kann nicht mehr geändert oder gelöscht werden. PDF und E-Rechnung werden dabei als Original in diesem Browser abgelegt. Korrekturen laufen über eine Stornorechnung.</p>
+      <p id="finalize-desc">Danach kannst du <strong id="finalize-number"></strong> nicht mehr ändern.</p>
       <div class="modal-actions">
         <button type="submit" class="btn btn-secondary" value="cancel">Noch bearbeiten</button>
         <button type="submit" class="btn btn-primary" id="finalize-confirm" value="confirm"><svg class="icon"><use href="#i-lock"/></svg><span id="finalize-confirm-label">Abschließen & PDF exportieren</span></button>
@@ -463,15 +453,19 @@
   </dialog>
 
   <!-- Gast-Onboarding: nur beim allerersten Besuch (web/js/onboarding.js) -->
-  <dialog id="willkommen" class="modal wk" aria-labelledby="wk-start-titel">
+  <dialog id="willkommen" class="modal wk wk-seite" aria-labelledby="wk-start-titel">
     <div class="modal-body wk-schritt" data-wk-schritt="start">
       <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span>
       <h2 id="wk-start-titel" data-wk-text="titelWillkommen"></h2>
       <p class="wk-lead" data-wk-text="nutzen"></p>
-      <p class="wk-privat"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-wk-text="privat"></span></p>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" id="wk-umsehen" data-wk-text="umsehen"></button>
+      <div class="wk-zustimmung" id="wk-zustimmung">
+        <label class="wk-haekchen"><input type="checkbox" id="wk-datenschutz" aria-describedby="wk-datenschutz-fehler"><span>Ich stimme der <a href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> zu.</span></label>
+        <p class="field-error" id="wk-datenschutz-fehler" hidden></p>
+      </div>
+      <div class="wk-wahl">
+        <a class="btn btn-primary" id="wk-konto" href="/konto/registrieren.html" data-wk-text="konto" hidden></a>
         <button type="button" class="btn btn-primary" id="wk-los" data-wk-text="los"></button>
+        <p class="wk-anmelden" id="wk-anmelden" hidden><span data-wk-text="schonKonto"></span> <a href="/konto/anmelden.html" data-wk-text="anmelden"></a></p>
       </div>
     </div>
 

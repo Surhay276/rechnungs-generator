@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { angebotView, angebotPdf, gueltigBis, angebotDateiname, SCHLUSSSATZ } from '../angebote/pdf.js';
-import { angebotMail } from '../angebote/vorlagen.js';
+import { angebotMail, angebotVorlageText } from '../angebote/vorlagen.js';
 import { emailPruefen } from '../angebote/email.js';
 import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs';
 
@@ -57,7 +57,12 @@ test('E-Mail-Vorlagen: Sie-Ton, escaped, drei Sprachen, keine Gedankenstriche', 
   }
   const eigen = angebotMail({ ...v, nachricht: 'Hallo Frau Muster,\n\nwie besprochen.', betreff: 'Ihr Angebot\r\nBcc: x' });
   assert.equal(eigen.subject, 'Ihr Angebot Bcc: x');
-  assert.match(eigen.text, /^Hallo Frau Muster,\n\nwie besprochen\.\n\nMit freundlichen Grüßen\nMuster <GmbH>\n$/);
+  // Eigener Text ersetzt alles: kein zweiter Gruß
+  assert.match(eigen.text, /^Hallo Frau Muster,\n\nwie besprochen\.\n$/);
+  // Vorlage im Dialog ergibt unverändert gesendet dieselbe Mail wie ohne eigene Nachricht
+  const vorlageText = angebotVorlageText(v);
+  assert.match(vorlageText, /Mit freundlichen Grüßen\nMuster <GmbH>$/);
+  assert.equal(angebotMail({ ...v, nachricht: vorlageText }).text, de.text);
 });
 
 test('Adressprüfung', () => {

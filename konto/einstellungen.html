@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/einstellungen.css">
+  <link rel="stylesheet" href="/konto/css/umzug.css">
   <script type="module" src="/konto/js/einstellungen.js"></script>
   <script type="module" src="/konto/js/dialog-fokus.js"></script>
 </head>
@@ -49,15 +50,57 @@
       <section class="k-karte" aria-labelledby="titel">
         <div class="k-kartenkopf">
           <h1 class="k-titel" id="titel">Einstellungen</h1>
-          <p class="k-unter">Dein Konto und deine Daten.</p>
+          <p class="k-unter">Alles an einem Ort.</p>
         </div>
         <dl class="e-zeilen">
           <div class="e-zeile">
             <dt>E-Mail</dt>
             <dd id="konto-email">…</dd>
           </div>
+          <div class="e-zeile">
+            <dt>Firma</dt>
+            <dd><a class="k-link" href="/konto/willkommen.html#schritt=firma">Firmendaten bearbeiten</a></dd>
+          </div>
+          <div class="e-zeile">
+            <dt>Darstellung</dt>
+            <dd>
+              <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein e-thema" data-thema-knopf>
+                <span class="e-thema-dunkel">Dunkel einschalten</span><span class="e-thema-hell">Hell einschalten</span>
+              </button>
+            </dd>
+          </div>
         </dl>
       </section>
+
+      <details class="k-karte d-umzug" id="umzug-karte" data-schreibt hidden>
+        <summary class="d-umzug-kopf">
+          <span>
+            <span class="u-titel" id="umzug-titel">Daten mitbringen</span>
+            <span class="k-klein d-umzug-unter">Aus der Gratis-App oder als Kundenliste aus sevdesk, Lexware und anderen Programmen.</span>
+          </span>
+          <svg class="k-ikon d-umzug-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="u-umzug">
+          <div class="u-schritt">
+            <h3 class="u-untertitel">Sicherung der Gratis-App</h3>
+            <p class="k-klein">Die JSON-Datei aus „Einstellungen“ → „Sicherung herunterladen“. Vorhandenes bleibt unverändert.</p>
+            <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
+              <input type="file" id="sicherung-datei" accept=".json,application/json" class="k-nur-sr">
+              Sicherung wählen
+            </label>
+            <div class="u-ergebnis" id="sicherung-ergebnis" aria-live="polite"></div>
+          </div>
+          <div class="u-schritt">
+            <h3 class="u-untertitel">Kunden als CSV</h3>
+            <p class="k-klein">Export aus sevdesk, Lexware oder eine eigene Tabelle mit Kopfzeile.</p>
+            <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
+              <input type="file" id="csv-datei" accept=".csv,text/csv,text/plain" class="k-nur-sr">
+              CSV wählen
+            </label>
+            <div class="u-ergebnis" id="csv-ergebnis" aria-live="polite"></div>
+          </div>
+        </div>
+      </details>
 
       <section class="k-karte" aria-labelledby="export-titel">
         <div class="e-kopf">

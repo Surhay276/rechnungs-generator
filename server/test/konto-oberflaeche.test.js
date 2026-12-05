@@ -339,14 +339,13 @@ test('Nach dem Login: Modus-Knopf (Mond/Sonne) im Kopf, schon im HTML (kein Spri
   assert.match(js, /closest\('\[data-thema-knopf\]'\)/);
 });
 
-test('Navigation: Modus im Blatt „Mehr“, wenn der Kopf auf 280 px zu eng ist', () => {
+test('Darstellung nur unter Einstellungen: kein Modus-Knopf in Kopf oder Blatt „Mehr“', () => {
   const js = lies(join(KONTO, 'js', 'navigation.js'));
-  assert.match(js, /function themaZeile\(\)/);
-  assert.match(js, /'data-thema-knopf': true/);
-  assert.match(js, /themaZeile\(\),\n\s*kontoZeile\('k-nav-abmelden-blatt'\)/);
+  assert.doesNotMatch(js, /themaZeile|data-thema-knopf/);
+  assert.match(js, /\{ id: 'einstellungen', text: 'Einstellungen', href: '\/konto\/einstellungen\.html', stb: true \}/);
   const css = lies(join(KONTO, 'css', 'navigation.css'));
-  assert.match(css, /@media \(max-width: 360px\) \{[^}]*\.k-seite--nav \.k-kopf-thema \{ display: none; \}/);
-  assert.match(css, /\.k-nav-blatt \.k-nav-thema \{ display: flex; \}/);
+  assert.match(css, /\.k-seite--nav \.k-kopf-thema \{ display: none; \}/);
+  assert.match(lies(join(KONTO, 'einstellungen.html')), /class="k-knopf k-knopf--zweit k-knopf--klein e-thema" data-thema-knopf/);
 });
 
 test('Konto-Kopf: Marke ohne Namen unter 420 px, Firmenwahl mit Ellipse und Mindestbreite', () => {
@@ -362,7 +361,9 @@ test('Seitengerüst gegen Layout-Sprünge: Kopf fest hoch, Fußzeile unter dem s
   const css = lies(join(KONTO, 'css', 'navigation.css'));
   assert.match(css, /\.k-seite--nav \.k-kopf-aktionen \{ min-height: 36px; flex: 1 1 auto; justify-content: flex-end; \}/);
   assert.match(css, /\.k-seite--nav \.k-kopf-aktionen \{ min-height: 44px; \}/);
-  assert.match(css, /\.k-seite--nav \.k-haupt \{ min-height: calc\(100dvh - var\(--k-kopf-hoehe\)\); \}/);
+  // svh statt dvh: ändert sich beim Scrollen nicht, die Tab-Leiste bleibt ruhig
+  assert.match(css, /\.k-seite--nav \.k-haupt \{ min-height: calc\(100svh - var\(--k-kopf-hoehe\)\); \}/);
+  assert.doesNotMatch(css, /backdrop-filter:/);
   assert.match(css, /\.k-nav-email \{ min-height: 20px; \}/);
   assert.doesNotMatch(css, /\.k-nav-email:empty \{ display: none; \}/);
   // Einrichtungs-Karte: Platzhalter nur, wenn sie auf diesem Gerät zuletzt sichtbar war

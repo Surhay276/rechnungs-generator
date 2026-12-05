@@ -75,10 +75,12 @@ function behandleFehler(err, praefix) {
 // ---------- Senden ----------
 const senden = { r: null, ampel: null, lauf: 0 };
 
+// Die Prüfung läuft still im Hintergrund. Sichtbar wird sie nur, wenn Pflichtangaben fehlen und Senden deshalb nicht geht.
 function zeigeAmpel(ampel) {
   senden.ampel = ampel;
   const box = $('ampel');
   box.dataset.stufe = ampel ? ampel.stufe : 'laeuft';
+  box.hidden = ampel?.stufe !== 'rot';
   if (!ampel) {
     $('ampel-titel').textContent = 'Wird geprüft …';
     $('ampel-unter').textContent = '';

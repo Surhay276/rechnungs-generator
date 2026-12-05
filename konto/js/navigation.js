@@ -31,6 +31,7 @@ const IKON = {
   schliessen: ['M18 6 6 18', 'M6 6l12 12'],
   mond: ['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z'],
   sonne: [[12, 12, 4], 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
+  einstellungen: [[12, 12, 3], 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'],
 };
 
 // stb: auch für Steuerberater sichtbar
@@ -45,6 +46,8 @@ const ABLAGE = [
   { id: 'archiv', text: 'Archiv', href: '/konto/archiv.html', stb: true },
   { id: 'export', text: 'Export', href: '/konto/export.html', stb: true },
   { id: 'team', text: 'Team', href: '/konto/team.html', stb: false },
+  // Ein Ort für alles, was man selten braucht: Darstellung, Daten mitbringen, Daten herunterladen, Konto löschen
+  { id: 'einstellungen', text: 'Einstellungen', href: '/konto/einstellungen.html', stb: true },
 ];
 const ALLE = [...BEREICHE, ...ABLAGE];
 // Tabs unten auf dem Handy; der Rest steckt im Blatt „Mehr“ (Angebote dort zuerst)
@@ -138,19 +141,6 @@ function kontoZeile(id) {
   return el('div', { klasse: 'k-nav-konto' }, [email, knopf]);
 }
 
-/** Hell/Dunkel im Blatt „Mehr“: auf sehr schmalen Bildschirmen statt des Knopfs im Kopf. thema.js schaltet ihn um. */
-function themaZeile() {
-  const dunkel = document.documentElement.dataset.theme === 'dark';
-  const text = dunkel ? 'Helles Design einschalten' : 'Dunkles Design einschalten';
-  return el('button', {
-    type: 'button', klasse: 'k-nav-abmelden k-nav-thema', 'data-thema-knopf': true, 'aria-label': text, title: text,
-  }, [
-    ikon('mond', 'k-ikon k-thema-mond'), ikon('sonne', 'k-ikon k-thema-sonne'),
-    el('span', { klasse: 'k-nav-thema-dunkel', text: 'Dunkles Design' }),
-    el('span', { klasse: 'k-nav-thema-hell', text: 'Helles Design' }),
-  ]);
-}
-
 function baueLeiste(aktiv, slot) {
   const neu = el('a', { klasse: 'k-knopf k-knopf--block k-nav-neu', href: '/?neu=rechnung', 'data-schreibt': true }, [ikon('plus'), el('span', { text: 'Neue Rechnung' })]);
   return el('div', { klasse: 'k-nav-leiste' }, [
@@ -196,7 +186,6 @@ function baueBlatt(aktiv) {
       if (TABS.includes(b.id)) a.setAttribute('data-nur-stb', '');
       return el('li', {}, [a]);
     })),
-    themaZeile(),
     kontoZeile('k-nav-abmelden-blatt'),
   ]);
   const dlg = el('dialog', { klasse: 'k-nav-blatt', id: 'k-nav-blatt', 'aria-labelledby': 'k-nav-blatt-titel' }, [innen]);
@@ -248,10 +237,11 @@ function verdrahteBlatt() {
   matchMedia(BREIT).addEventListener('change', (e) => { if (e.matches && blatt.open) blatt.close(); });
 }
 
-// Der Platz für die Sicherung wandert: Desktop in die Seitenleiste, Handy oben ins Blatt
+// Die Sicherung steht nur in der Seitenleiste (Desktop). Auf dem Handy bleibt das Blatt „Mehr“ eine reine
+// Liste von Bereichen; die Zahl steht ohnehin auf der Übersicht.
 function platziereSlot() {
-  const { slot, leiste, blatt } = teile;
-  const ziel = matchMedia(BREIT).matches ? leiste.querySelector('.k-nav-unten') : blatt.querySelector('.k-nav-blatt-slot');
+  const { slot, leiste } = teile;
+  const ziel = leiste.querySelector('.k-nav-unten');
   if (slot.parentElement !== ziel) ziel.prepend(slot);
 }
 

@@ -39,16 +39,24 @@ const einzeilig = (s) => String(s ?? '').replace(/[\r\n]+/g, ' ').trim();
  *           betreff?: string, nachricht?: string }} v  Datumsangaben schon formatiert (TT.MM.JJJJ)
  * @returns {{ subject: string, text: string, html: string }}
  */
+const standardAbsaetze = (t, werte, firma) => [t.anrede, t.text(werte), t.frage, `${t.gruss}\n${firma}`];
+
+/** Text zum Bearbeiten im Versand-Dialog: genau das, was ohne eigene Nachricht in der Mail stünde. */
+export function angebotVorlageText(v) {
+  const t = TEXTE[SPRACHEN.includes(v.sprache) ? v.sprache : 'de'];
+  const firma = einzeilig(v.firma) || 'Saldwell';
+  return standardAbsaetze(t, { ...v, firma, nummer: einzeilig(v.nummer) || '-' }, firma).join('\n\n');
+}
+
 export function angebotMail(v) {
   const t = TEXTE[SPRACHEN.includes(v.sprache) ? v.sprache : 'de'];
   const firma = einzeilig(v.firma) || 'Saldwell';
   const werte = { ...v, firma, nummer: einzeilig(v.nummer) || '-' };
   const subject = (einzeilig(v.betreff) || t.betreff(werte)).slice(0, 250);
-  // Eigene Nachricht ersetzt den Standardtext, Gruß und Firma kommen immer dazu
+  // Eigene Nachricht ersetzt den ganzen Text (der Dialog füllt die Vorlage samt Gruß vor, siehe angebotVorlageText)
   const absaetze = typeof v.nachricht === 'string' && v.nachricht.trim()
     ? v.nachricht.trim().split(/\r?\n\s*\r?\n/)
-    : [t.anrede, t.text(werte), t.frage];
-  absaetze.push(`${t.gruss}\n${firma}`);
+    : standardAbsaetze(t, werte, firma);
   const text = `${absaetze.join('\n\n')}\n`;
   const html = '<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1d2939">'
     + absaetze.map((a) => `<p>${escapeHtml(a).replace(/\r?\n/g, '<br>')}</p>`).join('')

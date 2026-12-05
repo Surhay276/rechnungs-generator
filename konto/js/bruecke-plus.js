@@ -1,5 +1,5 @@
 // Cloud-Brücke, Phase F: Knöpfe im Editor der Gratis-App (nur angemeldet, nur über die Brücke).
-//   „Als Angebot speichern“, „Als wiederkehrende Rechnung“, kleine Prüf-Ampel und Angebote im Editor.
+//   „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und Angebote im Editor.
 // Die Gratis-App (web/) bleibt unverändert: Alles hier hängt sich nur an vorhandene Elemente
 // (.topbar-actions, .topbar, data-field …) und nutzt deren Klassen (icon-btn, btn, modal, field, input, info-btn).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
@@ -7,8 +7,8 @@ import { ApiFehler } from './api.js';
 import { STORE_KEY, ID_MUSTER, inhaltsHash, istLeererEntwurf } from './sync-logik.js';
 import {
   ROUTEN, mapAngebotDetail, mapAngebotsListe, versionAus, naechsteAngebotsnummer, alsAngebotDaten, heuteBerlin,
-  INTERVALLE, MODI, PLATZHALTER_TIPP, serieZuBody, pruefeSerie, platzhalterVorschau, mapAmpel, ampelZuBody,
-  AMPEL_TEXT, feldZiel, planHinweis, fehlerText,
+  INTERVALLE, MODI, PLATZHALTER_TIPP, serieZuBody, pruefeSerie, platzhalterVorschau,
+  planHinweis, fehlerText,
 } from './angebote-felder.js';
 import {
   REGISTER_KEY, ladeRegister, leeresRegister, ohneAngebote, offenesAngebot, fuegeAngebotEin, angebotAenderungen,
@@ -17,7 +17,6 @@ import {
 } from './angebote-editor.js';
 import { setzeAngebotModus, ladeAngebotPdf } from './angebot-modus.js';
 
-const AMPEL_PAUSE_MS = 1500;
 const BLICK_MS = 700;
 
 let register = leeresRegister();
@@ -264,7 +263,7 @@ function aktuelleRechnung() {
   return { store, inv: store.invoices.find((i) => i.id === store.currentId) ?? null };
 }
 
-// ---------- Schwebende Fenster (Menü, Ampel) ----------
+// ---------- Schwebende Fenster (Menü) ----------
 let offen = null; // { knopf, fenster }
 function schliesseFenster(fokusZurueck = false) {
   if (!offen) return;
@@ -301,7 +300,7 @@ function beobachteFenster() {
 /** Pfeiltasten in einer Liste von Knöpfen/Links. */
 function pfeilTasten(fenster) {
   fenster.addEventListener('keydown', (e) => {
-    const punkte = [...fenster.querySelectorAll('[role="menuitem"], .sw-ampel-punkt')].filter((p) => !p.hidden && !p.closest('[hidden]'));
+    const punkte = [...fenster.querySelectorAll('[role="menuitem"]')].filter((p) => !p.hidden && !p.closest('[hidden]'));
     const i = punkte.indexOf(document.activeElement);
     if (e.key === 'ArrowDown') { e.preventDefault(); punkte[(i + 1) % punkte.length]?.focus(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); punkte[(i - 1 + punkte.length) % punkte.length]?.focus(); }
@@ -493,133 +492,6 @@ async function serieAnlegen() {
   }
 }
 
-// ---------- Prüf-Ampel ----------
-let ampelKnopf = null;
-let ampelText = null;
-let ampelFenster = null;
-let ampelTimer;
-let ampelHash = null;
-let ampelLaeuft = 0;
-let ampelAus = false;
-let ampelAngebot = false; // offenes Angebot im Editor: Beschriftungen sagen „Angebot“
-let ampelStand = null; // [stufe, ergebnis] der letzten Anzeige
-const ampelDoku = () => (ampelAngebot ? 'des Angebots' : 'der Rechnung');
-
-function baueAmpel() {
-  ampelText = el('span', { klasse: 'sw-ampel-text', text: 'Prüfung' });
-  ampelKnopf = el('button', {
-    type: 'button', klasse: 'icon-btn sw-ampel', id: 'sw-ampel', 'data-stufe': 'laeuft',
-    'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'sw-ampel-fenster', title: `Prüfung ${ampelDoku()}`,
-  }, [el('span', { klasse: 'sw-ampel-punkt', 'aria-hidden': 'true' }), ampelText]);
-  ampelKnopf.setAttribute('aria-label', `Prüfung ${ampelDoku()}: wird geprüft`);
-  ampelFenster = el('div', { klasse: 'sw-fenster sw-ampel-fenster', id: 'sw-ampel-fenster', role: 'dialog', 'aria-labelledby': 'sw-ampel-titel', hidden: true });
-  pfeilTasten(ampelFenster);
-  ampelKnopf.addEventListener('click', () => oeffneFenster(ampelKnopf, ampelFenster, ampelFenster.querySelector('.sw-ampel-punkt-knopf, .sw-ampel-schliessen')));
-  document.body.append(ampelFenster);
-  return ampelKnopf;
-}
-
-function zeigeAmpel(stufe, ergebnis = null) {
-  ampelStand = [stufe, ergebnis];
-  const anzahl = ergebnis?.punkte.length ?? 0;
-  const kurz = stufe === 'rot' ? (anzahl === 1 ? '1 Pflichtangabe' : `${anzahl} Punkte`)
-    : stufe === 'gelb' ? (anzahl === 1 ? '1 Hinweis' : `${anzahl} Hinweise`)
-      : stufe === 'gruen' ? 'Alles gut' : stufe === 'laeuft' ? 'Prüfung' : 'Prüfung';
-  ampelKnopf.dataset.stufe = stufe;
-  ampelText.textContent = kurz;
-  const lang = ergebnis?.titel || AMPEL_TEXT[stufe] || 'wird geprüft';
-  ampelKnopf.setAttribute('aria-label', `Prüfung ${ampelDoku()}: ${lang}`);
-  ampelKnopf.title = `Prüfung: ${lang}`;
-
-  const schliessen = el('button', { type: 'button', klasse: 'icon-btn sw-ampel-schliessen', 'aria-label': 'Schließen', title: 'Schließen' }, [ikon('x')]);
-  schliessen.addEventListener('click', () => schliesseFenster(true));
-  const kopf = el('div', { klasse: 'sw-ampel-kopf' }, [
-    el('span', { klasse: 'sw-ampel-punkt', 'data-stufe': stufe, 'aria-hidden': 'true' }),
-    el('h2', { id: 'sw-ampel-titel', text: lang }),
-    schliessen,
-  ]);
-  let inhalt;
-  if (stufe === 'leer') inhalt = el('p', { klasse: 'sw-ampel-leer', text: `Sobald Kunde und Leistungen drin sind, prüft Saldwell ${ampelAngebot ? 'das Angebot' : 'die Rechnung'} hier mit.` });
-  else if (stufe === 'fehler') inhalt = el('p', { klasse: 'sw-ampel-leer', text: ampelAus ? 'Die Prüfung kommt bald.' : 'Gerade nicht erreichbar. Saldwell versucht es gleich noch einmal.' });
-  else if (stufe === 'laeuft') inhalt = el('p', { klasse: 'sw-ampel-leer', text: 'Einen Moment …' });
-  else if (!anzahl) inhalt = el('p', { klasse: 'sw-ampel-leer', text: ampelAngebot ? 'Alle Pflichtangaben sind da.' : 'Alle Pflichtangaben sind da. Die E-Rechnung passt.' });
-  else {
-    inhalt = el('ul', { klasse: 'sw-ampel-liste' }, ergebnis.punkte.map((p) => {
-      const ziel = feldZiel(p.feld);
-      const kinder = [
-        el('span', { klasse: 'sw-ampel-punkt', 'data-stufe': p.stufe, 'aria-hidden': 'true' }),
-        el('span', { klasse: 'sw-ampel-punkt-text' }, [
-          el('strong', { text: p.titel }),
-          p.erklaerung ? el('span', { text: p.erklaerung }) : null,
-          p.regel ? el('small', { text: p.regel }) : null,
-        ]),
-      ];
-      if (!ziel) return el('li', {}, [el('div', { klasse: 'sw-ampel-punkt-knopf' }, kinder)]);
-      const k = el('button', { type: 'button', klasse: 'sw-ampel-punkt-knopf', title: 'Zum Feld springen' }, kinder);
-      k.addEventListener('click', () => { schliesseFenster(); springeZuFeld(ziel); });
-      return el('li', {}, [k]);
-    }));
-  }
-  ampelFenster.replaceChildren(kopf, inhalt);
-  if (offen?.fenster === ampelFenster) platziere(ampelKnopf, ampelFenster);
-}
-
-async function pruefeJetzt() {
-  const { inv } = aktuelleRechnung();
-  if (!inv || istLeererEntwurf(inv)) { zeigeAmpel('leer'); return; }
-  const nr = ++ampelLaeuft;
-  try {
-    const ergebnis = mapAmpel(await api('POST', ROUTEN.ampel, ampelZuBody(inv)));
-    if (nr !== ampelLaeuft) return; // inzwischen neuer Stand
-    zeigeAmpel(ergebnis.stufe, ergebnis);
-  } catch (err) {
-    if (nr !== ampelLaeuft) return;
-    if (err instanceof ApiFehler && (err.status === 401 || err.status === 403)) { ampelKnopf.hidden = true; return; }
-    if (err instanceof ApiFehler && err.status === 404) ampelAus = true; // Route fehlt noch
-    ampelHash = null; // beim nächsten Blick erneut versuchen
-    zeigeAmpel('fehler');
-  }
-}
-
-function planeAmpel(hash) {
-  if (hash === ampelHash || ampelAus) return;
-  ampelHash = hash;
-  clearTimeout(ampelTimer);
-  ampelTimer = setTimeout(pruefeJetzt, AMPEL_PAUSE_MS);
-}
-
-// ---------- Zum Feld springen ----------
-const warte = (ms) => new Promise((r) => setTimeout(r, ms));
-async function springeZuFeld(ziel) {
-  let eingabe = null;
-  if (ziel.art === 'einstellungen') {
-    document.getElementById('open-settings')?.click();
-    await warte(320);
-    eingabe = document.querySelector(`[data-setting="${CSS.escape(ziel.pfad)}"]`);
-  } else {
-    if (document.querySelector('.layout')?.dataset.view === 'preview') document.querySelector('.tab[data-view="edit"]')?.click();
-    if (ziel.art === 'position') {
-      document.querySelector('.step[data-step="2"]')?.click();
-      await warte(30);
-      const karte = document.querySelector(`.item[data-index="${ziel.index}"]`);
-      if (karte?.classList.contains('is-collapsed')) { karte.querySelector('.item-toggle')?.click(); await warte(30); }
-      const frisch = document.querySelector(`.item[data-index="${ziel.index}"]`);
-      eingabe = frisch?.querySelector(`[data-key="${CSS.escape(ziel.schluessel)}"]`) ?? frisch?.querySelector('[data-key="description"]');
-    } else {
-      eingabe = ziel.art === 'anker' ? document.querySelector(ziel.selektor) : document.querySelector(`[data-field="${CSS.escape(ziel.pfad)}"]`);
-      const schritt = eingabe?.closest('.step-panel')?.dataset.panel;
-      if (schritt) { document.querySelector(`.step[data-step="${CSS.escape(schritt)}"]`)?.click(); await warte(30); }
-    }
-  }
-  if (!eingabe) return;
-  eingabe.closest('details')?.setAttribute('open', '');
-  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  eingabe.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'center' });
-  eingabe.focus({ preventScroll: true });
-  eingabe.classList.add('sw-gesucht');
-  setTimeout(() => eingabe.classList.remove('sw-gesucht'), 1600);
-}
-
 // ---------- Angebot im Editor ----------
 let modusLeiste = null;
 let pdfLaeuft = false;
@@ -641,14 +513,8 @@ async function angebotAlsPdf(id) {
   }
 }
 
-/** Angebots-Modus an oder aus: Ampel und Ordner-Knopf der App sagen dann „Angebot“ bzw. „Dokumente“. */
+/** Angebots-Modus an oder aus: Ordner-Knopf der App sagen dann „Angebot“ bzw. „Dokumente“. */
 function beschrifteFuerAngebot(an) {
-  if (ampelAngebot !== an) {
-    ampelAngebot = an;
-    const offen = ampelKnopf?.getAttribute('aria-expanded') === 'true';
-    if (ampelStand && !offen) zeigeAmpel(...ampelStand);
-    else if (ampelKnopf) ampelKnopf.setAttribute('aria-label', `Prüfung ${ampelDoku()}: ${ampelText?.textContent ?? ''}`);
-  }
   beschrifteArchiv(an);
 }
 
@@ -748,7 +614,7 @@ async function angebotSchliessen(knopf) {
 
 // ---------- Start ----------
 /**
- * Baut die Knöpfe in den Editor ein und beobachtet den Speicherstand (Ampel, Angebots-Modus).
+ * Baut die Knöpfe in den Editor ein und beobachtet den Speicherstand (Angebots-Modus).
  * @param {{ api, leseStore: () => {text, store}, gemerkt: () => object }} opts
  */
 export function startePlus({ api: apiFn, leseStore, gemerkt }) {
@@ -757,7 +623,7 @@ export function startePlus({ api: apiFn, leseStore, gemerkt }) {
   gemerktFn = gemerkt;
   const leiste = document.querySelector('.topbar-actions');
   if (!leiste || document.getElementById('sw-mehr')) return;
-  leiste.prepend(baueAmpel(), baueMenue());
+  leiste.prepend(baueMenue());
   beobachteFenster();
 
   // /?neu=serie: den frischen Entwurf als Vorlage der neuen Serie merken (übersteht ein Neuladen)
@@ -773,9 +639,7 @@ export function startePlus({ api: apiFn, leseStore, gemerkt }) {
     const angebotOffen = offenesAngebot(store, register);
     zeigeAngebotModus(angebotOffen, inv);
     zeigeSerienModus(!angebotOffen && inv && inv.id === serienEntwurf() && inv.status === 'entwurf');
-    planeAmpel(inv ? `${inv.id}:${inhaltsHash(inv)}` : null);
   };
-  zeigeAmpel('laeuft');
   blick();
   setInterval(blick, BLICK_MS);
   if (offeneMeldung) { zeigeMeldung(offeneMeldung.text, offeneMeldung.link, 10000); offeneMeldung = null; }

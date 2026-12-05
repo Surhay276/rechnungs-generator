@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   gastSchritte, leseFlag, schreibeGastFlag, TEXTE,
-  ersterExportOffen, merkeErstenExport, kontoBekannt, sitzungAngekuendigt, erfolgsZusatz, mitBruecke,
+  ersterExportOffen, merkeErstenExport, kontoBekannt, sitzungAngekuendigt, erfolgsZusatz, mitBruecke, willkommenZeigen, hatZustimmung,
 } from '../web/js/onboarding.js';
 import { ONBOARDING_KEY as FLAG_KEY } from '../shared/speicher-schluessel.js';
 
@@ -114,4 +114,23 @@ test('direktAuftrag erkennt Aufträge aus der Adresse', async () => {
   assert.equal(direktAuftrag('?kunde=abc'), true);
   assert.equal(direktAuftrag(''), false);
   assert.equal(direktAuftrag('?x=1'), false);
+});
+
+test('Willkommensseite: ohne Zustimmung immer, mit Zustimmung nur am Server einmal pro Sitzung', () => {
+  const basis = { konto: false, zustimmung: false, bruecke: false, sitzungGesehen: false, auftrag: false };
+  assert.equal(willkommenZeigen(basis), true);
+  assert.equal(willkommenZeigen({ ...basis, auftrag: true }), true, 'Zustimmung lässt sich nicht per Link umgehen');
+  assert.equal(willkommenZeigen({ ...basis, konto: true }), false);
+  const zu = { ...basis, zustimmung: true };
+  assert.equal(willkommenZeigen(zu), false, 'statische App: nach Zustimmung nicht mehr');
+  assert.equal(willkommenZeigen({ ...zu, bruecke: true }), true, 'am Server: Frage nach dem Konto');
+  assert.equal(willkommenZeigen({ ...zu, bruecke: true, sitzungGesehen: true }), false);
+  assert.equal(willkommenZeigen({ ...zu, bruecke: true, auftrag: true }), false);
+});
+
+test('Zustimmung zur Datenschutzerklärung steht im Merker', () => {
+  const s = speicher();
+  assert.equal(hatZustimmung(s), false);
+  schreibeGastFlag({ datenschutz: '2026-12-05T06:00:00.000Z' }, s);
+  assert.equal(hatZustimmung(s), true);
 });

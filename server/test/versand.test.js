@@ -168,12 +168,26 @@ test('Vorlage: Empfänger, Betreff und Text im Sie-Ton', () => {
   assert.doesNotMatch(v.text + v.html + v.betreff, /[–—]/, 'keine Gedankenstriche');
 });
 
+test('Vorlage: Nachricht ist vorbefüllt, Senden mit unverändertem Text ergibt dieselbe Mail ohne Doppelung', () => {
+  const v = vorlage(abgeschlossen(), sampleSettings());
+  assert.match(v.nachricht, /^Guten Tag,\n\nanbei erhalten Sie/);
+  assert.match(v.nachricht, /Mit freundlichen Grüßen\nMax Mustermann Webdesign$/);
+  assert.doesNotMatch(v.nachricht, /ZUGFeRD|Saldwell\./);
+  const m = rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), nachricht: v.nachricht, anhang: 'pdf' });
+  assert.equal(m.text.match(/Mit freundlichen Grüßen/g).length, 1);
+  assert.equal(m.text.match(/Guten Tag/g).length, 1);
+});
+
 test('E-Mail: eigene Nachricht wird escaped, Sprachen en und tr', () => {
   const m = rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), nachricht: 'Danke <b>sehr</b> & bis bald\nZeile 2', anhang: 'pdf' });
   assert.match(m.text, /Danke <b>sehr<\/b> & bis bald\nZeile 2/);
   assert.match(m.html, /Danke &lt;b&gt;sehr&lt;\/b&gt; &amp; bis bald<br>Zeile 2/);
   assert.doesNotMatch(m.html, /<b>sehr/);
-  assert.match(m.text, /als PDF mit eingebetteter E-Rechnung \(ZUGFeRD\)\./);
+  // Eigener Text ersetzt die Vorlage: keine zweite Anrede, kein zweiter Gruß
+  assert.doesNotMatch(m.text, /anbei erhalten Sie|Mit freundlichen Grüßen/);
+  assert.match(m.text, /Versendet mit Saldwell\./);
+  const ohne = rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), anhang: 'pdf' });
+  assert.match(ohne.text, /als PDF mit eingebetteter E-Rechnung \(ZUGFeRD\)\./);
 
   const en = rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), sprache: 'en' });
   assert.equal(en.subject, 'Invoice RE-2026-0001 from Max Mustermann Webdesign');

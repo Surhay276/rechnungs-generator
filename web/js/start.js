@@ -71,7 +71,6 @@ export function initStart(app) {
     const stand = gast ? (mitServer() ? 'gast-server' : 'gast') : 'konto';
     if (stand === hinweisStand) return;
     hinweisStand = stand;
-    $('#start-hinweis').hidden = !gast;
     const zeile = $('#start-konto');
     if (gast && mitServer()) {
       zeile.replaceChildren('Zahlungen verfolgen, erinnern und in der Cloud sichern: mit einem ',
@@ -91,15 +90,6 @@ export function initStart(app) {
     renderSchritte();
   }
 
-  $('#start-sichern').replaceChildren(el('button', {
-    type: 'button', className: 'link-btn', textContent: 'Sicherung herunterladen',
-    onclick: () => {
-      app.openSettings();
-      const knopf = $('#backup-export');
-      knopf?.scrollIntoView({ block: 'center' });
-      knopf?.focus();
-    },
-  }));
 
   // Einrichtungsschritte aus onboarding.js. Synchron (das Modul lädt app.js ohnehin), damit die Karte
   // schon beim ersten Zeichnen steht und nichts darunter nach unten springt.
