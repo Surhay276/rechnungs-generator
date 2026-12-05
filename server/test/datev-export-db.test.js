@@ -33,6 +33,11 @@ const konten = new Map();
 const firmen = [];
 const nutzer = [];
 
+// Zahlungen über inTransaktion eintragen: andere DB-Testdateien laufen parallel und räumen
+// invoice_payments auf. Ein direktes INSERT kann dabei in einen Deadlock laufen (Lückensperren);
+// inTransaktion nutzt READ COMMITTED und versucht es bei Deadlock erneut, wie der App-Code.
+const zahlungEintragen = (sql, werte) => inTransaktion(pool, (conn) => conn.query(sql, werte));
+
 before(async () => {
   if (SKIP) return;
   pool = createPool(env, { connectionLimit: 6 });
@@ -272,7 +277,7 @@ dbTest('Debitor je Kunde: fortlaufend ab 10000, stabil über mehrere Exporte, Za
   const kundeB = { name: 'Bernd Bauer', country: 'DE' };
   const r1 = await f.rechnung({ date: '2026-11-02', customer: kundeA });
   await f.rechnung({ date: '2026-11-03', customer: kundeB });
-  await pool.query('INSERT INTO invoice_payments (id, company_id, invoice_id, amount_cents, paid_on, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+  await zahlungEintragen('INSERT INTO invoice_payments (id, company_id, invoice_id, amount_cents, paid_on, created_by) VALUES (?, ?, ?, ?, ?, ?)',
     [ulid(), f.companyId, r1.id, 11900, '2026-11-15', f.userId]);
 
   const erst = await f.anfrage('GET', '/api/datev/export?von=2026-11-01&bis=2026-11-30&art=buchungen');
@@ -336,7 +341,7 @@ dbTest('Beispiel-Export (optional als Datei)', async () => {
   await f.rechnung({ date: '2026-11-20', number: 'ST-2026-0001', kind: 'storno', paymentDays: 0, reference: { number: 'RE-2026-0101', date: '2026-11-03' },
     customer: { name: 'Café Süß & Söhne', street: 'Königsallee 7', zip: '40212', city: 'Düsseldorf', country: 'DE' },
     items: [{ description: 'Lieferung', quantity: '1', unitPrice: '30,00', unit: 'LS', taxType: 'S19' }] });
-  await pool.query('INSERT INTO invoice_payments (id, company_id, invoice_id, amount_cents, paid_on, created_by) VALUES (?, ?, ?, ?, ?, ?)',
+  await zahlungEintragen('INSERT INTO invoice_payments (id, company_id, invoice_id, amount_cents, paid_on, created_by) VALUES (?, ?, ?, ?, ?, ?)',
     [ulid(), f.companyId, a.id, 10700, '2026-11-25', f.userId]);
   const r = await f.anfrage('GET', '/api/datev/export?von=2026-11-01&bis=2026-11-30');
   assert.equal(r.statusCode, 200, r.body);
