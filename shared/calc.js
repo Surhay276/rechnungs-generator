@@ -6,11 +6,11 @@
  * - Netto- oder Bruttopreise: Bei Bruttopreisen wird die Steuer aus dem Bruttobetrag herausgerechnet,
  *   der Rechnungsbetrag ist dann genau die Summe der eingegebenen Preise (99,99 € bleiben 99,99 €).
  */
-import { toCents, toPriceUnits, toQuantityUnits, toPercent, roundDiv, roundDivInt, isEmptyNumber, LIMITS, PRICE_SCALE } from './money.js?v=44';
+import { toCents, toPriceUnits, toQuantityUnits, toPercent, roundDiv, roundDivInt, isEmptyNumber, LIMITS, PRICE_SCALE } from './money.js?v=45';
 
 const TOO_HIGH = 'Der Rechnungsbetrag ist zu hoch (höchstens knapp 1 Mrd. €).';
-import { taxTypeOf } from './tax.js?v=44';
-import { addDays, isValidIsoDate } from './dates.js?v=44';
+import { taxTypeOf } from './tax.js?v=45';
+import { addDays, isValidIsoDate } from './dates.js?v=45';
 
 /** Rabattbetrag in Cent für eine Basis: als Prozent oder fester Betrag, nie mehr als die Basis. Vorzeichen folgt der Basis. */
 export function discountCents(baseCents, discount) {
