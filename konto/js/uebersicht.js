@@ -2,7 +2,7 @@
 // letzte Rechnungen und Umzug. Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
-import { ich, backupSlot } from './navigation.js';
+import { ich, zeigeBackupMini } from './navigation.js';
 import {
   planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
   zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText, ohneSchritteText,
@@ -174,16 +174,7 @@ function zeigeBackup(d, nurLesen) {
   }
 
   // Kleine Anzeige unten in der Navigation (am Handy oben im Mehr-Blatt)
-  try {
-    const slot = backupSlot();
-    const mini = el('span', { klasse: 'd-mini-balken' }, [el('span', { klasse: 'd-mini-fuellung', style: `width:${t.prozent}%` })]);
-    slot.replaceChildren(el('a', { klasse: 'd-mini', href: '/konto/archiv.html' }, [
-      el('span', { klasse: 'd-mini-titel', text: 'Cloud-Backup' }),
-      el('span', { klasse: 'd-mini-zahl', text: `${zahl(t.genutzt)} von ${zahl(t.grenze)} diesen Monat` }),
-      mini,
-    ]));
-    slot.hidden = false;
-  } catch { /* ohne Navigation weiter */ }
+  try { zeigeBackupMini({ erstellt: t.genutzt, grenze: t.grenze }); } catch { /* ohne Navigation weiter */ }
 }
 
 // ---------- Letzte Rechnungen ----------

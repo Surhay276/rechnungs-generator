@@ -72,7 +72,7 @@ test('navigation.js: Rollen, Blatt, Abmelden und Schnittstelle', () => {
   assert.match(NAV_JS, /localStorage\.removeItem\('saldwell-archiv-hochgeladen'\)/);
   assert.match(NAV_JS, /location\.replace\('\/konto\/anmelden\.html'\)/);
   assert.match(NAV_JS, /id: 'nav-backup'/);
-  for (const name of ['ich', 'backupSlot', 'abmelden', 'aktiverBereich', 'baueNavigation']) {
+  for (const name of ['ich', 'backupSlot', 'zeigeBackupMini', 'abmelden', 'aktiverBereich', 'baueNavigation']) {
     assert.match(NAV_JS, new RegExp(`export (?:async )?function ${name}\\(`), name);
   }
   // Steuerberater: Angebote, Serien und Team sind ausgeblendet
