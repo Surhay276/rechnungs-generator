@@ -856,6 +856,8 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
   .wk-haken .icon { animation: wk-haken .25s var(--ease) .05s both; }
   @keyframes wk-rein { from { opacity: 0; transform: translateX(12px); } }
   @keyframes wk-haken { from { opacity: 0; transform: scale(.4); } }
+}
+
 /* ---------- Startseite ---------- */
 /* boot.js setzt html.view-start vor dem ersten Zeichnen: Editor, Schritte und Summenleiste ausblenden */
 .start-marke { display: none; }
@@ -873,15 +875,18 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-kopf h2 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 .start-satz { margin-top: 4px; color: var(--text-3); font-size: 15px; }
 .start-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
+
 .start-kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .start-kachel {
   display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 16px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs);
+}
 .start-kachel-label { font-size: 13px; font-weight: 500; color: var(--text-3); }
 .start-kachel-wert { font-size: 22px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; overflow-wrap: anywhere; }
 .start-kachel-info { font-size: 12px; color: var(--text-3); }
 .start-konto { margin-top: 10px; padding: 0 4px; font-size: 13px; color: var(--text-3); }
 .start-konto a { color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
 .start-karte { padding: 8px 8px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
 .start-karte h3 { font-size: 15px; font-weight: 600; }
 .start-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px 12px; }
@@ -893,6 +898,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 16px;
   width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-md);
   background: none; text-align: left; cursor: pointer; transition: background-color .15s, transform .1s;
+}
 .start-zeile:hover { background: var(--surface-2); }
 .start-zeile:active { transform: scale(.99); }
 .start-zeile-haupt { display: flex; flex-direction: column; min-width: 0; }
@@ -903,20 +909,25 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-pill {
   justify-self: end; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap;
   background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+}
 .start-pill--storniert { color: var(--text-3); text-decoration: line-through; }
 .start-leer { padding: 8px 12px 12px; font-size: 14px; color: var(--text-3); }
+
 .start-schritt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; font-size: 14px; }
 .start-schritt-haken { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid var(--border-strong); }
 .start-schritt-haken .icon { width: 14px; height: 14px; stroke-width: 3; }
 .start-schritt.is-erledigt { color: var(--text-3); text-decoration: line-through; }
 .start-schritt.is-erledigt .start-schritt-haken { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .start-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .start-hinweis { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-xl); background: var(--surface-2); color: var(--text-2); font-size: 14px; }
 .start-hinweis-icon { color: var(--text-3); margin-top: 1px; }
 .start-hinweis p { margin: 0; }
 .start-hinweis .link-btn { display: inline; min-height: 0; padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
 .start-hinweis a { font-weight: 600; }
+
 /* Mikroanimationen: Kacheln und Zeilen nacheinander einblenden */
+@media (prefers-reduced-motion: no-preference) {
   .start.is-animiert .start-kopf, .start.is-animiert .start-kachel, .start.is-animiert .start-konto, .start.is-animiert .start-karte, .start.is-animiert .start-hinweis {
     animation: start-ein .2s var(--ease) both;
   }
@@ -932,9 +943,12 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   .start.is-animiert .start-liste li:first-child { animation-delay: 120ms; }
   .start.is-animiert #start-schritte, .start.is-animiert .start-hinweis { animation-delay: 160ms; }
   @keyframes start-ein { from { opacity: 0; transform: translateY(6px); } }
+}
+
 @media (max-width: 1100px) {
   html.view-start .topbar { grid-template-areas: "title actions"; }
   .start { padding: 24px 16px 8px; }
+}
 @media (max-width: 640px) {
   .start-kopf { align-items: stretch; flex-direction: column; margin-bottom: 16px; }
   .start-kopf h2 { font-size: 24px; }
@@ -948,16 +962,19 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   .start-zeile-betrag { grid-area: betrag; }
   .start-zeile-datum { grid-area: datum; }
   .start-pill { grid-area: pill; }
+}
 @media (max-width: 400px) {
   .start-kacheln { grid-template-columns: minmax(0, 1fr); }
   .start-kachel { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
   .start-kachel-info { flex-basis: 100%; }
   .start-btn .start-btn-text { display: none; }
   .start-btn { width: var(--tap); padding: 0; }
+}
 @media (max-width: 360px) {
   .start { padding: 16px 12px 8px; }
   .start-zeile { padding: 8px; column-gap: 10px; }
   .start-hinweis { padding: 12px; }
+}
 @media (pointer: coarse) {
   .start-zeile { min-height: 56px; }
   .start-schritt { min-height: 44px; }

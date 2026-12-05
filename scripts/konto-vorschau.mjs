@@ -43,6 +43,16 @@ export const STANDARD_STUBS = {
   },
   'POST /api/konto/abmelden': { ok: true },
   'GET /api/nutzung': { plan: 'free', monat: tag(0).slice(0, 7), erstellt: 2, grenze: 3, verbleibend: 1 },
+  'GET /api/konto/einrichtung': {
+    schritte: [
+      { key: 'uebernahme', erledigt: true, optional: false },
+      { key: 'firma', erledigt: true, optional: false },
+      { key: 'bezahlung', erledigt: false, optional: true },
+      { key: 'erste-rechnung', erledigt: false, optional: false },
+    ],
+    ausgeblendet: false,
+    fertig: false,
+  },
   'GET /api/dashboard': {
     monat: tag(0).slice(0, 7),
     naechsterReset: `${tag(0).slice(0, 7)}-01`.replace(/^(\d{4})-(\d{2})/, (_, j, m) => (m === '12' ? `${Number(j) + 1}-01` : `${j}-${String(Number(m) + 1).padStart(2, '0')}`)),
