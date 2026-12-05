@@ -15,7 +15,7 @@ import { CLIENT_ID_MUSTER, STATUS, istObjekt, kundenSpalten } from './spalten.js
 import * as repo from './repo.js';
 import { firmenNameAus } from '../einrichtung/schritte.js';
 import {
-  UPGRADE_URL, grenzeErreicht, konflikt, gesperrt, nichtGefunden, ungueltig, rechnungSpeichern,
+  UPGRADE_URL, grenzeErreicht, konflikt, gesperrt, nichtGefunden, ungueltig, rechnungSpeichern, STATUS_UNGUELTIG,
 } from './rechnung-speichern.js';
 
 export { UPGRADE_URL };
@@ -220,7 +220,7 @@ export async function datenPlugin(app, { pool, schreibDrossel = SCHREIB_DROSSEL 
     const clientId = clientIdAus(request);
     const data = datenAus(request.body, clientId);
     const version = versionAus(request.body);
-    if (!STATUS.includes(data.status)) throw ungueltig('Der Status muss "entwurf" oder "erstellt" sein.');
+    if (!STATUS.includes(data.status)) throw ungueltig(STATUS_UNGUELTIG);
     const companyId = firmaId(request);
     const userId = nutzerId(request);
     // Sperren, Grenzen, Speichern und Festschreibung: server/daten/rechnung-speichern.js

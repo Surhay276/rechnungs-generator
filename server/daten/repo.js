@@ -67,11 +67,15 @@ export async function firmenNameSetzen(conn, companyId, name) {
   await conn.query('UPDATE companies SET name = ? WHERE id = ?', [name, companyId]);
 }
 
-/** Abgeschlossene, in Saldwell erstellte Rechnungen im Zeitraum [von, bis). */
+/**
+ * Abgeschlossene, in Saldwell erstellte Rechnungen im Zeitraum [von, bis).
+ * Stornorechnungen zählen nicht: Wer eine falsche Rechnung korrigieren muss (§14c UStG),
+ * darf daran nicht durch die Monatsgrenze gehindert werden.
+ */
 export async function erstelltImZeitraum(conn, companyId, von, bis) {
   const [[z]] = await conn.query(
     `SELECT COUNT(*) AS n FROM invoices
-      WHERE company_id = ? AND source = 'app' AND status = 'erstellt'
+      WHERE company_id = ? AND source = 'app' AND status = 'erstellt' AND kind <> 'storno'
         AND finalized_at >= ? AND finalized_at < ?`,
     [companyId, von, bis],
   );

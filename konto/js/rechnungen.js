@@ -109,8 +109,9 @@ function aktionen(r) {
     // „Als bezahlt markieren“ steckt in „Zahlung erfassen“: der Betrag ist mit dem offenen Rest vorbelegt
     liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true, ikon: 'banknote' });
   }
-  // Senden ist eine eigene Seite (konto/senden.html), zurück geht es auf diese Liste
-  if (haupt !== 'senden') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', href: sendenZiel(r), schreibt: true, ikon: 'send' });
+  // Senden ist eine eigene Seite (konto/senden.html), zurück geht es auf diese Liste.
+  // Stornierte Rechnungen gehen nicht mehr raus (Server: 409 invoice_cancelled)
+  if (haupt !== 'senden' && r.status !== 'storniert') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', href: sendenZiel(r), schreibt: true, ikon: 'send' });
   if (offen) {
     if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true, ikon: 'bell' });
     if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, ikon: 'alert-triangle' });
