@@ -23,6 +23,7 @@ export const ROUTEN = Object.freeze({
   editorAngebot: (id) => `/?angebot=${e(id)}`,
   seiteAngebote: '/konto/angebote.html',
   seiteSerien: '/konto/serien.html',
+  seiteUebersicht: '/konto/',
 });
 
 export const PREISE_URL = 'https://saldwell.de/preise';

@@ -151,7 +151,7 @@ test('cloud-bruecke.js: ?kunde= legt eine Rechnung für den Kunden an und versch
   assert.match(BRUECKE, /searchParams\.get\('kunde'\)/);
   assert.match(BRUECKE, /url\.searchParams\.delete\('kunde'\)/);
   assert.match(BRUECKE, /import\(`\/js\/store\.js\?v=\$\{version\}`\)/);
-  assert.match(BRUECKE, /rechnungFuerKunde\(store, kundeId, \{ neueRechnung: newInvoice, leererKunde: emptyCustomer, istLeer: istLeererEntwurf \}\)/);
+  assert.match(BRUECKE, /rechnungFuerKunde\(store, kundeId, \{\s*neueRechnung: newInvoice, leererKunde: emptyCustomer, istLeer: istLeererEntwurf, angebote: angebotIds\(aktuellesRegister\(\)\),\s*\}\)/);
   assert.doesNotMatch(BRUECKE, /[–—]/);
 });
 
@@ -286,6 +286,14 @@ test('rechnungFuerKunde: neue Rechnung mit Kunde, leerer Entwurf wird wiederverw
   assert.equal(s2.invoices.length, 2);
   assert.equal(s2.currentId, 'leer');
   assert.equal(s2.invoices[1].customer.name, 'Studio Nord');
+  // Leerer Entwurf ist ein Angebot (frisch über ?neu=angebot): bleibt Angebot, neue Rechnung daneben
+  const s3 = rechnungFuerKunde({ ...store, invoices: [voll, leer] }, 'k1', {
+    neueRechnung, istLeer: (i) => i.status === 'entwurf' && !i.customer?.name, angebote: new Set(['leer']),
+  });
+  assert.equal(s3.invoices.length, 3);
+  assert.equal(s3.invoices[1], leer, 'Angebot unverändert');
+  assert.equal(s3.currentId, s3.invoices[2].id);
+  assert.equal(s3.invoices[2].customer.name, 'Studio Nord');
   // Unbekannter Kunde oder ungültige ID: nichts tun
   assert.equal(rechnungFuerKunde(store, 'fehlt', { neueRechnung }), null);
   assert.equal(rechnungFuerKunde(store, '../x', { neueRechnung }), null);

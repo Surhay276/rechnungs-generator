@@ -222,7 +222,26 @@ test('cloud-bruecke.js: Angebote aus dem Abgleich der Rechnungen heraus, Registe
   // ?angebot= wird wie ?rechnung= aus der Adresse entfernt
   assert.match(js, /searchParams\.delete\('angebot'\)/);
   // Neue Stilversion, weil bruecke.css lange gecacht wird
-  assert.match(js, /bruecke\.css\?v=3/);
+  assert.match(js, /bruecke\.css\?v=4/);
+  // Auftrag aus der Adresse (?kunde= kurz nach ?neu=angebot) geht nicht im Schutz gegen Neuladen verloren
+  assert.match(js, /darfNeuLaden\(\{ auftrag \}\)/);
+  assert.match(js, /const einmalig = auftrag && !auftragInAdresse\(\)/);
+  assert.match(js, /raeumeAngeboteNach\(neu\)/);
+  assert.match(js, /behalteAngeboteFuer\(store, registerVorher\)/);
+  // Abzeichen bzw. „Anmelden“ am Handy in der Summenleiste, nie über Eingabefeldern
+  assert.match(js, /leiste\.insertBefore\(e, knopf\)/);
+  assert.match(js, /title: 'Zur Übersicht'/);
+});
+
+test('bruecke-plus.js: „Zur Übersicht“ zuerst im Menü, Beschriftungen im Angebot', () => {
+  const js = lies(join(KONTO, 'js', 'bruecke-plus.js'));
+  const iUebersicht = js.indexOf("punkt('Zur Übersicht', PFAD.uebersicht, { href: ROUTEN.seiteUebersicht })");
+  assert.ok(iUebersicht > 0 && iUebersicht < js.indexOf('    menueAngebot,\n'));
+  assert.match(js, /ampelAngebot \? 'des Angebots' : 'der Rechnung'/);
+  assert.match(js, /'aria-label': 'Dokumente anzeigen'/);
+  const css = lies(join(KONTO, 'css', 'bruecke.css'));
+  // „Anmelden“ bleibt fest (kein position: relative mehr für .sw-cloud--anmelden am Handy)
+  assert.doesNotMatch(css, /\.sw-cloud--anmelden[^{]*\{[^}]*position: relative/);
 });
 
 test('bruecke-plus.js: nur vorhandene Elemente der App, keine Änderung an web/', () => {

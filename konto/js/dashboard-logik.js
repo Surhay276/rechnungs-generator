@@ -2,10 +2,10 @@
 // aus der Antwort von GET /api/dashboard (Vertrag: server/dashboard/README.md).
 // Läuft im Browser (uebersicht.js) und in Node (server/test/dashboard-logik.test.js).
 import { centZuText } from './sync-logik.js';
+// Tarife mit ihrer Monatsgrenze (eine Quelle: tarife.js) für Namen und Upgrade-Hinweis
+import { TARIFE, NAECHSTER } from './tarife.js';
 
-// Tarife mit ihrer Monatsgrenze (wie server/daten/grenze.js) für Namen und Upgrade-Hinweis
-export const TARIFE = { free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } };
-export const NAECHSTER = { free: 'plus', plus: 'pro' };
+export { TARIFE, NAECHSTER };
 
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
