@@ -391,7 +391,8 @@ input.k-eingabe[aria-invalid="true"]:not([type="checkbox"], [type="radio"]) {
 .k-feld-hinweis.ist-ok { color: var(--success-text); }
 .k-feld-hinweis.ist-fehler, .k-feld-fehler { font-size: 14px; color: var(--error-feldtext); }
 .k-feld-fehler:empty, .k-feld-fehler[hidden] { display: none; }
-.k-feld:has(.k-feld-fehler:not(:empty, [hidden])) .k-feld-hinweis:not(.k-feld-fehler) { display: none; }
+/* Gilt auch für ältere Fehlerzeilen (.k-feld-hinweis.ist-fehler, z. B. Willkommen, Einstellungen, Kunden) */
+.k-feld:has(:is(.k-feld-fehler, .k-feld-hinweis.ist-fehler):not(:empty, [hidden])) .k-feld-hinweis:not(.k-feld-fehler, .ist-fehler) { display: none; }
 .k-haken + .k-feld-fehler { margin: -10px 0 0 30px; }
 
 /* Passwort mit Knopf zum Anzeigen */
