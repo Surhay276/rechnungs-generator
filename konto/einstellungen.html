@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/einstellungen.css">
+  <link rel="stylesheet" href="/konto/css/logo-feld.css">
+  <link rel="stylesheet" href="/konto/css/farbrad.css">
   <link rel="stylesheet" href="/konto/css/umzug.css">
   <link rel="stylesheet" href="/konto/css/navigation.css">
   <script type="module" src="/konto/js/einstellungen.js"></script>
@@ -188,35 +190,62 @@
       <section class="e-bereich" id="bereich-rechnung" role="tabpanel" aria-labelledby="tab-rechnung" data-schreibt hidden>
         <form class="k-karte e-formular" id="form-rechnung" novalidate>
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name">Logo</h2><p class="e-unter">PNG, JPG, SVG oder WebP.</p></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Logo</h2></div>
           <div class="e-felder">
-            <div class="e-logo e-voll">
-              <div class="e-logo-vorschau" id="logo-vorschau" aria-hidden="true"></div>
-              <div class="e-aktion">
-                <label class="k-knopf k-knopf--zweit k-knopf--klein">
-                  <input type="file" id="logo-datei" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="k-nur-sr">
-                  <span id="logo-knopf-text">Hochladen</span>
-                </label>
-                <button type="button" class="k-knopf k-knopf--geist k-knopf--klein" id="logo-entfernen" hidden>Entfernen</button>
+            <div class="lf e-voll" id="logo-feld">
+              <label for="logo-datei" class="k-nur-sr">Logodatei auswählen</label>
+              <input type="file" id="logo-datei" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="k-nur-sr" tabindex="-1" aria-hidden="true">
+              <button type="button" class="lf-zone" id="logo-zone" aria-label="Logo hochladen" aria-describedby="logo-formate logo-fehler">
+                <span class="lf-leer">
+                  <span class="lf-kreis"><span class="k-ikon-platz lf-symbol" data-ikon="cloud-upload"></span></span>
+                  <span class="lf-text"><span class="lf-tippen"><span class="lf-nur-touch">Zum Hochladen tippen</span><span class="lf-nur-maus">Zum Hochladen klicken</span></span><span class="lf-ziehen"> oder Datei hierher ziehen</span></span>
+                  <span class="lf-formate" id="logo-formate">PNG, JPG, SVG oder WebP</span>
+                </span>
+                <span class="lf-vorschau" id="logo-vorschau" hidden></span>
+              </button>
+              <div class="lf-aktionen" id="logo-aktionen" hidden>
+                <button type="button" class="k-knopf k-knopf--geist k-knopf--klein lf-aktion" id="logo-ersetzen"><span class="k-ikon-platz" data-ikon="upload"></span>Ersetzen</button>
+                <button type="button" class="k-knopf k-knopf--geist k-knopf--klein lf-aktion lf-aktion--weg" id="logo-entfernen"><span class="k-ikon-platz" data-ikon="trash"></span>Entfernen</button>
               </div>
-              <p class="k-feld-hinweis ist-fehler e-voll" id="logo-fehler" aria-live="polite"></p>
+              <p class="k-feld-hinweis ist-fehler lf-fehler" id="logo-fehler" aria-live="polite"></p>
             </div>
           </div>
         </div>
         <div class="e-abschnitt">
           <div class="e-abschnitt-kopf"><h2 class="e-name">Design</h2></div>
           <div class="e-felder">
-            <fieldset class="e-voll e-gruppe-feld">
-              <legend class="k-label">Farbe</legend>
-              <div class="e-farben" id="farben"></div>
-            </fieldset>
-            <fieldset class="e-voll e-gruppe-feld">
-              <legend class="k-label">Tabellenkopf</legend>
-              <div class="e-wahl">
-                <label class="e-wahl-punkt"><input type="radio" name="kopf" value="filled" data-kopf> Gefüllt</label>
-                <label class="e-wahl-punkt"><input type="radio" name="kopf" value="light" data-kopf> Hell</label>
+            <div class="e-voll fr-design">
+              <div class="fr-regler">
+                <fieldset class="e-gruppe-feld">
+                  <legend class="k-label">Farbe</legend>
+                  <div class="e-farben fr-farben" id="farben"></div>
+                  <div class="fr-hex">
+                    <label class="k-nur-sr" for="hex-eingabe">Farbcode</label>
+                    <span class="fr-hex-punkt" id="hex-punkt" aria-hidden="true"></span>
+                    <input class="k-eingabe fr-hex-eingabe" id="hex-eingabe" type="text" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="#1D2939">
+                  </div>
+                  <div class="fr-platz" id="farbrad-platz"></div>
+                </fieldset>
+                <fieldset class="e-gruppe-feld">
+                  <legend class="k-label">Tabellenkopf</legend>
+                  <div class="fr-segment">
+                    <label class="fr-segment-teil"><input type="radio" name="kopf" value="filled" data-kopf class="k-nur-sr">Gefüllt</label>
+                    <label class="fr-segment-teil"><input type="radio" name="kopf" value="light" data-kopf class="k-nur-sr">Hell</label>
+                  </div>
+                </fieldset>
               </div>
-            </fieldset>
+              <figure class="fr-vorschau" aria-hidden="true">
+                <div class="fr-blatt" id="design-vorschau">
+                  <div class="fr-blatt-kopf"><span class="fr-blatt-titel">Rechnung</span><span class="fr-blatt-logo" id="design-vorschau-logo"></span></div>
+                  <span class="fr-blatt-adresse"><i></i><i></i></span>
+                  <span class="fr-blatt-zeile fr-blatt-tabkopf"><span>Leistung</span><span>Betrag</span></span>
+                  <span class="fr-blatt-zeile fr-blatt-posten"><i></i><i></i></span>
+                  <span class="fr-blatt-zeile fr-blatt-posten"><i></i><i></i></span>
+                  <span class="fr-blatt-zeile fr-blatt-gesamt"><span>Gesamt</span><span>1.190,00 €</span></span>
+                </div>
+                <figcaption class="fr-vorschau-text">Vorschau</figcaption>
+              </figure>
+            </div>
           </div>
         </div>
         <div class="e-abschnitt">

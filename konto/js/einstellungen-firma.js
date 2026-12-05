@@ -8,6 +8,9 @@ import { ich } from './navigation.js';
 import { bestaetige } from './bewegung.js';
 import { vollstaendig } from './einrichtung-logik.js';
 import { speichereEinstellungen } from './firma-speichern.js';
+import { logoFeld } from './logo-feld.js';
+import { erstelleFarbrad } from './farbrad.js';
+import { istVorgabe, vorschauFarben, normalizeHex } from './farbrad-logik.js';
 import {
   BEREICHE, FIRMA_TEXTFELDER, RECHNUNG_TEXTFELDER, LEGAL_FORMS, PRESET_COLORS, DEFAULT_COLOR,
   formularWerte, uebernimm, pruefeFirma, pruefeRechnung, nummerBeispiel, rechtsformFelder, zielAusAdresse, geaendert, lies,
@@ -17,7 +20,6 @@ const TEXTE = Object.freeze({
   pruefen: 'Bitte prüf die markierten Felder.',
   fehler: 'Speichern hat nicht geklappt. Versuch es bitte gleich noch einmal.',
   laden: 'Deine Einstellungen konnten nicht geladen werden. Lade die Seite bitte neu.',
-  logoFehler: 'Dieses Bild lässt sich nicht verwenden.',
   speichert: 'Speichert …',
 });
 
@@ -133,6 +135,7 @@ function aktualisiereKnoepfe(name) {
   form.querySelector('[data-speichern]').disabled = !anders;
   form.querySelector('[data-verwerfen]').hidden = !anders;
   form.classList.toggle('ist-geaendert', anders);
+  if (name === 'rechnung') zeigeVorschau(); // Logo, Farbe und Kopf in der Mini-Vorschau
 }
 
 /** Fehler an den Feldern zeigen; erstes fehlerhaftes Feld bekommt den Fokus. */
@@ -223,120 +226,119 @@ function zeigeRechtsform() {
   vertretung.querySelector('.k-label').textContent = officersLabel;
 }
 
-// ---------- Rechnung: Logo ----------
+// ---------- Rechnung: Logo (Upload-Zone, Prüfung und Verkleinern in logo-feld.js) ----------
+const logo = logoFeld({
+  beiAenderung: (wert) => {
+    entwurf.logo = wert;
+    aktualisiereKnoepfe('rechnung');
+  },
+});
 function zeigeLogo() {
-  const vorschau = $('logo-vorschau');
-  if (entwurf.logo) {
-    const img = document.createElement('img');
-    img.src = entwurf.logo;
-    img.alt = '';
-    vorschau.replaceChildren(img);
-  } else {
-    vorschau.replaceChildren();
-  }
-  $('logo-entfernen').hidden = !entwurf.logo;
-  $('logo-knopf-text').textContent = entwurf.logo ? 'Ändern' : 'Hochladen';
-}
-
-$('logo-datei').addEventListener('change', async (e) => {
-  const datei = e.target.files?.[0];
-  e.target.value = '';
-  $('logo-fehler').textContent = '';
-  if (!datei) return;
-  try {
-    entwurf.logo = await verkleinere(datei);
-  } catch {
-    $('logo-fehler').textContent = TEXTE.logoFehler;
-    return;
-  }
-  zeigeLogo();
-  aktualisiereKnoepfe('rechnung');
-});
-$('logo-entfernen').addEventListener('click', () => {
-  entwurf.logo = '';
-  zeigeLogo();
-  aktualisiereKnoepfe('rechnung');
-});
-
-/** Verkleinert Logos auf höchstens 600 × 240 px (wie die Gratis-App), SVG bis 300 KB unverändert. */
-function verkleinere(datei) {
-  return new Promise((fertig, fehler) => {
-    if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(datei.type)) { fehler(new Error('Format')); return; }
-    const leser = new FileReader();
-    leser.onerror = fehler;
-    leser.onload = () => {
-      if (datei.type === 'image/svg+xml') {
-        if (datei.size > 300 * 1024) fehler(new Error('SVG zu groß'));
-        else fertig(leser.result);
-        return;
-      }
-      const bild = new Image();
-      bild.onerror = fehler;
-      bild.onload = () => {
-        const faktor = Math.min(1, 600 / bild.width, 240 / bild.height);
-        const leinwand = document.createElement('canvas');
-        leinwand.width = Math.max(1, Math.round(bild.width * faktor));
-        leinwand.height = Math.max(1, Math.round(bild.height * faktor));
-        leinwand.getContext('2d').drawImage(bild, 0, 0, leinwand.width, leinwand.height);
-        fertig(leinwand.toDataURL('image/png'));
-      };
-      bild.src = leser.result;
-    };
-    leser.readAsDataURL(datei);
-  });
+  logo.zeige(entwurf.logo);
 }
 
 // ---------- Rechnung: Farbe und Tabellenkopf ----------
+// Acht Vorgaben, als letzter Kreis „Eigene Farbe“ mit Farbrad (farbrad.js), daneben das Hex-Feld.
+// Die Mini-Vorschau rechts (am Handy darunter) zeigt Farbe, Tabellenkopf und Logo sofort.
 const farben = $('farben');
-for (const { hex, name } of PRESET_COLORS) {
+const hexEingabe = $('hex-eingabe');
+
+function setzeFarbe(hex, { vonRad = false } = {}) {
+  entwurf.farbe = hex;
+  if (!vonRad) farbrad.setze(hex);
+  zeigeFarben();
+  aktualisiereKnoepfe('rechnung');
+}
+
+function farbKreis(klasse, name) {
   const k = document.createElement('button');
   k.type = 'button';
-  k.className = 'e-farbe';
-  k.dataset.farbe = hex;
-  k.style.setProperty('--farbe', hex);
+  k.className = klasse;
   k.setAttribute('aria-label', name);
   k.title = name;
+  return k;
+}
+
+for (const { hex, name } of PRESET_COLORS) {
+  const k = farbKreis('e-farbe', name);
+  k.dataset.farbe = hex;
+  k.style.setProperty('--farbe', hex);
   k.addEventListener('click', () => {
-    entwurf.farbe = hex;
-    zeigeFarben();
-    aktualisiereKnoepfe('rechnung');
+    farbrad.schliessen(false, { still: true });
+    setzeFarbe(hex);
   });
   farben.append(k);
 }
 
+const eigen = farbKreis('e-farbe fr-eigen', 'Eigene Farbe');
+eigen.setAttribute('aria-expanded', 'false');
+eigen.setAttribute('aria-controls', 'farbrad');
+farben.append(eigen);
+
+const farbrad = erstelleFarbrad({
+  aendern: (hex) => setzeFarbe(hex, { vonRad: true }),
+  fertig: ({ still }) => {
+    eigen.setAttribute('aria-expanded', 'false');
+    if (!still) eigen.focus({ preventScroll: true });
+  },
+});
+$('farbrad-platz').append(farbrad.element);
+eigen.addEventListener('click', () => {
+  if (farbrad.offen()) { farbrad.schliessen(false, { still: true }); return; }
+  eigen.setAttribute('aria-expanded', 'true');
+  farbrad.oeffnen(entwurf.farbe ?? DEFAULT_COLOR);
+});
+
+hexEingabe.addEventListener('input', () => {
+  const hex = normalizeHex(hexEingabe.value);
+  hexEingabe.setAttribute('aria-invalid', String(!hex && hexEingabe.value.trim().length >= 4));
+  if (hex) setzeFarbe(hex);
+});
+hexEingabe.addEventListener('blur', () => zeigeFarben());
+// Enter im Hex-Feld soll nicht gleich das ganze Formular speichern
+hexEingabe.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+
 function zeigeFarben() {
-  const knoepfe = [...farben.querySelectorAll('.e-farbe')];
-  // Eigene Farbe aus der Gratis-App (Farbrad) bleibt erhalten und erscheint als zusätzliches Feld
-  let eigen = farben.querySelector('.e-farbe--eigen');
-  const bekannt = knoepfe.some((k) => k.dataset.farbe === entwurf.farbe);
-  if (!bekannt && entwurf.farbe) {
-    if (!eigen) {
-      eigen = document.createElement('button');
-      eigen.type = 'button';
-      eigen.className = 'e-farbe e-farbe--eigen';
-      eigen.setAttribute('aria-label', 'Eigene Farbe');
-      eigen.title = 'Eigene Farbe';
-      eigen.addEventListener('click', () => {
-        entwurf.farbe = eigen.dataset.farbe;
-        zeigeFarben();
-        aktualisiereKnoepfe('rechnung');
-      });
-      farben.append(eigen);
-    }
-    eigen.dataset.farbe = entwurf.farbe;
-    eigen.style.setProperty('--farbe', entwurf.farbe);
+  const farbe = entwurf.farbe ?? DEFAULT_COLOR;
+  const vorgabe = istVorgabe(farbe);
+  for (const k of farben.querySelectorAll('.e-farbe[data-farbe]')) k.setAttribute('aria-pressed', String(k.dataset.farbe === farbe));
+  // Eigene Farbe (auch aus der Gratis-App) erscheint als Punkt im Farbrad-Kreis
+  eigen.setAttribute('aria-pressed', String(!vorgabe));
+  eigen.style.setProperty('--farbe', vorgabe ? 'transparent' : farbe);
+  if (document.activeElement !== hexEingabe) {
+    hexEingabe.value = farbe;
+    hexEingabe.setAttribute('aria-invalid', 'false');
   }
-  for (const k of farben.querySelectorAll('.e-farbe')) k.setAttribute('aria-pressed', String(k.dataset.farbe === entwurf.farbe));
+  $('hex-punkt').style.setProperty('--farbe', farbe);
+  zeigeVorschau();
 }
 
 for (const r of document.querySelectorAll('[data-kopf]')) {
   r.addEventListener('change', () => {
     if (r.checked) entwurf.kopf = r.value;
+    zeigeVorschau();
     aktualisiereKnoepfe('rechnung');
   });
 }
 function zeigeKopf() {
   for (const r of document.querySelectorAll('[data-kopf]')) r.checked = r.value === entwurf.kopf;
+  zeigeVorschau();
+}
+
+/** Mini-Vorschau: Farben als CSS-Variablen, Logo als Bild (nur wenn vorhanden). */
+function zeigeVorschau() {
+  const blatt = document.getElementById('design-vorschau');
+  if (!blatt) return;
+  for (const [name, wert] of Object.entries(vorschauFarben(entwurf.farbe, entwurf.kopf))) blatt.style.setProperty(name, wert);
+  const platz = document.getElementById('design-vorschau-logo');
+  const bild = platz.querySelector('img');
+  if (!entwurf.logo) platz.replaceChildren();
+  else if (bild?.getAttribute('src') !== entwurf.logo) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = entwurf.logo;
+    platz.replaceChildren(img);
+  }
 }
 
 // ---------- Rechnung: Nummern ----------

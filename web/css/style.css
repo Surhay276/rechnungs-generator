@@ -249,19 +249,40 @@ select.input::-ms-expand { display: none; }
 .switch.is-disabled { cursor: not-allowed; }
 .switch.is-disabled .switch-track, .switch.is-disabled strong, .switch.is-disabled small:not(.giro-warning) { opacity: .5; }
 
-/* Chips (Zahlungsfrist) */
+/* Chips (Zahlungsfrist, Leistungsdatum, Netto/Brutto): 40 px hoch, 44 px bei Touch (--tap), Text mit Luft zum Rand */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  min-height: max(38px, var(--tap)); padding: 0 14px; border-radius: 99px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--tap); padding: 0 16px; border-radius: 99px; cursor: pointer;
   border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2);
-  font-size: 14px; font-weight: 500; transition: background-color .15s, color .15s, border-color .15s;
+  font: inherit; font-size: 14px; font-weight: 500; line-height: 1.25; text-align: center; white-space: nowrap;
+  transition: background-color .15s, color .15s, border-color .15s;
 }
 .chip:hover { background: var(--surface-2); }
-/* Zahlungsfrist: gleichmäßiges Raster statt unruhigem Umbruch */
-#payment-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-#payment-chips .chip { padding: 0 6px; }
-#payment-chips [data-days="custom"] { grid-column: span 2; }
 .chip.is-active { background: var(--text); border-color: var(--text); color: var(--bg); }
+/* Feldgruppen im Editor: die Legende nimmt nicht am Flex-Abstand teil, daher eigener Abstand zu den Chips */
+.step-panel fieldset.field > legend.field-label { display: flex; align-items: center; min-height: 20px; padding: 0; margin-bottom: 8px; }
+.step-panel fieldset.field + fieldset.field, .step-panel fieldset.field + .more { margin-top: 8px; }
+/* Zahlungsfrist: ruhiges 3er-Raster für die Fristen, „Datum wählen“ als Textknopf mit Kalender darunter */
+#payment-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#payment-chips .chip { padding: 0 8px; }
+#payment-chips [data-days="custom"] {
+  grid-column: 1 / -1; justify-self: start; padding: 0 12px 0 10px; margin-top: 2px;
+  border-color: transparent; background: transparent; color: var(--primary); font-weight: 600;
+}
+#payment-chips [data-days="custom"]::before {
+  content: ""; flex: none; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#payment-chips [data-days="custom"]:hover { background: var(--primary-soft); }
+#payment-chips [data-days="custom"].is-active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+#due-custom { margin-top: 4px; }
+#due-hint { margin-top: 2px; }
+#due-hint:empty { display: none; }
+/* Leistungsdatum: drei Optionen in einer Reihe; wo das nicht passt, siehe max-width: 480px */
+#service-chips .chip { flex: 0 1 auto; padding: 0 14px; }
+#service-fields { margin-top: 4px; }
 /* Darstellung (Einstellungen): Hell / Dunkel mit Symbol */
 #theme-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
 #theme-chips .chip .icon { width: 16px; height: 16px; }
@@ -314,6 +335,24 @@ html.pdf-busy #next-step, html.pdf-busy #export-pdf, html.pdf-busy #sumbar-actio
 h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .save-state { font-size: 12px; color: var(--text-3); white-space: nowrap; }
 .topbar-actions { display: flex; justify-content: flex-end; gap: 4px; }
+/* Zurück zur Übersicht: ganz links vor dem Titel wie in einer App-Leiste (iOS/Android). Am Desktop mit Text,
+   am Handy nur der Pfeil als 44-px-Knopf. Auf der Startseite verborgen (html.view-start #open-start) */
+.zurueck-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+  height: var(--tap); min-width: var(--tap); padding: 0 14px 0 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-xs);
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2); white-space: nowrap; cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.zurueck-btn:hover { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+.zurueck-btn .icon { width: 18px; height: 18px; }
+@media (max-width: 640px) {
+  .zurueck-btn { width: var(--tap); padding: 0; }
+  .zurueck-btn .zurueck-text { display: none; }
+  .zurueck-btn .icon { width: 20px; height: 20px; }
+}
+/* Im Editor ersetzt der Zurück-Knopf das Saldwell-Zeichen (sonst zwei Symbole nebeneinander vor dem Titel) */
+html:not(.view-start) .topbar .brand-mark { display: none; }
 
 .stepper { display: flex; align-items: center; gap: 4px; }
 .step {
@@ -701,7 +740,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   /* Editor: die Rechnungsnummer soll lesbar bleiben, auch mit den zusätzlichen Knöpfen der Cloud-Brücke */
   html:not(.view-start) .topbar { column-gap: 8px; }
   html:not(.view-start) .topbar h1 { font-size: 16px; }
-  html:not(.view-start) .topbar-actions .icon-btn, html:not(.view-start) .topbar-actions .start-btn { width: 36px; }
+  html:not(.view-start) .topbar-actions .icon-btn { width: 36px; }
   /* Galaxy Fold (zugeklappt) & sehr schmale Handys */
   .locked-note { padding: 14px; }
   .modal-body { padding: 20px 16px; }
@@ -746,9 +785,9 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   /* Sehr schmal mit Cloud-Brücke (bis zu zwei Knöpfe mehr): Nummer in eine eigene Zeile, Knöpfe darunter.
      Schon vor dem Einfügen der Knöpfe, damit die Kopfzeile nicht nachträglich springt */
   html:not(.view-start):has(script[src*="cloud-bruecke"]) .topbar,
-  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(5)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; row-gap: 4px; }
+  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(4)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; row-gap: 4px; }
   html:not(.view-start):has(script[src*="cloud-bruecke"]) .topbar-actions,
-  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(5)) .topbar-actions { justify-content: flex-end; }
+  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(4)) .topbar-actions { justify-content: flex-end; }
 }
 
 /* ==========================================================================
@@ -884,6 +923,12 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .price-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
 .price-basis { font-weight: 400; color: var(--text-3); }
 #service-chips, #price-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Handy: „Wie Rechnungsdatum“ über die volle Breite, darunter „Anderer Tag“ und „Zeitraum“ halb/halb (kein einsamer Umbruch) */
+@media (max-width: 480px) {
+  #service-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #service-chips [data-service="same"] { grid-column: 1 / -1; }
+  #service-chips .chip, #price-chips .chip { padding: 0 12px; }
+}
 .prepayments { display: flex; flex-direction: column; gap: 12px; }
 .prepayments:empty { display: none; }
 .prepayment { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr auto; gap: 8px; align-items: end; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
@@ -1068,8 +1113,6 @@ html.view-start .topbar { grid-template-columns: minmax(0, auto) 1fr; }
 html.start-laedt #start, html.start-laedt .footer { visibility: hidden; animation: start-zeigen 0s 1.5s forwards; }
 @keyframes start-zeigen { to { visibility: visible; } }
 html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700; letter-spacing: -.015em; }
-.start-btn { color: var(--text-2); padding: 0 10px 0 6px; gap: 4px; }
-.start-btn .icon { width: 18px; height: 18px; }
 
 /* Aufbau wie Untitled UI: Kopf, eine Fläche oben (Startkarte bzw. Kennzahlen), darunter ruhige Karten.
    Rahmen statt Schatten, Karten 12 px Radius, 24 px Abstand. */
@@ -1275,10 +1318,6 @@ html.view-start .footer { margin-top: 40px; font-size: 13px; }
   .start-zeile-datum { grid-area: datum; }
   .start-pill { grid-area: pill; }
 }
-@media (max-width: 400px) {
-  .start-btn .start-btn-text { display: none; }
-  .start-btn { width: var(--tap); padding: 0; }
-}
 @media (max-width: 360px) {
   .start { padding: 16px 12px 8px; }
   .start-karte { padding: 16px; }
@@ -1355,4 +1394,21 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 16px); scroll-padding-bo
 }
 @media (prefers-reduced-motion: no-preference) {
   .sprunglink { transition: translate var(--dauer-kurz, .15s) var(--kurve-raus, ease-out); }
+}
+
+/* Zurück zum Start mit angefangenem Entwurf (web/js/entwurf-frage.js): Fenster mit Schließen-X, am Handy Blatt von unten */
+.blatt .modal-body { position: relative; }
+.blatt .modal-body h2 { padding-right: 40px; }
+.modal-zu { position: absolute; top: 12px; right: 12px; }
+.btn-verwerfen { color: var(--error-text); }
+.btn-verwerfen:hover { background: var(--error-soft); color: var(--error-text); border-color: var(--error-border); }
+@media (max-width: 480px) {
+  dialog.modal.blatt { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+  dialog.modal.blatt[open] { animation: blatt-hoch .24s var(--ease); }
+  .blatt .modal-body { padding: 24px 16px max(20px, env(safe-area-inset-bottom)); }
+  .blatt .modal-zu { top: 10px; right: 8px; }
+}
+@keyframes blatt-hoch { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.modal.blatt[open] { animation: none; }
 }

@@ -1,0 +1,145 @@
+/* Rechnungsdesign im Reiter „Rechnung“ (konto/einstellungen.html):
+   Farbkreise mit „Eigene Farbe“, Hex-Feld, Farbrad (konto/js/farbrad.js), Tabellenkopf als Segment
+   und Mini-Vorschau der Rechnung. Am Desktop Vorschau rechts, am Handy darunter. */
+
+.fr-design { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 28px; }
+.fr-regler { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.fr-regler .e-gruppe-feld { gap: 10px; }
+
+/* Farbkreise: 44 px Tippfläche, 32 px sichtbarer Kreis */
+.fr-farben { gap: 2px; margin: -6px 0 0 -6px; }
+.fr-farben .e-farbe {
+  position: relative; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: none; box-shadow: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.fr-farben .e-farbe::before {
+  content: ''; position: absolute; inset: 6px; border-radius: 50%;
+  background: var(--farbe); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  transition: transform .15s var(--ease);
+}
+.fr-farben .e-farbe::after {
+  content: ''; position: absolute; inset: 2px; border-radius: 50%;
+  border: 2px solid transparent; transition: border-color .15s;
+}
+.fr-farben .e-farbe:hover::before { transform: scale(1.06); }
+.fr-farben .e-farbe[aria-pressed="true"] { box-shadow: none; }
+.fr-farben .e-farbe[aria-pressed="true"]::after { border-color: var(--farbe); }
+.fr-farben .e-farbe:focus-visible { outline: none; box-shadow: none; }
+.fr-farben .e-farbe:focus-visible::after { border-color: var(--primary); }
+
+/* Eigene Farbe: Farbrad, bei eigener Farbe mit Punkt in der Mitte */
+.fr-farben .fr-eigen::before {
+  background: conic-gradient(from 90deg, #f04438, #f79009, #fac515, #17b26a, #06aed4, #2e90fa, #7a5af8, #ee46bc, #f04438);
+}
+.fr-farben .fr-eigen[aria-pressed="true"]::before {
+  background:
+    radial-gradient(circle, var(--farbe) 0 7px, #fff 7.5px 9.5px, transparent 10px),
+    conic-gradient(from 90deg, #f04438, #f79009, #fac515, #17b26a, #06aed4, #2e90fa, #7a5af8, #ee46bc, #f04438);
+}
+.fr-farben .fr-eigen[aria-pressed="true"]::after,
+.fr-farben .fr-eigen[aria-expanded="true"]::after { border-color: var(--text); }
+
+/* Hex-Feld mit Farbpunkt */
+.fr-hex { position: relative; display: block; width: 148px; }
+.fr-hex-eingabe { padding-left: 40px; font-family: var(--mono); font-size: 15px; text-transform: uppercase; }
+.fr-hex-punkt {
+  position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 5px;
+  background: var(--farbe, #1D2939); box-shadow: inset 0 0 0 1px rgb(16 24 40 / .15); pointer-events: none;
+}
+
+/* Farbrad: klappt unter dem Hex-Feld auf */
+.fr-platz:empty, .fr-platz:has(> [hidden]) { display: none; }
+.fr-feld {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 16px;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-2);
+}
+.fr-feld[hidden] { display: none; }
+.fr-rad {
+  position: relative; flex: none; width: 176px; aspect-ratio: 1; border-radius: 50%; cursor: crosshair; touch-action: none;
+  background: radial-gradient(circle closest-side, #fff, rgb(255 255 255 / 0)), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  box-shadow: inset 0 0 0 1px rgb(16 24 40 / .1);
+}
+/* Helligkeit dunkelt das ganze Rad ab, damit es zur gewählten Farbe passt */
+.fr-rad::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #000; opacity: var(--fr-dunkel, 0); pointer-events: none; }
+.fr-griff {
+  position: absolute; z-index: 1; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+  border: 3px solid #fff; background: var(--fr-farbe, transparent); cursor: grab;
+  box-shadow: 0 0 0 1px rgb(16 24 40 / .3), 0 2px 6px rgb(16 24 40 / .3);
+}
+/* Unsichtbare Tippfläche 44 px um den Griff */
+.fr-griff::before { content: ''; position: absolute; inset: -11px; border-radius: 50%; }
+.fr-griff:focus-visible { outline: none; box-shadow: 0 0 0 1px rgb(16 24 40 / .3), 0 0 0 5px var(--primary); }
+.fr-seite { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.fr-hell {
+  --fr-hell-bis: #fff; -webkit-appearance: none; appearance: none; width: 100%; height: 12px; margin: 16px 0; border-radius: 99px; cursor: pointer;
+  background: linear-gradient(to right, #000, var(--fr-hell-bis)); box-shadow: inset 0 0 0 1px rgb(16 24 40 / .12);
+}
+.fr-hell::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 1px rgb(16 24 40 / .25), 0 2px 6px rgb(16 24 40 / .3); }
+.fr-hell::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 1px rgb(16 24 40 / .25), 0 2px 6px rgb(16 24 40 / .3); }
+.fr-hell:focus-visible { outline: none; box-shadow: inset 0 0 0 1px rgb(16 24 40 / .12), var(--ring); }
+.fr-hell-feld { gap: 0; }
+.fr-ergebnis { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; color: var(--text); }
+.fr-muster { width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--fr-farbe, transparent); box-shadow: inset 0 0 0 1px rgb(16 24 40 / .15); }
+.fr-aktionen { display: flex; gap: 8px; }
+.fr-aktionen .k-knopf { flex: 1 1 0; min-width: 0; min-height: 44px; }
+
+/* Tabellenkopf als Segment */
+.fr-segment {
+  display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-self: flex-start; gap: 2px; padding: 3px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2);
+}
+.fr-segment-teil {
+  display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 20px; border-radius: 6px;
+  font-size: 14px; font-weight: 600; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s, color .15s, box-shadow .15s;
+}
+.fr-segment-teil:hover { color: var(--text); }
+.fr-segment-teil:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.fr-segment-teil:has(input:focus-visible) { box-shadow: var(--ring); }
+
+/* Mini-Vorschau: immer hell wie das echte Blatt */
+.fr-vorschau {
+  flex: 0 0 200px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 14px 8px; border-radius: var(--radius-lg); background: var(--surface-2);
+}
+.fr-vorschau-text { font-size: 12px; color: var(--text-3); }
+.fr-blatt {
+  --fr-titel: #1D2939; --fr-kopf-grund: #1D2939; --fr-kopf-schrift: #fff; --fr-kopf-linie: transparent;
+  --fr-gesamt-grund: #E8EAEB; --fr-gesamt-schrift: #1D2939;
+  width: 100%; max-width: 200px; display: flex; flex-direction: column; gap: 5px; padding: 14px 12px 22px;
+  background: #fff; color: #344054; color-scheme: light; border-radius: 4px;
+  box-shadow: 0 0 0 1px rgb(16 24 40 / .06), 0 4px 10px -2px rgb(16 24 40 / .1);
+  font-size: 8px; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.fr-blatt-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 20px; }
+.fr-blatt-titel { font-size: 13px; font-weight: 700; letter-spacing: -.01em; color: var(--fr-titel); transition: color .15s; }
+.fr-blatt-logo { display: flex; justify-content: flex-end; max-width: 56px; height: 20px; }
+.fr-blatt-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.fr-blatt-adresse { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 6px; }
+.fr-blatt-adresse i, .fr-blatt-posten i { display: block; height: 4px; border-radius: 2px; background: #E4E7EC; }
+.fr-blatt-adresse i:first-child { width: 42%; }
+.fr-blatt-adresse i:last-child { width: 30%; }
+.fr-blatt-zeile { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 5px; white-space: nowrap; }
+.fr-blatt-tabkopf {
+  background: var(--fr-kopf-grund); color: var(--fr-kopf-schrift); font-weight: 600; border-radius: 1px;
+  box-shadow: inset 0 -1.5px 0 var(--fr-kopf-linie); transition: background-color .15s, color .15s;
+}
+.fr-blatt-posten { padding-block: 6px; border-bottom: 1px solid #EAECF0; }
+.fr-blatt-posten i:first-child { width: 55%; }
+.fr-blatt-posten i:last-child { width: 20%; }
+.fr-blatt-gesamt {
+  margin: 4px 0 0 32%; background: var(--fr-gesamt-grund); color: var(--fr-gesamt-schrift); font-weight: 700;
+  transition: background-color .15s, color .15s;
+}
+
+/* Handy: Vorschau unter den Reglern, Farbrad zentriert */
+@media (max-width: 600px) {
+  .fr-vorschau { flex: 1 1 100%; }
+  .fr-feld { justify-content: center; }
+  .fr-rad { width: 200px; }
+  .fr-seite { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-farben .e-farbe::before, .fr-blatt * { transition: none; }
+}

@@ -31,8 +31,8 @@ test('App: Startseite hat Hauptbereich und genau eine h1, Unterüberschriften h2
   assert.match(stil, /\.start-kopf h1 \{/);
 });
 
-test('App: Name des Start-Knopfs enthält den sichtbaren Text (WCAG 2.5.3)', () => {
-  assert.match(index, /id="open-start"[^>]*aria-label="Start"/);
+test('App: Name des Zurück-Knopfs enthält den sichtbaren Text (WCAG 2.5.3)', () => {
+  assert.match(index, /id="open-start"[^>]*aria-label="Zurück zur Übersicht"[^>]*>.*<span class="zurueck-text">Übersicht<\/span>/);
 });
 
 test('App: Modul barrierefrei.js wird geladen und schreibt nur über textContent', () => {

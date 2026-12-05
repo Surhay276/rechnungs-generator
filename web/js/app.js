@@ -23,6 +23,7 @@ import { attachAddressLookup, locatePlace } from './address.js?v=44';
 import { fetchRate } from '../../shared/fx.js?v=44';
 import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=44';
 import { initStart } from './start.js?v=44';
+import { initEntwurfFrage } from './entwurf-frage.js?v=44';
 import './barrierefrei.js?v=44'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
@@ -960,6 +961,7 @@ const settingsPanel = initSettingsPanel({
 });
 watchGeoPermission();
 const archive = initArchivePanel({ resetEditor, openDrawer, downloadPdf, downloadXml });
+initEntwurfFrage({ resetEditor }); // Zurück zum Start: angefangenen Entwurf behalten oder verwerfen
 $('#open-settings').addEventListener('click', () => settingsPanel.open());
 
 // ---------- Hinweis: eigene Firmendaten eintragen ----------
