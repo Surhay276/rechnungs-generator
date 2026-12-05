@@ -4,6 +4,7 @@
 // Nicht angemeldet: kleiner Link "Anmelden" unten rechts.
 // Phase F (bruecke-plus.js): Prüf-Ampel, „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und
 // Angebote im Editor (?angebot=<id>); Angebote gehen an /api/angebote, nie an /api/rechnungen.
+// Kundenseite: ?kunde=<id> legt eine neue Rechnung für diesen Kunden an (oder füllt einen leeren Entwurf).
 // Übernahme der Gastdaten (konto/willkommen.html, localStorage 'saldwell:cloud:uebernahme'):
 //   'ja' oder nicht gesetzt: wie bisher, der Stand im Browser wird abgeglichen und hochgeladen.
 //   'nein': die Einrichtung hat den Gaststand vor dieser Wahl schon beiseitegelegt
@@ -12,13 +13,14 @@
 import { api, ApiFehler } from './api.js';
 import { originaleHochladen } from './originale-upload.js';
 import {
-  ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus,
+  ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus, nimmNeuHinweis,
 } from './bruecke-plus.js';
 import { angebotAenderungen } from './angebote-editor.js';
-import { STORE_KEY, brauchtDetails, mischeCloud, ermittleAenderungen } from './sync-logik.js';
+import { STORE_KEY, brauchtDetails, mischeCloud, ermittleAenderungen, istLeererEntwurf } from './sync-logik.js';
 import {
   leseStore as leseStoreAus, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
 } from './cloud-upload.js';
+import { rechnungFuerKunde } from './kunden-logik.js';
 
 const NEU_GELADEN_KEY = 'saldwell:cloud:neu-geladen';
 const PREISE_URL = 'https://saldwell.de/preise';
@@ -51,7 +53,7 @@ function el(tag, eigenschaften = {}, kinder = []) {
 
 function ladeStil() {
   if (document.querySelector('link[data-saldwell-bruecke]')) return;
-  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=2', 'data-saldwell-bruecke': '' });
+  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=3', 'data-saldwell-bruecke': '' });
   document.head.append(link);
 }
 
@@ -187,9 +189,11 @@ function darfNeuLaden() {
 
 function entferneParameter() {
   const url = new URL(location.href);
-  if (!url.searchParams.has('rechnung') && !url.searchParams.has('angebot')) return;
+  if (!['rechnung', 'angebot', 'kunde', 'neu'].some((p) => url.searchParams.has(p))) return;
   url.searchParams.delete('rechnung');
   url.searchParams.delete('angebot');
+  url.searchParams.delete('kunde');
+  url.searchParams.delete('neu'); // räumt start.js schon ab; sicher ist sicher vor einem Neuladen
   history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
@@ -215,7 +219,11 @@ async function ladeAusCloud(nutzer) {
   let neu = ergebnis.store;
 
   // ?angebot=<id>: Angebot zum Bearbeiten in den Editor legen; nicht mehr offene Angebote aufräumen
-  const plus = await angeboteVorbereiten(neu, { api, nutzer, angebot: new URL(location.href).searchParams.get('angebot') });
+  // /?neu=angebot (web/js/start.js hat schon einen frischen Entwurf angelegt): daraus wird das neue Angebot
+  const plus = await angeboteVorbereiten(neu, {
+    api, nutzer, angebot: new URL(location.href).searchParams.get('angebot'),
+    neu: nimmNeuHinweis('angebot'), bekannt: (id) => Boolean(gemerkt?.rechnungen?.[id]),
+  });
   if (plus.geaendert) { neu = plus.store; geaendert = true; }
 
   // ?rechnung=<id>: diese Rechnung im Editor öffnen
@@ -225,6 +233,12 @@ async function ladeAusCloud(nutzer) {
       neu.currentId = gewuenscht;
       geaendert = true;
     }
+  }
+  // ?kunde=<id> (Kundenseite „Rechnung schreiben“): neue Rechnung für diesen Kunden anlegen
+  const kundeId = new URL(location.href).searchParams.get('kunde');
+  if (kundeId && !gewuenscht) {
+    const mitKunde = await rechnungFuerKundeAnlegen(neu, kundeId);
+    if (mitKunde) { neu = mitKunde; geaendert = true; }
   }
   entferneParameter();
   merke();
@@ -242,6 +256,21 @@ async function ladeAusCloud(nutzer) {
     return true;
   }
   return false;
+}
+
+/**
+ * Neue Rechnung wie „Neue Rechnung“ im Editor (newInvoice aus web/js/store.js), Kunde wie aus der Auswahl.
+ * store.js wird mit der Versionsnummer der Seite geladen: dieselbe Modul-Instanz wie in der App.
+ */
+async function rechnungFuerKundeAnlegen(store, kundeId) {
+  const version = document.querySelector('meta[name="app-version"]')?.content;
+  if (!version || !/^\d+$/.test(version)) return null;
+  try {
+    const { newInvoice, emptyCustomer } = await import(`/js/store.js?v=${version}`);
+    return rechnungFuerKunde(store, kundeId, { neueRechnung: newInvoice, leererKunde: emptyCustomer, istLeer: istLeererEntwurf });
+  } catch {
+    return null; // Editor ohne passenden Store: einfach normal öffnen
+  }
 }
 
 // ---------- Hochladen ----------

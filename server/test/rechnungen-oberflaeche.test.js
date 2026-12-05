@@ -38,12 +38,12 @@ test('rechnungen.html: CSP-Meta identisch zu web/index.html und konto/archiv.htm
   assert.equal(cspMeta(lies(join(KONTO, 'archiv.html'))), soll);
 });
 
-test('rechnungen.html: Grundgerüst, Modul-Skripte (Firmenwahl und Seite), keine Inline-Skripte, Handler oder Styles', () => {
+test('rechnungen.html: Grundgerüst, Modul-Skripte (Firmenwahl, Seite, Navigation), keine Inline-Skripte, Handler oder Styles', () => {
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Rechnungen · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/rechnungen.js']);
+  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/rechnungen.js', '/konto/js/navigation.js']);
   for (const m of skripte) {
     assert.match(m[1], /type="module"/);
     assert.equal(m[2].trim(), '');
@@ -98,7 +98,7 @@ test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Li
   for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung', 'dlg-mahn-einst']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
   assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
   assert.match(HTML, /id="ampel"[^>]*aria-live="polite"/);
-  assert.match(HTML, /<div class="r-leer" id="liste-leer" hidden>[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/">Neue Rechnung schreiben<\/a>/);
+  assert.match(HTML, /<div class="r-leer" id="liste-leer" hidden>[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/\?neu=rechnung" data-schreibt>Neue Rechnung schreiben<\/a>/);
   assert.match(HTML, /type="checkbox" role="switch"/);
   // Info-Knopf: gleiches Symbol wie in der App (Kreis mit i)
   assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/><path d="M12 16v-4M12 8h\.01"\/><\/svg>/);

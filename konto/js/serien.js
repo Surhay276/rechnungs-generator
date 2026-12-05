@@ -97,9 +97,11 @@ async function lade() {
       $('leer').hidden = true;
     } else if (err instanceof ApiFehler && err.status === 404) {
       $('leer').hidden = false;
+      $('leer-neu').hidden = true;
       $('leer-text').textContent = 'Wiederkehrende Rechnungen kommen bald. Sobald es so weit ist, findest du sie hier.';
     } else {
       $('leer').hidden = false;
+      $('leer-neu').hidden = true;
       $('leer-text').textContent = 'Das konnte gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
     }
   }

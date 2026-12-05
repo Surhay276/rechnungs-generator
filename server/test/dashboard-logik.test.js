@@ -1,0 +1,86 @@
+// Reine Logik der Konto-Übersicht (konto/js/dashboard-logik.js)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz, zeilenStatus, zeilenZiel,
+  naechsteSchritte, backupTexte, datumText,
+} from '../../konto/js/dashboard-logik.js';
+
+const nb = (s) => s.replace(/ /g, ' ');
+
+test('Gruß nach Tageszeit', () => {
+  assert.equal(gruss(7), 'Guten Morgen');
+  assert.equal(gruss(13), 'Hallo');
+  assert.equal(gruss(20), 'Guten Abend');
+  assert.equal(gruss(2), 'Guten Abend');
+});
+
+test('Monat, Datum, Anzahl', () => {
+  assert.equal(monatsName('2026-12'), 'Dezember');
+  assert.equal(monatsName('kaputt'), '');
+  assert.equal(datumText('2027-01-01'), '01.01.2027');
+  assert.equal(rechnungenText(0), 'Keine Rechnung');
+  assert.equal(rechnungenText(1), '1 Rechnung');
+  assert.equal(rechnungenText(1200), '1.200 Rechnungen');
+});
+
+test('Summen je Währung, leer ist 0,00 €', () => {
+  assert.equal(nb(summenText({})), '0,00 €');
+  assert.equal(nb(summenText({ EUR: 403500 })), '4.035,00 €');
+  assert.match(nb(summenText({ USD: 1000, EUR: 50 })), /^0,50 € \+ 10,00 \$$/);
+  assert.equal(nurEuroCent({ EUR: 123 }), 123);
+  assert.equal(nurEuroCent({}), 0);
+  assert.equal(nurEuroCent({ EUR: 1, USD: 2 }), null);
+});
+
+test('Statussatz', () => {
+  assert.match(statusSatz({ kennzahlen: {}, letzte: [] }), /erste Rechnung/);
+  assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 1 } }, letzte: [{}] }), /^1 Rechnung ist überfällig/);
+  assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 0 } }, letzte: [{}] }), /^2 Rechnungen warten/);
+  assert.equal(statusSatz({ kennzahlen: { offen: { anzahl: 0 } }, letzte: [{}] }), 'Alles bezahlt. Gut gemacht.');
+});
+
+test('Zeilenstatus immer mit Text, Ziel je Status', () => {
+  assert.deepEqual(zeilenStatus({ status: 'entwurf' }), { text: 'Entwurf', art: 'entwurf' });
+  assert.equal(zeilenStatus({ status: 'erstellt', zahlstatus: 'ueberfaellig', tageUeberfaellig: 1 }).text, '1 Tag überfällig');
+  assert.equal(zeilenStatus({ status: 'erstellt', zahlstatus: 'offen', sentAt: null }).text, 'Nicht versendet');
+  assert.equal(zeilenStatus({ status: 'erstellt', zahlstatus: 'offen', sentAt: '2026-12-01' }).text, 'Offen');
+  assert.equal(zeilenStatus({ status: 'erstellt', kind: 'storno', zahlstatus: 'keiner' }).text, 'Storno');
+  assert.equal(zeilenZiel({ status: 'entwurf', clientId: 'a b' }).href, '/?rechnung=a%20b');
+  assert.equal(zeilenZiel({ status: 'erstellt' }).schreibt, false);
+});
+
+test('Nächste Schritte: höchstens drei, Dringendes zuerst, Steuerberater ohne Schreibschritte', () => {
+  const d = { schritte: { ueberfaellig: 1, ungesendet: 2, entwuerfe: 3, angeboteOffen: 1 }, backup: { plan: 'free', erstellt: 3, grenze: 3 } };
+  assert.deepEqual(naechsteSchritte(d).map((s) => s.key), ['ueberfaellig', 'ungesendet', 'entwuerfe']);
+  assert.deepEqual(naechsteSchritte(d, { nurLesen: true }).map((s) => s.key), ['backup']);
+  assert.equal(naechsteSchritte(d, { emailBestaetigt: false })[0].key, 'email');
+  assert.deepEqual(naechsteSchritte({ schritte: {} }), []);
+});
+
+test('Backup: Grenzen, voller Monat bleibt ruhig, Pro ohne Upgrade', () => {
+  const frei = backupTexte({ plan: 'free', erstellt: 2, grenze: 3, gesichert: 14 }, '2027-01-01');
+  assert.equal(frei.titel, '2 von 3 Rechnungen diesen Monat gesichert');
+  assert.equal(frei.prozent, 67);
+  assert.match(frei.hinweis, /noch 1 frei bis 01\.01\.2027/);
+  assert.match(frei.gesichert, /14 Rechnungen sicher/);
+  assert.deepEqual(frei.upgrade, { name: 'Plus', grenze: 200 });
+  const voll = backupTexte({ plan: 'free', erstellt: 5, grenze: 3 }, '2027-01-01');
+  assert.equal(voll.voll, true);
+  assert.equal(voll.genutzt, 3);
+  assert.match(voll.hinweis, /bleiben erhalten/);
+  const pro = backupTexte({ plan: 'pro', erstellt: 800, grenze: 800 });
+  assert.equal(pro.upgrade, null);
+  assert.match(pro.hinweis, /kontakt@saldwell\.com/);
+  // Unbekannter Tarif fällt auf Free zurück
+  assert.equal(backupTexte({ plan: 'x', erstellt: 0 }).grenze, 3);
+});
+
+test('Keine Gedankenstriche und kein innerHTML in Übersicht und Logik', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['konto/js/uebersicht.js', 'konto/js/dashboard-logik.js', 'konto/index.html', 'konto/css/dashboard.css']) {
+    const t = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(t, /[–—]/, f);
+    assert.doesNotMatch(t, /innerHTML/, f);
+  }
+});

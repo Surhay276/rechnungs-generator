@@ -13,10 +13,10 @@
  */
 import {
   fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, wendeSteuerkennungAn,
-} from '../../shared/firma-minimum.js?v=32';
-import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=32';
-import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=32';
-import { isLocked } from '../../shared/lock.js?v=32';
+} from '../../shared/firma-minimum.js?v=33';
+import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=33';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=33';
+import { isLocked } from '../../shared/lock.js?v=33';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({
