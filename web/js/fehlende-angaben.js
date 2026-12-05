@@ -11,9 +11,9 @@
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initFehlendeAngaben.
  */
-import { checkInvoice, validateXRechnungFields, isError } from '../../shared/validate.js?v=33';
-import { angezeigteSteuerkennung, firmaAusEingaben, EINGABE_SCHLUESSEL } from '../../shared/firma-minimum.js?v=33';
-import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=33';
+import { checkInvoice, validateXRechnungFields, isError } from '../../shared/validate.js?v=34';
+import { angezeigteSteuerkennung, firmaAusEingaben, EINGABE_SCHLUESSEL } from '../../shared/firma-minimum.js?v=34';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=34';
 
 /**
  * Eingabefelder des Fensters in Anzeigereihenfolge.
