@@ -172,7 +172,7 @@ test('Formular: Zähler, Vorauswahl aus der Adresse, Senden per fetch', async ()
     return { invalid: el.getAttribute('aria-invalid'), text: out ? out.textContent : null, visible: out ? out.offsetHeight > 0 : false };
   });
   const nameErr = await errOf('#wl-name');
-  assert.equal(nameErr.invalid, 'true'); assert.match(nameErr.text, /deinen Namen/); assert.ok(nameErr.visible);
+  assert.equal(nameErr.invalid, 'true'); assert.match(nameErr.text, /Ihren Namen/); assert.ok(nameErr.visible);
   const mailErr = await errOf('#wl-mail');
   assert.equal(mailErr.invalid, 'true'); assert.match(mailErr.text, /gültige E-Mail/); assert.ok(mailErr.visible);
   const consentErr = await errOf('input[name=consent]');

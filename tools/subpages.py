@@ -2,7 +2,7 @@
 """Gleicht Navigation, Footer und Cache-Versionen aller Unterseiten an.
 
 Von den Startseiten (index.html, de/index.html, tr/index.html) gleicht es nur den Footer an; deren Navigation
-pflegst du in de/index.html (EN/TR per tools/i18n.py).
+pflegt man in de/index.html (EN/TR per tools/i18n.py).
 Nach tools/ratgeber/build.py und tools/waitlist_pages.py immer erneut ausführen:
 
     python3 tools/subpages.py
@@ -68,11 +68,11 @@ NAV = {
         "items": [("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
                   ("/tr/rehber/", "Rehber"), ("/tr/gecis/", "Geçiş"), ("/tr/#kontakt", "İletişim")],
         "wait": ("/tr/bekleme-listesi/", "Bekleme listesi"),
-        "cta": "Ücretsiz fatura oluştur",
+        "cta": "Ücretsiz fatura oluşturun",
         "claim": "5 dakikada fatura. Berlin’de yapıldı.",
         "reply": "Almanca, İngilizce ve Türkçe yanıt veriyoruz.",
         "pages_label": "Ürün", "info_label": "Bilgi", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
-        "pages": [("/app/", "Ücretsiz başla"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
+        "pages": [("/app/", "Ücretsiz başlayın"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
                   ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi")],
         "info": [("/tr/rehber/", "Rehber"), ("/tr/hakkimizda/", "Hakkımızda"), ("/tr/iletisim/", "İletişim")],
         "legal": [("/tr/kunye/", "Künye"), ("/tr/gizlilik/", "Gizlilik"),

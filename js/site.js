@@ -9,7 +9,7 @@ const isDark = () => root.getAttribute('data-theme') === 'dark';
 const themeLabels = {
   de: ['Helles Design einschalten', 'Dunkles Design einschalten'],
   en: ['Switch to light mode', 'Switch to dark mode'],
-  tr: ['Açık temayı aç', 'Koyu temayı aç'],
+  tr: ['Açık temayı açın', 'Koyu temayı açın'],
 }[(root.lang || 'de').slice(0, 2)] || ['Helles Design einschalten', 'Dunkles Design einschalten'];
 const syncThemeLabel = () => themeBtn?.setAttribute('aria-label', themeLabels[isDark() ? 0 : 1]);
 syncThemeLabel();
@@ -25,7 +25,7 @@ const nav = document.querySelector('[data-nav]');
 const menuLabels = {
   de: ['Menü öffnen', 'Menü schließen'],
   en: ['Open menu', 'Close menu'],
-  tr: ['Menüyü aç', 'Menüyü kapat'],
+  tr: ['Menüyü açın', 'Menüyü kapatın'],
 }[(root.lang || 'de').slice(0, 2)] || ['Menü öffnen', 'Menü schließen'];
 const menuOpen = () => !!nav?.classList.contains('open');
 const setMenu = (open) => {

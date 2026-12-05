@@ -514,8 +514,8 @@ function wl_unsubscribe(array $req, array $cfg, string $lang, int $now): array {
 
 const WL_ACTION_TEXT = [
   'de' => [
-    'confirm' => ['Eintrag bestätigen', 'Fast geschafft.', 'Klick auf den Knopf, um deinen Eintrag auf der Warteliste für Saldwell Plus und Pro zu bestätigen.', 'Eintrag bestätigen'],
-    'unsubscribe' => ['Abmelden', 'Von der Warteliste abmelden?', 'Dann löschen wir deine E-Mail-Adresse von der Warteliste. Du bekommst dazu keine Mails mehr.', 'Abmelden'],
+    'confirm' => ['Eintrag bestätigen', 'Fast geschafft.', 'Klicken Sie auf den Knopf, um Ihren Eintrag auf der Warteliste für Saldwell Plus und Pro zu bestätigen.', 'Eintrag bestätigen'],
+    'unsubscribe' => ['Abmelden', 'Von der Warteliste abmelden?', 'Dann löschen wir Ihre E-Mail-Adresse von der Warteliste. Sie bekommen dazu keine Mails mehr.', 'Abmelden'],
     'home' => 'Zur Startseite', 'logo' => 'Saldwell Startseite', 'imprint' => 'Impressum', 'privacy' => 'Datenschutz', 'imprint_url' => '/impressum.html', 'privacy_url' => '/datenschutz.html',
   ],
   'en' => [
@@ -524,9 +524,9 @@ const WL_ACTION_TEXT = [
     'home' => 'Back to the home page', 'logo' => 'Saldwell home', 'imprint' => 'Legal notice', 'privacy' => 'Privacy policy', 'imprint_url' => '/imprint/', 'privacy_url' => '/privacy/',
   ],
   'tr' => [
-    'confirm' => ['Kaydı onayla', 'Neredeyse bitti.', 'Saldwell Plus ve Pro bekleme listesindeki kaydını onaylamak için düğmeye tıkla.', 'Kaydı onayla'],
-    'unsubscribe' => ['Listeden çık', 'Bekleme listesinden çıkmak mı istiyorsun?', 'O zaman e-posta adresini bekleme listesinden sileriz. Bu konuda artık e-posta almazsın.', 'Listeden çık'],
-    'home' => 'Ana sayfaya dön', 'logo' => 'Saldwell ana sayfa', 'imprint' => 'Künye', 'privacy' => 'Gizlilik', 'imprint_url' => '/tr/kunye/', 'privacy_url' => '/tr/gizlilik/',
+    'confirm' => ['Kaydı onaylayın', 'Neredeyse bitti.', 'Saldwell Plus ve Pro bekleme listesindeki kaydınızı onaylamak için düğmeye tıklayın.', 'Kaydı onaylayın'],
+    'unsubscribe' => ['Listeden çıkın', 'Bekleme listesinden çıkmak mı istiyorsunuz?', 'O zaman e-posta adresinizi bekleme listesinden sileriz. Bu konuda artık e-posta almazsınız.', 'Listeden çıkın'],
+    'home' => 'Ana sayfaya dönün', 'logo' => 'Saldwell ana sayfa', 'imprint' => 'Künye', 'privacy' => 'Gizlilik', 'imprint_url' => '/tr/kunye/', 'privacy_url' => '/tr/gizlilik/',
   ],
 ];
 const WL_HOME = ['de' => '/de/', 'en' => '/', 'tr' => '/tr/'];
@@ -555,7 +555,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=28">
+  <link rel="stylesheet" href="/css/site.css?v=29">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
 </head>
@@ -648,7 +648,7 @@ function wl_mail_footer(string $lang, string $unsubUrl): string {
   $t = [
     'de' => "Abmelden mit einem Klick:\n{$unsubUrl}\n\nImpressum: https://saldwell.com/impressum.html\nDatenschutz: https://saldwell.com/datenschutz.html#warteliste\n\n",
     'en' => "Unsubscribe with one click:\n{$unsubUrl}\n\nLegal notice: https://saldwell.com/imprint/\nPrivacy: https://saldwell.com/privacy/#warteliste\n\n",
-    'tr' => "Tek tıkla listeden çık:\n{$unsubUrl}\n\nKünye: https://saldwell.com/tr/kunye/\nGizlilik: https://saldwell.com/tr/gizlilik/#warteliste\n\n",
+    'tr' => "Tek tıkla listeden çıkın:\n{$unsubUrl}\n\nKünye: https://saldwell.com/tr/kunye/\nGizlilik: https://saldwell.com/tr/gizlilik/#warteliste\n\n",
   ];
   return $t[$lang] . saldwell_signature_text($lang);
 }
@@ -665,12 +665,12 @@ function wl_mail_confirm(array $cfg, string $lang, string $token, string $unsubT
   $unsub = wl_unsub_url($cfg, $lang, $unsubToken);
   $hi = wl_hello($lang, $name);
   $t = [
-    'de' => ['Bitte bestätige deine Anmeldung zur Saldwell-Warteliste',
-      "{$hi}\n\ndu möchtest auf die Warteliste für Saldwell Plus und Pro. Bitte bestätige deine E-Mail-Adresse mit diesem Link:\n\n{$link}\n\nDer Link ist 7 Tage gültig. Erst nach dem Klick stehst du auf der Liste.\n\nWenn du dich nicht eingetragen hast, ignoriere diese Mail. Dann passiert nichts weiter und wir löschen die Anfrage nach 7 Tagen.\n\n"],
+    'de' => ['Bitte bestätigen Sie Ihre Anmeldung zur Saldwell-Warteliste',
+      "{$hi}\n\nSie möchten auf die Warteliste für Saldwell Plus und Pro. Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:\n\n{$link}\n\nDer Link ist 7 Tage gültig. Erst nach dem Klick stehen Sie auf der Liste.\n\nWenn Sie sich nicht eingetragen haben, ignorieren Sie diese Mail. Dann passiert nichts weiter und wir löschen die Anfrage nach 7 Tagen.\n\n"],
     'en' => ['Please confirm your spot on the Saldwell waitlist',
       "{$hi}\n\nyou asked to join the waitlist for Saldwell Plus and Pro. Please confirm your email address with this link:\n\n{$link}\n\nThe link is valid for 7 days. You are only on the list after you click it.\n\nIf you did not sign up, just ignore this email. Nothing else will happen and we delete the request after 7 days.\n\n"],
-    'tr' => ['Saldwell bekleme listesi kaydını onayla',
-      "{$hi}\n\nSaldwell Plus ve Pro için bekleme listesine katılmak istedin. Lütfen e-posta adresini bu bağlantıyla onayla:\n\n{$link}\n\nBağlantı 7 gün geçerlidir. Listeye ancak tıkladıktan sonra eklenirsin.\n\nKaydı sen yapmadıysan bu e-postayı dikkate alma. Başka bir şey olmaz ve talebi 7 gün sonra sileriz.\n\n"],
+    'tr' => ['Saldwell bekleme listesi kaydınızı onaylayın',
+      "{$hi}\n\nSaldwell Plus ve Pro için bekleme listesine katılmak istediniz. Lütfen e-posta adresinizi bu bağlantıyla onaylayın:\n\n{$link}\n\nBağlantı 7 gün geçerlidir. Listeye ancak tıkladıktan sonra eklenirsiniz.\n\nKaydı siz yapmadıysanız bu e-postayı dikkate almayın. Başka bir şey olmaz ve talebi 7 gün sonra sileriz.\n\n"],
   ][$lang];
   return [$t[0], $t[1] . wl_mail_footer($lang, $unsub), wl_unsub_headers($unsub)];
 }
@@ -678,12 +678,12 @@ function wl_mail_confirm(array $cfg, string $lang, string $token, string $unsubT
 function wl_mail_already(array $cfg, string $lang, string $unsubToken): array {
   $unsub = wl_unsub_url($cfg, $lang, $unsubToken);
   $t = [
-    'de' => ['Du stehst schon auf der Saldwell-Warteliste',
-      "Hallo,\n\ngerade wollte jemand diese Adresse noch einmal auf die Warteliste für Saldwell Plus und Pro setzen. Du stehst schon darauf und musst nichts tun.\n\nWenn das nicht du warst, ignoriere diese Mail.\n\n"],
+    'de' => ['Sie stehen schon auf der Saldwell-Warteliste',
+      "Hallo,\n\ngerade wollte jemand diese Adresse noch einmal auf die Warteliste für Saldwell Plus und Pro setzen. Sie stehen schon darauf und müssen nichts tun.\n\nWenn Sie das nicht waren, ignorieren Sie diese Mail.\n\n"],
     'en' => ['You are already on the Saldwell waitlist',
       "Hi,\n\nsomeone just tried to add this address to the waitlist for Saldwell Plus and Pro again. You are already on it, so there is nothing to do.\n\nIf that was not you, just ignore this email.\n\n"],
-    'tr' => ['Zaten Saldwell bekleme listesindesin',
-      "Merhaba,\n\nbiri bu adresi Saldwell Plus ve Pro bekleme listesine tekrar eklemek istedi. Zaten listedesin, bir şey yapmana gerek yok.\n\nBu sen değilsen bu e-postayı dikkate alma.\n\n"],
+    'tr' => ['Zaten Saldwell bekleme listesindesiniz',
+      "Merhaba,\n\nbiri bu adresi Saldwell Plus ve Pro bekleme listesine tekrar eklemek istedi. Zaten listedesiniz, bir şey yapmanıza gerek yok.\n\nBu siz değilseniz bu e-postayı dikkate almayın.\n\n"],
   ][$lang];
   return [$t[0], $t[1] . wl_mail_footer($lang, $unsub), wl_unsub_headers($unsub)];
 }
