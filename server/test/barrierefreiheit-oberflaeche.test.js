@@ -25,7 +25,7 @@ test('App: Sprache Deutsch, Sprunglink als erstes fokussierbares Element, Ziel v
 test('App: Startseite hat Hauptbereich und genau eine h1, Unterüberschriften h2', () => {
   assert.match(index, /<section id="start"[^>]*role="main"/);
   assert.match(index, /<h1 id="start-titel" tabindex="-1">/);
-  assert.match(index, /<h2 id="start-schritte-titel">/);
+  assert.match(index, /<h2 id="start-erste-titel">/);
   assert.match(index, /<h2 id="start-letzte-titel">/);
   assert.doesNotMatch(index, /<h3 id="start-/);
   assert.match(stil, /\.start-kopf h1 \{/);

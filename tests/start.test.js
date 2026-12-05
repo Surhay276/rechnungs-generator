@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, entwuerfeInfo, STATUS_TEXT, neuerWeg, ohneNeu, leererEntwurf as istFrisch,
+  ersteSchritte, ersteSchritteAus, schritteZaehler, schritteSatz, ERSTE_SCHRITTE,
 } from '../web/js/start-logik.js';
 
 // Rechnung mit einer Leistung: 1 × 100,00 € netto, 19 % → 119,00 €
@@ -145,21 +146,75 @@ test('leererEntwurf: nur ein leerer, offener Rechnungsentwurf wird wiederverwend
   assert.equal(istFrisch(null), false);
 });
 
-test('Startseite im HTML: Startkarte für den ersten Besuch vorbefüllt, Kennzahlen und Einrichtung erst später', async () => {
+test('Startseite im HTML: Karte „Erste Schritte“ vorbefüllt, Kennzahlen erst später', async () => {
   const { readFile } = await import('node:fs/promises');
   const html = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
   const start = html.slice(html.indexOf('<section id="start"'), html.indexOf('<main class="layout"'));
-  // Startkarte sichtbar mit drei Wegen, damit beim ersten Zeichnen nichts springt
-  assert.match(start, /<section class="start-karte start-los" id="start-los" aria-labelledby="start-los-titel">/);
-  assert.deepEqual([...start.matchAll(/data-los="(\w+)"/g)].map((m) => m[1]), ['firma', 'rechnung', 'sicherung']);
-  // Nullen und Einrichtung erst ab der ersten Rechnung (start.js schaltet um)
+  // Erste Schritte sichtbar mit drei Zeilen und Fortschritt, damit beim ersten Zeichnen nichts springt
+  assert.match(start, /<section class="start-karte erste-schritte" id="start-erste" aria-labelledby="start-erste-titel">/);
+  assert.match(start, /<h2 id="start-erste-titel">Erste Schritte<\/h2>/);
+  assert.match(start, /id="start-erste-zaehler">0 von 3</);
+  assert.match(start, /role="progressbar"/);
+  assert.deepEqual([...start.matchAll(/data-schritt="(\w+)"/g)].map((m) => m[1]), ['firma', 'rechnung', 'pdf']);
+  // Keine doppelte Startkarte mehr, „Sicherung laden“ nicht mehr in den ersten Schritten
+  assert.doesNotMatch(start, /id="start-los"|id="start-schritte"|Womit möchtest du anfangen/);
+  // Nullen erst ab der ersten Rechnung (start.js schaltet um)
   assert.match(start, /id="start-kacheln"[^>]*hidden/);
-  assert.match(start, /id="start-schritte"[^>]*hidden/);
-  // Sicherungshinweis als ruhige Zeile im Kopf der Liste, leerer Zustand mit Illustration im HTML
+  // Sicherungshinweis als ruhige Zeile im Kopf der Liste (ohne Rechnungen: „Sicherung laden“), leerer Zustand mit Illustration
   assert.match(start, /id="start-lokal"[\s\S]*#i-lock[\s\S]*Nur in diesem Browser[\s\S]*id="start-sichern"/);
   assert.match(start, /<svg class="start-leer-bild"/);
   // Nur Icons aus dem Sprite, keine Inline-Handler oder Stile
   assert.doesNotMatch(start, /\son[a-z]+=|\sstyle=/);
+});
+
+test('Erste Schritte: Reihenfolge, nächster offener Schritt, Zähler und Sichtbarkeit', () => {
+  const leer = ersteSchritte({});
+  assert.deepEqual(leer.schritte.map((s) => s.label), ['Firma eintragen', 'Erste Rechnung schreiben', 'Als PDF speichern']);
+  assert.deepEqual(leer.schritte.map((s) => s.naechster), [true, false, false]);
+  assert.equal(leer.fertig, 0);
+  assert.equal(leer.sichtbar, true);
+  // Firma eingetragen: Rechnung ist dran
+  const firma = ersteSchritte({ firma: true });
+  assert.equal(firma.fertig, 1);
+  assert.equal(firma.schritte.find((s) => s.naechster).key, 'rechnung');
+  // „Später“ im Onboarding, aber schon einen Entwurf geschrieben: Firma bleibt die nächste Aufgabe
+  const spaeter = ersteSchritte({ rechnung: true });
+  assert.equal(spaeter.schritte.find((s) => s.naechster).key, 'firma');
+  assert.equal(spaeter.fertig, 1);
+  // Fertige Rechnung: Karte weg (PDF zählt auch als geschrieben)
+  const fertig = ersteSchritte({ firma: true, pdf: true });
+  assert.equal(fertig.fertig, 3);
+  assert.equal(fertig.sichtbar, false);
+  assert.equal(fertig.schritte.some((s) => s.naechster), false);
+  assert.equal(schritteZaehler(1, 3), '1 von 3');
+});
+
+test('Erste Schritte aus dem Speicherstand', () => {
+  assert.equal(ersteSchritteAus({ invoices: [leererEntwurf()] }, { firma: false }).fertig, 0);
+  const entwurf = ersteSchritteAus({ invoices: [rechnung({ status: 'entwurf' })] }, { firma: true });
+  assert.equal(entwurf.fertig, 2);
+  assert.equal(entwurf.schritte.find((s) => s.naechster).key, 'pdf');
+  assert.equal(ersteSchritteAus({ invoices: [rechnung()] }, { firma: true }).sichtbar, false, 'abgeschlossene Rechnung');
+  assert.equal(ersteSchritteAus({ invoices: [leererEntwurf()] }, { firma: true, exportiert: true }).sichtbar, false, 'Merker erster Export');
+  assert.equal(ersteSchritteAus(undefined).fertig, 0);
+});
+
+test('Satz unter dem Gruß passt zu den ersten Schritten, ohne Gedankenstriche', () => {
+  assert.equal(schritteSatz(3), 'Schreib deine erste Rechnung in 5 Minuten.');
+  assert.equal(schritteSatz(2), 'Noch 2 Schritte bis zur ersten Rechnung.');
+  assert.equal(schritteSatz(1), 'Noch ein Schritt bis zur ersten Rechnung.');
+  for (const t of [...Object.values(ERSTE_SCHRITTE), schritteSatz(1), schritteSatz(2)]) assert.doesNotMatch(t, /[\u2013\u2014]/);
+});
+
+test('Startseite: Onboarding-Ende und Einstellungen zeichnen die ersten Schritte neu, Firma öffnet das Onboarding', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const quelle = await readFile(new URL('../web/js/start.js', import.meta.url), 'utf8');
+  assert.match(quelle, /addEventListener\('saldwell:onboarding-fertig', nachOnboarding\)/);
+  assert.match(quelle, /getElementById\('willkommen'\)\?\.addEventListener\('close', nachOnboarding\)/);
+  assert.match(quelle, /\$\('#settings'\)\.addEventListener\('close'/);
+  assert.match(quelle, /new CustomEvent\('saldwell:onboarding-oeffnen'\)/);
+  // Am Handy keine Tastatur beim Anlegen: Fokus auf die Überschrift
+  assert.match(quelle, /fokus\(finger\(\) \? \$\('#doc-title'\) : kundenFeld\(\)\)/);
 });
 
 test('Angemeldet am Server: Zurück führt in die Übersicht /konto/, Gäste behalten die Startseite', async () => {
