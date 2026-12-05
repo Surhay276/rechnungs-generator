@@ -108,6 +108,8 @@ async function firmenDaten(db, companyId) {
                             FROM recurring_invoices WHERE company_id = ? ORDER BY created_at`);
   const versand = await q(`SELECT kind, recipient, cc, subject, status, automatic, created_at
                              FROM mail_sends WHERE company_id = ? ORDER BY created_at`);
+  const nachrichtenvorlagen = await q(`SELECT name, subject, body, created_at, updated_at
+                                         FROM message_templates WHERE company_id = ? ORDER BY name`);
   const mahnungen = await q(`SELECT d.level, d.open_cents, d.interest_cents, d.fee_cents, d.total_cents, d.pay_until,
                                     d.created_at, i.client_id
                                FROM dunning_notices d JOIN invoices i ON i.id = d.invoice_id
@@ -152,6 +154,9 @@ async function firmenDaten(db, companyId) {
     versand: versand.map((v) => ({
       art: v.kind, an: v.recipient, kopie: v.cc, betreff: v.subject, status: v.status,
       automatisch: Boolean(v.automatic), am: iso(v.created_at),
+    })),
+    nachrichtenvorlagen: nachrichtenvorlagen.map((v) => ({
+      name: v.name, betreff: v.subject, nachricht: v.body, angelegtAm: iso(v.created_at), geaendertAm: iso(v.updated_at),
     })),
     mahnungen: mahnungen.map((m) => ({
       rechnung: m.client_id, stufe: m.level, offenCent: cent(m.open_cents), zinsenCent: cent(m.interest_cents),
@@ -303,6 +308,7 @@ async function firmaStilllegen(conn, companyId, userId, jetzt) {
     'DELETE FROM customers WHERE company_id = ?',
     'DELETE FROM offers WHERE company_id = ?',
     'DELETE FROM recurring_invoices WHERE company_id = ?',
+    'DELETE FROM message_templates WHERE company_id = ?',
     'DELETE FROM company_invites WHERE company_id = ?',
     'DELETE FROM company_members WHERE company_id = ?',
   ]) await conn.query(sql, [companyId]);

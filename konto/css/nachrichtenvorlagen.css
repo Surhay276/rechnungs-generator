@@ -1,0 +1,107 @@
+/* Nachrichtenvorlagen beim Versand (konto/js/nachrichtenvorlagen.js hängt dieses Stylesheet selbst ein).
+   Kompakte Zeile über der Nachricht: „Vorlage“ (Menü) links, „Als Vorlage speichern“ rechts.
+   Nur Tokens aus konto.css, damit hell und dunkel ohne eigene Regeln stimmen. Touch-Ziele mindestens 44 px. */
+
+.nv { display: grid; gap: 6px; margin: 0 0 8px; }
+.nv[hidden] { display: none; }
+
+.nv-zeile { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+/* Menü richtet sich an der ganzen Zeile aus, damit es auf dem Handy nicht über den Rand ragt */
+.nv-waehler { position: static; }
+
+.nv-knopf {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 6px 10px;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2);
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs); cursor: pointer;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.nv-knopf:hover { background: var(--surface-2); color: var(--text); }
+.nv-knopf .k-ikon { width: 16px; height: 16px; flex: none; }
+.nv-knopf .nv-pfeil { color: var(--text-3); transition: transform .15s var(--ease); }
+.nv-knopf[aria-expanded="true"] .nv-pfeil { transform: rotate(180deg); }
+.nv-knopf--geist { background: transparent; border-color: transparent; box-shadow: none; color: var(--primary); }
+.nv-knopf--geist:hover { background: var(--primary-soft); color: var(--primary-hover); }
+.nv-knopf:focus-visible, .nv-icon-knopf:focus-visible, .nv-eintrag-waehlen:focus-visible { outline: none; box-shadow: var(--ring); }
+
+.nv-anzahl {
+  min-width: 20px; padding: 0 6px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 20px; text-align: center;
+  color: var(--text-3); background: var(--surface-2);
+}
+.nv-anzahl:empty { display: none; }
+
+/* Menü mit gespeicherten Vorlagen */
+.nv-menue {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0;
+  width: min(380px, 100%);
+  max-height: min(360px, 60vh); overflow: auto; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: nv-ein .14s var(--ease);
+}
+.nv-menue[hidden] { display: none; }
+@keyframes nv-ein { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.nv-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.nv-eintrag { display: flex; align-items: center; gap: 4px; border-radius: var(--radius-md); }
+.nv-eintrag:hover { background: var(--surface-2); }
+.nv-eintrag.ist-loeschen { background: var(--error-soft); }
+.nv-eintrag-waehlen {
+  flex: 1; min-width: 0; min-height: 44px; display: grid; gap: 1px; align-content: center;
+  padding: 6px 10px; text-align: left; font: inherit; color: var(--text);
+  background: none; border: 0; border-radius: var(--radius-md); cursor: pointer;
+}
+.nv-eintrag-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-eintrag-vorschau { font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-eintrag.ist-loeschen .nv-eintrag-waehlen { color: var(--error-text); }
+.nv-eintrag-sicher { display: flex; gap: 4px; padding-right: 4px; flex: none; }
+.nv-eintrag-sicher[hidden] { display: none; }
+
+.nv-icon-knopf {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  color: var(--text-3); background: none; border: 0; border-radius: var(--radius-md); cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.nv-icon-knopf .k-ikon { width: 18px; height: 18px; }
+.nv-icon-knopf:hover { background: var(--surface-3); color: var(--text); }
+.nv-eintrag-loeschen:hover { background: var(--error-soft); color: var(--error-text); }
+.nv-icon-knopf[hidden] { display: none; }
+
+.nv-leer { margin: 0; padding: 10px; font-size: 13px; color: var(--text-3); }
+.nv-leer[hidden] { display: none; }
+
+/* Inline-Feld für den Namen */
+.nv-form { display: flex; align-items: center; gap: 6px; }
+.nv-form[hidden] { display: none; }
+.nv-form .nv-name { flex: 1; min-height: 40px; }
+
+/* Rückfrage vor dem Ersetzen */
+.nv-frage {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  padding: 8px 8px 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2);
+}
+.nv-frage[hidden] { display: none; }
+.nv-frage-text { margin: 0; font-size: 14px; color: var(--text-2); }
+.nv-frage-knoepfe { display: flex; gap: 6px; }
+
+.nv-meldung { margin: 0; min-height: 0; font-size: 13px; color: var(--text-3); }
+.nv-meldung:empty { display: none; }
+.nv-meldung[data-art="fehler"] { color: var(--error-text); }
+
+/* Touch: alle Ziele mindestens 44 px */
+@media (pointer: coarse) {
+  .nv-knopf { min-height: 44px; }
+  .nv-form .nv-name { min-height: 44px; }
+}
+@media (max-width: 480px) {
+  /* Beide Knöpfe in eine Zeile: Zahl ausblenden (steht im aria-label), Abstände knapper */
+  .nv-knopf { padding: 6px 8px; gap: 4px; }
+  .nv-knopf--geist { padding-inline: 6px; }
+  .nv-anzahl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv-menue { animation: none; }
+  .nv-knopf .nv-pfeil { transition: none; }
+}
