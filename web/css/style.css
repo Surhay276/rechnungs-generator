@@ -858,6 +858,43 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
   @keyframes wk-haken { from { opacity: 0; transform: scale(.4); } }
 }
 
+/* ---------- Export: E-Rechnung-Angaben und erste Rechnung ---------- */
+/* Fenster #e-angaben nutzt die Felder des Gast-Onboardings (.wk-feld). Ausgeblendete Felder wirklich weg. */
+.wk-feld[hidden] { display: none; }
+/* Erfolgskarte nach dem ersten Export: sitzt über dem Toast, damit „PDF gespeichert · Öffnen“ sichtbar bleibt */
+.erfolg {
+  position: fixed; z-index: 61; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 8px 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  translate: -50% 12px; opacity: 0;
+}
+.erfolg[hidden] { display: none; }
+.erfolg.is-offen { translate: -50% 0; opacity: 1; }
+.erfolg-haken {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--success-soft); color: var(--success-text);
+}
+.erfolg-haken .icon { width: 20px; height: 20px; }
+.erfolg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.erfolg-text strong { font-weight: 600; }
+.erfolg-zusatz { color: var(--text-2); font-size: 13px; }
+a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.erfolg-zu { margin-left: 4px; }
+@media (max-width: 1100px) {
+  /* Platz für einen zweizeiligen Toast darunter (lange Dateinamen, schmale Geräte) */
+  .erfolg { bottom: calc(168px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 400px) {
+  .erfolg { gap: 10px; padding: 10px 4px 10px 12px; }
+  .erfolg-haken { width: 28px; height: 28px; }
+  .erfolg-haken .icon { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .erfolg { transition: translate .25s var(--ease), opacity .2s var(--ease); }
+  .erfolg.is-offen .erfolg-haken { animation: erfolg-haken .3s var(--ease) .08s both; }
+  @keyframes erfolg-haken { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
+
 /* ---------- Startseite ---------- */
 /* boot.js setzt html.view-start vor dem ersten Zeichnen: Editor, Schritte und Summenleiste ausblenden */
 .start-marke { display: none; }

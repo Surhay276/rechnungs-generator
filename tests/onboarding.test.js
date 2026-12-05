@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   gastSchritte, teileSteuerAngabe, angezeigteSteuerAngabe, firmaAusEingaben, leseFlag, schreibeGastFlag, FLAG_KEY, TEXTE,
+  ersterExportOffen, merkeErstenExport, kontoBekannt, erfolgsZusatz, mitBruecke,
 } from '../web/js/onboarding.js';
 
 const firma = { name: 'Max Muster', street: 'Hauptstraße 5', zip: '10115', city: 'Berlin', country: 'DE', taxId: '12/345/67890', vatId: '' };
@@ -78,4 +79,50 @@ test('Merker: eigener Schlüssel, Fehler beim Lesen und Schreiben abgefangen', (
 test('Keine Gedankenstriche in den Texten', () => {
   const alle = JSON.stringify(TEXTE);
   assert.doesNotMatch(alle, /[–—]/);
+});
+
+const speicher = (start = {}) => {
+  const data = new Map(Object.entries(start));
+  return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), data };
+};
+
+test('erster Export: nur beim allerersten Mal true, Merker im Onboarding-Objekt', () => {
+  const st = speicher({ [FLAG_KEY]: JSON.stringify({ gast: { gesehen: '2026-12-01T08:00:00.000Z', erledigt: null } }) });
+  assert.equal(ersterExportOffen(st), true);
+  assert.equal(merkeErstenExport(st, '2026-12-05T09:00:00.000Z'), true);
+  assert.equal(merkeErstenExport(st, '2026-12-05T10:00:00.000Z'), false);
+  assert.equal(ersterExportOffen(st), false);
+  assert.deepEqual(leseFlag(st).gast, { gesehen: '2026-12-01T08:00:00.000Z', erledigt: null, ersterExport: '2026-12-05T09:00:00.000Z' });
+});
+
+test('erster Export: ohne Merker und mit kaputtem Merker', () => {
+  const st = speicher({ [FLAG_KEY]: '{kaputt' });
+  assert.equal(ersterExportOffen(st), true);
+  assert.equal(merkeErstenExport(st, '2026-12-05T09:00:00.000Z'), true);
+  assert.equal(leseFlag(st).gast.ersterExport, '2026-12-05T09:00:00.000Z');
+});
+
+test('kontoBekannt: Merker der Cloud-Brücke', () => {
+  assert.equal(kontoBekannt(speicher()), false);
+  assert.equal(kontoBekannt(speicher({ 'saldwell:cloud:v1': '{}' })), true);
+  assert.equal(kontoBekannt({ getItem: () => { throw new Error('gesperrt'); } }), false);
+});
+
+test('erfolgsZusatz: Konto-Link nur mit Brücke und ohne Konto, sonst Sicherungshinweis', () => {
+  assert.deepEqual(erfolgsZusatz({ bruecke: true, konto: false }), { art: 'konto', text: TEXTE.kontoSichern, href: '/konto/registrieren.html' });
+  assert.equal(erfolgsZusatz({ bruecke: true, konto: true }), null);
+  assert.deepEqual(erfolgsZusatz({ bruecke: false, konto: false }), { art: 'sicherung', text: TEXTE.sicherungHinweis });
+  assert.deepEqual(erfolgsZusatz({ bruecke: false, konto: true }), { art: 'sicherung', text: TEXTE.sicherungHinweis });
+});
+
+test('mitBruecke: Skript der Brücke und nicht unter /app/', () => {
+  const mit = { querySelector: () => ({}) };
+  const ohne = { querySelector: () => null };
+  assert.equal(mitBruecke(mit, '/'), true);
+  assert.equal(mitBruecke(mit, '/app/index.html'), false);
+  assert.equal(mitBruecke(ohne, '/'), false);
+});
+
+test('Texte ohne Gedankenstriche', () => {
+  for (const t of [TEXTE.ersterExport, TEXTE.kontoSichern, TEXTE.sicherungHinweis]) assert.doesNotMatch(t, /[\u2013\u2014]/);
 });
