@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import {
   leseStand, istLeererEntwurf, zaehle, hatDaten, beschreibe, zuBase64, baueSicherung, sicherungsDateien,
   pruefeAppUrl, registrierenUrl, anmeldenUrl, leseMerker, merkeGesichert, UMZUG_KEY,
-  spracheAus, istKontoModus, appOrigin, istKontoAnfrage, uebergabeSicherung, NACHRICHT,
+  mitHerkunft, istKontoModus, appOrigin, istKontoAnfrage, uebergabeSicherung, NACHRICHT,
 } from '../umzug/js/umzug-logik.js';
 import * as empfang from '../konto/js/umzug-empfang-logik.js';
 import { STORE_KEY } from '../shared/speicher-schluessel.js';
@@ -62,9 +62,9 @@ test('istLeererEntwurf und hatDaten: frischer Start zählt nicht', () => {
 test('zaehle und beschreibe', () => {
   const z = zaehle(stand({ invoices: [leererEntwurf, erstellt, entwurf], customers: [{ name: 'A' }, { name: '' }], settings: { company: { name: 'F' } } }));
   assert.deepEqual(z, { rechnungen: 2, erstellt: 1, entwuerfe: 1, kunden: 1, firma: true });
-  assert.equal(beschreibe(z), '2 Rechnungen (1 abgeschlossen, 1 Entwurf) und 1 Kunde sowie deine Firmendaten');
+  assert.equal(beschreibe(z), '2 Rechnungen (1 abgeschlossen, 1 Entwurf) und 1 Kunde sowie Ihre Firmendaten');
   assert.equal(beschreibe({ rechnungen: 3, erstellt: 3, entwuerfe: 0, kunden: 0, firma: false }), '3 Rechnungen (3 abgeschlossen)');
-  assert.equal(beschreibe({ rechnungen: 0, erstellt: 0, entwuerfe: 0, kunden: 0, firma: true }), 'deine Firmendaten');
+  assert.equal(beschreibe({ rechnungen: 0, erstellt: 0, entwuerfe: 0, kunden: 0, firma: true }), 'Ihre Firmendaten');
   assert.doesNotMatch(beschreibe(z), /[–—]/);
 });
 
@@ -120,9 +120,8 @@ test('pruefeAppUrl und Ziele', () => {
   assert.equal(pruefeAppUrl(' https://saldwell.com/konto-app// '), 'https://saldwell.com/konto-app');
   assert.equal(pruefeAppUrl('http://127.0.0.1:3000'), 'http://127.0.0.1:3000');
   // Vertrag mit der Website: ?lang=<sprache>&von=umzug
-  assert.equal(registrierenUrl('https://app.saldwell.com'), 'https://app.saldwell.com/konto/registrieren.html?lang=de&von=umzug');
-  assert.equal(anmeldenUrl('https://app.saldwell.com/', 'tr'), 'https://app.saldwell.com/konto/anmelden.html?lang=tr&von=umzug');
-  assert.equal(anmeldenUrl('https://app.saldwell.com/', 'fr'), 'https://app.saldwell.com/konto/anmelden.html?lang=de&von=umzug');
+  assert.equal(registrierenUrl('https://app.saldwell.com'), 'https://app.saldwell.com/konto/registrieren.html');
+  assert.equal(mitHerkunft(anmeldenUrl('https://app.saldwell.com/'), 'tr', 'umzug'), 'https://app.saldwell.com/konto/anmelden.html?lang=tr&von=umzug');
   for (const falsch of ['', 'app.saldwell.com', 'http://app.saldwell.com', 'javascript:alert(1)', 'https://a:b@app.saldwell.com', 'https://app.saldwell.com/?x=1', 'https://app.saldwell.com/#a']) {
     assert.throws(() => pruefeAppUrl(falsch), Error, falsch);
   }
@@ -157,7 +156,7 @@ test('build-umzug.mjs: setzt APP_URL ein und biegt shared-Pfade um', () => {
     assert.equal(r.status, 0, r.stderr);
     const html = readFileSync(join(ziel, 'index.html'), 'utf8');
     assert.doesNotMatch(html, /__APP_URL__/);
-    assert.match(html, /href="https:\/\/app\.saldwell\.com\/konto\/registrieren\.html"/);
+    assert.match(html, /href="https:\/\/app\.saldwell\.com\/konto\/registrieren\.html\?lang=de&amp;von=umzug"/);
     assert.match(html, /<meta name="saldwell-app-url" content="https:\/\/app\.saldwell\.com">/);
     assert.equal(readFileSync(join(ziel, 'js', 'sofort.js'), 'utf8'), readFileSync(join(ROOT, 'umzug', 'js', 'sofort.js'), 'utf8'));
     assert.match(readFileSync(join(ziel, 'js', 'umzug-logik.js'), 'utf8'), /from '\.\.\/shared\/speicher-schluessel\.js'/);
@@ -222,13 +221,13 @@ test('sofort.js: gleiche Regel wie hatDaten(leseStand(...)) in umzug-logik.js', 
     const { verdeckt, ziele, storage } = sofort({ roh });
     const erwartet = hatDaten(leseStand(storage));
     assert.equal(verdeckt, true, String(roh));
-    assert.deepEqual(ziele, erwartet ? [] : [registrierenUrl('https://app.saldwell.com')], String(roh));
+    assert.deepEqual(ziele, erwartet ? [] : [`${registrierenUrl('https://app.saldwell.com')}?lang=de&von=altapp`], String(roh));
   }
 });
 
 test('sofort.js: Ziel wie registrierenUrl, falsche Adresse oder gesperrter Speicher zeigen die Seite', () => {
   for (const appUrl of ['https://app.saldwell.com', 'https://app.saldwell.com/', 'https://x.de/pfad//', 'http://localhost:3000']) {
-    assert.deepEqual(sofort({ appUrl }).ziele, [registrierenUrl(appUrl)], appUrl);
+    assert.deepEqual(sofort({ appUrl }).ziele, [`${registrierenUrl(appUrl)}?lang=de&von=altapp`], appUrl);
   }
   for (const appUrl of ['__APP_URL__', '', null, 'http://app.saldwell.com', 'https://a:b@x.de', 'https://x.de/?a=1', 'https://x.de/#a']) {
     assert.throws(() => registrierenUrl(appUrl ?? ''));
@@ -256,12 +255,6 @@ test('Umzugsseite: sofort.js als klassisches Skript vor dem Stylesheet, nach der
   assert.match(readFileSync(join(ROOT, 'umzug', 'js', 'umzug.js'), 'utf8'), /classList\.remove\('u-pruefen'\)/);
 });
 
-test('spracheAus: ?lang= vor Browser, sonst de', () => {
-  assert.equal(spracheAus('?lang=en', 'tr-TR'), 'en');
-  assert.equal(spracheAus('?lang=xx', 'tr-TR'), 'tr');
-  assert.equal(spracheAus('', 'fr-FR'), 'de');
-  assert.equal(spracheAus(undefined, undefined), 'de');
-});
 
 test('Übergabe ans Konto: gleiche Nachrichten auf beiden Seiten, strenge Prüfung von Origin und Fenster', () => {
   assert.deepEqual({ ...NACHRICHT }, { ...empfang.NACHRICHT });
@@ -297,7 +290,7 @@ test('sofort.js: vom Konto geöffnet (?an=konto) keine Weiterleitung, Sprache au
   const lauf = (search, language) => {
     const ziele = [];
     const fenster = {
-      URL, JSON,
+      URL, URLSearchParams, JSON,
       document: { documentElement: { classList: { add() {} } }, querySelector: () => ({ content: 'https://app.saldwell.com' }) },
       location: { search, replace: (u) => ziele.push(u) },
       navigator: { language },
@@ -308,6 +301,6 @@ test('sofort.js: vom Konto geöffnet (?an=konto) keine Weiterleitung, Sprache au
     return ziele;
   };
   assert.deepEqual(lauf('?an=konto', 'de'), []);
-  assert.deepEqual(lauf('?lang=en', 'de'), ['https://app.saldwell.com/konto/registrieren.html?lang=en&von=umzug']);
-  assert.deepEqual(lauf('', 'tr-TR'), ['https://app.saldwell.com/konto/registrieren.html?lang=tr&von=umzug']);
+  assert.deepEqual(lauf('?lang=en', 'de'), ['https://app.saldwell.com/konto/registrieren.html?lang=en&von=altapp']);
+  assert.deepEqual(lauf('', 'tr-TR'), ['https://app.saldwell.com/konto/registrieren.html?lang=tr&von=altapp']);
 });

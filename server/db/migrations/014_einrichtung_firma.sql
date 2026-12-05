@@ -1,4 +1,4 @@
--- 015_einrichtung_firma: Einrichtung je Firma merken und Fehler-Mails der Serien nur einmal.
+-- 014_einrichtung_firma: Einrichtung je Firma merken und Fehler-Mails der Serien nur einmal.
 -- Läuft auf MySQL 8.0 und MariaDB 10.6+. Logik: server/einrichtung/umleitung.js, server/serien/lauf.js.
 --
 -- companies.einrichtung_gesehen_at: Wann die Einrichtung (/konto/willkommen.html) für diese Firma

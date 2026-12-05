@@ -4,9 +4,10 @@
  */
 import {
   leseStand, hatDaten, zaehle, beschreibe, baueSicherung, sicherungsDateien,
-  registrierenUrl, anmeldenUrl, leseMerker, merkeGesichert,
-  spracheAus, istKontoModus, appOrigin, istKontoAnfrage, uebergabeSicherung, NACHRICHT,
+  registrierenUrl, anmeldenUrl, leseMerker, merkeGesichert, waehleSprache, mitHerkunft, SPRACH_KEY,
+  istKontoModus, appOrigin, istKontoAnfrage, uebergabeSicherung, NACHRICHT,
 } from './umzug-logik.js';
+import { TEXTE, fuelle } from './umzug-texte.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,44 +52,85 @@ function herunterladen(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
-const datum = (iso) => new Date(iso).toLocaleDateString('de-DE');
+const LOCALE = { de: 'de-DE', en: 'en-GB', tr: 'tr-TR' };
+
+/** Sprache bestimmen und alle Texte mit data-t / data-href setzen (nur textContent). */
+function uebersetze(storage) {
+  let gemerkt = null;
+  try { gemerkt = storage?.getItem(SPRACH_KEY) ?? null; } catch { gemerkt = null; }
+  const sprache = waehleSprache({ suche: location.search, gemerkt, host: location.hostname, browser: navigator.language });
+  const t = TEXTE[sprache];
+  document.documentElement.lang = sprache;
+  document.title = t.titel;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t.beschreibung);
+  if (sprache !== 'de') {
+    for (const el of document.querySelectorAll('[data-t]')) if (t[el.dataset.t]) el.textContent = t[el.dataset.t];
+    for (const el of document.querySelectorAll('[data-href]')) if (t[el.dataset.href]) el.href = t[el.dataset.href];
+  }
+  return { sprache, t };
+}
+
+/**
+ * Rückfrage, bevor jemand mit Daten ohne Sicherung zur Konto-App geht. Eigener Dialog, kein Browser-Fenster.
+ * Ohne <dialog>-Unterstützung geht es einfach weiter.
+ */
+function rueckfrageOhneSicherung(storage, sichernKnopf) {
+  const dialog = $('ohne-sicherung');
+  const weiter = $('dialog-weiter');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  for (const a of document.querySelectorAll('[data-weiter]')) {
+    a.addEventListener('click', (e) => {
+      if (leseMerker(storage)) return; // schon gesichert: ohne Rückfrage weiter
+      e.preventDefault();
+      weiter.href = a.href;
+      dialog.showModal();
+    });
+  }
+  $('dialog-sichern').addEventListener('click', () => {
+    dialog.close();
+    sichernKnopf.focus();
+    sichernKnopf.click();
+  });
+  // Klick auf den abgedunkelten Rand schließt den Dialog
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+}
 
 /**
  * Vom Konto geöffnet (?an=konto): Stand per postMessage an genau die Konto-App übergeben.
  * Nachrichten gehen nur an den Origin aus APP_URL, angenommen wird nur eine Anfrage von dort und nur
  * vom Fenster, das diese Seite geöffnet hat (window.opener). Ohne Opener bleibt es beim Hinweis.
  */
-function starteUebergabe(appUrl, storage) {
+function starteUebergabe(appUrl, storage, t, sprache) {
   $('ohne-daten').hidden = true;
   $('mit-daten').hidden = true;
   $('an-konto').hidden = false;
   const status = $('an-konto-status');
   const knopf = $('uebergeben');
   let origin;
-  try { origin = appOrigin(appUrl); } catch { status.textContent = 'Diese Seite ist falsch eingerichtet.'; return; }
+  try { origin = appOrigin(appUrl); } catch { status.textContent = t.kEinrichtung; return; }
   const opener = window.opener;
   if (!opener) {
-    status.textContent = 'Öffne diese Seite bitte aus deinem Konto: Einstellungen, Daten mitbringen.';
+    status.textContent = t.kOhneOpener;
     return;
   }
   const stand = leseStand(storage);
   if (!hatDaten(stand)) {
-    $('an-konto-gefunden').textContent = 'In diesem Browser liegen keine Daten der alten Saldwell-App.';
-    status.textContent = 'Du kannst dieses Fenster schließen.';
+    $('an-konto-gefunden').textContent = t.kKeineDaten;
+    status.textContent = t.kSchliessen;
     try { opener.postMessage({ typ: NACHRICHT.leer }, origin); } catch { /* Konto schon zu */ }
     return;
   }
-  $('an-konto-gefunden').textContent = `In diesem Browser liegen ${beschreibe(zaehle(stand))}.`;
+  $('an-konto-gefunden').textContent = fuelle(t.gefunden, { was: beschreibe(zaehle(stand), sprache) });
   let konto = null;
   addEventListener('message', (e) => {
     if (istKontoAnfrage(e, { origin, opener })) {
       konto = e.source;
       knopf.disabled = false;
-      status.textContent = 'Dein Konto ist bereit.';
+      status.textContent = t.kBereit;
       return;
     }
     if (e.origin === origin && e.source === opener && e.data?.typ === NACHRICHT.erhalten) {
-      status.textContent = 'Übergeben. Du kannst dieses Fenster schließen und im Konto weitermachen.';
+      status.textContent = t.kErhalten;
       knopf.disabled = true;
       setTimeout(() => { try { window.close(); } catch { /* bleibt offen */ } }, 1200);
     }
@@ -96,12 +138,12 @@ function starteUebergabe(appUrl, storage) {
   knopf.addEventListener('click', () => {
     if (!konto) return;
     knopf.disabled = true;
-    status.textContent = 'Wird übergeben …';
+    status.textContent = t.kLaeuft;
     try {
       konto.postMessage({ typ: NACHRICHT.sicherung, sicherung: uebergabeSicherung(leseStand(storage) ?? stand) }, origin);
     } catch {
       knopf.disabled = false;
-      status.textContent = 'Das hat nicht geklappt. Lade die Sicherung herunter und wähle sie im Konto aus.';
+      status.textContent = t.kFehler;
     }
   });
   try { opener.postMessage({ typ: NACHRICHT.bereit }, origin); } catch { /* Konto schon zu */ }
@@ -109,43 +151,46 @@ function starteUebergabe(appUrl, storage) {
 
 /** Gibt 'weiter' zurück, wenn die Seite zur Registrierung geht und verdeckt bleiben soll. */
 function start() {
+  const storage = speicher();
+  const { sprache, t } = uebersetze(storage);
   const appUrl = document.querySelector('meta[name="saldwell-app-url"]')?.content ?? '';
-  const sprache = spracheAus(location.search, navigator.language);
   let registrieren;
   let anmelden;
   try {
-    registrieren = registrierenUrl(appUrl, sprache);
-    anmelden = anmeldenUrl(appUrl, sprache);
+    registrieren = registrierenUrl(appUrl);
+    anmelden = anmeldenUrl(appUrl);
   } catch {
     return; // Seite falsch gebaut: die Links im HTML bleiben, wie sie sind
   }
 
-  const storage = speicher();
-  if (istKontoModus(location.search)) { starteUebergabe(appUrl, storage); return; }
+  if (istKontoModus(location.search)) { starteUebergabe(appUrl, storage, t, sprache); return; }
   const stand = leseStand(storage);
   if (storage && !hatDaten(stand)) {
-    // Nichts zu sichern: direkt weiter zur Registrierung
-    location.replace(registrieren);
+    // Nichts zu sichern: direkt weiter zur Registrierung (wie sofort.js)
+    location.replace(mitHerkunft(registrieren, sprache, 'altapp'));
     return 'weiter';
   }
-  if (!stand) return; // Speicher gesperrt: neutrale Seite mit Links bleibt stehen
 
-  for (const a of document.querySelectorAll('[data-ziel="registrieren"]')) a.href = registrieren;
-  for (const a of document.querySelectorAll('[data-ziel="anmelden"]')) a.href = anmelden;
+  // Links in die Konto-App mit Sprache und Herkunft (die App bietet dann „Daten mitbringen“ an)
+  for (const a of document.querySelectorAll('[data-ziel="registrieren"]')) a.href = mitHerkunft(registrieren, sprache, 'umzug');
+  for (const a of document.querySelectorAll('[data-ziel="anmelden"]')) a.href = mitHerkunft(anmelden, sprache, 'umzug');
+
+  if (!stand) return; // Speicher gesperrt: neutrale Seite mit Links bleibt stehen
 
   $('ohne-daten').hidden = true;
   $('mit-daten').hidden = false;
-  $('gefunden').textContent = `In diesem Browser liegen ${beschreibe(zaehle(stand))}.`;
+  $('gefunden').textContent = fuelle(t.gefunden, { was: beschreibe(zaehle(stand), sprache) });
 
+  const datum = (iso) => new Date(iso).toLocaleDateString(LOCALE[sprache]);
   const status = $('sichern-status');
   const merker = leseMerker(storage);
-  if (merker) status.textContent = `Zuletzt gesichert am ${datum(merker.gesichertAm)}. Du kannst jederzeit neu sichern.`;
+  if (merker) status.textContent = fuelle(t.zuletzt, { datum: datum(merker.gesichertAm) });
 
   const knopf = $('sichern');
   knopf.addEventListener('click', async () => {
     knopf.disabled = true;
     knopf.setAttribute('aria-busy', 'true');
-    status.textContent = 'Sicherung wird erstellt …';
+    status.textContent = t.laeuft;
     try {
       const aktuell = leseStand(storage) ?? stand;
       const originale = await leseOriginale();
@@ -154,16 +199,18 @@ function start() {
       for (const d of dateien) herunterladen(d.name, d.text);
       merkeGesichert(storage, jetzt);
       status.textContent = dateien.length === 1
-        ? `Gesichert: ${dateien[0].name}. Bewahre die Datei gut auf.`
-        : `Gesichert: ${dateien[0].name} für dein Konto und ${dateien[1].name} mit allen PDF-Originalen zum Aufbewahren.`;
+        ? fuelle(t.gesichertEins, { name: dateien[0].name })
+        : fuelle(t.gesichertZwei, { a: dateien[0].name, b: dateien[1].name });
       $('schritt-konto').classList.add('u-schritt--jetzt');
     } catch {
-      status.textContent = 'Die Sicherung hat nicht geklappt. Bitte versuch es noch einmal.';
+      status.textContent = t.fehler;
     } finally {
       knopf.disabled = false;
       knopf.removeAttribute('aria-busy');
     }
   });
+
+  rueckfrageOhneSicherung(storage, knopf);
 }
 
 // Verdeckung aus sofort.js aufheben, sobald die Seite steht (auch wenn start() scheitert)
