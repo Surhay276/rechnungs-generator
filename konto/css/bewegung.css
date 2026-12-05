@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Saldwell Konto: gemeinsame Micro-Animationen.
+   Nach konto.css einbinden. Dezent, kurz, und bei prefers-reduced-motion aus.
+
+   Tokens
+     --dauer-kurz     120ms  Hover, Fokus, kleine Zustände
+     --dauer-mittel   200ms  Einblenden, Menüs, Dialoge
+     --dauer-lang     320ms  Seitenwechsel, Zähler, Erfolg
+     --kurve-raus     weiches Auslaufen (Einblenden)
+     --kurve-standard neutrale Kurve (Farbwechsel)
+   Klassen
+     .einblenden           einmal sanft einblenden (Fade + 6 px hoch)
+     .einblenden-folge     Kinder nacheinander einblenden; Reihenfolge über style="--i: 0..n"
+     .skelett              Ladeplatzhalter (graue Fläche, ruhiger Schimmer)
+     .skelett-zeile        eine Zeile im Platzhalter (Breite über style="--b: 60%")
+     .bestaetigt           kurzer Haken-Puls nach erfolgreichem Speichern
+     .ampel-wechsel        Ampelpunkt, der Farbwechsel weich zeigt
+     .zahl                 Zahl ohne Springen (tabellarische Ziffern)
+   JavaScript dazu: konto/js/bewegung.js
+   ========================================================================== */
+
+:root {
+  --dauer-kurz: 120ms;
+  --dauer-mittel: 200ms;
+  --dauer-lang: 320ms;
+  --kurve-raus: cubic-bezier(.2, .8, .2, 1);
+  --kurve-standard: cubic-bezier(.4, 0, .2, 1);
+}
+
+.zahl { font-variant-numeric: tabular-nums; }
+
+.skelett { display: grid; gap: 10px; }
+.skelett-zeile {
+  height: 14px; width: var(--b, 100%); border-radius: 6px;
+  background: var(--surface-3);
+}
+.skelett-zeile--gross { height: 28px; }
+
+.ampel-wechsel { transition: background-color var(--dauer-lang) var(--kurve-standard), box-shadow var(--dauer-lang) var(--kurve-standard); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .einblenden { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus) both; }
+  .einblenden-folge > * { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus) both; animation-delay: calc(min(var(--i, 0), 8) * 40ms); }
+  .skelett-zeile {
+    background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 50%, var(--surface-3) 100%);
+    background-size: 200% 100%;
+    animation: bw-schimmer 1.4s linear infinite;
+  }
+  .bestaetigt { animation: bw-puls var(--dauer-lang) var(--kurve-raus); }
+  .bestaetigt .bw-haken path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: bw-haken var(--dauer-lang) var(--kurve-raus) forwards; }
+  .ampel-wechsel.ist-neu { animation: bw-ampel 600ms var(--kurve-raus); }
+}
+
+@keyframes bw-einblenden { from { opacity: 0; translate: 0 6px; } }
+@keyframes bw-schimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes bw-puls { 40% { scale: 1.04; } }
+@keyframes bw-haken { to { stroke-dashoffset: 0; } }
+@keyframes bw-ampel { 0% { box-shadow: 0 0 0 0 currentColor; } 100% { box-shadow: 0 0 0 6px transparent; } }
+
+.bw-haken { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bw-bestaetigung { display: inline-flex; align-items: center; gap: 6px; color: var(--success-text); font-size: 14px; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .einblenden, .einblenden-folge > *, .bestaetigt, .ampel-wechsel.ist-neu, .skelett-zeile { animation: none !important; }
+  .ampel-wechsel { transition: none; }
+}
