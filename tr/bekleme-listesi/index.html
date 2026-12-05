@@ -26,7 +26,7 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=28">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=6">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=7">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script src="/js/waitlist.js?v=7" defer></script>
@@ -87,7 +87,7 @@
             <div class="wl-offer" data-offer="plus-monthly" hidden>
               <p class="wl-offer-label">Plus için kurucu fiyatı</p>
               <p class="wl-offer-price"><span class="wl-offer-new">3,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">8,99 €</s></p>
-              <p class="wl-offer-per">ayda, aylık ödemeyle, her ay iptal edilebilir. İlk 100 kişiye kalıcı olarak.</p>
+              <p class="wl-offer-per">ayda. İstediğin zaman iptal edilebilir. İlk 100 kişiye kalıcı olarak.</p>
               <p class="wl-offer-nudge">Yıllık ödemeyle ayda sadece 2,99 €. <button class="wl-offer-switch" type="button" data-wl-yearly>Yıllık seç</button></p>
             </div>
             <div class="wl-offer" data-offer="pro-yearly" hidden>
@@ -98,7 +98,7 @@
             <div class="wl-offer" data-offer="pro-monthly" hidden>
               <p class="wl-offer-label">Pro için kurucu fiyatı</p>
               <p class="wl-offer-price"><span class="wl-offer-new">4,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">17,99 €</s></p>
-              <p class="wl-offer-per">ayda, aylık ödemeyle, her ay iptal edilebilir. İlk 100 kişiye kalıcı olarak.</p>
+              <p class="wl-offer-per">ayda. İstediğin zaman iptal edilebilir. İlk 100 kişiye kalıcı olarak.</p>
               <p class="wl-offer-nudge">Yıllık ödemeyle ayda sadece 3,99 €. <button class="wl-offer-switch" type="button" data-wl-yearly>Yıllık seç</button></p>
             </div>
             <div class="wl-offer" data-offer="unsure-yearly" hidden>
@@ -109,7 +109,7 @@
             <div class="wl-offer" data-offer="unsure-monthly" hidden>
               <p class="wl-offer-label">Kurucu fiyatları</p>
               <div class="wl-offer-duo"><p class="wl-offer-price"><span class="wl-offer-plan">Plus</span> <span class="wl-offer-new">3,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">8,99 €</s></p><p class="wl-offer-price"><span class="wl-offer-plan">Pro</span> <span class="wl-offer-new">4,99 €</span> <span class="sr-only">yerine</span> <s class="wl-offer-old">17,99 €</s></p></div>
-              <p class="wl-offer-per">ayda, aylık ödemeyle, her ay iptal edilebilir. İlk 100 kişiye kalıcı olarak.</p>
+              <p class="wl-offer-per">ayda. İstediğin zaman iptal edilebilir. İlk 100 kişiye kalıcı olarak.</p>
             </div>
             <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;100 kurucu yerinden {free} tanesi boş&quot;, &quot;full&quot;: &quot;100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.&quot;}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
@@ -161,8 +161,8 @@
       <div class="wrap">
         <h2 id="wl-plans-h" class="wl-h2">Seni neler bekliyor</h2>
         <div class="wl-plans">
-          <article class="wl-plan wl-plan-main"><h3>Plus</h3><p class="wl-plan-price">Ayda 8,99 € ya da yılda 71,99 €</p><p class="wl-plan-for">Zaman kazanmak isteyen serbest çalışanlar için.</p><ul class="plan-list"><li>Doğrudan e-postayla gönder</li><li>Kimin ödediğini gör</li><li>Teklifler ve otomatik hatırlatmalar</li><li>8 yıl güvenli çevrimiçi arşiv</li><li>Gerçek insanlardan destek</li></ul></article>
-          <article class="wl-plan"><h3>Pro</h3><p class="wl-plan-price">Ayda 17,99 € ya da yılda 143,99 €</p><p class="wl-plan-for">Ekipler ve birden fazla firma için.</p><ul class="plan-list"><li>Plus’taki her şey</li><li>3 kullanıcıya ve 3 firmaya kadar</li><li>Mali müşavirin için erişim</li><li>Otomatik ihtarlar</li><li>Verilerini senin için taşırız</li></ul></article>
+          <article class="wl-plan wl-plan-main"><div class="wl-plan-name"><h3>Plus</h3> <span class="wl-plan-pick">Önerimiz</span></div><p class="wl-plan-for">Zaman kazanmak isteyen serbest çalışanlar için.</p><p class="plan-price"><span class="sr-only">Normal fiyat</span><s class="anchor">5,99 €</s><span class="sr-only">, Kurucu fiyatı</span><span class="amount">2,99</span><span class="cur">€</span><span class="per">/ ay</span></p><p class="wl-plan-note wl-plan-founder">Kurucu fiyatı: yılda 35,99 €</p><p class="wl-plan-note">Aylık ödemede: 8,99 € yerine 3,99 €</p><ul class="plan-list"><li>E-postayla gönder</li><li>Kimin ödediğini gör</li><li>Teklifler ve hatırlatmalar</li><li>8 yıllık arşiv</li><li>Gerçek insanlardan destek</li></ul></article>
+          <article class="wl-plan"><div class="wl-plan-name"><h3>Pro</h3></div><p class="wl-plan-for">Ekipler ve birden fazla firma için.</p><p class="plan-price"><span class="sr-only">Normal fiyat</span><s class="anchor">11,99 €</s><span class="sr-only">, Kurucu fiyatı</span><span class="amount">3,99</span><span class="cur">€</span><span class="per">/ ay</span></p><p class="wl-plan-note wl-plan-founder">Kurucu fiyatı: yılda 47,99 €</p><p class="wl-plan-note">Aylık ödemede: 17,99 € yerine 4,99 €</p><ul class="plan-list"><li>Plus’taki her şey</li><li>3 kullanıcı ve 3 firma</li><li>Mali müşavir erişimi</li><li>Otomatik ihtarlar</li><li>Verilerini biz taşırız</li></ul></article>
         </div>
         <p class="wl-vat">Tüm fiyatlara KDV dahildir. Aylık iptal edilebilir.</p>
       </div>

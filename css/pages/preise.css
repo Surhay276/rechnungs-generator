@@ -222,10 +222,13 @@
   .cmp-stack[data-show="plus"] .cmp-card:not([data-plan="plus"]),
   .cmp-stack[data-show="pro"] .cmp-card:not([data-plan="pro"]) { display: none; }
   .cmp-card-head .cmp-name { margin-bottom: .75rem; }
+  .cmp-card-head { display: flex; flex-direction: column; min-height: 15.5rem; }
+  .cmp-card-head > .btn { margin-top: auto; }
   .cmp-item { min-height: 44px; }
   .cmp-item.is-off dt { color: var(--muted); }
   .cmp-item dd { white-space: nowrap; }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 859px) {
-  .cmp-stack[data-show] .cmp-card { animation: pr-in 220ms var(--ease-out); }
+  .cmp-stack[data-show] .cmp-card { animation: cmp-fade 180ms ease-out; }
+  @keyframes cmp-fade { from { opacity: .4; } }
 }

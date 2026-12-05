@@ -62,7 +62,7 @@ UI = {
 ARROW = '<svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>'
 # Preise inkl. USt. pro Monat. Gründerpreis gilt bei jährlicher Zahlung, dauerhaft für die ersten 100 (Surhay, 04.12.2026).
 # Monatlich zahlen: Gründerpreis 1 € mehr als jährlich (Surhay, 04.12.2026).
-PRICES = {"plus": {"founder": 2.99, "founder_m": 3.99, "yearly": 5.99, "monthly": 8.99}, "pro": {"founder": 3.99, "founder_m": 4.99, "yearly": 11.99, "monthly": 17.99}}
+PRICES = {"plus": {"founder": 2.99, "founder_m": 3.99, "yearly": 5.99, "monthly": 8.99, "year_total": 35.99}, "pro": {"founder": 3.99, "founder_m": 4.99, "yearly": 11.99, "monthly": 17.99, "year_total": 47.99}}
 
 
 def eur(lang, x):
@@ -82,15 +82,15 @@ FORM = {
         "lead": "Die ersten 100 bestätigten Anmeldungen zahlen dauerhaft weniger. Heute eintragen, später entscheiden.",
         "founder_label": "Gründerpreis",
         "offer_label": {"plus": "Gründerpreis für Plus", "pro": "Gründerpreis für Pro", "unsure": "Gründerpreise"}, "offer_instead": "statt", "offer_per": "im Monat, jährlich bezahlt. Dauerhaft für die ersten 100.",
-        "offer_per_monthly": "im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.", "offer_nudge": "Jährlich sogar nur {price} im Monat.", "offer_switch": "Jährlich wählen", "perks": ["Jetzt nichts bezahlen", "Kein Abo, keine Verpflichtung", "Abmelden mit einem Klick"],
+        "offer_per_monthly": "im Monat. Jederzeit kündbar. Dauerhaft für die ersten 100.", "offer_nudge": "Jährlich sogar nur {price} im Monat.", "offer_switch": "Jährlich wählen", "perks": ["Jetzt nichts bezahlen", "Kein Abo, keine Verpflichtung", "Abmelden mit einem Klick"],
         # FREIGABE durch Surhay: Formulierung Gründerpreis
         "founder": "Die ersten 100 bestätigten Anmeldungen auf der Warteliste sichern sich den Gründerpreis: Plus für 2,99 €, Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
         "count": "Noch {free} von 100 Gründerplätzen frei", "count_full": "Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.",
         "plans_h": "Was dich erwartet",
-        "plus_price": "8,99 € im Monat oder 71,99 € im Jahr", "pro_price": "17,99 € im Monat oder 143,99 € im Jahr",
+        "card_per": "/ Monat", "card_year": "Gründerpreis: {y} im Jahr", "card_month": "Monatlich bezahlt: {f} statt {n}", "card_normal": "Normalpreis", "card_pick": "Unsere Empfehlung",
         "plus_for": "Für Selbstständige, die Zeit sparen wollen.", "pro_for": "Für Teams und mehrere Firmen.",
-        "plus_list": ["Direkt per E-Mail senden", "Sehen, wer schon bezahlt hat", "Angebote und automatische Erinnerungen", "Sicheres Online-Archiv für 8 Jahre", "Hilfe von echten Menschen"],
-        "pro_list": ["Alles aus Plus", "Bis zu 3 Nutzer und 3 Firmen", "Zugang für deinen Steuerberater", "Mahnungen automatisch", "Wir ziehen deine Daten für dich um"],
+        "plus_list": ["Per E-Mail senden", "Sehen, wer bezahlt hat", "Angebote und Erinnerungen", "Archiv für 8 Jahre", "Hilfe von echten Menschen"],
+        "pro_list": ["Alles aus Plus", "3 Nutzer und 3 Firmen", "Zugang für Steuerberater", "Mahnungen automatisch", "Umzug durch uns"],
         "vat": "Alle Preise inkl. USt. Monatlich kündbar.",
         "form_h": "Auf die Warteliste",
         "email": "E-Mail", "name": "Name", "name_ac": "name",
@@ -126,14 +126,14 @@ FORM = {
         "lead": "The first 100 confirmed sign-ups pay less, for good. Join today, decide later.",
         "founder_label": "Founder price",
         "offer_label": {"plus": "Founder price for Plus", "pro": "Founder price for Pro", "unsure": "Founder prices"}, "offer_instead": "instead of", "offer_per": "a month, billed yearly. For good, for the first 100.",
-        "offer_per_monthly": "a month, billed monthly, cancel any month. For good, for the first 100.", "offer_nudge": "Billed yearly, only {price} a month.", "offer_switch": "Choose yearly", "perks": ["Pay nothing now", "No subscription, no commitment", "Unsubscribe with one click"],
+        "offer_per_monthly": "a month. Cancel any time. For good, for the first 100.", "offer_nudge": "Billed yearly, only {price} a month.", "offer_switch": "Choose yearly", "perks": ["Pay nothing now", "No subscription, no commitment", "Unsubscribe with one click"],
         "founder": "The first 100 confirmed sign-ups on the waitlist get the founder price: Plus for €2.99, Pro for €3.99 a month, billed yearly, for good.",
         "count": "{free} of 100 founder spots left", "count_full": "All 100 founder spots are taken. You can still join the waitlist.",
         "plans_h": "What to expect",
-        "plus_price": "€8.99 a month or €71.99 a year", "pro_price": "€17.99 a month or €143.99 a year",
+        "card_per": "/ month", "card_year": "Founder price: {y} a year", "card_month": "Billed monthly: {f} instead of {n}", "card_normal": "Regular price", "card_pick": "Our pick",
         "plus_for": "For freelancers who want to save time.", "pro_for": "For teams and several businesses.",
-        "plus_list": ["Send straight by email", "See who has already paid", "Quotes and automatic reminders", "Secure online archive for 8 years", "Help from real people"],
-        "pro_list": ["Everything in Plus", "Up to 3 users and 3 businesses", "Access for your tax adviser", "Automatic dunning", "We move your data over for you"],
+        "plus_list": ["Send by email", "See who has paid", "Quotes and reminders", "8-year archive", "Help from real people"],
+        "pro_list": ["Everything in Plus", "3 users and 3 businesses", "Tax adviser access", "Automatic dunning", "We move your data"],
         "vat": "All prices incl. VAT. Cancel monthly.",
         "form_h": "Join the waitlist",
         "email": "Email", "name": "Name", "name_ac": "name",
@@ -169,14 +169,14 @@ FORM = {
         "lead": "İlk 100 onaylı kayıt kalıcı olarak daha az öder. Bugün katıl, sonra karar ver.",
         "founder_label": "Kurucu fiyatı",
         "offer_label": {"plus": "Plus için kurucu fiyatı", "pro": "Pro için kurucu fiyatı", "unsure": "Kurucu fiyatları"}, "offer_instead": "yerine", "offer_per": "ayda, yıllık ödemeyle. İlk 100 kişiye kalıcı olarak.",
-        "offer_per_monthly": "ayda, aylık ödemeyle, her ay iptal edilebilir. İlk 100 kişiye kalıcı olarak.", "offer_nudge": "Yıllık ödemeyle ayda sadece {price}.", "offer_switch": "Yıllık seç", "perks": ["Şimdi hiçbir şey ödeme", "Abonelik yok, yükümlülük yok", "Tek tıkla listeden çık"],
+        "offer_per_monthly": "ayda. İstediğin zaman iptal edilebilir. İlk 100 kişiye kalıcı olarak.", "offer_nudge": "Yıllık ödemeyle ayda sadece {price}.", "offer_switch": "Yıllık seç", "perks": ["Şimdi hiçbir şey ödeme", "Abonelik yok, yükümlülük yok", "Tek tıkla listeden çık"],
         "founder": "Bekleme listesindeki ilk 100 onaylı kayıt kurucu fiyatını alır: Plus ayda 2,99 €, Pro ayda 3,99 €, yıllık ödemeyle, kalıcı olarak.",
         "count": "100 kurucu yerinden {free} tanesi boş", "count_full": "100 kurucu yerinin hepsi doldu. Yine de listeye katılabilirsin.",
         "plans_h": "Seni neler bekliyor",
-        "plus_price": "Ayda 8,99 € ya da yılda 71,99 €", "pro_price": "Ayda 17,99 € ya da yılda 143,99 €",
+        "card_per": "/ ay", "card_year": "Kurucu fiyatı: yılda {y}", "card_month": "Aylık ödemede: {n} yerine {f}", "card_normal": "Normal fiyat", "card_pick": "Önerimiz",
         "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.", "pro_for": "Ekipler ve birden fazla firma için.",
-        "plus_list": ["Doğrudan e-postayla gönder", "Kimin ödediğini gör", "Teklifler ve otomatik hatırlatmalar", "8 yıl güvenli çevrimiçi arşiv", "Gerçek insanlardan destek"],
-        "pro_list": ["Plus’taki her şey", "3 kullanıcıya ve 3 firmaya kadar", "Mali müşavirin için erişim", "Otomatik ihtarlar", "Verilerini senin için taşırız"],
+        "plus_list": ["E-postayla gönder", "Kimin ödediğini gör", "Teklifler ve hatırlatmalar", "8 yıllık arşiv", "Gerçek insanlardan destek"],
+        "pro_list": ["Plus’taki her şey", "3 kullanıcı ve 3 firma", "Mali müşavir erişimi", "Otomatik ihtarlar", "Verilerini biz taşırız"],
         "vat": "Tüm fiyatlara KDV dahildir. Aylık iptal edilebilir.",
         "form_h": "Bekleme listesine katıl",
         "email": "E-posta", "name": "Ad soyad", "name_ac": "name",
@@ -270,7 +270,7 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=28">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=6">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=7">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script src="/js/waitlist.js?v=7" defer></script>
@@ -358,10 +358,24 @@ def footer(lang):
 """
 
 
-def plan_card(name, price, for_, items, main=False):
+def plan_card(lang, t, plan, for_, items, main=False):
+    """Plan-Karte wie auf der Preisseite: Gründerpreis groß, Normalpreis durchgestrichen, darunter zwei kurze Zeilen."""
+    pr = PRICES[plan]
+    name = plan.capitalize()
     lis = "".join(f"<li>{escape(i)}</li>" for i in items)
     cls = "wl-plan wl-plan-main" if main else "wl-plan"
-    return f'<article class="{cls}"><h3>{name}</h3><p class="wl-plan-price">{escape(price)}</p><p class="wl-plan-for">{escape(for_)}</p><ul class="plan-list">{lis}</ul></article>'
+    num = f"{pr['founder']:.2f}" if lang == "en" else f"{pr['founder']:.2f}".replace(".", ",")
+    amount = (f'<span class="cur">€</span><span class="amount">{num}</span>' if lang == "en"
+              else f'<span class="amount">{num}</span><span class="cur">€</span>')
+    pick = f' <span class="wl-plan-pick">{escape(t["card_pick"])}</span>' if main else ""
+    year = t["card_year"].replace("{y}", eur(lang, pr["year_total"]))
+    month = t["card_month"].replace("{f}", eur(lang, pr["founder_m"])).replace("{n}", eur(lang, pr["monthly"]))
+    return (f'<article class="{cls}"><div class="wl-plan-name"><h3>{name}</h3>{pick}</div>'
+            f'<p class="wl-plan-for">{escape(for_)}</p>'
+            f'<p class="plan-price"><span class="sr-only">{escape(t["card_normal"])}</span><s class="anchor">{eur(lang, pr["yearly"])}</s>'
+            f'<span class="sr-only">, {escape(t["founder_label"])}</span>{amount}<span class="per">{escape(t["card_per"])}</span></p>'
+            f'<p class="wl-plan-note wl-plan-founder">{escape(year)}</p><p class="wl-plan-note">{escape(month)}</p>'
+            f'<ul class="plan-list">{lis}</ul></article>')
 
 
 def radios(name, opts, checked, legend):
@@ -454,8 +468,8 @@ def form_page(lang):
       <div class="wrap">
         <h2 id="wl-plans-h" class="wl-h2">{escape(t['plans_h'])}</h2>
         <div class="wl-plans">
-          {plan_card('Plus', t['plus_price'], t['plus_for'], t['plus_list'], True)}
-          {plan_card('Pro', t['pro_price'], t['pro_for'], t['pro_list'])}
+          {plan_card(lang, t, 'plus', t['plus_for'], t['plus_list'], True)}
+          {plan_card(lang, t, 'pro', t['pro_for'], t['pro_list'])}
         </div>
         <p class="wl-vat">{escape(t['vat'])}</p>
       </div>
