@@ -19,9 +19,29 @@ import { sequenceOf, sameNumber, numberPatternError } from './numbering.js?v=50'
 const filled = (value) => String(value ?? '').trim() !== '';
 export const isError = (issue) => issue.level !== 'warning';
 
+/** Grenze der Kleinbetragsrechnung (§ 33 UStDV): 250 Euro brutto, in Cent. */
+export const KLEINBETRAG_GRENZE = 25000;
+
+/**
+ * Kleinbetragsrechnung nach § 33 UStDV: Gesamtbetrag bis 250 Euro brutto, in Euro, mit mindestens einer Leistung.
+ * Nicht für Stornorechnungen und nicht für Reverse-Charge oder innergemeinschaftliche Lieferungen (§ 33 Satz 3 UStDV).
+ * Dann dürfen Anschrift des Kunden und Steuernummer fehlen.
+ */
+export function isKleinbetrag(inv, settings = {}) {
+  if (kindOf(inv).key === 'storno' || !inv?.items?.length || (inv.currency || 'EUR') !== 'EUR') return false;
+  if (!settings.kleinunternehmer && inv.items.some((item) => ['AE', 'K'].includes(taxKeyOf(item)))) return false;
+  try {
+    const t = invoiceTotals(inv, settings);
+    return t.gross > 0 && t.gross <= KLEINBETRAG_GRENZE;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Alle Meldungen (Fehler und Warnungen).
- * @param context { others: andere Rechnungen (für Nummern und Reihenfolge), today: ISO-Datum }
+ * @param context { others: andere Rechnungen (für Nummern und Reihenfolge), today: ISO-Datum,
+ *   eRechnung: true für XRechnung/ZUGFeRD (EN 16931 verlangt mehr als eine PDF-Rechnung nach UStG) }
  */
 export function checkInvoice(inv, settings = {}, context = {}) {
   const issues = [];
@@ -32,6 +52,10 @@ export function checkInvoice(inv, settings = {}, context = {}) {
   const ku = Boolean(settings.kleinunternehmer);
   const today = context.today ?? todayIso();
   const kind = kindOf(inv);
+  const eRechnung = Boolean(context.eRechnung);
+  // § 33 UStDV gilt nur für die PDF-Rechnung; die E-Rechnung verlangt Anschrift und Steuerkennung (BR-08, BR-10, BR-CO-26)
+  const kleinbetrag = !eRechnung && isKleinbetrag(inv, settings);
+  const kundenEU = isEU(k.country || 'DE');
 
   /** Pflichtfeld mit harter Prüfung und optionaler Warnung. */
   const required = (field, value, missing, hard, soft) => {
@@ -41,11 +65,18 @@ export function checkInvoice(inv, settings = {}, context = {}) {
     const hint = soft?.(value);
     if (hint) warn(field, hint);
   };
-  const address = (prefix, a, whose) => {
+  /** Wie required, aber eine fehlende Angabe ist nur ein Hinweis (Kleinbetragsrechnung). */
+  const optional = (field, value, missing, hard, soft) => {
+    if (!filled(value)) { warn(field, missing); return; }
+    required(field, value, missing, hard, soft);
+  };
+  const address = (prefix, a, whose, small = false) => {
     required(`${prefix}.name`, a.name, `Bitte Name oder Firma${whose} angeben.`, nameError, nameWarning);
-    required(`${prefix}.street`, a.street, `Bitte Straße und Hausnummer${whose} angeben.`, streetError, streetWarning);
-    required(`${prefix}.zip`, a.zip, `Bitte die Postleitzahl${whose} angeben.`, (v) => checkZip(v, a.country));
-    required(`${prefix}.city`, a.city, `Bitte den Ort${whose} angeben.`, cityError, cityWarning);
+    const check = small ? optional : required;
+    const hint = small ? ' Bei Rechnungen bis 250 Euro ist das freiwillig (§ 33 UStDV).' : '';
+    check(`${prefix}.street`, a.street, `Bitte Straße und Hausnummer${whose} angeben.${hint}`, streetError, streetWarning);
+    check(`${prefix}.zip`, a.zip, `Bitte die Postleitzahl${whose} angeben.${hint}`, (v) => checkZip(v, a.country));
+    check(`${prefix}.city`, a.city, `Bitte den Ort${whose} angeben.${hint}`, cityError, cityWarning);
     if (filled(a.email) && !isValidEmail(a.email)) error(`${prefix}.email`, 'Diese E-Mail-Adresse ist ungültig, z. B. „name@firma.de“.');
   };
 
@@ -56,23 +87,38 @@ export function checkInvoice(inv, settings = {}, context = {}) {
     if (problem) warn('company.contact', 'Bitte einen echten Namen angeben.');
   }
   if (filled(c.phone) && !isValidPhone(c.phone)) error('company.phone', 'Bitte eine gültige Telefonnummer angeben (mindestens 6 Ziffern).');
-  if (!filled(c.taxId) && !filled(c.vatId)) error('company.taxId', 'Bitte Steuernummer oder USt-IdNr. angeben.');
+  if (!filled(c.taxId) && !filled(c.vatId)) {
+    // § 14 Abs. 4 Nr. 2 UStG, für Kleinunternehmer § 34a Satz 1 Nr. 2 UStDV: eine der Kennungen ist Pflicht (Steuernummer reicht).
+    // Nur die Kleinbetragsrechnung (§ 33 UStDV) kommt ohne aus; die E-Rechnung nie (BR-CO-26).
+    const message = ku
+      ? 'Bitte deine Steuernummer angeben. Als Kleinunternehmer reicht sie, eine USt-IdNr. brauchst du nicht (§ 34a UStDV).'
+      : 'Bitte Steuernummer oder USt-IdNr. angeben.';
+    if (kleinbetrag) warn('company.taxId', `${message} Bei Rechnungen bis 250 Euro darf sie fehlen (§ 33 UStDV).`);
+    else if (eRechnung) error('company.taxId', `${message} Die E-Rechnung braucht sie immer.`);
+    else error('company.taxId', message);
+  }
   if (filled(c.taxId) && !isValidTaxNumber(c.taxId)) error('company.taxId', 'Die Steuernummer hat 10, 11 oder 13 Ziffern, z. B. 12/345/67890.');
   if (filled(c.vatId)) {
     const problem = vatIdError(c.vatId);
     if (problem) error('company.vatId', problem);
-    else if (vatIdCountry(c.vatId) !== 'DE') warn('company.vatId', 'Eine deutsche USt-IdNr. beginnt mit „DE“.');
+    else if (vatIdCountry(c.vatId) !== String(c.country || 'DE').toUpperCase()) {
+      warn('company.vatId', String(c.country || 'DE').toUpperCase() === 'DE'
+        ? 'Eine deutsche USt-IdNr. beginnt mit „DE“.'
+        : 'Das Länderkürzel deiner USt-IdNr. passt nicht zum Land deiner Firma.');
+    }
   }
   if (filled(c.iban) && !isValidIBAN(c.iban)) error('company.iban', 'Diese IBAN ist ungültig. Bitte prüfen.');
   if (filled(c.bic) && !isValidBIC(c.bic)) error('company.bic', 'Die BIC hat 8 oder 11 Zeichen, z. B. COBADEFFXXX.');
   checkLegalForm(c, error, warn);
 
   // ---------- Kunde ----------
-  address('customer', k, ' des Kunden');
+  address('customer', k, ' des Kunden', kleinbetrag);
   const country = String(k.country || 'DE').toUpperCase();
   if (filled(k.vatId)) {
     const problem = vatIdError(k.vatId);
-    if (problem) error('customer.vatId', problem);
+    // Kennungen aus Ländern außerhalb der EU kennt die Prüfung nicht sicher: fürs PDF nur ein Hinweis
+    if (problem && !kundenEU && !eRechnung) warn('customer.vatId', `${problem} Bei Kunden außerhalb der EU bitte selbst prüfen.`);
+    else if (problem) error('customer.vatId', problem);
     else if (vatIdCountry(k.vatId) !== country) warn('customer.vatId', 'Das Länderkürzel der USt-IdNr. passt nicht zum Land des Kunden.');
   }
   if (k.isPublic && !filled(k.reference)) error('customer.reference', 'Öffentliche Auftraggeber verlangen eine Leitweg-ID. Bitte beim Auftraggeber erfragen.');
@@ -167,7 +213,7 @@ export function checkInvoice(inv, settings = {}, context = {}) {
   if (!isEmptyNumber(inv.discount?.value)) {
     try { discountCents(1, inv.discount); } catch { error('discount.value', 'Der Gesamtrabatt ist ungültig.'); }
   }
-  if (!ku) checkTaxTypes(inv, c, k, error, warn);
+  if (!ku) checkTaxTypes(inv, c, k, error, warn, eRechnung);
 
   // ---------- Skonto ----------
   if (inv.skonto?.enabled && kind.key !== 'storno') {
@@ -187,6 +233,7 @@ export function checkInvoice(inv, settings = {}, context = {}) {
     try {
       const t = invoiceTotals(inv, settings);
       if (kind.key === 'final' && t.payable < 0) error('prepayments', 'Die Abschläge sind höher als der Rechnungsbetrag.');
+      else if (kind.key === 'storno' && t.gross < 0) error('items', 'Die Stornorechnung hat einen negativen Betrag. Bitte die Beträge positiv eingeben, die Stornorechnung schreibt sie dem Kunden gut.');
       else if (kind.key !== 'storno' && t.gross < 0) warn('items', 'Der Rechnungsbetrag ist negativ. Für Gutschriften und Korrekturen bitte die Dokumentart „Stornorechnung“ wählen.');
     } catch (e) {
       error('items', e.message);
@@ -215,7 +262,7 @@ function checkLegalForm(c, error, warn) {
 }
 
 /** Voraussetzungen der Steuerarten (§ 13b, § 4 Nr. 1, § 6a, § 14a, § 25a UStG und EN 16931). */
-function checkTaxTypes(inv, c, k, error, warn) {
+function checkTaxTypes(inv, c, k, error, warn, eRechnung = false) {
   const types = new Map();
   inv.items?.forEach((item, i) => {
     let type;
@@ -227,8 +274,16 @@ function checkTaxTypes(inv, c, k, error, warn) {
   for (const key of types.keys()) {
     const type = TAX_TYPES[key];
     for (const need of type.requires ?? []) {
-      if (need === 'buyerVatId' && !filled(k.vatId)) error('customer.vatId', `${type.label}: Bitte die USt-IdNr. des Kunden angeben (§ 14a UStG).`);
-      if (need === 'sellerVatId' && !filled(c.vatId)) error('company.vatId', `${type.label}: Dafür brauchst du eine eigene USt-IdNr.`);
+      if (need === 'buyerVatId' && !filled(k.vatId)) {
+        // Reverse-Charge im Inland (§ 13b UStG): auf der PDF-Rechnung reicht der Hinweis (§ 14a Abs. 5 UStG), die E-Rechnung verlangt die USt-IdNr. (BR-AE-02)
+        if (key === 'AE' && country === 'DE' && !eRechnung) warn('customer.vatId', `${type.label}: Die USt-IdNr. des Kunden ist hier freiwillig. Für eine E-Rechnung wird sie benötigt.`);
+        else error('customer.vatId', `${type.label}: Bitte die USt-IdNr. des Kunden angeben (§ 14a UStG).`);
+      }
+      if (need === 'sellerVatId' && !filled(c.vatId)) {
+        // Ausfuhr (§ 6 UStG): das UStG verlangt keine USt-IdNr. auf der Rechnung, die E-Rechnung schon (BR-G-02)
+        if (key === 'G' && !eRechnung) warn('company.vatId', `${type.label}: Für eine E-Rechnung brauchst du eine eigene USt-IdNr.`);
+        else error('company.vatId', `${type.label}: Dafür brauchst du eine eigene USt-IdNr.`);
+      }
       if (need === 'euBuyer' && (!isEU(country) || country === 'DE')) error(field(key), 'Innergemeinschaftliche Lieferungen gehen nur an Kunden in einem anderen EU-Land.');
       if (need === 'nonEuBuyer' && isEU(country)) error(field(key), 'Ausfuhrlieferungen gehen nur an Kunden außerhalb der EU.');
     }
@@ -256,12 +311,14 @@ function checkSequence(inv, others, numberFormat, warn) {
 
 /** Nur die Fehler, die den Export blockieren. */
 export const validateInvoiceFields = (inv, settings, context) => checkInvoice(inv, settings, context).filter(isError);
+/** Fehler, die eine E-Rechnung nach EN 16931 (ZUGFeRD) blockieren: strenger als die PDF-Rechnung. */
+export const validateEInvoiceFields = (inv, settings, context = {}) => validateInvoiceFields(inv, settings, { ...context, eRechnung: true });
 /** Kurzform: nur die Fehlermeldungen. */
 export const validateInvoice = (inv, settings, context) => validateInvoiceFields(inv, settings, context).map((e) => e.message);
 
 /** Zusätzliche Angaben, die eine E-Rechnung im Format XRechnung braucht (BR-DE-2, -5, -6, -7, -19 …). */
 export function validateXRechnungFields(inv, settings = {}, context = {}) {
-  const errors = validateInvoiceFields(inv, settings, context);
+  const errors = validateEInvoiceFields(inv, settings, context);
   const c = settings.company ?? {};
   const add = (field, ok, message) => { if (!ok) errors.push({ field, message, level: 'error' }); };
   add('company.email', isValidEmail(c.email), 'Für die E-Rechnung wird deine E-Mail-Adresse benötigt.');
