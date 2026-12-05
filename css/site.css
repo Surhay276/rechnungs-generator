@@ -782,3 +782,11 @@ p.price-foot { display: block; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
   .site-footer .footer-col a { white-space: normal; }
 }
+
+/* Weg in die App (/app/, gleiche Domain): sanft überblenden. Die App meldet sich ebenfalls an.
+   Ohne Unterstützung blendet js/site.js die Seite kurz aus (.zur-app). Ohne Bewegung: aus. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+  html.zur-app body { opacity: 0; transition: opacity .16s ease; }
+}
