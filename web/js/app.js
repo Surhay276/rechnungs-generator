@@ -6,21 +6,21 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=34';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=34';
+} from '../../shared/invoice.js?v=35';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=35';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=34';
-import { renderPreview, setupZoom } from './preview.js?v=34';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=34';
-import { saveOriginal } from './originals.js?v=34';
-import { initSettingsPanel } from './settings-panel.js?v=34';
-import { initArchivePanel } from './archive-panel.js?v=34';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=34';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=34';
-import { attachAddressLookup, locatePlace } from './address.js?v=34';
-import { fetchRate } from '../../shared/fx.js?v=34';
-import { initStart } from './start.js?v=34';
+} from './store.js?v=35';
+import { renderPreview, setupZoom } from './preview.js?v=35';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=35';
+import { saveOriginal } from './originals.js?v=35';
+import { initSettingsPanel } from './settings-panel.js?v=35';
+import { initArchivePanel } from './archive-panel.js?v=35';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=35';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=35';
+import { attachAddressLookup, locatePlace } from './address.js?v=35';
+import { fetchRate } from '../../shared/fx.js?v=35';
+import { initStart } from './start.js?v=35';
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');

@@ -64,6 +64,8 @@ function zeigeFortschritt() {
   const balken = $('balken');
   balken.setAttribute('aria-valuemax', String(n));
   balken.setAttribute('aria-valuenow', String(nr + 1));
+  // Screenreader sagen sonst „67 Prozent“ statt „Schritt 2 von 3“
+  balken.setAttribute('aria-valuetext', schrittText(nr, n));
   // Breite als Skalierung (nur transform, weich per CSS)
   $('balken-fuellung').style.transform = `scaleX(${(nr + 1) / n})`;
 }
@@ -78,6 +80,9 @@ function zeige(id, richtung = 'vor') {
   const titel = ansicht.querySelector('h1');
   if (titel) {
     titel.setAttribute('tabindex', '-1');
+    // Beim Schrittwechsel liest der Screenreader mit der Überschrift auch „Schritt 2 von 3“ vor
+    if ($('fortschritt').hidden) titel.removeAttribute('aria-describedby');
+    else titel.setAttribute('aria-describedby', 'zaehler');
     titel.focus({ preventScroll: true });
   }
   window.scrollTo({ top: 0 });
@@ -107,6 +112,7 @@ function zeigeFertig() {
   // Nach "Neu starten" noch einmal umentscheiden können (kleiner Textknopf)
   $('zurueckholen').hidden = !(gespeicherteWahl(localStorage) === 'nein' && hatAbgelegt(localStorage));
   zeige('schritt-fertig');
+  $('titel-fertig').setAttribute('aria-describedby', 'fertig-text');
 }
 
 async function holeAlteDatenZurueck() {
@@ -121,6 +127,8 @@ async function holeAlteDatenZurueck() {
   $('zurueck-zeile').hidden = !ok;
   if (ok) $('zurueck-text').textContent = uebernahmeText(ergebnis);
   hinweis.textContent = ok ? (uebernahmeHinweis(ergebnis)?.text ?? '') : TEXTE.uebernahmeSpaeter;
+  // Der Knopf verschwindet: Fokus auf „Zum Dashboard“, das Ergebnis wird dabei mit vorgelesen
+  $('zum-dashboard').setAttribute('aria-describedby', ok ? 'zurueck-zeile zurueck-hinweis' : 'zurueck-hinweis');
   $('zum-dashboard').focus();
 }
 
@@ -241,7 +249,11 @@ function zeigeErgebnis(ergebnis) {
   const link = $('ergebnis-link');
   link.hidden = !hinweis?.link;
   if (hinweis?.link) { link.href = hinweis.link.href; link.textContent = hinweis.link.text; }
-  $('uebernahme-weiter').focus();
+  // Fokus auf „Weiter“; das Ergebnis hängt als Beschreibung daran und wird so sicher vorgelesen
+  // (eine eben eingeblendete Statuszeile lesen nicht alle Screenreader vor)
+  const weiterKnopf = $('uebernahme-weiter');
+  weiterKnopf.setAttribute('aria-describedby', ok ? (hinweis ? 'ergebnis-zeile ergebnis-hinweis' : 'ergebnis-zeile') : 'meldung-uebernahme');
+  weiterKnopf.focus();
 }
 
 async function waehle(wahl) {

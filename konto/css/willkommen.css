@@ -8,6 +8,12 @@
 /* ---------- Seite ---------- */
 .wk-haupt { max-width: calc(480px + 2 * var(--rand)); }
 
+/* Fokusring: Teal mit Abstand, Kontrast mindestens 3 : 1 (hell und dunkel). Der helle Ring aus konto.css
+   ist auf Weiß kaum zu sehen, und .k-knopf überschreibt ihn mit seinem Schatten. */
+.wk-haupt, .ei-karte { --wk-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.wk-haupt :is(a, button):focus-visible, .ei-karte :is(a, button):focus-visible,
+.wk-schalter input:focus-visible + .wk-schalter-bahn, .wk-chip input:focus-visible + span { outline: none; box-shadow: var(--wk-ring); }
+
 .wk-fortschritt { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .wk-zaehler { font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .wk-balken, .ei-balken { position: relative; height: 4px; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
@@ -46,7 +52,6 @@
 }
 .wk-schalter input:checked + .wk-schalter-bahn { background: var(--primary); border-color: var(--primary); }
 .wk-schalter input:checked + .wk-schalter-bahn::after { transform: translateX(16px); }
-.wk-schalter input:focus-visible + .wk-schalter-bahn { box-shadow: var(--ring); }
 .wk-info {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
@@ -70,7 +75,6 @@
 }
 .wk-chip span:hover { background: var(--surface-2); }
 .wk-chip input:checked + span { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
-.wk-chip input:focus-visible + span { box-shadow: var(--ring); }
 
 /* Übernahme */
 .wk-wahl { display: flex; flex-direction: column; gap: 10px; }
@@ -100,7 +104,6 @@
   border-radius: var(--radius-sm); background: none; color: var(--text-3); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
 }
 .wk-textknopf:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
-.wk-textknopf:focus-visible { box-shadow: var(--ring); outline: none; }
 .wk-textknopf[aria-busy="true"] { cursor: progress; text-decoration: none; }
 .wk-textknopf[aria-busy="true"]::before {
   content: ""; width: 14px; height: 14px; border-radius: 50%;
@@ -138,7 +141,7 @@
 .ei-punkt.ist-erledigt .ei-kreis .k-ikon { opacity: 1; transform: scale(1); }
 .ei-text { flex: 1; min-width: 0; font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
 .ei-punkt.ist-erledigt .ei-text { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--border-strong); }
-.ei-optional { margin-left: 6px; font-size: 13px; color: var(--text-3); }
+.ei-optional { margin-left: 6px; font-size: 13px; color: var(--text-3); display: inline-block; white-space: nowrap; } /* „optional“ nie mitten im Wort umbrechen */
 .ei-link {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; min-width: 0; min-height: 44px;
   color: var(--text); text-decoration: none; border-radius: var(--radius-sm);
