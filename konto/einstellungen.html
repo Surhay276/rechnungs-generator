@@ -26,6 +26,7 @@
   <script type="module" src="/konto/js/einstellungen.js"></script>
   <script type="module" src="/konto/js/einstellungen-firma.js"></script>
   <script type="module" src="/konto/js/einstellungen-erinnerungen.js"></script>
+  <script type="module" src="/konto/js/einstellungen-firmen.js"></script>
   <script type="module" src="/konto/js/dialog-fokus.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
@@ -437,14 +438,14 @@
             <div class="e-aktion"><a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/passwort-aendern.html" aria-label="Passwort ändern">Ändern</a></div>
           </div>
           <div class="e-zeile ek-zeile">
-            <div><label class="e-name" for="konto-sprache">Sprache</label><span class="e-unter">Für das Konto und E-Mails an dich</span></div>
-            <div class="e-aktion">
+            <div><span class="e-name" id="sprache-titel">Sprache</span><span class="e-unter">Für das Konto und E-Mails an dich</span></div>
+            <div class="e-aktion ek-sprache-aktion">
               <span class="ek-status" id="sprache-status" aria-live="polite"></span>
-              <select class="k-eingabe ek-auswahl" id="konto-sprache" aria-describedby="sprache-fehler">
-                <option value="de" lang="de">Deutsch</option>
-                <option value="en" lang="en">English</option>
-                <option value="tr" lang="tr">Türkçe</option>
-              </select>
+              <div class="ek-sprachen" id="konto-sprache" role="radiogroup" aria-labelledby="sprache-titel" aria-describedby="sprache-fehler">
+                <label class="ek-sprache" lang="de"><input type="radio" name="sprache" value="de"><img src="/konto/img/flagge-de.svg" alt="" width="20" height="14"><span>Deutsch</span></label>
+                <label class="ek-sprache" lang="en"><input type="radio" name="sprache" value="en"><img src="/konto/img/flagge-en.svg" alt="" width="20" height="14"><span>English</span></label>
+                <label class="ek-sprache" lang="tr"><input type="radio" name="sprache" value="tr"><img src="/konto/img/flagge-tr.svg" alt="" width="20" height="14"><span>Türkçe</span></label>
+              </div>
             </div>
             <p class="k-feld-hinweis ist-fehler ek-voll" id="sprache-fehler" aria-live="polite"></p>
           </div>
@@ -489,16 +490,16 @@
         </div>
       </details>
 
-      <section class="k-karte e-gruppe" id="firmen-karte" aria-labelledby="firmen-titel">
-        <div class="ek-kopf ek-kopf--aktion">
+      <section class="k-karte e-gruppe ef-karte" id="firmen" aria-labelledby="firmen-titel" hidden>
+        <div class="ef-kopf">
           <div>
             <h2 class="e-name" id="firmen-titel">Deine Firmen</h2>
-            <p class="e-unter">Jede Firma hat eigene Kunden, Rechnungen und Einstellungen.</p>
+            <p class="e-unter">Jede Firma hat eigene Rechnungen, Kunden und Einstellungen.</p>
           </div>
-          <a class="k-knopf k-knopf--zweit k-knopf--klein" id="firma-neu-link" href="/konto/firma-neu.html?zurueck=%2Fkonto%2Feinstellungen.html%23konto"><span class="k-ikon-platz" data-ikon="plus"></span>Firma anlegen</a>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein ef-neu" id="firma-neu-link" href="/konto/firma-neu.html?zurueck=/konto/einstellungen.html%23firmen"><span class="k-ikon-platz" data-ikon="plus"></span>Neue Firma</a>
         </div>
-        <div id="firmen-huelle"><ul class="ef-liste" id="firmen-liste" aria-labelledby="firmen-titel"></ul></div>
-        <p class="ek-status" id="firmen-status" role="status" aria-live="polite"></p>
+        <ul class="ef-liste" id="firmen-liste" aria-labelledby="firmen-titel"></ul>
+        <p class="k-feld-hinweis ist-fehler" id="firmen-fehler" aria-live="polite"></p>
       </section>
 
       <section class="k-karte e-gruppe" aria-labelledby="export-titel">
@@ -551,39 +552,6 @@
     <span class="k-fuss-slogan" lang="en">Make it easy, not hard.</span>
   </footer>
 
-  <!-- Einzelne Firma löschen oder verlassen -->
-  <dialog class="r-dialog" id="dlg-firma" aria-labelledby="dlg-firma-titel" aria-describedby="dlg-firma-text">
-    <form class="r-dialog-form" id="firma-form" novalidate>
-      <div class="r-dialog-kopf">
-        <div class="r-dialog-titel">
-          <h2 id="dlg-firma-titel">Firma löschen?</h2>
-          <p class="k-klein" id="dlg-firma-text"></p>
-        </div>
-        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
-      </div>
-      <div class="r-dialog-inhalt">
-        <div class="e-archiv" id="dlg-firma-archiv" hidden>
-          <p class="k-klein">Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade das Archiv dieser Firma vorher herunter.</p>
-          <label class="k-haken">
-            <input type="checkbox" id="firma-archiv-exportiert">
-            <span>Ich habe das Archiv heruntergeladen und bewahre es selbst auf.</span>
-          </label>
-        </div>
-        <div class="k-feld">
-          <label class="k-label" for="firma-passwort">Passwort</label>
-          <div class="k-passwort">
-            <input class="k-eingabe" id="firma-passwort" type="password" autocomplete="current-password" maxlength="200" required>
-          </div>
-        </div>
-        <p class="r-dialog-fehler" id="dlg-firma-fehler" role="alert" hidden></p>
-      </div>
-      <div class="r-dialog-fuss">
-        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
-        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-firma-knopf">Firma löschen</button>
-      </div>
-    </form>
-  </dialog>
-
   <!-- Konto löschen -->
   <dialog class="r-dialog" id="dlg-loeschen" aria-labelledby="dlg-titel" aria-describedby="dlg-text">
     <form class="r-dialog-form" id="loeschen-form" novalidate>
@@ -618,6 +586,40 @@
       <div class="r-dialog-fuss">
         <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
         <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-knopf">Endgültig löschen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Eine Firma löschen (Reiter Konto, Deine Firmen) -->
+  <dialog class="r-dialog" id="dlg-firma" aria-labelledby="dlg-firma-titel" aria-describedby="dlg-firma-text">
+    <form class="r-dialog-form" id="firma-loeschen-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="dlg-firma-titel">Firma löschen?</h2>
+          <p class="k-klein" id="dlg-firma-text"></p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <div class="e-archiv" id="dlg-firma-archiv" hidden>
+          <p class="k-klein" id="dlg-firma-archiv-text"></p>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="dlg-firma-archiv-link">Archiv öffnen</button>
+          <label class="k-haken">
+            <input type="checkbox" id="firma-archiv-exportiert">
+            <span>Ich habe das Archiv heruntergeladen und bewahre es selbst auf.</span>
+          </label>
+        </div>
+        <div class="k-feld" id="dlg-firma-passwort-feld">
+          <label class="k-label" for="firma-loeschen-passwort">Passwort</label>
+          <div class="k-passwort">
+            <input class="k-eingabe" id="firma-loeschen-passwort" type="password" autocomplete="current-password" maxlength="200" required>
+          </div>
+        </div>
+        <p class="r-dialog-fehler" id="dlg-firma-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-firma-knopf">Firma löschen</button>
       </div>
     </form>
   </dialog>

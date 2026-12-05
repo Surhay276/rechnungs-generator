@@ -10,13 +10,17 @@ import { pruefePasswort } from '../auth/passwort.js';
 import { baueCookie } from '../auth/cookies.js';
 import { cookieName } from '../auth/index.js';
 import { erstelleDrossel } from '../auth/drossel.js';
-import { sammleDaten, loeschPlan, kontoLoeschen, firmaEntfernen } from './daten.js';
+import { sammleDaten, loeschPlan, kontoLoeschen, firmaPlan, firmaLoeschen, firmaStilllegen } from './daten.js';
+import { entferneAktiveFirma } from '../auth/sitzungen.js';
 
 const MINUTE = 60 * 1000;
 export const DROSSEL_STANDARD = Object.freeze({
   export: { limit: 10, fensterMs: 60 * MINUTE },
   loeschen: { limit: 5, fensterMs: 15 * MINUTE },
+  firmaLoeschen: { limit: 10, fensterMs: 15 * MINUTE },
 });
+
+const FIRMA_ID = /^[0-9A-Za-z]{1,64}$/;
 
 const SCHEMA_LOESCHEN = {
   body: {
@@ -26,13 +30,6 @@ const SCHEMA_LOESCHEN = {
     properties: { passwort: { type: 'string', maxLength: 1024 }, archivExportiert: { type: 'boolean' } },
     required: ['passwort'],
   },
-};
-
-const FIRMA_FEHLER = {
-  not_found: [404, 'Diese Firma gibt es nicht oder du gehörst nicht dazu.'],
-  last_company: [409, 'Das ist deine einzige Firma. Ändere ihre Angaben unter Firma oder lösche dein ganzes Konto.'],
-  team_active: [409, 'In dieser Firma arbeiten noch andere Personen. Entferne sie zuerst unter Team.'],
-  archive_export_required: [409, 'Du musst die Rechnungen dieser Firma aufbewahren. Lade zuerst das Archiv herunter und bestätige das.'],
 };
 
 /** Dateiname für den Export, z. B. saldwell-meine-daten-2026-12-05.json */
@@ -75,38 +72,6 @@ export async function datenschutzPlugin(app, opts = {}) {
     return plan;
   });
 
-  // POST /api/konto/firmen/:id/loeschen { passwort, archivExportiert? }: eine Firma löschen (Inhaber)
-  // oder verlassen (Mitarbeit, Steuerberater). Unter /api/konto/, damit auch Steuerberater gehen können.
-  app.post('/api/konto/firmen/:id/loeschen', {
-    preHandler: requireAnmeldung, schema: SCHEMA_LOESCHEN, attachValidation: true, bodyLimit: 4 * 1024,
-  }, async (request) => {
-    if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
-    const companyId = String(request.params.id ?? '');
-    if (!companyId || companyId.length > 64) throw anfragefehler(404, 'not_found', FIRMA_FEHLER.not_found[1]);
-    const userId = request.konto.user.id;
-    drossle('loeschen', `user:${userId}`);
-    const [z] = await pool.query('SELECT password_hash FROM users WHERE id = ? AND deleted_at IS NULL', [userId]);
-    if (!z[0] || !(await pruefePasswort(request.body.passwort, z[0].password_hash))) {
-      throw anfragefehler(401, 'wrong_password', 'Das Passwort stimmt nicht.');
-    }
-    const conn = await pool.getConnection();
-    try {
-      await conn.beginTransaction();
-      const ergebnis = await firmaEntfernen(conn, userId, companyId, {
-        archivExportiert: request.body.archivExportiert === true, jetzt: uhr(),
-      });
-      await conn.commit();
-      return { ok: true, ...ergebnis };
-    } catch (err) {
-      try { await conn.rollback(); } catch { /* Verbindung ggf. kaputt */ }
-      const bekannt = FIRMA_FEHLER[err?.code];
-      if (bekannt && !err.statusCode) throw anfragefehler(bekannt[0], err.code, bekannt[1], err.extra);
-      throw err;
-    } finally {
-      conn.release();
-    }
-  });
-
   // POST /api/konto/loeschen: { passwort, archivExportiert? }
   app.post('/api/konto/loeschen', {
     preHandler: requireAnmeldung, schema: SCHEMA_LOESCHEN, attachValidation: true, bodyLimit: 4 * 1024,
@@ -145,6 +110,91 @@ export async function datenschutzPlugin(app, opts = {}) {
     reply.header('Set-Cookie', baueCookie(COOKIE, '', {
       maxAge: 0, httpOnly: true, secure: production, sameSite: 'Lax', path: '/',
     }));
+    return { ok: true, ...ergebnis };
+  });
+
+  // ---------- Einzelne Firma löschen (Einstellungen > Firmen) ----------
+  // Nur der Inhaber. Mit Team: erst die Mitglieder entfernen. Die einzige eigene Firma bleibt
+  // (dafür gibt es „Konto löschen“). Mit GoBD-Archiv: Archiv bleibt aufbewahrt (firmaStilllegen),
+  // vorher muss die Person bestätigen, dass sie es heruntergeladen hat.
+
+  /** Plan für eine Firma der Person; null, wenn sie dort nicht Inhaber ist. */
+  async function einzelPlan(db, userId, companyId, { sperren = false } = {}) {
+    const fu = sperren ? ' FOR UPDATE' : '';
+    const [[f]] = await db.query(
+      `SELECT c.id, c.name FROM company_members m JOIN companies c ON c.id = m.company_id
+        WHERE m.company_id = ? AND m.user_id = ? AND m.role = 'owner'${fu}`, [companyId, userId]);
+    if (!f) return null;
+    const [[{ n }]] = await db.query(
+      "SELECT COUNT(*) AS n FROM company_members WHERE user_id = ? AND role = 'owner'", [userId]);
+    const plan = await firmaPlan(db, companyId, userId);
+    if (Number(n) <= 1 && plan.modus !== 'blockiert') plan.modus = 'letzte';
+    return { id: f.id, name: f.name, ...plan };
+  }
+
+  const firmaId = (request) => {
+    const id = request.params?.id;
+    if (typeof id !== 'string' || !FIRMA_ID.test(id)) throw anfragefehler(404, 'not_found', 'Diese Firma gibt es nicht.');
+    return id;
+  };
+  const nichtGefunden = () => anfragefehler(404, 'not_found', 'Diese Firma gibt es nicht oder du bist dort nicht Inhaber.');
+
+  // GET /api/firmen/:id/loeschen: was beim Löschen passiert (ändert nichts)
+  app.get('/api/firmen/:id/loeschen', { preHandler: requireAnmeldung }, async (request) => {
+    const plan = await einzelPlan(pool, request.konto.user.id, firmaId(request));
+    if (!plan) throw nichtGefunden();
+    return plan;
+  });
+
+  // POST /api/firmen/:id/loeschen: { passwort, archivExportiert? } → { ok, modus, konto-Hinweis }
+  app.post('/api/firmen/:id/loeschen', {
+    preHandler: requireAnmeldung, schema: SCHEMA_LOESCHEN, attachValidation: true, bodyLimit: 4 * 1024,
+  }, async (request) => {
+    if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
+    const userId = request.konto.user.id;
+    const companyId = firmaId(request);
+    drossle('firmaLoeschen', `user:${userId}`);
+    const [z] = await pool.query('SELECT password_hash FROM users WHERE id = ? AND deleted_at IS NULL', [userId]);
+    if (!z[0] || !(await pruefePasswort(request.body.passwort, z[0].password_hash))) {
+      throw anfragefehler(401, 'wrong_password', 'Das Passwort stimmt nicht.');
+    }
+    const conn = await pool.getConnection();
+    let ergebnis;
+    try {
+      await conn.beginTransaction();
+      await conn.query('SELECT id FROM users WHERE id = ? FOR UPDATE', [userId]);
+      const plan = await einzelPlan(conn, userId, companyId, { sperren: true });
+      if (!plan) throw nichtGefunden();
+      if (plan.modus === 'blockiert') {
+        throw anfragefehler(409, 'team_active',
+          'In dieser Firma arbeiten noch andere Personen. Entferne sie zuerst unter Team.', { mitglieder: plan.mitglieder });
+      }
+      if (plan.modus === 'letzte') {
+        throw anfragefehler(409, 'last_company',
+          'Das ist deine einzige Firma. Wenn du sie nicht mehr brauchst, lösch dein Konto.');
+      }
+      if (plan.modus === 'aufbewahren' && request.body.archivExportiert !== true) {
+        throw anfragefehler(409, 'archive_export_required',
+          'Du musst die Rechnungen dieser Firma aufbewahren. Lade zuerst das Archiv herunter und bestätige das.',
+          { aufbewahrenBis: plan.aufbewahrenBis });
+      }
+      const jetzt = uhr();
+      if (plan.modus === 'aufbewahren') await firmaStilllegen(conn, companyId, userId, jetzt);
+      else await firmaLoeschen(conn, companyId);
+      await entferneAktiveFirma(conn, userId, companyId);
+      await conn.query(
+        'INSERT INTO audit_log (company_id, user_id, action, entity, entity_id, created_at, details) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [null, userId, plan.modus === 'aufbewahren' ? 'firma.archiviert' : 'firma.geloescht', 'company', companyId, jetzt,
+          JSON.stringify({ aufbewahrenBis: plan.aufbewahrenBis })],
+      );
+      ergebnis = { modus: plan.modus === 'aufbewahren' ? 'aufbewahrt' : 'geloescht', aufbewahrenBis: plan.aufbewahrenBis };
+      await conn.commit();
+    } catch (err) {
+      try { await conn.rollback(); } catch { /* Verbindung ggf. kaputt */ }
+      throw err;
+    } finally {
+      conn.release();
+    }
     return { ok: true, ...ergebnis };
   });
 }

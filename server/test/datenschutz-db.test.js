@@ -41,7 +41,7 @@ before(async () => {
     drossel: { anmelden: hoch, registrieren: hoch, passwortVergessen: hoch, bestaetigungErneut: hoch },
   });
   await app.register(rollenPlugin);
-  await app.register(datenschutzPlugin, { pool, drossel: { export: hoch, loeschen: hoch } });
+  await app.register(datenschutzPlugin, { pool, drossel: { export: hoch, loeschen: hoch, firmaLoeschen: hoch } });
   await app.ready();
 });
 
@@ -296,72 +296,72 @@ dbTest('Löschen mit Archiv: erst Export bestätigen, dann Zugang weg und Archiv
   assert.equal((await p.get('/api/konto/ich')).statusCode, 401);
 });
 
-// ---------- Einzelne Firma löschen oder verlassen ----------
+// ---------- Einzelne Firma löschen ----------
 
-/** Zweite eigene Firma per SQL. */
-async function zweiteFirma(p, name = 'Zweite GmbH') {
+/** Zweite eigene Firma für eine Person. */
+async function zweiteFirma(userId, name = 'Zweite GmbH') {
   const id = ulid();
-  await pool.query("INSERT INTO companies (id, owner_user_id, name, plan) VALUES (?, ?, ?, 'pro')", [id, p.userId, name]);
-  await pool.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'owner')", [id, p.userId]);
+  await pool.query("INSERT INTO companies (id, owner_user_id, name, plan) VALUES (?, ?, ?, 'pro')", [id, userId, name]);
+  await pool.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'owner')", [id, userId]);
   firmen.add(id);
   return id;
 }
 
-dbTest('Firma löschen: letzte eigene Firma bleibt, zweite ohne Archiv ist ganz weg', async () => {
+dbTest('Firma löschen: einzige Firma bleibt (409 last_company)', async () => {
   const p = await person();
-  const zweite = await zweiteFirma(p);
-  await kunde(zweite);
-  await rechnung(zweite); // Entwurf
-  // falsches Passwort
-  assert.equal((await p.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: 'falsch-falsch-1' })).json().code, 'wrong_password');
-  // fremde oder unbekannte Firma
-  assert.equal((await p.post('/api/konto/firmen/GIBTESNICHT/loeschen', { passwort: PW })).statusCode, 404);
-  const res = await p.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: PW });
-  assert.equal(res.statusCode, 200, res.body);
-  assert.deepEqual(res.json(), { ok: true, modus: 'geloescht' });
-  assert.equal(await zaehle('SELECT COUNT(*) AS n FROM companies WHERE id = ?', [zweite]), 0);
-  assert.equal(await zaehle('SELECT COUNT(*) AS n FROM customers WHERE company_id = ?', [zweite]), 0);
-  // Jetzt ist nur noch eine Firma da: die bleibt
-  const letzte = await p.post(`/api/konto/firmen/${p.companyId}/loeschen`, { passwort: PW });
-  assert.equal(letzte.statusCode, 409);
-  assert.equal(letzte.json().code, 'last_company');
+  const plan = (await p.get(`/api/firmen/${p.companyId}/loeschen`)).json();
+  assert.equal(plan.modus, 'letzte');
+  const res = await p.post(`/api/firmen/${p.companyId}/loeschen`, { passwort: PW });
+  assert.equal(res.statusCode, 409);
+  assert.equal(res.json().code, 'last_company');
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM companies WHERE id = ?', [p.companyId]), 1);
-  // Konto läuft weiter
-  assert.equal((await p.get('/api/konto/ich')).statusCode, 200);
 });
 
-dbTest('Firma löschen: mit Archiv erst nach Bestätigung, Archiv bleibt, Firma verschwindet aus der Liste', async () => {
+dbTest('Firma löschen ohne Archiv: Firma weg, Konto und andere Firma bleiben', async () => {
   const p = await person();
-  const zweite = await zweiteFirma(p);
-  await rechnung(zweite, { status: 'erstellt', nummer: 'RE-9' });
-  const ohne = await p.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: PW });
+  const zweite = await zweiteFirma(p.userId);
+  await kunde(zweite);
+  await rechnung(zweite, { status: 'entwurf' });
+  assert.equal((await p.post(`/api/firmen/${zweite}/loeschen`, { passwort: 'falsch-falsch' })).statusCode, 401);
+  const plan = (await p.get(`/api/firmen/${zweite}/loeschen`)).json();
+  assert.equal(plan.modus, 'loeschen');
+  const res = await p.post(`/api/firmen/${zweite}/loeschen`, { passwort: PW });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().modus, 'geloescht');
+  assert.equal(await zaehle('SELECT COUNT(*) AS n FROM companies WHERE id = ?', [zweite]), 0);
+  assert.equal(await zaehle('SELECT COUNT(*) AS n FROM companies WHERE id = ?', [p.companyId]), 1);
+  const ich = (await p.get('/api/konto/ich')).json();
+  assert.equal(ich.company.id, p.companyId);
+  assert.equal(ich.firmen.length, 1);
+});
+
+dbTest('Firma löschen mit Archiv: erst bestätigen, dann Archiv aufbewahrt und Firma aus der Liste', async () => {
+  const p = await person();
+  const zweite = await zweiteFirma(p.userId);
+  const fest = await rechnung(zweite, { status: 'erstellt', nummer: 'RE-9', datum: '2026-03-02' });
+  const ohne = await p.post(`/api/firmen/${zweite}/loeschen`, { passwort: PW });
   assert.equal(ohne.statusCode, 409);
   assert.equal(ohne.json().code, 'archive_export_required');
-  const res = await p.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: PW, archivExportiert: true });
+  const res = await p.post(`/api/firmen/${zweite}/loeschen`, { passwort: PW, archivExportiert: true });
   assert.equal(res.statusCode, 200, res.body);
   assert.equal(res.json().modus, 'aufbewahrt');
-  assert.equal(await zaehle("SELECT COUNT(*) AS n FROM invoices WHERE company_id = ? AND status = 'erstellt'", [zweite]), 1);
+  assert.equal(res.json().aufbewahrenBis, '2036-12-31');
+  assert.equal(await zaehle("SELECT COUNT(*) AS n FROM invoices WHERE id = ? AND status = 'erstellt'", [fest]), 1);
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM company_members WHERE company_id = ?', [zweite]), 0);
   const ich = (await p.get('/api/konto/ich')).json();
   assert.ok(!ich.firmen.some((f) => f.id === zweite));
-  const plan = (await p.get('/api/konto/loeschen')).json();
-  assert.equal(plan.firmen.find((f) => f.id === zweite)?.stillgelegt, true);
-  // Zweites Mal: nicht mehr da
-  assert.equal((await p.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: PW, archivExportiert: true })).statusCode, 404);
 });
 
-dbTest('Firma löschen: mit Team blockiert; Mitglied kann die Firma verlassen', async () => {
-  const inhaber = await person();
-  const zweite = await zweiteFirma(inhaber);
-  const m = await person({ firma: false });
-  await pool.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'accountant')", [zweite, m.userId]);
-  const block = await inhaber.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: PW });
-  assert.equal(block.statusCode, 409);
-  assert.equal(block.json().code, 'team_active');
-  const geht = await m.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: PW });
-  assert.equal(geht.statusCode, 200, geht.body);
-  assert.equal(geht.json().modus, 'verlassen');
-  assert.equal(await zaehle('SELECT COUNT(*) AS n FROM company_members WHERE company_id = ? AND user_id = ?', [zweite, m.userId]), 0);
-  // Jetzt ohne Team: Inhaber kann löschen
-  assert.equal((await inhaber.post(`/api/konto/firmen/${zweite}/loeschen`, { passwort: PW })).json().modus, 'geloescht');
+dbTest('Firma löschen: fremde Firma 404, Mitglied darf nicht', async () => {
+  const a = await person();
+  const b = await person();
+  await pool.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'member')", [a.companyId, b.userId]);
+  assert.equal((await b.get(`/api/firmen/${a.companyId}/loeschen`)).statusCode, 404);
+  // Firma mit Mitglied: blockiert
+  await zweiteFirma(a.userId);
+  assert.equal((await a.get(`/api/firmen/${a.companyId}/loeschen`)).json().modus, 'blockiert');
+  const res = await a.post(`/api/firmen/${a.companyId}/loeschen`, { passwort: PW });
+  assert.equal(res.statusCode, 409);
+  assert.equal(res.json().code, 'team_active');
+  await pool.query('DELETE FROM company_members WHERE company_id = ? AND user_id = ?', [a.companyId, b.userId]);
 });

@@ -252,65 +252,56 @@
 }
 /* Ende Kontodaten */
 
-/* Sprachwahl mit Flaggen (konto/js/sprachwahl.js): Knopf wie ein Auswahlfeld, Liste als ruhiges Menü */
-.k-sw { position: relative; }
-.k-sw-knopf {
-  display: inline-flex; align-items: center; gap: 10px; min-width: 180px; min-height: 44px; padding: 8px 12px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--text);
-  font: inherit; font-size: 15px; text-align: left; cursor: pointer; box-shadow: var(--shadow-xs);
-  transition: background-color .15s, border-color .15s;
+/* Sprachwahl mit Flaggen: drei Auswahlknöpfe nebeneinander (Segment), am Handy volle Breite */
+.ek-sprache-aktion { flex-wrap: wrap; justify-content: flex-end; }
+.ek-sprachen {
+  display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border);
+  border-radius: var(--radius-md); background: var(--surface-2);
 }
-.k-sw-knopf:hover, .k-sw-knopf[aria-expanded="true"] { background: var(--surface-2); }
-.k-sw-knopf:disabled { cursor: progress; opacity: .7; }
-.k-sw-knopf .k-sw-name { flex: 1; }
-.k-sw-flagge {
-  flex: none; width: 20px; height: 15px; border-radius: 3px; object-fit: cover;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / .08);
+.ek-sprache {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--text-2); font-size: 14px; font-weight: 500;
+  transition: background-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease);
 }
-.k-sw-pfeil { width: 16px; height: 16px; color: var(--text-3); transition: rotate .15s var(--ease); }
-.k-sw-knopf[aria-expanded="true"] .k-sw-pfeil { rotate: 180deg; }
-.k-sw-liste {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 100%; margin: 0; padding: 6px;
-  list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg); outline: none;
-}
-.k-sw-liste:focus-visible { box-shadow: var(--shadow-lg), 0 0 0 2px var(--primary); }
-@media (prefers-reduced-motion: no-preference) {
-  .k-sw-liste:not([hidden]) { animation: k-sw-auf .14s var(--ease); }
-}
-@keyframes k-sw-auf { from { opacity: 0; scale: .97; } }
-.k-sw-option {
-  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
-  border-radius: var(--radius-sm); color: var(--text); font-size: 15px; cursor: pointer;
-}
-.k-sw-option.ist-markiert { background: var(--surface-2); }
-.k-sw-option .k-sw-name { flex: 1; }
-.k-sw-haken { width: 16px; height: 16px; color: var(--primary); visibility: hidden; }
-.k-sw-option[aria-selected="true"] .k-sw-haken { visibility: visible; }
-.k-sw-option[aria-selected="true"] .k-sw-name { font-weight: 550; }
-@media (max-width: 640px) {
-  .k-sw, .k-sw-knopf { width: 100%; }
-  .k-sw-liste { left: 0; }
+.ek-sprache input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ek-sprache img { display: block; width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
+.ek-sprache:hover { color: var(--text); }
+.ek-sprache:has(input:checked) { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-xs); }
+.ek-sprache:has(input:focus-visible) { box-shadow: var(--ring); }
+.ek-sprache:has(input:disabled) { cursor: default; opacity: .7; }
+@media (max-width: 480px) {
+  .ek-sprache-aktion { justify-content: stretch; }
+  .ek-sprachen { display: flex; width: 100%; }
+  .ek-sprache { flex: 1; justify-content: center; padding: 0 8px; }
 }
 
-/* Deine Firmen (konto/js/firmen-verwalten.js): eine Zeile je Firma, Aktionen rechts, am Handy darunter */
-.ek-kopf--aktion { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.ek-kopf--aktion > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ek-kopf--aktion .k-knopf { flex: none; }
-.ef-liste { list-style: none; margin: 0; padding: 0; }
+/* Deine Firmen: Liste im Qonto-Muster (Symbol, Name mit Rolle, Aktionen rechts) */
+.ef-karte[hidden] { display: none; }
+.ef-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ef-neu { flex: none; }
+.ef-liste { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
 .ef-zeile {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center;
-  padding: 14px 0; min-height: 44px;
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0;
+  border-top: 1px solid var(--border);
 }
-.ef-zeile + .ef-zeile { border-top: 1px solid var(--border); }
-.ef-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ef-kopf { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
-.ef-name { color: var(--text); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.ef-gefahr { color: var(--error-text); }
-.ef-gefahr .k-ikon { width: 16px; height: 16px; }
-#firmen-status:empty { display: none; }
-@media (max-width: 640px) {
-  .ef-zeile { grid-template-columns: 1fr; }
-  .ef-aktionen { justify-content: flex-start; }
-  .ek-kopf--aktion { flex-direction: column; }
+.ef-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ef-name { font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ef-unter { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--text-3); }
+.ef-chip {
+  display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 99px;
+  background: var(--success-soft); color: var(--success-text); font-size: 12px; font-weight: 600;
+}
+.ef-aktionen { display: flex; align-items: center; gap: 4px; flex: none; }
+.ef-loeschen {
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-3); cursor: pointer;
+}
+.ef-loeschen:hover { background: var(--error-soft); color: var(--error-text); }
+.ef-loeschen:focus-visible { outline: none; box-shadow: var(--ring); }
+.ef-loeschen .k-ikon, .ef-loeschen .k-ikon-platz { width: 20px; height: 20px; }
+@media (max-width: 480px) {
+  /* Eine Zeile bleibt eine Zeile: Symbol klein, Name kürzt, Aktionen rechts */
+  .ef-zeile { gap: 10px; }
+  .ef-zeile > .k-featured { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; }
+  .ef-aktionen .k-knopf { padding-inline: 12px; }
 }

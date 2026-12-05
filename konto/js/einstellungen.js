@@ -12,14 +12,10 @@ import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from 
 import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
 import { richteUmzugEin } from './umzug.js';
-import { sprachwahl } from './sprachwahl.js';
-import { zeigeFirmen, richteFirmenEin } from './firmen-verwalten.js';
 import './ikonen.js'; // setzt die Symbol-Platzhalter der Seite ein
 
 const $ = (id) => document.getElementById(id);
-// Sprachwahl mit Flaggen über dem (versteckten) select
-const sprachAuswahl = sprachwahl($('konto-sprache'));
-const zustand = { plan: null, user: null, aktivId: null };
+const zustand = { plan: null, user: null };
 const planListe = $('plan'); // skelett() ersetzt den Inhalt der Hülle, die Liste kommt danach zurück
 
 // Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
@@ -69,7 +65,6 @@ function zeigePlan(plan) {
   einblendenFolge(liste);
   $('plan-blockiert').hidden = !blockiert;
   $('loeschen-knopf').disabled = blockiert;
-  zeigeFirmen(plan, zustand.aktivId);
 }
 
 // ---------- Export ----------
@@ -143,8 +138,7 @@ function zeigeKonto(user) {
   $('konto-email').textContent = u.email ?? '';
   if (document.activeElement !== $('konto-name')) $('konto-name').value = u.name ?? '';
   pruefeNameKnopf();
-  $('konto-sprache').value = spracheVon(u.locale);
-  sprachAuswahl.aktualisiere();
+  setzeSprachwahl(spracheVon(u.locale));
   const ausstehend = u.emailAusstehend ?? null;
   $('email-ausstehend-text').textContent = ausstehendText(ausstehend);
   $('email-ausstehend').hidden = !ausstehend;
@@ -212,26 +206,37 @@ function wendeSpracheAn(locale) {
     .catch(() => { /* ohne sprache.js gilt die Sprache ab dem nächsten Laden */ });
 }
 
-$('konto-sprache').addEventListener('change', async () => {
-  const auswahl = $('konto-sprache');
+// Sprachwahl als Auswahlknöpfe mit Flaggen (role="radiogroup", je Sprache ein input name="sprache")
+const sprachKnoepfe = () => [...$('konto-sprache').querySelectorAll('input[name="sprache"]')];
+function setzeSprachwahl(code) {
+  for (const k of sprachKnoepfe()) k.checked = k.value === code;
+}
+function sperreSprachwahl(an) {
+  for (const k of sprachKnoepfe()) k.disabled = an;
+  if (an) $('konto-sprache').setAttribute('aria-busy', 'true');
+  else $('konto-sprache').removeAttribute('aria-busy');
+}
+
+$('konto-sprache').addEventListener('change', async (e) => {
+  const gewaehlt = e.target;
   const vorher = spracheVon(zustand.user?.locale);
-  const locale = spracheVon(auswahl.value);
+  const locale = spracheVon(gewaehlt.value);
   if (locale === vorher) return;
   zeigeFehler('sprache-fehler', '');
-  beschaeftigt(auswahl, true);
+  sperreSprachwahl(true);
   try {
     const daten = await api('PUT', KONTO_PFADE.profil, { locale });
     zeigeKonto(daten?.user ?? { ...zustand.user, locale });
     bestaetige($('sprache-status'), 'Gespeichert');
     await wendeSpracheAn(locale);
   } catch (err) {
-    auswahl.value = vorher;
-    sprachAuswahl.aktualisiere();
+    setzeSprachwahl(vorher);
     if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
     zeigeFehler('sprache-fehler', fehlerText(err));
   } finally {
-    beschaeftigt(auswahl, false);
-    sprachAuswahl.knopf.focus(); // gesperrte Auswahl verliert den Fokus, Tastatur bleibt an derselben Stelle
+    sperreSprachwahl(false);
+    // gesperrte Knöpfe verlieren den Fokus, Tastatur bleibt auf der gewählten Sprache
+    sprachKnoepfe().find((k) => k.checked)?.focus();
   }
 });
 
@@ -248,8 +253,6 @@ async function start() {
     return;
   }
   zeigeKonto(daten?.user);
-  zustand.aktivId = daten?.company?.id ?? null;
-  richteFirmenEin({ nachAenderung: ladePlan });
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');
