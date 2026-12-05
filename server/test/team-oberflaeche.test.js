@@ -16,7 +16,7 @@ const WEB = join(REPO_ROOT, 'web');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
 const html = (name) => lies(join(KONTO, name));
 const js = (name) => lies(join(KONTO, 'js', name));
-const SEITEN = { 'team.html': ['team.js', 'firmenwahl.js', 'navigation.js'], 'einladung.html': ['einladung.js'] };
+const SEITEN = { 'team.html': ['team.js', 'firmenwahl.js', 'navigation.js', 'dialog-fokus.js'], 'einladung.html': ['einladung.js'] };
 const SKRIPTE = ['team.js', 'team-logik.js', 'einladung.js', 'firmenwahl.js'];
 
 const cspMeta = (h) => h.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1] ?? null;

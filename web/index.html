@@ -62,6 +62,7 @@
   <link rel="modulepreload" href="js/onboarding.js?v=32">
   <link rel="modulepreload" href="js/start-logik.js?v=32">
   <link rel="modulepreload" href="js/start.js?v=32">
+  <link rel="modulepreload" href="js/barrierefrei.js?v=32">
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -95,6 +96,9 @@
     </defs>
   </svg>
 
+  <!-- Barrierefreiheit: Sprunglink (web/js/barrierefrei.js springt zur Überschrift der sichtbaren Ansicht) -->
+  <a class="sprunglink" id="sprunglink" href="#inhalt">Zum Inhalt</a>
+
   <div id="scroller" class="scroller">
     <!-- Kopfzeile mit Schritten (wie bei Qonto) -->
     <header class="topbar no-print">
@@ -114,7 +118,7 @@
         <button type="button" class="step" data-step="3"><span class="step-no">3</span><span class="step-label" data-text="Zahlung &amp; Texte">Zahlung &amp; Texte</span><span class="step-short">Zahlung</span></button>
       </nav>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-ghost btn-sm start-btn" id="open-start" title="Zur Startseite" aria-label="Zur Startseite"><svg class="icon"><use href="#i-left"/></svg><span class="start-btn-text">Start</span></button>
+        <button type="button" class="btn btn-ghost btn-sm start-btn" id="open-start" title="Zur Startseite" aria-label="Start"><svg class="icon"><use href="#i-left"/></svg><span class="start-btn-text">Start</span></button>
         <button type="button" class="icon-btn" id="open-archive" title="Rechnungen" aria-label="Rechnungen anzeigen"><svg class="icon"><use href="#i-folder"/></svg></button>
         <button type="button" class="icon-btn" id="open-settings" title="Einstellungen" aria-label="Einstellungen öffnen"><svg class="icon"><use href="#i-gear"/></svg></button>
         <button type="button" class="icon-btn" id="theme-btn" title="Design wechseln" aria-label="Dunkles Design einschalten"><svg class="icon"><use href="#i-moon"/></svg></button>
@@ -129,10 +133,10 @@
     </nav>
 
     <!-- Startseite (start.js): Überblick statt direkt in den Editor. boot.js setzt html.view-start -->
-    <section id="start" class="start no-print" hidden aria-labelledby="start-titel">
+    <section id="start" class="start no-print" role="main" hidden aria-labelledby="start-titel">
       <div class="start-kopf">
         <div>
-          <h2 id="start-titel">Hallo</h2>
+          <h1 id="start-titel" tabindex="-1">Hallo</h1>
           <p class="start-satz" id="start-satz">Schreib deine erste Rechnung in 5 Minuten.</p>
         </div>
         <div class="start-aktionen">
@@ -147,12 +151,12 @@
       </ul>
       <p class="start-konto" id="start-konto" hidden></p>
       <section class="start-karte" id="start-schritte" aria-labelledby="start-schritte-titel" hidden>
-        <h3 id="start-schritte-titel">Einrichtung</h3>
+        <h2 id="start-schritte-titel">Einrichtung</h2>
         <ul class="start-schritte-liste" id="start-schritte-liste"></ul>
       </section>
       <section class="start-karte" aria-labelledby="start-letzte-titel">
         <div class="start-karte-kopf">
-          <h3 id="start-letzte-titel">Letzte Rechnungen</h3>
+          <h2 id="start-letzte-titel">Letzte Rechnungen</h2>
           <button type="button" class="link-btn" id="start-alle">Alle anzeigen</button>
         </div>
         <ul class="start-liste" id="start-liste"></ul>
@@ -164,7 +168,7 @@
       </div>
     </section>
 
-    <main class="layout" data-view="edit">
+    <main class="layout" id="inhalt" data-view="edit">
       <section class="editor no-print" aria-label="Rechnung bearbeiten">
         <form id="invoice-form" novalidate autocomplete="off">
           <div class="locked-note" id="locked-note" role="status" data-keep hidden>

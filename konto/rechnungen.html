@@ -21,6 +21,7 @@
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/rechnungen.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
+  <script type="module" src="/konto/js/dialog-fokus.js"></script>
 </head>
 <body class="k-seite k-seite--nav">
   <header class="k-kopf">
@@ -142,22 +143,22 @@
             <div class="r-zahl-feld">
               <label class="k-label" for="er-erste">Erste Erinnerung</label>
               <div class="r-zahl-eingabe">
-                <input class="k-eingabe" id="er-erste" type="number" inputmode="numeric" min="1" max="90" step="1">
-                <span class="k-klein">Tage nach Fälligkeit</span>
+                <input class="k-eingabe" id="er-erste" type="number" inputmode="numeric" min="1" max="90" step="1" aria-describedby="er-erste-einheit">
+                <span class="k-klein" id="er-erste-einheit">Tage nach Fälligkeit</span>
               </div>
             </div>
             <div class="r-zahl-feld">
               <label class="k-label" for="er-abstand">Danach alle</label>
               <div class="r-zahl-eingabe">
-                <input class="k-eingabe" id="er-abstand" type="number" inputmode="numeric" min="1" max="60" step="1">
-                <span class="k-klein">Tage</span>
+                <input class="k-eingabe" id="er-abstand" type="number" inputmode="numeric" min="1" max="60" step="1" aria-describedby="er-abstand-einheit">
+                <span class="k-klein" id="er-abstand-einheit">Tage</span>
               </div>
             </div>
             <div class="r-zahl-feld">
               <label class="k-label" for="er-max">Höchstens</label>
               <div class="r-zahl-eingabe">
-                <input class="k-eingabe" id="er-max" type="number" inputmode="numeric" min="1" max="10" step="1">
-                <span class="k-klein">Erinnerungen</span>
+                <input class="k-eingabe" id="er-max" type="number" inputmode="numeric" min="1" max="10" step="1" aria-describedby="er-max-einheit">
+                <span class="k-klein" id="er-max-einheit">Erinnerungen</span>
               </div>
             </div>
             <label class="k-haken r-er-kopie"><input id="er-kopie" type="checkbox"><span>Kopie an mich</span></label>
@@ -274,7 +275,7 @@
         </div>
         <div class="k-feld">
           <label class="k-label" for="zahlung-datum">Eingegangen am</label>
-          <input class="k-eingabe" id="zahlung-datum" type="date">
+          <input class="k-eingabe" id="zahlung-datum" type="date" aria-describedby="zahlung-fehler">
         </div>
         <div class="k-feld">
           <label class="k-label" for="zahlung-notiz">Notiz <span class="k-optional">(optional)</span></label>
@@ -482,8 +483,8 @@
           <div class="r-zahl-feld">
             <label class="k-label" for="me-ziel">Zahlungsziel der Mahnung</label>
             <div class="r-zahl-eingabe">
-              <input class="k-eingabe" id="me-ziel" type="number" inputmode="numeric" min="1" max="30" step="1">
-              <span class="k-klein">Tage</span>
+              <input class="k-eingabe" id="me-ziel" type="number" inputmode="numeric" min="1" max="30" step="1" aria-describedby="me-ziel-einheit">
+              <span class="k-klein" id="me-ziel-einheit">Tage</span>
             </div>
           </div>
         </div>

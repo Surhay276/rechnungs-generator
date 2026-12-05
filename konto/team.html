@@ -22,6 +22,7 @@
   <script type="module" src="/konto/js/team.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
+  <script type="module" src="/konto/js/dialog-fokus.js"></script>
 </head>
 <body class="k-seite k-seite--nav">
   <header class="k-kopf">
@@ -123,7 +124,7 @@
       <div class="r-dialog-inhalt">
         <div class="k-feld">
           <label class="k-label" for="einladen-email">E-Mail</label>
-          <input class="k-eingabe" id="einladen-email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
+          <input class="k-eingabe" id="einladen-email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="einladen-fehler">
         </div>
         <fieldset class="t-rollen">
           <legend class="k-label">Rolle</legend>

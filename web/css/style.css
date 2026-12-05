@@ -1008,7 +1008,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start { max-width: 880px; margin: 0 auto; padding: 32px 24px 8px; }
 .start > * + * { margin-top: 16px; }
 .start-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
-.start-kopf h2 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.start-kopf h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: normal; overflow: visible; }
 .start-satz { margin-top: 4px; color: var(--text-3); font-size: 15px; }
 .start-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -1024,9 +1024,9 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-konto a { color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 .start-karte { padding: 8px 8px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
-.start-karte h3 { font-size: 15px; font-weight: 600; }
+.start-karte h2 { font-size: 15px; font-weight: 600; }
 .start-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px 12px; }
-#start-schritte h3 { padding: 8px 8px 4px 12px; }
+#start-schritte h2 { padding: 8px 8px 4px 12px; }
 .start-karte-kopf .link-btn { white-space: nowrap; align-self: center; }
 .start-liste, .start-schritte-liste { list-style: none; margin: 0; padding: 0; }
 .start-liste li + li { border-top: 1px solid var(--border); }
@@ -1087,7 +1087,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 }
 @media (max-width: 640px) {
   .start-kopf { align-items: stretch; flex-direction: column; margin-bottom: 16px; }
-  .start-kopf h2 { font-size: 24px; }
+  .start-kopf h1 { font-size: 24px; }
   .start-aktionen { flex-direction: column-reverse; }
   .start-aktionen .btn { width: 100%; }
   .start-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1115,4 +1115,38 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   .start-zeile { min-height: 56px; }
   .start-schritt { min-height: 44px; }
   .start-hinweis .link-btn, .start-karte-kopf .link-btn { min-height: 44px; }
+}
+
+/* ==========================================================================
+   Barrierefreiheit (WCAG 2.1 AA, EN 301 549): Sprunglink, Fokusring, Schalter,
+   Abstand zu festen Leisten. JS dazu: web/js/barrierefrei.js
+   ========================================================================== */
+.nur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Sprunglink „Zum Inhalt“: erst beim ersten Tab sichtbar */
+.sprunglink {
+  position: fixed; z-index: 1100; top: 12px; left: 12px; padding: 10px 16px; border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+  box-shadow: var(--shadow-lg); translate: 0 calc(-100% - 24px);
+}
+.sprunglink:focus, .sprunglink:focus-visible { translate: 0 0; box-shadow: var(--shadow-lg), var(--ring); }
+/* Fokusring mit 3 : 1 zum Hintergrund (1.4.11), wie im Konto: Lücke in Flächenfarbe, dann Primärfarbe.
+   Vorher 4 px #CCFBEF auf Weiß (1,1 : 1) bzw. 25 % Teal auf Schwarz. */
+:root:root { --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--error); }
+/* Knöpfe: .btn-primary/.btn-secondary setzen einen eigenen Schatten und überschrieben damit den Fokusring */
+.btn:focus-visible, .tab:focus-visible, label.btn:has(input:focus-visible) { box-shadow: var(--ring); }
+/* Programmatischer Fokus auf Überschriften (Schrittwechsel, Sprunglink): kein Ring um den ganzen Text */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { box-shadow: none; outline: none; }
+/* Schalter aus: Spur mit 3 : 1 zu Fläche und Knopf (vorher #EAECF0 auf Weiß, 1,2 : 1) */
+.switch-track { background: #878F9F; }
+[data-theme="dark"] .switch-track { background: #6B6C74; }
+.switch input:checked + .switch-track { background: var(--primary); }
+/* Fokus nie unter Kopf oder Aktionsleiste (Desktop) bzw. unter der Ansicht-Umschaltung (Tablet/Mobil) */
+html { scroll-padding-top: calc(var(--header-h, 65px) + 16px); scroll-padding-bottom: 96px; }
+@media (max-width: 1100px) {
+  html { scroll-padding: 0; }
+  .scroller { scroll-padding-top: 80px; scroll-padding-bottom: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sprunglink { transition: translate var(--dauer-kurz, .15s) var(--kurve-raus, ease-out); }
 }

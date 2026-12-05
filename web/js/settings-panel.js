@@ -5,7 +5,7 @@ import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
 } from '../../shared/invoice.js?v=32';
 import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=32';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog } from './ui.js?v=32';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=32';
 import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=32';
 import { applyDesign } from './preview.js?v=32';
 import { exportBackup, importBackup } from './export.js?v=32';
@@ -135,7 +135,7 @@ export function initSettingsPanel(app) {
     wheelPanel.hidden = false;
     customSwatch.setAttribute('aria-expanded', 'true');
     renderWheel();
-    wheelPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    wheelPanel.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); // Barrierefreiheit: ruhige Bewegung
   }
   function closeWheel(restore = false) {
     if (!wheelState) return;

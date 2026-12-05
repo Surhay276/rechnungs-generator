@@ -267,7 +267,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
 .k-eingabe:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), var(--ring-weich); }
-.k-eingabe::placeholder { color: var(--text-3); opacity: .8; }
+.k-eingabe::placeholder { color: var(--text-3); opacity: 1; } /* Barrierefreiheit: 4,8 : 1 statt 3,3 : 1 (WCAG 1.4.3) */
 .k-eingabe:disabled { background: var(--surface-2); color: var(--text-3); }
 .k-eingabe[aria-invalid="true"] { border-color: var(--error-border); background: var(--error-soft); }
 .k-eingabe[aria-invalid="true"]:focus-visible { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
@@ -431,6 +431,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
   /* Ladekreise drehen langsam weiter, sonst sieht man nicht, dass etwas passiert */
   .k-knopf[aria-busy="true"]::before, .k-laden::before { animation: k-drehen 2s linear infinite !important; }
   .k-knopf:active { transform: none; }
+}
+
+/* ---------- Barrierefreiheit: Fokus nie unter festen Leisten (WCAG 2.4.7, 2.4.11) ----------
+   Der Browser scrollt ein fokussiertes Element nur so weit, dass es über der Tab-Leiste (Handy)
+   bzw. unter dem festen Kopf (Desktop) bleibt. Leisten selbst: navigation.css */
+@media (max-width: 899.98px) {
+  html:has(.k-seite--nav) { scroll-padding-bottom: calc(var(--k-tab-hoehe, 60px) + env(safe-area-inset-bottom) + 88px); } /* Tab-Leiste und runder Knopf */
+}
+@media (min-width: 900px) {
+  html:has(.k-seite--nav) { scroll-padding-top: calc(var(--k-kopf-hoehe, 61px) + 16px); }
 }
 
 /* ---------- Touch und Handy: Trefferflächen mindestens 44 px ---------- */
