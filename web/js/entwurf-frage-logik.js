@@ -6,8 +6,8 @@
  * was eine neue Rechnung von sich aus mitbringt (store.newInvoice mit den Vorgaben aus den Einstellungen).
  * Nummer und Datum vergibt die App selbst, sie zählen nicht als Eingabe.
  */
-import { isLocked } from '../../shared/invoice.js?v=49';
-import { hatInhalt, leererEntwurf } from './start-logik.js?v=49';
+import { isLocked } from '../../shared/invoice.js?v=50';
+import { hatInhalt, leererEntwurf } from './start-logik.js?v=50';
 
 const text = (wert) => String(wert ?? '').trim();
 const KUNDEN_FELDER = ['street', 'zip', 'city', 'email', 'phone', 'vatId', 'reference'];

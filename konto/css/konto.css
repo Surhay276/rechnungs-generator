@@ -584,3 +584,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-kopf, .k-fuss { display: none; }
   .k-karte { box-shadow: none; }
 }
+
+/* Sanfter Seitenwechsel auch auf Konto-Seiten ohne navigation.css (die Gratis-App meldet sich dafür an) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}

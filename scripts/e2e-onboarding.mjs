@@ -219,24 +219,31 @@ async function ablaufGast(browser, baseURL) {
       erwarte(await dialog.getByRole('heading', { name: 'Willkommen bei Saldwell' }).isVisible(), 'Firmendaten ohne Zustimmung erreicht');
       return (await page.locator('#wk-datenschutz-fehler').textContent())?.trim();
     });
-    await schritt('Zustimmung anklicken, „Ohne Konto weiter“ öffnet die Firmendaten', async () => {
+    await schritt('Zustimmung anklicken, „Ohne Konto weiter“ öffnet Schritt 1 „Deine Firma“', async () => {
       await zustimmen(page);
       await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).click();
-      await dialog.getByRole('heading', { name: 'Deine Firmendaten' }).waitFor();
+      await dialog.getByRole('heading', { name: 'Deine Firma' }).waitFor();
       erwarte(await page.locator('#wk-datenschutz-fehler').isHidden(), 'Fehlermeldung zur Zustimmung bleibt stehen');
     });
-    await schritt('Pflichtangaben eintragen und speichern', async () => {
+    await schritt('Name und Anschrift eintragen, „Weiter“ zu Schritt 2 „Deine Steuer“', async () => {
       await dialog.getByLabel('Name oder Firma').fill('E2E Gastfirma');
       await dialog.getByLabel('Straße und Hausnummer').fill('Teststraße 1');
       await dialog.getByLabel('PLZ').fill('10115');
       await dialog.getByLabel('Ort').fill('Berlin');
+      await dialog.getByRole('button', { name: 'Weiter' }).click();
+      await dialog.getByRole('heading', { name: 'Deine Steuer' }).waitFor();
+    });
+    await schritt('Steuernummer eintragen und speichern', async () => {
       await dialog.getByLabel('Steuernummer oder USt-IdNr.').fill(STEUERNUMMER);
       await dialog.getByRole('button', { name: 'Speichern' }).click();
     });
-    await schritt('Erfolgsmoment „Fertig.“ erscheint', async () => {
-      await dialog.getByRole('heading', { name: 'Fertig.' }).waitFor();
+    await schritt('Abschluss „Alles bereit.“ bleibt stehen, bis jemand wählt', async () => {
+      await dialog.getByRole('heading', { name: 'Alles bereit.' }).waitFor();
+      await pause(1500);
+      erwarte(await page.evaluate(() => document.getElementById('willkommen').open), 'Abschluss hat sich von selbst geschlossen');
     });
-    await schritt('Fenster schließt sich von selbst', async () => {
+    await schritt('„Erst umsehen“ schließt die Seite', async () => {
+      await dialog.getByRole('button', { name: 'Erst umsehen' }).click();
       await dialog.waitFor({ state: 'hidden' });
     });
     await schritt('Fokus landet danach nicht auf body', async () => {
@@ -351,12 +358,11 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
     return r.json();
   };
   try {
-    await schritt('Registrieren: Firmenname aus der Gratis-App vorbelegt', async () => {
+    await schritt('Registrieren: Hinweis auf die Übernahme der Gast-Daten', async () => {
       await page.goto('/konto/registrieren.html');
-      const firmenname = page.getByLabel(/Firmenname/);
-      await page.waitForFunction(() => document.getElementById('firma').value !== '');
-      erwarte(await firmenname.inputValue() === 'E2E Testfirma', `Firmenname: "${await firmenname.inputValue()}"`);
-      erwarte(await page.locator('#gast-hinweis').isVisible(), 'Hinweis auf die Übernahme fehlt');
+      // Der Firmenname geht ohne eigenes Feld mit (konto/js/registrieren.js), geprüft später über /api/firma
+      await page.locator('#gast-hinweis').waitFor({ state: 'visible' });
+      erwarte(await page.locator('#firma').count() === 0, 'Altes Feld #firma ist wieder da');
     });
     await schritt('Konto anlegen', async () => {
       await page.getByLabel('E-Mail').fill(email);
@@ -380,8 +386,8 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       await page.goto(link);
       await page.getByRole('heading', { name: 'E-Mail bestätigt' }).waitFor();
     });
-    await schritt('„Weiter zur Einrichtung“ führt zu /konto/willkommen.html', async () => {
-      await page.getByRole('link', { name: 'Weiter zur Einrichtung' }).click();
+    await schritt('„Weiter“ führt zu /konto/willkommen.html', async () => {
+      await page.getByRole('link', { name: 'Weiter', exact: true }).click();
       await page.waitForURL(/\/konto\/willkommen\.html/);
       await page.locator('#schritt-uebernahme').waitFor({ state: 'visible' });
       const fund = await page.locator('#fund-text').textContent();
@@ -434,7 +440,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       return `${ids.length} Rechnungen`;
     });
     await schritt('Editor öffnen (Cloud-Brücke), kein Willkommensfenster', async () => {
-      await page.goto('/');
+      await page.goto('/?editor');
       await appBereit(page);
       erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Gast-Willkommen erscheint trotz Konto');
     });
@@ -472,7 +478,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
             new MutationObserver(merke).observe(document.body, { attributes: true, subtree: true, childList: true });
           });
         });
-        await p2.goto('/');
+        await p2.goto('/?editor');
         await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
         await pause(1500);
         await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
