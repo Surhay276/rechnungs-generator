@@ -42,7 +42,25 @@ export const STANDARD_STUBS = {
     rechte: { schreiben: true, teamVerwalten: true, exportieren: true },
   },
   'POST /api/konto/abmelden': { ok: true },
-  'GET /api/nutzung': { plan: 'free', monat: tag(0).slice(0, 7), genutzt: 3, grenze: 10, anzahl: 3 },
+  'GET /api/nutzung': { plan: 'free', monat: tag(0).slice(0, 7), erstellt: 2, grenze: 3, verbleibend: 1 },
+  'GET /api/dashboard': {
+    monat: tag(0).slice(0, 7),
+    naechsterReset: `${tag(0).slice(0, 7)}-01`.replace(/^(\d{4})-(\d{2})/, (_, j, m) => (m === '12' ? `${Number(j) + 1}-01` : `${j}-${String(Number(m) + 1).padStart(2, '0')}`)),
+    kennzahlen: {
+      offen: { anzahl: 3, summen: { EUR: 403500 } },
+      ueberfaellig: { anzahl: 1, summen: { EUR: 119000 } },
+      bezahltMonat: { anzahl: 2, summen: { EUR: 135700 } },
+    },
+    letzte: [
+      { clientId: 'e1', number: 'E-0007', customerName: 'Praxis Dr. Weber', kind: 'invoice', status: 'entwurf', issueDate: tag(0), dueDate: null, totalGrossCents: 89250, currency: 'EUR', zahlstatus: null, tageUeberfaellig: null, sentAt: null, updatedAt: `${tag(0)}T08:00:00Z` },
+      { clientId: 'r3', number: 'RE-2026-016', customerName: 'Studio Nord', kind: 'invoice', status: 'erstellt', issueDate: tag(-5), dueDate: tag(9), totalGrossCents: 59500, currency: 'EUR', zahlstatus: 'offen', tageUeberfaellig: 0, sentAt: null, updatedAt: `${tag(-5)}T08:00:00Z` },
+      { clientId: 'r2', number: 'RE-2026-015', customerName: 'Kanzlei Weber & Partner', kind: 'invoice', status: 'erstellt', issueDate: tag(-12), dueDate: tag(2), totalGrossCents: 249900, currency: 'EUR', zahlstatus: 'teilweise', tageUeberfaellig: 0, sentAt: `${tag(-12)}T09:00:00Z`, updatedAt: `${tag(-6)}T08:00:00Z` },
+      { clientId: 'r1', number: 'RE-2026-014', customerName: 'Bäckerei Sonnenschein', kind: 'invoice', status: 'erstellt', issueDate: tag(-40), dueDate: tag(-26), totalGrossCents: 119000, currency: 'EUR', zahlstatus: 'ueberfaellig', tageUeberfaellig: 26, sentAt: `${tag(-40)}T09:00:00Z`, updatedAt: `${tag(-10)}T08:00:00Z` },
+      { clientId: 'r0', number: 'RE-2026-013', customerName: 'Gärtnerei Lindenhof', kind: 'invoice', status: 'erstellt', issueDate: tag(-30), dueDate: tag(-16), totalGrossCents: 35700, currency: 'EUR', zahlstatus: 'bezahlt', tageUeberfaellig: 0, sentAt: `${tag(-30)}T09:00:00Z`, updatedAt: `${tag(-14)}T08:00:00Z` },
+    ],
+    schritte: { entwuerfe: 1, ungesendet: 1, ueberfaellig: 1, angeboteOffen: 2 },
+    backup: { plan: 'free', erstellt: 2, grenze: 3, verbleibend: 1, gesichert: 14 },
+  },
   'GET /api/rechnungen': { rechnungen: [] },
   'GET /api/zahlstatus': {
     rechnungen: [

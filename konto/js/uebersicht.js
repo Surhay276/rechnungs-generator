@@ -1,9 +1,16 @@
-// Konto-Übersicht: Nutzung im Monat, Rechnungen in der Cloud, Umzug (Sicherung, Kunden-CSV).
+// Konto-Übersicht (Dashboard): Gruß, drei Kennzahlen, nächste Schritte, Cloud-Backup,
+// letzte Rechnungen und Umzug. Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
-import { centZuText } from './sync-logik.js';
+import { ich, backupSlot } from './navigation.js';
+import {
+  planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
+  zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText,
+} from './dashboard-logik.js';
 
 const $ = (id) => document.getElementById(id);
+const PREISE_URL = 'https://saldwell.de/preise';
+const ruhig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -16,13 +23,30 @@ function el(tag, eigenschaften = {}, kinder = []) {
   return e;
 }
 
-const datumFormat = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-/** 'YYYY-MM-DD' als TT.MM.JJJJ (ohne Zeitzonen-Verschiebung). */
-function datum(text) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(text ?? ''));
-  if (!m) return '';
-  return datumFormat.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+/** SVG-Symbol (Strichzeichnung) aus Pfaden, wie die übrigen Konto-Ikonen. */
+function ikon(pfade, klasse = 'k-ikon') {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', klasse);
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of pfade) {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
 }
+
+const IKONEN = {
+  email: ['M4 4h16v16H4z', 'm4 7 8 6 8-6'],
+  ueberfaellig: ['M12 8v4l3 2', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
+  ungesendet: ['m22 2-7 20-4-9-9-4Z', 'M22 2 11 13'],
+  entwuerfe: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'],
+  angebote: ['M14 3H6v18h12V7Z', 'M14 3v4h4', 'M9 13h6M9 17h4'],
+  backup: ['M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13 3.5 3.5 0 0 0 6 19Z'],
+  fertig: ['M20 6 9 17l-5-5'],
+};
 
 const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
 
@@ -36,15 +60,7 @@ function zeigeFehler(text) {
   f.hidden = false;
 }
 
-// ---------- Kopf ----------
-$('abmelden').addEventListener('click', async () => {
-  $('abmelden').setAttribute('aria-busy', 'true');
-  try { await api('POST', '/api/konto/abmelden'); } catch { /* trotzdem weiter */ }
-  // Den gemerkten Cloud-Abgleich vergessen: der nächste Nutzer fängt neu an
-  try { localStorage.removeItem('saldwell:cloud:v1'); localStorage.removeItem('saldwell-archiv-hochgeladen'); } catch { /* egal */ }
-  location.replace('/konto/anmelden.html');
-});
-
+// ---------- Bestätigung ----------
 $('erneut-senden').addEventListener('click', async () => {
   const knopf = $('erneut-senden');
   const meldung = $('erneut-meldung');
@@ -63,124 +79,171 @@ $('erneut-senden').addEventListener('click', async () => {
   }
 });
 
-// ---------- Nutzung ----------
-// Tarife mit ihrer Monatsgrenze (wie server/daten/grenze.js) für Namen und Upgrade-Hinweis
-const TARIFE = { free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } };
-const NAECHSTER = { free: 'plus', plus: 'pro' };
-const PREISE_URL = 'https://saldwell.de/preise';
+// ---------- Kennzahlen ----------
+/** Zählt einen Euro-Betrag in ganzen Cent hoch (nur Anzeige, Endtext exakt wie summenText). */
+function zaehleHoch(ziel, cent, endText) {
+  if (cent == null || cent === 0 || ruhig() || !window.requestAnimationFrame) { ziel.textContent = endText; return; }
+  const dauer = 600;
+  const start = performance.now();
+  const format = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+  const schritt = (jetzt) => {
+    const t = Math.min(1, (jetzt - start) / dauer);
+    const weich = 1 - (1 - t) ** 3;
+    if (t >= 1) { ziel.textContent = endText; return; }
+    // Ganze Cent, Anzeige über Intl (keine Geldrechnung, nur Zwischenbild)
+    ziel.textContent = format.format(Math.round(cent * weich) / 100);
+    requestAnimationFrame(schritt);
+  };
+  requestAnimationFrame(schritt);
+}
 
-/** Anzeigename des Tarifs, leer bei unbekanntem Tarif. */
-const planName = (plan) => TARIFE[plan]?.name ?? '';
+function zeigeKachel(name, wert) {
+  const betrag = $(`${name}-betrag`);
+  zaehleHoch(betrag, nurEuroCent(wert?.summen), summenText(wert?.summen));
+  $(`${name}-anzahl`).textContent = rechnungenText(wert?.anzahl);
+}
 
-/** Kurze Zeile zu Entwürfen und Kunden, null wenn die Angaben fehlen. */
-function bestandText(n) {
-  const teile = [];
-  const e = n.entwuerfe;
-  const k = n.kunden;
-  if (Number.isInteger(e?.anzahl) && Number.isInteger(e?.grenze)) {
-    teile.push(`${zahl(e.anzahl)} von ${zahl(e.grenze)} offenen Entwürfen`);
+function zeigeKennzahlen(d) {
+  const k = d.kennzahlen ?? {};
+  zeigeKachel('offen', k.offen);
+  zeigeKachel('ueberfaellig', k.ueberfaellig);
+  zeigeKachel('bezahlt', k.bezahltMonat);
+  const monat = monatsName(d.monat);
+  if (monat) $('bezahlt-titel').textContent = `Bezahlt im ${monat}`;
+  // Nur "Überfällig" bekommt Farbe, und nur über 0
+  $('kachel-ueberfaellig').classList.toggle('ist-warnung', (Number(k.ueberfaellig?.anzahl) || 0) > 0);
+  $('kacheln').classList.add('ist-geladen');
+}
+
+// ---------- Nächste Schritte ----------
+function zeigeSchritte(d, optionen) {
+  const schritte = naechsteSchritte(d, optionen);
+  const liste = $('schritte');
+  if (!schritte.length) {
+    liste.replaceChildren(el('li', { klasse: 'd-schritt d-schritt--fertig' }, [
+      el('span', { klasse: 'd-schritt-ikon' }, [ikon(IKONEN.fertig)]),
+      el('span', { klasse: 'd-schritt-text', text: 'Alles erledigt. Nichts wartet auf dich.' }),
+    ]));
+    return;
   }
-  if (Number.isInteger(k?.anzahl) && Number.isInteger(k?.grenze)) {
-    teile.push(`${zahl(k.anzahl)} von ${zahl(k.grenze)} Kunden`);
-  }
-  return teile.length ? `In der Cloud: ${teile.join(', ')}.` : null;
-}
-
-/** Upgrade-Kasten je Tarif; bei Pro ausgeblendet. */
-function zeigeUpgrade(plan, erreicht) {
-  const box = $('upgrade');
-  const naechster = TARIFE[NAECHSTER[plan]];
-  if (!naechster) { box.hidden = true; return; }
-  const text = erreicht
-    ? [el('strong', { text: 'Deine Rechnungen sind sicher.' }),
-      ` Du hast dein Monatskontingent genutzt. Neue Rechnungen speichert der Editor weiter in deinem Browser. Mit ${naechster.name} landen bis zu ${zahl(naechster.grenze)} Rechnungen im Monat in der Cloud.`]
-    : [el('strong', { text: 'Mehr Rechnungen im Monat?' }),
-      ` Mit ${naechster.name} speicherst du bis zu ${zahl(naechster.grenze)} Rechnungen im Monat in der Cloud.`];
-  box.replaceChildren(
-    el('p', {}, text),
-    el('a', { klasse: 'k-knopf k-knopf--klein', href: PREISE_URL, rel: 'noopener', target: '_blank', text: `${naechster.name} ansehen` }),
-  );
-  box.hidden = false;
-}
-
-function zeigeNutzung(n) {
-  $('nutzung-karte').hidden = false;
-  const plan = TARIFE[n.plan] ? n.plan : 'free';
-  const name = TARIFE[plan].name;
-  const grenze = Number.isInteger(n.grenze) ? n.grenze : TARIFE[plan].grenze;
-  const erstellt = Number(n.erstellt) || 0;
-  const balken = $('nutzung-balken');
-  const genutzt = Math.min(erstellt, grenze);
-  $('nutzung-text').textContent = `${zahl(erstellt)} von ${zahl(grenze)} Rechnungen diesen Monat`;
-  balken.hidden = false;
-  balken.setAttribute('aria-valuemax', String(grenze));
-  balken.setAttribute('aria-valuenow', String(genutzt));
-  // Breite in ganzen Prozent; Ganzzahl-Rechnung, kein Geld
-  $('nutzung-fuellung').style.width = `${Math.round((genutzt * 100) / Math.max(grenze, 1))}%`;
-  const erreicht = erstellt >= grenze;
-  balken.classList.toggle('ist-voll', erreicht);
-  const monat = /^(\d{4})-(\d{2})$/.exec(n.monat ?? '');
-  const naechster = monat ? new Date(Number(monat[1]), Number(monat[2]), 1) : null;
-  const ab = naechster ? ` Am ${datumFormat.format(naechster)} geht es wieder bei null los.` : '';
-  let hinweis = erreicht
-    ? `Plan ${name}.${ab}`
-    : `Plan ${name}: noch ${zahl(grenze - erstellt)} in diesem Monat frei. Entwürfe zählen nicht mit.`;
-  if (erreicht && plan === 'pro') hinweis += ' Wenn du mehr brauchst, schreib uns an kontakt@saldwell.com.';
-  $('nutzung-hinweis').textContent = hinweis;
-  // Entwürfe und Kunden dezent in einer eigenen Zeile unter dem Hinweis
-  const bestand = bestandText(n);
-  let zeile = $('nutzung-bestand');
-  if (!zeile && bestand) {
-    zeile = el('p', { klasse: 'k-klein', id: 'nutzung-bestand' });
-    $('nutzung-hinweis').after(zeile);
-  }
-  if (zeile) { zeile.textContent = bestand ?? ''; zeile.hidden = !bestand; }
-  zeigeUpgrade(plan, erreicht);
-}
-
-// ---------- Rechnungen ----------
-function statusEtikett(status) {
-  const erstellt = status === 'erstellt';
-  return el('span', { klasse: `u-status ${erstellt ? 'u-status--erstellt' : 'u-status--entwurf'}`, text: erstellt ? 'Erstellt' : 'Entwurf' });
-}
-
-function zeigeRechnungen(liste) {
-  $('rechnungen-karte').hidden = false;
-  const zeilen = [...liste].sort((a, b) => String(b.issueDate ?? '').localeCompare(String(a.issueDate ?? ''))
-    || String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
-  $('rechnungen-anzahl').textContent = zeilen.length ? `${zahl(zeilen.length)} insgesamt` : '';
-  $('rechnungen-leer').hidden = zeilen.length > 0;
-  $('rechnungen-tabelle').hidden = zeilen.length === 0;
-  $('rechnungen-liste').replaceChildren(...zeilen.map((r) => {
-    const betrag = r.totalGrossCents == null ? '' : centZuText(r.totalGrossCents, r.currency || 'EUR');
-    const link = el('a', { klasse: 'k-link u-oeffnen', href: `/?rechnung=${encodeURIComponent(r.clientId)}`, text: 'Im Editor öffnen', 'data-schreibt': '' });
-    link.setAttribute('aria-label', `Rechnung ${r.number || 'ohne Nummer'} im Editor öffnen`);
-    return el('tr', {}, [
-      el('td', { klasse: r.number ? 'u-nummer' : 'u-nummer u-nummer--leer', 'data-label': 'Nummer', text: r.number || 'ohne Nummer' }),
-      el('td', { klasse: 'u-kunde', 'data-label': 'Kunde', text: r.customerName || 'Kein Kunde' }),
-      el('td', { 'data-label': 'Datum', text: datum(r.issueDate) }),
-      el('td', { 'data-label': 'Status' }, [statusEtikett(r.status)]),
-      el('td', { klasse: 'u-zahl', 'data-label': 'Betrag', text: betrag }),
-      el('td', { klasse: 'u-aktion' }, [link]),
+  liste.replaceChildren(...schritte.map((s, i) => {
+    const link = el('a', { klasse: 'd-schritt', href: s.href, style: `--i:${i}` }, [
+      el('span', { klasse: `d-schritt-ikon d-schritt-ikon--${s.key}` }, [ikon(IKONEN[s.key] ?? IKONEN.fertig)]),
+      el('span', { klasse: 'd-schritt-text', text: s.text }),
+      el('span', { klasse: 'd-schritt-link', text: s.link }),
     ]);
+    if (/^https:/.test(s.href)) { link.target = '_blank'; link.rel = 'noopener'; }
+    if (s.schreibt) link.setAttribute('data-schreibt', '');
+    return el('li', {}, [link]);
   }));
 }
 
-async function ladeRechnungen() {
+// ---------- Backup ----------
+function zeigeBackup(d, nurLesen) {
+  const t = backupTexte(d.backup, d.naechsterReset);
+  $('nutzung-text').textContent = t.titel;
+  const balken = $('nutzung-balken');
+  balken.setAttribute('aria-valuemax', String(t.grenze));
+  balken.setAttribute('aria-valuenow', String(t.genutzt));
+  balken.classList.toggle('ist-voll', t.voll);
+  // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
+  requestAnimationFrame(() => { $('nutzung-fuellung').style.width = `${t.prozent}%`; });
+  $('nutzung-hinweis').textContent = t.hinweis;
+  $('nutzung-gesichert').textContent = t.gesichert;
+  $('nutzung-gesichert').hidden = !t.gesichert;
+
+  // Upgrade nur ab 80 % und nie für Steuerberater; nachrangig zu "Neue Rechnung"
+  const box = $('upgrade');
+  if (t.upgrade && t.prozent >= 80 && !nurLesen) {
+    box.replaceChildren(
+      el('p', { text: `Mit ${t.upgrade.name} sicherst du bis zu ${zahl(t.upgrade.grenze)} Rechnungen im Monat.` }),
+      el('a', { klasse: 'k-knopf k-knopf--zweit k-knopf--klein', href: PREISE_URL, rel: 'noopener', target: '_blank', text: `${t.upgrade.name} ansehen` }),
+    );
+    box.hidden = false;
+  } else {
+    box.hidden = true;
+  }
+
+  // Kleine Anzeige unten in der Navigation (am Handy oben im Mehr-Blatt)
   try {
-    const { rechnungen } = await api('GET', '/api/rechnungen');
-    zeigeRechnungen(Array.isArray(rechnungen) ? rechnungen : []);
-  } catch {
-    $('rechnungen-karte').hidden = false;
+    const slot = backupSlot();
+    const mini = el('span', { klasse: 'd-mini-balken' }, [el('span', { klasse: 'd-mini-fuellung', style: `width:${t.prozent}%` })]);
+    slot.replaceChildren(el('a', { klasse: 'd-mini', href: '/konto/archiv.html' }, [
+      el('span', { klasse: 'd-mini-titel', text: 'Cloud-Backup' }),
+      el('span', { klasse: 'd-mini-zahl', text: `${zahl(t.genutzt)} von ${zahl(t.grenze)} diesen Monat` }),
+      mini,
+    ]));
+    slot.hidden = false;
+  } catch { /* ohne Navigation weiter */ }
+}
+
+// ---------- Letzte Rechnungen ----------
+function zeigeLetzte(liste) {
+  const ul = $('rechnungen-liste');
+  if (!liste.length) {
+    ul.replaceChildren();
+    ul.hidden = true;
     $('rechnungen-leer').hidden = false;
-    $('rechnungen-leer').textContent = 'Die Rechnungen konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
+    return;
+  }
+  $('rechnungen-leer').hidden = true;
+  ul.hidden = false;
+  ul.replaceChildren(...liste.map((r, i) => {
+    const status = zeilenStatus(r);
+    const ziel = zeilenZiel(r);
+    const datum = r.status === 'erstellt' && r.dueDate ? `fällig ${datumText(r.dueDate)}` : datumText(r.issueDate);
+    const a = el('a', { klasse: 'd-zeile', href: ziel.href, style: `--i:${i}` }, [
+      el('span', { klasse: 'd-zeile-links' }, [
+        el('span', { klasse: 'd-zeile-kunde', text: r.customerName || 'Kein Kunde' }),
+        el('span', { klasse: 'd-zeile-unter', text: [r.number || 'ohne Nummer', datum].filter(Boolean).join(' · ') }),
+      ]),
+      el('span', { klasse: 'd-zeile-rechts' }, [
+        el('span', { klasse: 'd-zeile-betrag', text: r.totalGrossCents == null ? '' : summenText({ [r.currency || 'EUR']: r.totalGrossCents }) }),
+        el('span', { klasse: `d-pille d-pille--${status.art}`, text: status.text }),
+      ]),
+    ]);
+    a.setAttribute('aria-label', `${r.customerName || 'Kein Kunde'}, ${r.number || 'ohne Nummer'}, ${status.text}`);
+    if (ziel.schreibt) a.setAttribute('data-schreibt', '');
+    return el('li', {}, [a]);
+  }));
+}
+
+// ---------- Laden ----------
+let optionen = { emailBestaetigt: true, nurLesen: false };
+
+async function ladeDashboard() {
+  try {
+    const d = await api('GET', '/api/dashboard');
+    $('d-satz').textContent = statusSatz(d);
+    zeigeKennzahlen(d);
+    zeigeSchritte(d, optionen);
+    zeigeBackup(d, optionen.nurLesen);
+    zeigeLetzte(Array.isArray(d.letzte) ? d.letzte : []);
+  } catch (err) {
+    if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(); return; }
+    zeigeFehler('Die Übersicht konnte gerade nicht geladen werden. Lade die Seite gleich noch einmal.');
   }
 }
 
-async function ladeNutzung() {
+/** Ohne bestätigte E-Mail gibt es keine Cloud-Zahlen: ruhiger Zustand statt Skeletten. */
+function zeigeUnbestaetigt() {
+  $('bestaetigen').hidden = false;
+  $('d-satz').textContent = 'Fast geschafft. Bestätige deine E-Mail-Adresse, dann sichert die Cloud deine Rechnungen.';
+  for (const name of ['offen', 'ueberfaellig', 'bezahlt']) {
+    $(`${name}-betrag`).textContent = summenText({});
+    $(`${name}-anzahl`).textContent = rechnungenText(0);
+  }
+  zeigeSchritte({}, { ...optionen, emailBestaetigt: false });
+  $('nutzung-karte').hidden = true;
+  zeigeLetzte([]);
+}
+
+/** Einrichtungs-Karte des Onboardings (konto/js/einrichtung-karte.js), wenn vorhanden. */
+async function zeigeEinrichtungKarte(konto) {
   try {
-    zeigeNutzung(await api('GET', '/api/nutzung'));
-  } catch { /* ohne Nutzung weiter */ }
+    const m = await import('./einrichtung-karte.js');
+    await m.zeigeEinrichtung?.($('einrichtung'), konto);
+  } catch { /* Karte ist optional */ }
 }
 
 // ---------- Umzug ----------
@@ -272,8 +335,7 @@ $('sicherung-datei').addEventListener('change', async (e) => {
         const r = await api('POST', '/api/import/sicherung', sicherung);
         ziel.replaceChildren(meldungsBox('erfolg',
           `Fertig. ${zahl(r.rechnungen?.neu ?? 0)} Rechnungen und ${zahl(r.kunden?.neu ?? 0)} Kunden sind jetzt in deinem Konto.`));
-        ladeRechnungen();
-        ladeNutzung();
+        ladeDashboard();
       } catch (err) {
         setzeBeschaeftigt([ja, nein], false);
         ziel.append(meldungsBox('fehler', fehlerText(err)));
@@ -348,37 +410,29 @@ $('csv-datei').addEventListener('change', async (e) => {
 
 // ---------- Start ----------
 async function start() {
-  let ich;
+  let konto;
   try {
-    ich = await api('GET', '/api/konto/ich');
+    konto = await ich();
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(); return; }
-    $('laden').hidden = true;
     zeigeFehler('Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.');
     return;
   }
-  $('email').textContent = ich.user?.email ?? '';
-  $('firma').textContent = ich.company?.name || 'Deine Firma';
-  $('plan').textContent = planName(ich.company?.plan);
-  $('plan').hidden = !planName(ich.company?.plan);
+  $('email').textContent = konto.user?.email ?? '';
+  $('titel').textContent = gruss(new Date().getHours());
+  $('firma').textContent = konto.company?.name || 'Deine Firma';
+  $('plan').textContent = planName(konto.company?.plan);
+  $('plan').hidden = !planName(konto.company?.plan);
+  const nurLesen = konto.company?.role === 'accountant';
   // Steuerberater: Export ist der Hauptweg (schreibende Knöpfe blendet konto.css über data-schreibt aus)
-  if (ich.company?.role === 'accountant') $('export-link').classList.remove('k-knopf--zweit');
-  $('laden').hidden = true;
-  $('bereiche').hidden = false;
+  $('export-link').hidden = !nurLesen;
+  optionen = { emailBestaetigt: Boolean(konto.user?.emailVerified), nurLesen };
   $('inhalt').removeAttribute('aria-busy');
+  zeigeEinrichtungKarte(konto);
 
-  if (!ich.user?.emailVerified) {
-    $('bestaetigen').hidden = false;
-    return;
-  }
-  try {
-    const n = await api('GET', '/api/nutzung');
-    zeigeNutzung(n);
-  } catch (err) {
-    if (err instanceof ApiFehler && err.code === 'email_unverified') { $('bestaetigen').hidden = false; return; }
-  }
+  if (!konto.user?.emailVerified) { zeigeUnbestaetigt(); return; }
   $('umzug-karte').hidden = false;
-  await ladeRechnungen();
+  await ladeDashboard();
 }
 
 start();

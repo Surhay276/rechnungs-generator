@@ -14,11 +14,14 @@
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
   <link rel="stylesheet" href="/konto/css/uebersicht.css">
+  <link rel="stylesheet" href="/konto/css/dashboard.css">
   <link rel="stylesheet" href="/konto/css/umzug.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
   <script type="module" src="/konto/js/uebersicht.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
 </head>
-<body class="k-seite">
+<body class="k-seite k-seite--nav">
   <header class="k-kopf">
     <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
       <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
@@ -26,50 +29,30 @@
     </a>
     <div class="k-kopf-aktionen">
       <span class="u-email" id="email"></span>
-      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein" id="abmelden">Abmelden</button>
     </div>
   </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Übersicht wird geladen …</p>
+    <div class="u-raster d-raster" id="bereiche">
+      <!-- Einrichtung (Onboarding nach der Registrierung): füllt konto/js/einrichtung-karte.js -->
+      <section id="einrichtung" hidden></section>
 
-    <div class="u-raster" id="bereiche" hidden>
-      <section class="k-karte u-begruessung" aria-labelledby="titel">
-        <div class="u-kopfzeile">
-          <div class="k-kartenkopf">
-            <h1 class="k-titel" id="titel">Deine Übersicht</h1>
-            <p class="k-unter"><span id="firma"></span> <span class="k-marke-plan" id="plan"></span></p>
-          </div>
-          <div class="k-aktionen u-kopf-knoepfe">
-            <a class="k-knopf k-knopf--zweit" href="/konto/rechnungen.html">
-              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8"/></svg>
-              Rechnungen
-            </a>
-            <a class="k-knopf k-knopf--zweit" href="/konto/angebote.html">
-              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7Z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></svg>
-              Angebote
-            </a>
-            <a class="k-knopf k-knopf--zweit" href="/konto/serien.html">
-              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
-              Serien
-            </a>
-            <a class="k-knopf k-knopf--zweit" href="/konto/archiv.html">
-              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/></svg>
-              Archiv
-            </a>
-            <a class="k-knopf k-knopf--zweit" href="/konto/team.html">
-              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
-              Team
-            </a>
-            <a class="k-knopf k-knopf--zweit" id="export-link" href="/konto/export.html" aria-label="Export für den Steuerberater">
-              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-              Export
-            </a>
-            <a class="k-knopf" href="/" data-schreibt>
-              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              Zum Editor
-            </a>
-          </div>
+      <section class="d-kopf" aria-labelledby="titel">
+        <div class="d-kopf-text">
+          <h1 class="d-gruss" id="titel">Hallo</h1>
+          <p class="d-satz" id="d-satz"><span class="d-skelett d-skelett--text"></span></p>
+          <p class="k-klein d-firma"><span id="firma"></span> <span class="k-marke-plan" id="plan" hidden></span></p>
+        </div>
+        <div class="k-aktionen d-kopf-knoepfe">
+          <a class="k-knopf k-knopf--zweit" id="export-link" href="/konto/export.html" hidden>
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Export für die Steuerberatung
+          </a>
+          <a class="k-knopf" href="/" data-schreibt>
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Neue Rechnung
+          </a>
         </div>
       </section>
 
@@ -81,44 +64,77 @@
         <p class="k-klein" id="erneut-meldung" aria-live="polite"></p>
       </section>
 
-      <section class="k-karte" id="nutzung-karte" aria-labelledby="nutzung-titel" hidden>
-        <h2 class="u-titel" id="nutzung-titel">Nutzung</h2>
-        <p class="u-nutzung" id="nutzung-text"></p>
-        <div class="u-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-text" aria-valuemin="0">
-          <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
-        </div>
-        <p class="k-klein" id="nutzung-hinweis"></p>
-        <div class="u-upgrade" id="upgrade" hidden>
-          <p><strong>Deine Rechnungen sind sicher.</strong> Du hast dein Monatskontingent genutzt. Neue Rechnungen speichert der Editor weiter in deinem Browser. Mit Plus speicherst du bis zu 200 Rechnungen im Monat in der Cloud.</p>
-          <a class="k-knopf k-knopf--klein" href="https://saldwell.de/preise" rel="noopener" target="_blank">Plus ansehen</a>
-        </div>
+      <section class="d-kacheln" id="kacheln" aria-label="Kennzahlen">
+        <a class="d-kachel" id="kachel-offen" href="/konto/rechnungen.html?filter=offen">
+          <span class="d-kachel-titel">Offen</span>
+          <span class="d-kachel-betrag" id="offen-betrag"><span class="d-skelett d-skelett--zahl"></span></span>
+          <span class="d-kachel-unter" id="offen-anzahl">&nbsp;</span>
+        </a>
+        <a class="d-kachel" id="kachel-ueberfaellig" href="/konto/rechnungen.html?filter=ueberfaellig">
+          <span class="d-kachel-titel">Überfällig</span>
+          <span class="d-kachel-betrag" id="ueberfaellig-betrag"><span class="d-skelett d-skelett--zahl"></span></span>
+          <span class="d-kachel-unter" id="ueberfaellig-anzahl">&nbsp;</span>
+        </a>
+        <a class="d-kachel" id="kachel-bezahlt" href="/konto/rechnungen.html?filter=bezahlt">
+          <span class="d-kachel-titel" id="bezahlt-titel">Bezahlt diesen Monat</span>
+          <span class="d-kachel-betrag" id="bezahlt-betrag"><span class="d-skelett d-skelett--zahl"></span></span>
+          <span class="d-kachel-unter" id="bezahlt-anzahl">&nbsp;</span>
+        </a>
       </section>
 
-      <section class="k-karte" id="rechnungen-karte" aria-labelledby="rechnungen-titel" hidden>
+      <div class="d-spalten">
+        <section class="k-karte d-karte" id="schritte-karte" aria-labelledby="schritte-titel">
+          <h2 class="u-titel" id="schritte-titel">Als Nächstes</h2>
+          <ul class="d-schritte" id="schritte">
+            <li class="d-skelett d-skelett--zeile"></li>
+            <li class="d-skelett d-skelett--zeile"></li>
+          </ul>
+        </section>
+
+        <section class="k-karte d-karte" id="nutzung-karte" aria-labelledby="nutzung-titel">
+          <div class="u-kopfzeile">
+            <h2 class="u-titel" id="nutzung-titel">Cloud-Backup</h2>
+            <a class="k-link d-klein-link" href="/konto/archiv.html">Alle ansehen</a>
+          </div>
+          <p class="u-nutzung" id="nutzung-text"><span class="d-skelett d-skelett--text"></span></p>
+          <div class="u-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-text" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+            <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
+          </div>
+          <p class="k-klein" id="nutzung-hinweis"></p>
+          <p class="k-klein d-gesichert" id="nutzung-gesichert"></p>
+          <div class="u-upgrade" id="upgrade" hidden></div>
+        </section>
+      </div>
+
+      <section class="k-karte d-karte" id="rechnungen-karte" aria-labelledby="rechnungen-titel">
         <div class="u-kopfzeile">
-          <h2 class="u-titel" id="rechnungen-titel">Rechnungen in der Cloud</h2>
-          <span class="k-klein" id="rechnungen-anzahl"></span>
+          <h2 class="u-titel" id="rechnungen-titel">Letzte Rechnungen</h2>
+          <a class="k-link d-klein-link" href="/konto/rechnungen.html">Alle Rechnungen</a>
         </div>
-        <p class="k-text" id="rechnungen-leer" hidden>Noch keine Rechnungen in der Cloud. Öffne den Editor, solange du angemeldet bist: Deine Entwürfe landen dann automatisch hier.</p>
-        <div class="u-tabelle-huelle">
-          <table class="u-tabelle" id="rechnungen-tabelle" hidden>
-            <thead>
-              <tr><th scope="col">Nummer</th><th scope="col">Kunde</th><th scope="col">Datum</th><th scope="col">Status</th><th scope="col" class="u-zahl">Betrag</th><th scope="col"><span class="k-nur-sr">Aktion</span></th></tr>
-            </thead>
-            <tbody id="rechnungen-liste"></tbody>
-          </table>
+        <ul class="d-liste" id="rechnungen-liste">
+          <li class="d-skelett d-skelett--zeile"></li>
+          <li class="d-skelett d-skelett--zeile"></li>
+          <li class="d-skelett d-skelett--zeile"></li>
+        </ul>
+        <div class="d-leer" id="rechnungen-leer" hidden>
+          <svg class="k-ikon d-leer-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <p class="k-text" id="rechnungen-leer-text">Hier erscheinen deine Rechnungen, sobald du die erste geschrieben hast.</p>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/" data-schreibt>Erste Rechnung schreiben</a>
         </div>
       </section>
 
-      <section class="k-karte" id="umzug-karte" aria-labelledby="umzug-titel" data-schreibt hidden>
-        <div class="k-kartenkopf">
-          <h2 class="u-titel" id="umzug-titel">Umzug</h2>
-          <p class="k-text">Bring deine Daten mit: aus der Sicherung der Gratis-App oder als Kundenliste aus sevdesk, Lexware und anderen Programmen. Vorhandenes bleibt unverändert.</p>
-        </div>
+      <details class="k-karte d-karte d-umzug" id="umzug-karte" data-schreibt hidden>
+        <summary class="d-umzug-kopf">
+          <span>
+            <span class="u-titel" id="umzug-titel">Daten mitbringen</span>
+            <span class="k-klein d-umzug-unter">Aus der Gratis-App oder als Kundenliste aus sevdesk, Lexware und anderen Programmen.</span>
+          </span>
+          <svg class="k-ikon d-umzug-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
         <div class="u-umzug">
           <div class="u-schritt">
             <h3 class="u-untertitel">Sicherung der Gratis-App</h3>
-            <p class="k-klein">Die JSON-Datei aus „Einstellungen“ → „Sicherung herunterladen“.</p>
+            <p class="k-klein">Die JSON-Datei aus „Einstellungen“ → „Sicherung herunterladen“. Vorhandenes bleibt unverändert.</p>
             <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
               <input type="file" id="sicherung-datei" accept=".json,application/json" class="k-nur-sr">
               Sicherung wählen
@@ -135,7 +151,7 @@
             <div class="u-ergebnis" id="csv-ergebnis" aria-live="polite"></div>
           </div>
         </div>
-      </section>
+      </details>
     </div>
 
     <p class="k-fehler" id="fehler" role="alert" hidden></p>

@@ -140,7 +140,8 @@ test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe si
   assert.match(lies(join(KONTO, 'css', 'konto.css')), /\[data-rolle="accountant"\] \[data-schreibt\] \{ display: none !important; \}/);
   assert.match(html('index.html'), /<a class="k-knopf" href="\/" data-schreibt>/);
   assert.match(html('index.html'), /id="umzug-karte"[^>]*data-schreibt/);
-  assert.match(html('index.html'), /href="\/konto\/team\.html"/);
+  // Team ist über die gemeinsame Navigation erreichbar (konto/js/navigation.js)
+  assert.match(js('navigation.js'), /\/konto\/team\.html/);
   assert.match(html('index.html'), /href="\/konto\/export\.html"/);
   assert.match(html('angebote.html'), /an-neu" href="\/" data-schreibt>/);
   assert.ok((js('angebote.js').match(/schreibt/g) ?? []).length >= 8);
