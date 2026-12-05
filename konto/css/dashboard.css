@@ -9,7 +9,7 @@
 .d-kopf-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 320px; }
 .d-gruss { font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
 .d-satz { font-size: 16px; color: var(--text-2); min-height: 1.5em; overflow-wrap: anywhere; }
-.d-firma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.d-firma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 22px; /* Firmenname kommt erst nach dem Laden: Zeile freihalten */ }
 .d-kopf-knoepfe { margin: 0; }
 
 /* ---------- Kacheln: Offen, Überfällig, Bezahlt ---------- */
@@ -132,7 +132,8 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 }
 @media (max-width: 640px) {
   .d-gruss { font-size: 24px; }
-  .d-satz { font-size: 15px; }
+  /* Der Satz bricht hier meist auf zwei Zeilen um: Platz vorab freihalten (weniger Springen beim Laden) */
+  .d-satz { font-size: 15px; min-height: 3em; }
   .d-kopf-knoepfe, .d-kopf-knoepfe > .k-knopf { width: 100%; }
   .d-kacheln { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .d-kachel { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 14px 16px; }

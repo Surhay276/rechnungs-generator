@@ -112,6 +112,8 @@ const initSkript = ({ art, modus }) => {
       else localStorage.removeItem('rechnungen:theme');
     } catch { /* egal */ }
   } else if (modus === 'dunkel') {
+    // Konto folgt seit thema.js dem Schlüssel der App ('rechnungen:theme'), nicht mehr dem System
+    try { localStorage.setItem('rechnungen:theme', 'dark'); } catch { /* egal */ }
     // documentElement gibt es beim Init-Skript evtl. noch nicht: dann warten
     const setze = () => { if (!document.documentElement) return false; document.documentElement.dataset.theme = 'dark'; return true; };
     if (!setze()) new MutationObserver((_, o) => { if (setze()) o.disconnect(); }).observe(document, { childList: true, subtree: true });

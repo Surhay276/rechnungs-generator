@@ -64,7 +64,7 @@ Anmeldung, frischer Speicher) und `app-angemeldet` (mit Cloud-Brücke). Konto oh
 aus den Testdaten). Angemeldet: `konto-uebersicht`, `konto-rechnungen`, `konto-angebote`, `konto-serien`,
 `konto-archiv`, `konto-team`, `konto-export`.
 
-Dunkel heißt: `colorScheme: dark`, in der App `localStorage['rechnungen:theme']='dark'`, im Konto
+Dunkel heißt: `colorScheme: dark`, in App und Konto `localStorage['rechnungen:theme']='dark'` (das Konto folgt über `konto/js/thema.js` demselben Schlüssel), im Konto zusätzlich
 `<html data-theme="dark">`. Zusätzlich prüft ein Modus-Abgleich mit gleicher Einstellung App und Konto im selben
 Browser (System dunkel ohne App-Wahl, System hell mit App dunkel, System dunkel mit App hell). Sprachen: App und
 Anmelden mit Browser-Sprache de-DE, en-US, tr-TR.

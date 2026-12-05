@@ -28,7 +28,8 @@ const ZIELE = Object.freeze({
 
 const CSS = '/konto/css/willkommen.css';
 const SVG_NS = 'http://www.w3.org/2000/svg';
-// Merker je Sitzung: Karte war zuletzt aus, dann kein Platzhalter (sonst springt die Seite kurz)
+// Merker je Gerät: Platzhalter nur, wenn die Karte hier zuletzt sichtbar war. Unbekannt (neues Gerät, neue
+// Sitzung) heißt kein Platzhalter: die meisten Konten sind fertig eingerichtet, sonst springt die Seite bei jedem Laden.
 const AUS_KEY = 'saldwell:einrichtung:aus';
 
 function el(tag, eigenschaften = {}, kinder = []) {
@@ -61,8 +62,8 @@ function ladeStil() {
   document.head.append(el('link', { rel: 'stylesheet', href: CSS }));
 }
 
-const merkeAus = (aus) => { try { sessionStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
-const warAus = () => { try { return sessionStorage.getItem(AUS_KEY) === '1'; } catch { return false; } };
+const merkeAus = (aus) => { try { localStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
+const warSichtbar = () => { try { return localStorage.getItem(AUS_KEY) === '0'; } catch { return false; } };
 
 function skelett() {
   return el('div', { klasse: 'k-karte ei-karte ei-skelett', 'aria-busy': 'true', 'aria-label': TEXTE.laden }, [
@@ -129,7 +130,7 @@ export async function zeigeEinrichtung(container, konto = null) {
     return false;
   }
   ladeStil();
-  if (!warAus()) {
+  if (warSichtbar()) {
     container.replaceChildren(skelett());
     container.hidden = false;
   }

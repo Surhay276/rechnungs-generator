@@ -99,6 +99,9 @@
   .sw-ampel-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 360px) { .topbar-actions .sw-ampel, .topbar-actions .sw-mehr { width: 32px; } }
+/* Galaxy Fold zugeklappt (280 px): sonst schiebt die Leiste die Ampel über „Saldwell“. Angebote und Serien
+   bleiben über das Konto erreichbar (Navigation „Mehr“), die Ampel zeigt weiter den Cloud-Stand. */
+@media (max-width: 320px) { .topbar-actions .sw-mehr { display: none; } }
 
 /* Schwebende Fenster unter der Kopfzeile (Menü, Ampel) */
 .sw-fenster {

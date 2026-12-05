@@ -306,3 +306,72 @@ test('Cloud-Brücke: Konto-Knopf in der Kopfzeile der App, kein schwebendes Abze
   const fest = [...css.matchAll(/([^{}]+)\{[^}]*position: fixed/g)].map((m) => m[1].trim());
   assert.ok(fest.every((s) => !s.includes('.sw-konto') || s.includes('sw-konto--schwebend')), fest.join(' | '));
 });
+
+// ---------- Runde 2: Kopf, Navigation, Fuß, Seitengerüst ----------
+const NACH_LOGIN = ['index.html', 'rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'einstellungen.html', 'willkommen.html'];
+const MIT_NAV = NACH_LOGIN.filter((n) => !['einstellungen.html', 'willkommen.html'].includes(n));
+
+test('Nach dem Login: Modus-Knopf (Mond/Sonne) im Kopf, schon im HTML (kein Springen)', () => {
+  for (const name of NACH_LOGIN) {
+    const html = lies(join(KONTO, name));
+    const kopf = html.slice(html.indexOf('<header class="k-kopf">'), html.indexOf('</header>'));
+    assert.match(kopf, /class="k-kopf-aktionen"/, `${name}: Aktionen im Kopf`);
+    assert.match(kopf, /class="[^"]*k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten"/, `${name}: Modus-Knopf`);
+    assert.match(kopf, /k-thema-mond/, `${name}: Mond`);
+    assert.match(kopf, /k-thema-sonne/, `${name}: Sonne`);
+  }
+  for (const name of MIT_NAV) {
+    const html = lies(join(KONTO, name));
+    assert.match(html, /<body class="k-seite k-seite--nav">/, `${name}: Navigation-Gerüst ab dem ersten Bild`);
+    assert.match(html, /<nav class="k-nav" id="k-nav" aria-label="Bereiche"><\/nav>/, `${name}: nav#k-nav im HTML`);
+  }
+  // thema.js verbindet auch später eingefügte Knöpfe (Blatt „Mehr“) über einen Klick-Lauscher
+  const js = lies(join(KONTO, 'js', 'thema.js'));
+  assert.match(js, /closest\('\[data-thema-knopf\]'\)/);
+});
+
+test('Navigation: Modus im Blatt „Mehr“, wenn der Kopf auf 280 px zu eng ist', () => {
+  const js = lies(join(KONTO, 'js', 'navigation.js'));
+  assert.match(js, /function themaZeile\(\)/);
+  assert.match(js, /'data-thema-knopf': true/);
+  assert.match(js, /themaZeile\(\),\n\s*kontoZeile\('k-nav-abmelden-blatt'\)/);
+  const css = lies(join(KONTO, 'css', 'navigation.css'));
+  assert.match(css, /@media \(max-width: 360px\) \{[^}]*\.k-seite--nav \.k-kopf-thema \{ display: none; \}/);
+  assert.match(css, /\.k-nav-blatt \.k-nav-thema \{ display: flex; \}/);
+});
+
+test('Konto-Kopf: Marke ohne Namen unter 420 px, Firmenwahl mit Ellipse und Mindestbreite', () => {
+  const nav = lies(join(KONTO, 'css', 'navigation.css'));
+  assert.match(nav, /@media \(max-width: 419\.98px\) \{\s*\.k-seite--nav \.k-marke-name \{ display: none; \}/, 'statisch, nicht erst mit firmenwahl.css');
+  const fw = lies(join(KONTO, 'css', 'firmenwahl.css'));
+  assert.match(fw, /\.k-fw-name \{[^}]*min-width: 3\.5em;[^}]*text-overflow: ellipsis/);
+  assert.match(fw, /\.k-fw-knopf \{ min-height: 44px; \}/, 'Touch: so hoch wie der Modus-Knopf');
+  assert.match(fw, /\.mit-firmenwahl \.k-marke-name \{ display: none; \}/);
+});
+
+test('Seitengerüst gegen Layout-Sprünge: Kopf fest hoch, Fußzeile unter dem sichtbaren Bereich', () => {
+  const css = lies(join(KONTO, 'css', 'navigation.css'));
+  assert.match(css, /\.k-seite--nav \.k-kopf-aktionen \{ min-height: 36px; flex: 1 1 auto; justify-content: flex-end; \}/);
+  assert.match(css, /\.k-seite--nav \.k-kopf-aktionen \{ min-height: 44px; \}/);
+  assert.match(css, /\.k-seite--nav \.k-haupt \{ min-height: calc\(100dvh - var\(--k-kopf-hoehe\)\); \}/);
+  assert.match(css, /\.k-nav-email \{ min-height: 20px; \}/);
+  assert.doesNotMatch(css, /\.k-nav-email:empty \{ display: none; \}/);
+  // Einrichtungs-Karte: Platzhalter nur, wenn sie auf diesem Gerät zuletzt sichtbar war
+  const ein = lies(join(KONTO, 'js', 'einrichtung-karte.js'));
+  assert.match(ein, /localStorage\.getItem\(AUS_KEY\) === '0'/);
+  assert.match(ein, /if \(warSichtbar\(\)\) \{/);
+});
+
+test('Trefferflächen: Textlinks außerhalb von Fließtext mindestens 24 px, auf Touch 44 px', () => {
+  const css = lies(join(KONTO, 'css', 'konto.css'));
+  assert.match(css, /\.k-fuss a \{ display: inline-flex;[^}]*min-height: 24px;/);
+  assert.match(css, /\.k-fuss a, \.k-label-zeile \.k-link, \.u-kopfzeile \.k-link \{ --k-ziel: 24px; position: relative; \}/);
+  assert.match(css, /inset: min\(0px, calc\(50% - var\(--k-ziel\) \/ 2\)\)/);
+  assert.match(css, /\.k-fuss a, \.k-label-zeile \.k-link, \.u-kopfzeile \.k-link \{ --k-ziel: 44px; \}/);
+  assert.match(css, /\.k-fuss a \{ min-height: 44px; min-width: 44px; padding: 0 4px; \}/);
+});
+
+test('Cloud-Brücke bei 280 px: Ampel überdeckt „Saldwell“ nicht (Angebote/Serien-Knopf weicht)', () => {
+  const css = lies(join(KONTO, 'css', 'bruecke.css'));
+  assert.match(css, /@media \(max-width: 320px\) \{ \.topbar-actions \.sw-mehr \{ display: none; \} \}/);
+});

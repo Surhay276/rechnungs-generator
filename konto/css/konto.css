@@ -218,8 +218,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 16px var(--rand); padding-bottom: max(16px, env(safe-area-inset-bottom));
   font-size: 13px; color: var(--text-3);
 }
-.k-fuss a { color: inherit; }
+.k-fuss a { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; color: inherit; }
 .k-fuss a:hover { color: var(--text); }
+
+/* Textlinks außerhalb von Fließtext (Fußzeile, „Passwort vergessen?“, „Alle ansehen“ in Kartenköpfen):
+   unsichtbare Trefferfläche um den Link, mindestens 24 px, auf Touch 44 px. Verschiebt kein Layout.
+   inset in % bezieht sich auf den Link selbst (position: relative): 50% - Ziel/2 = halber Überstand. */
+.k-fuss a, .k-label-zeile .k-link, .u-kopfzeile .k-link { --k-ziel: 24px; position: relative; }
+.k-fuss a::after, .k-label-zeile .k-link::after, .u-kopfzeile .k-link::after {
+  content: ""; position: absolute;
+  inset: min(0px, calc(50% - var(--k-ziel) / 2)) min(0px, calc(50% - var(--k-ziel) / 2));
+}
 
 /* ---------- Karten und Texte ---------- */
 .k-karte {
@@ -444,7 +453,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-label-zeile .k-link { display: inline-flex; align-items: center; min-height: 44px; }
   .k-thema-knopf { width: 44px; }
   .k-label-zeile { align-items: center; }
-  .k-fuss a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  .k-fuss a { min-height: 44px; min-width: 44px; padding: 0 4px; }
+  .k-fuss a, .k-label-zeile .k-link, .u-kopfzeile .k-link { --k-ziel: 44px; }
+  /* Marke im Kopf: 44 px zum Antippen, das Zeichen bleibt 32 px */
+  .k-marke { min-height: 44px; min-width: 44px; justify-content: center; }
 }
 
 /* ---------- Kleine Bildschirme ---------- */
