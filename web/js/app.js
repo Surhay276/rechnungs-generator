@@ -16,6 +16,7 @@ import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deli
 import { saveOriginal } from './originals.js?v=29';
 import { initSettingsPanel } from './settings-panel.js?v=29';
 import { initArchivePanel } from './archive-panel.js?v=29';
+import { initGuestOnboarding } from './onboarding.js?v=29';
 import { attachAddressLookup, locatePlace } from './address.js?v=29';
 import { fetchRate } from '../../shared/fx.js?v=29';
 
@@ -949,6 +950,11 @@ themeBtn.addEventListener('click', () => {
   try { localStorage.setItem('rechnungen:theme', nextTheme); } catch { /* ignorieren */ }
   applyTheme(nextTheme);
 });
+
+// ---------- Gast-Onboarding ----------
+// Vor dem ersten update(): renderOnboarding() entfernt .first-run, daran erkennt das Modul den ersten Besuch.
+// Daten speichert es wie die Einstellungen (setPath + update), Kleinunternehmer ändert die Steuerarten der Leistungen.
+initGuestOnboarding({ settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); } });
 
 // ---------- Start ----------
 fillForm();

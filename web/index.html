@@ -58,6 +58,8 @@
   <link rel="modulepreload" href="js/archive-panel.js?v=29">
   <link rel="modulepreload" href="js/address.js?v=29">
   <link rel="modulepreload" href="../shared/fx.js?v=29">
+  <link rel="modulepreload" href="../shared/firma-minimum.js?v=29">
+  <link rel="modulepreload" href="js/onboarding.js?v=29">
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -396,6 +398,69 @@
         <button type="submit" class="btn btn-primary" value="confirm" id="confirm-ok"></button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Gast-Onboarding: nur beim allerersten Besuch (web/js/onboarding.js) -->
+  <dialog id="willkommen" class="modal wk" aria-labelledby="wk-start-titel">
+    <div class="modal-body wk-schritt" data-wk-schritt="start">
+      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span>
+      <h2 id="wk-start-titel" data-wk-text="titelWillkommen"></h2>
+      <p class="wk-lead" data-wk-text="nutzen"></p>
+      <p class="wk-privat"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-wk-text="privat"></span></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="wk-umsehen" data-wk-text="umsehen"></button>
+        <button type="button" class="btn btn-primary" id="wk-los" data-wk-text="los"></button>
+      </div>
+    </div>
+
+    <form class="modal-body wk-schritt" data-wk-schritt="firma" id="wk-form" novalidate autocomplete="on" hidden>
+      <h2 id="wk-firma-titel" data-wk-text="titelFirma"></h2>
+      <div class="wk-felder">
+        <div class="field wk-feld wk-voll">
+          <label class="field-label" for="wk-name" data-wk-text="name"></label>
+          <div class="wk-eingabe"><input class="input" id="wk-name" autocomplete="organization" aria-describedby="wk-name-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="wk-name-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll">
+          <label class="field-label" for="wk-street" data-wk-text="street"></label>
+          <div class="wk-eingabe"><input class="input" id="wk-street" autocomplete="address-line1" aria-describedby="wk-street-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="wk-street-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld">
+          <label class="field-label" for="wk-zip" data-wk-text="zip"></label>
+          <div class="wk-eingabe"><input class="input" id="wk-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" aria-describedby="wk-zip-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="wk-zip-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld">
+          <label class="field-label" for="wk-city" data-wk-text="city"></label>
+          <div class="wk-eingabe"><input class="input" id="wk-city" autocomplete="address-level2" aria-describedby="wk-city-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="wk-city-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll">
+          <label class="field-label" for="wk-steuer" data-wk-text="steuer"></label>
+          <div class="wk-eingabe"><input class="input" id="wk-steuer" placeholder="z. B. 12/345/67890" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="wk-steuer-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="wk-steuer-fehler" hidden></p>
+        </div>
+      </div>
+      <div class="wk-klein">
+        <label class="switch">
+          <input type="checkbox" role="switch" id="wk-klein">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span data-wk-text="klein"></span>
+        </label>
+        <button type="button" class="info-btn" id="wk-klein-info" aria-label="Info: Kleinunternehmer" data-tip=""><svg class="icon"><use href="#i-info"/></svg></button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="wk-spaeter" data-wk-text="spaeter"></button>
+        <button type="submit" class="btn btn-primary" data-wk-text="speichern"></button>
+      </div>
+    </form>
+
+    <div class="modal-body wk-schritt wk-fertig" data-wk-schritt="fertig" role="status" hidden>
+      <span class="modal-icon wk-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      <h2 id="wk-fertig-titel" tabindex="-1" data-wk-text="titelFertig"></h2>
+      <p data-wk-text="fertig"></p>
+    </div>
   </dialog>
 
   <dialog id="geo-consent" class="modal" aria-labelledby="geo-title" aria-describedby="geo-desc">
