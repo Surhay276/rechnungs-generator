@@ -4,10 +4,10 @@
  */
 import {
   nextInvoiceNumber, DEFAULT_NUMBER_FORMAT, todayIso, isLocked, finalizeInvoice, settingsFor, invoiceTotals, serviceModeOf, taxKeyOf,
-} from '../shared/invoice.js?v=40';
-import { DEFAULT_COLOR, normalizeHex } from '../shared/color.js?v=40';
-import { sampleSettings, sampleInvoice } from '../shared/samples.mjs?v=40';
-import { STORE_KEY } from '../shared/speicher-schluessel.js?v=40';
+} from '../shared/invoice.js?v=48';
+import { DEFAULT_COLOR, normalizeHex } from '../shared/color.js?v=48';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs?v=48';
+import { STORE_KEY } from '../shared/speicher-schluessel.js?v=48';
 
 /** Der gesamte Speicherstand: als Objekt, damit andere Module ihn austauschen können (Rückgängig, Import). */
 export const state = { store: null };
@@ -31,7 +31,7 @@ export function design(source = settings()) {
 }
 
 // ---------- Neue Objekte ----------
-export const emptyCustomer = () => ({ id: null, name: '', street: '', zip: '', city: '', country: 'DE', email: '', vatId: '', reference: '', isPublic: false });
+export const emptyCustomer = () => ({ id: null, name: '', street: '', zip: '', city: '', country: 'DE', email: '', phone: '', vatId: '', reference: '', isPublic: false });
 export const emptyItem = () => ({ description: '', details: '', quantity: '1', unit: 'H87', unitPrice: '', taxType: 'S19', discount: null });
 
 /** Nächste freie Rechnungsnummer nach dem eingestellten Format. */

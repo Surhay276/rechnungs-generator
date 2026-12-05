@@ -1,18 +1,19 @@
 /**
  * Dokumente erzeugen und ausliefern: PDF/A-3 mit eingebetteter E-Rechnung (ZUGFeRD), XRechnung, Sicherung.
  */
-import { toCII, toXRechnung } from '../shared/invoice.js?v=40';
-import { buildInvoiceView } from '../shared/view.js?v=40';
-import { el, toast, downloadBlob } from './ui.js?v=40';
-import { saveOriginal, getOriginal, allOriginals, verifyOriginal } from './originals.js?v=40';
-import { state, invSettings, totalsOf, design, validationContext, normalize } from './store.js?v=40';
+import { toCII, toXRechnung } from '../shared/invoice.js?v=48';
+import { buildInvoiceView } from '../shared/view.js?v=48';
+import { el, toast, downloadBlob } from './ui.js?v=48';
+import { saveOriginal, getOriginal, allOriginals, verifyOriginal } from './originals.js?v=48';
+import { state, invSettings, totalsOf, design, validationContext, normalize } from './store.js?v=48';
+import { istMobil, istInAppBrowser, ausgabeWeg } from './geraet.js?v=48';
 
 
 // ---------- Ressourcen fürs PDF ----------
 let assets = null;
 /** Schriften (Inter, ca. 24 KB je Schnitt) und sRGB-Farbprofil einmalig laden. */
 function loadAssets() {
-  const get = (url) => fetch(`${url}?v=40`).then((r) => {
+  const get = (url) => fetch(`${url}?v=48`).then((r) => {
     if (!r.ok) throw new Error(`${url} nicht gefunden`);
     return r.arrayBuffer();
   });
@@ -66,7 +67,7 @@ export function viewOf(inv) {
  * @returns { pdf, pdfName, xml, xmlName, zugferd: boolean }
  */
 export async function buildDocuments(inv, s = invSettings(inv)) {
-  const { createInvoicePdf } = await import('../shared/invoice-pdf.js?v=40');
+  const { createInvoicePdf } = await import('../shared/invoice-pdf.js?v=48');
   const view = buildInvoiceView(inv, s, totalsOf(inv), design(s));
   const context = validationContext();
   let embedded = null;
@@ -94,7 +95,7 @@ export async function storeOriginal(id, docs) {
 export async function originalOf(inv) {
   try {
     const record = await getOriginal(inv.id);
-    if (record && !(await verifyOriginal(record))) toast('Achtung: Das gespeicherte Original stimmt nicht mehr mit seiner Prüfsumme überein.');
+    if (record && !(await verifyOriginal(record))) toast('Achtung: Das gespeicherte Original wurde verändert.');
     return record ?? null;
   } catch {
     return null;
@@ -102,37 +103,54 @@ export async function originalOf(inv) {
 }
 
 // ---------- Ausliefern ----------
-/**
- * Handy/Tablet: Pop-up-Tabs mit blob-Adressen gehen dort nicht (Android zeigt eine leere schwarze Seite,
- * In-App-Browser wie WhatsApp erst recht). Dort wird nur heruntergeladen; „Öffnen“ läuft über das Teilen-Menü.
- */
-export const isMobileDevice = () => navigator.userAgentData?.mobile
-  || /Android|iPhone|iPad|iPod|Mobi|Silk|Kindle/i.test(navigator.userAgent)
-  || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); // iPadOS meldet sich als Mac
+/** Handy/Tablet (auch Android mit „Desktop-Website“): dort wird nur heruntergeladen, kein Pop-up-Tab. Regeln in geraet.js. */
+export const isMobileDevice = () => istMobil({
+  ua: navigator.userAgent,
+  mobilHinweis: navigator.userAgentData?.mobile === true,
+  touchPunkte: navigator.maxTouchPoints ?? 0,
+  nurTouch: globalThis.matchMedia?.('(hover: none) and (pointer: coarse)').matches === true,
+});
 
 /** Desktop: Tab sofort öffnen, solange der Klick noch „frisch“ ist: sonst blockt der Browser das Pop-up. */
 export function openPendingTab() {
-  if (isMobileDevice()) return null;
+  if (isMobileDevice() || istInAppBrowser(navigator.userAgent)) return null;
   const tab = window.open('', '_blank');
   tab?.document.write('<title>PDF wird erstellt …</title><p style="font:16px system-ui;padding:24px;color:#475467">PDF wird erstellt …</p>');
   return tab;
 }
 
-/** PDF speichern und öffnen (Desktop) bzw. Öffnen/Teilen anbieten (Handy). */
-export function deliverPdf(bytes, name, tab = null, note = '') {
+/**
+ * PDF speichern und öffnen (Desktop) bzw. Teilen anbieten (Handy).
+ * leise: keine Meldung, weil danach das Fenster „Deine Rechnung ist fertig“ kommt (fertig.js);
+ * nur der Hinweis für In-App-Browser bleibt, weil dort oft gar nichts gespeichert wird.
+ * @returns {{ file: File, url: string }}
+ */
+export function deliverPdf(bytes, name, tab = null, note = '', { leise = false } = {}) {
   const file = new File([bytes], name, { type: 'application/pdf' });
   const url = downloadBlob(file, name);
   const message = `${name} gespeichert${note}`;
-  if (tab && !tab.closed) {
-    tab.location.href = url;
-    toast(message);
-  } else if (!isMobileDevice()) {
-    toast(message, { label: 'Öffnen', run: () => window.open(url, '_blank') }); // Pop-up war blockiert
-  } else if (navigator.canShare?.({ files: [file] })) {
-    toast(message, { label: 'Öffnen', run: () => navigator.share({ files: [file], title: name }).catch(() => {}) });
-  } else {
-    toast(`${message}. Du findest es in deinen Downloads.`);
+  const teilen = { label: 'Teilen', run: () => navigator.share({ files: [file], title: name }).catch(() => {}) };
+  const teilenMoeglich = Boolean(navigator.canShare?.({ files: [file] }));
+  const melde = (...a) => { if (!leise) toast(...a); };
+  switch (ausgabeWeg({ mobil: isMobileDevice(), inApp: istInAppBrowser(navigator.userAgent), tabOffen: Boolean(tab && !tab.closed), teilenMoeglich })) {
+    case 'tab':
+      tab.location.href = url;
+      melde(message);
+      break;
+    case 'oeffnen':
+      melde(message, { label: 'Öffnen', run: () => window.open(url, '_blank') }); // Pop-up war blockiert
+      break;
+    case 'in-app':
+      tab?.close();
+      toast('Falls kein PDF gespeichert wurde: Öffne die Seite in Chrome oder Safari.', teilenMoeglich ? teilen : undefined);
+      break;
+    case 'teilen':
+      melde(message, teilen);
+      break;
+    default:
+      melde(`${message}. Du findest es in deinen Downloads.`);
   }
+  return { file, url };
 }
 
 export function deliverXml(xml, name) {

@@ -2,10 +2,10 @@
  * Seitenfenster „Rechnungen“: Liste aller Rechnungen mit Status, Download der Originale,
  * Duplizieren, Stornieren und Löschen von Entwürfen.
  */
-import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../shared/invoice.js?v=40';
-import { $, el, icon, toast } from './ui.js?v=40';
-import { leererEntwurf } from './start-logik.js?v=40';
-import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=40';
+import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../shared/invoice.js?v=48';
+import { $, el, icon, toast } from './ui.js?v=48';
+import { leererEntwurf } from './start-logik.js?v=48';
+import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=48';
 
 /** @param app  { openInvoice(id), resetEditor(), openDrawer(dialog), downloadPdf(inv), downloadXml(inv) } */
 export function initArchivePanel(app) {
@@ -34,7 +34,7 @@ export function initArchivePanel(app) {
           el('button', { type: 'button', className: 'icon-btn', title: 'Duplizieren', ariaLabel: `${inv.number} duplizieren`, onclick: () => duplicate(inv.id) }, icon('copy')),
           el('button', {
             type: 'button', className: 'icon-btn danger', disabled: locked,
-            title: locked ? 'Abgeschlossene Rechnungen bleiben erhalten (Aufbewahrungspflicht)' : 'Löschen',
+            title: locked ? 'Abgeschlossen, bleibt erhalten' : 'Löschen',
             ariaLabel: locked ? `${inv.number} ist abgeschlossen und kann nicht gelöscht werden` : `${inv.number} löschen`,
             onclick: () => remove(inv.id),
           }, icon('trash'))));
@@ -59,7 +59,7 @@ export function initArchivePanel(app) {
   function storno(id) {
     const source = state.store.invoices.find((i) => i.id === id);
     const draft = createStorno(source, { id: newId(), number: nextNumber(), date: todayIso() });
-    add(draft, `Stornorechnung ${draft.number} zu ${source.number} angelegt. Bitte prüfen und abschließen`);
+    add(draft, `Stornorechnung ${draft.number} angelegt`);
   }
   function remove(id) {
     if (isLocked(state.store.invoices.find((i) => i.id === id))) return; // Aufbewahrungspflicht
