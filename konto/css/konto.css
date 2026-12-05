@@ -242,8 +242,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-marke-zeichen { display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
 .k-logo { display: block; width: 100%; height: 100%; }
 .k-logo-grund { fill: var(--logo-grund); transition: fill var(--dauer-mittel, .2s); }
-.k-logo-balken { fill: var(--logo-balken); transition: fill var(--dauer-mittel, .2s); }
-.k-logo-balken--2 { opacity: .72; }
+/* Übergangszeichen „S“ bis zum neuen SW-Monogramm: zum Tausch nur den Pfad in konto/*.html und img/saldwell-zeichen.svg ersetzen */
+.k-logo-s { fill: none; stroke: var(--logo-balken); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--dauer-mittel, .2s); }
 .k-marke-name { font-size: 17px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; }
 .k-kopf-aktionen { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
