@@ -114,6 +114,18 @@
     'Innergemeinschaftliche Lieferungen gehen nur an Kunden in einem anderen EU-Land.': 'Intra-EU deliveries only go to customers in another EU country.', 'Kopfzeile, Anmerkungen und Preisart werden für neue Rechnungen übernommen': 'Header text, notes and price type will be used for new invoices',
     'Leistung entfernt': 'Item removed', 'Logo übernommen': 'Logo applied', 'Rechnung gelöscht': 'Invoice deleted', 'Standort im Browser nicht freigegeben. Die Vorschläge funktionieren trotzdem.': 'Location not shared in the browser. Suggestions still work.',
     'Standort wird nicht mehr genutzt': 'Location is no longer used', 'Straßen in deiner Nähe erscheinen jetzt zuerst': 'Streets near you now appear first',
+    // Gast-Onboarding (Willkommen, Firma, Steuer, Fertig), Startseite „Erste Schritte“, Profil
+    'Deine Firma': 'Your business', 'Deine Steuer': 'Your tax details', 'Deine erste Rechnung': 'Your first invoice', 'Ohne Konto. Deine Daten bleiben in diesem Browser.': 'No account. Your data stays in this browser.',
+    'Steht oben auf jeder Rechnung.': 'Shown at the top of every invoice.', 'So steht es auf deiner Rechnung': 'How it looks on your invoice', 'PLZ Ort': 'Postcode City', 'Name oder Firma · Straße und Hausnummer · PLZ Ort': 'Name or company · Street and number · Postcode City',
+    'Pflicht auf jeder Rechnung.': 'Required on every invoice.', 'Umsatzsteuer auf deinen Rechnungen': 'VAT on your invoices', 'Mit Umsatzsteuer': 'With VAT', 'Rechnungen mit 19 % oder 7 %.': 'Invoices with 19\u00a0% or 7\u00a0% VAT.',
+    'Ohne Umsatzsteuer, nach § 19 UStG.': 'No VAT, under § 19 UStG.', 'Info: Kleinunternehmer': 'Info: small business', 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.': 'No VAT is charged under § 19 UStG.', 'Speichern': 'Save',
+    'Alles bereit.': 'All set.', 'Deine Firma steht jetzt auf jeder Rechnung.': 'Your business now appears on every invoice.', 'Erst umsehen': 'Look around first',
+    'Erste Schritte': 'Getting started', 'Firma eintragen': 'Add your business', 'Als PDF speichern': 'Save as PDF', 'Noch ein Schritt bis zur ersten Rechnung.': 'One more step to your first invoice.',
+    'Konto': 'Account', 'Konto: anmelden oder registrieren': 'Account: sign in or sign up', 'Dein Konto': 'Your account', 'Mit einem kostenlosen Konto sind deine Rechnungen auf jedem Gerät da.': 'With a free account, your invoices are on every device.',
+    'Konto erstellen': 'Create account', 'Ohne Konto bleiben deine Daten in diesem Browser.': 'Without an account, your data stays in this browser.', 'Konten kommen bald.': 'Accounts are coming soon.', 'Benachrichtigen lassen': 'Get notified',
+    'Nur in diesem Browser': 'Only in this browser', 'keine USt (Kleinunternehmer)': 'no VAT (small business)', 'Als Kleinunternehmer wird keine Umsatzsteuer ausgewiesen': 'As a small business you charge no VAT',
+    // Ältere Lücken (Startseite, Entwurf-Frage, Texte im Editor)
+    'Diesen Monat': 'This month', 'Dieses Jahr': 'This year', 'Entwurf behalten?': 'Keep draft?', 'Entwurf behalten': 'Keep draft', 'Verwerfen': 'Discard', 'Text vor den Leistungen': 'Text before the items', 'Text am Ende': 'Closing text',
     // Länder
     'Albanien': 'Albania', 'Australien': 'Australia', 'Belgien': 'Belgium', 'Bosnien und Herzegowina': 'Bosnia and Herzegovina', 'Bulgarien': 'Bulgaria', 'China': 'China', 'Deutschland': 'Germany', 'Dänemark': 'Denmark', 'Estland': 'Estonia', 'Finnland': 'Finland',
     'Frankreich': 'France', 'Griechenland': 'Greece', 'Indien': 'India', 'Irland': 'Ireland', 'Island': 'Iceland', 'Italien': 'Italy', 'Japan': 'Japan', 'Kanada': 'Canada', 'Kroatien': 'Croatia', 'Lettland': 'Latvia', 'Liechtenstein': 'Liechtenstein', 'Litauen': 'Lithuania',
@@ -128,6 +140,11 @@
     [/^Diesen Monat hast du (\d+) Rechnungen? erstellt\.$/, (m, n) => `This month you have created ${n} ${n === '1' ? 'invoice' : 'invoices'}.`],
     [/^(\d+) in Fremdwährung, nicht summiert$/, '$1 in foreign currency, not included'],
     [/^Schritt (\d) von 3: (.+)$/, (m, n, x) => `Step ${n} of 3: ${D[x] || x}`],
+    [/^Schritt (\d+) von (\d+)$/, 'Step $1 of $2'],
+    [/^(\d+) von (\d+)$/, '$1 of $2'], [/^(\d+) von (\d+) erledigt$/, '$1 of $2 done'],
+    [/^Noch (\d+) Schritte bis zur ersten Rechnung\.$/, '$1 more steps to your first invoice.'],
+    [/^(.+), erledigt$/, (m, a) => `${D[a] || a}, done`],
+    [/^Steuernummer: (.+)$/, 'Tax number: $1'], [/^USt-IdNr\.: (.+)$/, 'VAT ID: $1'],
     [/^(\d+) (Rechnung|Rechnungen)$/, (m, n) => `${n} ${n === '1' ? 'invoice' : 'invoices'}`],
     [/^(.+) angelegt$/, '$1 created'],
     [/^Entwurf · gespeichert um (.+)$/, 'Draft · saved at $1'],
@@ -152,7 +169,9 @@
     return null;
   };
   const skip = (el) => !el || el.closest('#preview, script, style, svg, [data-no-i18n]');
-  const ATTRS = ['placeholder', 'aria-label', 'title', 'data-tip'];
+  const ATTRS = ['placeholder', 'aria-label', 'title', 'data-tip', 'aria-valuetext'];
+  // Links auf deutsche Seiten, die die App selbst setzt (z. B. Warteliste im Profil, profil.js)
+  const HREF = { '/de/warteliste/': '/waitlist/' };
   const doText = (n) => {
     if (skip(n.parentElement)) return;
     const v = n.nodeValue; const out = tr(v);
@@ -161,6 +180,7 @@
   const doEl = (el) => {
     if (skip(el)) return;
     for (const a of ATTRS) { const v = el.getAttribute(a); if (v) { const out = tr(v); if (out && out !== v) el.setAttribute(a, out); } }
+    if (el.tagName === 'A') { const h = el.getAttribute('href'); const en = el.dataset.enHref || HREF[h]; if (en && en !== h) el.setAttribute('href', en); }
   };
   const walk = (root) => {
     if (root.nodeType === 3) { doText(root); return; }
