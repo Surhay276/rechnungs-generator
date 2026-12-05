@@ -257,3 +257,38 @@ dbTest('Einstellungen speichern zieht companies.name nach (statt Teil der E-Mail
   const [[danach]] = await pool.query('SELECT name FROM companies WHERE id = ?', [p.companyId]);
   assert.equal(danach.name, 'Muster Design');
 });
+
+// ---------- Ansicht der Übersicht („Anpassen“) ----------
+
+dbTest('Ansicht: ausblenden und wieder einblenden, Einrichtung teilt sich das Feld mit dem X', async () => {
+  const p = await neuePerson();
+  let r = await p.anfrage('GET', '/api/konto/ansicht');
+  assert.equal(r.statusCode, 200, r.body);
+  assert.deepEqual(r.json(), { aus: [], einrichtung: true });
+
+  // X auf der Karte: erscheint als ausgeblendet, und lässt sich über die Ansicht zurückholen
+  await p.anfrage('PUT', '/api/konto/einrichtung', { ausgeblendet: true });
+  assert.deepEqual((await p.anfrage('GET', '/api/konto/ansicht')).json().aus, ['einrichtung']);
+
+  r = await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['kacheln', 'upgrade'] });
+  assert.equal(r.statusCode, 200, r.body);
+  assert.deepEqual(r.json().aus, ['kacheln', 'upgrade']);
+  assert.equal((await stand(p)).ausgeblendet, false);
+
+  // Andere Einrichtungs-Änderungen lassen die Ansicht stehen
+  await p.anfrage('PUT', '/api/konto/einrichtung', { erledigt: ['bezahlung'] });
+  assert.deepEqual((await p.anfrage('GET', '/api/konto/ansicht')).json().aus, ['kacheln', 'upgrade']);
+
+  r = await p.anfrage('PUT', '/api/konto/ansicht', { aus: [] });
+  assert.deepEqual(r.json().aus, []);
+});
+
+dbTest('Ansicht: ungültige Bereiche 400; Steuerberater darf die eigene Ansicht ändern, ohne Einrichtung', async () => {
+  const p = await neuePerson();
+  assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['quatsch'] })).statusCode, 400);
+  assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', {})).statusCode, 400);
+  const stb = await neuePerson({ role: 'accountant', firmaVon: p.companyId });
+  const r = await stb.anfrage('PUT', '/api/konto/ansicht', { aus: ['backup'] });
+  assert.equal(r.statusCode, 200, r.body);
+  assert.deepEqual(r.json(), { aus: ['backup'], einrichtung: false });
+});

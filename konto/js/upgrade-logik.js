@@ -7,7 +7,8 @@
 // - Höchstens ein Hinweis pro Bildschirm: ist eine gesperrte Funktion sichtbar (Kasten .r-plan) oder hat die
 //   Seite selbst einen Tarif-Hinweis (Cloud-Backup), schweigt die Karte.
 // - Nie beim Arbeiten (Editor, Senden), nie als Pop-up, kein Countdown, keine erfundene Knappheit.
-// - Wegklicken gilt 14 Tage (localStorage, Schlüssel PAUSE_SCHLUESSEL).
+// - Wegklicken gilt 14 Tage (localStorage, Schlüssel PAUSE_SCHLUESSEL). Ganz abschalten und wieder
+//   einschalten geht auf der Übersicht unter „Anpassen“ (Schalter „Tarif-Hinweis“, ansicht-logik.js).
 import { TARIFE, NAECHSTER } from './tarife.js';
 
 export const PREISE_URL = 'https://saldwell.de/preise/';
@@ -80,10 +81,11 @@ export function ruhigeSeite(pfad = '') {
 
 /**
  * Darf die Karte ihren Upgrade-Link zeigen? Höchstens ein Hinweis pro Bildschirm.
- * @param {{ karte: ReturnType<typeof tarifKarte>|null, pfad?: string, pause?: unknown, sperreSichtbar?: boolean, jetzt?: number }} p
+ * @param {{ karte: ReturnType<typeof tarifKarte>|null, pfad?: string, pause?: unknown, sperreSichtbar?: boolean, abgeschaltet?: boolean, jetzt?: number }} p
  */
-export function upgradeZeigen({ karte, pfad = '', pause = null, sperreSichtbar = false, jetzt = Date.now() }) {
+export function upgradeZeigen({ karte, pfad = '', pause = null, sperreSichtbar = false, abgeschaltet = false, jetzt = Date.now() }) {
   if (!karte?.upgrade) return false;
+  if (abgeschaltet) return false;
   if (ruhigeSeite(pfad)) return false;
   if (sperreSichtbar) return false;
   return !pausiert(pause, jetzt);

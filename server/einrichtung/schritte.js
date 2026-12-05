@@ -52,6 +52,8 @@ export function aendere(gespeichert, aenderung = {}, jetzt = new Date()) {
     aktualisiert: jetzt.toISOString(),
   };
   if (uebernahme) neu.uebernahme = uebernahme;
+  // Ansicht der Übersicht (ansicht.js) gehört nicht zur Einrichtung, bleibt aber erhalten
+  if (istObjekt(gespeichert) && istObjekt(gespeichert.ansicht)) neu.ansicht = gespeichert.ansicht;
   return neu;
 }
 
