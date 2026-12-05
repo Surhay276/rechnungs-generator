@@ -77,6 +77,36 @@
 .wk-sicher { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--radius-lg); background: var(--surface-2); }
 .wk-sicher .k-text { color: var(--text-2); }
 
+/* Ergebnis der Übernahme: Haken und eine ruhige Zeile, kein farbiger Kasten */
+.wk-ergebnis { display: flex; flex-direction: column; gap: 14px; }
+.wk-erfolg-zeile { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--text); }
+.wk-erfolg-zeile[hidden] { display: none; }
+.wk-erfolg-haken {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--success-text); color: var(--surface);
+}
+.wk-erfolg-haken .k-ikon { width: 14px; height: 14px; stroke-width: 3; }
+.wk-ergebnis-hinweis { color: var(--text-2); }
+
+/* Erfolgsseite: alte Browser-Daten doch übernehmen (kleiner Textknopf) */
+.wk-zurueckholen { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 4px; }
+.wk-zurueckholen[hidden] { display: none; }
+.wk-zurueckholen .k-klein:empty { display: none; }
+.wk-erfolg-zeile--klein { font-size: 14px; }
+.wk-erfolg-zeile--klein .wk-erfolg-haken { width: 20px; height: 20px; }
+.wk-erfolg-zeile--klein .wk-erfolg-haken .k-ikon { width: 12px; height: 12px; }
+.wk-textknopf {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border: 0;
+  border-radius: var(--radius-sm); background: none; color: var(--text-3); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.wk-textknopf:hover { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.wk-textknopf:focus-visible { box-shadow: var(--ring); outline: none; }
+.wk-textknopf[aria-busy="true"] { cursor: progress; text-decoration: none; }
+.wk-textknopf[aria-busy="true"]::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid var(--primary); border-right-color: transparent; animation: k-drehen .7s linear infinite;
+}
+
 /* Navigation unten: Zurück links, Weiter rechts, "Später erledigen" als Textlink */
 .wk-navi { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 .wk-navi > .k-knopf[type="submit"] { margin-left: auto; min-width: 120px; }
@@ -138,6 +168,8 @@
   .wk-schalter-bahn, .wk-schalter-bahn::after { transition: background-color .15s, border-color .15s, transform .18s var(--ease); }
   .wk-chip span { transition: background-color .15s, border-color .15s, color .15s; }
   .wk-fertig .wk-haken { animation: wk-haken .25s var(--ease) .05s both; }
+  .wk-erfolg-zeile:not([hidden]) .wk-erfolg-haken { animation: wk-haken .25s var(--ease) both; }
+  .wk-ergebnis:not([hidden]) { animation: wk-von-rechts .2s var(--ease); }
   .ei-kreis, .ei-kreis .k-ikon { transition: opacity .15s, transform .2s var(--ease), background-color .15s, border-color .15s; }
   .ei-karte { transition: opacity .2s, transform .2s var(--ease); }
   .ei-skelett-zeile { animation: ei-puls 1.2s ease-in-out infinite; }
@@ -153,4 +185,9 @@
   .wk-schalter { font-size: 14px; gap: 10px; }
   .ei-ausblenden { margin-left: 0; }
   .wk-mono { font-family: var(--font); font-size: 14px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+}
+
+/* Ladekreis am Textknopf dreht auch bei reduzierter Bewegung langsam weiter (wie in konto.css) */
+@media (prefers-reduced-motion: reduce) {
+  .wk-textknopf[aria-busy="true"]::before { animation: k-drehen 2s linear infinite !important; }
 }

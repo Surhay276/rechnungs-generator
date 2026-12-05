@@ -53,6 +53,14 @@
           <button type="button" class="k-knopf k-knopf--geist" id="neu-abbrechen">Abbrechen</button>
         </div>
       </div>
+      <div class="wk-ergebnis" id="uebernahme-ergebnis" hidden>
+        <p class="wk-erfolg-zeile" id="ergebnis-zeile" role="status">
+          <span class="wk-erfolg-haken" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+          <span id="ergebnis-text"></span>
+        </p>
+        <p class="k-klein wk-ergebnis-hinweis" id="ergebnis-hinweis" hidden><span id="ergebnis-hinweis-text"></span> <a class="k-link" id="ergebnis-link" href="https://saldwell.de/preise" target="_blank" rel="noopener" hidden></a></p>
+        <button type="button" class="k-knopf k-knopf--block" id="uebernahme-weiter">Weiter</button>
+      </div>
       <p class="k-klein" id="uebernahme-hinweis">Deine Daten werden dann in deinem Konto gespeichert. <a class="k-link" href="https://saldwell.de/datenschutz" target="_blank" rel="noopener">Datenschutz</a></p>
     </section>
 
@@ -165,6 +173,14 @@
       </div>
       <div class="k-aktionen">
         <a class="k-knopf" href="/konto/" id="zum-dashboard">Zum Dashboard</a>
+      </div>
+      <div class="wk-zurueckholen" id="zurueckholen" hidden>
+        <button type="button" class="wk-textknopf" id="alte-daten">Alte Browser-Daten doch übernehmen</button>
+        <p class="wk-erfolg-zeile wk-erfolg-zeile--klein" id="zurueck-zeile" role="status" hidden>
+          <span class="wk-erfolg-haken" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+          <span id="zurueck-text"></span>
+        </p>
+        <p class="k-klein" id="zurueck-hinweis" aria-live="polite"></p>
       </div>
     </section>
 
