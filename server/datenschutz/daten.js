@@ -197,7 +197,8 @@ export async function loeschPlan(db, userId, { sperren = false } = {}) {
   // Eigene Firmen, in denen die Person nicht (mehr) als Mitglied steht, gehören trotzdem dazu
   const [eigene] = await db.query(`SELECT id, name FROM companies WHERE owner_user_id = ?${fu}`, [userId]);
   const liste = mitglied.map((m) => ({ id: m.id, name: m.name, rolle: m.role }));
-  for (const e of eigene) if (!liste.some((x) => x.id === e.id)) liste.push({ id: e.id, name: e.name, rolle: 'owner' });
+  // stillgelegt: schon einzeln gelöscht, nur das Archiv liegt noch da (erscheint nicht mehr unter „Firmen“)
+  for (const e of eigene) if (!liste.some((x) => x.id === e.id)) liste.push({ id: e.id, name: e.name, rolle: 'owner', stillgelegt: true });
 
   const firmen = [];
   for (const f of liste) {
@@ -271,6 +272,44 @@ export async function kontoLoeschen(conn, userId, { jetzt = new Date() } = {}) {
     [null, null, 'konto.geloescht', 'user', userId, jetzt, JSON.stringify({ firmen: ergebnis.length })],
   );
   return { modus: 'geloescht', firmen: ergebnis };
+}
+
+/**
+ * Eine einzelne Firma löschen (Inhaber) oder verlassen (Mitarbeit, Steuerberater). In einer Transaktion.
+ * Die letzte eigene Firma bleibt: dafür gibt es „Konto löschen“.
+ * Wirft Fehler mit .code: not_found, last_company, team_active, archive_export_required.
+ * @returns {Promise<{ modus: 'verlassen'|'geloescht'|'aufbewahrt', aufbewahrenBis?: string|null }>}
+ */
+export async function firmaEntfernen(conn, userId, companyId, { archivExportiert = false, jetzt = new Date() } = {}) {
+  const plan = await loeschPlan(conn, userId, { sperren: true });
+  const f = plan.firmen.find((x) => x.id === companyId && !x.stillgelegt);
+  const fehler = (code, extra) => Object.assign(new Error(code), { code, extra });
+  if (!f) throw fehler('not_found');
+  if (f.modus === 'verlassen') {
+    await conn.query('DELETE FROM company_members WHERE company_id = ? AND user_id = ?', [companyId, userId]);
+    await conn.query('UPDATE sessions SET active_company_id = NULL WHERE user_id = ? AND active_company_id = ?', [userId, companyId]);
+    await conn.query(
+      'INSERT INTO audit_log (company_id, user_id, action, entity, entity_id, created_at, details) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [companyId, userId, 'firma.verlassen', 'company', companyId, jetzt, null],
+    );
+    return { modus: 'verlassen' };
+  }
+  const andereEigene = plan.firmen.filter((x) => x.id !== companyId && x.rolle === 'owner' && !x.stillgelegt);
+  if (!andereEigene.length) throw fehler('last_company');
+  if (f.modus === 'blockiert') throw fehler('team_active', { mitglieder: f.mitglieder });
+  if (f.modus === 'aufbewahren' && !archivExportiert) throw fehler('archive_export_required', { aufbewahrenBis: f.aufbewahrenBis });
+  // Sitzungen, in denen die Firma gewählt war, fallen auf die erste übrige Firma zurück
+  await conn.query('UPDATE sessions SET active_company_id = NULL WHERE active_company_id = ?', [companyId]);
+  if (f.modus === 'loeschen') {
+    await firmaLoeschen(conn, companyId);
+    await conn.query(
+      'INSERT INTO audit_log (company_id, user_id, action, entity, entity_id, created_at, details) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [null, userId, 'firma.geloescht', 'company', companyId, jetzt, null],
+    );
+    return { modus: 'geloescht' };
+  }
+  await firmaStilllegen(conn, companyId, userId, jetzt);
+  return { modus: 'aufbewahrt', aufbewahrenBis: f.aufbewahrenBis };
 }
 
 /** Firma ohne Archiv vollständig löschen. Reihenfolge wegen RESTRICT-Fremdschlüsseln. */

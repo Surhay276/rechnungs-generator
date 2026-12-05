@@ -489,6 +489,18 @@
         </div>
       </details>
 
+      <section class="k-karte e-gruppe" id="firmen-karte" aria-labelledby="firmen-titel">
+        <div class="ek-kopf ek-kopf--aktion">
+          <div>
+            <h2 class="e-name" id="firmen-titel">Deine Firmen</h2>
+            <p class="e-unter">Jede Firma hat eigene Kunden, Rechnungen und Einstellungen.</p>
+          </div>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" id="firma-neu-link" href="/konto/firma-neu.html?zurueck=%2Fkonto%2Feinstellungen.html%23konto"><span class="k-ikon-platz" data-ikon="plus"></span>Firma anlegen</a>
+        </div>
+        <div id="firmen-huelle"><ul class="ef-liste" id="firmen-liste" aria-labelledby="firmen-titel"></ul></div>
+        <p class="ek-status" id="firmen-status" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="k-karte e-gruppe" aria-labelledby="export-titel">
         <div class="e-zeile e-zeile--allein">
           <div>
@@ -538,6 +550,39 @@
     <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
     <span class="k-fuss-slogan" lang="en">Make it easy, not hard.</span>
   </footer>
+
+  <!-- Einzelne Firma löschen oder verlassen -->
+  <dialog class="r-dialog" id="dlg-firma" aria-labelledby="dlg-firma-titel" aria-describedby="dlg-firma-text">
+    <form class="r-dialog-form" id="firma-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="dlg-firma-titel">Firma löschen?</h2>
+          <p class="k-klein" id="dlg-firma-text"></p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <div class="e-archiv" id="dlg-firma-archiv" hidden>
+          <p class="k-klein">Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade das Archiv dieser Firma vorher herunter.</p>
+          <label class="k-haken">
+            <input type="checkbox" id="firma-archiv-exportiert">
+            <span>Ich habe das Archiv heruntergeladen und bewahre es selbst auf.</span>
+          </label>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="firma-passwort">Passwort</label>
+          <div class="k-passwort">
+            <input class="k-eingabe" id="firma-passwort" type="password" autocomplete="current-password" maxlength="200" required>
+          </div>
+        </div>
+        <p class="r-dialog-fehler" id="dlg-firma-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-firma-knopf">Firma löschen</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Konto löschen -->
   <dialog class="r-dialog" id="dlg-loeschen" aria-labelledby="dlg-titel" aria-describedby="dlg-text">

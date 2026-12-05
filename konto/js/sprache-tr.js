@@ -817,6 +817,22 @@ export const WOERTER = {
   'Saldwell Konto': 'Saldwell hesabı',
   'Saldwell legt diese Rechnung regelmäßig neu an, mit neuer Nummer und neuem Datum.': 'Saldwell bu faturayı düzenli olarak yeni numara ve yeni tarihle yeniden oluşturur.',
   'Du hast dich mit dieser Adresse schon registriert. Wir haben dir den Link noch einmal geschickt.': 'Bu adresle zaten kayıt oldun. Bağlantıyı sana tekrar gönderdik.',
+  "Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade das Archiv dieser Firma vorher herunter.": "Kesinleşmiş faturaları en az 8 yıl saklaman gerekir. Önce bu firmanın arşivini indir.",
+  "Aktiv": "Aktif",
+  "Das ist deine einzige Firma. \u00c4ndere ihre Angaben unter Firma oder l\u00f6sche dein ganzes Konto.": "Bu tek firman. Bilgilerini Firma altında değiştir veya tüm hesabını sil.",
+  "Deine einzige Firma. L\u00f6schen geht nur mit dem ganzen Konto.": "Tek firman. Yalnızca hesabınla birlikte silinebilir.",
+  "Diese Firma gibt es nicht mehr. Lade die Seite neu.": "Bu firma artık yok. Sayfayı yenile.",
+  "Diese Firma gibt es nicht oder du geh\u00f6rst nicht dazu.": "Bu firma yok veya bu firmaya dahil değilsin.",
+  "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben.": "Sonrasında erişimin olmayacak. Firmanın verileri kalır.",
+  "Firma l\u00f6schen": "Firmayı sil",
+  "Firma l\u00f6schen?": "Firma silinsin mi?",
+  "Mitarbeit": "Çalışan",
+  "Steuerberater, nur lesen": "Mali müşavir, sadece okuma",
+  "Zum L\u00f6schen erst alle anderen unter Team entfernen.": "Silmek için önce Ekip altındaki diğer herkesi kaldır.",
+  "Kunden, Rechnungen und Einstellungen dieser Firma werden endg\u00fcltig gel\u00f6scht.": "Bu firmanın müşterileri, faturaları ve ayarları kalıcı olarak silinir.",
+  "Ich habe das Archiv heruntergeladen und bewahre es selbst auf.": "Arşivi indirdim ve kendim saklıyorum.",
+  "Jede Firma hat eigene Kunden, Rechnungen und Einstellungen.": "Her firmanın kendi müşterileri, faturaları ve ayarları vardır.",
+  "Abgeschlossene Rechnungen bleiben gesperrt im Archiv. Alles andere wird gel\u00f6scht.": "Kesinleşmiş faturalar arşivde kilitli kalır. Geri kalan her şey silinir.",
   'Schau auch im Spam-Ordner nach.': 'Spam klasörüne de bak.',
   'Schau in dein Postfach': 'Gelen kutuna bak',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Faturayı düzenleyicide kesinleştir, sonra gönderebilirsin.',
@@ -1076,6 +1092,13 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ["{} bearbeiten", "{1} düzenle"],
+  ["{} gelöscht", "{1} silindi"],
+  ["{} löschen", "{1} sil"],
+  ["{} löschen?", "{1} silinsin mi?"],
+  ["{} verlassen", "{1} firmasından ayrıl"],
+  ["{} verlassen?", "{1} firmasından ayrılınsın mı?"],
+  ["Abgeschlossene Rechnungen bleiben gesperrt im Archiv bis {}. Alles andere wird gelöscht.", "Kesinleşmiş faturalar {1} tarihine kadar arşivde kilitli kalır. Geri kalan her şey silinir."],
   // Postfach-Ansicht nach der Registrierung: Knopf zum Mail-Anbieter (Namen aus mail-anbieter.js)
   [/^(Gmail|Outlook|GMX|WEB\.DE|Yahoo Mail|iCloud Mail|T-Online) öffnen$/, '$1 gelen kutusunu aç'],
   // Zahlen mit Einzahl/Mehrzahl (Türkisch: nach Zahlen steht das Nomen im Singular)

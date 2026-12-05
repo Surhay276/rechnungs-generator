@@ -816,6 +816,22 @@ export const WOERTER = {
   'Saldwell Konto': 'Saldwell account',
   'Saldwell legt diese Rechnung regelmäßig neu an, mit neuer Nummer und neuem Datum.': 'Saldwell creates this invoice again regularly, with a new number and a new date.',
   'Du hast dich mit dieser Adresse schon registriert. Wir haben dir den Link noch einmal geschickt.': 'You already signed up with this address. We sent you the link again.',
+  "Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade das Archiv dieser Firma vorher herunter.": "You must keep finalized invoices for at least 8 years. Download this company's archive first.",
+  "Aktiv": "Active",
+  "Das ist deine einzige Firma. \u00c4ndere ihre Angaben unter Firma oder l\u00f6sche dein ganzes Konto.": "This is your only company. Change its details under Company or delete your whole account.",
+  "Deine einzige Firma. L\u00f6schen geht nur mit dem ganzen Konto.": "Your only company. It can only be deleted together with your account.",
+  "Diese Firma gibt es nicht mehr. Lade die Seite neu.": "This company no longer exists. Reload the page.",
+  "Diese Firma gibt es nicht oder du geh\u00f6rst nicht dazu.": "This company doesn't exist or you're not part of it.",
+  "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben.": "You will no longer have access. The company's data stays.",
+  "Firma l\u00f6schen": "Delete company",
+  "Firma l\u00f6schen?": "Delete company?",
+  "Mitarbeit": "Member",
+  "Steuerberater, nur lesen": "Tax advisor, read only",
+  "Zum L\u00f6schen erst alle anderen unter Team entfernen.": "To delete it, first remove everyone else under Team.",
+  "Kunden, Rechnungen und Einstellungen dieser Firma werden endg\u00fcltig gel\u00f6scht.": "Customers, invoices and settings of this company will be permanently deleted.",
+  "Ich habe das Archiv heruntergeladen und bewahre es selbst auf.": "I have downloaded the archive and keep it myself.",
+  "Jede Firma hat eigene Kunden, Rechnungen und Einstellungen.": "Each company has its own customers, invoices and settings.",
+  "Abgeschlossene Rechnungen bleiben gesperrt im Archiv. Alles andere wird gel\u00f6scht.": "Finalized invoices stay locked in the archive. Everything else is deleted.",
   'Schau auch im Spam-Ordner nach.': 'Also check your spam folder.',
   'Schau in dein Postfach': 'Check your inbox',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Finalise the invoice in the editor, then you can send it.',
@@ -1075,6 +1091,13 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ["{} bearbeiten", "Edit {1}"],
+  ["{} gelöscht", "{1} deleted"],
+  ["{} löschen", "Delete {1}"],
+  ["{} löschen?", "Delete {1}?"],
+  ["{} verlassen", "Leave {1}"],
+  ["{} verlassen?", "Leave {1}?"],
+  ["Abgeschlossene Rechnungen bleiben gesperrt im Archiv bis {}. Alles andere wird gelöscht.", "Finalized invoices stay locked in the archive until {1}. Everything else is deleted."],
   // Postfach-Ansicht nach der Registrierung: Knopf zum Mail-Anbieter (Namen aus mail-anbieter.js)
   [/^(Gmail|Outlook|GMX|WEB\.DE|Yahoo Mail|iCloud Mail|T-Online) öffnen$/, 'Open $1'],
   // Zahlen mit Einzahl/Mehrzahl (Texte aus dashboard-logik.js, rechnungen-logik.js, serien.js, umzug.js u. a.)

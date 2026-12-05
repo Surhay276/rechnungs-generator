@@ -12,10 +12,14 @@ import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from 
 import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
 import { richteUmzugEin } from './umzug.js';
+import { sprachwahl } from './sprachwahl.js';
+import { zeigeFirmen, richteFirmenEin } from './firmen-verwalten.js';
 import './ikonen.js'; // setzt die Symbol-Platzhalter der Seite ein
 
 const $ = (id) => document.getElementById(id);
-const zustand = { plan: null, user: null };
+// Sprachwahl mit Flaggen über dem (versteckten) select
+const sprachAuswahl = sprachwahl($('konto-sprache'));
+const zustand = { plan: null, user: null, aktivId: null };
 const planListe = $('plan'); // skelett() ersetzt den Inhalt der Hülle, die Liste kommt danach zurück
 
 // Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
@@ -65,6 +69,7 @@ function zeigePlan(plan) {
   einblendenFolge(liste);
   $('plan-blockiert').hidden = !blockiert;
   $('loeschen-knopf').disabled = blockiert;
+  zeigeFirmen(plan, zustand.aktivId);
 }
 
 // ---------- Export ----------
@@ -139,6 +144,7 @@ function zeigeKonto(user) {
   if (document.activeElement !== $('konto-name')) $('konto-name').value = u.name ?? '';
   pruefeNameKnopf();
   $('konto-sprache').value = spracheVon(u.locale);
+  sprachAuswahl.aktualisiere();
   const ausstehend = u.emailAusstehend ?? null;
   $('email-ausstehend-text').textContent = ausstehendText(ausstehend);
   $('email-ausstehend').hidden = !ausstehend;
@@ -220,11 +226,12 @@ $('konto-sprache').addEventListener('change', async () => {
     await wendeSpracheAn(locale);
   } catch (err) {
     auswahl.value = vorher;
+    sprachAuswahl.aktualisiere();
     if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
     zeigeFehler('sprache-fehler', fehlerText(err));
   } finally {
     beschaeftigt(auswahl, false);
-    auswahl.focus(); // gesperrte Auswahl verliert den Fokus, Tastatur bleibt an derselben Stelle
+    $('konto-sprache-knopf')?.focus(); // gesperrte Auswahl verliert den Fokus, Tastatur bleibt an derselben Stelle
   }
 });
 
@@ -241,6 +248,8 @@ async function start() {
     return;
   }
   zeigeKonto(daten?.user);
+  zustand.aktivId = daten?.company?.id ?? null;
+  richteFirmenEin({ nachAenderung: ladePlan });
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');

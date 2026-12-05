@@ -10,7 +10,7 @@ import { pruefePasswort } from '../auth/passwort.js';
 import { baueCookie } from '../auth/cookies.js';
 import { cookieName } from '../auth/index.js';
 import { erstelleDrossel } from '../auth/drossel.js';
-import { sammleDaten, loeschPlan, kontoLoeschen } from './daten.js';
+import { sammleDaten, loeschPlan, kontoLoeschen, firmaEntfernen } from './daten.js';
 
 const MINUTE = 60 * 1000;
 export const DROSSEL_STANDARD = Object.freeze({
@@ -26,6 +26,13 @@ const SCHEMA_LOESCHEN = {
     properties: { passwort: { type: 'string', maxLength: 1024 }, archivExportiert: { type: 'boolean' } },
     required: ['passwort'],
   },
+};
+
+const FIRMA_FEHLER = {
+  not_found: [404, 'Diese Firma gibt es nicht oder du gehörst nicht dazu.'],
+  last_company: [409, 'Das ist deine einzige Firma. Ändere ihre Angaben unter Firma oder lösche dein ganzes Konto.'],
+  team_active: [409, 'In dieser Firma arbeiten noch andere Personen. Entferne sie zuerst unter Team.'],
+  archive_export_required: [409, 'Du musst die Rechnungen dieser Firma aufbewahren. Lade zuerst das Archiv herunter und bestätige das.'],
 };
 
 /** Dateiname für den Export, z. B. saldwell-meine-daten-2026-12-05.json */
@@ -66,6 +73,38 @@ export async function datenschutzPlugin(app, opts = {}) {
   app.get('/api/konto/loeschen', { preHandler: requireAnmeldung }, async (request) => {
     const plan = await loeschPlan(pool, request.konto.user.id);
     return plan;
+  });
+
+  // POST /api/konto/firmen/:id/loeschen { passwort, archivExportiert? }: eine Firma löschen (Inhaber)
+  // oder verlassen (Mitarbeit, Steuerberater). Unter /api/konto/, damit auch Steuerberater gehen können.
+  app.post('/api/konto/firmen/:id/loeschen', {
+    preHandler: requireAnmeldung, schema: SCHEMA_LOESCHEN, attachValidation: true, bodyLimit: 4 * 1024,
+  }, async (request) => {
+    if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
+    const companyId = String(request.params.id ?? '');
+    if (!companyId || companyId.length > 64) throw anfragefehler(404, 'not_found', FIRMA_FEHLER.not_found[1]);
+    const userId = request.konto.user.id;
+    drossle('loeschen', `user:${userId}`);
+    const [z] = await pool.query('SELECT password_hash FROM users WHERE id = ? AND deleted_at IS NULL', [userId]);
+    if (!z[0] || !(await pruefePasswort(request.body.passwort, z[0].password_hash))) {
+      throw anfragefehler(401, 'wrong_password', 'Das Passwort stimmt nicht.');
+    }
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      const ergebnis = await firmaEntfernen(conn, userId, companyId, {
+        archivExportiert: request.body.archivExportiert === true, jetzt: uhr(),
+      });
+      await conn.commit();
+      return { ok: true, ...ergebnis };
+    } catch (err) {
+      try { await conn.rollback(); } catch { /* Verbindung ggf. kaputt */ }
+      const bekannt = FIRMA_FEHLER[err?.code];
+      if (bekannt && !err.statusCode) throw anfragefehler(bekannt[0], err.code, bekannt[1], err.extra);
+      throw err;
+    } finally {
+      conn.release();
+    }
   });
 
   // POST /api/konto/loeschen: { passwort, archivExportiert? }
