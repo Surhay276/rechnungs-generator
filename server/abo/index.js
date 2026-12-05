@@ -268,7 +268,10 @@ export async function aboPlugin(app, opts = {}) {
       tax_id_collection: { enabled: true },
       metadata,
       subscription_data: { metadata },
-      submit_type: 'pay',
+      // Saldwell ist selbst Verkäufer und stellt eigene E-Rechnungen aus: kein Stripe als Händler (Managed Payments),
+      // keine Umrechnung in fremde Währungen. submit_type 'pay' lehnt Stripe im Abo-Modus ab.
+      managed_payments: { enabled: false },
+      adaptive_pricing: { enabled: false },
       custom_text: { submit: { message: bestellHinweis({ plan: b.plan, intervall: b.intervall, gruender, locale }) } },
       success_url: `${abo}?status=erfolg`,
       cancel_url: `${abo}?status=abbruch`,
