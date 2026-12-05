@@ -26,7 +26,7 @@ test('Logo: die ganze Zone ist ein Knopf, kein Feld mit Knopf daneben', () => {
   assert.match(abschnitt, /data-ikon="cloud-upload"/);
   assert.doesNotMatch(abschnitt, />Hochladen</);
   // Kein Untertitel mehr im Abschnittskopf
-  assert.match(H, /<div class="e-abschnitt-kopf"><h2 class="e-name">Logo<\/h2><\/div>/);
+  assert.match(H, /<div class="e-abschnitt-kopf"><h2 class="e-name">Logo<\/h2><p class="e-unter">Steht oben rechts auf jeder Rechnung\.<\/p><\/div>/);
   assert.match(H, /href="\/konto\/css\/logo-feld\.css"/);
 });
 

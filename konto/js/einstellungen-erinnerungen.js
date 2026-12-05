@@ -72,10 +72,14 @@ function stand() {
 }
 let gespeicherterStand = null;
 
+// Die Leiste Verwerfen/Speichern steht hinter dem Formular (Knöpfe mit form="…"), damit sie am Handy
+// fest über der Tab-Leiste liegen kann: im Formular hielte die Container-Abfrage sie in der Karte fest.
+function fussVon(form) { return form.nextElementSibling; }
+
 function aktualisiereKnoepfe() {
   const anders = gespeicherterStand !== null && stand() !== gespeicherterStand;
-  form.querySelector('[data-speichern]').disabled = !anders;
-  form.querySelector('[data-verwerfen]').hidden = !anders;
+  fussVon(form).querySelector('[data-speichern]').disabled = !anders;
+  fussVon(form).querySelector('[data-verwerfen]').hidden = !anders;
   form.classList.toggle('ist-geaendert', anders);
 }
 
@@ -112,7 +116,7 @@ rhythmus.addEventListener('change', () => {
 $('me-aktiv').addEventListener('change', zeigeMahnungen);
 form.addEventListener('input', aktualisiereKnoepfe);
 form.addEventListener('change', aktualisiereKnoepfe);
-form.querySelector('[data-verwerfen]').addEventListener('click', fuelleAlles);
+fussVon(form).querySelector('[data-verwerfen]').addEventListener('click', fuelleAlles);
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -136,7 +140,7 @@ form.addEventListener('submit', async (e) => {
     if (me.fehler) { $('me-mehr').open = true; return melde(me.fehler, $(`me-${me.feld}`)); }
     auftraege.push(['me', M_PFADE.einstellungen, mahnungenKoerper(me.werte)]);
   }
-  const knopf = form.querySelector('[data-speichern]');
+  const knopf = fussVon(form).querySelector('[data-speichern]');
   knopf.disabled = true;
   knopf.setAttribute('aria-busy', 'true');
   status.textContent = 'Speichert …';

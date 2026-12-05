@@ -42,9 +42,8 @@ const ABLAGE = [
   { id: 'export', text: 'Export', href: '/konto/export.html', stb: true },
 ];
 // Nur im Blatt „Mehr“ (die Seitenleiste zeigt die Sicherung schon unten als kleine Karte): führt zur Karte
-// „Cloud-Backup“ der Übersicht (konto/index.html, section#nutzung-karte)
-const BACKUP = { id: 'backup', text: 'Cloud-Backup', href: '/konto/#nutzung-karte', stb: true };
-const BACKUP_ZIEL = 'nutzung-karte';
+// „Cloud-Backup“ hat eine eigene Seite (konto/cloud.html)
+const BACKUP = { id: 'backup', text: 'Cloud-Backup', href: '/konto/cloud.html', stb: true };
 const KONTO = [
   { id: 'team', text: 'Team', href: '/konto/team.html', stb: false },
   // Ein Ort für alles, was man selten braucht: Darstellung, Daten mitbringen, Daten herunterladen, Konto löschen
@@ -260,13 +259,6 @@ function verdrahteBlatt() {
     } else {
       mehr.focus();
     }
-  });
-  // Auf der Übersicht ist die Karte schon da: nicht neu laden, Blatt schließen und hinspringen
-  blatt.querySelector(`[data-bereich="${BACKUP.id}"]`)?.addEventListener('click', (e) => {
-    if (aktiverBereich() !== 'uebersicht' || !document.getElementById(BACKUP_ZIEL)) return;
-    e.preventDefault();
-    sprungZiel = BACKUP_ZIEL;
-    schliesseBlatt();
   });
   verdrahteWischen(blatt);
   // Wird der Bildschirm breit, braucht es das Blatt nicht mehr
@@ -510,7 +502,7 @@ export function zeigeBackupMini({ erstellt, grenze } = {}) {
   const fuellung = el('span', { klasse: 'k-nav-mini-fuellung' });
   fuellung.style.width = `${Math.round((e * 100) / g)}%`;
   const slot = backupSlot();
-  slot.replaceChildren(el('a', { klasse: 'k-nav-mini', href: '/konto/archiv.html' }, [
+  slot.replaceChildren(el('a', { klasse: 'k-nav-mini', href: '/konto/cloud.html' }, [
     el('span', { klasse: 'k-nav-mini-titel', text: 'Cloud-Backup' }),
     el('span', { klasse: 'k-nav-mini-zahl', text: `${zahl(e)} von ${zahl(g)} diesen Monat` }),
     el('span', { klasse: 'k-nav-mini-balken' }, [fuellung]),

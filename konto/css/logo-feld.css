@@ -6,7 +6,7 @@
 
 .lf-zone {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 100%; min-height: 132px; padding: 16px 24px; margin: 0;
+  width: 100%; min-height: 120px; padding: 14px 24px; margin: 0;
   font: inherit; color: var(--text-3); text-align: center; cursor: pointer;
   background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg);
   transition: border-color .15s, background-color .15s, box-shadow .15s;
@@ -23,7 +23,7 @@
 .lf.ist-ziehen .lf-kreis { color: var(--primary); background: var(--surface); border-color: var(--primary-soft-2, var(--primary-soft)); transform: translateY(-2px); }
 
 /* Leerzustand */
-.lf-leer { display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; }
+.lf-leer { display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
 .lf-leer[hidden] { display: none; }
 .lf-kreis {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
@@ -44,9 +44,9 @@
 }
 
 /* Mit Logo: große Vorschau mittig */
-.lf.hat-logo .lf-zone { min-height: 148px; padding: 20px; border-style: solid; border-color: var(--border); background: var(--surface-2); }
+.lf.hat-logo .lf-zone { min-height: 124px; padding: 16px; border-style: solid; border-color: var(--border); background: var(--surface-2); }
 .lf.hat-logo .lf-zone:hover { border-color: var(--primary); }
-.lf-vorschau { display: grid; place-items: center; width: 100%; height: 108px; pointer-events: none; }
+.lf-vorschau { display: grid; place-items: center; width: 100%; height: 88px; pointer-events: none; }
 .lf-vorschau[hidden] { display: none; }
 .lf-vorschau img {
   max-width: min(100%, 320px); max-height: 100%; object-fit: contain;

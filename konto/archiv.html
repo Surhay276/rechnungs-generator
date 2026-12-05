@@ -52,19 +52,15 @@
           <h1 class="k-titel" id="titel">Archiv</h1>
           <p class="k-unter" id="rechnungen-anzahl"></p>
         </div>
-        <div class="a-export" role="group" aria-label="Export">
-          <a class="k-knopf" id="export-zip" href="/api/archiv/export.zip?lang=de" download><span class="k-ikon-platz" data-ikon="file-archive"></span><span>Alles als ZIP</span></a>
-          <div class="a-menue-huelle">
-            <button type="button" class="a-mehr a-mehr--kopf" id="export-mehr" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menue" aria-label="Export" title="Export">
-              <span class="k-ikon-platz a-nur-gross" data-ikon="more-vertical"></span>
-              <span class="k-ikon-platz a-nur-handy" data-ikon="download"></span>
-            </button>
-            <div class="a-menue" id="export-menue" role="menu" aria-label="Export" hidden>
-              <a class="a-menue-punkt a-nur-handy" id="export-zip-handy" role="menuitem" tabindex="-1" href="/api/archiv/export.zip?lang=de" download><span class="k-ikon-platz" data-ikon="file-archive"></span><span>Alles als ZIP</span></a>
-              <a class="a-menue-punkt" role="menuitem" tabindex="-1" href="/api/archiv/rechnungen.csv" download><span class="k-ikon-platz" data-ikon="file-text"></span><span>Rechnungen als CSV</span></a>
-              <a class="a-menue-punkt" role="menuitem" tabindex="-1" href="/api/archiv/protokoll.csv" download><span class="k-ikon-platz" data-ikon="file-text"></span><span>Protokoll als CSV</span></a>
-              <a class="a-menue-punkt" id="export-doku" role="menuitem" tabindex="-1" href="/api/archiv/verfahrensdokumentation?lang=de" download><span class="k-ikon-platz" data-ikon="file-check"></span><span>Verfahrensdokumentation</span></a>
-            </div>
+        <div class="a-export a-menue-huelle">
+          <button type="button" class="k-knopf k-knopf--zweit a-export-knopf" id="export-mehr" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menue">
+            <span class="k-ikon-platz" data-ikon="download"></span><span>Exportieren</span><span class="k-ikon-platz a-export-pfeil" data-ikon="chevron-down"></span>
+          </button>
+          <div class="a-menue" id="export-menue" role="menu" aria-label="Exportieren" hidden>
+            <a class="a-menue-punkt" id="export-zip" role="menuitem" tabindex="-1" href="/api/archiv/export.zip?lang=de" download><span class="k-ikon-platz" data-ikon="file-archive"></span><span>Alles als ZIP</span></a>
+            <a class="a-menue-punkt" role="menuitem" tabindex="-1" href="/api/archiv/rechnungen.csv" download><span class="k-ikon-platz" data-ikon="file-text"></span><span>Rechnungen als CSV</span></a>
+            <a class="a-menue-punkt" role="menuitem" tabindex="-1" href="/api/archiv/protokoll.csv" download><span class="k-ikon-platz" data-ikon="file-text"></span><span>Protokoll als CSV</span></a>
+            <a class="a-menue-punkt" id="export-doku" role="menuitem" tabindex="-1" href="/api/archiv/verfahrensdokumentation?lang=de" download><span class="k-ikon-platz" data-ikon="file-check"></span><span>Verfahrensdokumentation</span></a>
           </div>
         </div>
       </div>

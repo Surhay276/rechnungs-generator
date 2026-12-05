@@ -71,6 +71,32 @@ test('einstellungen.html: Elemente, die das Skript braucht', () => {
   assert.doesNotMatch(H, /type="checkbox"[^>]*\bchecked\b/);
 });
 
+test('Leiste Verwerfen/Speichern: hinter dem Formular, Knöpfe mit form, am Handy fest über der Tab-Leiste', () => {
+  const css = readFileSync(join(KONTO, 'css', 'einstellungen.css'), 'utf8');
+  for (const name of ['firma', 'rechnung', 'erinnerungen']) {
+    // Direkt nach </form>: sonst hielte die Container-Abfrage der Karte die feste Leiste in der Karte
+    const m = H.match(new RegExp(`<form[^>]*id="form-${name}"[\\s\\S]*?</form>\\s*<div class="e-fuss"[^>]*>([\\s\\S]*?)</div>`));
+    assert.ok(m, `${name}: .e-fuss folgt direkt auf das Formular`);
+    assert.match(m[1], new RegExp(`id="status-${name}" aria-live="polite"`));
+    assert.match(m[1], /class="e-fuss-hinweis">Änderungen nicht gespeichert</);
+    assert.match(m[1], new RegExp(`type="button"[^>]*form="form-${name}" data-verwerfen hidden>Verwerfen<`));
+    assert.match(m[1], new RegExp(`type="submit"[^>]*form="form-${name}" data-speichern disabled>Speichern<`));
+  }
+  for (const datei of ['einstellungen-firma.js', 'einstellungen-erinnerungen.js']) {
+    assert.doesNotMatch(js(datei), /form\.querySelector\('\[data-(speichern|verwerfen)\]'\)/, datei);
+    assert.match(js(datei), /function fussVon\(form\) \{ return form\.nextElementSibling; \}/, datei);
+  }
+  const handy = css.slice(css.indexOf('@media (max-width: 899.98px) {\n  .e-bereich:has(> .e-fuss)'));
+  assert.ok(handy.length < css.length, 'Media Query für Handy fehlt');
+  assert.match(handy, /position: fixed; z-index: 40; left: 0; right: 0;/);
+  assert.match(handy, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/); // zwei gleich breite Knöpfe
+  assert.match(handy, /bottom: calc\(var\(--k-tab-hoehe, 60px\) \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(handy, /padding-bottom: calc\(76px \+ env\(safe-area-inset-bottom\)\)/); // Platz am Seitenende
+  assert.match(handy, /transform: translateY/); // Einblenden ohne Layout-Sprung
+  assert.match(css, /prefers-reduced-motion: reduce\) \{\n  \.e-fuss[^}]*transition: none/);
+  assert.match(css, /\.einblenden-folge > \.e-bereich:has\(> \.e-fuss\) \{ animation-fill-mode: backwards; \}/);
+});
+
 test('Skripte: kein innerHTML, keine HTML-Strings, keine Gedankenstriche', () => {
   for (const name of SKRIPTE) {
     const q = js(name);

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Cloud-Backup · Saldwell</title>
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <link rel="stylesheet" href="/konto/css/cloud.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
+  <script type="module" src="/konto/js/ikonen.js"></script>
+  <script type="module" src="/konto/js/cloud.js"></script>
+  <script type="module" src="/konto/js/firmenwahl.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
+</head>
+<body class="k-seite k-seite--nav">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="c-email" id="email"></span>
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
+        <svg class="k-ikon k-thema-mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="k-ikon k-thema-sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-nur-sr" id="laden" role="status">Cloud-Backup wird geladen …</p>
+
+    <div class="c-raster" id="bereiche">
+      <div class="c-seitenkopf">
+        <h1 class="k-titel">Cloud-Backup</h1>
+        <p class="k-unter">Abgeschlossene Rechnungen liegen sicher in deinem Konto, auf jedem Gerät abrufbar.</p>
+      </div>
+
+      <section class="k-karte c-nutzung" id="nutzung" aria-labelledby="nutzung-titel">
+        <div class="c-nutzung-kopf">
+          <span class="c-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="cloud-check"></span></span>
+          <div class="c-nutzung-text">
+            <h2 class="c-nutzung-titel" id="nutzung-titel"><span class="skelett-zeile c-skelett--titel" aria-hidden="true"></span></h2>
+            <p class="c-nutzung-gesamt" id="nutzung-gesamt"><span class="skelett-zeile c-skelett--kurz" aria-hidden="true"></span></p>
+          </div>
+          <span class="k-chip k-chip--ohne-punkt c-tarif" id="nutzung-tarif" hidden></span>
+        </div>
+        <span class="c-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-titel" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+          <span class="c-balken-fuellung" id="nutzung-fuellung"></span>
+        </span>
+        <p class="c-nutzung-zeile" id="nutzung-zeile">&nbsp;</p>
+        <p class="c-upgrade" id="nutzung-upgrade" hidden>
+          <span id="upgrade-text"></span>
+          <a class="k-link" id="upgrade-link" href="https://saldwell.de/preise/" rel="noopener">Preise ansehen</a>
+        </p>
+      </section>
+      <div id="nutzung-fehler" hidden></div>
+
+      <section class="k-karte c-liste-karte" aria-labelledby="liste-titel">
+        <div class="c-karte-kopf">
+          <h2 class="k-kartentitel" id="liste-titel">Gesicherte Rechnungen</h2>
+          <p class="k-klein" id="liste-anzahl"></p>
+        </div>
+        <ul class="c-liste" id="liste" aria-labelledby="liste-titel">
+          <li class="c-skelett-reihe" aria-hidden="true"><span class="skelett-zeile c-skelett--zeile"></span><span class="skelett-zeile c-skelett--betrag"></span></li>
+          <li class="c-skelett-reihe" aria-hidden="true"><span class="skelett-zeile c-skelett--zeile"></span><span class="skelett-zeile c-skelett--betrag"></span></li>
+          <li class="c-skelett-reihe" aria-hidden="true"><span class="skelett-zeile c-skelett--zeile"></span><span class="skelett-zeile c-skelett--betrag"></span></li>
+        </ul>
+        <div id="liste-leer" hidden></div>
+        <div id="liste-fehler" hidden></div>
+        <div class="c-mehr" id="liste-mehr-huelle" hidden>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="liste-mehr">Weitere anzeigen</button>
+        </div>
+      </section>
+
+      <section class="k-karte c-info" aria-labelledby="info-titel">
+        <h2 class="k-kartentitel" id="info-titel">So funktioniert es</h2>
+        <ul class="c-punkte">
+          <li class="c-punkt">
+            <span class="c-punkt-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="cloud-upload"></span></span>
+            <span class="c-punkt-text"><strong>Automatisch</strong><span>Schließt du eine Rechnung ab, wird sie gesichert. Du musst nichts tun.</span></span>
+          </li>
+          <li class="c-punkt">
+            <span class="c-punkt-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="lock"></span></span>
+            <span class="c-punkt-text"><strong>Unveränderbar</strong><span>Gesicherte Rechnungen lassen sich nicht mehr ändern oder löschen, wie es die GoBD verlangen.</span></span>
+          </li>
+          <li class="c-punkt">
+            <span class="c-punkt-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="shield"></span></span>
+            <span class="c-punkt-text"><strong>Verschlüsselt übertragen</strong><span>Die Verbindung zu Saldwell ist immer verschlüsselt.</span></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div id="fehler" hidden></div>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>
