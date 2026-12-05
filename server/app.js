@@ -110,7 +110,11 @@ export async function buildApp(opts = {}) {
     reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
     reply.header('Permissions-Policy', PERMISSIONS_POLICY);
     reply.header('X-Frame-Options', 'DENY');
-    reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+    // Einstellungen öffnen für „Daten mitbringen“ die Umzugsseite der alten App als Fenster und bekommen
+    // die Sicherung per postMessage zurück (konto/js/umzug.js): dafür muss das Fenster seinen Opener behalten.
+    // Nur diese Seite lockert, und nur für Fenster, die sie selbst öffnet.
+    reply.header('Cross-Origin-Opener-Policy',
+      String(request.url ?? '').split('?')[0] === '/konto/einstellungen.html' ? 'same-origin-allow-popups' : 'same-origin');
     if (production) reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     if (noindex) reply.header('X-Robots-Tag', ROBOTS_TAG);
     if (request.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store');

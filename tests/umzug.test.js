@@ -10,7 +10,9 @@ import { fileURLToPath } from 'node:url';
 import {
   leseStand, istLeererEntwurf, zaehle, hatDaten, beschreibe, zuBase64, baueSicherung, sicherungsDateien,
   pruefeAppUrl, registrierenUrl, anmeldenUrl, leseMerker, merkeGesichert, UMZUG_KEY,
+  spracheAus, istKontoModus, appOrigin, istKontoAnfrage, uebergabeSicherung, NACHRICHT,
 } from '../umzug/js/umzug-logik.js';
+import * as empfang from '../konto/js/umzug-empfang-logik.js';
 import { STORE_KEY } from '../shared/speicher-schluessel.js';
 import { zerlegeSicherung } from '../server/import/sicherung.js';
 
@@ -117,8 +119,10 @@ test('pruefeAppUrl und Ziele', () => {
   assert.equal(pruefeAppUrl('https://app.saldwell.com/'), 'https://app.saldwell.com');
   assert.equal(pruefeAppUrl(' https://saldwell.com/konto-app// '), 'https://saldwell.com/konto-app');
   assert.equal(pruefeAppUrl('http://127.0.0.1:3000'), 'http://127.0.0.1:3000');
-  assert.equal(registrierenUrl('https://app.saldwell.com'), 'https://app.saldwell.com/konto/registrieren.html');
-  assert.equal(anmeldenUrl('https://app.saldwell.com/'), 'https://app.saldwell.com/konto/anmelden.html');
+  // Vertrag mit der Website: ?lang=<sprache>&von=umzug
+  assert.equal(registrierenUrl('https://app.saldwell.com'), 'https://app.saldwell.com/konto/registrieren.html?lang=de&von=umzug');
+  assert.equal(anmeldenUrl('https://app.saldwell.com/', 'tr'), 'https://app.saldwell.com/konto/anmelden.html?lang=tr&von=umzug');
+  assert.equal(anmeldenUrl('https://app.saldwell.com/', 'fr'), 'https://app.saldwell.com/konto/anmelden.html?lang=de&von=umzug');
   for (const falsch of ['', 'app.saldwell.com', 'http://app.saldwell.com', 'javascript:alert(1)', 'https://a:b@app.saldwell.com', 'https://app.saldwell.com/?x=1', 'https://app.saldwell.com/#a']) {
     assert.throws(() => pruefeAppUrl(falsch), Error, falsch);
   }
@@ -250,4 +254,60 @@ test('Umzugsseite: sofort.js als klassisches Skript vor dem Stylesheet, nach der
   assert.match(css, /html\.u-pruefen body \{ visibility: hidden; \}/);
   assert.match(css, /prefers-color-scheme: dark/);
   assert.match(readFileSync(join(ROOT, 'umzug', 'js', 'umzug.js'), 'utf8'), /classList\.remove\('u-pruefen'\)/);
+});
+
+test('spracheAus: ?lang= vor Browser, sonst de', () => {
+  assert.equal(spracheAus('?lang=en', 'tr-TR'), 'en');
+  assert.equal(spracheAus('?lang=xx', 'tr-TR'), 'tr');
+  assert.equal(spracheAus('', 'fr-FR'), 'de');
+  assert.equal(spracheAus(undefined, undefined), 'de');
+});
+
+test('Übergabe ans Konto: gleiche Nachrichten auf beiden Seiten, strenge Prüfung von Origin und Fenster', () => {
+  assert.deepEqual({ ...NACHRICHT }, { ...empfang.NACHRICHT });
+  assert.equal(istKontoModus('?an=konto'), true);
+  assert.equal(istKontoModus('?an=x'), false);
+  assert.equal(appOrigin('https://app.saldwell.com/'), 'https://app.saldwell.com');
+  const opener = {};
+  const ok = { origin: 'https://app.saldwell.com', source: opener, data: { typ: NACHRICHT.anfrage } };
+  assert.equal(istKontoAnfrage(ok, { origin: 'https://app.saldwell.com', opener }), true);
+  assert.equal(istKontoAnfrage({ ...ok, origin: 'https://boese.example' }, { origin: 'https://app.saldwell.com', opener }), false);
+  assert.equal(istKontoAnfrage({ ...ok, source: {} }, { origin: 'https://app.saldwell.com', opener }), false);
+  assert.equal(istKontoAnfrage({ ...ok, data: { typ: NACHRICHT.sicherung } }, { origin: 'https://app.saldwell.com', opener }), false);
+  assert.equal(istKontoAnfrage(ok, { origin: 'https://app.saldwell.com', opener: null }), false);
+
+  // Konto-Seite: nur von saldwell.com und nur aus dem geöffneten Fenster
+  assert.equal(empfang.UMZUG_ORIGIN, new URL(empfang.UMZUG_URL).origin);
+  const fenster = {};
+  const sicherung = uebergabeSicherung(stand({ invoices: [erstellt] }), new Date('2026-12-01T00:00:00Z'));
+  assert.deepEqual(sicherung.originals, []);
+  const nachricht = { origin: 'https://saldwell.com', source: fenster, data: { typ: NACHRICHT.sicherung, sicherung } };
+  assert.equal(empfang.pruefeNachricht(nachricht, fenster).sicherung, sicherung);
+  assert.equal(empfang.pruefeNachricht({ ...nachricht, origin: 'https://www.saldwell.com.boese.example' }, fenster), null);
+  assert.equal(empfang.pruefeNachricht({ ...nachricht, source: {} }, fenster), null);
+  assert.equal(empfang.pruefeNachricht({ ...nachricht, data: { typ: NACHRICHT.sicherung, sicherung: { app: 'x' } } }, fenster), null);
+  assert.deepEqual(empfang.pruefeNachricht({ ...nachricht, data: { typ: NACHRICHT.bereit } }, fenster), { typ: NACHRICHT.bereit });
+  assert.equal(empfang.pruefeNachricht({ ...nachricht, data: 'text' }, fenster), null);
+  // Die übergebene Sicherung liest das Konto wie eine Datei
+  const teile = zerlegeSicherung(sicherung);
+  assert.equal(teile.rechnungen.length, 1);
+});
+
+test('sofort.js: vom Konto geöffnet (?an=konto) keine Weiterleitung, Sprache aus ?lang=', () => {
+  const lauf = (search, language) => {
+    const ziele = [];
+    const fenster = {
+      URL, JSON,
+      document: { documentElement: { classList: { add() {} } }, querySelector: () => ({ content: 'https://app.saldwell.com' }) },
+      location: { search, replace: (u) => ziele.push(u) },
+      navigator: { language },
+      localStorage: speicher({}),
+    };
+    fenster.window = fenster;
+    vm.runInNewContext(SOFORT, fenster);
+    return ziele;
+  };
+  assert.deepEqual(lauf('?an=konto', 'de'), []);
+  assert.deepEqual(lauf('?lang=en', 'de'), ['https://app.saldwell.com/konto/registrieren.html?lang=en&von=umzug']);
+  assert.deepEqual(lauf('', 'tr-TR'), ['https://app.saldwell.com/konto/registrieren.html?lang=tr&von=umzug']);
 });

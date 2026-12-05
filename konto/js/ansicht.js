@@ -120,11 +120,26 @@ export function starteAnsicht(kontoDaten) {
   knopf.addEventListener('click', () => ($('d-ansicht').hidden ? oeffne() : schliesse()));
   $('d-ansicht-fertig').addEventListener('click', schliesse);
   $('d-ansicht').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); schliesse(); } });
-  // Abgleich erst, wenn der Browser Luft hat: die Zahlen der Übersicht laden zuerst
-  const spaeter = window.requestIdleCallback ?? ((f) => setTimeout(f, 300));
-  spaeter(() => api('GET', PFAD).then((neu) => {
-    stand = neu;
-    if (merkerWert(neu.aus) !== merkerWert(ausMerker(lies(MERKER)))) wende(neu.aus);
-    if (!$('d-ansicht').hidden) zeichne();
-  }).catch(() => { /* Merker reicht */ }), { timeout: 2000 });
+  // Der Stand kommt mit GET /api/dashboard (uebernimmAnsicht). Nur wenn er dort fehlt (Fehler, alter Server),
+  // holt ihn diese Seite später selbst, sobald der Browser Luft hat.
+  setTimeout(() => {
+    if (erhalten) return;
+    const spaeter = window.requestIdleCallback ?? ((f) => setTimeout(f, 300));
+    spaeter(() => api('GET', PFAD).then(uebernimmAnsicht).catch(() => { /* Merker reicht */ }), { timeout: 2000 });
+  }, 4000);
+}
+
+let erhalten = false;
+
+/**
+ * Stand der Ansicht übernehmen (aus GET /api/dashboard, Feld ansicht, oder GET /api/konto/ansicht).
+ * Weicht er vom Merker ab (anderes Gerät), werden die Bereiche gleich angepasst.
+ * @param {{ aus: string[], einrichtung: boolean }|null} neu
+ */
+export function uebernimmAnsicht(neu) {
+  if (!neu || !Array.isArray(neu.aus)) return;
+  erhalten = true;
+  stand = neu;
+  if (merkerWert(neu.aus) !== merkerWert(ausMerker(lies(MERKER)))) wende(neu.aus);
+  if (!$('d-ansicht').hidden) zeichne();
 }

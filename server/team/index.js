@@ -46,6 +46,7 @@ const schema = (properties, required = []) => ({
 const SCHEMAS = {
   einladen: schema({ email: { type: 'string', maxLength: 320 }, role: S_ROLLE, sprache: S_SPRACHE }, ['email', 'role']),
   rolle: schema({ role: S_ROLLE }, ['role']),
+  alleEntfernen: schema({ firmen: { type: 'array', maxItems: 20, uniqueItems: true, items: { type: 'string', maxLength: 26 } } }),
   annehmen: schema({ token: S_TOKEN }, ['token']),
   registrieren: schema({ token: S_TOKEN, passwort: { type: 'string', maxLength: 1024 }, sprache: S_SPRACHE, ...ZUSTIMMUNG_FELDER }, ['token', 'passwort']),
 };
@@ -270,7 +271,9 @@ export async function teamPlugin(app, opts = {}) {
       return { einladung: z, firma: f };
     });
     const mailGesendet = await sendeEinladung(request, { email, locale, token, rolle, firma: firma.name });
-    return reply.code(201).send({ einladung: { ...einladungAusgabe(einladung), mailGesendet } });
+    // Link nur in dieser Antwort an den Inhaber (zum Kopieren, z. B. wenn die Mail nicht ankommt). Gespeichert
+    // ist weiter nur der Hash des Tokens: später lässt sich der Link nicht mehr abrufen, nur neu erzeugen (erneut).
+    return reply.code(201).send({ einladung: { ...einladungAusgabe(einladung), mailGesendet, link: einladungsLink(request, token) } });
   });
 
   // DELETE /api/team/einladungen/:id
@@ -316,7 +319,7 @@ export async function teamPlugin(app, opts = {}) {
       return { z: e, firma: f };
     });
     const mailGesendet = await sendeEinladung(request, { email: z.email, locale: z.locale, token, rolle: z.role, firma: firma.name });
-    return { einladung: { ...einladungAusgabe(z), mailGesendet } };
+    return { einladung: { ...einladungAusgabe(z), mailGesendet, link: einladungsLink(request, token) } };
   });
 
   // PUT /api/team/mitglieder/:userId
@@ -369,6 +372,43 @@ export async function teamPlugin(app, opts = {}) {
       await protokoll(conn, request, company.id, 'team.entfernt', userId, { role: m.role, selbst }, 'user');
     });
     return { ok: true };
+  });
+
+  // POST /api/team/alle-entfernen { firmen?: [companyId] } → { firmen: [{ id, entfernt, einladungen }] }
+  // Ein Schritt für „Konto löschen“, wenn eigene Firmen noch Teammitglieder haben (Löschplan modus 'blockiert'):
+  // entfernt alle Personen außer dem Inhaber und zieht offene Einladungen zurück. Ohne firmen gilt die aktive Firma.
+  // Nur Firmen, deren Inhaber die anfragende Person ist. Rechnungen und Daten der Firma bleiben.
+  app.post('/api/team/alle-entfernen', routenOpts(SCHEMAS.alleEntfernen, requireAnmeldung), async (request) => {
+    pruefeValidierung(request);
+    const userId = request.konto.user.id;
+    const ids = Array.isArray(request.body?.firmen) && request.body.firmen.length
+      ? request.body.firmen : [request.konto.company?.id].filter(Boolean);
+    if (!ids.length || ids.some((id) => !ULID_MUSTER.test(id))) throw NICHT_GEFUNDEN();
+    const [eigene] = await pool.query(
+      "SELECT company_id FROM company_members WHERE user_id = ? AND role = 'owner' AND company_id IN (?)", [userId, ids]);
+    if (eigene.length !== ids.length) throw NUR_INHABER();
+    const jetzt = new Date();
+    const ergebnis = [];
+    for (const companyId of ids) {
+      ergebnis.push(await inTransaktion(pool, async (conn) => {
+        await firmaSperren(conn, companyId);
+        const [personen] = await conn.query(
+          "SELECT user_id, role FROM company_members WHERE company_id = ? AND role <> 'owner' FOR UPDATE", [companyId]);
+        const weg = personen.map((p) => p.user_id);
+        if (weg.length) {
+          await conn.query("DELETE FROM company_members WHERE company_id = ? AND role <> 'owner'", [companyId]);
+          await conn.query('UPDATE sessions SET active_company_id = NULL WHERE user_id IN (?) AND active_company_id = ?',
+            [weg, companyId]);
+        }
+        const [e] = await conn.query(
+          'UPDATE company_invites SET revoked_at = ? WHERE company_id = ? AND accepted_at IS NULL AND revoked_at IS NULL',
+          [jetzt, companyId]);
+        await protokoll(conn, request, companyId, 'team.alle_entfernt', companyId,
+          { personen: personen.map((p) => ({ userId: p.user_id, role: p.role })), einladungen: e.affectedRows }, 'company');
+        return { id: companyId, entfernt: weg.length, einladungen: e.affectedRows };
+      }));
+    }
+    return { firmen: ergebnis };
   });
 
   // ---------- Einladung (öffentlich bzw. angemeldet) ----------
