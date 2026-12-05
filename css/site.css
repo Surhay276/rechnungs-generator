@@ -364,12 +364,13 @@ svg path, svg circle { fill: none; stroke: currentColor; stroke-width: 1.6; stro
    Nur wenn JavaScript läuft (Klasse .js am html) und Bewegung nicht reduziert ist.
    Ohne JS oder mit reduzierter Bewegung ist alles sofort sichtbar. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero-pill, .js .hero-title, .js .hero-lead, .js .hero-actions, .js .hero-checks { opacity: 0; transform: translateY(14px); animation: rise 700ms var(--ease-out) forwards; }
+  .js .hero-pill, .js .hero-title, .js .hero-lead, .js .hero-actions, .js .hero-checks, .js .hero-trust { opacity: 0; transform: translateY(14px); animation: rise 700ms var(--ease-out) forwards; }
   .js .hero-title .line:nth-child(2) { animation-delay: 70ms; }
   .js .hero-title .line:nth-child(3) { animation-delay: 140ms; }
   .js .hero-lead { animation-delay: 240ms; }
   .js .hero-actions { animation-delay: 320ms; }
   .js .hero-checks { animation-delay: 400ms; }
+  .js .hero-trust { animation-delay: 480ms; }
   .js .hero-title { animation-delay: 80ms; }
 
   .js .shot-browser { opacity: 0; transform: translateY(24px); animation: rise 900ms var(--ease-out) 380ms forwards; }
@@ -485,6 +486,10 @@ p.price-foot { display: block; }
 /* Spezifischer als die globale Regel "svg path { stroke: currentColor }", sonst wären die Häkchen schwarz */
 .hero-checks svg path, .hero-checks svg circle { stroke: var(--accent); stroke-width: 2; }
 .hero-shot { margin-inline: auto; max-width: 68rem; }
+/* Vertrauensleiste unter den Häkchen: leise, ohne Farbe */
+.hero-trust { margin-top: 1.25rem; font-size: .8125rem; letter-spacing: .01em; color: var(--muted); }
+/* Leitsatz auf Über uns */
+.legal .about-slogan { margin: 1.25rem 0 2rem; font: 600 clamp(1.125rem, 1rem + .5vw, 1.375rem)/1.3 var(--font-display); letter-spacing: -.02em; color: var(--ink); }
 @media (max-width: 400px) { .hero-checks { flex-direction: column; align-items: flex-start; width: max-content; max-width: 100%; margin-inline: auto; } }
 
 /* Sprachumschalter mit Flaggen */
@@ -745,3 +750,34 @@ p.price-foot { display: block; }
 .faq details.is-closing p { opacity: 0; transform: translateY(-4px); }
 .faq details.is-closing summary::after { transform: translateY(-2px) rotate(45deg); }
 .faq details.is-closing summary { color: var(--ink); }
+
+/* Abschluss auf allen Seiten gleich (12/2026): zwei Knöpfe statt Unterstrich-Link */
+.closing-actions, .pr-closing-actions, .rd-closing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.closing .btn-ghost-light { background: transparent; color: var(--on-band); border-color: color-mix(in srgb, var(--on-band) 45%, transparent); }
+.closing .btn-ghost-light:hover { border-color: var(--on-band); color: var(--on-band); }
+.closing-copy > .closing-lead:first-child, .closing-copy h2 + .closing-lead { margin-top: 1rem; }
+@media (min-width: 1024px) {
+  .closing-inner:not(:has(.stamp-end)) > .closing-actions { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 599px) {
+  .closing-actions, .pr-closing-actions, .rd-closing-actions { width: 100%; flex-direction: column; align-items: stretch; }
+  .closing-actions .btn, .pr-closing-actions .btn, .rd-closing-actions .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.25; padding-block: .7rem; }
+}
+
+/* Footer (12/2026) nach Untitled-UI-Muster: Marke, drei Spalten mit Überschrift, ganz unten die Signatur */
+.site-footer { padding: 3rem 0 1.5rem; }
+.footer-grid { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; }
+.footer-claim { margin-top: .75rem; }
+.footer-h { margin-bottom: .5rem; font-size: var(--fs-micro); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.site-footer .footer-col ul { gap: 0; }
+.site-footer .footer-col a { padding-block: .35rem; white-space: nowrap; }
+.footer-bottom { margin-top: 2.5rem; padding-top: 1.25rem; }
+.footer-by { margin-top: 1rem; font-size: var(--fs-micro); color: var(--muted); letter-spacing: .02em; }
+@media (max-width: 899px) {
+  .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-grid > .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 559px) {
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+  .site-footer .footer-col a { white-space: normal; }
+}

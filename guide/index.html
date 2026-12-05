@@ -25,8 +25,8 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=6">
+  <link rel="stylesheet" href="/css/site.css?v=28">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=7">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "CollectionPage", "name": "E-invoicing guide for Germany", "description": "Guide to e-invoicing in Germany: the mandate, XRechnung vs. ZUGFeRD, receiving, invoice details, small businesses and GoBD. With sources, as of December 2026.", "inLanguage": "en", "url": "https://saldwell.com/guide/", "dateModified": "2026-12-04", "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}, "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://saldwell.com/guide/e-invoicing-mandate/", "name": "E-invoicing mandate: what applies when?"}, {"@type": "ListItem", "position": 2, "url": "https://saldwell.com/guide/xrechnung-vs-zugferd/", "name": "XRechnung vs. ZUGFeRD"}, {"@type": "ListItem", "position": 3, "url": "https://saldwell.com/guide/receiving-e-invoices/", "name": "Receiving e-invoices"}, {"@type": "ListItem", "position": 4, "url": "https://saldwell.com/guide/mandatory-invoice-details/", "name": "Mandatory invoice details"}, {"@type": "ListItem", "position": 5, "url": "https://saldwell.com/guide/small-business-scheme/", "name": "Small businesses and e-invoicing"}, {"@type": "ListItem", "position": 6, "url": "https://saldwell.com/guide/gobd/", "name": "GoBD explained simply"}]}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saldwell.com/"}, {"@type": "ListItem", "position": 2, "name": "Guide", "item": "https://saldwell.com/guide/"}]}]</script>
@@ -121,41 +121,51 @@
       <div class="g-hub-more prose">
         <p class="g-disclaimer"><strong>Not legal or tax advice.</strong> This guide is general information to the best of our knowledge, as of December 2026. Laws and tax authority guidance can change. For your own case, please ask a tax adviser or your tax office.</p>
       </div>
-      <section class="g-cta" aria-labelledby="cta-h">
-        <h2 id="cta-h">Your next e-invoice in 5 minutes.</h2>
-        <p>Free in your browser, no sign-up. XRechnung and ZUGFeRD, checked before you send.</p>
-        <div class="g-cta-actions">
-          <a class="btn btn-light btn-lg" href="/app/">Write an invoice for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
-          <a class="g-cta-link" href="/pricing/">See pricing</a>
-        </div>
-      </section>
     </div>
+    <section class="closing g-cta" aria-labelledby="cta-h">
+      <div class="wrap closing-inner">
+        <div class="closing-copy">
+          <h2 id="cta-h">Your next e‑invoice in 5 minutes.</h2>
+          <p class="closing-lead">Free in your browser, no sign-up.</p>
+        </div>
+        <div class="closing-actions">
+          <a class="btn btn-light btn-lg" href="/app/">Write an invoice for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-ghost-light btn-lg" href="/pricing/">See pricing</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-grid">
-      <div>
+      <div class="footer-brand">
         <a href="/" class="logo" aria-label="Saldwell home">
           <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
           <span>Saldwell</span>
         </a>
-        <p class="footer-claim">E&#8209;invoices in 5 minutes, checked before you send. Under German law and EU standard, made in Berlin.</p>
-        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Reply usually the next working day, in German, English or Turkish.</p>
+        <p class="footer-claim">Invoices in 5 minutes. Made in Berlin.</p>
+        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>We reply in German, English and Turkish.</p>
       </div>
-      <nav aria-label="Pages">
+      <nav class="footer-col" aria-label="Product">
+        <p class="footer-h">Product</p>
         <ul>
           <li><a href="/app/">Start for free</a></li>
-          <li><a href="/">Home</a></li>
           <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
-          <li><a href="/guide/" aria-current="page">Guide</a></li>
           <li><a href="/switch/">Switch</a></li>
-          <li><a href="/about/">About us</a></li>
-          <li><a href="/contact/">Contact</a></li>
-          <li><a href="/waitlist/">Waitlist for Plus and Pro</a></li>
+          <li><a href="/waitlist/">Waitlist</a></li>
         </ul>
       </nav>
-      <nav aria-label="Legal">
+      <nav class="footer-col" aria-label="Info">
+        <p class="footer-h">Info</p>
+        <ul>
+          <li><a href="/guide/" aria-current="page">Guide</a></li>
+          <li><a href="/about/">About us</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Legal">
+        <p class="footer-h">Legal</p>
         <ul>
           <li><a href="/imprint/">Legal notice</a></li>
           <li><a href="/privacy/">Privacy policy</a></li>
@@ -167,6 +177,7 @@
       <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin, Germany</p>
       <ul class="footer-lang" aria-label="Language"><li><a href="https://saldwell.de/ratgeber/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/guide/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="https://saldwell.com/tr/rehber/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </div>
+    <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>
 </body>
 </html>

@@ -269,7 +269,7 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/site.css?v=28">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=6">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>

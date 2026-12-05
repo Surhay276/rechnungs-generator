@@ -161,6 +161,7 @@ TEXT = {
 "about": ("About us", "Saldwell is an invoicing app from Berlin for freelancers and small businesses. Who is behind it and what we promise.", f"""
       <h1>About us</h1>
       <p class="lead">Saldwell is an invoicing app from Berlin. Built by Hüseyin Surhay Yilmaz, for freelancers and small businesses.</p>
+      <p class="about-slogan">Make it easy, not hard.</p>
       <h2>Why Saldwell exists</h2>
       <p>Writing invoices should be quick and still be right. Since 2025, Germany also has mandatory e-invoicing. Many programs are too expensive or too complicated for this, or raise their prices after one year. Saldwell makes it simpler: enter the invoice, let it be checked, done.</p>
       <h2>What we promise</h2>
@@ -169,6 +170,7 @@ TEXT = {
         <li>Your invoice data stays in your browser. No tracking.</li>
         <li>From Plus, coming soon: price fixed for 24 months, cancel monthly, old invoices readable for free for 8 years.</li>
         <li>Answers come from a person, usually on the next working day.</li>
+        <li>Made in Germany: based in Berlin, servers in Germany.</li>
       </ul>
       <h2>Contact</h2>
       <p>Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8, 10827 Berlin, Germany<br>Email: {MAIL}<br>Or use the <a href="/#kontakt">contact form</a>.</p>
@@ -308,6 +310,7 @@ TEXT = {
 "about": ("Hakkımızda", "Saldwell, serbest çalışanlar ve küçük işletmeler için Berlin’den bir fatura uygulamasıdır. Arkasında kim var ve neler vaat ediyoruz.", f"""
       <h1>Hakkımızda</h1>
       <p class="lead">Saldwell, Berlin’den bir fatura uygulamasıdır. Hüseyin Surhay Yilmaz tarafından, serbest çalışanlar ve küçük işletmeler için geliştirildi.</p>
+      <p class="about-slogan" lang="en">Make it easy, not hard.</p>
       <h2>Saldwell neden var</h2>
       <p>Fatura yazmak hızlı olmalı ve yine de doğru olmalı. 2025’ten beri Almanya’da e-fatura zorunluluğu da var. Birçok program bunun için fazla pahalı, fazla karmaşık ya da bir yıl sonra fiyatlarını artırıyor. Saldwell işi kolaylaştırır: faturayı gir, kontrol ettir, bitti.</p>
       <h2>Vaatlerimiz</h2>
@@ -316,6 +319,7 @@ TEXT = {
         <li>Fatura verilerin tarayıcında kalır. Takip yok.</li>
         <li>Plus ile, yakında: fiyat 24 ay sabit, aylık iptal edilebilir, eski faturalar 8 yıl ücretsiz okunabilir.</li>
         <li>Yanıtları bir insan verir, genellikle bir sonraki iş günü.</li>
+        <li>Made in Germany: merkez Berlin’de, sunucular Almanya’da.</li>
       </ul>
       <h2>İletişim</h2>
       <p>Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8, 10827 Berlin, Almanya<br>E-posta: {MAIL}<br>Ya da <a href="/tr/#kontakt">iletişim formunu</a> kullan.</p>

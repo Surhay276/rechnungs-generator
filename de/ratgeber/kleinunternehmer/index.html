@@ -25,8 +25,8 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=6">
+  <link rel="stylesheet" href="/css/site.css?v=28">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=7">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Kleinunternehmer: Grenzen, Rechnungshinweis und E-Rechnung", "description": "Kleinunternehmerregelung nach § 19 UStG: Grenzen 25.000 € und 100.000 €, Rechnungshinweis und was bei der E-Rechnung gilt. Einfach erklärt, Stand Dezember 2026.", "inLanguage": "de", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "url": "https://saldwell.de/ratgeber/kleinunternehmer/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.de/ratgeber/kleinunternehmer/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://saldwell.de/"}, {"@type": "ListItem", "position": 2, "name": "Ratgeber", "item": "https://saldwell.de/ratgeber/"}, {"@type": "ListItem", "position": 3, "name": "Kleinunternehmer", "item": "https://saldwell.de/ratgeber/kleinunternehmer/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Muss ich als Kleinunternehmer E-Rechnungen empfangen können?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Die Pflicht zum Empfang gilt seit 1. Januar 2025 für alle Unternehmen, auch für Kleinunternehmer. Ein E-Mail-Postfach reicht dafür."}}, {"@type": "Question", "name": "Darf ich als Kleinunternehmer freiwillig E-Rechnungen schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Du darfst E-Rechnungen schreiben, musst aber nicht. § 34a UStDV erlaubt dir, immer eine sonstige Rechnung wie PDF oder Papier zu senden."}}, {"@type": "Question", "name": "Welcher Hinweis muss auf meine Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Hinweis, der die Steuerbefreiung für Kleinunternehmer eindeutig nennt. Eine feste Formulierung gibt es nicht. Üblich ist: Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."}}]}]</script>
@@ -114,14 +114,6 @@
           <p class="g-disclaimer"><strong>Keine Rechts- oder Steuerberatung.</strong> Dieser Ratgeber ist eine allgemeine Information nach bestem Wissen, Stand Dezember 2026. Gesetze und Schreiben der Finanzverwaltung können sich ändern. Für deinen Einzelfall frag bitte deine Steuerberatung oder dein Finanzamt.</p>
         </div>
       </article>
-      <section class="g-cta" aria-labelledby="cta-h">
-        <h2 id="cta-h">Deine nächste E-Rechnung in 5 Minuten.</h2>
-        <p>Kostenlos im Browser, ohne Anmeldung. XRechnung und ZUGFeRD, vor dem Versand geprüft.</p>
-        <div class="g-cta-actions">
-          <a class="btn btn-light btn-lg" href="/app/">Kostenlos Rechnung schreiben <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
-          <a class="g-cta-link" href="/de/preise/">Preise ansehen</a>
-        </div>
-      </section>
       <section class="g-related" aria-labelledby="rel-h">
         <h2 id="rel-h">Weiterlesen</h2>
         <ul class="g-cards">
@@ -146,32 +138,50 @@
       </ul>
       </section>
     </div>
+    <section class="closing g-cta" aria-labelledby="cta-h">
+      <div class="wrap closing-inner">
+        <div class="closing-copy">
+          <h2 id="cta-h">Deine nächste E‑Rechnung in 5 Minuten.</h2>
+          <p class="closing-lead">Kostenlos im Browser, ohne Anmeldung.</p>
+        </div>
+        <div class="closing-actions">
+          <a class="btn btn-light btn-lg" href="/app/">Kostenlos Rechnung schreiben <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-ghost-light btn-lg" href="/de/preise/">Preise ansehen</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-grid">
-      <div>
+      <div class="footer-brand">
         <a href="/de/" class="logo" aria-label="Saldwell Startseite">
           <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
           <span>Saldwell</span>
         </a>
-        <p class="footer-claim">E&#8209;Rechnungen in 5 Minuten, vor dem Versand geprüft. Nach deutschem Recht und EU&#8209;Norm, gemacht in Berlin.</p>
-        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Antwort meist am nächsten Werktag, auf Deutsch, Englisch oder Türkisch.</p>
+        <p class="footer-claim">Rechnungen in 5 Minuten. Gemacht in Berlin.</p>
+        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Wir antworten auf Deutsch, Englisch und Türkisch.</p>
       </div>
-      <nav aria-label="Seiten">
+      <nav class="footer-col" aria-label="Produkt">
+        <p class="footer-h">Produkt</p>
         <ul>
           <li><a href="/app/">Kostenlos starten</a></li>
-          <li><a href="/de/">Startseite</a></li>
           <li><a href="/de/preise/">Preise</a></li>
           <li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>
-          <li><a href="/de/ratgeber/" aria-current="page">Ratgeber</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
-          <li><a href="/ueber-uns.html">Über uns</a></li>
-          <li><a href="/kontakt.html">Kontakt</a></li>
-          <li><a href="/de/warteliste/">Warteliste für Plus und Pro</a></li>
+          <li><a href="/de/warteliste/">Warteliste</a></li>
         </ul>
       </nav>
-      <nav aria-label="Rechtliches">
+      <nav class="footer-col" aria-label="Info">
+        <p class="footer-h">Info</p>
+        <ul>
+          <li><a href="/de/ratgeber/" aria-current="page">Ratgeber</a></li>
+          <li><a href="/ueber-uns.html">Über uns</a></li>
+          <li><a href="/kontakt.html">Kontakt</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Rechtliches">
+        <p class="footer-h">Rechtliches</p>
         <ul>
           <li><a href="/impressum.html">Impressum</a></li>
           <li><a href="/datenschutz.html">Datenschutz</a></li>
@@ -183,6 +193,7 @@
       <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin</p>
       <ul class="footer-lang" aria-label="Sprache"><li><a href="https://saldwell.de/ratgeber/kleinunternehmer/" hreflang="de" lang="de" aria-current="true">Deutsch</a></li><li><a href="https://saldwell.com/guide/small-business-scheme/" hreflang="en" lang="en">English</a></li><li><a href="https://saldwell.com/tr/rehber/kucuk-isletme/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </div>
+    <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>
 </body>
 </html>

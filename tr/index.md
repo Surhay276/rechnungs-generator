@@ -11,6 +11,7 @@ Göndermeden önce kontrol edilir, ilk seferde doğru olur. Serbest çalışanla
 - Kayıt gerekmez
 - XRechnung ve ZUGFeRD
 - Sınırsız ücretsiz
+Made in Germany · Merkez Berlin · Sunucular Almanya’da
 - Resmi doğrulama aracıyla test edildi
 - XRechnung 3.0
 - ZUGFeRD
@@ -174,10 +175,10 @@ O zaman gidersin. Hesap yok, sözleşme yok, iptal yok. Verilerini dosya olarak 
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
 Doğrudan mı yazmak istersin? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Fatura gitti. Kafa rahat.
-5 dakikada hazır. Göndermeden önce kontrol edilir.
+5 dakikada hazır.
 [Ücretsiz fatura oluştur](https://saldwell.com/app/)
 Kayıt yok. Sınırsız ücretsiz.
-Kolaylaştırın, zorlaştırmayın.
+Make it easy, not hard.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.com/impressum.html · Privacy: https://saldwell.com/datenschutz.html · Terms: https://saldwell.com/nutzungsbedingungen.html

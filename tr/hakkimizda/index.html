@@ -22,7 +22,7 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/site.css?v=28">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
 </head>
@@ -71,6 +71,7 @@
     <div class="wrap">
       <h1>Hakkımızda</h1>
       <p class="lead">Saldwell, Berlin’den bir fatura uygulamasıdır. Hüseyin Surhay Yilmaz tarafından, serbest çalışanlar ve küçük işletmeler için geliştirildi.</p>
+      <p class="about-slogan" lang="en">Make it easy, not hard.</p>
       <h2>Saldwell neden var</h2>
       <p>Fatura yazmak hızlı olmalı ve yine de doğru olmalı. 2025’ten beri Almanya’da e-fatura zorunluluğu da var. Birçok program bunun için fazla pahalı, fazla karmaşık ya da bir yıl sonra fiyatlarını artırıyor. Saldwell işi kolaylaştırır: faturayı gir, kontrol ettir, bitti.</p>
       <h2>Vaatlerimiz</h2>
@@ -79,6 +80,7 @@
         <li>Fatura verilerin tarayıcında kalır. Takip yok.</li>
         <li>Plus ile, yakında: fiyat 24 ay sabit, aylık iptal edilebilir, eski faturalar 8 yıl ücretsiz okunabilir.</li>
         <li>Yanıtları bir insan verir, genellikle bir sonraki iş günü.</li>
+        <li>Made in Germany: merkez Berlin’de, sunucular Almanya’da.</li>
       </ul>
       <h2>İletişim</h2>
       <p>Hüseyin Surhay Yilmaz - Surhay<br>Kolonnenstraße 8, 10827 Berlin, Almanya<br>E-posta: <a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Ya da <a href="/tr/#kontakt">iletişim formunu</a> kullan.</p>
@@ -89,28 +91,34 @@
 
   <footer class="site-footer">
     <div class="wrap footer-grid">
-      <div>
+      <div class="footer-brand">
         <a href="/tr/" class="logo" aria-label="Saldwell ana sayfa">
           <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
           <span>Saldwell</span>
         </a>
-        <p class="footer-claim">5 dakikada e&#8209;faturalar, göndermeden önce kontrol edilir. Alman hukuku ve AB standardına uygun, Berlin’de yapıldı.</p>
-        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Cevap genelde bir sonraki iş günü, Almanca, İngilizce veya Türkçe.</p>
+        <p class="footer-claim">5 dakikada fatura. Berlin’de yapıldı.</p>
+        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Almanca, İngilizce ve Türkçe yanıt veriyoruz.</p>
       </div>
-      <nav aria-label="Sayfalar">
+      <nav class="footer-col" aria-label="Ürün">
+        <p class="footer-h">Ürün</p>
         <ul>
           <li><a href="/app/">Ücretsiz başla</a></li>
-          <li><a href="/tr/">Ana sayfa</a></li>
           <li><a href="/tr/fiyatlar/">Fiyatlar</a></li>
           <li><a href="/tr/e-fatura-goruntule/">E-fatura kontrol</a></li>
-          <li><a href="/tr/rehber/">Rehber</a></li>
           <li><a href="/tr/gecis/">Geçiş</a></li>
-          <li><a href="/tr/hakkimizda/" aria-current="page">Hakkımızda</a></li>
-          <li><a href="/tr/iletisim/">İletişim</a></li>
-          <li><a href="/tr/bekleme-listesi/">Plus ve Pro için bekleme listesi</a></li>
+          <li><a href="/tr/bekleme-listesi/">Bekleme listesi</a></li>
         </ul>
       </nav>
-      <nav aria-label="Yasal">
+      <nav class="footer-col" aria-label="Bilgi">
+        <p class="footer-h">Bilgi</p>
+        <ul>
+          <li><a href="/tr/rehber/">Rehber</a></li>
+          <li><a href="/tr/hakkimizda/" aria-current="page">Hakkımızda</a></li>
+          <li><a href="/tr/iletisim/">İletişim</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Yasal">
+        <p class="footer-h">Yasal</p>
         <ul>
           <li><a href="/tr/kunye/">Künye</a></li>
           <li><a href="/tr/gizlilik/">Gizlilik</a></li>
@@ -122,6 +130,7 @@
       <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin, Almanya</p>
       <ul class="footer-lang" aria-label="Dil"><li><a href="https://saldwell.de/ueber-uns.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/about/" hreflang="en" lang="en">English</a></li><li><a href="https://saldwell.com/tr/hakkimizda/" hreflang="tr" lang="tr" aria-current="true">Türkçe</a></li></ul>
     </div>
+    <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>
 </body>
 </html>

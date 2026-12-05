@@ -11,6 +11,7 @@ Checked before sending, so it is right the first time. For freelancers and small
 - No sign-up
 - XRechnung and ZUGFeRD
 - Free without limits
+Made in Germany · Based in Berlin · Servers in Germany
 - Tested with the official validator
 - XRechnung 3.0
 - ZUGFeRD
@@ -174,7 +175,7 @@ Then you simply leave. No account, no contract, no cancellation. You take your d
 A real person replies, usually the next working day.
 Prefer email? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Invoice sent. Mind clear.
-Done in 5 minutes. Checked before you send.
+Done in 5 minutes.
 [Write an invoice for free](https://saldwell.com/app/)
 No sign-up. Free without limits.
 Make it easy, not hard.
