@@ -71,11 +71,13 @@ const monatJahr = (datum) => {
  * @param {object} vorlage Rechnungsobjekt (ohne id, Status egal)
  * @param {{ termin: string, intervall: string, anzahl?: number, clientId: string, nummer: string, jetztMs?: number }} o
  */
-export function rechnungAusVorlage(vorlage, { termin, intervall, anzahl = 1, clientId, nummer, jetztMs = Date.now() }) {
+export function rechnungAusVorlage(vorlage, { termin, intervall, anzahl = 1, clientId, nummer, jetztMs = Date.now(), ausgestellt = termin }) {
   const { [META]: _meta, snapshot, lockedAt, ...rest } = structuredClone(vorlage ?? {});
   const anker = isValidIsoDate(rest.date) ? rest.date : termin;
   const abstand = monatsAbstand(anker, termin);
-  const inv = { ...rest, id: clientId, number: nummer, status: 'entwurf', date: termin, updatedAt: jetztMs };
+  // Rechnungsdatum = Tag der Ausstellung (nachgeholte Termine nicht rückdatieren, § 14 Abs. 4 Nr. 3 UStG);
+  // der Termin bestimmt nur Leistungszeitraum und Platzhalter
+  const inv = { ...rest, id: clientId, number: nummer, status: 'entwurf', date: ausgestellt > termin ? ausgestellt : termin, updatedAt: jetztMs };
   if (!inv.kind || inv.kind === 'storno') inv.kind = 'invoice';
   if (isValidIsoDate(inv.serviceFrom)) inv.serviceFrom = verschiebeDatum(inv.serviceFrom, abstand);
   if (isValidIsoDate(inv.serviceTo)) inv.serviceTo = verschiebeDatum(inv.serviceTo, abstand);

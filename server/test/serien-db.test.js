@@ -135,13 +135,15 @@ dbTest('Serie aus Rechnung: Monatsrechnung im Lauf, zweiter Lauf nichts, Nachhol
   assert.deepEqual(g.laeufe.map((l) => [l.datum, l.status]), [['2027-01-31', 'erstellt']]);
   assert.equal(g.laeufe[0].invoiceClientId, alle[0].client_id);
 
-  // Zwei Monate später: Februar und März nachholen, Monatsende 28.02. und 31.03.
+  // Zwei Monate später: Februar und März nachholen. Rechnungsdatum ist der Tag des Laufs (nicht rückdatiert),
+  // Leistungszeitraum und Platzhalter folgen dem Termin (Monatsende 28.02. und 31.03.)
   await serienLauf(pool, { jetzt: uhr('2027-04-02'), log: stumm, nurFirmen: firmen });
   alle = (await rechnungen(f.companyId)).filter((x) => x.client_id !== quelle.id);
   assert.deepEqual(alle.map((x) => [x.issue_date, x.number]), [
-    ['2027-01-31', 'RE-2027-0001'], ['2027-02-28', 'RE-2027-0002'], ['2027-03-31', 'RE-2027-0003'],
+    ['2027-01-31', 'RE-2027-0001'], ['2027-04-02', 'RE-2027-0002'], ['2027-04-02', 'RE-2027-0003'],
   ]);
   assert.equal(alle[1].data.serviceTo, '2027-02-28');
+  assert.equal(alle[1].data.items[0].description, 'Hosting Februar 2027');
   assert.equal(alle[2].data.items[0].description, 'Hosting März 2027');
   g = (await f.anfrage('GET', `/api/serien/${s.id}`)).json();
   assert.equal(g.naechstesDatum, '2027-04-30');

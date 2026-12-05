@@ -72,3 +72,11 @@ test('Rechnung aus Vorlage ohne Leistungszeitraum: Zeitraum aus dem Intervall', 
   const m = rechnungAusVorlage({ items: [{ description: '{zeitraum}' }] }, { termin: '2027-12-05', intervall: 'monat', clientId: 'x', nummer: 'n' });
   assert.equal(m.items[0].description, 'Dezember 2027');
 });
+
+test('rechnungAusVorlage: nachgeholter Termin wird nicht rückdatiert', () => {
+  const inv = rechnungAusVorlage({ items: [{ description: 'Pflege {monat}' }] },
+    { termin: '2027-02-28', intervall: 'monat', clientId: 'x', nummer: 'n', ausgestellt: '2027-04-02' });
+  assert.equal(inv.date, '2027-04-02');
+  assert.equal(inv.items[0].description, 'Pflege Februar');
+  assert.equal(rechnungAusVorlage({}, { termin: '2027-05-01', intervall: 'monat', clientId: 'x', nummer: 'n', ausgestellt: '2027-04-02' }).date, '2027-05-01');
+});
