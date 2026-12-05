@@ -42,16 +42,18 @@ const ADRESSE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Prüft An und Betreff wie bisher im Dialog.
- * @returns {{ ok: boolean, feld: 'an'|'betreff'|null, text: string, ungueltig: string[] }}
+ * texte enthält für jedes ungültige Feld seinen Text (steht direkt unter dem Feld).
+ * @returns {{ ok: boolean, feld: 'an'|'betreff'|null, text: string, ungueltig: string[], texte: Record<string, string> }}
  */
 export function pruefeFelder({ an, betreff }) {
-  const ungueltig = [];
+  const texte = {};
   const a = String(an ?? '').trim();
-  if (!a || !ADRESSE.test(a)) ungueltig.push('an');
-  if (!String(betreff ?? '').trim()) ungueltig.push('betreff');
-  if (!ungueltig.length) return { ok: true, feld: null, text: '', ungueltig };
+  if (!a || !ADRESSE.test(a)) texte.an = 'Bitte trag eine gültige E-Mail-Adresse ein.';
+  if (!String(betreff ?? '').trim()) texte.betreff = 'Bitte trag einen Betreff ein.';
+  const ungueltig = Object.keys(texte);
+  if (!ungueltig.length) return { ok: true, feld: null, text: '', ungueltig, texte };
   const feld = ungueltig[0];
-  return { ok: false, feld, text: feld === 'an' ? 'Bitte trag eine gültige E-Mail-Adresse ein.' : 'Bitte trag einen Betreff ein.', ungueltig };
+  return { ok: false, feld, text: texte[feld], ungueltig, texte };
 }
 
 /**

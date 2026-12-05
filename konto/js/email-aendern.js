@@ -4,7 +4,7 @@
 import { api } from './api.js';
 import { beimAbsenden, allePasswortUmschalter, zeigeAnsicht } from './formular.js';
 import { KONTO_PFADE, pruefeEmailAenderung, emailFehler } from './kontodaten-logik.js';
-import { ladeSeite, zurAnmeldung, feldFehler, leereFehler, zeigeFehlerListe } from './kontodaten-seite.js';
+import { ladeSeite, zurAnmeldung, leereFehler, zeigeFehlerListe } from './kontodaten-seite.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('formular');
@@ -12,7 +12,6 @@ const meldung = $('meldung');
 const felder = { email: $('email-neu'), passwort: $('passwort') };
 let aktuell = '';
 
-for (const f of Object.values(felder)) f.addEventListener('input', () => feldFehler(f, ''));
 allePasswortUmschalter();
 
 // Eigene Prüfung vor dem Absenden; beimAbsenden zeigt dann nur noch allgemeine Fehler oben

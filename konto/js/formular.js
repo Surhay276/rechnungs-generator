@@ -136,7 +136,7 @@ function fehlerZeile(feld) {
   return el && (el.classList.contains('k-feld-fehler') || el.classList.contains('k-feld-hinweis')) ? el : null;
 }
 
-/** Legt die Fehlerzeile an: am Ende der .k-feld-Gruppe, bei Haken direkt nach dem Label. */
+/** Legt die Fehlerzeile an: am Ende der .k-feld-Gruppe, bei Haken direkt nach dem Label, bei Beträgen nach der Hülle. */
 function neueFehlerZeile(feld) {
   const el = document.createElement('p');
   el.className = 'k-feld-fehler';
@@ -144,7 +144,7 @@ function neueFehlerZeile(feld) {
   const haken = feld.closest('.k-haken');
   const gruppe = haken ? null : feld.closest('.k-feld');
   if (gruppe) gruppe.append(el);
-  else (haken ?? feld).after(el);
+  else (haken ?? feld.closest('.r-betrag') ?? feld).after(el);
   return el;
 }
 

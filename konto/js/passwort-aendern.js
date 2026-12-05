@@ -12,7 +12,6 @@ const meldung = $('meldung');
 const felder = { aktuell: $('aktuell'), neu: $('neu'), wiederholen: $('wiederholen') };
 let email = '';
 
-for (const f of Object.values(felder)) f.addEventListener('input', () => feldFehler(f, ''));
 // Wiederholung passt wieder: Fehler unter dem zweiten Feld weg, sobald beide gleich sind
 felder.neu.addEventListener('input', () => {
   if (felder.wiederholen.value === felder.neu.value) feldFehler(felder.wiederholen, '');

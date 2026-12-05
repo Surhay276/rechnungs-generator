@@ -29,12 +29,12 @@ const token = tokenAusHash();
 const form = document.getElementById('formular');
 const email = document.getElementById('email');
 const gesendet = document.getElementById('gesendet');
-email.addEventListener('input', () => markiere(email, false));
 beimAbsenden(form, document.getElementById('meldung'), {
   ladeText: 'Wird geschickt …',
+  felder: { invalid_email: email },
   pruefen() {
     const ok = siehtAusWieEmail(email.value.trim());
-    markiere(email, !ok);
+    markiere(email, !ok, 'Bitte gib eine gültige E-Mail-Adresse ein.');
     return ok ? '' : 'Bitte gib eine gültige E-Mail-Adresse ein.';
   },
   async senden() {

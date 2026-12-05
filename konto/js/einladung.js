@@ -116,23 +116,22 @@ const datenschutz = $('datenschutz');
 allePasswortUmschalter();
 bindeStaerke(passwort, $('passwort-staerke'), { email: () => $('reg-email').value });
 const gleich = wiederholungBinden(passwort, $('passwort2'), $('passwort2-hinweis'));
-zustimmung.addEventListener('change', () => markiere(zustimmung, false));
-datenschutz.addEventListener('change', () => markiere(datenschutz, false));
 
 beimAbsenden($('formular'), $('meldung'), {
   ladeText: 'Konto wird angelegt …',
+  felder: { weak_password: passwort, common_password: passwort },
   pruefen() {
     const laenge = [...passwort.value].length;
-    markiere(passwort, laenge < PASSWORT_MIN || laenge > PASSWORT_MAX);
-    markiere(zustimmung, !zustimmung.checked);
-    markiere(datenschutz, !datenschutz.checked);
+    const pwOk = laenge >= PASSWORT_MIN && laenge <= PASSWORT_MAX;
+    const zuBekannt = pwOk && passwortZuBekannt(passwort.value);
     const gleichOk = gleich();
-    if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
-    if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
-    if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
-    if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
-    if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
-    if (!datenschutz.checked) return 'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.';
+    // Jeder Fehler steht an seinem Feld (Untitled UI), der Fokus geht aufs erste
+    markiere(passwort, !pwOk || zuBekannt, laenge > PASSWORT_MAX
+      ? `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`
+      : zuBekannt ? TEXT_ZU_BEKANNT : `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`);
+    markiere(zustimmung, !zustimmung.checked, 'Bitte akzeptiere die AGB.');
+    markiere(datenschutz, !datenschutz.checked, 'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.');
+    if (!pwOk || zuBekannt || !gleichOk || !zustimmung.checked || !datenschutz.checked) return 'Bitte prüf die markierten Felder.';
     return '';
   },
   async senden() {

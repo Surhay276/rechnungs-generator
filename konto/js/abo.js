@@ -6,6 +6,7 @@ import { api } from './api.js';
 import { ikon } from './ikonen.js';
 import { baueNavigation, ich } from './navigation.js';
 import { zeigeFehler, freundlicherFehler } from './zustaende.js';
+import { markiere } from './formular.js';
 import {
   PFADE, mapAbo, planKarte, zahlungKarte, tarifKarten, bestellUebersicht, bestellung, sofortText, sicheresZiel, aboFehlerText,
   adresseLesen, weiterNachladen, NACHLADEN_MS, rechnungZeile, KNOPF_BESTELLEN, SEITE,
@@ -179,6 +180,12 @@ async function zumPortal(knopf) {
 }
 
 // ---------- Bestellübersicht ----------
+/** Käufer-Auswahl als Gruppe markieren: Text unter der Gruppe, alle Radios aria-invalid. */
+function markiereKaeufer(text) {
+  for (const r of document.querySelectorAll('input[name="kaeufer"]')) markiere(r, Boolean(text));
+  markiere($('kaeufer'), Boolean(text), text);
+}
+
 function kaeufer() {
   return document.querySelector('input[name="kaeufer"]:checked')?.value ?? '';
 }
@@ -201,8 +208,8 @@ function zeichneUebersicht() {
 function zeigeBestellung(plan, { verlauf = true } = {}) {
   zustand.plan = plan;
   zeigeFehlerText('bestellen-fehler', '');
-  for (const r of document.querySelectorAll('input[name="kaeufer"]')) r.removeAttribute('aria-invalid');
-  $('agb').removeAttribute('aria-invalid');
+  markiereKaeufer('');
+  markiere($('agb'), false);
   zeichneUebersicht();
   $('seite').hidden = true;
   $('bestellen').hidden = false;
@@ -224,11 +231,11 @@ async function bestellen(ev) {
     plan: zustand.plan, intervall: zustand.intervall, kaeufer: kaeufer(), agb: $('agb').checked, sofort: $('sofort').checked,
     ueberweisung: $('ueberweisung').checked,
   });
-  for (const r of document.querySelectorAll('input[name="kaeufer"]')) r.setAttribute('aria-invalid', ergebnis.fehler?.kaeufer ? 'true' : 'false');
-  $('agb').setAttribute('aria-invalid', ergebnis.fehler?.agb ? 'true' : 'false');
+  // Jeder Fehler steht an seiner Gruppe bzw. seinem Haken (Untitled UI), der Kasten bleibt für Server-Fehler
+  markiereKaeufer(ergebnis.fehler?.kaeufer ?? '');
+  markiere($('agb'), Boolean(ergebnis.fehler?.agb), ergebnis.fehler?.agb);
   if (ergebnis.fehler) {
-    const [feld, text] = Object.entries(ergebnis.fehler)[0];
-    zeigeFehlerText('bestellen-fehler', text);
+    const [feld] = Object.keys(ergebnis.fehler);
     (feld === 'agb' ? $('agb') : document.querySelector('input[name="kaeufer"]'))?.focus();
     return;
   }
@@ -272,9 +279,9 @@ function verdrahte() {
     r.addEventListener('change', () => { if (r.checked) { zustand.intervall = r.value; zeichneKarten(); } });
   }
   for (const r of document.querySelectorAll('input[name="kaeufer"]')) {
-    r.addEventListener('change', () => { zeichneUebersicht(); r.removeAttribute('aria-invalid'); });
+    r.addEventListener('change', () => { zeichneUebersicht(); markiereKaeufer(''); });
   }
-  $('agb').addEventListener('change', () => $('agb').removeAttribute('aria-invalid'));
+  $('agb').addEventListener('change', () => markiere($('agb'), false));
   $('ueberweisung').addEventListener('change', () => zeichneUebersicht());
   $('bestellen').addEventListener('submit', bestellen);
   $('zurueck').addEventListener('click', () => { if (history.state?.bestellen) history.back(); else zeigeUebersicht(); });

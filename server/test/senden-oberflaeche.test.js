@@ -109,6 +109,7 @@ test('pruefeFelder: gleiche Regeln wie im früheren Dialog', () => {
   assert.equal(leer.feld, 'an');
   assert.deepEqual(leer.ungueltig, ['an', 'betreff']);
   assert.equal(leer.text, 'Bitte trag eine gültige E-Mail-Adresse ein.');
+  assert.deepEqual(leer.texte, { an: 'Bitte trag eine gültige E-Mail-Adresse ein.', betreff: 'Bitte trag einen Betreff ein.' });
   assert.equal(S.pruefeFelder({ an: 'kein', betreff: 'x' }).feld, 'an');
   const ohneBetreff = S.pruefeFelder({ an: ' a@b.de ', betreff: '  ' });
   assert.equal(ohneBetreff.feld, 'betreff');

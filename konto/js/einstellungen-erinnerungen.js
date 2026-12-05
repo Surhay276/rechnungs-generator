@@ -16,6 +16,7 @@ import {
   pruefeEinstellungen as pruefeMahnungen, gebuehrAlsEingabe, einstellungenKurz,
 } from './mahnung-logik.js';
 import { RHYTHMEN, rhythmusVon, rhythmusWerte, eigenerText } from './erinnerungen-logik.js';
+import { markiere, feldfehlerLoeschenBeimTippen } from './formular.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form-erinnerungen');
@@ -82,7 +83,7 @@ function aktualisiereKnoepfe() {
 function fuelleAlles() {
   if (zustand.er && zustand.erlaubtEr) fuelleErinnerungen(zustand.er);
   if (zustand.me && zustand.erlaubtMe) fuelleMahnungen(zustand.me);
-  for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+  for (const f of form.querySelectorAll('[aria-invalid]')) markiere(f, false);
   gespeicherterStand = stand();
   aktualisiereKnoepfe();
 }
@@ -112,6 +113,7 @@ rhythmus.addEventListener('change', () => {
 $('me-aktiv').addEventListener('change', zeigeMahnungen);
 form.addEventListener('input', aktualisiereKnoepfe);
 form.addEventListener('change', aktualisiereKnoepfe);
+feldfehlerLoeschenBeimTippen(form);
 
 /** Eingaben prüfen und die Aufträge (PUT) bauen: { auftraege } oder { fehler, feld }. */
 function auftraege() {
@@ -141,11 +143,12 @@ function auftraege() {
 registriere({
   geaendert: () => (istGeaendert() ? ['erinnerungen'] : []),
   pruefe() {
-    for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid');
+    for (const f of form.querySelectorAll('[aria-invalid]')) markiere(f, false);
     const r = auftraege();
     if (!r.fehler) return null;
-    r.feld?.setAttribute('aria-invalid', 'true');
-    return { bereich: 'erinnerungen', feld: r.feld, text: r.fehler };
+    // Text direkt unter dem Feld (Untitled UI), die Leiste unten bittet nur ums Prüfen (wie Firma und Konto)
+    if (r.feld) { markiere(r.feld, true, r.fehler); return { bereich: 'erinnerungen', feld: r.feld }; }
+    return { bereich: 'erinnerungen', feld: null, text: r.fehler };
   },
   async speichere() {
     const r = auftraege();

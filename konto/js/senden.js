@@ -12,6 +12,7 @@ import { leseAdresse, pruefeFelder, anhangDateien, kopfZeile, merkeHinweis, FRIS
 import { infoKnopf, tippsAktivieren } from './rechnungen-tipp.js';
 import { pdfFileName } from '../../shared/view.js';
 import { ikon } from './ikonen.js';
+import { markiere } from './formular.js';
 import { zeigeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
@@ -137,12 +138,9 @@ async function sendeAb(e) {
   const an = $('senden-an');
   const betreff = $('senden-betreff');
   const pruefung = pruefeFelder({ an: an.value, betreff: betreff.value });
-  for (const [name, feld] of [['an', an], ['betreff', betreff]]) {
-    if (pruefung.ungueltig.includes(name)) feld.setAttribute('aria-invalid', 'true');
-    else feld.removeAttribute('aria-invalid');
-  }
+  // Jeder Fehler steht direkt unter seinem Feld (Untitled UI), der Kasten unten bleibt für Server-Fehler
+  for (const [name, feld] of [['an', an], ['betreff', betreff]]) markiere(feld, Boolean(pruefung.texte[name]), pruefung.texte[name]);
   if (!pruefung.ok) {
-    zeigeFehlerText(pruefung.text);
     (pruefung.feld === 'an' ? an : betreff).focus();
     return;
   }
@@ -168,6 +166,10 @@ async function sendeAb(e) {
       $('ampel').scrollIntoView({ block: 'nearest' });
     } else if (art === 'plan') {
       zeigePlan(err);
+    } else if (err?.code === 'invalid_recipient' || err?.code === 'invalid_subject') {
+      const feld = err.code === 'invalid_recipient' ? an : betreff;
+      markiere(feld, true, fehlerText(err));
+      feld.focus();
     } else {
       zeigeFehlerText(fehlerText(err));
     }
@@ -232,7 +234,7 @@ async function start() {
   tippsAktivieren();
   $('senden-form').addEventListener('submit', sendeAb);
   for (const id of ['senden-an', 'senden-betreff']) {
-    $(id).addEventListener('input', () => { $(id).removeAttribute('aria-invalid'); zeigeFehlerText(''); });
+    $(id).addEventListener('input', () => { markiere($(id), false); zeigeFehlerText(''); });
   }
   // Enter in An oder Betreff springt weiter statt abzuschicken; Strg/Cmd + Enter sendet von überall
   $('senden-an').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('senden-betreff').focus(); } });
