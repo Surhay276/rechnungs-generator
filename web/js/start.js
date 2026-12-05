@@ -1,0 +1,176 @@
+/**
+ * Startseite der Gratis-App: kurzer Überblick (Kennzahlen, letzte Rechnungen, Hinweis zur Sicherung)
+ * statt direkt im Editor zu landen. Berechnung in start-logik.js, hier nur Anzeige und Umschalten.
+ *
+ * Ansicht: html.view-start (setzt boot.js schon vor dem ersten Zeichnen). Die zuletzt gewählte Ansicht
+ * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
+ * Cloud-Brücke) im Editor bleibt.
+ */
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=29';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=29';
+import { state, invoice } from './store.js?v=29';
+import { kennzahlen, letzte, istLeer, statusSatz, hatInhalt } from './start-logik.js?v=29';
+
+const ANSICHT_KEY = 'saldwell:ansicht';
+const root = document.documentElement;
+const minus = (text) => text.replace(/^-/, '−');
+const anzahlText = (n) => (n ? `${n} ${n === 1 ? 'Rechnung' : 'Rechnungen'}` : 'Keine Rechnungen');
+
+function merke(ansicht) {
+  try { sessionStorage.setItem(ANSICHT_KEY, ansicht); } catch { /* egal */ }
+}
+
+/** Zählt einen Betrag in ganzen Cent hoch; der letzte Text ist genau formatMoney(ziel). */
+function hochzaehlen(node, ziel) {
+  const ende = formatMoney(ziel, 'EUR');
+  if (!ziel || prefersReducedMotion()) { node.textContent = ende; return; }
+  const dauer = 600;
+  const start = performance.now();
+  const schritt = (jetzt) => {
+    const t = Math.min(1, (jetzt - start) / dauer);
+    const anteil = 1 - (1 - t) ** 3;
+    node.textContent = t < 1 ? formatMoney(Math.round(ziel * anteil), 'EUR') : ende;
+    if (t < 1) requestAnimationFrame(schritt);
+  };
+  node.textContent = formatMoney(0, 'EUR');
+  requestAnimationFrame(schritt);
+}
+
+/** Mit Konto angemeldet? Die Cloud-Brücke zeigt dann ein Abzeichen ohne „Anmelden“. */
+const angemeldet = () => Boolean(document.querySelector('.sw-cloud:not(.sw-cloud--anmelden)'));
+/** Läuft die App am Server (mit Cloud-Brücke)? Nur dort gibt es /konto/. */
+const mitServer = () => Boolean(document.querySelector('script[src*="cloud-bruecke"]'));
+
+/**
+ * @param app { open(id), openDrawer(dialog), renderArchive(), openSettings(feld?) }
+ */
+export function initStart(app) {
+  const section = $('#start');
+  const archiv = $('#archive');
+  let wechselnNachArchiv = false;
+
+  function renderHinweis() {
+    $('#start-hinweis').hidden = angemeldet();
+    const ziel = $('#start-sichern');
+    if (mitServer()) {
+      ziel.replaceChildren(el('a', { href: '/konto/registrieren.html', textContent: 'Kostenlos sichern mit Konto' }));
+    } else {
+      ziel.replaceChildren(el('button', {
+        type: 'button', className: 'link-btn', textContent: 'Sicherung herunterladen',
+        onclick: () => {
+          app.openSettings();
+          const knopf = $('#backup-export');
+          knopf?.scrollIntoView({ block: 'center' });
+          knopf?.focus();
+        },
+      }));
+    }
+  }
+
+  // Optional: Einrichtungsschritte aus onboarding.js (anderer Teil der App). Fehlt das Modul, keine Karte.
+  function renderSchritte() {
+    const karte = $('#start-schritte');
+    import('./onboarding.js?v=29')
+      .then((m) => m.gastSchritte?.(state.store))
+      .catch(() => null)
+      .then((schritte) => {
+        if (!Array.isArray(schritte) || !schritte.length) { karte.hidden = true; return; }
+        $('#start-schritte-liste').replaceChildren(...schritte.map((s) => el('li', { className: `start-schritt${s.erledigt ? ' is-erledigt' : ''}` },
+          el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }, s.erledigt ? icon('check') : ''),
+          el('span', { textContent: s.label }),
+          s.erledigt ? el('span', { className: 'start-sr', textContent: ' (erledigt)' }) : '')));
+        karte.hidden = false;
+      });
+  }
+
+  function render() {
+    const invoices = state.store.invoices;
+    const heute = todayIso();
+    const settings = state.store.settings;
+    const zahlen = kennzahlen(invoices, heute, settings);
+    const leer = istLeer(invoices);
+    $('#start-satz').textContent = statusSatz(zahlen, leer);
+    const aktuell = invoice();
+    $('#start-weiter').hidden = !(aktuell && !isLocked(aktuell) && hatInhalt(aktuell));
+
+    for (const key of ['monat', 'faellig', 'ueberfaellig']) {
+      const kachel = section.querySelector(`[data-kachel="${key}"]`);
+      const topf = zahlen[key];
+      kachel.classList.toggle('is-warnung', key === 'ueberfaellig' && topf.anzahl > 0);
+      hochzaehlen(kachel.querySelector('.start-kachel-wert'), topf.summe);
+      const info = [anzahlText(topf.anzahl)];
+      if (topf.andere) info.push(`${topf.andere} in Fremdwährung, nicht summiert`);
+      kachel.querySelector('.start-kachel-info').textContent = info.join(' · ');
+    }
+
+    const zeilen = letzte(invoices, heute, settings);
+    $('#start-liste').replaceChildren(...zeilen.map((z) => el('li', {},
+      el('button', { type: 'button', className: 'start-zeile', onclick: () => oeffne(z.id) },
+        el('span', { className: 'start-zeile-haupt' },
+          el('span', { className: 'start-zeile-nummer', textContent: z.nummer }),
+          el('span', { className: 'start-zeile-kunde', textContent: z.kunde })),
+        el('span', { className: 'start-zeile-datum', textContent: formatDate(z.datum) }),
+        el('span', { className: 'start-zeile-betrag mono', textContent: z.betrag === null ? '-' : minus(formatMoney(z.betrag, z.waehrung)) }),
+        el('span', { className: `start-pill start-pill--${z.status}`, textContent: z.statusText })))));
+    $('#start-leer').hidden = zeilen.length > 0;
+    $('#start-alle').hidden = zeilen.length === 0;
+
+    renderHinweis();
+    renderSchritte();
+  }
+
+  function zeigeStart() {
+    render();
+    // Animation bei jedem Anzeigen neu starten
+    section.classList.remove('is-animiert');
+    void section.offsetWidth;
+    section.classList.add('is-animiert');
+    section.hidden = false;
+    root.classList.add('view-start');
+    merke('start');
+    $('#scroller').scrollTo?.({ top: 0 });
+  }
+
+  function zeigeEditor() {
+    section.hidden = true;
+    root.classList.remove('view-start');
+    merke('editor');
+    $('#scroller').scrollTo?.({ top: 0 });
+  }
+
+  function oeffne(id) {
+    zeigeEditor();
+    app.open(id);
+  }
+
+  $('#start-neu').addEventListener('click', () => {
+    zeigeEditor();
+    $('#new-invoice').click(); // legt wie im Archiv eine neue Rechnung an und setzt den Fokus auf den Kunden
+  });
+  $('#start-weiter').addEventListener('click', zeigeEditor);
+  $('#start-alle').addEventListener('click', () => { app.renderArchive(); app.openDrawer(archiv); });
+  $('#open-start').addEventListener('click', zeigeStart);
+
+  // Aus dem Archiv heraus eine Rechnung öffnen, kopieren, stornieren oder neu anlegen: danach in den Editor
+  archiv.addEventListener('click', (e) => {
+    if (!root.classList.contains('view-start')) return;
+    if (e.target.closest('.invoice-open, #new-invoice') || e.target.closest('.icon-btn')?.querySelector('use[href="#i-copy"], use[href="#i-undo"]')) wechselnNachArchiv = true;
+  }, true);
+  archiv.addEventListener('close', () => {
+    if (!root.classList.contains('view-start')) return;
+    if (wechselnNachArchiv) zeigeEditor(); else render();
+    wechselnNachArchiv = false;
+  });
+  // Einstellungen (z. B. Sicherung eingespielt, Beispiel geladen): Zahlen frisch berechnen
+  $('#settings').addEventListener('close', () => { if (root.classList.contains('view-start')) render(); });
+
+  // Die Cloud-Brücke zeigt ihr Abzeichen erst nach dem Laden: ein paar Sekunden darauf achten
+  if (mitServer()) {
+    const beobachter = new MutationObserver(() => { $('#start-hinweis').hidden = angemeldet(); });
+    beobachter.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    setTimeout(() => beobachter.disconnect(), 8000);
+  }
+
+  if (root.classList.contains('view-start')) zeigeStart(); else merke('editor');
+  return { zeigeStart, zeigeEditor, render };
+}

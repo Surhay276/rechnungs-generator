@@ -17,6 +17,7 @@ import { saveOriginal } from './originals.js?v=29';
 import { initSettingsPanel } from './settings-panel.js?v=29';
 import { initArchivePanel } from './archive-panel.js?v=29';
 import { attachAddressLookup, locatePlace } from './address.js?v=29';
+import { initStart } from './start.js?v=29';
 import { fetchRate } from '../../shared/fx.js?v=29';
 
 const form = $('#invoice-form');
@@ -954,3 +955,4 @@ themeBtn.addEventListener('click', () => {
 fillForm();
 setStep(1);
 update();
+initStart({ open: archive.open, renderArchive: archive.render, openDrawer, openSettings: (feld) => settingsPanel.open(feld) });
