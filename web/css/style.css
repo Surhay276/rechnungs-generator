@@ -648,7 +648,7 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   }
   .sumbar-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-3); }
   .sumbar-total { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.015em; line-height: 1.3; white-space: nowrap; }
-  .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom)); } /* Abstand zur Summenleiste */
 }
 
 @media (max-width: 640px) {
@@ -716,6 +716,100 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   .sumbar .btn .icon { display: none; }
   .input-group > select.input { min-width: 72px; }
 }
+
+/* ==========================================================================
+   Feinschliff UI: Schritte, Trefferflächen, Abstände (alle Breiten 280 bis 1440 px)
+   ========================================================================== */
+/* Kurzlabel nur auf dem Handy */
+.step-short { display: none; }
+/* Aktiver Schritt wird fett: Breite des fetten Texts vorab reservieren, sonst rutschen die Schritte beim Wechsel */
+.step-label { display: inline-grid; }
+.step-label::after { content: attr(data-text); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.step-no { transition: background-color var(--dauer-mittel) var(--ease), border-color var(--dauer-mittel) var(--ease), color var(--dauer-mittel) var(--ease); }
+/* „Weitere Angaben“, „Währung“: ganze Zeile antippbar, mindestens so hoch wie andere Bedienelemente */
+.more summary { display: flex; align-items: center; align-self: flex-start; min-height: var(--tap); padding: 0 4px 0 0; border-radius: var(--radius-sm); }
+.more summary:focus-visible { box-shadow: var(--ring); }
+/* Platzhalter lesbar (4,8 : 1 statt 3,3 : 1) */
+.input::placeholder { opacity: 1; }
+/* Ausgeblendete Meldung mit Aktion („Rückgängig“) setzt pointer-events per JS auf auto: unsichtbar, fängt aber Taps ab
+   (z. B. auf „Weiter“ in der Summenleiste). Ausgeblendet nie antippbar. */
+.toast:not(.show) { pointer-events: none !important; }
+/* Meldung unten nicht über die Aktionsleiste legen (Weiter/PDF bleibt sichtbar) */
+@media (min-width: 1101px) { .toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+/* Impressum und Datenschutz am Ende der Einstellungen */
+.settings-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 4px 0 8px; }
+.settings-legal a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 4px; font-size: 13px; color: var(--text-3); border-radius: var(--radius-sm); }
+.settings-legal a:hover { color: var(--text); }
+.footer a { border-radius: 4px; }
+
+@media (max-width: 640px) {
+  /* Handy: alle drei Schritte mit Kurzlabel unter der Nummer, verbunden durch eine Linie.
+     Gleich breite Spalten: beim Wechsel springt nichts, und jeder Schritt ist mindestens 44 px groß. */
+  .stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-inline: -4px; }
+  .step-sep { display: none; }
+  .step { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 4px 2px; font-size: 12px; }
+  .step .step-label { display: none; }
+  .step-short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 16px; hyphens: auto; }
+  .step.is-active .step-short { font-weight: 600; }
+  .step:hover { background: none; }
+  .step:not(:first-child)::before {
+    content: ""; position: absolute; top: 15px; left: calc(-50% + 18px); right: calc(50% + 18px); height: 2px; border-radius: 1px;
+    background: var(--border-strong); transition: background-color var(--dauer-lang) var(--ease);
+  }
+  .step.is-active::before, .step.is-done::before { background: var(--primary); }
+}
+@media (max-width: 400px) {
+  /* Kopfzeile: Symbolknöpfe bleiben 44 px breit, dafür weniger Abstand zum Titel */
+  .topbar { column-gap: 4px; }
+  .topbar-actions .icon-btn { width: var(--tap); }
+}
+/* Touch: Trefferflächen 44 px auch für Zoom und Toast */
+@media (pointer: coarse) {
+  .zoom-btn, .zoom-level { height: 44px; }
+}
+
+/* ==========================================================================
+   Micro-Animationen der Gratis-App
+   Werte wie konto/css/bewegung.css (120/200/320 ms, cubic-bezier(.2, .8, .2, 1)),
+   hier eigenständig, weil die Gratis-App keine Konto-Dateien lädt.
+   Nur opacity und translate: kein Layout-Sprung. Bei prefers-reduced-motion aus.
+   ========================================================================== */
+:root {
+  --dauer-kurz: 120ms;
+  --dauer-mittel: 200ms;
+  --dauer-lang: 320ms;
+  --kurve-raus: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Schrittwechsel: der neue Schritt blendet sanft ein (läuft, sobald hidden wegfällt) */
+  .step-panel:not([hidden]) { animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) backwards; }
+  /* Mobil: Bearbeiten und Vorschau blenden beim Umschalten ein */
+  .layout[data-view="preview"] .preview-wrap, .layout[data-view="edit"] .editor { animation: ga-einblenden-ruhig var(--dauer-mittel) var(--kurve-raus) backwards; }
+  /* Aktive Schrittnummer: kurzer Puls beim Erreichen */
+  .step.is-active .step-no { animation: ga-puls var(--dauer-lang) var(--kurve-raus); }
+  /* Validierung: Hinweis schiebt sich weich ein, die Schrittnummer mit Fehler pulsiert einmal */
+  .field-error, .field-warn { animation: ga-hinweis var(--dauer-mittel) var(--kurve-raus) backwards; }
+  .step.has-error .step-no { animation: ga-fehler 400ms var(--kurve-raus); }
+  .input[aria-invalid="true"] { transition: border-color var(--dauer-mittel), background-color var(--dauer-mittel), box-shadow var(--dauer-mittel); }
+  /* Speichern bestätigt: Status in der Kopfzeile leuchtet kurz in der Erfolgsfarbe auf */
+  .save-state.is-saved { animation: ga-gespeichert 1200ms var(--kurve-raus); }
+  /* Knöpfe und Chips: weicher Farbwechsel */
+  .chip, .tab, .export-option, .step { transition: background-color var(--dauer-kurz) var(--kurve-raus), color var(--dauer-kurz) var(--kurve-raus), border-color var(--dauer-kurz) var(--kurve-raus), box-shadow var(--dauer-kurz) var(--kurve-raus); }
+  .more[open] > :not(summary) { animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Vorhandene Bewegungen (Dialoge, Seitenfenster, Toast, Schalter) abschalten */
+  dialog.modal[open], .drawer[open] { animation: none; }
+  .toast { transition: opacity var(--dauer-kurz); translate: -50% 0; }
+  .switch-track::after, .item-toggle .icon, .btn { transition: none; }
+  .btn:active { transform: none; }
+}
+@keyframes ga-einblenden { from { opacity: 0; translate: 0 6px; } }
+@keyframes ga-einblenden-ruhig { from { opacity: 0; } }
+@keyframes ga-hinweis { from { opacity: 0; translate: 0 -4px; } }
+@keyframes ga-puls { 40% { scale: 1.12; } }
+@keyframes ga-fehler { 0%, 100% { translate: 0 0; } 25% { translate: -2px 0; } 50% { translate: 2px 0; } 75% { translate: -1px 0; } }
+@keyframes ga-gespeichert { 0% { color: var(--success-text); } 70% { color: var(--success-text); } }
 
 /* ---------- Druck / PDF ---------- */
 @page { size: A4; margin: 15mm 20mm 12mm 25mm; }

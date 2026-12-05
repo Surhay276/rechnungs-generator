@@ -6,18 +6,18 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=29';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=29';
+} from '../../shared/invoice.js?v=30';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=30';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=29';
-import { renderPreview, setupZoom } from './preview.js?v=29';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=29';
-import { saveOriginal } from './originals.js?v=29';
-import { initSettingsPanel } from './settings-panel.js?v=29';
-import { initArchivePanel } from './archive-panel.js?v=29';
-import { attachAddressLookup, locatePlace } from './address.js?v=29';
-import { fetchRate } from '../../shared/fx.js?v=29';
+} from './store.js?v=30';
+import { renderPreview, setupZoom } from './preview.js?v=30';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=30';
+import { saveOriginal } from './originals.js?v=30';
+import { initSettingsPanel } from './settings-panel.js?v=30';
+import { initArchivePanel } from './archive-panel.js?v=30';
+import { attachAddressLookup, locatePlace } from './address.js?v=30';
+import { fetchRate } from '../../shared/fx.js?v=30';
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -848,6 +848,8 @@ function renderSaveState(saved) {
   }
   if (saved === false) { $('#save-state').textContent = 'Speichern nicht möglich: Speicher voll (Logo zu groß?)'; return; }
   $('#save-state').textContent = saved ? `Entwurf · gespeichert um ${timeFmt.format(new Date())}` : 'Entwurf · wird automatisch gespeichert';
+  // Kurzer Puls als Bestätigung (CSS „Micro-Animationen“, bei reduzierter Bewegung aus)
+  if (saved) { const s = $('#save-state'); s.classList.remove('is-saved'); void s.offsetWidth; s.classList.add('is-saved'); }
 }
 
 function update() {
