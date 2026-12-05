@@ -12,7 +12,7 @@
   "title": "XRechnung mi ZUGFeRD mi? Fark sade bir dille | Saldwell",
   "description": "XRechnung ve ZUGFeRD karşılaştırması: yapı, profiller, hangileri Almanya'da e-fatura sayılır ve hangi formatı ne zaman seçersin. Sade bir dille, Aralık 2026.",
   "h1": "XRechnung mi ZUGFeRD mi: fark ne?",
-  "lead": "İki format da Avrupa standardı EN 16931'e uygun e-faturadır. XRechnung yalnızca bir veri dosyasıdır, ZUGFeRD ise içinde veri taşıyan bir PDF. Burada hangisini ne zaman seçeceğini öğrenirsin.",
+  "lead": "Almanya'da e-faturayla ilgilenen herkes çabucak iki isimle karşılaşır: XRechnung ve ZUGFeRD. İkisi de teknik geliyor ve ikisi de aynı işi yapmalı. Burada aralarındaki farkı ve hangi müşteri için hangi formatı kullanacağını sade bir dille öğreneceksin.",
   "kicker": "Formatlar",
   "crumb": "XRechnung mi ZUGFeRD mi",
   "card_title": "XRechnung mi ZUGFeRD mi?",
@@ -62,20 +62,34 @@
 -->
             <section aria-labelledby="kisaca">
               <h2 id="kisaca">Kısaca</h2>
-              <p class="answer">XRechnung görsel düzeni olmayan bir XML dosyasıdır, ZUGFeRD ise aynı verileri XML olarak içinde taşıyan bir PDF. İkisi de Almanya'da e-fatura sayılır, ZUGFeRD ancak BASIC profilinden itibaren.</p>
+              <p>XRechnung, görünür bir fatura içermeyen saf bir veri dosyası. ZUGFeRD ise aynı verileri görünmez şekilde içinde taşıyan bir PDF. İkisi de Almanya'da e-fatura sayılır. Kamu kurumları genelde XRechnung ister, diğer herkes için ZUGFeRD çoğu zaman daha rahat bir seçim.</p>
+            </section>
+            <section aria-labelledby="ortak">
+              <h2 id="ortak">Ortak noktaları ne?</h2>
+              <p>Farklara geçmeden önce: Özünde iki format birbirine çok benzer. İkisi de Avrupa standardı EN 16931'e uyar. Bu standart, Avrupa'daki her muhasebe programı anlayabilsin diye bir e-faturada hangi bilgilerin olacağını ve adlarını belirler.</p>
+              <p>Yani fark içerikte değil, ambalajda. Tek soru, verilerin tek başına mı yoksa insanların okuyabileceği bir PDF ile birlikte mi geldiği.</p>
+            </section>
+            <section aria-labelledby="xrechnung">
+              <h2 id="xrechnung">XRechnung: sadece veri, görüntü yok</h2>
+              <p>XRechnung, federal hükümet ve eyaletlerin geliştirdiği Alman standardı. Sadece bir XML dosyasından oluşur. Programlar için ideal, çünkü faturayı hemen okurlar. İnsanlar için alışılmadık: Dosyayı uygun bir program olmadan açarsan sadece kod görürsün. Görüntülemek için ücretsiz <a href="/tr/e-fatura-goruntule/">e-fatura görüntüleyici</a> gibi bir araç gerekir.</p>
+              <p>Kamu kurumları ve kamu işverenleri genelde XRechnung ister. Çoğu zaman sana bir Leitweg-ID verirler. Bu, faturanın doğru daireye ulaşması için bir tür adres.</p>
+            </section>
+            <section aria-labelledby="zugferd">
+              <h2 id="zugferd">ZUGFeRD: içinde veri olan PDF</h2>
+              <p>ZUGFeRD iki dünyayı birleştirir. Herkesin açıp okuyabileceği normal bir PDF gönderirsin. PDF'nin içinde ise muhasebe programının otomatik okuduğu, aynı verileri içeren bir XML dosyası da vardır. Böylece hâlâ PDF'ye bakan müşteriler de dijital kayıt tutan müşteriler de aynı faturayla çalışabilir.</p>
+              <p>Bilmen gereken bir nokta var: ZUGFeRD, profil adı verilen farklı seviyelerde gelir. Sadece BASIC ve üzeri profiller, örneğin EN 16931, e-fatura sayılır. En küçük profiller MINIMUM ve BASIC WL çok az bilgi içerir ve Maliye Bakanlığı'na göre e-fatura sayılmaz.</p>
+            </section>
+            <section aria-labelledby="ne-zaman">
+              <h2 id="ne-zaman">Hangi formatı ne zaman kullanırsın?</h2>
+              <p>En basit kural: Müşterinin istediği formatı kullan. Bir şey belirtmezse bu özet yardımcı olur:</p>
               <ul class="checks">
-                <li><strong>Kamu kurumlarına:</strong> çoğunlukla XRechnung.</li>
-                <li><strong>Henüz dijital muhasebe yapmayan firmalara:</strong> ZUGFeRD, çünkü PDF her zamanki gibi açılır.</li>
-                <li><strong>Müşterin bir format istiyorsa:</strong> o formatı kullan.</li>
+                <li><strong>Kamu kurumu veya kamu işvereni:</strong> XRechnung, çoğu zaman Leitweg-ID ile.</li>
+                <li><strong>Muhasebe programı olan firma:</strong> XRechnung veya ZUGFeRD, ikisi de otomatik okunabilir.</li>
+                <li><strong>Hâlâ PDF'ye bakan küçük firma:</strong> EN 16931 profilinde ZUGFeRD.</li>
+                <li><strong>Özel müşteri:</strong> E-fatura gerekmez. PDF yeterli, ama ZUGFeRD de zarar vermez.</li>
               </ul>
             </section>
-            <section aria-labelledby="hangisi">
-              <h2 id="hangisi">Hangi formatı ne zaman seçersin?</h2>
-              <p class="answer">Müşterinin istediği formatı kullan. Bir şey belirtmezse EN 16931 profilinde ZUGFeRD güvenli bir seçimdir, çünkü PDF'i herkes açabilir.</p>
-              <ul class="checks">
-                <li><strong>Kamu kurumu veya kamu ihalesi veren:</strong> XRechnung, çoğu zaman Leitweg-ID ile. Leitweg-ID'yi kurum sana bildirir.</li>
-                <li><strong>Muhasebe yazılımı olan firma:</strong> XRechnung veya ZUGFeRD, ikisi de otomatik okunabilir.</li>
-                <li><strong>Hâlâ PDF'e bakan küçük firma:</strong> EN 16931 profilinde ZUGFeRD.</li>
-                <li><strong>Bireysel müşteri:</strong> e-fatura gerekmez. PDF yeterli, ama ZUGFeRD de zarar vermez.</li>
-              </ul>
+            <section aria-labelledby="sonuc">
+              <h2 id="sonuc">Sonuç</h2>
+              <p>XRechnung ve ZUGFeRD rakip değil, aynı veriler için iki ambalaj. İkisini de yazabiliyorsan her müşteriye hazırsın. <a href="/app/">Saldwell uygulamasında</a> formatı tek tıkla seçersin ve fatura göndermeden önce kontrol edilir.</p>
             </section>

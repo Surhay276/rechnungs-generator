@@ -160,3 +160,14 @@ details.g-sources[open] > summary { margin-bottom: .5rem; }
 .callout { padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink-2); }
 .timeline .tl-today { padding: 0; border-radius: 0; background: none; }
 .g-disclaimer { padding: 1.25rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+
+/* Inhaltsverzeichnis wieder da (Surhay 05.12.2026): schlicht, ohne Farbfläche, ab 1024 px links mitlaufend */
+.toc { padding: 0 0 .25rem; border: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); }
+.toc ol { counter-reset: tocn; }
+.toc li { counter-increment: tocn; }
+.toc a { gap: .6rem; }
+.toc a::before { content: counter(tocn) "."; min-width: 1.4rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.toc a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (min-width: 1024px) { .toc { border-bottom: 0; } }
+.g-layout .g-short { max-width: 44rem; }
+.prose > section > h3 { margin-top: 1.5rem; }

@@ -20,8 +20,9 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTENT = Path(__file__).resolve().parent / 'content'
 SITE = 'https://saldwell.com'
 SITE_DE = 'https://saldwell.de'  # deutsche Seiten laufen unter saldwell.de ohne /de/
-DATE = '2026-12-04'
-CSS_V = "7"
+PUBLISHED = '2026-12-04'
+DATE = '2026-12-05'  # zuletzt überarbeitet
+CSS_V = 9
 
 L = {
   'de': {
@@ -339,7 +340,6 @@ def build_article(m: dict, by_slug: dict) -> str:
   toc_items = [(i, n) for i, n in t]
   if faq:
     toc_items.append(('faq', c['faq']))
-  toc_items.append(('quellen', c['sources']))
   toc_html = ''.join(f'<li><a href="#{i}">{esc(n)}</a></li>' for i, n in toc_items)
   faq_html = ''
   if faq:
@@ -365,15 +365,21 @@ def build_article(m: dict, by_slug: dict) -> str:
           <p class="lead">{m['lead']}</p>
           <p class="g-meta"><span>{esc(c['stand'])}</span></p>
         </header>
-        <div class="prose g-short">
+        <div class="g-layout">
+          <nav class="toc" aria-labelledby="toc-h">
+            <h2 id="toc-h" class="toc-title">{esc(c['toc'])}</h2>
+            <ol>{toc_html}</ol>
+          </nav>
+          <div class="prose g-short">
 {body}
-          {faq_html}
-          <details class="g-sources" id="quellen">
-            <summary>{esc(c['sources'])}</summary>
-            <ol>{src}</ol>
-            <p class="hint">{esc(c['sources_note'])}</p>
-          </details>
-          <p class="g-disclaimer">{c['disclaimer']}</p>
+            {faq_html}
+            <details class="g-sources" id="quellen">
+              <summary>{esc(c['sources'])}</summary>
+              <ol>{src}</ol>
+              <p class="hint">{esc(c['sources_note'])}</p>
+            </details>
+            <p class="g-disclaimer">{c['disclaimer']}</p>
+          </div>
         </div>
       </article>
       {rel_html}
@@ -382,7 +388,7 @@ def build_article(m: dict, by_slug: dict) -> str:
   </main>'''
   ld = [{
     '@context': 'https://schema.org', '@type': 'Article', 'headline': strip_tags(m['h1']), 'description': m['description'],
-    'inLanguage': lang, 'datePublished': DATE, 'dateModified': DATE, 'url': url(m['path']),
+    'inLanguage': lang, 'datePublished': PUBLISHED, 'dateModified': DATE, 'url': url(m['path']),
     'mainEntityOfPage': {'@type': 'WebPage', '@id': url(m['path'])}, 'image': SITE + '/assets/img/og.png',
     'author': {'@type': 'Person', 'name': c['author'], 'url': SITE + '/impressum.html'}, 'publisher': publisher(),
   }, crumb_ld]
