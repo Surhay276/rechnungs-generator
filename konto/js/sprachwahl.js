@@ -129,5 +129,5 @@ export function sprachwahl(select) {
   new MutationObserver(() => { knopf.disabled = select.disabled; }).observe(select, { attributes: true, attributeFilter: ['disabled'] });
 
   aktualisiere();
-  return { aktualisiere };
+  return { aktualisiere, knopf };
 }

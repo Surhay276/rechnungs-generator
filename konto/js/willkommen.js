@@ -24,6 +24,7 @@ import { uebernimmGastDaten, uebernimmGastFirma } from './gast-uebernahme.js';
 import { speichereEinstellungen } from './firma-speichern.js';
 import { fehlendeMindestangaben, hatFirmenname, mindestangabenVollstaendig, steuerfeldTexte } from '../../shared/firma-minimum.js';
 import { isValidIBAN } from '../../shared/checks.js';
+import { bindeSteuernummerMaske } from './steuernummer-maske.js';
 import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js';
 
 const TEXTE = Object.freeze({
@@ -411,12 +412,14 @@ function leseFirma() {
   };
 }
 
+const TEXT_SPAETER = 'Du kannst sie auch später eintragen.';
+
 /** Beschriftung des Steuerfelds je nach Steuerstatus (Kleinunternehmer: nur „Steuernummer“). */
 function beschrifteSteuerfeld() {
   const t = steuerfeldTexte(zustand.klein);
   $('f-steuer-label').textContent = t.label;
   $('f-steuer').placeholder = t.platzhalter;
-  $('f-steuer-info').textContent = t.hinweis;
+  $('f-steuer-info').textContent = `${t.hinweis} ${TEXT_SPAETER}`;
 }
 
 function fuelleFirma() {
@@ -432,8 +435,12 @@ function fuelleFirma() {
 
 /** Prüft live; Fehlertexte nur bei berührten Feldern, Haken bei gültigen. @returns Anzahl Fehler */
 function pruefeFirma({ alle = false } = {}) {
-  const fehler = fehlendeMindestangaben(mitFirma(zustand.settings, leseFirma()));
   const f = formFirma();
+  // Steuernummer darf hier leer bleiben (später unter Einstellungen > Firma oder beim ersten Export).
+  // Eine eingegebene muss aber stimmen.
+  const steuerLeer = !f.elements.steuer.value.trim();
+  const fehler = fehlendeMindestangaben(mitFirma(zustand.settings, leseFirma()))
+    .filter((x) => !(steuerLeer && FELDER.steuer.includes(x.field)));
   let anzahl = 0;
   for (const [feld, pfade] of Object.entries(FELDER)) {
     const input = f.elements[feld];
@@ -450,6 +457,7 @@ function pruefeFirma({ alle = false } = {}) {
 
 function richteFirmaEin() {
   const f = formFirma();
+  bindeSteuernummerMaske(f.elements.steuer, { plz: () => f.elements.zip.value });
   f.addEventListener('input', (ev) => {
     if (ev.target.name in FELDER && ev.target.getAttribute('aria-invalid') === 'true') zustand.beruehrt.add(ev.target.name);
     // Alles passt wieder: alte Meldung "Bitte prüf …" weg

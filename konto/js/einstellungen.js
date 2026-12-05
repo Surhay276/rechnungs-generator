@@ -231,7 +231,7 @@ $('konto-sprache').addEventListener('change', async () => {
     zeigeFehler('sprache-fehler', fehlerText(err));
   } finally {
     beschaeftigt(auswahl, false);
-    $('konto-sprache-knopf')?.focus(); // gesperrte Auswahl verliert den Fokus, Tastatur bleibt an derselben Stelle
+    sprachAuswahl.knopf.focus(); // gesperrte Auswahl verliert den Fokus, Tastatur bleibt an derselben Stelle
   }
 });
 

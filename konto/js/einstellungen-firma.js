@@ -9,6 +9,7 @@ import { bestaetige } from './bewegung.js';
 import { vollstaendig } from './einrichtung-logik.js';
 import { speichereEinstellungen } from './firma-speichern.js';
 import { logoFeld } from './logo-feld.js';
+import { bindeSteuernummerMaske } from './steuernummer-maske.js';
 import { erstelleFarbrad } from './farbrad.js';
 import { istVorgabe, vorschauFarben, normalizeHex } from './farbrad-logik.js';
 import {
@@ -160,6 +161,9 @@ function markiere(name, fehler, { fokus = false } = {}) {
     erstes?.scrollIntoView({ block: 'center' });
   }
 }
+
+// Steuernummer: Schrägstriche setzt die Maske (Format nach Bundesland der PLZ)
+bindeSteuernummerMaske($('f-company-taxId'), { plz: () => $('f-company-zip')?.value ?? '' });
 
 for (const name of Object.keys(formulare)) {
   const { form, pruefe } = formulare[name];
