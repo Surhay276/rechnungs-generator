@@ -13,9 +13,10 @@
 //     ändert sich hier nichts (außer den Einstellungen, wenn das Konto schon eigene hat).
 // Was schon in der Cloud liegt (409), überlassen wir der Brücke: Sie mischt beim nächsten Öffnen
 // nach ihren Regeln (sync-logik.js mischeCloud).
+import { STORE_KEY, ermittleAenderungen, inhaltsHash } from './sync-logik.js';
 import {
-  STORE_KEY, CLOUD_KEY, ladeZustand, ermittleAenderungen, inhaltsHash,
-} from './sync-logik.js';
+  leseStore, schreibeJson, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
+} from './cloud-upload.js';
 
 // Nach 429 (Drosselung) höchstens so oft warten und weitermachen, dann den Rest der Brücke lassen
 const MAX_PAUSEN = 3;
@@ -24,35 +25,6 @@ const MAX_PAUSE_MS = 65_000;
 const istObjekt = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const hatName = (settings) => Boolean(String(settings?.company?.name ?? '').trim());
 const warteStandard = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function leseStore(storage) {
-  try {
-    const s = JSON.parse(storage.getItem(STORE_KEY));
-    return istObjekt(s) && istObjekt(s.settings) && Array.isArray(s.invoices) ? s : null;
-  } catch {
-    return null;
-  }
-}
-
-function leseGemerkt(storage, nutzer) {
-  try { return ladeZustand(storage.getItem(CLOUD_KEY), nutzer); } catch { return ladeZustand(null, nutzer); }
-}
-
-function schreibe(storage, key, wert) {
-  try { storage.setItem(key, JSON.stringify(wert)); return true; } catch { return false; }
-}
-
-/** Fehlerart einer abgelehnten Anfrage (ApiFehler oder gleich aufgebautes Objekt). */
-function art(err) {
-  const status = Number(err?.status ?? 0);
-  if (status === 429) return 'drossel';
-  if (status === 401 || status === 403) return 'abgemeldet';
-  if (status === 0 || status >= 500) return 'voruebergehend';
-  // Nur conflict/locked heißt "schon in der Cloud"; andere 409 (z. B. number_taken) sind Ablehnungen
-  if (status === 409 && (err?.code === 'conflict' || err?.code === 'locked')) return 'vorhanden';
-  if (status === 402) return 'grenze';
-  return 'abgelehnt';
-}
 
 /** Wartezeit nach 429 aus der Antwort (retryAfter in s) oder 30 s. */
 function pauseMs(err) {
@@ -81,16 +53,16 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
     imBrowser: { rechnungen: 0, kunden: 0 }, grenze: null, unterbrochen: false,
     settingsVersion: cloudFirma?.settingsVersion ?? null,
   };
-  const store = leseStore(storage);
+  const { store } = leseStore(storage);
   if (!store) return ergebnis;
   const gemerkt = leseGemerkt(storage, nutzer);
-  const merke = () => schreibe(storage, CLOUD_KEY, gemerkt);
+  const merke = () => schreibeGemerkt(storage, gemerkt);
 
   // Hat das Konto schon eigene Firmendaten, gelten die (wie beim Vorbelegen in der Einrichtung).
   // Dann bekommt die App denselben Stand, sonst schriebe die Brücke die alten Gastdaten zurück.
   if (hatName(cloudFirma?.settings)) {
     store.settings = structuredClone(cloudFirma.settings);
-    if (schreibe(storage, STORE_KEY, store)) {
+    if (schreibeJson(storage, STORE_KEY, store)) {
       gemerkt.einstellungen = { v: cloudFirma.settingsVersion ?? null, h: inhaltsHash(store.settings) };
       merke();
     }
@@ -106,13 +78,13 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
   let pausen = 0;
   fortschritt(fertig, gesamt);
 
-  /** Schickt eine Anfrage; nach 429 kurz warten und noch einmal. @returns {Promise<{ok, antwort?, err?}>} */
-  async function sende(methode, pfad, body) {
+  /** Führt einen Sendeschritt aus; nach 429 kurz warten und noch einmal. @returns {Promise<{ok, antwort?, err?}>} */
+  async function sende(senden) {
     for (;;) {
       try {
-        return { ok: true, antwort: await api(methode, pfad, body) };
+        return { ok: true, antwort: await senden() };
       } catch (err) {
-        if (art(err) === 'drossel' && pausen < MAX_PAUSEN) {
+        if (fehlerArt(err) === 'drossel' && pausen < MAX_PAUSEN) {
           pausen += 1;
           await warte(pauseMs(err));
           continue;
@@ -124,7 +96,7 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
 
   /** true = weiter, false = abbrechen (offline, abgemeldet, gedrosselt). */
   function weiterNach(err) {
-    const a2 = art(err);
+    const a2 = fehlerArt(err);
     if (a2 === 'drossel' || a2 === 'abgemeldet' || a2 === 'voruebergehend') {
       ergebnis.unterbrochen = true;
       return false;
@@ -137,12 +109,10 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
   // 1. Firmendaten (nur wenn das Konto noch keine hat)
   if (einstellungen) {
     const version = Number.isSafeInteger(cloudFirma?.settingsVersion) ? cloudFirma.settingsVersion : 0;
-    const r = await sende('PUT', '/api/firma/einstellungen', { settings: einstellungen.settings, version });
+    const r = await sende(() => sendeEinstellungen(api, gemerkt, { ...einstellungen, version }));
     if (r.ok) {
-      const v = r.antwort?.settingsVersion ?? version + 1;
-      gemerkt.einstellungen = { v, h: einstellungen.hash };
       ergebnis.einstellungen = true;
-      ergebnis.settingsVersion = v;
+      ergebnis.settingsVersion = r.antwort;
       merke();
     } else if (!weiterNach(r.err)) {
       return abschluss();
@@ -152,14 +122,13 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
 
   // 2. Kunden
   for (const k of kunden) {
-    const r = await sende('PUT', `/api/kunden/${encodeURIComponent(k.id)}`, { data: k.data });
+    const r = await sende(() => sendeKunde(api, gemerkt, k));
     if (r.ok) {
-      gemerkt.kunden[k.id] = { v: r.antwort?.version ?? 1, h: k.hash };
       ergebnis.kunden += 1;
       merke();
     } else if (!weiterNach(r.err)) {
       return abschluss();
-    } else if (art(r.err) === 'vorhanden') {
+    } else if (fehlerArt(r.err) === 'vorhanden') {
       ergebnis.schonDa += 1;
     } else {
       ergebnis.imBrowser.kunden += 1;
@@ -169,21 +138,19 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
 
   // 3. Rechnungen (Entwürfe und abgeschlossene, in der Reihenfolge im Browser)
   for (const inv of rechnungen) {
-    const r = await sende('PUT', `/api/rechnungen/${encodeURIComponent(inv.id)}`, { data: inv.data });
+    const r = await sende(() => sendeRechnung(api, gemerkt, inv));
     if (r.ok) {
-      gemerkt.rechnungen[inv.id] = { v: r.antwort?.version ?? 1, h: inv.hash, status: r.antwort?.status ?? inv.data.status };
       ergebnis.rechnungen += 1;
       merke();
     } else if (!weiterNach(r.err)) {
       return abschluss();
-    } else if (art(r.err) === 'vorhanden') {
+    } else if (fehlerArt(r.err) === 'vorhanden') {
       ergebnis.schonDa += 1;
     } else {
       ergebnis.imBrowser.rechnungen += 1;
-      if (art(r.err) === 'grenze') {
+      if (fehlerArt(r.err) === 'grenze') {
         // Wie die Brücke: beim nächsten Öffnen des Editors neuer Versuch. Hinweis gab es schon hier.
-        gemerkt.rechnungen[inv.id] = { v: null, h: inv.hash, limit: true };
-        gemerkt.hinweis[inv.id] = true;
+        merkeGrenze(gemerkt, inv);
         merke();
         const d = r.err.daten ?? {};
         ergebnis.grenze ??= {
@@ -216,5 +183,5 @@ export function merkeEinstellungen(storage, nutzer, settings, version) {
   if (!istObjekt(settings) || !nutzer) return false;
   const gemerkt = leseGemerkt(storage, nutzer);
   gemerkt.einstellungen = { v: version ?? null, h: inhaltsHash(settings) };
-  return schreibe(storage, CLOUD_KEY, gemerkt);
+  return schreibeGemerkt(storage, gemerkt);
 }

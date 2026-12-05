@@ -1,7 +1,8 @@
 // Reine Logik der Einrichtung (konto/willkommen.html), ohne DOM und ohne fetch.
 // Läuft im Browser (willkommen.js) und in Node (server/test/einrichtung-unit.test.js).
 // Speicher (localStorage) wird als Parameter übergeben, damit die Tests ihn ersetzen können.
-import { STORE_KEY, CLOUD_KEY, ladeZustand, istLeererEntwurf } from './sync-logik.js';
+import { STORE_KEY, istLeererEntwurf } from './sync-logik.js';
+import { leseStore, leseGemerkt } from './cloud-upload.js';
 
 /** Wahl "Daten aus diesem Browser übernehmen": 'ja' oder 'nein' (liest auch die Cloud-Brücke). */
 export const UEBERNAHME_KEY = 'saldwell:cloud:uebernahme';
@@ -117,21 +118,12 @@ export function mitBezahlung(settings, { iban, paymentDays }) {
 
 // ---------- Daten aus diesem Browser (Gratis-App) ----------
 
-function leseStore(storage) {
-  try {
-    const s = JSON.parse(storage.getItem(STORE_KEY));
-    return istObjekt(s) && istObjekt(s.settings) && Array.isArray(s.invoices) ? s : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Was liegt im Speicher der Gratis-App? Leere Entwürfe und Kunden ohne Namen zählen nicht.
  * @returns {{ rechnungen: number, kunden: number, firma: boolean, leer: boolean }}
  */
 export function zaehleGastDaten(storage) {
-  const s = leseStore(storage);
+  const s = leseStore(storage).store;
   if (!s) return { rechnungen: 0, kunden: 0, firma: false, leer: true };
   const rechnungen = s.invoices.filter((i) => istObjekt(i) && !istLeererEntwurf(i)).length;
   const kunden = (Array.isArray(s.customers) ? s.customers : []).filter((k) => text(k?.name)).length;
@@ -141,13 +133,12 @@ export function zaehleGastDaten(storage) {
 
 /** Einstellungen aus der Gratis-App (zum Vorbelegen), sonst null. */
 export function gastEinstellungen(storage) {
-  return leseStore(storage)?.settings ?? null;
+  return leseStore(storage).store?.settings ?? null;
 }
 
 /** Hat die Cloud-Brücke diese Person in diesem Browser schon abgeglichen? Dann ist nichts mehr zu fragen. */
 export function schonAbgeglichen(storage, userId) {
-  let z;
-  try { z = ladeZustand(storage.getItem(CLOUD_KEY), userId); } catch { return false; }
+  const z = leseGemerkt(storage, userId);
   return Object.keys(z.rechnungen).length > 0 || Object.keys(z.kunden).length > 0 || z.einstellungen !== null;
 }
 
@@ -202,7 +193,7 @@ export function merkeWahl(storage, wahl) {
  * Nur, wenn es dort einen Stand gibt.
  */
 export function einstellungenInGast(storage, settings) {
-  const s = leseStore(storage);
+  const s = leseStore(storage).store;
   if (!s || !istObjekt(settings)) return false;
   s.settings = structuredClone(settings);
   try {
