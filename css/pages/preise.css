@@ -135,7 +135,7 @@
 .cmp-price .amount { font-size: clamp(1.75rem, 1.2rem + 1.2vw, 2.25rem); }
 .cmp-note { font-size: var(--fs-micro); color: var(--muted); margin-top: .35rem; }
 .cmp .btn { width: 100%; justify-content: center; }
-.cmp-stack { display: none; }
+.cmp-mobile { display: none; }
 
 /* Tabelle */
 .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: .9375rem; }
@@ -160,7 +160,8 @@
 /* Schmal: pro Plan gestapelt (wie Kartenliste) */
 @media (max-width: 859px) {
   .cmp-table-wrap { display: none; }
-  .cmp-stack { display: grid; gap: 1.25rem; max-width: 34rem; margin-inline: auto; }
+  .cmp-mobile { display: block; max-width: 34rem; margin-inline: auto; }
+  .cmp-stack { display: grid; gap: 1.25rem; }
   .cmp-card { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--bg); }
   .cmp-card.is-main { border: 1.5px solid var(--accent); }
   .cmp-card .cmp-plan { font-size: 1.375rem; margin: 0; }
@@ -169,7 +170,7 @@
   .cmp-list { margin: 0; }
   .cmp-item { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .7rem; border-radius: var(--radius-s); }
   .cmp-item.cmp-alt { background: var(--bg-sunk); }
-  .cmp-item dt { flex: 1 1 8rem; font-size: var(--fs-small); color: var(--ink); min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+  .cmp-item dt { flex: 1 1 8rem; font-size: var(--fs-small); color: var(--ink); min-width: 0; overflow-wrap: break-word; hyphens: manual; }
   .cmp-item dd { margin: 0; flex: 0 1 auto; max-width: 55%; text-align: right; }
   .cmp-card-foot { margin-top: 1.25rem; }
 }
@@ -203,3 +204,28 @@
 }
 .cmp-info:hover + .cmp-tip, .cmp-info:focus-visible + .cmp-tip, .cmp-info[aria-expanded="true"] + .cmp-tip, .cmp-tip:hover { display: block; }
 .cmp-label.is-dismissed .cmp-tip { display: none; }
+
+/* Umbau 12/2026 nach Untitled-UI-Muster: kurze Zeilen, "i" bleibt am letzten Wort, am Handy Plan-Umschalter */
+.cmp-keep { white-space: nowrap; }
+.cmp-tip { white-space: normal; }
+.cmp-table tbody th[scope="row"] { font-size: .9375rem; }
+.cmp-head .cmp-name { margin-bottom: .75rem; }
+
+@media (max-width: 859px) {
+  /* Umschalter klebt unter dem Kopf, solange der Vergleich sichtbar ist */
+  .cmp-plan-switch { position: sticky; top: 64px; z-index: 5; margin: 0 -.5rem 1rem; padding: .5rem; background: var(--bg); }
+  .cmp-plan-switch[hidden] { display: none; }
+  .cmp-tabs { display: flex; width: 100%; }
+  .cmp-tabs label { flex: 1 1 0; }
+  .cmp-tabs label > span { width: 100%; padding-inline: .5rem; }
+  .cmp-stack[data-show="free"] .cmp-card:not([data-plan="free"]),
+  .cmp-stack[data-show="plus"] .cmp-card:not([data-plan="plus"]),
+  .cmp-stack[data-show="pro"] .cmp-card:not([data-plan="pro"]) { display: none; }
+  .cmp-card-head .cmp-name { margin-bottom: .75rem; }
+  .cmp-item { min-height: 44px; }
+  .cmp-item.is-off dt { color: var(--muted); }
+  .cmp-item dd { white-space: nowrap; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 859px) {
+  .cmp-stack[data-show] .cmp-card { animation: pr-in 220ms var(--ease-out); }
+}

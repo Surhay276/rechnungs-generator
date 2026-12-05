@@ -34,9 +34,11 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     const html = read(cfg.path);
     assert.ok(html.includes(`<span class="save">${cfg.save}</span>`), 'Umschalter nennt bis zu 4 Monate gratis');
     assert.ok(html.includes(`<span class="per">${cfg.vat}</span>`), 'Preise als inkl. USt. gekennzeichnet');
-    for (const name of ['period', 'period-cmp']) {
-      assert.ok(html.indexOf(`name="${name}" value="yearly"`) < html.indexOf(`name="${name}" value="monthly"`), `${name}: jährlich steht vor monatlich`);
-    }
+    assert.ok(html.indexOf('name="period" value="yearly"') < html.indexOf('name="period" value="monthly"'), 'jährlich steht vor monatlich');
+    assert.ok(!html.includes('name="period-cmp"'), 'nur ein Abrechnungs-Umschalter (oben)');
+    // Plan-Umschalter für schmale Bildschirme: Free, Plus, Pro, Plus vorgewählt
+    assert.deepEqual([...html.matchAll(/name="cmp-plan" value="(\w+)"/g)].map((m) => m[1]), ['free', 'plus', 'pro']);
+    assert.match(html, /name="cmp-plan" value="plus" checked/);
     assert.doesNotMatch(html, /class="(?:amount|cur|anchor) mono"/, 'Preise ohne mono wie auf der Startseite');
     assert.ok(!html.includes(cfg.b2b), 'kein Hinweis "nur für Unternehmen" mehr');
     assert.ok(!html.includes('pr-save-hint'), 'Spar-Satz über den Karten entfernt');
@@ -116,11 +118,16 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'yearly');
       assert.equal(await page.getAttribute('#plan-plus-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=yearly`);
       assert.ok(await page.locator('[data-founder-count]').isVisible(), `${lang}: Zähler sichtbar`);
-      // Vergleichstabelle: eigener Umschalter, bleibt mit dem oberen synchron
-      await page.locator('input[name="period-cmp"][value="monthly"]').check();
-      assert.equal(await page.getAttribute('.pr-hero', 'data-period'), 'monthly', `${lang}: Umschalter synchron`);
-      assert.ok(await page.locator('input[name="period"][value="monthly"]').isChecked());
+      // Vergleich folgt dem oberen Umschalter
+      await page.locator('input[name="period"][value="monthly"]').check();
+      assert.equal(await page.getAttribute('#vergleich', 'data-period'), 'monthly', `${lang}: Vergleich folgt dem Umschalter`);
       assert.equal(await page.locator('#vergleich .cmp-table a[data-waitlist]').first().getAttribute('href'), `${cfg.waitlist}?plan=plus&billing=monthly`);
+      // Handy: Plan-Umschalter zeigt genau einen Plan, Standard Plus
+      assert.ok(await page.locator('[data-plan-switch]').isVisible(), `${lang}: Plan-Umschalter sichtbar`);
+      const shown = () => page.locator('#vergleich .cmp-card:visible').evaluateAll((els) => els.map((el) => el.dataset.plan));
+      assert.deepEqual(await shown(), ['plus']);
+      await page.locator('input[name="cmp-plan"][value="pro"]').check();
+      assert.deepEqual(await shown(), ['pro']);
       assert.equal(await page.locator('#vergleich .cmp-table tbody tr.cmp-row').count(), 20, `${lang}: 20 Funktionszeilen`);
       // "i": Antippen öffnet die Erklärung, Esc schließt sie
       const info = page.locator('#vergleich [data-info]:visible').first();
@@ -137,7 +144,8 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
     assert.ok(await nojs.page.getByText('8,99 €', { exact: true }).first().isVisible());
     assert.ok(await nojs.page.getByText('5,99 €', { exact: true }).first().isVisible());
     assert.ok(!(await nojs.page.locator('[data-period-switch]').first().isVisible()));
-    assert.ok(!(await nojs.page.locator('[data-period-switch]').last().isVisible()));
+    assert.ok(!(await nojs.page.locator('[data-plan-switch]').isVisible()));
+    assert.equal(await nojs.page.locator('#vergleich .cmp-card:visible').count(), 3, 'ohne JS alle Pläne untereinander');
     await nojs.ctx.close();
     // Zähler bei genau einer Anmeldung: Einzahl
     for (const [lang, cfg] of Object.entries(PAGES)) {
