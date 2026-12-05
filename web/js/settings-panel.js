@@ -5,12 +5,12 @@
  */
 import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
-} from '../../shared/invoice.js?v=44';
-import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=44';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=44';
-import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=44';
-import { applyDesign } from './preview.js?v=44';
-import { exportBackup, importBackup } from './export.js?v=44';
+} from '../../shared/invoice.js?v=45';
+import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=45';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=45';
+import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=45';
+import { applyDesign } from './preview.js?v=45';
+import { exportBackup, importBackup } from './export.js?v=45';
 
 /**
  * @param app  Rückrufe in die Hauptansicht: update, renderItems, renderBankSummary, renderFieldErrors, touch,
