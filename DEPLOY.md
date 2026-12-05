@@ -99,9 +99,31 @@ Alternativ **per SSH** nach jedem Deploy, der neue Migrationen enthält:
 
 Nicht als Build-Befehl eintragen: Der Build läuft in einer eigenen Umgebung, und ein Fehler beim Build soll nie halb migrierte Daten hinterlassen.
 
-## Produktion (später)
+## Produktion mit Kontopflicht
 
-Gleiche Schritte wie oben, aber mit eigener Website (z. B. app.saldwell.com), Branch `main`, eigener Datenbank und eigenen Zugangsdaten. PR-Vorschauen für die Produktion ausschalten. Vor jedem Produktions-Deploy: Datenbank-Sicherung in hPanel anlegen.
+Ziel: Rechnungen gibt es nur noch mit Konto. Heute laufen Konten nur auf test.saldwell.com, unter saldwell.com/app/ liegt die alte statische Gratis-App (Daten nur im localStorage von saldwell.com). Für den Livegang:
+
+1. **Eigene Node.js-Website `app.saldwell.com`** in hPanel anlegen (Web App, wie bei der Test-Umgebung oben), Branch `main`, Einstiegsdatei `server/index.js`, Node 22, kein Build-Befehl. PR-Vorschauen ausschalten.
+   Warum eine Subdomain statt `saldwell.com/app/`: saldwell.com ist eine statische Website aus einem anderen Branch. Eine Node.js-App ist bei Hostinger immer eine eigene Website mit eigener Domain, ein Unterordner einer statischen Seite geht nicht. Der Server erwartet außerdem, unter `/` zu laufen (`/konto/`, `/api/`, `/shared/`), Cookies und CSRF-Prüfung hängen an genau einer Herkunft (`APP_ORIGIN`), und Website und App lassen sich getrennt deployen und zurückrollen.
+2. **Eigene Produktions-Datenbank** mit eigenem Benutzer und starkem Passwort (nicht die Test-DB, nie `u351395996_surhay_admin`). Vor jedem Deploy mit Migrationen eine Sicherung in hPanel anlegen.
+3. **Umgebungsvariablen** (nur Namen, Werte nur in hPanel; Bedeutung siehe Tabelle oben):
+   - Pflicht: `NODE_ENV=production`, `APP_ENV=production` (nur hier, sonst sperrt der Server Suchmaschinen), `APP_ORIGIN=https://app.saldwell.com`, `DB_HOST=127.0.0.1`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   - E-Mail: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, optional `SMTP_SECURE`. Ohne `SMTP_HOST` kommen keine Bestätigungsmails an, dann kann sich niemand registrieren.
+   - Migrationen: `DB_MIGRATE_ON_START=1` (oder per SSH, siehe unten)
+   - Optional: `PORT`, `HOST`, `DB_POOL_SIZE`, `DB_SSL`, `DB_ALLOW_PUBLIC_KEY_RETRIEVAL`, `ZEITPLAN_TOKEN` (Cron von außen für `POST /api/intern/zeitplan`), `ZEITPLAN_AUS`, `TARIFE_DURCHSETZEN` (siehe Tarife unten)
+4. **Migrationen** ausführen (`DB_MIGRATE_ON_START=1` oder `npm run db:migrate`), danach Restart.
+5. **Mail-Absender**: Postfach `kontakt@saldwell.com` in hPanel prüfen, `MAIL_FROM` passend zum Postfach. SPF, DKIM und DMARC für saldwell.com in der DNS-Zone prüfen, sonst landen Bestätigungsmails im Spam. Danach ein echtes Testkonto registrieren, bestätigen, abmelden, Passwort zurücksetzen.
+6. **saldwell.com/app/ durch die Umzugsseite ersetzen**, erst wenn app.saldwell.com läuft:
+   `APP_URL=https://app.saldwell.com npm run build:umzug` (oder `node scripts/build-umzug.mjs`) baut `dist-umzug/`. Den Inhalt im Website-Branch unter `app/` ablegen (alten Inhalt von `app/` vorher ersetzen) und veröffentlichen.
+   Die Seite liest den localStorage von saldwell.com (dieselbe Herkunft wie die alte App). Liegen dort Rechnungen, Kunden oder Firmendaten, bietet sie „Sicherung herunterladen“ an: dieselbe JSON-Datei wie Einstellungen, Sicherung in der alten App (samt PDF-Originalen aus der IndexedDB; über 20 MB zwei Dateien, eine fürs Konto ohne Originale). Danach führt sie zur Registrierung, und im Konto liest Einstellungen, Daten mitbringen die Datei ein. Ohne Daten leitet sie direkt zur Registrierung weiter. Die Daten im Browser löscht sie nicht.
+   Achtung: Free darf höchstens 100 Rechnungen importieren (`importRechnungen` in `server/daten/grenze.js`). Wer mehr hat, bekommt 402. Vor dem Umzug entscheiden, ob die Grenze für Umzügler höher sein soll.
+7. **Website-CTAs** auf saldwell.com (Website-Branch): alle Links „App öffnen“, „Kostenlos starten“ und Ähnliches auf `https://app.saldwell.com/konto/registrieren.html` bzw. `/konto/anmelden.html` umstellen, Texte von „ohne Anmeldung“ auf „kostenloses Konto“ ändern. Die Upgrade-Links des Servers zeigen auf `https://saldwell.de/preise/` (`UPGRADE_URL` in `server/plus/tarif.js` und `server/import/index.js`): prüfen, ob diese Seite existiert, sonst auf saldwell.com umstellen.
+8. **Prüfen**: `https://app.saldwell.com/` ohne Sitzung führt zur Anmeldung, `robots.txt` erlaubt Indexierung, Registrierung mit Bestätigungsmail, Umzug mit einer echten Sicherung aus saldwell.com/app/.
+
+### Tarife (Stand heute)
+
+Es gibt noch keine Bezahlung und kein Abo (Stripe ist für Phase H vorgesehen, siehe `server/plus/tarif.js`). Der Tarif steht in der Spalte `companies.plan` (`free`, `plus`, `pro`, Standard `free`, Migration `002_konto_daten.sql`) und wird heute nur von Hand in der Datenbank gesetzt (z. B. phpMyAdmin in hPanel: `UPDATE companies SET plan = 'plus' WHERE id = …`). Es gibt keine Admin-Oberfläche und keine API dafür.
+Die Grenzen je Tarif (`server/daten/grenze.js`: abgeschlossene Rechnungen im Monat, Entwürfe, Kunden, Importe) gelten immer. Die Plus- und Pro-Funktionen (Erinnerungen, Angebote, Serien, Team, DATEV, Mahnungen) sind dagegen für alle offen, solange `TARIFE_DURCHSETZEN` nicht `1` ist.
 
 ## Rückweg (Rollback)
 
