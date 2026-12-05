@@ -179,7 +179,9 @@ API (nur angemeldet mit bestätigter E-Mail): `GET /api/konto/einrichtung` liefe
 
 Tests: `tests/onboarding.test.js`, `firma-minimum.test.js`, `fehlende-angaben.test.js`, `feld-meldung.test.js`; `server/test/einrichtung-unit.test.js`, `einrichtung-db.test.js`, `gast-uebernahme-unit.test.js`, `gast-uebernahme-db.test.js`, `cloud-upload.test.js`.
 
-Ende-zu-Ende-Prüfung aller drei Wege (Gast-Willkommen, fehlende Angaben beim Export, Konto mit Übernahme und Dashboard) gegen einen lokal gestarteten Server mit Playwright/Chromium: `DB_HOST=127.0.0.1 DB_USER=… DB_PASSWORD=… DB_NAME=saldwell_test npm run test:e2e` (`scripts/e2e-onboarding.mjs`).
+Auf dem Server gibt es Rechnungen nur noch mit Konto: `/` und `/index.html` (auch mit Query wie `/?neu=rechnung`) leiten ohne gültige Sitzung mit 302 nach `/konto/anmelden.html` um, eine Query kommt als `?weiter=` mit (`server/konto-seiten.js`). Konto-Seiten und Dateien der App bleiben öffentlich.
+
+Ende-zu-Ende-Prüfung (ohne Konto: Umleitung zur Anmeldung; Konto mit Übernahme und Dashboard) gegen einen lokal gestarteten Server mit Playwright/Chromium: `DB_HOST=127.0.0.1 DB_USER=… DB_PASSWORD=… DB_NAME=saldwell_test npm run test:e2e` (`scripts/e2e-onboarding.mjs`).
 Die Datenbank muss „test“ im Namen tragen, Migrationen laufen automatisch, angelegte Nutzer und Firmen werden danach gelöscht.
 Bei Fehlern: Exit-Code 1 und Bildschirmfotos in einem Temp-Ordner (Pfad steht in der Ausgabe).
 

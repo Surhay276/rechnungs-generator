@@ -55,7 +55,7 @@ test('CSP-Header ist identisch mit der Meta-Zeile in web/index.html', async () =
   const m = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
   assert.ok(m, 'CSP-Meta-Zeile fehlt in web/index.html');
   assert.equal(CSP, m[1]);
-  const res = await app.inject('/');
+  const res = await app.inject({ url: '/', headers: { cookie: 'sw_sitzung=test' } });
   assert.equal(res.headers['content-security-policy'], m[1]);
 });
 
@@ -76,12 +76,22 @@ test('Sicherheits-Header gesetzt, HSTS nur in Produktion', async () => {
   }
 });
 
-test('GET / liefert web/index.html (no-cache), auf dem Server nur ergänzt um die Cloud-Brücke', async () => {
+test('GET / ohne Sitzung leitet zur Anmeldung um (Rechnungen nur mit Konto)', async () => {
   const res = await app.inject('/');
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/konto/anmelden.html');
+  assert.equal(res.headers['cache-control'], 'no-store');
+  const query = await app.inject('/?neu=rechnung');
+  assert.equal(query.headers.location, '/konto/anmelden.html?weiter=%2F%3Fneu%3Drechnung');
+});
+
+test('GET / mit Sitzung liefert web/index.html (no-cache), auf dem Server nur ergänzt um die Cloud-Brücke', async () => {
+  const res = await app.inject({ url: '/', headers: { cookie: 'sw_sitzung=test' } });
   assert.equal(res.statusCode, 200);
   assert.match(res.headers['content-type'], /^text\/html/);
   const brueckenZeile = '  <script type="module" src="/konto/js/cloud-bruecke.js"></script>\n';
-  assert.equal(res.body.replace(brueckenZeile, ''), readFileSync(join(WEB, 'index.html'), 'utf8'));
+  const sitzungsZeile = '  <meta name="saldwell-sitzung" content="1">\n';
+  assert.equal(res.body.replace(sitzungsZeile + brueckenZeile, ''), readFileSync(join(WEB, 'index.html'), 'utf8'));
   assert.equal(res.body.split(brueckenZeile).length, 2);
   assert.equal(res.headers['cache-control'], 'no-cache');
 });
@@ -175,7 +185,7 @@ test('Nicht-Produktion: X-Robots-Tag auf allen Antworten und robots.txt sperrt a
 test('Produktion (APP_ENV=production): kein X-Robots-Tag, keine robots.txt-Sperre', async () => {
   const p = await buildApp({ logger: false, production: true, noindex: false });
   try {
-    const res = await p.inject('/');
+    const res = await p.inject({ url: '/', headers: { cookie: 'sw_sitzung=test' } });
     assert.equal(res.statusCode, 200);
     assert.equal(res.headers['x-robots-tag'], undefined);
     const r = await p.inject('/robots.txt');
