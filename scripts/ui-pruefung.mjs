@@ -9,9 +9,11 @@
 //
 // Aufruf: Server starten (z. B. PORT=3104 npm start), dann
 //   node scripts/ui-pruefung.mjs [--url http://127.0.0.1:3104/] [--json bericht.json] [--details]
+// Die App läuft nur mit Konto: die Seite braucht eine Sitzung (sonst leitet der Server zur Anmeldung um).
 // Braucht Playwright (nur zum Prüfen, kein Teil der App).
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -34,17 +36,16 @@ const ZUSTAENDE = {
     await beispiel(p);
     if (await p.isVisible('.tab[data-view="preview"]')) await p.click('.tab[data-view="preview"]');
   },
-  einstellungen: async (p) => { await beispiel(p); await p.click('#open-settings'); await p.waitForTimeout(350); },
   archiv: async (p) => { await beispiel(p); await p.click('#open-archive'); await p.waitForTimeout(350); },
 };
 
+/** Beispieldaten (shared/samples.mjs) als Speicherstand setzen und neu laden: die App ergänzt den Rest beim Laden. */
 async function beispiel(p) {
-  await p.click('#open-settings');
-  await p.click('#load-demo');
-  await p.waitForTimeout(100);
-  if (await p.isVisible('#confirm-ok')) await p.click('#confirm-ok');
-  await p.keyboard.press('Escape');
-  await p.waitForTimeout(300);
+  const heute = new Date().toISOString().slice(0, 10);
+  const rechnung = { ...sampleInvoice(heute), id: 'beispiel', number: '', serviceFrom: `${heute.slice(0, 8)}01`, serviceTo: heute, prepayments: [], updatedAt: Date.now() };
+  const stand = { settings: sampleSettings(), customers: [{ ...rechnung.customer }], invoices: [rechnung], currentId: rechnung.id };
+  await p.evaluate((roh) => localStorage.setItem('rechnungen:v3', roh), JSON.stringify(stand));
+  await p.reload({ waitUntil: 'networkidle' });
 }
 
 // Läuft im Browser: sammelt alle Befunde für den aktuellen Zustand

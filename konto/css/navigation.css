@@ -251,14 +251,56 @@
   .k-seite--nav { padding: 0 !important; }
 }
 
-/* Cloud-Backup klein (Seitenleiste unten, am Handy oben im Blatt „Mehr“) */
-.k-nav-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; transition: border-color var(--dauer-kurz) var(--kurve-raus); }
-.k-nav-mini:hover { border-color: var(--border-strong); }
+/* Tarif-Karte (Seitenleiste unten): Cloud-Backup mit Tarif-Chip, Nutzung und Balken. Darunter für Free und Plus
+   ein ruhiger Upgrade-Link mit kleinem X (14 Tage aus). Regeln: konto/js/upgrade-logik.js */
+.k-tarif-karte { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-lg); transition: border-color var(--dauer-kurz) var(--kurve-raus); }
+.k-tarif-karte:hover { border-color: var(--border-strong); }
+.k-nav-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: var(--radius-lg); color: var(--text); text-decoration: none; }
 .k-nav-mini:focus-visible { outline: none; box-shadow: var(--ring); }
+.k-nav-mini-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .k-nav-mini-titel { font-size: 13px; font-weight: 600; }
 .k-nav-mini-zahl { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .k-nav-mini-balken { display: block; height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .k-nav-mini-fuellung { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+
+/* Tarif-Chip: Free neutral, Plus und Pro in der Markenfarbe (wie der Plan-Hinweis im Kopf) */
+.k-tarif-chip { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 99px; background: var(--surface-2); color: var(--text-2); font-size: 11px; font-weight: 600; line-height: 1; letter-spacing: .01em; white-space: nowrap; }
+.k-tarif-chip[data-tarif="plus"], .k-tarif-chip[data-tarif="pro"] { background: var(--primary-soft); color: var(--primary); }
+
+.k-tarif-upgrade { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0 4px 4px 12px; }
+.k-tarif-upgrade[hidden] { display: none; }
+.k-tarif-karte .k-tarif-upgrade { padding-top: 6px; border-top: 1px solid var(--border); margin-top: -2px; }
+.k-tarif-link { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: var(--radius-sm); }
+.k-tarif-link:hover { text-decoration: underline; }
+.k-tarif-link:focus-visible, .k-tarif-zu:focus-visible { outline: none; box-shadow: var(--ring); }
+.k-tarif-link--dezent { color: var(--text-3); font-weight: 500; }
+.k-tarif-pfeil { width: 14px; height: 14px; }
+.k-tarif-zu { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-3); cursor: pointer; }
+.k-tarif-zu:hover { background: var(--surface-2); color: var(--text-2); }
+.k-tarif-zu .k-ikon { width: 16px; height: 16px; }
+
+/* Blatt „Mehr“ (Handy): dieselbe Aussage knapp über dem Abmelden */
+.k-nav-blatt-tarif { margin: 4px 12px 0; padding: 12px 0 4px; border-top: 1px solid var(--border); }
+.k-nav-blatt-tarif[hidden] { display: none; }
+.k-tarif-zeile-text { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.k-tarif-zeile .k-tarif-upgrade { margin: 4px 0 0; }
+@media (pointer: coarse) {
+  .k-tarif-link { min-height: 44px; }
+  .k-tarif-zu { width: 44px; height: 44px; }
+}
+
+/* Gesperrte Funktion (Kasten .r-plan, geschmückt von upgrade-ui.js): ruhige Erklärung mit einem Knopf statt Fehler */
+.r-plan.k-sperre { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-2); font-size: 14px; }
+.r-plan.k-sperre[hidden] { display: none; }
+.k-sperre-zeichen { grid-row: span 2; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); }
+.k-sperre-zeichen .k-ikon { width: 16px; height: 16px; }
+.k-sperre > .k-tarif-chip { justify-self: start; }
+.k-sperre .k-sperre-text { grid-column: 2; margin: 0; }
+.k-sperre .k-sperre-knopf { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; }
+@media (max-width: 520px) {
+  .r-plan.k-sperre { grid-template-columns: auto 1fr; }
+  .k-sperre .k-sperre-knopf { grid-column: 1 / -1; grid-row: auto; justify-self: start; margin-top: 4px; }
+}
 
 /* ---------- Seitenwechsel ohne Flackern ---------- */
 /* Platzhalter, solange nav#k-nav noch leer ist (navigation.js läuft als Modul erst nach dem Seiten-Skript).

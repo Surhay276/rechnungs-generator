@@ -1,19 +1,19 @@
 /**
  * Dokumente erzeugen und ausliefern: PDF/A-3 mit eingebetteter E-Rechnung (ZUGFeRD), XRechnung, Sicherung.
  */
-import { toCII, toXRechnung } from '../../shared/invoice.js?v=50';
-import { buildInvoiceView } from '../../shared/view.js?v=50';
-import { el, toast, downloadBlob } from './ui.js?v=50';
-import { saveOriginal, getOriginal, allOriginals, verifyOriginal } from './originals.js?v=50';
-import { state, invSettings, totalsOf, design, validationContext, normalize } from './store.js?v=50';
-import { istMobil, istInAppBrowser, ausgabeWeg } from './geraet.js?v=50';
+import { toCII, toXRechnung } from '../../shared/invoice.js?v=51';
+import { buildInvoiceView } from '../../shared/view.js?v=51';
+import { el, toast, downloadBlob } from './ui.js?v=51';
+import { saveOriginal, getOriginal, verifyOriginal } from './originals.js?v=51';
+import { state, invSettings, totalsOf, design, validationContext } from './store.js?v=51';
+import { istMobil, istInAppBrowser, ausgabeWeg } from './geraet.js?v=51';
 
 
 // ---------- Ressourcen fürs PDF ----------
 let assets = null;
 /** Schriften (Inter, ca. 24 KB je Schnitt) und sRGB-Farbprofil einmalig laden. */
 function loadAssets() {
-  const get = (url) => fetch(`${url}?v=50`).then((r) => {
+  const get = (url) => fetch(`${url}?v=51`).then((r) => {
     if (!r.ok) throw new Error(`${url} nicht gefunden`);
     return r.arrayBuffer();
   });
@@ -67,7 +67,7 @@ export function viewOf(inv) {
  * @returns { pdf, pdfName, xml, xmlName, zugferd: boolean }
  */
 export async function buildDocuments(inv, s = invSettings(inv)) {
-  const { createInvoicePdf } = await import('../../shared/invoice-pdf.js?v=50');
+  const { createInvoicePdf } = await import('../../shared/invoice-pdf.js?v=51');
   const view = buildInvoiceView(inv, s, totalsOf(inv), design(s));
   const context = validationContext();
   let embedded = null;
@@ -156,51 +156,4 @@ export function deliverPdf(bytes, name, tab = null, note = '', { leise = false }
 export function deliverXml(xml, name) {
   downloadBlob(new Blob([xml], { type: 'application/xml' }), name);
   toast('E-Rechnung (XRechnung 3.0) heruntergeladen');
-}
-
-// ---------- Sicherung ----------
-const toBase64 = (bytes) => {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-};
-const fromBase64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-
-/** Komplette Sicherung als JSON-Datei: inklusive der Originale abgeschlossener Rechnungen. */
-export async function exportBackup() {
-  let originals = [];
-  try { originals = await allOriginals(); } catch { /* ohne IndexedDB nur die Daten */ }
-  const data = {
-    app: 'rechnungs-generator',
-    format: 1,
-    exportedAt: new Date().toISOString(),
-    store: state.store,
-    originals: originals.map((o) => ({ ...o, pdf: o.pdf ? toBase64(o.pdf) : null })),
-  };
-  const date = new Date().toISOString().slice(0, 10);
-  downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), `rechnungen-sicherung-${date}.json`);
-  return { invoices: state.store.invoices.length, originals: originals.length };
-}
-
-/**
- * Liest eine Sicherung ein. Abgeschlossene Rechnungen, die es nur hier gibt, bleiben erhalten:
- * eine Sicherung kann also nichts Ausgestelltes überschreiben oder löschen.
- */
-export async function importBackup(file) {
-  let data;
-  try { data = JSON.parse(await file.text()); } catch { throw new Error('Die Datei ist keine gültige Sicherung.'); }
-  if (data?.app !== 'rechnungs-generator' || !data.store?.settings || !Array.isArray(data.store.invoices)) throw new Error('Die Datei ist keine Sicherung des Rechnungsgenerators.');
-  const incoming = normalize(structuredClone(data.store));
-  const incomingIds = new Set(incoming.invoices.map((i) => i.id));
-  const keep = state.store.invoices.filter((i) => i.status === 'erstellt' && !incomingIds.has(i.id));
-  // Abgeschlossene Rechnungen gewinnen gegen Entwürfe mit derselben ID
-  incoming.invoices = incoming.invoices.map((inv) => {
-    const local = state.store.invoices.find((i) => i.id === inv.id);
-    return local?.status === 'erstellt' ? local : inv;
-  });
-  incoming.invoices.push(...keep);
-  for (const o of data.originals ?? []) {
-    try { await saveOriginal({ ...o, pdf: o.pdf ? fromBase64(o.pdf) : undefined }); } catch { /* ohne IndexedDB */ }
-  }
-  return { store: incoming, kept: keep.length };
 }

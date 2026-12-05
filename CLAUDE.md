@@ -10,12 +10,13 @@ und den **Server** (Fastify + MySQL) für Konten. Node 22, `"type": "module"`.
 
 | Ordner | Inhalt |
 |---|---|
-| `web/` | Oberfläche der Gratis-App: `index.html`, `404.html`, `version.json`, `css/`, `fonts/`, `docs/` (Bilder), `js/` mit DOM-/UI-Modulen (app, boot, ui, preview, export, settings-panel, archive-panel, address, store, originals) |
+| `web/` | Oberfläche der Gratis-App: `index.html`, `404.html`, `version.json`, `css/`, `fonts/`, `docs/` (Bilder), `js/` mit DOM-/UI-Modulen (app, boot, ui, preview, export, konto-wege, archive-panel, address, store, originals) |
 | `shared/` | Reine Logik ohne DOM, läuft im Browser und in Node: money, tax, calc, invoice, einvoice, pdf, invoice-pdf, view, validate, checks, girocode, dates, numbering, color, fx, lock, samples, firma-minimum (Mindestangaben fürs Onboarding), speicher-schluessel (localStorage-Schlüssel), `vendor/` (QR), `assets/`, `fonts/` |
 | `server/` | Fastify-App (`index.js` Einstieg, `app.js`, `config.js` liest nur Umgebungsvariablen), Tests in `server/test/` |
 | `server/auth/`, `server/mail/`, `server/daten/`, `server/import/` | Phase D: Konto (Sitzungen, scrypt, CSRF), E-Mail (nodemailer, Vorlagen DE/EN/TR), Cloud-Daten mit Free-Grenze, Umzug (Sicherung, Kunden-CSV aus sevdesk/Lexware). `server/lib/` mit IDs und Fehlern |
 | `server/firmen/`, `server/team/`, `server/datev/`, `server/mahnung/` | Phase G (Pro): aktive Firma und Rollen-Hook (Steuerberater nur lesend), Team-Einladungen, DATEV-Export, Mahnstufen mit Verzugszinsen. Vertrag: `server/pro/README.md`. Basiszinssatz in `server/mahnung/zinsen.js` jeweils zum 1.1. und 1.7. nachtragen |
 | `konto/` | Konto-Seiten unter `/konto/` (nur Server, nicht Teil der Gratis-App). `server/konto-seiten.js` fügt beim Ausliefern von `/` die Cloud-Brücke (`konto/js/cloud-bruecke.js`) ein; `web/index.html` bleibt unverändert. Konto-HTML/JS/CSS versioniert `server/konto-assets.js` beim Ausliefern (Hash als `?v=`, modulepreload, Brotli): in `konto/` nie `?v=` von Hand setzen, relative Imports einfach als `./x.js` schreiben. Messung: `scripts/messe-konto.mjs` |
+| `umzug/` | Umzugsseite, die nach dem Wechsel zur Konto-App statt der alten Gratis-App unter saldwell.com/app/ liegt: sichert den localStorage im Format der App-Sicherung und führt zur Registrierung. Bauen mit `APP_URL=… npm run build:umzug` (nach `dist-umzug/`), siehe `DEPLOY.md` |
 | `server/db/` | Datenbank: Verbindung (`pool.js`), `migrations/`, Runner, Tests in `server/db/test/` |
 | `tests/` | Unit-Tests mit `node:test` für App und Shared-Logik, `fixtures/` (u. a. Referenz-Hashes der Gratis-App) |
 | `scripts/` | Beispiele, KoSIT-/veraPDF-Auswertung, Versionsnummer, `build-static.mjs`, `check-app-unchanged.mjs` |
@@ -68,10 +69,8 @@ node scripts/check-verapdf.mjs verapdf.txt "$(ls zugferd-out/zugferd/*.pdf | wc 
 - `package.json` nur bewusst ändern; der Browser-Teil bekommt keine Abhängigkeiten.
 - Deploy des Servers: siehe `DEPLOY.md`.
 
-## Gratis-App auf saldwell.com/app aktualisieren
+## saldwell.com/app (seit Kontopflicht)
 
-1. `npm run build:static` erzeugt `dist/` = Inhalt von `web/` plus `shared/` als `dist/shared/`; `../../shared/` in `dist/js/*.js` wird zu `../shared/`.
-2. `npm run check:app` muss grün sein.
-3. Inhalt von `dist/` in den Website-Branch `claude/project-thread-tkxmhf` unter `app/` kopieren (alten Inhalt von `app/` vorher ersetzen).
-4. Dort in `app/index.html` die Adressen anpassen: `canonical`, `og:url`, `og:image`, `og:image:secure_url`, `twitter:image` und `image_src` zeigen auf `https://surhay276.github.io/rechnungs-generator/…` und müssen auf `https://saldwell.com/app/…` umgestellt werden.
-5. Lokal prüfen (z. B. statischen Server im Website-Ordner starten, `/app/` öffnen, PDF und XML exportieren), dann über den Website-Branch veröffentlichen.
+Rechnungen gibt es nur noch mit Konto. Die App aus `web/` läuft nur über den Server (ohne Sitzung leitet `/` zur Anmeldung um).
+`npm run build:static` nicht mehr nach saldwell.com/app/ kopieren: ohne Server wäre das ein Editor ohne Konto und ohne Einstellungen.
+Bis die Konto-App in Produktion läuft, bleibt dort die alte Kopie. Danach ersetzt die Umzugsseite (`npm run build:umzug`) den Ordner `app/` im Website-Branch, siehe „Produktion mit Kontopflicht“ in `DEPLOY.md`.

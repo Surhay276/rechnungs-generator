@@ -1,4 +1,5 @@
 // Angemeldete, die die App-Adresse öffnen, landen direkt in der Übersicht (server/konto-seiten.js).
+// Ohne gültige Sitzung geht es zur Anmeldung (Rechnungen nur noch mit Konto).
 // Mit echter Sitzung gegen die Test-Datenbank. Läuft nur, wenn DB_HOST gesetzt ist und DB_NAME "test" enthält.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,27 +87,38 @@ dbTest('Link innerhalb von Saldwell (Sec-Fetch-Site same-origin): keine Umleitun
   assert.ok(res.body.includes(SITZUNG_ZEILE));
 });
 
-dbTest('ohne, mit unbekannter oder abgelaufener Sitzung: Gast-Start, kein Sitzungs-Hinweis', async () => {
-  const ohne = await get('/');
-  assert.equal(ohne.statusCode, 200);
-  assert.ok(!ohne.body.includes(SITZUNG_ZEILE));
+dbTest('ohne, mit unbekannter oder abgelaufener Sitzung: Umleitung zur Anmeldung, Query als ?weiter=', async () => {
+  const zurAnmeldung = (res, ort = '/konto/anmelden.html') => {
+    assert.equal(res.statusCode, 302);
+    assert.equal(res.headers.location, ort);
+    assert.equal(res.headers['cache-control'], 'no-store');
+    assert.match(String(res.headers.vary ?? ''), /cookie/i);
+  };
+  zurAnmeldung(await get('/'));
+  zurAnmeldung(await get('/?neu=rechnung'), '/konto/anmelden.html?weiter=%2F%3Fneu%3Drechnung');
 
   const unbekannt = await get('/', { cookie: 'sw_sitzung=gibt-es-nicht-1234567890abcdef' });
-  assert.equal(unbekannt.statusCode, 200);
-  assert.ok(!unbekannt.body.includes(SITZUNG_ZEILE));
+  zurAnmeldung(unbekannt);
   assert.match(String(unbekannt.headers['set-cookie'] ?? ''), /^sw_sitzung=; /); // Cookie wird gelöscht
 
   const { token, cookie } = await neueSitzung();
   await pool.query('UPDATE sessions SET expires_at = ? WHERE id = ?', [new Date(Date.now() - 1000), sha256(token)]);
-  const abgelaufen = await get('/', { cookie });
-  assert.equal(abgelaufen.statusCode, 200);
-  assert.ok(!abgelaufen.body.includes(SITZUNG_ZEILE));
+  zurAnmeldung(await get('/?rechnung=abc', { cookie }), '/konto/anmelden.html?weiter=%2F%3Frechnung%3Dabc');
 });
 
-dbTest('nur GET: HEAD und andere Dateien bleiben unberührt', async () => {
+dbTest('Konto-Seiten bleiben ohne Sitzung erreichbar', async () => {
+  for (const url of ['/konto/anmelden.html', '/konto/registrieren.html', '/konto/bestaetigen.html', '/konto/passwort-vergessen.html']) {
+    const res = await get(url);
+    assert.equal(res.statusCode, 200, url);
+  }
+});
+
+dbTest('Übersicht nur bei GET: HEAD mit Cookie liefert die App, ohne Cookie geht es zur Anmeldung', async () => {
   const { cookie } = await neueSitzung();
   const kopf = await app.inject({ method: 'HEAD', url: '/', headers: { cookie } });
   assert.equal(kopf.statusCode, 200);
+  const gast = await app.inject({ method: 'HEAD', url: '/' });
+  assert.equal(gast.statusCode, 302);
   const js = await get('/js/boot.js', { cookie });
   assert.equal(js.statusCode, 200);
 });

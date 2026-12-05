@@ -71,18 +71,6 @@ export function ask(dialog, focus) {
   });
 }
 
-/** Allgemeine Rückfrage. Liefert true bei Bestätigung. */
-export async function confirmDialog({ title, text, confirm = 'OK', cancel = 'Abbrechen', danger = false }) {
-  const dialog = $('#confirm');
-  $('#confirm-title').textContent = title;
-  $('#confirm-text').replaceChildren(...(Array.isArray(text) ? text : [text]).map((p) => el('p', { textContent: p })));
-  const ok = $('#confirm-ok');
-  ok.textContent = confirm;
-  ok.classList.toggle('btn-danger', danger);
-  $('#confirm-cancel').textContent = cancel;
-  return (await ask(dialog, $('#confirm-cancel'))) === 'confirm';
-}
-
 /** Datei herunterladen lassen (Link muss im Dokument hängen, sonst ignorieren ihn manche Browser). */
 export function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);

@@ -1,0 +1,89 @@
+/* Umzugsseite: ruhig und schlicht, Farben wie die App (web/css/style.css) */
+@font-face { font-family: "Inter"; src: url("../fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --bg: #F9FAFB;
+  --surface: #FFFFFF;
+  --border: #EAECF0;
+  --border-strong: #D0D5DD;
+  --text: #101828;
+  --text-2: #344054;
+  --text-3: #667085;
+  --primary: #107569;
+  --primary-hover: #125D56;
+  --primary-soft: #F0FDF9;
+  --ring: 0 0 0 4px #CCFBEF;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-2);
+  font: 400 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+[hidden] { display: none !important; }
+
+.u-seite { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; }
+.u-marke { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; font-weight: 600; color: var(--text); }
+.u-logo { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); }
+
+.u-karte {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / .05);
+}
+h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.25; font-weight: 600; color: var(--text); letter-spacing: -.01em; }
+h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; color: var(--text); }
+p { margin: 0 0 12px; }
+
+.u-gefunden { padding: 12px 16px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-hover); font-weight: 500; }
+
+.u-schritte { list-style: none; counter-reset: schritt; margin: 24px 0; padding: 0; display: grid; gap: 12px; }
+.u-schritt {
+  counter-increment: schritt;
+  position: relative;
+  padding: 20px 20px 20px 64px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.u-schritt::before {
+  content: counter(schritt);
+  position: absolute; left: 20px; top: 20px;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 14px; font-weight: 600;
+  background: var(--bg); color: var(--text-3); border: 1px solid var(--border-strong);
+}
+.u-schritt--jetzt { border-color: var(--primary); }
+.u-schritt--jetzt::before { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+.u-aktionen { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.u-knopf {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 18px; border-radius: 8px;
+  border: 1px solid var(--primary); background: var(--primary); color: #FFFFFF;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.u-knopf:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.u-knopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.u-knopf:disabled { opacity: .6; cursor: progress; }
+.u-knopf--geist { background: var(--surface); color: var(--text-2); border-color: var(--border-strong); }
+.u-knopf--geist:hover { background: var(--bg); border-color: var(--border-strong); }
+.u-schritt > .u-knopf { margin-top: 8px; }
+
+.u-status { margin: 12px 0 0; font-size: 14px; color: var(--text-3); }
+.u-status:empty { display: none; }
+.u-klein { margin: 0; font-size: 14px; color: var(--text-3); }
+
+@media (max-width: 520px) {
+  .u-seite { padding-top: 24px; }
+  .u-karte { padding: 24px 20px; }
+  h1 { font-size: 24px; }
+  .u-schritt { padding: 16px 16px 16px 56px; }
+  .u-schritt::before { left: 16px; top: 16px; }
+  .u-aktionen .u-knopf { flex: 1 1 100%; }
+}

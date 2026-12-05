@@ -1,23 +1,22 @@
 /**
- * Zurück zum Start (#open-start) mit angefangenem Entwurf: erst fragen, ob er bleiben soll.
- * „Entwurf behalten“ wechselt wie bisher zum Start, „Verwerfen“ löscht den Entwurf vorher,
+ * Zurück zur Übersicht (#open-start) mit angefangenem Entwurf: erst fragen, ob er bleiben soll.
+ * „Entwurf behalten“ geht wie bisher zur Übersicht im Konto, „Verwerfen“ löscht den Entwurf vorher,
  * Abbrechen, Esc oder ein Klick daneben bleiben im Editor. Leere Entwürfe und abgeschlossene
  * Rechnungen verlässt man ohne Frage. Entscheidung in entwurf-frage-logik.js.
  *
- * Der Klick wird in der Capture-Phase am Dokument abgefangen, also vor start.js und barrierefrei.js.
+ * Der Klick wird in der Capture-Phase am Dokument abgefangen, also vor start.js.
  * Nach der Wahl löst das Modul denselben Knopf noch einmal aus und lässt diesen Klick durch.
  */
-import { $, toast } from './ui.js?v=50';
-import { state, invoice, settings, newInvoice, persist } from './store.js?v=50';
-import { frageNoetig, ohneEntwurf } from './entwurf-frage-logik.js?v=50';
+import { $ } from './ui.js?v=51';
+import { state, invoice, settings, newInvoice, persist } from './store.js?v=51';
+import { frageNoetig, ohneEntwurf } from './entwurf-frage-logik.js?v=51';
 
-/** @param app { resetEditor() } */
-export function initEntwurfFrage(app) {
+export function initEntwurfFrage() {
   const dialog = $('#entwurf-frage');
   if (!dialog) return;
   let durchlassen = false;
 
-  /** Bisheriges Verhalten: start.js (Start anzeigen) und barrierefrei.js (Fokus) hängen am Klick. */
+  /** Bisheriges Verhalten: start.js (zur Übersicht) hängt am Klick. */
   function zumStart() {
     const knopf = $('#open-start');
     if (!knopf) return;
@@ -26,26 +25,15 @@ export function initEntwurfFrage(app) {
     durchlassen = false;
   }
 
+  /** Entwurf löschen, dann wie „Behalten“ zur Übersicht. Die Cloud-Brücke gleicht die Löschung über den Speicherstand ab. */
   function verwerfen() {
     const inv = invoice();
-    const vorher = state.store;
-    const { store, verworfen } = ohneEntwurf(structuredClone(vorher), inv?.id, newInvoice);
+    const { store, verworfen } = ohneEntwurf(structuredClone(state.store), inv?.id, newInvoice);
     if (verworfen) {
       state.store = store;
-      persist(); // auch für die Cloud-Brücke: sie gleicht Löschungen über den gespeicherten Stand ab
-      app.resetEditor();
+      persist();
     }
     zumStart();
-    if (!verworfen) return;
-    toast('Entwurf verworfen', {
-      label: 'Rückgängig',
-      run: () => {
-        state.store = vorher;
-        persist();
-        app.resetEditor();
-        if (document.documentElement.classList.contains('view-start')) zumStart(); // Startseite neu zeichnen
-      },
-    });
   }
 
   document.addEventListener('click', (e) => {

@@ -1,7 +1,7 @@
 // Cloud-Brücke: läuft im Editor der Gratis-App, aber nur, wenn der Server sie ausliefert
 // (server/konto-seiten.js fügt die Skriptzeile in die Antwort ein, web/ bleibt unverändert).
 // Angemeldet: gleicht den Speicherstand der App (localStorage 'rechnungen:v3') mit der Cloud ab.
-// Nicht angemeldet: Knopf "Anmelden" in der Kopfzeile der App (neben Ordner, Zahnrad und Mond).
+// Nicht (mehr) angemeldet: weiter zur Anmeldung, danach zurück an dieselbe Stelle. Ohne Konto gibt es die App nicht.
 // Phase F (bruecke-plus.js): Prüf-Ampel, „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und
 // Angebote im Editor (?angebot=<id>); Angebote gehen an /api/angebote, nie an /api/rechnungen.
 // Kundenseite: ?kunde=<id> legt eine neue Rechnung für diesen Kunden an (oder füllt einen leeren Entwurf).
@@ -22,7 +22,7 @@ import {
   leseStore as leseStoreAus, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
 } from './cloud-upload.js';
 import { rechnungFuerKunde } from './kunden-logik.js';
-import { anmeldeUrl } from './anmelde-weg.js';
+import { zurAnmeldung as zurAnmeldungWeg } from './anmelde-weg.js';
 // Tarife mit ihrer Monatsgrenze (eine Quelle, wie server/daten/grenze.js) für die Hinweise
 import { TARIFE, NAECHSTER } from './tarife.js';
 
@@ -65,7 +65,6 @@ function ladeStil() {
 // damit er nie Formular oder Betragsleiste überdeckt. Nur ohne Kopfzeile schwebt er unten rechts.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const IKON = {
-  person: ['M20 21a8 8 0 0 0-16 0', 'M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z'],
   wolke: ['M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'],
   neu: ['M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8', 'M21 3v5h-5'], // Lucide rotate-cw
 };
@@ -113,7 +112,6 @@ const TEXTE = {
   bestaetigen: 'Cloud: E-Mail bestätigen',
   lokal: 'Cloud: nur im Browser',
   nurLesen: 'Cloud: nur lesen',
-  anmelden: 'Cloud: abgemeldet',
   wartet: 'Cloud: speichert gleich',
 };
 const ANSAGEN = new Set(['offline', 'konflikt', 'bestaetigen', 'lokal', 'nurLesen']);
@@ -141,18 +139,12 @@ function zeigeAbzeichen(zustand) {
 }
 
 /**
- * Knopf „Anmelden“ im Kopf. Nach der Anmeldung zurück auf genau diese Editor-Adresse.
- * ansagen: Sitzung ist im laufenden Editor abgelaufen (401), einmal für Screenreader melden.
+ * Sitzung fehlt oder ist abgelaufen: zur Anmeldung und danach zurück an dieselbe Stelle (Pfad, Parameter, Anker).
+ * Der Stand bleibt im Browser und wird nach der Anmeldung abgeglichen.
  */
-function zeigeAnmelden({ ansagen = false } = {}) {
-  letzterZustand = 'anmelden';
-  if (menueText) menueText.textContent = TEXTE.anmelden;
-  const knopf = el('a', {
-    klasse: 'icon-btn sw-konto sw-konto--anmelden', id: 'sw-konto', href: anmeldeUrl(location),
-    'aria-label': 'Anmelden: Rechnungen auf Handy und PC', title: 'Anmelden: Rechnungen auf Handy und PC',
-  }, [ikon(IKON.person), el('span', { klasse: 'sw-konto-text', 'aria-hidden': 'true', text: 'Anmelden' })]);
-  setzeInKopf(knopf);
-  if (ansagen) sageAn('Cloud: abgemeldet. Bitte melde dich wieder an, deine Änderungen bleiben im Browser.');
+function zurAnmeldung() {
+  gestoppt = true;
+  zurAnmeldungWeg(location);
 }
 
 /**
@@ -168,9 +160,9 @@ function stopptAbgleich(err) {
   return true;
 }
 
-/** Abzeichen, wenn der Abgleich steht: Anmelden-Knopf, „nur lesen“ oder „nur im Browser“. */
+/** Abzeichen, wenn der Abgleich steht: Anmeldung, „nur lesen“ oder „nur im Browser“. */
 function zeigeStopp() {
-  if (stopGrund === 'abgemeldet') zeigeAnmelden({ ansagen: true });
+  if (stopGrund === 'abgemeldet') zurAnmeldung();
   else if (stopGrund === 'nurLesen') zeigeAbzeichen('nurLesen');
   else zeigeAbzeichen('lokal');
 }
@@ -580,10 +572,10 @@ async function start() {
   try {
     ich = await api('GET', '/api/konto/ich');
   } catch (err) {
-    if (err instanceof ApiFehler && err.status === 401) zeigeAnmelden();
-    return; // Server ohne Konten oder offline: die Gratis-App läuft wie immer
+    if (err instanceof ApiFehler && err.status === 401) zurAnmeldung();
+    return; // offline: die App läuft mit dem Stand im Browser weiter
   }
-  if (!ich?.user?.id) { zeigeAnmelden(); return; }
+  if (!ich?.user?.id) { zurAnmeldung(); return; }
   markiereEditor();
   if (!ich.user.emailVerified) { zeigeAbzeichen('bestaetigen'); return; }
   zeigeAbzeichen('laedt');
@@ -598,7 +590,7 @@ async function start() {
   try {
     if (await ladeAusCloud(ich.user.id)) return; // Seite lädt neu
   } catch (err) {
-    if (err instanceof ApiFehler && fehlerArt(err) === 'abgemeldet') { zeigeAbzeichen('lokal'); return; }
+    if (err instanceof ApiFehler && fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     zeigeAbzeichen('offline');
   }
   startePlus({ api, leseStore, gemerkt: () => gemerkt });

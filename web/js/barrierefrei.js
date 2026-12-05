@@ -6,14 +6,12 @@
  * - Weiter, Zurück, Summenleiste: Fokus auf die erste Überschrift des neuen Schritts (sonst bliebe er
  *   z. B. auf dem dann gesperrten „Zurück“ hängen und fiele auf <body>).
  * - Klick auf einen Schritt oben: Fokus bleibt dort, die Live-Region sagt „Schritt 2 von 3: Leistungen“.
- * - Startseite und „Weiter bearbeiten“: Fokus auf die Überschrift der neuen Ansicht.
  * - Rechnungsbetrag: nach einer kurzen Tipp-Pause einmal ansagen, wenn er sich geändert hat.
  * - Dialog zu oder Knopf neu gezeichnet und Fokus auf <body>: Überschrift der Schublade bzw. Ansicht.
  * - „Rückgängig“ im Hinweis bleibt auch bei offener Schublade erreichbar.
  */
-import { $, $$, el } from './ui.js?v=50';
+import { $, $$, el } from './ui.js?v=51';
 
-const root = document.documentElement;
 const SCHRITTE = { 1: 'Rechnungsdetails', 2: 'Leistungen', 3: 'Zahlung und Texte' };
 
 /** Unsichtbare Live-Region (höflich): Ansagen über textContent. */
@@ -38,7 +36,7 @@ function fokussiere(node) {
 
 const aktiverSchritt = () => Number($('.step[aria-current="step"]')?.dataset.step || 1);
 const schrittUeberschrift = () => $$('.step-panel').find((p) => !p.hidden)?.querySelector('h2:not(.mobile-only), h2');
-const inhaltsUeberschrift = () => (root.classList.contains('view-start') ? $('#start-titel') : schrittUeberschrift() || $('#doc-title'));
+const inhaltsUeberschrift = () => schrittUeberschrift() || $('#doc-title');
 
 // ---------- Sprunglink ----------
 $('#sprunglink')?.addEventListener('click', (e) => {
@@ -62,10 +60,6 @@ $$('.stepper .step').forEach((b) => b.addEventListener('click', () => {
   setTimeout(() => { const n = aktiverSchritt(); sage(`Schritt ${n} von 3: ${SCHRITTE[n]}`); }, 0);
 }));
 
-// ---------- Startseite und Editor ----------
-$('#open-start')?.addEventListener('click', () => setTimeout(() => fokussiere($('#start-titel')), 0));
-$('#start-weiter')?.addEventListener('click', () => setTimeout(() => fokussiere(schrittUeberschrift()), 0));
-
 // ---------- Rechnungsbetrag ansagen ----------
 const summe = $('#sumbar-total');
 if (summe) {
@@ -75,7 +69,7 @@ if (summe) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       const wert = summe.textContent;
-      if (wert === zuletzt || root.classList.contains('view-start')) return;
+      if (wert === zuletzt) return;
       zuletzt = wert;
       sage(`${$('#sumbar-label')?.textContent || 'Rechnungsbetrag'}: ${wert}`);
     }, 1500);
@@ -83,7 +77,7 @@ if (summe) {
 }
 
 // ---------- Fokus nach dem Schließen eines Dialogs ----------
-// <dialog> gibt den Fokus an den Auslöser zurück. Gab es keinen (Willkommen beim ersten Besuch) oder ist er
+// <dialog> gibt den Fokus an den Auslöser zurück. Gab es keinen (Fenster ohne Klick geöffnet) oder ist er
 // inzwischen neu gezeichnet (Archiv, Kundenliste), landete der Fokus auf <body> und Tab begann am Seitenende.
 // Dann auf die Überschrift der sichtbaren Ansicht. 'close' blubbert nicht, darum in der Capture-Phase.
 document.addEventListener('close', (e) => {

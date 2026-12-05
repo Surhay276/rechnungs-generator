@@ -26,3 +26,6 @@ logs/
 # Betriebssystem
 .DS_Store
 Thumbs.db
+
+# Umzugsseite (scripts/build-umzug.mjs)
+dist-umzug/

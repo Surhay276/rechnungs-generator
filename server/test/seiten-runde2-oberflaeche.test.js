@@ -1,4 +1,4 @@
-// Runde 2: Übersicht, Kunden, Willkommen/Einrichtung, Einstellungen und Gast-Start/-Onboarding der App
+// Runde 2: Übersicht, Kunden, Willkommen/Einrichtung und Einstellungen
 // folgen den gemeinsamen Mustern: Bewegung nur über bewegung.css/bewegung.js, Skelett statt Ladetext,
 // Fehler mit „Nochmal versuchen“, Leerzustand .k-leer, korrekte Rechtstexte, Barrierefreiheit.
 import { test } from 'node:test';
@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../config.js';
-import { TEXTE } from '../../web/js/onboarding.js';
 
 const lies = (...teile) => readFileSync(join(REPO_ROOT, ...teile), 'utf8');
 const SEITEN = ['index', 'kunden', 'einstellungen', 'willkommen'];
@@ -59,27 +58,14 @@ test('Willkommen: Fortschritt wird angesagt, § 19 korrekt, Datenschutz verlinkt
   for (const s of SEITEN) assert.doesNotMatch(lies('konto', `${s}.html`).replace(/<!--[\s\S]*?-->/g, ''), /[–—]/, s);
 });
 
-test('Gast-Onboarding: § 19 korrekt, Fokus nach Schrittwechsel auf die Überschrift', () => {
-  assert.match(TEXTE.kleinInfo, /Vorjahr höchstens 25\.000\u00a0€ betrug und im laufenden Jahr 100\.000\u00a0€ nicht übersteigt/);
-  assert.doesNotMatch(TEXTE.kleinInfo, /[–—]/);
-  const js = lies('web', 'js', 'onboarding.js');
-  assert.match(js, /titel\.focus\(\{ preventScroll: true \}\)/);
-  assert.match(js, /zeigeSchritt\('firma', true\)/);
-});
-
-test('style.css der App: Klammern ausgeglichen, Startseite nicht in einem Bewegungs-Block versteckt', () => {
+test('style.css der App: Klammern ausgeglichen, keine Reste der Gast-Startseite', () => {
   const css = lies('web', 'css', 'style.css').replace(/\/\*[\s\S]*?\*\//g, '');
   let tiefe = 0;
-  let tiefeStart = null;
-  const start = css.indexOf('.start-marke { display: none; }');
   for (let i = 0; i < css.length; i++) {
-    if (i === start) tiefeStart = tiefe;
     if (css[i] === '{') tiefe++;
     else if (css[i] === '}') tiefe--;
     assert.ok(tiefe >= 0, `zu viele schließende Klammern bei ${i}`);
   }
   assert.equal(tiefe, 0, 'jede Klammer wird geschlossen');
-  assert.equal(tiefeStart, 0, 'Startseite gilt auch bei reduzierter Bewegung');
-  assert.match(css, /\.start\.is-animiert \.start-liste li \{\s*animation: ga-einblenden var\(--dauer-mittel\) var\(--kurve-raus\) both;/);
-  assert.doesNotMatch(css, /@keyframes start-ein/);
+  assert.doesNotMatch(css, /\.start[-.{ ]|\.wk-seite|\.profil-|\.erste-/);
 });
