@@ -4,9 +4,9 @@
  */
 import {
   nextInvoiceNumber, DEFAULT_NUMBER_FORMAT, todayIso, isLocked, finalizeInvoice, settingsFor, invoiceTotals, serviceModeOf, taxKeyOf,
-} from '../../shared/invoice.js?v=29';
-import { DEFAULT_COLOR, normalizeHex } from '../../shared/color.js?v=29';
-import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs?v=29';
+} from '../../shared/invoice.js?v=31';
+import { DEFAULT_COLOR, normalizeHex } from '../../shared/color.js?v=31';
+import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs?v=31';
 
 export const STORAGE_KEY = 'rechnungen:v3';
 

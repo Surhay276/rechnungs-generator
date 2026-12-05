@@ -819,3 +819,79 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   .btn-sm, .step, .item-toggle, .link-btn, .ac-near, .toast-action { min-height: 44px; }
   .hint-row .link-btn, .field-warn-action { min-height: 44px; }
 }
+
+/* ---------- Onboarding (Gast) ---------- */
+/* Willkommensfenster beim ersten Besuch (web/js/onboarding.js). Nutzt dialog.modal, nur Tokens, dunkel automatisch. */
+dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.wk .modal-body { gap: 14px; }
+.wk .wk-lead { font-size: 15px; color: var(--text-2); }
+.wk .wk-privat {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: var(--radius-lg);
+  background: var(--surface-2); font-size: 14px; color: var(--text-2);
+}
+.wk-privat .icon { width: 18px; height: 18px; margin-top: 1px; color: var(--primary); }
+.wk-felder { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
+.wk-voll { grid-column: 1 / -1; }
+.wk-eingabe { position: relative; }
+.wk-eingabe .input { padding-right: 38px; }
+.wk-ok {
+  position: absolute; top: 50%; right: 12px; width: 18px; height: 18px; margin-top: -9px; pointer-events: none;
+  color: var(--success-text); opacity: 0; transform: scale(.6);
+}
+.wk-feld.is-valid .wk-ok { opacity: 1; transform: none; }
+.wk-klein { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.wk-klein .switch { align-items: center; min-height: 44px; color: var(--text); }
+.wk-klein .switch input { top: 50%; margin-top: -10px; }
+.wk-klein .switch-track { margin-top: 0; }
+.wk-fertig { align-items: center; text-align: center; padding-block: 32px; }
+.wk-fertig h2:focus { outline: none; box-shadow: none; }
+.wk-haken { background: var(--success-soft); color: var(--success-text); box-shadow: 0 0 0 8px color-mix(in srgb, var(--success-soft) 50%, transparent); }
+@media (max-width: 340px) {
+  .wk-felder { grid-template-columns: minmax(0, 1fr); }
+  .wk .modal-body { padding: 18px 14px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wk-schritt:not([hidden]) { animation: wk-rein .22s var(--ease); }
+  .wk-ok { transition: opacity .15s var(--ease), transform .2s var(--ease); }
+  .wk-haken .icon { animation: wk-haken .25s var(--ease) .05s both; }
+  @keyframes wk-rein { from { opacity: 0; transform: translateX(12px); } }
+  @keyframes wk-haken { from { opacity: 0; transform: scale(.4); } }
+}
+
+/* ---------- Export: E-Rechnung-Angaben und erste Rechnung ---------- */
+/* Fenster #e-angaben nutzt die Felder des Gast-Onboardings (.wk-feld). Ausgeblendete Felder wirklich weg. */
+.wk-feld[hidden] { display: none; }
+/* Erfolgskarte nach dem ersten Export: sitzt über dem Toast, damit „PDF gespeichert · Öffnen“ sichtbar bleibt */
+.erfolg {
+  position: fixed; z-index: 61; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 8px 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  translate: -50% 12px; opacity: 0;
+}
+.erfolg[hidden] { display: none; }
+.erfolg.is-offen { translate: -50% 0; opacity: 1; }
+.erfolg-haken {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--success-soft); color: var(--success-text);
+}
+.erfolg-haken .icon { width: 20px; height: 20px; }
+.erfolg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.erfolg-text strong { font-weight: 600; }
+.erfolg-zusatz { color: var(--text-2); font-size: 13px; }
+a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.erfolg-zu { margin-left: 4px; }
+@media (max-width: 1100px) {
+  /* Platz für einen zweizeiligen Toast darunter (lange Dateinamen, schmale Geräte) */
+  .erfolg { bottom: calc(168px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 400px) {
+  .erfolg { gap: 10px; padding: 10px 4px 10px 12px; }
+  .erfolg-haken { width: 28px; height: 28px; }
+  .erfolg-haken .icon { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .erfolg { transition: translate .25s var(--ease), opacity .2s var(--ease); }
+  .erfolg.is-offen .erfolg-haken { animation: erfolg-haken .3s var(--ease) .08s both; }
+  @keyframes erfolg-haken { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
+}

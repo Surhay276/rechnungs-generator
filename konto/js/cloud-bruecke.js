@@ -4,6 +4,11 @@
 // Nicht angemeldet: kleiner Link "Anmelden" unten rechts.
 // Phase F (bruecke-plus.js): Prüf-Ampel, „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und
 // Angebote im Editor (?angebot=<id>); Angebote gehen an /api/angebote, nie an /api/rechnungen.
+// Übernahme der Gastdaten (konto/willkommen.html, localStorage 'saldwell:cloud:uebernahme'):
+//   'ja' oder nicht gesetzt: wie bisher, der Stand im Browser wird abgeglichen und hochgeladen.
+//   'nein': die Einrichtung hat den Gaststand vor dieser Wahl schon beiseitegelegt
+//   (merkeWahl in einrichtung-logik.js, Schlüssel 'saldwell:gast:abgelegt'). Die App startet leer,
+//   die Brücke lädt nur das Konto und findet nichts Altes zum Hochladen. Hier ist dafür nichts nötig.
 import { api, ApiFehler } from './api.js';
 import { originaleHochladen } from './originale-upload.js';
 import {
