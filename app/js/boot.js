@@ -3,7 +3,12 @@
 
 // Standard: hell. Dunkel nur, wenn der Nutzer es eingeschaltet hat (→ kein Aufblitzen).
 document.documentElement.dataset.theme = 'light';
-try { if (localStorage.getItem('rechnungen:theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch { /* ignorieren */ }
+// Ohne eigene Wahl in der App gilt die Wahl von der Website (gleiche Domain, Schlüssel saldwell-theme):
+// Wer auf saldwell.com dunkel liest, landet nach „Kostenlos starten“ nicht in einer hellen App.
+try {
+  const wahl = localStorage.getItem('rechnungen:theme') ?? localStorage.getItem('saldwell-theme');
+  if (wahl === 'dark') document.documentElement.dataset.theme = 'dark';
+} catch { /* ignorieren */ }
 
 // Erster Besuch (noch nichts gespeichert): Der Hinweis „Firmendaten eintragen“ steht gleich da (CSS .first-run),
 // damit das Formular nicht nach unten springt, wenn app.js ihn einblendet. app.js nimmt die Klasse wieder weg.

@@ -6,25 +6,25 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../shared/invoice.js?v=48';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=48';
+} from '../shared/invoice.js?v=49';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=49';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=48';
-import { renderPreview, setupZoom } from './preview.js?v=48';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=48';
-import { initFertig } from './fertig.js?v=48';
-import { saveOriginal } from './originals.js?v=48';
-import { initSettingsPanel } from './settings-panel.js?v=48';
-import { initArchivePanel } from './archive-panel.js?v=48';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=48';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=48';
-import { attachAddressLookup, locatePlace } from './address.js?v=48';
-import { fetchRate } from '../shared/fx.js?v=48';
-import { fehlendeMindestangaben } from '../shared/firma-minimum.js?v=48';
-import { initStart } from './start.js?v=48';
-import { initEntwurfFrage } from './entwurf-frage.js?v=48';
-import './barrierefrei.js?v=48'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=49';
+import { renderPreview, setupZoom } from './preview.js?v=49';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=49';
+import { initFertig } from './fertig.js?v=49';
+import { saveOriginal } from './originals.js?v=49';
+import { initSettingsPanel } from './settings-panel.js?v=49';
+import { initArchivePanel } from './archive-panel.js?v=49';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=49';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=49';
+import { attachAddressLookup, locatePlace } from './address.js?v=49';
+import { fetchRate } from '../shared/fx.js?v=49';
+import { fehlendeMindestangaben } from '../shared/firma-minimum.js?v=49';
+import { initStart } from './start.js?v=49';
+import { initEntwurfFrage } from './entwurf-frage.js?v=49';
+import './barrierefrei.js?v=49'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -987,7 +987,8 @@ applyTheme(document.documentElement.dataset.theme);
 $('#theme-chips').addEventListener('click', (e) => {
   const nextTheme = e.target.closest('.chip')?.dataset.themeWahl;
   if (!nextTheme || nextTheme === document.documentElement.dataset.theme) return;
-  try { localStorage.setItem('rechnungen:theme', nextTheme); } catch { /* ignorieren */ }
+  // Beide Schlüssel: die Website (saldwell-theme) zeigt danach dieselbe Wahl
+  try { localStorage.setItem('rechnungen:theme', nextTheme); localStorage.setItem('saldwell-theme', nextTheme); } catch { /* ignorieren */ }
   applyTheme(nextTheme);
 });
 

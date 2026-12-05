@@ -998,6 +998,28 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 }
 
 /* ---------- Onboarding (Gast) ---------- */
+/* Seitenwechsel Website → App (gleiche Domain): sanft überblenden statt hart umschalten.
+   Die Website meldet sich ebenfalls an (@view-transition), sonst greift die Regel nicht. Ohne Bewegung: aus. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+}
+/* Kopf der Willkommensseite: Logo und Name wie im Kopf der Website (links oben, gleiche Höhe) */
+.wk-kopf { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: 64px; padding-inline: clamp(20px, 4vw, 32px); }
+.wk-marke { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; color: var(--text); text-decoration: none; border-radius: 8px; }
+.wk-marke .brand-mark { width: 28px; height: 28px; }
+a.wk-marke { min-height: 44px; }
+a.wk-marke:focus-visible { outline: none; box-shadow: var(--wk-ring); }
+/* Inhalt der Willkommensseite kommt ruhig nacheinander herein (kein harter Schnitt nach dem Seitenwechsel) */
+@media (prefers-reduced-motion: no-preference) {
+  .wk-seite[open] [data-wk-schritt="start"]:not([hidden]) > * { animation: wk-herein .42s cubic-bezier(.2, 0, 0, 1) both; }
+  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(2) { animation-delay: .04s; }
+  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(3) { animation-delay: .08s; }
+  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(4) { animation-delay: .12s; }
+  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(n+5) { animation-delay: .16s; }
+  .wk-kopf { animation: ga-einblenden-ruhig .3s ease both; }
+}
+@keyframes wk-herein { from { opacity: 0; translate: 0 10px; } }
 /* Willkommensfenster beim ersten Besuch (web/js/onboarding.js). Nutzt dialog.modal, nur Tokens, dunkel automatisch. */
 dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
 .wk .modal-body { gap: 14px; }
