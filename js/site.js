@@ -267,5 +267,24 @@ appLinks.forEach((a) => {
     setTimeout(() => { location.href = a.href; }, 170);
   });
 });
+// Seitenübergang nur beim Weg in die App, nicht zwischen Website-Seiten (dort bleibt alles wie bisher).
+// Abgebrochene Übergänge (z. B. Fenstergröße ändert sich) sind kein Fehler: Zusagen still abfangen.
+window.addEventListener('pageswap', (e) => {
+  const vt = e.viewTransition;
+  if (!vt) return;
+  vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {});
+  let ziel = '';
+  try { ziel = new URL(e.activation?.entry?.url || '', location.href).pathname; } catch (err) { /* egal */ }
+  if (!ziel.startsWith('/app/')) vt.skipTransition();
+});
+window.addEventListener('pagereveal', (e) => {
+  const vt = e.viewTransition;
+  if (!vt) return;
+  vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {});
+  // Ankunft von der App zurück auf der Website: überblenden ist ok; sonst (Website zu Website) sofort zeigen
+  let von = '';
+  try { von = new URL(navigation?.activation?.from?.url || '', location.href).pathname; } catch (err) { /* egal */ }
+  if (!von.startsWith('/app/')) vt.skipTransition();
+});
 // Zurück per Browser-Knopf (Seite aus dem Zwischenspeicher): wieder sichtbar machen
 window.addEventListener('pageshow', () => root.classList.remove('zur-app'));
