@@ -13,10 +13,10 @@
  */
 import {
   fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, firmaAusEingaben,
-} from '../shared/firma-minimum.js?v=40';
-import { CLOUD_KEY, ONBOARDING_KEY } from '../shared/speicher-schluessel.js?v=40';
-import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=40';
-import { isLocked } from '../shared/lock.js?v=40';
+} from '../shared/firma-minimum.js?v=48';
+import { CLOUD_KEY, ONBOARDING_KEY } from '../shared/speicher-schluessel.js?v=48';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=48';
+import { isLocked } from '../shared/lock.js?v=48';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({
@@ -25,12 +25,15 @@ export const TEXTE = Object.freeze({
     rechnung: 'Erste Rechnung abschließen',
     sicherung: 'Sicherung herunterladen',
   }),
-  // Willkommensfenster: Schlüssel = data-wk-text in index.html
+  // Willkommensseite: Schlüssel = data-wk-text in index.html
   titelWillkommen: 'Willkommen bei Saldwell',
-  nutzen: 'Rechnungen nach deutschem Recht in 5 Minuten.',
-  privat: 'Deine Daten bleiben in diesem Browser. Kein Konto nötig.',
-  los: 'Firmendaten eintragen',
-  umsehen: 'Erst mal umsehen',
+  nutzen: 'Deine erste Rechnung in 5 Minuten.',
+  los: 'Los geht’s',
+  ohneKonto: 'Ohne Konto weiter',
+  konto: 'Kostenloses Konto erstellen',
+  schonKonto: 'Schon ein Konto?',
+  anmelden: 'Anmelden',
+  zustimmungFehlt: 'Bitte stimm der Datenschutzerklärung zu.',
   titelFirma: 'Deine Firmendaten',
   name: 'Name oder Firma',
   street: 'Straße und Hausnummer',
@@ -85,6 +88,26 @@ export function schreibeGastFlag(patch, storage = globalThis.localStorage) {
   data.gast = { gesehen: null, erledigt: null, ...data.gast, ...patch };
   try { storage.setItem(ONBOARDING_KEY, JSON.stringify(data)); } catch { /* privater Modus oder Speicher voll */ }
   return data;
+}
+
+/** Hat der Gast der Datenschutzerklärung zugestimmt? (Zeitpunkt steht im Merker) */
+export const hatZustimmung = (storage = globalThis.localStorage) => Boolean(leseFlag(storage)?.gast?.datenschutz);
+
+/** Sitzungsmerker: Die Willkommensseite mit der Wahl „Konto oder ohne Konto“ kam in diesem Tab schon. */
+export const SITZUNG_KEY = 'saldwell:willkommen:sitzung';
+
+/**
+ * Soll die Willkommensseite erscheinen?
+ * Ohne Zustimmung zur Datenschutzerklärung immer (auch bei direktem Auftrag, sonst wäre sie umgehbar).
+ * Mit Zustimmung nur am Server (dort gibt es Konten), einmal pro Sitzung und nicht bei direktem Auftrag:
+ * Wer „Kostenlos Rechnung schreiben“ antippt, wird so jedes Mal gefragt, ob er nicht doch ein Konto möchte.
+ * Wer schon ein Konto hatte, sieht sie nie.
+ * @param {{ konto: boolean, zustimmung: boolean, bruecke: boolean, sitzungGesehen: boolean, auftrag: boolean }} lage
+ */
+export function willkommenZeigen({ konto, zustimmung, bruecke, sitzungGesehen, auftrag }) {
+  if (konto) return false;
+  if (!zustimmung) return true;
+  return bruecke && !sitzungGesehen && !auftrag;
 }
 
 /** true, solange in diesem Browser noch kein Export geklappt hat. */
@@ -153,7 +176,6 @@ export function direktAuftrag(suche = '') {
 }
 
 export function initGuestOnboarding({ settings, setPath, update, renderItems = () => {} }) {
-  const ersterBesuch = document.documentElement.classList.contains('first-run');
   const dialog = document.getElementById('willkommen');
   if (!dialog) return { oeffnen: () => {} };
   const $ = (id) => document.getElementById(id);
@@ -185,6 +207,23 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   for (const node of dialog.querySelectorAll('[data-wk-text]')) node.textContent = TEXTE[node.dataset.wkText];
   $('wk-klein-info').dataset.tip = TEXTE.kleinInfo;
 
+  // Am Server gibt es Konten: Konto erstellen ist die Hauptaktion, „Ohne Konto weiter“ die zweite.
+  // Als statische Kopie (/app/) gibt es nur „Los geht’s“.
+  const bruecke = mitBruecke();
+  $('wk-konto').hidden = !bruecke;
+  $('wk-anmelden').hidden = !bruecke;
+  $('wk-los').textContent = bruecke ? TEXTE.ohneKonto : TEXTE.los;
+  $('wk-los').classList.toggle('btn-primary', !bruecke);
+  $('wk-los').classList.toggle('btn-secondary', bruecke);
+  const haken = $('wk-datenschutz');
+  const hakenFehler = $('wk-datenschutz-fehler');
+  const zeigeHakenFehler = (an) => {
+    hakenFehler.textContent = an ? TEXTE.zustimmungFehlt : '';
+    hakenFehler.hidden = !an;
+    haken.toggleAttribute('aria-invalid', an);
+  };
+  haken.addEventListener('change', () => { if (haken.checked) zeigeHakenFehler(false); });
+
   // Schrittwechsel: neuer Schritt blendet per CSS ein; mit fokus=true landet der Fokus auf seiner Überschrift,
   // damit Screenreader den neuen Schritt ansagen
   function zeigeSchritt(name, fokus = false) {
@@ -201,12 +240,11 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   const eingaben = () => Object.fromEntries(FELDER.map((f) => [f.key, $(f.id).value]));
   const entwurf = () => ({ ...settings(), company: firmaAusEingaben(settings().company, eingaben(), angezeigt) });
 
-  /** Fehler je Eingabefeld; leere Steuerangabe ist erlaubt (die Karte im Formular erinnert weiter daran). */
+  /** Fehler je Eingabefeld. Alle Mindestangaben sind Pflicht, damit später niemand noch einmal fragen muss. */
   function fehlerJeFeld() {
     const fehler = fehlendeMindestangaben(entwurf());
     const result = new Map();
     for (const f of FELDER) {
-      if (f.key === 'steuer' && !filled($(f.id).value)) continue;
       const treffer = fehler.find((e) => f.felder.includes(e.field));
       if (treffer) result.set(f.id, treffer.message);
     }
@@ -253,15 +291,27 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
     clearTimeout(schliessTimer);
     vorher = document.activeElement;
     fuelle();
+    const zugestimmt = hatZustimmung();
+    $('wk-zustimmung').hidden = zugestimmt;
+    haken.checked = zugestimmt;
+    zeigeHakenFehler(false);
     zeigeSchritt('start');
     dialog.showModal();
-    $('wk-los').focus();
+    // Fokus für Tastatur und Screenreader, aber ohne Ring beim Öffnen
+    ($('wk-konto').hidden ? $('wk-los') : $('wk-konto')).focus({ focusVisible: false });
   }
 
   $('wk-los').addEventListener('click', () => {
-    zeigeSchritt('firma', true);
+    if (!hatZustimmung()) {
+      if (!haken.checked) { zeigeHakenFehler(true); haken.focus(); return; }
+      schreibeGastFlag({ datenschutz: new Date().toISOString() });
+    }
+    // Firmendaten nur fragen, wenn sie noch fehlen
+    if (mindestangabenVollstaendig(settings())) dialog.close('weiter');
+    else zeigeSchritt('firma', true);
   });
-  $('wk-umsehen').addEventListener('click', () => dialog.close('umsehen'));
+  // Ohne Zustimmung lässt sich die Seite nicht mit Escape wegdrücken
+  dialog.addEventListener('cancel', (e) => { if (!hatZustimmung()) e.preventDefault(); });
   $('wk-spaeter').addEventListener('click', () => dialog.close('spaeter'));
 
   for (const f of FELDER) {
@@ -283,11 +333,17 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   dialog.addEventListener('close', () => { clearTimeout(schliessTimer); zeigeSchritt('start'); fokusZurueck(); });
 
   // Wer hier schon einmal mit Konto angemeldet war (Cloud-Brücke), braucht kein Gast-Willkommen.
-  // Kommt jemand mit einem klaren Auftrag (z. B. /?neu=rechnung aus dem Konto), stört das Willkommen nicht.
-  if (ersterBesuch && !leseFlag()?.gast && !kontoBekannt() && !direktAuftrag(location.search)) {
-    schreibeGastFlag({ gesehen: new Date().toISOString() });
+  let sitzungGesehen = false;
+  try { sitzungGesehen = sessionStorage.getItem(SITZUNG_KEY) === '1'; } catch { /* ohne Speicher: zeigen */ }
+  const zeigen = willkommenZeigen({
+    konto: kontoBekannt(), zustimmung: hatZustimmung(), bruecke, sitzungGesehen, auftrag: direktAuftrag(location.search),
+  });
+  if (zeigen) {
+    if (!leseFlag()?.gast?.gesehen) schreibeGastFlag({ gesehen: new Date().toISOString() });
+    try { sessionStorage.setItem(SITZUNG_KEY, '1'); } catch { /* egal */ }
     oeffnen();
   }
+  document.documentElement.classList.remove('wk-vorab'); // Abdeckung aus boot.js
   return { oeffnen };
 }
 

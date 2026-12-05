@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="app-version" content="40">
+  <meta name="app-version" content="48">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF">
   <title>Saldwell · Kostenlos Rechnung schreiben</title>
@@ -29,43 +29,45 @@
   <link rel="image_src" href="https://saldwell.com/app/docs/preview.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230F6E63'/><rect x='8' y='11' width='16' height='3.5' rx='1.75' fill='%23fff'/><rect x='8' y='17.5' width='16' height='3.5' rx='1.75' fill='%23fff' opacity='.72'/></svg>">
   <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=40">
-  <script src="js/boot.js?v=40"></script>
-  <script src="js/lang.js?v=4" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=48">
+  <script src="js/boot.js?v=48"></script>
+  <script src="js/lang.js?v=5" defer></script>
   <!-- Module vorab laden: sonst lädt der Browser sie Ebene für Ebene nacheinander -->
-  <link rel="modulepreload" href="js/app.js?v=40">
-  <link rel="modulepreload" href="shared/money.js?v=40">
-  <link rel="modulepreload" href="shared/tax.js?v=40">
-  <link rel="modulepreload" href="shared/dates.js?v=40">
-  <link rel="modulepreload" href="shared/calc.js?v=40">
-  <link rel="modulepreload" href="shared/numbering.js?v=40">
-  <link rel="modulepreload" href="shared/checks.js?v=40">
-  <link rel="modulepreload" href="shared/validate.js?v=40">
-  <link rel="modulepreload" href="shared/einvoice.js?v=40">
-  <link rel="modulepreload" href="shared/girocode.js?v=40">
-  <link rel="modulepreload" href="shared/lock.js?v=40">
-  <link rel="modulepreload" href="shared/invoice.js?v=40">
-  <link rel="modulepreload" href="js/ui.js?v=40">
-  <link rel="modulepreload" href="shared/color.js?v=40">
-  <link rel="modulepreload" href="shared/samples.mjs?v=40">
-  <link rel="modulepreload" href="js/store.js?v=40">
+  <link rel="modulepreload" href="js/app.js?v=48">
+  <link rel="modulepreload" href="shared/money.js?v=48">
+  <link rel="modulepreload" href="shared/tax.js?v=48">
+  <link rel="modulepreload" href="shared/dates.js?v=48">
+  <link rel="modulepreload" href="shared/calc.js?v=48">
+  <link rel="modulepreload" href="shared/numbering.js?v=48">
+  <link rel="modulepreload" href="shared/checks.js?v=48">
+  <link rel="modulepreload" href="shared/validate.js?v=48">
+  <link rel="modulepreload" href="shared/einvoice.js?v=48">
+  <link rel="modulepreload" href="shared/girocode.js?v=48">
+  <link rel="modulepreload" href="shared/lock.js?v=48">
+  <link rel="modulepreload" href="shared/invoice.js?v=48">
+  <link rel="modulepreload" href="js/ui.js?v=48">
+  <link rel="modulepreload" href="shared/color.js?v=48">
+  <link rel="modulepreload" href="shared/samples.mjs?v=48">
+  <link rel="modulepreload" href="js/store.js?v=48">
   <link rel="modulepreload" href="shared/vendor/qrcode.mjs">
   <link rel="modulepreload" href="shared/vendor/qrcode_UTF8.mjs">
-  <link rel="modulepreload" href="shared/view.js?v=40">
-  <link rel="modulepreload" href="js/preview.js?v=40">
-  <link rel="modulepreload" href="js/originals.js?v=40">
-  <link rel="modulepreload" href="js/export.js?v=40">
-  <link rel="modulepreload" href="js/settings-panel.js?v=40">
-  <link rel="modulepreload" href="js/archive-panel.js?v=40">
-  <link rel="modulepreload" href="js/address.js?v=40">
-  <link rel="modulepreload" href="shared/fx.js?v=40">
-  <link rel="modulepreload" href="shared/firma-minimum.js?v=40">
-  <link rel="modulepreload" href="js/feld-meldung.js?v=40">
-  <link rel="modulepreload" href="js/onboarding.js?v=40">
-  <link rel="modulepreload" href="js/fehlende-angaben.js?v=40">
-  <link rel="modulepreload" href="js/start-logik.js?v=40">
-  <link rel="modulepreload" href="js/start.js?v=40">
-  <link rel="modulepreload" href="js/barrierefrei.js?v=40">
+  <link rel="modulepreload" href="shared/view.js?v=48">
+  <link rel="modulepreload" href="js/preview.js?v=48">
+  <link rel="modulepreload" href="js/originals.js?v=48">
+  <link rel="modulepreload" href="js/export.js?v=48">
+  <link rel="modulepreload" href="js/settings-panel.js?v=48">
+  <link rel="modulepreload" href="js/archive-panel.js?v=48">
+  <link rel="modulepreload" href="js/address.js?v=48">
+  <link rel="modulepreload" href="shared/fx.js?v=48">
+  <link rel="modulepreload" href="shared/firma-minimum.js?v=48">
+  <link rel="modulepreload" href="js/feld-meldung.js?v=48">
+  <link rel="modulepreload" href="js/onboarding.js?v=48">
+  <link rel="modulepreload" href="js/fehlende-angaben.js?v=48">
+  <link rel="modulepreload" href="js/start-logik.js?v=48">
+  <link rel="modulepreload" href="js/start.js?v=48">
+  <link rel="modulepreload" href="js/entwurf-frage-logik.js?v=48">
+  <link rel="modulepreload" href="js/entwurf-frage.js?v=48">
+  <link rel="modulepreload" href="js/barrierefrei.js?v=48">
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -81,6 +83,7 @@
       <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
       <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
       <symbol id="i-code" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M10 13l-2 2 2 2M14 13l2 2-2 2"/></symbol>
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
@@ -93,6 +96,8 @@
       <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
       <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
       <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
@@ -103,10 +108,11 @@
   <a class="sprunglink" id="sprunglink" href="#inhalt">Zum Inhalt</a>
 
   <div id="scroller" class="scroller">
-    <!-- Kopfzeile mit Schritten (wie bei Qonto) -->
+    <!-- Kopfzeile: Zurück zur Übersicht und Titel, Schritte, Rechnungen / Einstellungen -->
     <header class="topbar no-print">
       <div class="topbar-title">
         <span class="brand-mark" aria-hidden="true"><svg class="brand-logo" viewBox="0 0 32 32"><rect class="brand-logo-grund" width="32" height="32" rx="9"/><rect class="brand-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="brand-logo-balken" x="8" y="17.5" width="16" height="3.5" rx="1.75" opacity=".72"/></svg></span>
+        <button type="button" class="zurueck-btn" id="open-start" title="Zur Übersicht" aria-label="Zurück zur Übersicht"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg><span class="zurueck-text">Übersicht</span></button>
         <span class="start-marke">Saldwell</span>
         <div>
           <h1 id="doc-title" tabindex="-1">Neue Rechnung</h1>
@@ -121,10 +127,8 @@
         <button type="button" class="step" data-step="3"><span class="step-no">3</span><span class="step-label" data-text="Zahlung &amp; Texte">Zahlung &amp; Texte</span><span class="step-short">Zahlung</span></button>
       </nav>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-ghost btn-sm start-btn" id="open-start" title="Zur Startseite" aria-label="Start"><svg class="icon"><use href="#i-left"/></svg><span class="start-btn-text">Start</span></button>
         <button type="button" class="icon-btn" id="open-archive" title="Rechnungen" aria-label="Rechnungen anzeigen"><svg class="icon"><use href="#i-folder"/></svg></button>
         <button type="button" class="icon-btn" id="open-settings" title="Einstellungen" aria-label="Einstellungen öffnen"><svg class="icon"><use href="#i-gear"/></svg></button>
-        <button type="button" class="icon-btn" id="theme-btn" title="Design wechseln" aria-label="Dunkles Design einschalten"><svg class="icon"><use href="#i-moon"/></svg></button>
       </div>
     </header>
 
@@ -147,33 +151,72 @@
           <button type="button" class="btn btn-primary" id="start-neu"><svg class="icon"><use href="#i-plus"/></svg>Neue Rechnung</button>
         </div>
       </div>
-      <ul class="start-kacheln" aria-label="Überblick">
-        <li class="start-kachel" data-kachel="monat"><span class="start-kachel-label">Diesen Monat</span><strong class="start-kachel-wert mono">0,00 €</strong><span class="start-kachel-info">Keine Rechnungen</span></li>
-        <li class="start-kachel" data-kachel="jahr"><span class="start-kachel-label">Dieses Jahr</span><strong class="start-kachel-wert mono">0,00 €</strong><span class="start-kachel-info">Keine Rechnungen</span></li>
-        <li class="start-kachel" data-kachel="entwuerfe"><span class="start-kachel-label">Entwürfe</span><strong class="start-kachel-wert mono">0</strong><span class="start-kachel-info">Alles erledigt</span></li>
-      </ul>
       <p class="start-konto" id="start-konto" hidden></p>
-      <!-- Vorbefüllt in echter Größe (start.js setzt die Haken), damit beim Laden nichts darunter springt -->
-      <section class="start-karte" id="start-schritte" aria-labelledby="start-schritte-titel">
-        <h2 id="start-schritte-titel">Einrichtung</h2>
-        <ul class="start-schritte-liste" id="start-schritte-liste">
-          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Firmendaten eintragen</span></li>
-          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Ersten Kunden anlegen</span></li>
-          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Erste Rechnung abschließen</span></li>
-          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Sicherung herunterladen</span></li>
+      <!-- Erster Besuch: Startkarte vorbefüllt in echter Größe (start.js setzt nur Haken und schaltet um), damit beim Laden nichts springt -->
+      <section class="start-karte start-los" id="start-los" aria-labelledby="start-los-titel">
+        <h2 id="start-los-titel">Womit möchtest du anfangen?</h2>
+        <ul class="start-los-liste">
+          <li><button type="button" class="start-los-kachel" data-los="firma">
+            <span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-gear"/></svg></span>
+            <span class="start-los-text"><strong>Firmendaten eintragen</strong><span>Name und Anschrift für deine Rechnungen.</span></span>
+            <span class="start-los-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            <span class="start-sr start-los-sr"></span>
+          </button></li>
+          <li><button type="button" class="start-los-kachel" data-los="rechnung">
+            <span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span>
+            <span class="start-los-text"><strong>Erste Rechnung schreiben</strong><span>Als PDF und E-Rechnung, in wenigen Minuten.</span></span>
+            <span class="start-los-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            <span class="start-sr start-los-sr"></span>
+          </button></li>
+          <li><button type="button" class="start-los-kachel" data-los="sicherung">
+            <span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg></span>
+            <span class="start-los-text"><strong>Sicherung laden</strong><span>Hol deine Rechnungen aus einer Sicherung zurück.</span></span>
+            <span class="start-los-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            <span class="start-sr start-los-sr"></span>
+          </button></li>
         </ul>
       </section>
-      <section class="start-karte" aria-labelledby="start-letzte-titel">
-        <div class="start-karte-kopf">
-          <h2 id="start-letzte-titel">Letzte Rechnungen</h2>
-          <button type="button" class="link-btn" id="start-alle">Alle anzeigen</button>
-        </div>
-        <ul class="start-liste" id="start-liste"></ul>
-        <p class="start-leer" id="start-leer">Hier erscheinen deine Rechnungen, sobald du die erste angelegt hast.</p>
-      </section>
-      <div class="start-hinweis" id="start-hinweis">
-        <span class="start-hinweis-icon" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
-        <p><span>Deine Rechnungen liegen nur in diesem Browser.</span> <span id="start-sichern"></span></p>
+      <ul class="start-kacheln" id="start-kacheln" aria-label="Überblick" hidden>
+        <li class="start-kachel" data-kachel="monat"><span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span><span class="start-kachel-label">Diesen Monat</span><strong class="start-kachel-wert">0,00 €</strong><span class="start-kachel-info">Keine Rechnungen</span></li>
+        <li class="start-kachel" data-kachel="jahr"><span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-folder"/></svg></span><span class="start-kachel-label">Dieses Jahr</span><strong class="start-kachel-wert">0,00 €</strong><span class="start-kachel-info">Keine Rechnungen</span></li>
+        <li class="start-kachel" data-kachel="entwuerfe"><span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-edit"/></svg></span><span class="start-kachel-label">Entwürfe</span><strong class="start-kachel-wert">0</strong><span class="start-kachel-info">Alles erledigt</span></li>
+      </ul>
+      <div class="start-raster" id="start-raster">
+        <section class="start-karte" id="start-letzte" aria-labelledby="start-letzte-titel">
+          <div class="start-karte-kopf">
+            <div class="start-karte-titel">
+              <h2 id="start-letzte-titel">Letzte Rechnungen</h2>
+              <p class="start-lokal" id="start-lokal"><span class="start-lokal-text"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Nur in diesem Browser</span><span class="start-lokal-punkt" aria-hidden="true">·</span><button type="button" class="link-btn" id="start-sichern">Sicherung herunterladen</button></p>
+            </div>
+            <button type="button" class="link-btn" id="start-alle" hidden>Alle anzeigen</button>
+          </div>
+          <ul class="start-liste" id="start-liste"></ul>
+          <div class="start-leer" id="start-leer">
+            <svg class="start-leer-bild" viewBox="0 0 120 96" width="120" height="96" aria-hidden="true">
+              <circle class="ring" cx="60" cy="48" r="46"/>
+              <circle class="ring" cx="60" cy="48" r="34"/>
+              <rect class="blatt" x="38" y="18" width="40" height="52" rx="6"/>
+              <rect class="zeile" x="46" y="30" width="24" height="4" rx="2"/>
+              <rect class="zeile" x="46" y="40" width="20" height="4" rx="2"/>
+              <rect class="zeile" x="46" y="50" width="14" height="4" rx="2"/>
+              <circle class="plus-kreis" cx="78" cy="66" r="13"/>
+              <path class="plus" d="M78 60v12M72 66h12"/>
+            </svg>
+            <h3>Noch keine Rechnungen</h3>
+            <p>Hier erscheinen deine Rechnungen, sobald du die erste angelegt hast.</p>
+          </div>
+        </section>
+        <section class="start-karte start-einrichtung" id="start-schritte" aria-labelledby="start-schritte-titel" hidden>
+          <div class="start-karte-kopf">
+            <h2 id="start-schritte-titel">Einrichtung</h2>
+            <span class="start-fortschritt" id="start-fortschritt">
+              <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="spur" cx="16" cy="16" r="13"/><circle class="wert" id="start-fortschritt-wert" cx="16" cy="16" r="13" pathLength="100" stroke-dasharray="0 100"/></svg>
+              <span id="start-fortschritt-text">0/4</span>
+            </span>
+          </div>
+          <ul class="start-schritte-liste" id="start-schritte-liste"></ul>
+          <p class="start-schritte-erledigt" id="start-schritte-erledigt" hidden></p>
+        </section>
       </div>
     </section>
 
@@ -186,7 +229,7 @@
               <strong>Abgeschlossen, nicht mehr änderbar</strong>
             </div>
             <p class="locked-ref" id="locked-ref" hidden><span id="locked-ref-label">Stornorechnung zu</span> <strong id="locked-ref-number"></strong> <span id="locked-ref-date-label">vom</span> <span id="locked-ref-date"></span></p>
-            <p class="locked-desc">Ausgestellte Rechnungen dürfen nicht mehr verändert werden. Für eine Korrektur legst du eine Stornorechnung oder eine Kopie mit neuer Nummer an.</p>
+            <p class="locked-desc">Zum Korrigieren stornieren oder als Kopie neu anlegen.</p>
             <div class="locked-actions">
               <button type="button" class="btn btn-secondary" id="locked-storno"><svg class="icon"><use href="#i-undo"/></svg>Stornieren</button>
               <button type="button" class="btn btn-secondary" id="locked-copy"><svg class="icon"><use href="#i-copy"/></svg>Als Kopie neu anlegen</button>
@@ -215,16 +258,17 @@
                 <label class="field"><span class="field-label">PLZ</span><input class="input" data-field="customer.zip" inputmode="numeric" maxlength="10"></label>
                 <label class="field"><span class="field-label">Ort</span><input class="input" data-field="customer.city"></label>
                 <label class="field span-2"><span class="field-label">Land</span><select class="input" data-field="customer.country" id="customer-country"></select></label>
-                <label class="field span-2"><span class="field-label">E-Mail <span class="optional">nur für die E-Rechnung nötig</span></span><input class="input" data-field="customer.email" type="email" inputmode="email"></label>
+                <label class="field span-2"><span class="field-label">E-Mail <span class="optional">optional</span></span><input class="input" data-field="customer.email" type="email" inputmode="email"></label>
+                <label class="field span-2"><span class="field-label">Telefon <span class="optional">optional</span></span><input class="input" data-field="customer.phone" type="tel" inputmode="tel" autocomplete="off"></label>
               </div>
               <details class="more" id="customer-more">
                 <summary>Weitere Angaben</summary>
-                <label class="field"><span class="field-label">USt-IdNr. des Kunden <span class="optional">nötig bei Reverse-Charge und EU-Lieferungen</span></span><input class="input" data-field="customer.vatId" placeholder="z. B. ATU12345678" autocapitalize="characters" spellcheck="false"></label>
-                <label class="field"><span class="field-label">Käuferreferenz / Leitweg-ID <span class="optional">optional</span></span><input class="input" data-field="customer.reference" placeholder="z. B. 04011000-1234512345-06"></label>
+                <label class="field"><span class="field-label">USt-IdNr. des Kunden <span class="optional">optional</span></span><input class="input" data-field="customer.vatId" placeholder="z. B. ATU12345678" autocapitalize="characters" spellcheck="false"></label>
+                <label class="field"><span class="field-label">Leitweg-ID oder Referenz <span class="optional">optional</span></span><input class="input" data-field="customer.reference" placeholder="z. B. 04011000-1234512345-06"></label>
                 <label class="switch">
                   <input type="checkbox" role="switch" data-field="customer.isPublic">
                   <span class="switch-track" aria-hidden="true"></span>
-                  <span><strong>Öffentlicher Auftraggeber</strong><small>Behörden verlangen eine E-Rechnung mit Leitweg-ID.</small></span>
+                  <span><strong>Öffentlicher Auftraggeber</strong><small>Behörde mit Leitweg-ID.</small></span>
                 </label>
               </details>
               <label class="switch" id="save-customer-switch">
@@ -253,7 +297,7 @@
                 <label class="field"><span class="field-label">vom</span><input class="input" data-field="reference.date" type="date"></label>
               </div>
               <div class="grid-2">
-                <label class="field"><span class="field-label">Rechnungsnummer</span><input class="input" data-field="number"><span class="field-hint">Wird automatisch hochgezählt.</span></label>
+                <label class="field"><span class="field-label">Rechnungsnummer</span><input class="input" data-field="number"></label>
                 <label class="field"><span class="field-label">Ausstellungsdatum</span><input class="input" data-field="date" type="date"></label>
               </div>
               <fieldset class="field" id="payment-terms">
@@ -330,7 +374,7 @@
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="giroCode">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span><strong>GiroCode auf der Rechnung</strong><small id="giro-desc">QR-Code, den dein Kunde mit der Banking-App scannt. Betrag, IBAN und Verwendungszweck sind dann ausgefüllt.</small><small class="giro-warning" id="giro-warning" hidden></small></span>
+                <span><strong>GiroCode auf der Rechnung</strong><small id="giro-desc">QR-Code zum Bezahlen per Banking-App.</small><small class="giro-warning" id="giro-warning" hidden></small></span>
               </label>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="skonto.enabled">
@@ -339,7 +383,7 @@
               </label>
               <div class="grid-2" id="skonto-fields">
                 <label class="field"><span class="field-label">Skonto in %</span><input class="input mono" data-field="skonto.percent" inputmode="decimal"></label>
-                <label class="field"><span class="field-label">Zahlung innerhalb von … Tagen</span><input class="input mono" data-field="skonto.days" type="number" inputmode="numeric" min="1" max="90"></label>
+                <label class="field"><span class="field-label">Frist in Tagen</span><input class="input mono" data-field="skonto.days" type="number" inputmode="numeric" min="1" max="90"></label>
               </div>
             </div>
 
@@ -356,25 +400,25 @@
 
             <h2 class="panel-title">Texte</h2>
             <div class="card">
-              <label class="field"><span class="field-label">Kopfzeile</span><textarea class="input" data-field="intro" rows="3" placeholder="Sehr geehrte Damen und Herren, …"></textarea><span class="field-hint">Steht vor den Leistungen.</span></label>
-              <label class="field"><span class="field-label">Anmerkungen</span><textarea class="input" data-field="note" rows="4" placeholder="Vielen Dank für Ihren Auftrag!"></textarea><span class="field-hint">Steht nach dem Zahlungshinweis, z. B. Dank und Grußformel.</span></label>
+              <label class="field"><span class="field-label">Text vor den Leistungen</span><textarea class="input" data-field="intro" rows="3" placeholder="Sehr geehrte Damen und Herren, …"></textarea></label>
+              <label class="field"><span class="field-label">Text am Ende</span><textarea class="input" data-field="note" rows="3" placeholder="Vielen Dank für Ihren Auftrag!"></textarea></label>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="retentionNotice">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span><strong>Hinweis auf Aufbewahrungspflicht</strong><small>Pflicht bei Bau- und Grundstücksleistungen an Privatkunden (§ 14b UStG).</small></span>
+                <span><strong>Hinweis auf Aufbewahrungspflicht</strong><small>Pflicht bei Bauleistungen für Privatkunden.</small></span>
               </label>
-              <button type="button" class="btn btn-ghost btn-sm" id="save-defaults"><svg class="icon"><use href="#i-check"/></svg>Für neue Rechnungen merken</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="save-defaults"><svg class="icon"><use href="#i-check"/></svg>Als Vorlage merken</button>
             </div>
 
             <h2 class="panel-title mobile-only">Exportieren</h2>
             <div class="card export mobile-only" data-keep>
               <button type="button" class="export-option" id="export-pdf">
                 <span class="export-icon"><svg class="icon"><use href="#i-download"/></svg></span>
-                <span><strong>PDF exportieren</strong><small>PDF/A mit eingebetteter E-Rechnung (ZUGFeRD) zum Versenden, Ausdrucken und Archivieren.</small></span>
+                <span><strong>PDF exportieren</strong><small>Zum Versenden und Ausdrucken.</small></span>
               </button>
               <button type="button" class="export-option" id="export-xml">
                 <span class="export-icon"><svg class="icon"><use href="#i-code"/></svg></span>
-                <span><strong>E-Rechnung (XRechnung)</strong><small>XML-Datei nach EN 16931 für Behörden und Rechnungsportale.</small></span>
+                <span><strong>E-Rechnung (XML)</strong><small>Für Behörden und Rechnungsportale.</small></span>
               </button>
             </div>
           </div>
@@ -409,12 +453,7 @@
         <a href="/kontakt.html" data-en-href="/contact/">Kontakt</a> ·
         <a href="?lang=en" id="app-lang" lang="en" hreflang="en">English</a>
       </p>
-      <p>
-        Gebaut von <a href="https://github.com/Surhay276">Hüseyin Surhay Yilmaz</a> ·
-        <a href="https://github.com/Surhay276/rechnungs-generator">Quellcode auf GitHub</a> ·
-        Alle Daten bleiben lokal in deinem Browser.
-      </p>
-      <p>Die App fragt nur diese Dienste ab: den getippten Adresstext bei Photon (komoot) für Adressvorschläge, die PLZ bei der OpenPLZ API für den Ort und bei Fremdwährung Währung und Datum bei Frankfurter (EZB-Kurse). Deinen Standort, auf ca. 1 km gerundet, nur wenn du ihn freigibst.</p>
+      <p class="footer-slogan" lang="en">Make it easy, not hard.</p>
     </footer>
   </div>
 
@@ -444,10 +483,41 @@
     <form method="dialog" class="modal-body">
       <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
       <h2 id="finalize-title">Rechnung abschließen?</h2>
-      <p id="finalize-desc">Danach ist <strong id="finalize-number"></strong> festgeschrieben und kann nicht mehr geändert oder gelöscht werden. PDF und E-Rechnung werden dabei als Original in diesem Browser abgelegt. Korrekturen laufen über eine Stornorechnung.</p>
+      <p id="finalize-desc">Danach kannst du <strong id="finalize-number"></strong> nicht mehr ändern.</p>
       <div class="modal-actions">
         <button type="submit" class="btn btn-secondary" value="cancel">Noch bearbeiten</button>
         <button type="submit" class="btn btn-primary" id="finalize-confirm" value="confirm"><svg class="icon"><use href="#i-lock"/></svg><span id="finalize-confirm-label">Abschließen & PDF exportieren</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Nach dem PDF: was jetzt? (web/js/fertig.js) -->
+  <dialog id="fertig" class="modal fertig" aria-labelledby="fertig-titel" aria-describedby="fertig-text">
+    <form method="dialog" class="modal-body">
+      <span class="modal-icon fertig-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      <h2 id="fertig-titel">Deine Rechnung ist fertig</h2>
+      <p id="fertig-text"></p>
+      <label class="field"><span class="field-label">E-Mail des Kunden</span><input class="input" id="fertig-email" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="kunde@beispiel.de"></label>
+      <p class="field-error" id="fertig-fehler" hidden></p>
+      <div class="fertig-aktionen">
+        <button type="button" class="btn btn-primary" id="fertig-senden"><svg class="icon"><use href="#i-mail"/></svg><span id="fertig-senden-text">Per E-Mail senden</span></button>
+        <p class="field-hint" id="fertig-hinweis" hidden>Das PDF liegt in deinen Downloads. Häng es an die E-Mail an.</p>
+        <button type="button" class="btn btn-secondary" id="fertig-oeffnen"><svg class="icon"><use href="#i-eye"/></svg>PDF ansehen</button>
+        <button type="submit" class="btn btn-ghost" id="fertig-zu" value="zu">Fertig</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Zurück zum Start mit angefangenem Entwurf (web/js/entwurf-frage.js) -->
+  <dialog id="entwurf-frage" class="modal blatt" aria-labelledby="ef-titel" aria-describedby="ef-text">
+    <form method="dialog" class="modal-body">
+      <button type="submit" class="icon-btn modal-zu" value="abbrechen" aria-label="Schließen"><svg class="icon"><use href="#i-x"/></svg></button>
+      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-save"/></svg></span>
+      <h2 id="ef-titel">Entwurf behalten?</h2>
+      <p id="ef-text">Du kannst ihn später unter Rechnungen weiter bearbeiten.</p>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-secondary btn-verwerfen" value="verwerfen"><svg class="icon"><use href="#i-trash"/></svg>Verwerfen</button>
+        <button type="submit" class="btn btn-primary" value="behalten" autofocus>Entwurf behalten</button>
       </div>
     </form>
   </dialog>
@@ -465,15 +535,19 @@
   </dialog>
 
   <!-- Gast-Onboarding: nur beim allerersten Besuch (web/js/onboarding.js) -->
-  <dialog id="willkommen" class="modal wk" aria-labelledby="wk-start-titel">
+  <dialog id="willkommen" class="modal wk wk-seite" aria-labelledby="wk-start-titel">
     <div class="modal-body wk-schritt" data-wk-schritt="start">
       <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span>
       <h2 id="wk-start-titel" data-wk-text="titelWillkommen"></h2>
       <p class="wk-lead" data-wk-text="nutzen"></p>
-      <p class="wk-privat"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-wk-text="privat"></span></p>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" id="wk-umsehen" data-wk-text="umsehen"></button>
+      <div class="wk-zustimmung" id="wk-zustimmung">
+        <label class="wk-haekchen"><input type="checkbox" id="wk-datenschutz" aria-describedby="wk-datenschutz-fehler"><span>Ich stimme der <a href="https://saldwell.com/datenschutz.html" data-en-href="/privacy/" target="_blank" rel="noopener">Datenschutzerklärung</a> zu.</span></label>
+        <p class="field-error" id="wk-datenschutz-fehler" hidden></p>
+      </div>
+      <div class="wk-wahl">
+        <a class="btn btn-primary" id="wk-konto" href="/konto/registrieren.html" data-wk-text="konto" hidden></a>
         <button type="button" class="btn btn-primary" id="wk-los" data-wk-text="los"></button>
+        <p class="wk-anmelden" id="wk-anmelden" hidden><span data-wk-text="schonKonto"></span> <a href="/konto/anmelden.html" data-wk-text="anmelden"></a></p>
       </div>
     </div>
 
@@ -593,13 +667,8 @@
       <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-pin"/></svg></span>
       <h2 id="geo-title">Standort für Adressvorschläge nutzen?</h2>
       <div id="geo-desc" class="modal-text">
-        <p>Dann erscheinen Straßen in deiner Nähe zuerst. Danach fragt dein Browser einmal nach der Freigabe.</p>
-        <ul>
-          <li>Genutzt wird nur ein auf ca. 1 km gerundeter Punkt.</li>
-          <li>Er wird beim Suchen an den Adressdienst Photon (komoot, OpenStreetMap-Daten) gesendet, nicht gespeichert und nicht an andere weitergegeben.</li>
-          <li>Freiwillig und jederzeit widerrufbar unter <em>Einstellungen → Daten</em>. Ohne Standort sortiert die App nach deinem Firmensitz.</li>
-        </ul>
-        <p class="modal-legal">Rechtsgrundlage: deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).</p>
+        <p>Dann erscheinen Straßen in deiner Nähe zuerst.</p>
+        <p class="modal-legal">Ein auf ca. 1 km gerundeter Punkt geht beim Suchen an den Adressdienst Photon (OpenStreetMap) und wird nicht gespeichert. Freiwillig, jederzeit in den Einstellungen abschaltbar (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).</p>
       </div>
       <div class="modal-actions">
         <button type="submit" class="btn btn-secondary" value="cancel">Nicht jetzt</button>
@@ -631,8 +700,7 @@
       <section class="settings-card" aria-labelledby="set-company">
         <header class="settings-card-head">
           <h3 id="set-company">Dein Unternehmen</h3>
-          <button type="button" class="info-btn" aria-label="Info: Unternehmen" data-tip="Steht auf jeder Rechnung. E‑Rechnung braucht E‑Mail und Telefon."><svg class="icon"><use href="#i-info"/></svg></button>
-          <span class="settings-status" id="company-status"></span>
+                    <span class="settings-status" id="company-status"></span>
         </header>
         <div class="logo-row">
           <div class="logo-preview" id="logo-preview"></div>
@@ -745,11 +813,11 @@
       </section>
 
       <section class="settings-card" aria-labelledby="set-export">
-        <header class="settings-card-head"><h3 id="set-export">Export</h3><button type="button" class="info-btn" aria-label="Info: Export" data-tip="PDF mit eingebetteter E‑Rechnung. Ab 2027/28 Pflicht für Firmenkunden."><svg class="icon"><use href="#i-info"/></svg></button></header>
+        <header class="settings-card-head"><h3 id="set-export">E-Rechnung</h3><button type="button" class="info-btn" aria-label="Info: E-Rechnung" data-tip="Dein PDF enthält die E-Rechnung gleich mit (ZUGFeRD). Ab 2027/28 Pflicht für Firmenkunden."><svg class="icon"><use href="#i-info"/></svg></button></header>
         <label class="switch">
           <input type="checkbox" role="switch" data-setting="zugferd">
           <span class="switch-track" aria-hidden="true"></span>
-          <span><strong>E-Rechnung ins PDF einbetten (ZUGFeRD)</strong></span>
+          <span><strong>E-Rechnung im PDF mitsenden</strong></span>
         </label>
       </section>
 
@@ -758,8 +826,16 @@
         <ul id="customer-list" class="customer-list"></ul>
       </section>
 
+      <section class="settings-card" aria-labelledby="set-theme">
+        <header class="settings-card-head"><h3 id="set-theme">Darstellung</h3></header>
+        <div class="chips" id="theme-chips" role="radiogroup" aria-labelledby="set-theme">
+          <button type="button" class="chip" role="radio" data-theme-wahl="light" aria-checked="true"><svg class="icon"><use href="#i-sun"/></svg>Hell</button>
+          <button type="button" class="chip" role="radio" data-theme-wahl="dark" aria-checked="false"><svg class="icon"><use href="#i-moon"/></svg>Dunkel</button>
+        </div>
+      </section>
+
       <section class="settings-card" aria-labelledby="set-data">
-        <header class="settings-card-head"><h3 id="set-data">Daten</h3><button type="button" class="info-btn" aria-label="Info: Daten" data-tip="Alles liegt nur in diesem Browser. Regelmäßig sichern."><svg class="icon"><use href="#i-info"/></svg></button></header>
+        <header class="settings-card-head"><h3 id="set-data">Daten</h3></header>
         <div class="data-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="backup-export"><svg class="icon"><use href="#i-download"/></svg>Sicherung herunterladen</button>
           <label class="btn btn-secondary btn-sm" for="backup-input" tabindex="0"><svg class="icon"><use href="#i-upload"/></svg>Sicherung einspielen</label>
@@ -769,12 +845,12 @@
         <label class="switch">
           <input type="checkbox" role="switch" data-setting="addressLookup">
           <span class="switch-track" aria-hidden="true"></span>
-          <span><strong>Adressvorschläge</strong><small>Sendet nur den Adresstext an OpenStreetMap-Dienste.</small></span>
+          <span><strong>Adressvorschläge</strong><small>Über OpenStreetMap.</small></span>
         </label>
         <label class="switch">
           <input type="checkbox" role="switch" data-setting="geoBias">
           <span class="switch-track" aria-hidden="true"></span>
-          <span><strong>Standort für Adressvorschläge</strong><small>Nahe Straßen zuerst. Einschalten gilt als Einwilligung.</small></span>
+          <span><strong>Standort nutzen</strong><small>Nahe Straßen zuerst. Einschalten gilt als Einwilligung.</small></span>
         </label>
         <div class="data-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="load-demo">Beispieldaten ansehen</button>
@@ -825,6 +901,6 @@
     </article>
   </template>
 
-  <script type="module" src="js/app.js?v=40"></script>
+  <script type="module" src="js/app.js?v=48"></script>
 </body>
 </html>

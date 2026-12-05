@@ -1,14 +1,16 @@
 /**
- * Seitenfenster „Einstellungen“: Firmendaten, Rechtsform, Steuer, Bank, Design, Nummernformat, Kunden, Daten.
+ * Seitenfenster „Einstellungen“: Firmendaten, Rechtsform, Steuer, Bank, Design, Nummernformat, E-Rechnung, Kunden,
+ * Darstellung (hell/dunkel, verdrahtet in app.js) und Daten. Alle Einstellungen der Gratis-App liegen nur hier.
+ * Angemeldet öffnet open() stattdessen die Seite Einstellungen im Konto (ein Menü für alles).
  */
 import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
-} from '../shared/invoice.js?v=40';
-import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../shared/color.js?v=40';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=40';
-import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=40';
-import { applyDesign } from './preview.js?v=40';
-import { exportBackup, importBackup } from './export.js?v=40';
+} from '../shared/invoice.js?v=48';
+import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../shared/color.js?v=48';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=48';
+import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=48';
+import { applyDesign } from './preview.js?v=48';
+import { exportBackup, importBackup } from './export.js?v=48';
 
 /**
  * @param app  Rückrufe in die Hauptansicht: update, renderItems, renderBankSummary, renderFieldErrors, touch,
@@ -25,6 +27,10 @@ function renderLegalLinks() {
   const links = LEGAL_LINKS[lang] || LEGAL_LINKS.de;
   for (const a of $$('[data-legal-link]')) if (links[a.dataset.legalLink]) a.href = links[a.dataset.legalLink];
 }
+
+// Der Server setzt dieses Merkmal, wenn eine Sitzung besteht (server/konto-seiten.js)
+const KONTO_EINSTELLUNGEN = '/konto/einstellungen.html';
+const angemeldet = () => Boolean(document.querySelector('meta[name="saldwell-sitzung"]'));
 
 export function initSettingsPanel(app) {
   const form = $('#settings-form');
@@ -224,8 +230,9 @@ export function initSettingsPanel(app) {
     { key: 'city', label: 'Ort', half: true, check: (v) => (v.trim() ? cityError(v) : 'Bitte den Ort angeben.') },
     { key: 'country', label: 'Land', select: true },
     { key: 'email', label: 'E-Mail', type: 'email', check: (v) => (v.trim() && !isValidEmail(v) ? 'Diese E-Mail-Adresse ist ungültig.' : null) },
+    { key: 'phone', label: 'Telefon', type: 'tel' },
     { key: 'vatId', label: 'USt-IdNr.', check: (v) => (v.trim() ? vatIdError(v) : null) },
-    { key: 'reference', label: 'Käuferreferenz / Leitweg-ID', check: (v, c) => ((c.isPublic || /^\d{2,12}-/.test(v.trim())) && v.trim() ? leitwegIdError(v) : null) },
+    { key: 'reference', label: 'Leitweg-ID oder Referenz', check: (v, c) => ((c.isPublic || /^\d{2,12}-/.test(v.trim())) && v.trim() ? leitwegIdError(v) : null) },
   ];
 
   /** Kunde ändern und in alle offenen Entwürfe dieses Kunden übernehmen (abgeschlossene Rechnungen bleiben, wie sie sind). */
@@ -264,14 +271,14 @@ export function initSettingsPanel(app) {
     pub.setAttribute('role', 'switch');
     pub.addEventListener('change', () => updateCustomer(c, 'isPublic', pub.checked));
     box.append(el('label', { className: 'switch col-full' }, pub, el('span', { className: 'switch-track', ariaHidden: 'true' }),
-      el('span', {}, el('strong', { textContent: 'Öffentlicher Auftraggeber' }), el('small', { textContent: 'Leitweg-ID ist Pflicht.' }))));
+      el('span', {}, el('strong', { textContent: 'Öffentlicher Auftraggeber' }), el('small', { textContent: 'Behörde mit Leitweg-ID.' }))));
     return box;
   }
 
   function renderCustomerList() {
     const list = $('#customer-list');
     if (!state.store.customers.length) {
-      list.replaceChildren(el('li', { className: 'empty', textContent: 'Noch keine Kunden gespeichert. Speichere einen Kunden direkt in der Rechnung.' }));
+      list.replaceChildren(el('li', { className: 'empty', textContent: 'Noch keine Kunden. Du speicherst sie direkt in der Rechnung.' }));
       return;
     }
     list.replaceChildren(...state.store.customers.map((c) => {
@@ -302,6 +309,7 @@ export function initSettingsPanel(app) {
 
   /** Einstellungen öffnen und direkt einen Kunden bearbeiten. */
   function openCustomer(id) {
+    if (angemeldet()) { persist(); location.assign('/konto/kunden.html'); return; } // Kunden pflegt das Konto
     editingCustomer = id;
     open();
     const row = $(`#customer-list li[data-customer="${CSS.escape(id)}"]`);
@@ -321,7 +329,7 @@ export function initSettingsPanel(app) {
     const locked = state.store.invoices.filter(isLocked).length;
     if (locked && !(await confirmDialog({
       title: 'Beispieldaten laden?',
-      text: `Deine ${locked} abgeschlossenen Rechnungen bleiben erhalten; Entwürfe, Kunden und Einstellungen werden durch das Beispiel ersetzt.`,
+      text: 'Abgeschlossene Rechnungen bleiben. Entwürfe, Kunden und Einstellungen werden ersetzt.',
       confirm: 'Beispiel laden',
     }))) return;
     const next = demo();
@@ -331,7 +339,7 @@ export function initSettingsPanel(app) {
   $('#reset-all').addEventListener('click', async () => {
     const locked = state.store.invoices.filter(isLocked);
     if (!locked.length) {
-      if (await confirmDialog({ title: 'Alle Daten löschen?', text: 'Entwürfe, Kunden und Einstellungen werden aus diesem Browser gelöscht.', confirm: 'Alles löschen', danger: true })) {
+      if (await confirmDialog({ title: 'Alle Daten löschen?', text: 'Entwürfe, Kunden und Einstellungen werden gelöscht.', confirm: 'Alles löschen', danger: true })) {
         replaceStore(seed(), 'Alle Daten gelöscht');
       }
       return;
@@ -339,10 +347,7 @@ export function initSettingsPanel(app) {
     // Ausgestellte Rechnungen unterliegen der Aufbewahrungspflicht (§ 147 AO, § 14b UStG): sie werden nie mitgelöscht.
     const ok = await confirmDialog({
       title: 'Entwürfe und Kunden löschen?',
-      text: [
-        `${locked.length} abgeschlossene ${locked.length === 1 ? 'Rechnung bleibt' : 'Rechnungen bleiben'} erhalten. Ausgestellte Rechnungen müssen 8 Jahre aufbewahrt werden.`,
-        'Gelöscht werden alle Entwürfe und die Kundenliste. Firmendaten und Einstellungen bleiben, weil die abgeschlossenen Rechnungen darauf verweisen.',
-      ],
+      text: `Gelöscht werden Entwürfe und Kunden. ${locked.length} abgeschlossene ${locked.length === 1 ? 'Rechnung bleibt' : 'Rechnungen bleiben'} erhalten (Aufbewahrungspflicht).`,
       confirm: 'Entwürfe löschen',
       danger: true,
     });
@@ -372,8 +377,7 @@ export function initSettingsPanel(app) {
       const { store, kept } = await importBackup(file);
       if (!(await confirmDialog({
         title: 'Sicherung einspielen?',
-        text: [`Die Sicherung enthält ${store.invoices.length - kept} Rechnungen und ${store.customers.length} Kunden. Sie ersetzt Entwürfe und Einstellungen in diesem Browser.`,
-          kept ? `${kept} abgeschlossene Rechnungen, die nicht in der Sicherung sind, bleiben erhalten.` : ''].filter(Boolean),
+        text: `${store.invoices.length - kept} Rechnungen und ${store.customers.length} Kunden. Ersetzt deine Entwürfe und Einstellungen.${kept ? ` ${kept} abgeschlossene Rechnungen bleiben zusätzlich erhalten.` : ''}`,
         confirm: 'Einspielen',
       }))) return;
       replaceStore(store, 'Sicherung eingespielt');
@@ -384,7 +388,7 @@ export function initSettingsPanel(app) {
   });
   function renderBackupStatus() {
     const last = settings().lastBackup;
-    $('#backup-status').textContent = last ? `Letzte Sicherung: ${new Date(last).toLocaleDateString('de-DE')}` : 'Noch keine Sicherung heruntergeladen.';
+    $('#backup-status').textContent = last ? `Letzte Sicherung: ${new Date(last).toLocaleDateString('de-DE')}` : 'Noch keine Sicherung.';
   }
 
   // ---------- Eingaben ----------
@@ -419,7 +423,7 @@ export function initSettingsPanel(app) {
   function renderCompanyStatus() {
     const missing = app.companyMissing().length;
     const status = $('#company-status');
-    status.textContent = missing ? (missing === 1 ? '1 Angabe fehlt oder ist ungültig' : `${missing} Angaben fehlen oder sind ungültig`) : 'Vollständig';
+    status.textContent = missing ? (missing === 1 ? '1 Angabe fehlt' : `${missing} Angaben fehlen`) : 'Vollständig';
     status.classList.toggle('is-ok', !missing);
   }
 
@@ -440,6 +444,12 @@ export function initSettingsPanel(app) {
   }
 
   function open(focusField) {
+    // Angemeldet gibt es nur ein Einstellungsmenü: die Seite Einstellungen im Konto
+    if (angemeldet()) {
+      persist();
+      location.assign(`${KONTO_EINSTELLUNGEN}${focusField ? `?feld=${encodeURIComponent(focusField)}` : ''}`);
+      return;
+    }
     fill();
     if (focusField) app.touch(focusField); // Fehler am Zielfeld sofort zeigen (z. B. ungültige IBAN)
     app.renderFieldErrors();

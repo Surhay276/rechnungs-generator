@@ -39,7 +39,7 @@ python3 -m http.server 5180
 | Pfad | Inhalt |
 |---|---|
 | `/` | Startseite (One-Pager) |
-| `/app/` | Kostenlose Rechnungs-App (Kopie der App-Dateien aus `main`, Version 40) |
+| `/app/` | Kostenlose Rechnungs-App (Kopie der App-Dateien aus `main`, Version 48) |
 | `/impressum.html`, `/datenschutz.html` | Rechtsseiten |
 | `/de/preise/`, `/pricing/`, `/tr/fiyatlar/` | Preisseite (Umschalter, Funktionstabelle, Marktvergleich, Zahlungsarten, FAQ) |
 | `/de/e-rechnung-lesen/`, `/e-invoice-viewer/`, `/tr/e-fatura-goruntule/` | E-Rechnungs-Leser und -Prüfer, läuft nur im Browser (`js/reader/`) |

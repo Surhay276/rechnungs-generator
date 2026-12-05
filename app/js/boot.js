@@ -18,6 +18,15 @@ try {
   }
 } catch { /* ignorieren */ }
 
+// Ohne Zustimmung zur Datenschutzerklärung erscheint die Willkommensseite (onboarding.js). Bis dahin die App
+// abdecken, damit sie nicht kurz aufblitzt. onboarding.js nimmt die Klasse wieder weg.
+// Schlüssel wie in shared/speicher-schluessel.js (ONBOARDING_KEY, CLOUD_KEY); kein Modul, daher hier ausgeschrieben.
+try {
+  const merker = JSON.parse(localStorage.getItem('saldwell:onboarding:v1') || 'null');
+  const konto = localStorage.getItem('saldwell:cloud:v1') !== null || document.querySelector('meta[name="saldwell-sitzung"]');
+  if (!merker?.gast?.datenschutz && !konto) document.documentElement.classList.add('wk-vorab');
+} catch { /* ignorieren */ }
+
 // Startseite statt Editor (start.js): Klasse vor dem ersten Zeichnen setzen, damit der Editor nicht aufblitzt.
 // Ausnahmen: Die Cloud-Brücke öffnet mit ?rechnung= oder ?angebot= (und ?kunde=) direkt den Editor, ?neu= (start.js)
 // legt einen frischen Entwurf an und zeigt ebenfalls gleich den Editor, und nach einem
