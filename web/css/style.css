@@ -1071,62 +1071,138 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-btn { color: var(--text-2); padding: 0 10px 0 6px; gap: 4px; }
 .start-btn .icon { width: 18px; height: 18px; }
 
-.start { max-width: 880px; margin: 0 auto; padding: 32px 24px 8px; }
-.start > * + * { margin-top: 16px; }
-.start-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
-.start-kopf h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: normal; overflow: visible; }
-.start-satz { margin-top: 4px; color: var(--text-3); font-size: 15px; }
-.start-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.start-kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.start-kachel {
-  display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 16px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs);
-}
-.start-kachel-label { font-size: 13px; font-weight: 500; color: var(--text-3); }
-.start-kachel-wert { font-size: 22px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; overflow-wrap: anywhere; }
-.start-kachel-info { font-size: 12px; color: var(--text-3); }
-.start-konto { margin-top: 10px; padding: 0 4px; font-size: 13px; color: var(--text-3); }
+/* Aufbau wie Untitled UI: Kopf, eine Fläche oben (Startkarte bzw. Kennzahlen), darunter ruhige Karten.
+   Rahmen statt Schatten, Karten 12 px Radius, 24 px Abstand. */
+.start { max-width: 1000px; margin: 0 auto; padding: 40px 32px 8px; }
+.start > * + * { margin-top: 24px; }
+.start-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 32px; }
+.start-kopf h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 38px; white-space: normal; overflow: visible; }
+.start-satz { margin-top: 4px; color: var(--text-3); font-size: 16px; line-height: 24px; }
+.start-aktionen { display: flex; flex-wrap: wrap; gap: 12px; }
+.start-konto { margin-top: -16px; font-size: 14px; color: var(--text-3); }
+.start-konto + * { margin-top: 24px; }
 .start-konto a { color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
-.start-karte { padding: 8px 8px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
-.start-karte h2 { font-size: 15px; font-weight: 600; }
-.start-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px 12px; }
-#start-schritte h2 { padding: 8px 8px 4px 12px; }
-.start-karte-kopf .link-btn { white-space: nowrap; align-self: center; }
+/* Featured Icon: Kreis 40 px im hellen Markenton, Icon 20 px */
+.start-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--teal-100); color: var(--teal-700); }
+[data-theme="dark"] .start-icon { background: var(--primary-soft); color: var(--teal-300); }
+
+.start-karte { padding: 20px 24px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); min-width: 0; }
+.start-karte h2 { font-size: 16px; font-weight: 600; line-height: 24px; }
+.start-karte-kopf { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 8px; }
+.start-karte-titel { flex: 1 1 160px; min-width: 0; }
+.start-lokal-text { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.start-karte-kopf .link-btn { white-space: nowrap; align-self: flex-start; }
 /* Ohne Rechnungen unsichtbar, behält aber seine Höhe: die Karte springt nicht, wenn der Link erscheint */
 .start-karte-kopf .link-btn[hidden] { display: inline-flex !important; visibility: hidden; }
+
+/* Startkarte für den ersten Besuch: drei Wege nebeneinander, ganze Kachel klickbar */
+.start-los h2 { margin-bottom: 16px; }
+.start-los-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.start-los-kachel {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 100%; height: 100%; min-height: 156px;
+  padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+  color: var(--text); text-align: left; cursor: pointer;
+}
+.start-los-kachel:hover { border-color: var(--border-strong); background: var(--bg); }
+.start-los-kachel:focus-visible { outline: none; box-shadow: var(--ring); }
+.start-los-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.start-los-text strong { font-size: 16px; font-weight: 600; line-height: 24px; }
+.start-los-text span { font-size: 14px; line-height: 20px; color: var(--text-3); }
+.start-los-haken {
+  position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--primary); color: var(--on-primary); visibility: hidden;
+}
+.start-los-haken .icon { width: 14px; height: 14px; stroke-width: 3; }
+.start-los-kachel.is-erledigt .start-los-haken { visibility: visible; }
+
+/* Kennzahlen (Untitled UI „Metric with icon“) */
+.start-kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.start-kachel {
+  display: flex; flex-direction: column; min-width: 0; min-height: 172px; padding: 24px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
+}
+.start-kachel .start-icon { margin-bottom: 16px; }
+.start-kachel-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-3); }
+.start-kachel-wert { margin-top: 4px; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 38px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.start-kachel-info { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
+
+/* Letzte Rechnungen und Einrichtung: 2 : 1 nebeneinander, solange die Einrichtung offen ist */
+.start-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.start-raster.mit-einrichtung { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+
+.start-lokal { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--text-3); }
+.start-lokal .icon { width: 16px; height: 16px; }
+.start-lokal .link-btn { min-height: 24px; padding: 0 2px; }
+.start-lokal-punkt { color: var(--border-strong); }
+
 .start-liste, .start-schritte-liste { list-style: none; margin: 0; padding: 0; }
+.start-liste { margin: 0 -12px -8px; }
 .start-liste li + li { border-top: 1px solid var(--border); }
 .start-zeile {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 16px;
   width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-md);
   background: none; text-align: left; cursor: pointer;
 }
-.start-zeile:hover { background: var(--surface-2); }
+.start-zeile:hover { background: var(--bg); }
 .start-zeile:active { transform: scale(.99); }
 .start-zeile-haupt { display: flex; flex-direction: column; min-width: 0; }
-.start-zeile-nummer { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.start-zeile-nummer { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
 /* Kundenname nicht kürzen: lange Namen dürfen umbrechen */
 .start-zeile-kunde { font-size: 13px; color: var(--text-3); overflow-wrap: break-word; }
-.start-zeile-datum { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.start-zeile-betrag { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
+.start-zeile-datum { font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.start-zeile-betrag { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Status-Chip (Untitled UI Badge mit Punkt) */
 .start-pill {
-  justify-self: end; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 86px; height: 22px; padding: 0 8px; border-radius: 999px;
+  font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap;
   background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
 }
+.start-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+.start-pill--erstellt { background: var(--success-soft); color: var(--success-text); border-color: transparent; }
+.start-pill--entwurf { border-style: dashed; border-color: var(--border-strong); }
 .start-pill--storniert { color: var(--text-3); text-decoration: line-through; }
-.start-leer { padding: 8px 12px 12px; font-size: 14px; color: var(--text-3); }
 
-.start-schritt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; font-size: 14px; }
-.start-schritt-haken { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid var(--border-strong); }
-.start-schritt-haken .icon { width: 14px; height: 14px; stroke-width: 3; }
-.start-schritt.is-erledigt { color: var(--text-3); text-decoration: line-through; }
-.start-schritt.is-erledigt .start-schritt-haken { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+/* Leerer Zustand (Untitled UI Empty state): kleine Illustration, Titel, eine Zeile, ein Knopf */
+.start-leer { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px 16px 12px; }
+.start-leer-bild { display: block; width: 120px; height: 96px; margin-bottom: 16px; }
+.start-leer-bild .ring { fill: none; stroke: var(--text-3); stroke-width: 1; opacity: .12; }
+.start-leer-bild .blatt { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }
+.start-leer-bild .zeile { fill: var(--primary); opacity: .2; }
+.start-leer-bild .plus-kreis { fill: var(--teal-100); stroke: var(--surface); stroke-width: 3; }
+.start-leer-bild .plus { fill: none; stroke: var(--teal-700); stroke-width: 2; stroke-linecap: round; }
+[data-theme="dark"] .start-leer-bild .ring { opacity: .2; }
+[data-theme="dark"] .start-leer-bild .zeile { opacity: .35; }
+[data-theme="dark"] .start-leer-bild .plus-kreis { fill: var(--teal-900); }
+[data-theme="dark"] .start-leer-bild .plus { stroke: var(--teal-300); }
+.start-leer h3 { font-size: 16px; font-weight: 600; line-height: 24px; }
+.start-leer p { max-width: 340px; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
+.start-leer .btn { margin-top: 20px; }
+
+/* Einrichtung kompakt: Fortschrittsring, offene Schritte, erledigte als eine Zeile */
+.start-einrichtung .start-karte-kopf { align-items: center; margin-bottom: 4px; }
+.start-fortschritt { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 14px; font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.start-fortschritt svg { transform: rotate(-90deg); }
+.start-fortschritt circle { fill: none; stroke-width: 4; }
+.start-fortschritt .spur { stroke: var(--surface-3); }
+.start-fortschritt .wert { stroke: var(--primary); stroke-linecap: round; }
+.start-schritte-liste { margin: 0 -12px; }
+.start-schritt {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 4px 12px; border: 0; border-radius: var(--radius-md);
+  background: none; color: var(--text); font-size: 14px; line-height: 20px; text-align: left; cursor: pointer;
+}
+.start-schritt:hover { background: var(--bg); }
+.start-schritt-text { flex: 1; min-width: 0; }
+.start-schritt > .icon { width: 16px; height: 16px; color: var(--text-3); }
+.start-schritt-haken { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid var(--border-strong); }
+.start-schritte-erledigt { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-3); }
+.start-schritte-erledigt .icon { width: 16px; height: 16px; color: var(--success-text); stroke-width: 2.5; }
 .start-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Fußzeile auf der Startseite mit mehr Luft */
+html.view-start .footer { margin-top: 40px; font-size: 13px; }
 
-/* Mikroanimationen: Kacheln und Zeilen nacheinander einblenden (Tokens wie im Konto: 200 ms, 40 ms Abstand) */
+/* Mikroanimationen: nur ohne reduzierte Bewegung, 150 bis 300 ms (Tokens wie im Konto) */
 @media (prefers-reduced-motion: no-preference) {
   .start.is-animiert .start-kopf, .start.is-animiert .start-kachel, .start.is-animiert .start-konto, .start.is-animiert .start-karte,
   .start.is-animiert .start-liste li {
@@ -1134,29 +1210,65 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   }
   .start.is-animiert .start-kachel:nth-child(2) { animation-delay: 40ms; }
   .start.is-animiert .start-kachel:nth-child(3) { animation-delay: 80ms; }
-  .start.is-animiert .start-konto { animation-delay: 120ms; }
+  .start.is-animiert .start-konto { animation-delay: 80ms; }
   .start.is-animiert .start-karte, .start.is-animiert .start-liste li:first-child { animation-delay: 120ms; }
   .start.is-animiert .start-liste li:nth-child(2) { animation-delay: 160ms; }
   .start.is-animiert .start-liste li:nth-child(3) { animation-delay: 200ms; }
   .start.is-animiert .start-liste li:nth-child(4) { animation-delay: 240ms; }
   .start.is-animiert .start-liste li:nth-child(5) { animation-delay: 280ms; }
   .start.is-animiert #start-schritte { animation-delay: 160ms; }
-  .start-zeile { transition: background-color var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
-  .start-schritt-haken { transition: background-color var(--dauer-mittel) var(--kurve-raus), border-color var(--dauer-mittel) var(--kurve-raus); }
+  .start-zeile, .start-schritt { transition: background-color var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
+  .start-los-kachel { transition: border-color 150ms var(--kurve-raus), background-color 150ms var(--kurve-raus), transform 150ms var(--kurve-raus); }
+  .start-los-kachel:active { transform: scale(.99); }
+  .start-los-kachel .start-icon { transition: transform 200ms var(--kurve-raus); }
+  .start-los-kachel:hover .start-icon { transform: translateY(-2px); }
+  .start-fortschritt .wert { transition: stroke-dasharray 300ms var(--kurve-raus); }
 }
 
 @media (max-width: 1100px) {
   html.view-start .topbar { grid-template-areas: "title actions"; }
-  .start { padding: 24px 16px 8px; }
+  .start { padding: 32px 24px 8px; }
+}
+@media (max-width: 900px) {
+  .start-raster.mit-einrichtung { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .start-raster.mit-einrichtung #start-schritte { order: -1; }
+  .start-kacheln { gap: 16px; }
+  .start-kachel { padding: 20px; min-height: 0; }
+  .start-kachel-wert { font-size: 24px; line-height: 32px; }
+  .start-los-liste { gap: 12px; }
+  .start-los-kachel { padding: 16px; }
 }
 @media (max-width: 640px) {
-  .start-kopf { align-items: stretch; flex-direction: column; margin-bottom: 16px; }
-  .start-kopf h1 { font-size: 24px; }
+  .start > * + * { margin-top: 16px; }
+  .start-kopf { align-items: stretch; flex-direction: column; margin-bottom: 24px; }
+  .start-kopf h1 { font-size: 24px; line-height: 32px; }
   .start-aktionen { flex-direction: column-reverse; }
   .start-aktionen .btn { width: 100%; }
-  .start-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .start-kachel { padding: 12px; }
-  .start-kachel-wert { font-size: 16px; }
+  .start-karte { padding: 16px 20px 20px; }
+  .start-lokal-punkt { display: none; }
+  .start-lokal .link-btn { flex-basis: 100%; justify-content: flex-start; padding: 0; }
+  /* Startkarte: drei Wege als Zeilen mit Trennlinien in einer Karte */
+  .start-los h2 { margin-bottom: 4px; }
+  .start-los-liste { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 -12px -8px; }
+  .start-los-liste li + li .start-los-kachel::before { content: ""; position: absolute; top: 0; left: 64px; right: 12px; border-top: 1px solid var(--border); }
+  .start-los-kachel { flex-direction: row; align-items: center; gap: 12px; min-height: 76px; padding: 12px 44px 12px 12px; border: 0; border-radius: var(--radius-md); }
+  .start-los-kachel:hover { background: var(--bg); }
+  .start-los-haken { top: 50%; right: 12px; margin-top: -12px; }
+  /* Kennzahlen als Zeilen in einer Karte (Icon 32 px, Bezeichnung links, Betrag rechts) */
+  .start-kacheln {
+    grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
+  }
+  .start-kachel {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon label wert" "icon info wert";
+    align-items: center; column-gap: 12px; min-height: 64px; padding: 12px 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .start-kachel + .start-kachel { border-top: 1px solid var(--border); }
+  .start-kachel .start-icon { grid-area: icon; width: 32px; height: 32px; margin: 0; }
+  .start-kachel .start-icon .icon { width: 16px; height: 16px; }
+  .start-kachel-label { grid-area: label; color: var(--text-2); }
+  .start-kachel-info { grid-area: info; margin: 0; font-size: 13px; line-height: 18px; }
+  .start-kachel-wert { grid-area: wert; margin: 0; font-size: 18px; line-height: 28px; text-align: right; white-space: nowrap; }
   .start-zeile { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "haupt betrag" "datum pill"; }
   .start-zeile-haupt { grid-area: haupt; }
   .start-zeile-betrag { grid-area: betrag; }
@@ -1164,25 +1276,21 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   .start-pill { grid-area: pill; }
 }
 @media (max-width: 400px) {
-  /* Handy: die drei Zahlen als eine ruhige Karte mit Zeilen (Bezeichnung links, Wert rechts) statt drei hoher Kacheln */
-  .start-kacheln {
-    grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 0;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs);
-  }
-  .start-kachel { flex-direction: row; align-items: baseline; justify-content: space-between; column-gap: 12px; padding: 10px 16px; background: none; border: 0; border-radius: 0; box-shadow: none; }
-  .start-kachel + .start-kachel { border-top: 1px solid var(--border); }
-  .start-kachel-info { display: none; }
   .start-btn .start-btn-text { display: none; }
   .start-btn { width: var(--tap); padding: 0; }
 }
 @media (max-width: 360px) {
   .start { padding: 16px 12px 8px; }
+  .start-karte { padding: 16px; }
+  .start-kacheln { padding: 4px 16px; }
   .start-zeile { padding: 8px; column-gap: 10px; }
+  .start-liste { margin-inline: -8px; }
+  .start-kachel-wert { font-size: 16px; }
 }
 @media (pointer: coarse) {
   .start-zeile { min-height: 56px; }
-  .start-schritt { min-height: 44px; }
   .start-karte-kopf .link-btn { min-height: 44px; }
+  .start-lokal .link-btn { min-height: 44px; }
 }
 
 /* ==========================================================================

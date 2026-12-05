@@ -144,3 +144,20 @@ test('leererEntwurf: nur ein leerer, offener Rechnungsentwurf wird wiederverwend
   assert.equal(istFrisch({ ...leererEntwurf(), kind: 'storno' }), false, 'Storno-Entwurf');
   assert.equal(istFrisch(null), false);
 });
+
+test('Startseite im HTML: Startkarte für den ersten Besuch vorbefüllt, Kennzahlen und Einrichtung erst später', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
+  const start = html.slice(html.indexOf('<section id="start"'), html.indexOf('<main class="layout"'));
+  // Startkarte sichtbar mit drei Wegen, damit beim ersten Zeichnen nichts springt
+  assert.match(start, /<section class="start-karte start-los" id="start-los" aria-labelledby="start-los-titel">/);
+  assert.deepEqual([...start.matchAll(/data-los="(\w+)"/g)].map((m) => m[1]), ['firma', 'rechnung', 'sicherung']);
+  // Nullen und Einrichtung erst ab der ersten Rechnung (start.js schaltet um)
+  assert.match(start, /id="start-kacheln"[^>]*hidden/);
+  assert.match(start, /id="start-schritte"[^>]*hidden/);
+  // Sicherungshinweis als ruhige Zeile im Kopf der Liste, leerer Zustand mit Illustration im HTML
+  assert.match(start, /id="start-lokal"[\s\S]*#i-lock[\s\S]*Nur in diesem Browser[\s\S]*id="start-sichern"/);
+  assert.match(start, /<svg class="start-leer-bild"/);
+  // Nur Icons aus dem Sprite, keine Inline-Handler oder Stile
+  assert.doesNotMatch(start, /\son[a-z]+=|\sstyle=/);
+});
