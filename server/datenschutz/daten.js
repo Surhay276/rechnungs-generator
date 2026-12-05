@@ -183,28 +183,6 @@ export function aufbewahrenBis(letztesDatum) {
 }
 
 /**
- * Was mit einer eigenen Firma beim Löschen passiert (ändert nichts):
- * 'blockiert' (noch andere Mitglieder), 'aufbewahren' (GoBD-Archiv vorhanden) oder 'loeschen'.
- * @returns {Promise<{ modus: string, mitglieder: number, archiv: { rechnungen, originale, protokoll }, aufbewahrenBis: string | null }>}
- */
-export async function firmaPlan(db, companyId, userId) {
-  const [[mz]] = await db.query('SELECT COUNT(*) AS n FROM company_members WHERE company_id = ? AND user_id <> ?', [companyId, userId]);
-  const [[rz]] = await db.query(
-    "SELECT COUNT(*) AS n, MAX(COALESCE(issue_date, DATE(finalized_at))) AS letzte FROM invoices WHERE company_id = ? AND status = 'erstellt'",
-    [companyId],
-  );
-  const [[dz]] = await db.query('SELECT COUNT(*) AS n FROM invoice_documents WHERE company_id = ?', [companyId]);
-  const [[pz]] = await db.query('SELECT COUNT(*) AS n FROM archive_log WHERE company_id = ?', [companyId]);
-  const archiv = { rechnungen: Number(rz.n), originale: Number(dz.n), protokoll: Number(pz.n) };
-  const mitglieder = Number(mz.n);
-  const hatArchiv = archiv.rechnungen + archiv.originale + archiv.protokoll > 0;
-  let modus = 'loeschen';
-  if (mitglieder > 0) modus = 'blockiert';
-  else if (hatArchiv) modus = 'aufbewahren';
-  return { modus, mitglieder, archiv, aufbewahrenBis: hatArchiv ? aufbewahrenBis(rz.letzte ?? null) : null };
-}
-
-/**
  * Was beim Löschen passieren würde. Ändert nichts.
  * @returns {Promise<{ firmen: Array<{ id, name, rolle, modus, mitglieder, archiv: { rechnungen, originale, protokoll }, aufbewahrenBis }>,
  *                     blockiert: boolean, archiv: boolean }>}
@@ -224,7 +202,20 @@ export async function loeschPlan(db, userId, { sperren = false } = {}) {
   const firmen = [];
   for (const f of liste) {
     if (f.rolle !== 'owner') { firmen.push({ ...f, modus: 'verlassen' }); continue; }
-    firmen.push({ ...f, ...(await firmaPlan(db, f.id, userId)) });
+    const [[mz]] = await db.query('SELECT COUNT(*) AS n FROM company_members WHERE company_id = ? AND user_id <> ?', [f.id, userId]);
+    const [[rz]] = await db.query(
+      "SELECT COUNT(*) AS n, MAX(COALESCE(issue_date, DATE(finalized_at))) AS letzte FROM invoices WHERE company_id = ? AND status = 'erstellt'",
+      [f.id],
+    );
+    const [[dz]] = await db.query('SELECT COUNT(*) AS n FROM invoice_documents WHERE company_id = ?', [f.id]);
+    const [[pz]] = await db.query('SELECT COUNT(*) AS n FROM archive_log WHERE company_id = ?', [f.id]);
+    const archiv = { rechnungen: Number(rz.n), originale: Number(dz.n), protokoll: Number(pz.n) };
+    const mitglieder = Number(mz.n);
+    const hatArchiv = archiv.rechnungen + archiv.originale + archiv.protokoll > 0;
+    let modus = 'loeschen';
+    if (mitglieder > 0) modus = 'blockiert';
+    else if (hatArchiv) modus = 'aufbewahren';
+    firmen.push({ ...f, modus, mitglieder, archiv, aufbewahrenBis: hatArchiv ? aufbewahrenBis(rz.letzte ?? null) : null });
   }
   return {
     firmen,
@@ -283,7 +274,7 @@ export async function kontoLoeschen(conn, userId, { jetzt = new Date() } = {}) {
 }
 
 /** Firma ohne Archiv vollständig löschen. Reihenfolge wegen RESTRICT-Fremdschlüsseln. */
-export async function firmaLoeschen(conn, companyId) {
+async function firmaLoeschen(conn, companyId) {
   for (const sql of [
     'DELETE FROM dunning_notices WHERE company_id = ?',
     'DELETE FROM invoice_payments WHERE company_id = ?',
@@ -300,7 +291,7 @@ export async function firmaLoeschen(conn, companyId) {
  * Firma mit Archiv stilllegen: Archiv bleibt unverändert (Trigger schützen es ohnehin),
  * alles andere, was nicht aufbewahrt werden muss, wird gelöscht.
  */
-export async function firmaStilllegen(conn, companyId, userId, jetzt) {
+async function firmaStilllegen(conn, companyId, userId, jetzt) {
   // Entwürfe ohne Original (Entwürfe sind keine Buchungsbelege)
   const [entwuerfe] = await conn.query(
     `SELECT i.id FROM invoices i WHERE i.company_id = ? AND i.status = 'entwurf'

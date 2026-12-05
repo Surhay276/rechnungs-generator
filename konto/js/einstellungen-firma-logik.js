@@ -134,7 +134,7 @@ export function rechtsformFelder(legalForm) {
 export function zielAusAdresse(hash = '', suche = '', schreiben = true) {
   const feld = new URLSearchParams(suche).get('feld');
   const h = String(hash).replace(/^#/, '');
-  let bereich = BEREICHE.includes(h) ? h : h === 'umzug-karte' || h === 'firmen' ? 'konto' : null;
+  let bereich = BEREICHE.includes(h) ? h : h === 'umzug-karte' ? 'konto' : null;
   let ziel = null;
   if (feld && /^[a-zA-Z.]{1,40}$/.test(feld)) {
     if (FIRMA_TEXTFELDER.includes(feld) || feld === 'kleinunternehmer') { bereich ??= 'firma'; ziel = feld; }
