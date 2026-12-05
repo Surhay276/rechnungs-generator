@@ -1,7 +1,7 @@
 // Gemeinsames für die Ganzseiten „E-Mail ändern“ und „Passwort ändern“: Konto laden (Skelett bis dahin),
 // Rücksprungziel aus ?zurueck=, Fehler am Feld anzeigen. Ausgabe ins DOM nur über textContent.
 import { ich } from './navigation.js';
-import { sicheresZiel, zeigeMeldung, leereMeldung } from './formular.js';
+import { sicheresZiel, zeigeMeldung, leereMeldung, markiere } from './formular.js';
 import { zeigeFehler as zeigeFehlerBox } from './zustaende.js';
 import { einblenden } from './bewegung.js';
 import { KONTO_PFADE } from './kontodaten-logik.js';
@@ -43,12 +43,9 @@ export async function ladeSeite() {
   return daten?.user ?? {};
 }
 
-/** Fehlertext unter einem Feld (leer = weg) und aria-invalid passend setzen. */
+/** Fehlertext unter einem Feld (leer = weg) und aria-invalid passend setzen, Optik wie überall (markiere). */
 export function feldFehler(feld, text) {
-  const hinweis = $(`${feld.id}-fehler`);
-  if (hinweis) hinweis.textContent = text ?? '';
-  if (text) feld.setAttribute('aria-invalid', 'true');
-  else feld.removeAttribute('aria-invalid');
+  markiere(feld, Boolean(text), text ?? '');
 }
 
 /** Alle Feldfehler und die Meldung leeren. */

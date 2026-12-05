@@ -142,7 +142,8 @@ test('navigation.js: Blatt „Mehr“ als Listen ohne Überschriften mit Pfeil, 
   const leiste = NAV_JS.slice(NAV_JS.indexOf('function baueLeiste('), NAV_JS.indexOf('function baueTabs('));
   assert.doesNotMatch(NAV_JS, /k-nav-gruppe/);
   assert.match(leiste, /trenner\(\),\s*liste\(ABLAGE/);
-  assert.match(leiste, /klasse: 'k-nav-unten' \}, \[liste\(KONTO, aktiv, 'k-nav-punkt'\), slot, kontoZeile\('k-nav-abmelden'\)\]/);
+  assert.match(leiste, /trenner\(\),\s*liste\(KONTO/);
+  assert.match(leiste, /klasse: 'k-nav-unten' \}, \[slot, kontoZeile\('k-nav-abmelden'\)\]/);
   // Nutzerbereich in einer Zeile: Initiale, E-Mail, Abmelden als Symbol mit Namen
   assert.match(NAV_JS, /klasse: 'k-nav-avatar', 'data-nav-avatar': true, 'aria-hidden': 'true'/);
   assert.match(NAV_JS, /klasse: 'k-nav-abmelden', id, 'aria-label': 'Abmelden', title: 'Abmelden' \}, \[ikon\('log-out'\)\]/);

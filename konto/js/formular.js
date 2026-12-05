@@ -90,39 +90,108 @@ export function sperren(form, an, { ladeText } = {}) {
  * Hängt einen Absende-Ablauf an ein Formular: prüfen, sperren, senden, Fehler anzeigen.
  * @param {HTMLFormElement} form
  * @param {HTMLElement} meldung aria-live-Element für Fehler
- * @param {{ pruefen?: () => string, senden: () => Promise<void>, ladeText?: string }} ablauf
- *   pruefen liefert einen Fehlertext oder '' (alles gut). senden darf werfen (ApiFehler).
+ * @param {{ pruefen?: () => string, senden: () => Promise<void>, ladeText?: string, felder?: Record<string, HTMLElement> }} ablauf
+ *   pruefen liefert einen Fehlertext oder '' (alles gut) und markiert die Felder (markiere mit Text).
+ *   Steht am ersten markierten Feld noch kein Text, kommt der zurückgegebene Text dorthin.
+ *   senden darf werfen (ApiFehler). felder ordnet Fehlercodes des Servers einem Feld zu.
  */
-export function beimAbsenden(form, meldung, { pruefen, senden, ladeText = 'Einen Moment …' }) {
+export function beimAbsenden(form, meldung, { pruefen, senden, ladeText = 'Einen Moment …', felder = {} }) {
   let laeuft = false;
+  feldfehlerLoeschenBeimTippen(form);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (laeuft) return;
     leereMeldung(meldung);
     const problem = pruefen ? pruefen() : '';
     if (problem) {
-      zeigeMeldung(meldung, problem, 'fehler');
-      form.querySelector('[aria-invalid="true"]')?.focus();
+      // Untitled UI: Fehler stehen am Feld. Der Kasten oben nur, wenn kein Feld markiert ist.
+      const erstes = form.querySelector('[aria-invalid="true"]');
+      if (!erstes) zeigeMeldung(meldung, problem, 'fehler');
+      else if (!fehlerZeile(erstes)?.textContent) markiere(erstes, true, problem);
+      erstes?.focus();
       return;
     }
     laeuft = true;
     sperren(form, true, { ladeText });
+    let feld = null;
     try {
       await senden();
     } catch (fehler) {
-      zeigeMeldung(meldung, fehlerText(fehler), 'fehler');
+      // Server-Fehler, die zu genau einem Feld gehören (z. B. weak_password), stehen am Feld
+      const code = fehler && typeof fehler.code === 'string' ? fehler.code : '';
+      feld = code && Object.hasOwn(felder, code) ? felder[code] : null;
+      if (feld) markiere(feld, true, fehlerText(fehler));
+      else zeigeMeldung(meldung, fehlerText(fehler), 'fehler');
     } finally {
       laeuft = false;
       sperren(form, false);
     }
+    feld?.focus();
   });
 }
 
-/** Markiert ein Feld als fehlerhaft (oder nicht) für Screenreader und Optik. */
-export function markiere(feld, fehlerhaft) {
+/** Zeile mit dem Fehlertext unter dem Feld (id „<feld>-fehler“), falls es sie gibt. */
+function fehlerZeile(feld) {
+  const el = feld.id ? document.getElementById(`${feld.id}-fehler`) : null;
+  return el && (el.classList.contains('k-feld-fehler') || el.classList.contains('k-feld-hinweis')) ? el : null;
+}
+
+/** Legt die Fehlerzeile an: am Ende der .k-feld-Gruppe, bei Haken direkt nach dem Label, bei Beträgen nach der Hülle. */
+function neueFehlerZeile(feld) {
+  const el = document.createElement('p');
+  el.className = 'k-feld-fehler';
+  el.id = `${feld.id}-fehler`;
+  const haken = feld.closest('.k-haken');
+  const gruppe = haken ? null : feld.closest('.k-feld');
+  if (gruppe) gruppe.append(el);
+  else (haken ?? feld.closest('.r-betrag') ?? feld).after(el);
+  return el;
+}
+
+/** Nimmt eine id in aria-describedby auf oder wieder heraus (andere ids bleiben). */
+function beschreibung(feld, id, an) {
+  const ids = new Set((feld.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean));
+  if (an) ids.add(id); else ids.delete(id);
+  if (ids.size) feld.setAttribute('aria-describedby', [...ids].join(' '));
+  else feld.removeAttribute('aria-describedby');
+}
+
+/**
+ * Markiert ein Feld als fehlerhaft (oder nicht) für Screenreader und Optik.
+ * Mit text steht der Fehler direkt unter dem Feld (Untitled UI: roter Rand, Text darunter, keine Füllung).
+ * Ohne Fehler verschwindet auch der Text wieder.
+ * @param {HTMLElement} feld
+ * @param {boolean} fehlerhaft
+ * @param {string} [text]
+ */
+export function markiere(feld, fehlerhaft, text = '') {
   if (!feld) return;
   if (fehlerhaft) feld.setAttribute('aria-invalid', 'true');
   else feld.removeAttribute('aria-invalid');
+  const zeigen = Boolean(fehlerhaft && text);
+  let zeile = fehlerZeile(feld);
+  if (!zeile && !zeigen) return;
+  zeile ??= neueFehlerZeile(feld);
+  zeile.classList.add('k-feld-fehler');
+  const neu = zeigen && zeile.textContent !== text;
+  zeile.textContent = zeigen ? text : '';
+  zeile.hidden = !zeigen;
+  beschreibung(feld, zeile.id, zeigen);
+  if (neu) einblenden(zeile);
+}
+
+/**
+ * Beim Tippen bzw. Ändern verschwindet der Fehler am Feld (beim nächsten Absenden kommt er wieder,
+ * falls er noch gilt). Felder mit data-fehler-selbst prüfen sich selbst (z. B. Passwort wiederholen).
+ */
+export function feldfehlerLoeschenBeimTippen(form) {
+  const weg = (ev) => {
+    const feld = ev.target;
+    if (!(feld instanceof HTMLElement) || feld.getAttribute('aria-invalid') !== 'true' || 'fehlerSelbst' in feld.dataset) return;
+    markiere(feld, false);
+  };
+  form.addEventListener('input', weg);
+  form.addEventListener('change', weg);
 }
 
 /** Sehr einfache Prüfung, ob etwas wie eine E-Mail-Adresse aussieht (genauer prüft der Server). */
@@ -169,15 +238,18 @@ export const TEXT_UNGLEICH = 'Die Passwörter stimmen nicht überein.';
  */
 export function wiederholungBinden(passwort, wiederholung, hinweis) {
   let sichtbar = false;
+  wiederholung.dataset.fehlerSelbst = '';
+  if (hinweis) hinweis.hidden = true; // früherer Platz des Textes, er steht jetzt in der Fehlerzeile
   const zeige = (fehler) => {
     sichtbar = fehler;
-    markiere(wiederholung, fehler);
-    hinweis.textContent = fehler ? TEXT_UNGLEICH : '';
-    hinweis.classList.toggle('ist-fehler', fehler);
-    hinweis.hidden = !fehler;
+    markiere(wiederholung, fehler, TEXT_UNGLEICH);
   };
   const ungleich = () => wiederholung.value !== passwort.value;
-  wiederholung.addEventListener('blur', () => { if (wiederholung.value) zeige(ungleich()); });
+  // Nicht beim Wechsel auf den Absendeknopf: der Text würde den Knopf unter dem Klick wegschieben,
+  // das Absenden prüft ohnehin
+  wiederholung.addEventListener('blur', (ev) => {
+    if (wiederholung.value && ev.relatedTarget?.type !== 'submit') zeige(ungleich());
+  });
   for (const feld of [passwort, wiederholung]) feld.addEventListener('input', () => { if (sichtbar) zeige(ungleich()); });
   // Beim Absenden: Fehler zeigen (auch bei leerem Wiederholungsfeld)
   return () => {

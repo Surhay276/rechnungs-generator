@@ -70,7 +70,6 @@ function zeigeKeinKonto(mail) {
   anlegen.focus();
 }
 
-for (const feld of [email, passwort]) feld.addEventListener('input', () => markiere(feld, false));
 email.addEventListener('input', () => {
   if (!unbestaetigt.hidden && email.value.trim().toLowerCase() !== unbestaetigtMail.toLowerCase()) unbestaetigt.hidden = true;
   if (!keinKonto.hidden && email.value.trim().toLowerCase() !== keinKontoMail.toLowerCase()) keinKonto.hidden = true;
@@ -87,13 +86,13 @@ document.getElementById('link-vergessen').addEventListener('click', () => {
 
 beimAbsenden(form, meldung, {
   ladeText: 'Anmelden …',
+  felder: { invalid_email: email },
   pruefen() {
     const mailOk = siehtAusWieEmail(email.value.trim());
-    markiere(email, !mailOk);
-    markiere(passwort, !passwort.value);
-    if (!mailOk) return 'Bitte gib eine gültige E-Mail-Adresse ein.';
-    if (!passwort.value) return 'Bitte gib dein Passwort ein.';
-    return '';
+    // Jeder Fehler steht an seinem Feld, login_failed und Co. im Kasten oben
+    markiere(email, !mailOk, 'Bitte gib eine gültige E-Mail-Adresse ein.');
+    markiere(passwort, !passwort.value, 'Bitte gib dein Passwort ein.');
+    return !mailOk || !passwort.value ? 'Bitte prüf die markierten Felder.' : '';
   },
   async senden() {
     const mail = email.value.trim();
