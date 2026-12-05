@@ -26,20 +26,32 @@
     setPeriod('yearly');
   }
 
+  // Vergleich am Handy: Plan-Umschalter zeigt nur einen Plan (Standard Plus)
+  const planSwitch = document.querySelector('[data-plan-switch]');
+  const stack = document.querySelector('[data-plan-stack]');
+  if (planSwitch && stack) {
+    const planRadios = planSwitch.querySelectorAll('input[type="radio"]');
+    const show = (plan) => stack.setAttribute('data-show', plan);
+    planSwitch.hidden = false;
+    planRadios.forEach((r) => r.addEventListener('change', () => { if (r.checked) show(r.value); }));
+    show([...planRadios].find((r) => r.checked)?.value || 'plus');
+  }
+
   // "i" im Vergleich: Antippen öffnet und schließt, Esc oder Tippen daneben schließt
   const infos = document.querySelectorAll('[data-info]');
   const closeAll = (except) => infos.forEach((b) => { if (b !== except) b.setAttribute('aria-expanded', 'false'); });
   // Pfeil der Sprechblase zeigt auf das "i" (die Blase beginnt am Anfang des Zeilennamens)
+  const labelOf = (b) => b.closest('.cmp-label');
   const aim = (b) => {
-    const first = b.parentElement.getClientRects()[0];
+    const first = labelOf(b).getClientRects()[0];
     if (!first) return;
     const r = b.getBoundingClientRect();
     const w = b.nextElementSibling?.offsetWidth || 260;
     const x = Math.max(12, Math.min(w - 12, r.left + r.width / 2 - first.left));
-    b.parentElement.style.setProperty('--arrow-x', `${Math.round(x)}px`);
+    labelOf(b).style.setProperty('--arrow-x', `${Math.round(x)}px`);
   };
   infos.forEach((b) => {
-    const label = b.parentElement;
+    const label = labelOf(b);
     ['mouseenter', 'focus'].forEach((t) => b.addEventListener(t, () => aim(b)));
     b.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -57,7 +69,7 @@
     document.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape') return;
       closeAll();
-      infos.forEach((b) => { if (b.matches(':hover, :focus-visible') || b.parentElement.matches(':hover')) b.parentElement.classList.add('is-dismissed'); });
+      infos.forEach((b) => { if (b.matches(':hover, :focus-visible') || labelOf(b).matches(':hover')) labelOf(b).classList.add('is-dismissed'); });
     });
   }
 
