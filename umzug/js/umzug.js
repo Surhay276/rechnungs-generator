@@ -52,6 +52,7 @@ function herunterladen(name, text) {
 
 const datum = (iso) => new Date(iso).toLocaleDateString('de-DE');
 
+/** Gibt 'weiter' zurück, wenn die Seite zur Registrierung geht und verdeckt bleiben soll. */
 function start() {
   const appUrl = document.querySelector('meta[name="saldwell-app-url"]')?.content ?? '';
   let registrieren;
@@ -68,7 +69,7 @@ function start() {
   if (storage && !hatDaten(stand)) {
     // Nichts zu sichern: direkt weiter zur Registrierung
     location.replace(registrieren);
-    return;
+    return 'weiter';
   }
   if (!stand) return; // Speicher gesperrt: neutrale Seite mit Links bleibt stehen
 
@@ -108,4 +109,10 @@ function start() {
   });
 }
 
-start();
+// Verdeckung aus sofort.js aufheben, sobald die Seite steht (auch wenn start() scheitert)
+let weiter = false;
+try {
+  weiter = start() === 'weiter';
+} finally {
+  if (!weiter) document.documentElement.classList.remove('u-pruefen');
+}

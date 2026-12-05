@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import vm from 'node:vm';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -139,7 +140,7 @@ test('Seite: keine Inline-Skripte oder Handler, keine Gedankenstriche, Platzhalt
   assert.doesNotMatch(html, /\son[a-z]+=/i);
   assert.match(html, /Content-Security-Policy/);
   assert.match(html, /__APP_URL__\/konto\/registrieren\.html/);
-  for (const datei of ['index.html', 'js/umzug.js', 'js/umzug-logik.js']) {
+  for (const datei of ['index.html', 'js/umzug.js', 'js/umzug-logik.js', 'js/sofort.js']) {
     assert.doesNotMatch(readFileSync(join(ROOT, 'umzug', datei), 'utf8'), /[–—]/, datei);
   }
   assert.doesNotMatch(readFileSync(join(ROOT, 'umzug', 'js', 'umzug.js'), 'utf8'), /innerHTML|insertAdjacentHTML|outerHTML/);
@@ -153,11 +154,100 @@ test('build-umzug.mjs: setzt APP_URL ein und biegt shared-Pfade um', () => {
     const html = readFileSync(join(ziel, 'index.html'), 'utf8');
     assert.doesNotMatch(html, /__APP_URL__/);
     assert.match(html, /href="https:\/\/app\.saldwell\.com\/konto\/registrieren\.html"/);
+    assert.match(html, /<meta name="saldwell-app-url" content="https:\/\/app\.saldwell\.com">/);
+    assert.equal(readFileSync(join(ziel, 'js', 'sofort.js'), 'utf8'), readFileSync(join(ROOT, 'umzug', 'js', 'sofort.js'), 'utf8'));
     assert.match(readFileSync(join(ziel, 'js', 'umzug-logik.js'), 'utf8'), /from '\.\.\/shared\/speicher-schluessel\.js'/);
-    for (const f of ['shared/speicher-schluessel.js', 'fonts/inter-var.woff2', 'css/umzug.css', 'js/umzug.js']) assert.ok(existsSync(join(ziel, f)), f);
+    for (const f of ['shared/speicher-schluessel.js', 'fonts/inter-var.woff2', 'css/umzug.css', 'js/umzug.js', 'js/sofort.js']) assert.ok(existsSync(join(ziel, f)), f);
     const ohne = spawnSync(process.execPath, ['scripts/build-umzug.mjs', ziel], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, APP_URL: '' } });
     assert.notEqual(ohne.status, 0);
   } finally {
     rmSync(dirname(ziel), { recursive: true, force: true });
   }
+});
+
+// sofort.js ist ein klassisches Skript im <head>: in einer Sandbox mit nachgebautem document,
+// localStorage und location ausführen und mit hatDaten(leseStand(...)) abgleichen.
+const SOFORT = readFileSync(join(ROOT, 'umzug', 'js', 'sofort.js'), 'utf8');
+
+function sofort({ roh, appUrl = 'https://app.saldwell.com', gesperrt = false } = {}) {
+  const klassen = new Set();
+  const ziele = [];
+  const storage = gesperrt
+    ? { getItem() { throw new Error('gesperrt'); } }
+    : speicher(roh === undefined ? {} : { [STORE_KEY]: roh });
+  const fenster = {
+    URL,
+    JSON,
+    document: {
+      documentElement: { classList: { add: (k) => klassen.add(k) } },
+      querySelector: (sel) => (sel === 'meta[name="saldwell-app-url"]' && appUrl !== null ? { content: appUrl } : null),
+    },
+    location: { replace: (u) => ziele.push(u) },
+  };
+  Object.defineProperty(fenster, 'localStorage', { get() { if (gesperrt) throw new Error('SecurityError'); return storage; } });
+  fenster.window = fenster;
+  vm.runInNewContext(SOFORT, fenster);
+  return { verdeckt: klassen.has('u-pruefen'), ziele, storage };
+}
+
+test('sofort.js: gleiche Regel wie hatDaten(leseStand(...)) in umzug-logik.js', () => {
+  assert.match(SOFORT, new RegExp(`STORE_KEY = '${STORE_KEY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`));
+  const faelle = [
+    undefined, '', '{kaputt', 'null', '[]', '1', '"text"', '{"settings":{}}', '{"settings":[],"invoices":[]}',
+    JSON.stringify(stand()),
+    JSON.stringify(stand({ invoices: [] })),
+    JSON.stringify(stand({ invoices: [null, 3, 'x', leererEntwurf] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, items: [null, {}] }] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, items: undefined }] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, items: [{ description: '  ' }] }] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, items: [{ description: 'x' }] }] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, items: [{ unitPrice: 0 }] }] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, customer: { name: 'K' } }] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, customer: null }] })),
+    JSON.stringify(stand({ invoices: [{ ...leererEntwurf, status: 'erstellt' }] })),
+    JSON.stringify(stand({ invoices: [leererEntwurf, entwurf] })),
+    JSON.stringify(stand({ invoices: [erstellt] })),
+    JSON.stringify(stand({ customers: [{ name: ' ' }, null, 'Kunde'] })),
+    JSON.stringify(stand({ customers: [{ name: 'Kunde' }] })),
+    JSON.stringify(stand({ customers: { name: 'Kunde' } })),
+    JSON.stringify(stand({ settings: { company: { name: 'Meine Firma' } } })),
+    JSON.stringify(stand({ settings: { company: null } })),
+    JSON.stringify(stand({ settings: {} })),
+  ];
+  for (const roh of faelle) {
+    const { verdeckt, ziele, storage } = sofort({ roh });
+    const erwartet = hatDaten(leseStand(storage));
+    assert.equal(verdeckt, true, String(roh));
+    assert.deepEqual(ziele, erwartet ? [] : [registrierenUrl('https://app.saldwell.com')], String(roh));
+  }
+});
+
+test('sofort.js: Ziel wie registrierenUrl, falsche Adresse oder gesperrter Speicher zeigen die Seite', () => {
+  for (const appUrl of ['https://app.saldwell.com', 'https://app.saldwell.com/', 'https://x.de/pfad//', 'http://localhost:3000']) {
+    assert.deepEqual(sofort({ appUrl }).ziele, [registrierenUrl(appUrl)], appUrl);
+  }
+  for (const appUrl of ['__APP_URL__', '', null, 'http://app.saldwell.com', 'https://a:b@x.de', 'https://x.de/?a=1', 'https://x.de/#a']) {
+    assert.throws(() => registrierenUrl(appUrl ?? ''));
+    const r = sofort({ appUrl });
+    assert.equal(r.verdeckt, false, String(appUrl));
+    assert.deepEqual(r.ziele, [], String(appUrl));
+  }
+  const gesperrt = sofort({ gesperrt: true });
+  assert.equal(gesperrt.verdeckt, false);
+  assert.deepEqual(gesperrt.ziele, []);
+});
+
+test('Umzugsseite: sofort.js als klassisches Skript vor dem Stylesheet, nach der App-Adresse', () => {
+  const html = readFileSync(join(ROOT, 'umzug', 'index.html'), 'utf8');
+  const kopf = html.slice(0, html.indexOf('</head>'));
+  const tag = kopf.match(/<script[^>]*src="js\/sofort\.js"[^>]*><\/script>/)?.[0];
+  assert.ok(tag, 'sofort.js fehlt im <head>');
+  assert.doesNotMatch(tag, /type=|defer|async/);
+  assert.ok(kopf.indexOf('name="saldwell-app-url"') < kopf.indexOf(tag));
+  assert.ok(kopf.indexOf(tag) < kopf.indexOf('css/umzug.css'));
+  assert.doesNotMatch(SOFORT, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  const css = readFileSync(join(ROOT, 'umzug', 'css', 'umzug.css'), 'utf8');
+  assert.match(css, /html\.u-pruefen body \{ visibility: hidden; \}/);
+  assert.match(css, /prefers-color-scheme: dark/);
+  assert.match(readFileSync(join(ROOT, 'umzug', 'js', 'umzug.js'), 'utf8'), /classList\.remove\('u-pruefen'\)/);
 });
