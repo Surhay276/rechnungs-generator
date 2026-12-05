@@ -53,7 +53,7 @@ function el(tag, eigenschaften = {}, kinder = []) {
 
 function ladeStil() {
   if (document.querySelector('link[data-saldwell-bruecke]')) return;
-  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=4', 'data-saldwell-bruecke': '' });
+  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=5', 'data-saldwell-bruecke': '' });
   document.head.append(link);
 }
 

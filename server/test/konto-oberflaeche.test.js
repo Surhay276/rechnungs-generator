@@ -367,8 +367,8 @@ test('Seitengerüst gegen Layout-Sprünge: Kopf fest hoch, Fußzeile unter dem s
   assert.doesNotMatch(css, /\.k-nav-email:empty \{ display: none; \}/);
   // Einrichtungs-Karte: Platzhalter nur, wenn sie auf diesem Gerät zuletzt sichtbar war
   const ein = lies(join(KONTO, 'js', 'einrichtung-karte.js'));
-  assert.match(ein, /localStorage\.getItem\(AUS_KEY\) === '0'/);
-  assert.match(ein, /if \(warSichtbar\(\)\) \{/);
+  assert.match(ein, /localStorage\.getItem\(AUS_KEY\) === '1'/);
+  assert.match(ein, /if \(!warAus\(\) && !container\.querySelector\('\.ei-laedt'\)\) \{/);
 });
 
 test('Trefferflächen: Textlinks außerhalb von Fließtext mindestens 24 px, auf Touch 44 px', () => {
@@ -377,7 +377,7 @@ test('Trefferflächen: Textlinks außerhalb von Fließtext mindestens 24 px, auf
   assert.match(css, /\.k-fuss a, \.k-label-zeile \.k-link, \.u-kopfzeile \.k-link \{ --k-ziel: 24px; position: relative; \}/);
   assert.match(css, /inset: min\(0px, calc\(50% - var\(--k-ziel\) \/ 2\)\)/);
   assert.match(css, /\.k-fuss a, \.k-label-zeile \.k-link, \.u-kopfzeile \.k-link \{ --k-ziel: 44px; \}/);
-  assert.match(css, /\.k-fuss a \{ min-height: 44px; min-width: 44px; padding: 0 4px; \}/);
+  assert.match(css, /\.k-fuss a \{ display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 4px; \}/);
 });
 
 test('Cloud-Brücke bei 280 px: Ampel überdeckt „Saldwell“ nicht (Angebote/Serien-Knopf weicht)', () => {
