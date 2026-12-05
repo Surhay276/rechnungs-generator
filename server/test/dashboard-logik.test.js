@@ -8,11 +8,16 @@ import {
 
 const nb = (s) => s.replace(/ /g, ' ');
 
-test('Gruß nach Tageszeit', () => {
-  assert.equal(gruss(7), 'Guten Morgen');
-  assert.equal(gruss(13), 'Hallo');
-  assert.equal(gruss(20), 'Guten Abend');
-  assert.equal(gruss(2), 'Guten Abend');
+test('Gruß nach Tageszeit und Wochentag (shared/begruessung.js)', () => {
+  // Dienstag, 8.12.2026: die Variante hängt am Tag, also nur die Tageszeit prüfen
+  const di = (h) => gruss(new Date(2026, 11, 8, h, 0));
+  assert.match(di(7), /^(Guten Morgen|Einen schönen Morgen|Frisch in den Tag)$/);
+  assert.match(di(13), /^(Mahlzeit|Schönen Mittag)$/);
+  assert.match(di(20), /^(Guten Abend|Schönen Abend|Noch fleißig\?)$/);
+  assert.match(di(2), /^(Hallo Nachteule|Noch wach\?|Fleißig zu später Stunde)$/);
+  assert.equal(gruss(new Date(2026, 11, 7, 8, 0)), 'Guten Start in die Woche');
+  assert.equal(gruss(new Date(2026, 11, 7, 8, 0), 'Max'), 'Guten Start in die Woche, Max');
+  assert.equal(typeof gruss(), 'string');
 });
 
 test('Monat, Datum, Anzahl', () => {

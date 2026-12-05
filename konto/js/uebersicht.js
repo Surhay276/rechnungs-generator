@@ -288,6 +288,8 @@ async function zeigeEinrichtungKarte(konto) {
 kontoGewechselt(() => location.reload());
 
 async function start() {
+  // Gruß gleich setzen, nicht erst nach /api/konto/ich: die Überschrift wechselt so vor dem ersten Zeichnen
+  $('titel').textContent = gruss();
   let konto;
   try {
     konto = await ich();
@@ -300,7 +302,6 @@ async function start() {
     return;
   }
   $('email').textContent = konto.user?.email ?? '';
-  $('titel').textContent = gruss(new Date().getHours());
   $('firma').textContent = konto.company?.name || 'Deine Firma';
   const nurLesen = konto.company?.role === 'accountant';
   // Steuerberatung: statt des Tarifs kurz die Rolle

@@ -5,6 +5,8 @@ import { centZuText } from './sync-logik.js';
 // Tarife mit ihrer Monatsgrenze (eine Quelle: tarife.js) für Namen und Upgrade-Hinweis
 import { TARIFE, NAECHSTER } from './tarife.js';
 import { sendenUrl } from './senden-logik.js';
+// Begrüßung nach Tageszeit und Wochentag, gemeinsam mit der Gast-Startseite
+import { begruessungFuer } from '../../shared/begruessung.js';
 
 export { TARIFE, NAECHSTER };
 
@@ -14,11 +16,12 @@ const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
 /** Anzeigename des Tarifs, leer bei unbekanntem Tarif. */
 export const planName = (plan) => TARIFE[plan]?.name ?? '';
 
-/** Gruß nach Tageszeit (Stunde 0 bis 23, Ortszeit des Geräts). */
-export function gruss(stunde) {
-  if (stunde >= 5 && stunde < 11) return 'Guten Morgen';
-  if (stunde >= 18 || stunde < 5) return 'Guten Abend';
-  return 'Hallo';
+/**
+ * Gruß nach Tageszeit und Wochentag (Ortszeit des Geräts), über den Tag stabil (shared/begruessung.js).
+ * Einen Vornamen liefert /api/konto/ich nicht; den Firmennamen nehmen wir bewusst nicht.
+ */
+export function gruss(datum = new Date(), vorname = '') {
+  return begruessungFuer(datum, vorname);
 }
 
 /** 'YYYY-MM' als Monatsname, leer bei ungültiger Angabe. */
