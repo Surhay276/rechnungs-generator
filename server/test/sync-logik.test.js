@@ -160,3 +160,34 @@ test('centZuText: exakt nach de-DE, auch große Beträge und negative', () => {
   assert.equal(centZuText(null), '');
   assert.equal(centZuText('abc'), '');
 });
+
+test('neues Gerät: leerer Entwurf mit derselben Nummer wie in der Cloud bekommt die nächste freie Nummer', () => {
+  const leer = {
+    id: 'lokal', number: 'RE-2026-0001', kind: 'invoice', status: 'entwurf', date: '2026-12-05',
+    customer: { id: null, name: '' }, items: [{ description: '', quantity: '1', unitPrice: '' }], updatedAt: 3000,
+  };
+  const lokal = store([leer]);
+  const eins = rechnung('c1', { number: 'RE-2026-0001' });
+  const zwei = rechnung('c2', { number: 'RE-2026-0002', status: 'erstellt' });
+  const r = mischeCloud(lokal, {
+    rechnungen: [{ clientId: 'c1', data: eins, version: 1 }, { clientId: 'c2', data: zwei, version: 1 }],
+    liste: [zeile('c1', 1), zeile('c2', 1)],
+  }, leererZustand('u1'));
+  assert.equal(r.geaendert, true);
+  const nummern = r.store.invoices.map((i) => i.number);
+  assert.equal(new Set(nummern).size, nummern.length, `doppelte Nummern: ${nummern}`);
+  assert.equal(r.store.invoices.find((i) => i.id === 'lokal').number, 'RE-2026-0003');
+  assert.equal(r.store.invoices.find((i) => i.id === 'c1').number, 'RE-2026-0001'); // Cloud bleibt unangetastet
+  assert.equal(r.store.currentId, 'lokal'); // offener Entwurf (z. B. nach ?neu=rechnung) bleibt offen
+  assert.equal(lokal.invoices[0].number, 'RE-2026-0001'); // Eingabe unverändert
+  // Der leere Entwurf geht weiter nicht in die Cloud
+  assert.equal(ermittleAenderungen(r.store, r.gemerkt).rechnungen.length, 0);
+});
+
+test('Nummern-Doppel: bearbeitete oder bekannte Entwürfe werden nicht umnummeriert', () => {
+  const bearbeitet = rechnung('lokal', { number: 'RE-2026-0001' });
+  const r = mischeCloud(store([bearbeitet]), {
+    rechnungen: [{ clientId: 'c1', data: rechnung('c1', { number: 'RE-2026-0001' }), version: 1 }],
+  }, leererZustand('u1'));
+  assert.deepEqual(r.store.invoices.map((i) => i.number), ['RE-2026-0001', 'RE-2026-0001']); // die Prüfung meldet das wie bisher
+});

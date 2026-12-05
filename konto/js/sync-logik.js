@@ -11,6 +11,7 @@
 // Erstellte (abgeschlossene) Rechnungen im Browser werden nie überschrieben.
 
 export { STORE_KEY, CLOUD_KEY } from '../../shared/speicher-schluessel.js';
+import { nextInvoiceNumber, DEFAULT_NUMBER_FORMAT } from '../../shared/numbering.js';
 export const ID_MUSTER = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const leererZustand = (nutzer = null) => ({ nutzer, rechnungen: {}, kunden: {}, einstellungen: null, hinweis: {} });
@@ -212,7 +213,37 @@ export function mischeCloud(store, cloud, gemerkt) {
     g.einstellungen = { v: firma.settingsVersion ?? null, h: null };
   }
 
+  if (nummernEntdoppeln(s, g)) geaendert = true;
+
   return { store: s, gemerkt: g, geaendert, konflikte };
+}
+
+/**
+ * Doppelte Rechnungsnummern nach dem Mischen auflösen. Fall: Auf einem neuen Gerät legt die App vor dem
+ * ersten Abgleich einen leeren Entwurf RE-2026-0001 an, die Cloud bringt eine Rechnung mit derselben Nummer.
+ * Betroffen sind nur unberührte Entwürfe, die die Cloud nie gesehen hat: Sie bekommen die nächste freie
+ * Nummer. Verworfen wird nichts, denn der Entwurf kann gerade offen sein (z. B. nach ?neu=rechnung).
+ * bekannt = gemerkter Stand nach dem Mischen (enthält alle Cloud-Rechnungen). Verändert s. @returns {boolean} geändert
+ */
+function nummernEntdoppeln(s, bekannt) {
+  const format = s.settings?.numberFormat ?? DEFAULT_NUMBER_FORMAT;
+  const zaehle = new Map();
+  for (const inv of s.invoices) {
+    const nr = String(inv?.number ?? '');
+    if (nr) zaehle.set(nr, (zaehle.get(nr) ?? 0) + 1);
+  }
+  let geaendert = false;
+  for (const inv of s.invoices) {
+    const nr = String(inv?.number ?? '');
+    if (!nr || zaehle.get(nr) < 2) continue;
+    if (bekannt.rechnungen[inv.id] || !istLeererEntwurf(inv) || (inv.kind ?? 'invoice') !== 'invoice') continue;
+    const neu = nextInvoiceNumber(s.invoices.map((i) => i.number), { ...format, date: inv.date });
+    zaehle.set(nr, zaehle.get(nr) - 1);
+    zaehle.set(neu, 1);
+    inv.number = neu;
+    geaendert = true;
+  }
+  return geaendert;
 }
 
 /**
