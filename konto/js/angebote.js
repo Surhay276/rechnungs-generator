@@ -157,7 +157,7 @@ async function umwandeln(a, knopfOderNull) {
     }
   });
   if (!rechnungId) return;
-  const ziel = ROUTEN.editorRechnung(rechnungId);
+  const ziel = ROUTEN.editorRechnungAusAngebot(rechnungId);
   knopf.replaceChildren(ikon(IKON.haken), el('span', { text: 'Rechnung angelegt' }));
   knopf.classList.add('ist-fertig');
   knopf.disabled = true;

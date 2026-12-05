@@ -193,7 +193,7 @@ const API_RECHNUNG = {
 test('mapZahlstatus: Felder der API auf feste Namen, Summen je Währung', () => {
   const d = L.mapZahlstatus({ rechnungen: [API_RECHNUNG, { clientId: 'x', zahlstatus: 'quatsch', totalGrossCents: '500' }], summen: { offen: { EUR: 100000, USD: 0 }, ueberfaellig: { EUR: '100000' } } });
   assert.deepEqual(d.rechnungen[0], {
-    clientId: 'c/1', nummer: 'RE-2026-0042', kunde: 'Bäckerei Hoffmann', datum: '2026-11-02', faellig: '2026-11-16',
+    clientId: 'c/1', art: 'invoice', nummer: 'RE-2026-0042', kunde: 'Bäckerei Hoffmann', datum: '2026-11-02', faellig: '2026-11-16',
     bruttoCent: 119000, bezahltCent: 19000, offenCent: 100000, waehrung: 'EUR', status: 'ueberfaellig', tageUeberfaellig: 18,
     erinnerungen: { anzahl: 2, letzte: '2026-11-30', naechste: '2026-12-07', pausiert: false }, versendetAm: '2026-11-02T09:14:00.000Z',
     mahnstufe: 0, mahnungPausiert: false,

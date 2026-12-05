@@ -18,6 +18,7 @@ import { stammdatenGeaendert } from './stammdaten.js';
 import {
   UPGRADE_URL, grenzeErreicht, konflikt, gesperrt, nichtGefunden, ungueltig, rechnungSpeichern, STATUS_UNGUELTIG,
 } from './rechnung-speichern.js';
+import { vorpruefung } from './vorpruefung.js';
 
 export { UPGRADE_URL };
 const MB = 1024 * 1024;
@@ -226,6 +227,28 @@ export async function datenPlugin(app, { pool, schreibDrossel = SCHREIB_DROSSEL 
     if (!z || z.deleted_at) throw nichtGefunden();
     const data = await einsetzen(pool, firmaId(request), repo.jsonLesen(z.data), PFADE_RECHNUNG);
     return { clientId, data, version: z.version, status: z.status, updatedAt: repo.iso(z.updated_at) };
+  });
+
+  // Vor dem Abschluss im Editor (Cloud-Brücke): Monatsgrenze, Nummer frei, Storno-Bezug. Nur lesend,
+  // darum ohne Schreibdrossel; der Abschluss selbst prüft alles noch einmal (server/daten/vorpruefung.js).
+  app.post('/api/rechnungen/vorpruefung', { ...geschuetzt, bodyLimit: 16 * 1024 }, async (request) => {
+    const body = request.body;
+    if (!istObjekt(body)) throw ungueltig('Die Anfrage muss ein JSON-Objekt sein.');
+    const clientId = body.id;
+    if (typeof clientId !== 'string' || !CLIENT_ID_MUSTER.test(clientId)) {
+      throw anfragefehler(400, 'invalid_id', 'Die ID ist ungültig.');
+    }
+    const text = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
+    const ergebnis = await vorpruefung(pool, {
+      companyId: firmaId(request),
+      clientId,
+      nummer: text(body.nummer),
+      kind: body.kind === 'storno' ? 'storno' : 'invoice',
+      referenz: text(body.referenz),
+      jetzt: new Date(),
+    });
+    if (!ergebnis) throw nichtGefunden();
+    return ergebnis;
   });
 
   app.put('/api/rechnungen/:clientId', { ...schreibend, bodyLimit: LIMIT_RECHNUNG }, async (request) => {

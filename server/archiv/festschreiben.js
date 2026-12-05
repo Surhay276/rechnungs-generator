@@ -11,7 +11,7 @@ import { kanonischesJson, sha256Hex, gleicherInhalt } from './kanonisch.js';
 import * as kette from './kette.js';
 import { buchen } from './nummernkreis.js';
 
-const NUMMER_MAX = 64;
+export const NUMMER_MAX = 64;
 
 /** Rechnungsnummer aus den Daten: getrimmt, leer → null. */
 export function nummerAus(data) {
