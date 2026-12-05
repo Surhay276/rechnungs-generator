@@ -206,11 +206,15 @@ export function fundText({ rechnungen, kunden, firma }) {
 const anzahlText = (n, eins, viele) => (n === 1 ? `1 ${eins}` : `${n} ${viele}`);
 const aufzaehlung = (teile) => (teile.length === 1 ? teile[0] : `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}`);
 
-/** "3 Rechnungen und 2 Kunden übernommen" (Ergebnis von uebernimmGastDaten). */
+/**
+ * "3 Rechnungen, 2 Kunden und deine Firmendaten übernommen" (Ergebnis von uebernimmGastDaten).
+ * Die Firmendaten stehen nur dabei, wenn sie wirklich ins Konto gegangen sind.
+ */
 export function uebernahmeText({ rechnungen = 0, kunden = 0, einstellungen = false, schonDa = 0 } = {}) {
   const teile = [];
   if (rechnungen) teile.push(anzahlText(rechnungen, 'Rechnung', 'Rechnungen'));
   if (kunden) teile.push(anzahlText(kunden, 'Kunde', 'Kunden'));
+  if (teile.length && einstellungen) teile.push('deine Firmendaten');
   if (teile.length) return `${aufzaehlung(teile)} übernommen`;
   if (einstellungen) return 'Deine Firmendaten übernommen';
   if (schonDa) return 'Deine Daten sind schon in deinem Konto';
