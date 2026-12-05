@@ -12,12 +12,13 @@ import {
   PFADE, pruefeLoeschEingaben, pruefeLoeschCode, loeschUnterText, fehlerText, erfolgText,
 } from './einstellungen-logik.js';
 import { einblenden, einblendenFolge, bestaetige } from './bewegung.js';
+import { registriere, aktualisiere as aktualisiereLeiste } from './einstellungen-sammeln.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
 import { richteUmzugEin } from './umzug.js';
 import './ikonen.js'; // setzt die Symbol-Platzhalter der Seite ein
 
 const $ = (id) => document.getElementById(id);
-const zustand = { plan: null, user: null };
+const zustand = { plan: null, user: null }; // user: null, bis /api/konto/ich geantwortet hat
 
 // Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
 const zurAnmeldung = () => geheZurAnmeldung();
@@ -146,58 +147,59 @@ $('code-erneut').addEventListener('click', () => {
 });
 
 // ---------- Persönliche Daten (Reiter Konto) ----------
-// Jede schreibende Anfrage leert den Zwischenspeicher von ich() schon in api.js; die Antwort von
-// PUT /api/konto/profil hat dieselbe Form wie /api/konto/ich und wird direkt übernommen.
-function zeigeKonto(user) {
+// Name und Sprache gehören zum zentralen Speichern der Seite (einstellungen-sammeln.js), E-Mail und
+// Passwort bleiben eigene Abläufe. Jede schreibende Anfrage leert den Zwischenspeicher von ich() schon
+// in api.js; die Antwort von PUT /api/konto/profil hat dieselbe Form wie /api/konto/ich.
+/** Konto anzeigen; Name und Sprache nur mit eingaben: true (beim Laden, nach Speichern, Verwerfen). */
+function zeigeKonto(user, { eingaben = false } = {}) {
   zustand.user = user ?? {};
   const u = zustand.user;
   $('email').textContent = u.email ?? '';
   $('konto-email').textContent = u.email ?? '';
-  if (document.activeElement !== $('konto-name')) $('konto-name').value = u.name ?? '';
-  pruefeNameKnopf();
-  setzeSprachwahl(spracheVon(u.locale));
+  if (eingaben) {
+    $('konto-name').value = u.name ?? '';
+    setzeSprachwahl(spracheVon(u.locale));
+    zeigeFehler('konto-name-fehler', '');
+    $('konto-name').removeAttribute('aria-invalid');
+  }
   const ausstehend = u.emailAusstehend ?? null;
   $('email-ausstehend-text').textContent = ausstehendText(ausstehend);
   $('email-ausstehend').hidden = !ausstehend;
+  aktualisiereLeiste();
 }
 
-function pruefeNameKnopf() {
-  $('konto-name-speichern').disabled = !nameGeaendert($('konto-name').value, zustand.user?.name);
-}
+const nameAnders = () => zustand.user !== null && nameGeaendert($('konto-name').value, zustand.user?.name);
+const gewaehlteSprache = () => sprachKnoepfe().find((k) => k.checked)?.value ?? spracheVon(zustand.user?.locale);
+const spracheAnders = () => zustand.user !== null && spracheVon(gewaehlteSprache()) !== spracheVon(zustand.user?.locale);
 
 $('konto-name').addEventListener('input', () => {
   zeigeFehler('konto-name-fehler', '');
   $('konto-name').removeAttribute('aria-invalid');
-  pruefeNameKnopf();
+  aktualisiereLeiste();
 });
+$('konto-sprache').addEventListener('change', aktualisiereLeiste);
 
-$('form-name').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const feld = $('konto-name');
-  const problem = pruefeName(feld.value);
-  if (problem) {
-    zeigeFehler('konto-name-fehler', problem);
+registriere({
+  geaendert: () => (nameAnders() || spracheAnders() ? ['konto'] : []),
+  pruefe() {
+    const feld = $('konto-name');
+    const problem = nameAnders() ? pruefeName(feld.value) : null;
+    zeigeFehler('konto-name-fehler', problem ?? '');
+    if (!problem) { feld.removeAttribute('aria-invalid'); return null; }
     feld.setAttribute('aria-invalid', 'true');
-    feld.focus();
-    return;
-  }
-  if (!nameGeaendert(feld.value, zustand.user?.name)) return;
-  const knopf = $('konto-name-speichern');
-  beschaeftigt(knopf, true);
-  try {
-    const daten = await api('PUT', KONTO_PFADE.profil, { name: nameAusEingabe(feld.value) });
-    feld.value = daten?.user?.name ?? nameAusEingabe(feld.value) ?? '';
-    zeigeKonto(daten?.user ?? { ...zustand.user, name: nameAusEingabe(feld.value) });
-    bestaetige($('name-status'), 'Gespeichert');
-  } catch (err) {
-    if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
-    zeigeFehler('konto-name-fehler', fehlerText(err));
-  } finally {
-    beschaeftigt(knopf, false);
-    pruefeNameKnopf();
-    // Der Knopf ist danach gesperrt und verlöre den Fokus: zurück ins Feld
-    if (knopf.disabled) feld.focus();
-  }
+    return { bereich: 'konto', feld };
+  },
+  async speichere() {
+    const koerper = {};
+    if (nameAnders()) koerper.name = nameAusEingabe($('konto-name').value);
+    const locale = spracheVon(gewaehlteSprache());
+    if (spracheAnders()) koerper.locale = locale;
+    const daten = await api('PUT', KONTO_PFADE.profil, koerper);
+    zeigeKonto(daten?.user ?? { ...zustand.user, ...koerper }, { eingaben: true });
+    if (koerper.locale) await wendeSpracheAn(locale);
+  },
+  verwerfe() { zeigeKonto(zustand.user, { eingaben: true }); },
+  fehlerText,
 });
 
 $('email-abbrechen').addEventListener('click', async () => {
@@ -216,7 +218,7 @@ $('email-abbrechen').addEventListener('click', async () => {
   }
 });
 
-/** Sprache der Oberfläche umstellen; sprache.js kann fehlen, dann bleibt es beim Speichern. */
+/** Sprache der Oberfläche umstellen; sprache.js kann fehlen, dann gilt sie ab dem nächsten Laden. */
 function wendeSpracheAn(locale) {
   return import('./sprache.js')
     .then((m) => (typeof m.setzeSprache === 'function' ? m.setzeSprache(locale) : undefined))
@@ -224,38 +226,10 @@ function wendeSpracheAn(locale) {
 }
 
 // Sprachwahl als Auswahlknöpfe mit Flaggen (role="radiogroup", je Sprache ein input name="sprache")
-const sprachKnoepfe = () => [...$('konto-sprache').querySelectorAll('input[name="sprache"]')];
+function sprachKnoepfe() { return [...$('konto-sprache').querySelectorAll('input[name="sprache"]')]; }
 function setzeSprachwahl(code) {
   for (const k of sprachKnoepfe()) k.checked = k.value === code;
 }
-function sperreSprachwahl(an) {
-  for (const k of sprachKnoepfe()) k.disabled = an;
-  if (an) $('konto-sprache').setAttribute('aria-busy', 'true');
-  else $('konto-sprache').removeAttribute('aria-busy');
-}
-
-$('konto-sprache').addEventListener('change', async (e) => {
-  const gewaehlt = e.target;
-  const vorher = spracheVon(zustand.user?.locale);
-  const locale = spracheVon(gewaehlt.value);
-  if (locale === vorher) return;
-  zeigeFehler('sprache-fehler', '');
-  sperreSprachwahl(true);
-  try {
-    const daten = await api('PUT', KONTO_PFADE.profil, { locale });
-    zeigeKonto(daten?.user ?? { ...zustand.user, locale });
-    bestaetige($('sprache-status'), 'Gespeichert');
-    await wendeSpracheAn(locale);
-  } catch (err) {
-    setzeSprachwahl(vorher);
-    if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
-    zeigeFehler('sprache-fehler', fehlerText(err));
-  } finally {
-    sperreSprachwahl(false);
-    // gesperrte Knöpfe verlieren den Fokus, Tastatur bleibt auf der gewählten Sprache
-    sprachKnoepfe().find((k) => k.checked)?.focus();
-  }
-});
 
 // ---------- Start ----------
 async function start() {
@@ -269,7 +243,7 @@ async function start() {
     $('inhalt').removeAttribute('aria-busy');
     return;
   }
-  zeigeKonto(daten?.user);
+  zeigeKonto(daten?.user, { eingaben: true });
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');

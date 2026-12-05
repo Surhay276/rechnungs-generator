@@ -87,6 +87,8 @@ export const WOERTER = {
   'an.': '.',
   'Ändern': 'Change',
   'Änderungen landen automatisch in deinen Angeboten.': 'Changes go into your quotes automatically.',
+  'Änderungen speichern?': 'Save changes?',
+  'Du hast Änderungen, die noch nicht gespeichert sind.': 'You have changes that are not saved yet.',
   'Änderungen nicht gespeichert': 'Changes not saved',
   'Änderungen speichern': 'Save changes',
   'Änderungsprotokoll': 'Change log',

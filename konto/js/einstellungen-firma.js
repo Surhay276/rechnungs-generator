@@ -2,10 +2,12 @@
 // Firma und Rechnung bearbeiten dieselben Einstellungen wie früher das Seitenfenster der Gratis-App
 // (GET /api/firma, PUT /api/firma/einstellungen). Angemeldet öffnet das Zahnrad der App diese Seite,
 // damit es nur noch ein Einstellungsmenü gibt. Den Reiter Konto füllt einstellungen.js.
+// Gespeichert wird zentral für die ganze Seite (einstellungen-sammeln.js): Firma und Rechnung gehen
+// zusammen in einem PUT, damit sich die beiden Reiter nicht gegenseitig die Version wegnehmen.
 // Logik und Prüfung: einstellungen-firma-logik.js. Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { ich } from './navigation.js';
-import { bestaetige } from './bewegung.js';
+import { registriere, aktualisiere as aktualisiereLeiste, meldeStatus } from './einstellungen-sammeln.js';
 import { vollstaendig } from './einrichtung-logik.js';
 import { speichereEinstellungen } from './firma-speichern.js';
 import { gliedereSteuernummer, beispielSteuernummer, markeNachGliedern } from '../../shared/steuernummer.js';
@@ -19,10 +21,7 @@ import {
 } from './einstellungen-firma-logik.js';
 
 const TEXTE = Object.freeze({
-  pruefen: 'Bitte prüf die markierten Felder.',
-  fehler: 'Speichern hat nicht geklappt. Versuch es bitte gleich noch einmal.',
   laden: 'Deine Einstellungen konnten nicht geladen werden. Lade die Seite bitte neu.',
-  speichert: 'Speichert …',
 });
 
 const $ = (id) => document.getElementById(id);
@@ -131,17 +130,18 @@ function fuelle(name) {
   aktualisiereKnoepfe(name);
 }
 
-// Die Leiste Verwerfen/Speichern steht hinter dem Formular (Knöpfe mit form="…"), damit sie am Handy
-// fest über der Tab-Leiste liegen kann: im Formular hielte die Container-Abfrage sie in der Karte fest.
-function fussVon(form) { return form.nextElementSibling; }
+const nurLesen = () => document.documentElement.dataset.rolle === 'member';
+
+/** Hat dieses Formular ungespeicherte Änderungen? (Mitarbeiter ändern die Firma nicht.) */
+function istGeaendert(name) {
+  if (!zustand.geladen || (name === 'firma' && nurLesen())) return false;
+  return geaendert(leseFormular(name), gespeichert(name));
+}
 
 function aktualisiereKnoepfe(name) {
-  const { form } = formulare[name];
-  const anders = zustand.geladen && geaendert(leseFormular(name), gespeichert(name));
-  fussVon(form).querySelector('[data-speichern]').disabled = !anders;
-  fussVon(form).querySelector('[data-verwerfen]').hidden = !anders;
-  form.classList.toggle('ist-geaendert', anders);
+  formulare[name].form.classList.toggle('ist-geaendert', istGeaendert(name));
   if (name === 'rechnung') zeigeVorschau(); // Logo, Farbe und Kopf in der Mini-Vorschau
+  aktualisiereLeiste(); // zentrale Leiste Verwerfen/Speichern (einstellungen-sammeln.js)
 }
 
 /** Fehler an den Feldern zeigen; erstes fehlerhaftes Feld bekommt den Fokus. */
@@ -201,42 +201,42 @@ for (const name of Object.keys(formulare)) {
     e.target.setAttribute('aria-invalid', String(Boolean(text)));
     box.querySelector('.k-feld-hinweis').textContent = text;
   });
-  fussVon(form).querySelector('[data-verwerfen]').addEventListener('click', () => fuelle(name));
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    speichere(name);
-  });
 }
 
-async function speichere(name) {
-  const { form, pruefe } = formulare[name];
-  const werte = leseFormular(name);
-  const fehler = pruefe(uebernimm(zustand.settings, werte));
-  markiere(name, fehler, { fokus: true });
-  const status = $(`status-${name}`);
-  if (fehler.length) { status.textContent = TEXTE.pruefen; return; }
-  const knopf = fussVon(form).querySelector('[data-speichern]');
-  knopf.disabled = true;
-  knopf.setAttribute('aria-busy', 'true');
-  status.textContent = TEXTE.speichert;
-  try {
+// ---------- Zentral speichern (einstellungen-sammeln.js) ----------
+const geaenderteFormulare = () => Object.keys(formulare).filter(istGeaendert);
+
+/** Werte aller geänderten Formulare zusammen (Firma und Rechnung teilen sich die Einstellungen). */
+function geaenderteWerte() {
+  return Object.assign({}, ...geaenderteFormulare().map(leseFormular));
+}
+
+registriere({
+  geaendert: geaenderteFormulare,
+  pruefe() {
+    const werte = geaenderteWerte();
+    let erster = null;
+    for (const name of geaenderteFormulare()) {
+      const fehler = formulare[name].pruefe(uebernimm(zustand.settings, werte));
+      markiere(name, fehler);
+      if (fehler.length && !erster) erster = { bereich: name, feld: formulare[name].form.querySelector('[aria-invalid="true"]') };
+    }
+    return erster;
+  },
+  async speichere() {
+    const werte = geaenderteWerte();
     const r = await speichereEinstellungen({
       basis: zustand.settings, version: zustand.version, nutzer: zustand.nutzer,
       aendern: (basis) => uebernimm(basis, werte),
     });
     zustand.settings = r.settings;
     zustand.version = r.version;
-    status.textContent = '';
-    fuelle(name);
-    bestaetige(status, 'Gespeichert');
-  } catch (err) {
-    if (err instanceof ApiFehler && err.status === 401) { location.replace('/konto/anmelden.html?weiter=/konto/einstellungen.html'); return; }
-    status.textContent = TEXTE.fehler;
-    aktualisiereKnoepfe(name);
-  } finally {
-    knopf.removeAttribute('aria-busy');
-  }
-}
+    for (const name of Object.keys(formulare)) fuelle(name);
+  },
+  verwerfe() {
+    for (const name of geaenderteFormulare()) fuelle(name);
+  },
+});
 
 // ---------- Firma: Rechtsform ----------
 const rechtsform = eingabe(formulare.firma.form, 'company.legalForm');
@@ -391,10 +391,10 @@ function zeigeNummer() {
 // dazu der Hinweis #firma-nur-inhaber aus einstellungen.html.
 function zeigeFirmaNurLesen() {
   const { form } = formulare.firma;
-  const nurLesen = document.documentElement.dataset.rolle === 'member';
-  for (const feld of form.elements) feld.disabled = nurLesen;
-  fussVon(form).hidden = nurLesen;
-  $('firma-nur-inhaber').hidden = !nurLesen;
+  const nur = nurLesen();
+  for (const feld of form.elements) feld.disabled = nur;
+  $('firma-nur-inhaber').hidden = !nur;
+  aktualisiereKnoepfe('firma');
 }
 zeigeFirmaNurLesen();
 document.addEventListener('konto:firma', zeigeFirmaNurLesen);
@@ -408,7 +408,7 @@ async function lade() {
     zustand.version = firma?.settingsVersion ?? 0;
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) return; // einstellungen.js leitet zur Anmeldung
-    for (const name of Object.keys(formulare)) $(`status-${name}`).textContent = TEXTE.laden;
+    meldeStatus(TEXTE.laden);
     return;
   }
   zustand.geladen = true;
@@ -420,11 +420,5 @@ async function lade() {
     f?.focus({ preventScroll: true });
   }
 }
-
-// Vor dem Verlassen mit ungespeicherten Änderungen nachfragen (Browser-eigener Dialog)
-addEventListener('beforeunload', (e) => {
-  if (!zustand.geladen) return;
-  if (Object.keys(formulare).some((n) => geaendert(leseFormular(n), gespeichert(n)))) e.preventDefault();
-});
 
 lade();
