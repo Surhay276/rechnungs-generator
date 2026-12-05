@@ -26,7 +26,7 @@
 .wk-huelle.ist-gueltig .wk-ok { opacity: 1; transform: scale(1); }
 .wk-huelle .k-eingabe[aria-invalid="true"] ~ .wk-ok { opacity: 0; }
 .k-feld-hinweis:empty { display: none; }
-.wk-mono { font-family: var(--mono); font-size: 15px; letter-spacing: .02em; }
+.wk-mono { font-variant-numeric: tabular-nums; letter-spacing: .02em; } /* wie .mono in der App: keine Mono-Schrift */
 
 /* PLZ und Ort in einer Zeile */
 .wk-zeile { display: grid; grid-template-columns: minmax(120px, 3fr) 5fr; gap: 12px; }
@@ -184,7 +184,6 @@
   .wk-spaeter { margin-left: auto; }
   .wk-schalter { font-size: 14px; gap: 10px; }
   .ei-ausblenden { margin-left: 0; }
-  .wk-mono { font-family: var(--font); font-size: 14px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 }
 
 /* Ladekreis am Textknopf dreht auch bei reduzierter Bewegung langsam weiter (wie in konto.css) */
