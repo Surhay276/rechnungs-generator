@@ -143,8 +143,10 @@ function initiale(email) {
   return z.toLocaleUpperCase('de-DE');
 }
 
+// Rollen-Chip: ruhig, nur der Inhaber in Teal, Steuerberater mit Rahmen (Baustein .k-chip aus konto.css)
+const ROLLEN_CHIP = { owner: ' k-chip--marke', accountant: ' k-chip--rahmen' };
 function rollenChip(rolle) {
-  return el('span', { klasse: `t-rolle-chip t-rolle-chip--${rolle}` }, [
+  return el('span', { klasse: `k-chip k-chip--ohne-punkt${ROLLEN_CHIP[rolle] ?? ''}` }, [
     el('span', { text: rollenName(rolle) }),
   ]);
 }

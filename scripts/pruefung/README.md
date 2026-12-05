@@ -8,6 +8,7 @@ hell und dunkel. Ändert keinen Produktcode und läuft gegen jeden Stand, nur di
 | `rundgang.mjs` | Playwright-Rundgang, Bilder, Zusammenfassung (`befund.json`, `befund.md`) |
 | `analyse.js` | Prüfungen, die im Browser laufen (per `page.evaluate`, die CSP der Seite bleibt unberührt) |
 | `testdaten.mjs` | Testkonto mit Testdaten über die API (auch einzeln aufrufbar) |
+| `bausteine.mjs` | Erhebung der Bausteine: berechnete Stile von Knöpfen, Links, H1/H2 und Chips je Seite, gleiche Varianten zusammengefasst (`--breite`, `--modus dunkel`, `--json`) |
 
 ## Start
 

@@ -25,6 +25,10 @@
      .k-raster                 Raster mit automatischen Spalten (min. 240 px)
      .k-liste                  ruhige Liste ohne Punkte, Einträge mit Trennlinie
      .k-marke-plan             kleines Etikett (z. B. "Free")
+     .k-chip (+ Variante)      Status-Chip mit Punkt: --offen, --entwurf, --bezahlt, --teilweise, --ueberfaellig,
+                               --gesendet, --angenommen, --aktiv, --pausiert, --abgelehnt, --abgelaufen,
+                               --umgewandelt (Haken), --marke (Teal), --rahmen (nur Rahmen); --ohne-punkt ohne Punkt
+     .k-kartentitel            Titel einer Karte (17 px, 600); H1 der Seite ist .k-titel (24 px, 700)
    Formulare
      form.k-formular           Felder untereinander mit Abstand
      .k-feld                   Feld-Gruppe: label.k-label + input.k-eingabe + p.k-feld-hinweis
@@ -39,8 +43,10 @@
      .k-knopf--geist           ruhiger Knopf ohne Rahmen
      .k-knopf--gefahr          roter Knopf (Löschen o. ä.)
      .k-knopf--block           volle Breite
-     .k-knopf--klein           kleiner Knopf
+     .k-knopf--klein           kleiner Knopf (36 px, auf Touch 44 px)
      .k-aktionen               Knopfreihe (bricht auf dem Handy um)
+                               Maße für alle Knöpfe: Standard und Zweit gleich hoch (--knopf-hoehe: 44 px,
+                               ab 1024 px mit Maus 40 px), 14 px, Gewicht 600; klein 36 px (Touch 44 px)
      .k-link                   Textlink; .k-links = Zeile mit Links (zentriert)
    Meldungen (role="status"/"alert", aria-live)
      .k-hinweis                neutrale Info-Box (grau, Symbol in Teal)
@@ -62,6 +68,21 @@
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
 :root {
+  /* Eine Teal-Skala (Untitled UI) für App und Konto. Primär in hell ist Teal 700, in dunkel Teal 400. */
+  --teal-25: #F6FEFC;
+  --teal-50: #F0FDF9;
+  --teal-100: #CCFBEF;
+  --teal-200: #99F6E0;
+  --teal-300: #5FE9D0;
+  --teal-400: #2ED3B7;
+  --teal-500: #15B79E;
+  --teal-600: #0E9384;
+  --teal-700: #107569;
+  --teal-800: #125D56;
+  --teal-900: #134E48;
+  /* Knopfhöhen: Standard 44 px (Touch, schmale Fenster), ab 1024 px mit Maus 40 px; klein 36 px */
+  --knopf-hoehe: 44px;
+  --knopf-klein: 36px;
   --bg: #F9FAFB;
   --surface: #FFFFFF;
   --surface-2: #F2F4F7;
@@ -71,14 +92,15 @@
   --text: #101828;
   --text-2: #344054;
   --text-3: #667085;
-  --primary: #107569; /* Teal 700: weiße Schrift erreicht 5,3 : 1 (WCAG AA) */
-  --primary-hover: #125D56;
-  --primary-soft: #F0FDF9;
-  --primary-soft-2: #CCFBEF;
+  --primary: var(--teal-700); /* weiße Schrift erreicht 5,3 : 1 (WCAG AA) */
+  --primary-hover: var(--teal-800);
+  --primary-soft: var(--teal-50);
+  --primary-soft-2: var(--teal-100);
   --on-primary: #FFFFFF;
   /* Fokus-Ring: innen Fläche, außen Teal, gut sichtbar auf jedem Grund (WCAG 2.4.7) */
   --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
-  --ring-weich: 0 0 0 4px #CCFBEF;
+  --ring-weich: 0 0 0 4px var(--teal-100);
+  /* Logo: Markenfarbe aus den Saldwell-Markendateien (saldwell.com), bewusst nur hier, nie für Bedienelemente */
   --logo-grund: #0F6E63;
   --logo-balken: #FFFFFF;
   --error: #D92D20;
@@ -118,8 +140,8 @@
     --text: #F4F4F5;
     --text-2: #D4D4D8;
     --text-3: #A1A1AA;
-    --primary: #2ED3B7;
-    --primary-hover: #5FE9D0;
+    --primary: var(--teal-400);
+    --primary-hover: var(--teal-300);
     --primary-soft: rgb(46 211 183 / .1);
     --primary-soft-2: rgb(46 211 183 / .22);
     --on-primary: #06201C;
@@ -152,8 +174,8 @@
   --text: #F4F4F5;
   --text-2: #D4D4D8;
   --text-3: #A1A1AA;
-  --primary: #2ED3B7;
-  --primary-hover: #5FE9D0;
+  --primary: var(--teal-400);
+  --primary-hover: var(--teal-300);
   --primary-soft: rgb(46 211 183 / .1);
   --primary-soft-2: rgb(46 211 183 / .22);
   --on-primary: #06201C;
@@ -176,6 +198,7 @@
   color-scheme: dark;
 }
 @media (pointer: coarse), (max-width: 640px) { :root { --tap: 44px; } }
+@media (min-width: 1024px) and (pointer: fine) { :root { --knopf-hoehe: 40px; } }
 
 /* ---------- Basis ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -232,6 +255,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-haupt > .k-links { margin-top: 12px; }
 .k-kartenkopf { display: flex; flex-direction: column; gap: 6px; }
 .k-titel { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; overflow-wrap: anywhere; }
+/* Kartentitel: gemeinsamer Baustein; r-/u-/a-titel sind ältere Namen derselben Überschrift */
+.k-kartentitel, .r-titel, .u-titel, .a-titel { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
 .k-unter, .k-text { font-size: 15px; color: var(--text-3); overflow-wrap: anywhere; }
 .k-text strong, .k-unter strong { color: var(--text); font-weight: 600; }
 .k-klein { font-size: 13px; color: var(--text-3); }
@@ -250,6 +275,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-liste { list-style: none; padding: 0; display: flex; flex-direction: column; }
 .k-liste > li { padding: 12px 0; border-top: 1px solid var(--border); }
 .k-liste > li:first-child { border-top: 0; }
+/* Status-Chip: ein Baustein für Rechnungen, Angebote, Serien, Übersicht, Team und Kunden.
+   Punkt plus Text; Farbe nur dezent, Text mindestens 4,5 : 1 auf der Chipfläche (hell und dunkel). */
+.k-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 9px 0 8px; border-radius: 99px;
+  background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap;
+}
+/* Grundform = offen bzw. neutral (Storno, Erstellt) */
+.k-chip::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--text-3); }
+.k-chip--ohne-punkt::before { content: none; }
+.k-chip--ohne-punkt { padding: 0 10px; }
+.k-chip--entwurf, .k-chip--pausiert, .k-chip--keiner { color: var(--text-3); }
+.k-chip--teilweise::before { background: var(--warning-text); }
+.k-chip--bezahlt, .k-chip--angenommen, .k-chip--aktiv { background: var(--success-soft); color: var(--success-text); }
+.k-chip--bezahlt::before, .k-chip--angenommen::before, .k-chip--aktiv::before { background: var(--success-text); }
+.k-chip--ueberfaellig, .k-chip--abgelehnt { background: var(--error-soft); color: var(--error-text); }
+.k-chip--ueberfaellig::before, .k-chip--abgelehnt::before { background: var(--error); }
+.k-chip--abgelaufen { background: var(--warning-soft); color: var(--warning-text); }
+.k-chip--abgelaufen::before { background: var(--warning-text); }
+.k-chip--gesendet, .k-chip--marke { background: var(--primary-soft); color: var(--primary); }
+.k-chip--gesendet::before, .k-chip--marke::before { background: var(--primary); }
+.k-chip--rahmen { background: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.k-chip--umgewandelt::before { width: 8px; height: 5px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; margin-top: -2px; }
 .k-marke-plan { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600; }
 
 /* ---------- Formulare ---------- */
@@ -311,10 +358,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Knöpfe und Links ---------- */
 .k-knopf {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: max(44px, var(--tap)); padding: 8px 18px; max-width: 100%;
+  min-height: var(--knopf-hoehe); padding: 8px 16px; max-width: 100%;
   border: 1px solid transparent; border-radius: var(--radius-md);
   background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-xs);
-  font-size: 15px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+  font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
   transition: background-color .15s, color .15s, border-color .15s, transform .1s, opacity .15s;
   -webkit-tap-highlight-color: transparent;
 }
@@ -328,7 +375,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-knopf--gefahr { background: var(--error); color: #fff; }
 .k-knopf--gefahr:hover { background: var(--error-text); }
 .k-knopf--block { width: 100%; }
-.k-knopf--klein { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.k-knopf--klein { min-height: var(--knopf-klein); padding: 6px 12px; font-size: 14px; }
 .k-knopf:disabled, .k-knopf[aria-disabled="true"] { opacity: .6; cursor: not-allowed; transform: none; }
 /* Während des Sendens: Ladekreis vor dem Text */
 .k-knopf[aria-busy="true"] { cursor: progress; opacity: .85; }

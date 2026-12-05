@@ -1116,3 +1116,33 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   .start-schritt { min-height: 44px; }
   .start-hinweis .link-btn, .start-karte-kopf .link-btn { min-height: 44px; }
 }
+
+/* ==========================================================================
+   Bausteine angleichen: gleiche Teal-Skala und Knopfmaße wie im Konto (konto/css/konto.css).
+   Primär bleibt Teal 700 (hell) bzw. Teal 400 (dunkel). Das Logo (.brand-logo-grund) behält die
+   Markenfarbe aus den Saldwell-Markendateien. Kopf-Titel (h1, 18 px) bleibt kleiner als die H1 im
+   Konto (24 px): er ist der Name im Werkzeugkopf, keine Seitenüberschrift.
+   ========================================================================== */
+:root {
+  --teal-25: #F6FEFC;
+  --teal-50: #F0FDF9;
+  --teal-100: #CCFBEF;
+  --teal-200: #99F6E0;
+  --teal-300: #5FE9D0;
+  --teal-400: #2ED3B7;
+  --teal-500: #15B79E;
+  --teal-600: #0E9384;
+  --teal-700: #107569;
+  --teal-800: #125D56;
+  --teal-900: #134E48;
+  /* Standard 44 px (Touch, schmale Fenster), ab 1024 px mit Maus 40 px; klein 36 px (Touch 44 px) */
+  --knopf-hoehe: 44px;
+  --knopf-klein: 36px;
+}
+@media (min-width: 1024px) and (pointer: fine) { :root { --knopf-hoehe: 40px; } }
+.btn { min-height: var(--knopf-hoehe); }
+.btn-sm { min-height: var(--knopf-klein); font-size: 14px; }
+@media (pointer: coarse) { .btn-sm { min-height: 44px; } }
+/* Ausgeschalteter Schalter (z. B. „GiroCode auf der Rechnung“ ohne IBAN): Text nicht per Deckkraft
+   abdunkeln (fiel auf 3,4 : 1), sondern gedämpfte Farbe mit mindestens 4,5 : 1. Nur die Schiene bleibt blass. */
+.switch.is-disabled strong, .switch.is-disabled small:not(.giro-warning) { opacity: 1; color: var(--text-3); }

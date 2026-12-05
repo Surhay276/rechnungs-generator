@@ -23,7 +23,7 @@ let angebote = [];
 // ---------- Liste ----------
 function chip(a) {
   const { schluessel, text } = angebotAnzeige(a, heuteBerlin());
-  return el('span', { klasse: `an-chip an-chip--${schluessel}`, text });
+  return el('span', { klasse: `k-chip k-chip--${schluessel}`, text });
 }
 
 function eintrag(a) {

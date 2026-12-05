@@ -7,7 +7,8 @@
 /* ---------- Kopf: Gruß, ein Satz, Hauptknopf ---------- */
 .d-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; padding: 4px 0 0; }
 .d-kopf-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 320px; }
-.d-gruss { font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+/* H1 wie .k-titel auf allen Konto-Seiten: 24 px (22 und 20 px auf kleinen Bildschirmen) */
+.d-gruss { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
 .d-satz { font-size: 16px; color: var(--text-2); min-height: 1.5em; overflow-wrap: anywhere; }
 .d-firma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .d-kopf-knoepfe { margin: 0; }
@@ -85,12 +86,7 @@ a.d-zeile:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-zeile-unter { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .d-zeile-rechts { display: flex; align-items: center; gap: 12px; flex: none; }
 .d-zeile-betrag { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.d-pille { display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
-.d-pille::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.d-pille--entwurf { color: var(--text-3); }
-.d-pille--ueberfaellig { background: var(--warning-soft); color: var(--warning-text); }
-.d-pille--teilweise { background: var(--warning-soft); color: var(--warning-text); }
-.d-pille--bezahlt { background: var(--success-soft); color: var(--success-text); }
+/* Status: Baustein .k-chip in konto.css, gleiche Farben wie in der Rechnungsliste */
 
 .d-leer { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px 8px; text-align: center; }
 .d-leer-ikon { width: 32px; height: 32px; color: var(--text-3); }
@@ -130,8 +126,10 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 @media (max-width: 860px) {
   .d-spalten { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 600px) {
+  .d-gruss { font-size: 22px; }
+}
 @media (max-width: 640px) {
-  .d-gruss { font-size: 24px; }
   .d-satz { font-size: 15px; }
   .d-kopf-knoepfe, .d-kopf-knoepfe > .k-knopf { width: 100%; }
   .d-kacheln { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -144,6 +142,7 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
   .d-zeile-rechts { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 360px) {
+  .d-gruss { font-size: 20px; }
   .d-kachel-betrag { font-size: 18px; }
   .d-schritt-link { display: none; } /* ganze Zeile ist der Link */
 }

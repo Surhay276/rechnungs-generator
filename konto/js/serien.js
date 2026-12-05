@@ -65,7 +65,7 @@ function eintrag(s) {
     el('div', { klasse: 'an-eintrag-info' }, [
       el('div', { klasse: 'an-eintrag-kopf' }, [
         el('span', { klasse: 'an-name', text: s.name || 'Ohne Namen' }),
-        el('span', { klasse: `an-chip an-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
+        el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
       ]),
       s.kunde ? el('p', { klasse: 'an-kunde', text: s.kunde }) : null,
       el('p', { klasse: 'k-klein an-meta' }, beschreibung(s)),

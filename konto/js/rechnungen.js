@@ -170,7 +170,7 @@ function aktionsZelle(r, index) {
 
 // ---------- Liste ----------
 function zeile(r, index) {
-  const chip = el('span', { klasse: `r-chip r-chip--${r.status}` }, [el('span', { klasse: 'r-chip-punkt', 'aria-hidden': 'true' }), el('span', { text: statusText(r) })]);
+  const chip = el('span', { klasse: `k-chip k-chip--${r.status}`, text: statusText(r) });
   const erinnerung = erinnerungText(r);
   const betrag = [el('span', { klasse: 'r-betrag-haupt', text: geld(r.bruttoCent, r.waehrung) })];
   if (r.status === 'teilweise' || (r.bezahltCent > 0 && r.offenCent > 0)) {

@@ -31,13 +31,7 @@
 .t-rechts .r-menue-huelle { margin-left: 6px; }
 .t-knoepfe { flex-wrap: wrap; gap: 6px; }
 
-/* Rollen-Chip: ruhig, nur der Inhaber in Teal */
-.t-rolle-chip {
-  display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 99px;
-  background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap;
-}
-.t-rolle-chip--owner { background: var(--primary-soft); color: var(--primary); }
-.t-rolle-chip--accountant { background: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+/* Rollen-Chip: Baustein .k-chip--ohne-punkt (+ --marke für Inhaber, --rahmen für Steuerberater) in konto.css */
 .t-rechts .r-info { margin-left: 2px; }
 
 .r-menue-punkt.t-gefahr { color: var(--error-text); }

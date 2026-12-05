@@ -4,7 +4,7 @@
 .r-raster { display: flex; flex-direction: column; gap: 16px; }
 .r-raster > .k-karte + .k-karte { margin-top: 0; }
 .r-email { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-3); }
-.r-titel { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+/* .r-titel: Baustein .k-kartentitel in konto.css */
 .r-zahl { text-align: right !important; font-variant-numeric: tabular-nums; }
 
 /* ---------- Kopf mit Summen ---------- */
@@ -72,24 +72,11 @@
 .r-zusatz { display: block; margin-top: 4px; font-size: 13px; color: var(--text-3); }
 .r-zusatz--pausiert { font-style: italic; }
 
-/* Status-Chip: kleiner Punkt plus Text, Farbe nur dezent */
-.r-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 9px 0 8px;
-  border-radius: 99px; background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap;
-}
-.r-chip-punkt { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--text-3); }
-.r-chip--offen .r-chip-punkt { background: var(--text-3); }
-.r-chip--teilweise .r-chip-punkt { background: #F79009; }
-.r-chip--bezahlt { background: var(--success-soft); color: var(--success-text); }
-.r-chip--bezahlt .r-chip-punkt { background: var(--success-text); }
-.r-chip--ueberfaellig { background: var(--error-soft); color: var(--error-text); }
-.r-chip--ueberfaellig .r-chip-punkt { background: var(--error); }
-.r-chip--keiner { color: var(--text-3); }
+/* Status-Chip: Baustein .k-chip in konto.css */
 
 /* ---------- Aktionen ---------- */
 .r-aktionen-zelle { width: 1%; white-space: nowrap; }
 .r-aktionen { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.r-schnell { min-height: 34px; padding: 4px 10px; font-size: 13px; }
 .r-schnell .k-ikon { width: 15px; height: 15px; }
 .r-menue-huelle { position: relative; }
 .r-mehr {
@@ -164,7 +151,9 @@
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
   padding-top: 20px; border-top: 1px solid var(--border); transition: opacity .2s;
 }
-.r-er-felder.ist-aus { opacity: .55; }
+/* Ausgeschaltet: kein Abdunkeln per Deckkraft (fiel unter 3 : 1), sondern gedämpfte Textfarbe mit voller Lesbarkeit (WCAG AA) */
+.r-er-felder.ist-aus .k-label, .r-er-felder.ist-aus .k-haken { color: var(--text-3); }
+.r-er-felder.ist-aus .k-haken { cursor: not-allowed; }
 .r-zahl-feld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .r-zahl-eingabe { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .r-zahl-eingabe .k-eingabe { width: 76px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
@@ -287,8 +276,9 @@
 .r-verlauf-betrag, .r-verlauf-was { font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .r-verlauf-fehler { margin-left: 8px; font-weight: 500; color: var(--error-text); }
 .r-mini-knopf {
-  flex: none; min-height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
-  background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer;
+  /* Maße wie .k-knopf--klein + --zweit (konto.css) */
+  flex: none; display: inline-flex; align-items: center; min-height: var(--knopf-klein); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text-2); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
   transition: background-color .15s, color .15s, border-color .15s;
 }
 .r-mini-knopf:hover { background: var(--surface-2); color: var(--text); }
@@ -304,7 +294,7 @@
   .r-suche .k-eingabe { min-height: 44px; font-size: 16px; }
   .r-menue-punkt { min-height: 44px; font-size: 15px; }
   .r-schliessen { width: 44px; height: 44px; margin: -8px -10px 0 0; }
-  .r-mini-knopf { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .r-mini-knopf { min-height: 44px; padding: 0 14px; }
   .r-option span { min-height: 44px; padding: 0 14px; }
   /* Schalter: das Label daneben ist mit antippbar, der Schalter selbst etwas größer */
   .r-schalter { width: 48px; height: 28px; }

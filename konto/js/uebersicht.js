@@ -203,7 +203,7 @@ function zeigeLetzte(liste) {
       ]),
       el('span', { klasse: 'd-zeile-rechts' }, [
         el('span', { klasse: 'd-zeile-betrag', text: r.totalGrossCents == null ? '' : summenText({ [r.currency || 'EUR']: r.totalGrossCents }) }),
-        el('span', { klasse: `d-pille d-pille--${status.art}`, text: status.text }),
+        el('span', { klasse: `k-chip k-chip--${status.art}`, text: status.text }),
       ]),
     ]);
     a.setAttribute('aria-label', `${r.customerName || 'Kein Kunde'}, ${r.number || 'ohne Nummer'}, ${status.text}`);
