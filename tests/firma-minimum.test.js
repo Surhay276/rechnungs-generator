@@ -14,7 +14,7 @@ test('vollständige Mindestangaben', () => {
 });
 
 test('USt-IdNr. statt Steuernummer reicht', () => {
-  const s = { company: { ...gueltig.company, taxId: '', vatId: 'DE123456789' } };
+  const s = { company: { ...gueltig.company, taxId: '', vatId: 'DE136695976' } };
   assert.deepEqual(fehlendeMindestangaben(s), []);
 });
 
