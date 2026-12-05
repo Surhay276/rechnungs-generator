@@ -58,7 +58,7 @@
         </dl>
       </section>
 
-      <section class="k-karte" aria-labelledby="liste-titel">
+      <section class="k-karte r-liste-karte" aria-labelledby="liste-titel">
         <h2 class="k-nur-sr" id="liste-titel">Abgeschlossene Rechnungen</h2>
         <div class="r-werkzeuge" id="werkzeuge">
           <fieldset class="r-filter" id="filter">
@@ -75,7 +75,11 @@
           </div>
         </div>
 
-        <p class="k-laden" id="liste-laden">Wird geladen …</p>
+        <div class="r-skelett" id="liste-laden" role="status" aria-label="Rechnungen werden geladen">
+          <span class="r-skelett-zeile"></span>
+          <span class="r-skelett-zeile"></span>
+          <span class="r-skelett-zeile"></span>
+        </div>
         <div class="r-leer" id="liste-leer" hidden>
           <p class="k-text">Noch keine abgeschlossene Rechnung. Sobald du eine abschließt, kannst du sie hier versenden und ihren Zahlstatus verfolgen.</p>
           <a class="k-knopf k-knopf--klein" href="/?neu=rechnung" data-schreibt>Neue Rechnung schreiben</a>

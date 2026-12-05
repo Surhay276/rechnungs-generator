@@ -387,8 +387,15 @@ async function start() {
   mahnung.einrichten({ nachAenderung: ladeListe, melde, abgemeldet: zurAnmeldung, nurLesen: zustand.nurLesen });
   $('laden').hidden = true;
   $('bereiche').hidden = false;
+  // Ruhiger Aufbau von oben nach unten: die Erinnerungs-Karte unter der Liste erscheint erst, wenn
+  // Liste und Einstellungen da sind. So schiebt die nachladende Liste nichts Sichtbares nach unten.
+  const karte = $('erinnerungen-karte');
+  karte.hidden = true;
+  const einstellungen = Promise.all([ladeEinstellungen(), mahnung.ladeKurz()]);
+  await ladeListe();
+  await einstellungen;
+  karte.hidden = false;
   $('inhalt').removeAttribute('aria-busy');
-  await Promise.all([ladeListe(), ladeEinstellungen(), mahnung.ladeKurz()]);
 }
 
 start();
