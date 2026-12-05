@@ -1,4 +1,4 @@
-// Seite „Tarif und Abo“ (konto/abo.html): aktueller Tarif, Monat oder Jahr, drei Karten Free / Plus / Pro,
+// Seite „Tarif und Abo“ (konto/abo.html), Aufbau nach dem Billing-Muster von Untitled UI: aktueller Tarif, Monat oder Jahr, drei Karten Free / Plus / Pro,
 // Bestellübersicht mit dem Knopf „zahlungspflichtig bestellen“ (Button-Lösung § 312j BGB), danach weiter zur
 // Zahlung (URL aus POST /api/abo/checkout). Mit Abo: Status, nächste Zahlung, „Abo verwalten“ (Kundenportal)
 // und „Deine Rechnungen“ mit PDF und XML. Logik und Texte: abo-logik.js. Ausgabe nur über textContent (CSP).
@@ -7,7 +7,7 @@ import { ikon } from './ikonen.js';
 import { baueNavigation, ich } from './navigation.js';
 import { zeigeFehler, freundlicherFehler } from './zustaende.js';
 import {
-  PFADE, mapAbo, statusInfo, tarifKarten, bestellUebersicht, bestellung, sofortText, sicheresZiel, aboFehlerText,
+  PFADE, mapAbo, planKarte, zahlungKarte, tarifKarten, bestellUebersicht, bestellung, sofortText, sicheresZiel, aboFehlerText,
   adresseLesen, weiterNachladen, NACHLADEN_MS, rechnungZeile, KNOPF_BESTELLEN, SEITE,
 } from './abo-logik.js';
 
@@ -57,13 +57,41 @@ function beschaeftigt(knopf, an) {
 
 // ---------- Übersicht ----------
 function zeichneStatus() {
-  const s = statusInfo(zustand.stand, { firma: zustand.firma });
-  $('status-titel').textContent = s.titel;
-  $('status-plan').textContent = s.name;
-  $('status-zeilen').replaceChildren(...s.zeilen.map((z, i) => el('li', {
-    klasse: s.warnung && i === s.zeilen.length - 1 ? 'ab-status-warnung' : null, text: z,
-  })));
-  $('status-aktion').hidden = !s.portal;
+  const p = planKarte(zustand.stand, { firma: zustand.firma });
+  $('plan-name').textContent = p.name;
+  $('plan-chip').textContent = p.chip ?? '';
+  $('plan-chip').hidden = !p.chip;
+  $('plan-preis').textContent = p.preis;
+  $('plan-zeitraum').textContent = p.zeitraum;
+  $('plan-unter').textContent = p.titel === 'Dein Tarif' || p.titel === 'Testphase' ? p.unter : p.titel;
+  $('plan-hinweis').textContent = p.hinweis ?? '';
+  $('plan-hinweis').hidden = !p.hinweis;
+  $('plan-hinweis').classList.toggle('ab-status-warnung', p.warnung);
+  const f = p.fortschritt;
+  $('plan-fortschritt').hidden = !f;
+  if (f) {
+    $('plan-fortschritt-text').textContent = f.text;
+    $('plan-fortschritt-zahl').textContent = `Tag ${f.wert} von ${f.max}`;
+    const balken = $('plan-balken');
+    balken.setAttribute('aria-valuemin', '0');
+    balken.setAttribute('aria-valuemax', String(f.max));
+    balken.setAttribute('aria-valuenow', String(f.wert));
+    // Breite über eine CSS-Variable (CSSOM, kein style-Attribut im HTML)
+    $('plan-balken-wert').style.setProperty('--wert', String(f.wert / f.max));
+  }
+  $('plan-fuss').hidden = !p.link;
+  $('plan-link-text').textContent = p.link ?? '';
+
+  const z = zahlungKarte(zustand.stand);
+  $('zahlung-karte').hidden = !z;
+  if (!z) return;
+  $('zahlung-zeilen').replaceChildren(...z.zeilen.map((zeile) => el('div', { klasse: 'ab-zahlung-zeile' }, [
+    el('dt', { text: zeile.name }), el('dd', { text: zeile.wert }),
+  ])));
+  $('zahlung-zeilen').hidden = z.zeilen.length === 0;
+  $('zahlung-text').textContent = z.text;
+  $('zahlung-text').classList.toggle('ab-status-warnung', z.warnung);
+  $('status-aktion').hidden = !z.portal;
 }
 
 function karte(k) {
@@ -106,13 +134,19 @@ function zeichneRechnungen() {
   $('rechnungen-karte').hidden = liste.length === 0;
   $('rechnungen').replaceChildren(...liste.map((r) => {
     const z = rechnungZeile(r);
-    return el('li', { klasse: 'ab-rechnung' }, [
-      el('span', { klasse: 'ab-rechnung-text' }, [
-        el('span', { klasse: 'ab-rechnung-nummer', text: z.titel }),
-        el('span', { klasse: 'k-klein', text: z.unter }),
+    const storno = z.status === 'Storno';
+    return el('tr', {}, [
+      el('th', { scope: 'row', klasse: 'ab-zelle-rechnung' }, [
+        el('span', { klasse: 'k-featured k-featured--sm k-featured--neutral', 'aria-hidden': 'true' }, [ikon('file-text', 'k-ikon')]),
+        el('span', { klasse: 'ab-rechnung-text' }, [
+          el('span', { klasse: 'ab-rechnung-nummer', text: z.titel }),
+          el('span', { klasse: 'k-klein ab-rechnung-unter', text: z.unter }),
+        ]),
       ]),
-      el('span', { klasse: 'ab-rechnung-betrag', text: z.betrag }),
-      el('span', { klasse: 'ab-rechnung-dateien' }, [
+      el('td', { klasse: 'ab-spalte-datum', text: z.datum }),
+      el('td', { klasse: 'ab-spalte-status' }, [el('span', { klasse: `k-chip ${storno ? 'k-chip--keiner' : 'k-chip--bezahlt'}`, text: z.status })]),
+      el('td', { klasse: 'ab-spalte-betrag', text: z.betrag }),
+      el('td', { klasse: 'ab-zelle-dateien' }, [
         el('a', { klasse: 'k-knopf k-knopf--zweit k-knopf--klein', href: z.pdf, download: true, 'aria-label': `${z.titel} als PDF laden` }, [ikon('download', 'k-ikon k-ikon--sm'), el('span', { text: 'PDF' })]),
         el('a', { klasse: 'k-knopf k-knopf--geist k-knopf--klein', href: z.xml, download: true, 'aria-label': `${z.titel} als XML laden`, text: 'XML' }),
       ]),
@@ -245,6 +279,10 @@ function verdrahte() {
   $('bestellen').addEventListener('submit', bestellen);
   $('zurueck').addEventListener('click', () => { if (history.state?.bestellen) history.back(); else zeigeUebersicht(); });
   $('portal').addEventListener('click', () => zumPortal($('portal')));
+  $('plan-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    $('tarife').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
   addEventListener('popstate', (e) => {
     if (e.state?.bestellen && zustand.stand) zeigeBestellung(e.state.bestellen, { verlauf: false });
     else zeigeUebersicht();

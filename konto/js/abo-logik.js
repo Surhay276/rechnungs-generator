@@ -44,6 +44,8 @@ export const PREISE_STANDARD = Object.freeze({
 export const UST_SATZ = 19;
 /** Ab so vielen Tagen vor dem Ende der Testphase kommt der Hinweis (wie TESTPHASE_HINWEIS_TAGE in preise.js). */
 export const TESTPHASE_HINWEIS_TAGE = 7;
+/** Länge der Testphase in Tagen (wie TESTPHASE_TAGE in preise.js). */
+export const TESTPHASE_TAGE = 30;
 export const BANNER_PAUSE_SCHLUESSEL = 'saldwell:testphase:aus';
 
 export const PLAENE = Object.freeze(['free', 'plus', 'pro']);
@@ -195,6 +197,85 @@ export function statusInfo(stand, { firma = '' } = {}) {
     zeilen.push('Von Saldwell freigeschaltet');
   }
   return { plan, name, titel, zeilen: zeilen.filter(Boolean), portal: Boolean(abo), warnung };
+}
+
+/**
+ * Karte „Dein Tarif“ oben links (Muster Untitled UI Billing): Name mit Chip, Preis rechts, eine Unterzeile,
+ * in der Testphase ein Fortschrittsbalken „Tag 12 von 30“, unten der Link zu den Tarifen.
+ * @param {ReturnType<typeof mapAbo>} stand
+ * @param {{ firma?: string }} [kontext]
+ * @returns {{ titel: string, name: string, chip: string|null, preis: string, zeitraum: string, unter: string,
+ *   hinweis: string|null, warnung: boolean, fortschritt: { wert: number, max: number, text: string }|null, link: string|null }}
+ */
+export function planKarte(stand, { firma = '' } = {}) {
+  const s = statusInfo(stand, { firma });
+  const abo = aboLaeuft(stand.abo) ? stand.abo : null;
+  const raus = {
+    titel: s.titel, name: `Saldwell ${s.name}`, chip: null, preis: preisText(0), zeitraum: 'pro Monat',
+    unter: UNTERZEILE[stand.plan], hinweis: null, warnung: s.warnung, fortschritt: null,
+    link: stand.darfVerwalten ? (abo ? 'Tarif wechseln' : 'Tarif wählen') : null,
+  };
+  if (!stand.darfVerwalten) {
+    raus.hinweis = s.zeilen[0] ?? null;
+    return raus;
+  }
+  if (abo) {
+    const cent = stand.preise[abo.plan]?.[abo.intervall]?.[abo.gruender ? 'gruender' : 'normal'];
+    raus.preis = preisText(cent);
+    raus.zeitraum = zeitraumText(abo.intervall);
+    raus.chip = abo.kuendigungZumEnde ? 'Gekündigt' : (abo.intervall === 'jahr' ? 'Jährlich' : 'Monatlich');
+    if (abo.gruender) raus.unter = 'Mit Gründerpreis';
+    if (abo.kuendigungZumEnde) raus.hinweis = s.zeilen.find((z) => z.startsWith('Gekündigt')) ?? null;
+    if (s.warnung) raus.hinweis = s.zeilen[s.zeilen.length - 1];
+  } else if (stand.quelle === 'test') {
+    raus.chip = 'Testphase';
+    raus.zeitraum = 'in der Testphase';
+    raus.hinweis = 'Danach geht es mit Free weiter. Nichts wird gelöscht.';
+    const rest = stand.testTageRest;
+    if (Number.isSafeInteger(rest)) {
+      const max = TESTPHASE_TAGE;
+      const wert = Math.min(max, Math.max(0, max - rest));
+      raus.fortschritt = { wert, max, text: restText(rest) };
+    }
+  } else if (stand.quelle === 'manuell') {
+    raus.chip = 'Freigeschaltet';
+    raus.zeitraum = '';
+    raus.preis = '';
+    raus.hinweis = 'Von Saldwell freigeschaltet';
+  }
+  return raus;
+}
+
+/**
+ * Karte „Zahlung“ oben rechts: nächste Zahlung und der Weg ins Kundenportal (Zahlungsart, Adresse, Wechsel).
+ * Ohne Abo nur ein ruhiger Satz. Mitarbeiter sehen die Karte nicht.
+ * @param {ReturnType<typeof mapAbo>} stand
+ * @returns {{ zeilen: Array<{ name: string, wert: string }>, text: string, portal: boolean, warnung: boolean }|null}
+ */
+export function zahlungKarte(stand) {
+  if (!stand.darfVerwalten) return null;
+  const abo = aboLaeuft(stand.abo) ? stand.abo : null;
+  if (!abo) {
+    return { zeilen: [], text: 'Noch keine Zahlungsart hinterlegt. Du zahlst erst, wenn du einen Tarif bestellst.', portal: false, warnung: false };
+  }
+  const zeilen = [];
+  const bis = datumText(abo.laeuftBis);
+  const cent = stand.preise[abo.plan]?.[abo.intervall]?.[abo.gruender ? 'gruender' : 'normal'];
+  if (abo.kuendigungZumEnde) {
+    if (bis) zeilen.push({ name: 'Läuft bis', wert: bis });
+  } else if (bis) {
+    zeilen.push({ name: 'Nächste Zahlung', wert: bis });
+    if (cent) zeilen.push({ name: 'Betrag', wert: `${preisText(cent)} inkl. USt.` });
+  }
+  const warnung = abo.status === 'past_due';
+  return {
+    zeilen,
+    text: warnung
+      ? 'Die letzte Zahlung hat nicht geklappt. Prüf bitte deine Zahlungsart.'
+      : 'Zahlungsart, Rechnungsadresse und Tarifwechsel verwaltest du sicher im Kundenportal.',
+    portal: true,
+    warnung,
+  };
 }
 
 /**
@@ -357,6 +438,8 @@ export function rechnungZeile(r) {
     id: r.id,
     titel: r.nummer || 'Rechnung',
     unter: [datumText(r.datum), storno ? 'Storno' : ''].filter(Boolean).join(' · '),
+    datum: datumText(r.datum),
+    status: storno ? 'Storno' : 'Bezahlt',
     betrag: `${storno && r.bruttoCents > 0 ? '-' : ''}${preisText(r.bruttoCents)}`,
     pdf: rechnungPfad(r.id, 'pdf'),
     xml: rechnungPfad(r.id, 'xml'),

@@ -116,9 +116,10 @@ Lesemodus). TP24 „eigene Abo-Rechnungen bestehen KoSIT“.
     einem Konto mit laufendem Abo: Kündigung → `cancel_at_period_end` bei Stripe; Widerruf → Abo sofort beenden,
     Erstattung bleibt manuell (Mail an kontakt@ sagt das). Antwort immer gleich (kein Verraten, ob Konto existiert):
     `{ ok: true, eingegangenAm }`.
-- `scripts/stripe-einrichten.mjs`: legt Produkte „Saldwell Plus“/„Saldwell Pro“ und alle 8 Preise
-  (`tax_behavior=inclusive`, EUR, lookup_keys aus `preise.js`) idempotent an und gibt die Webhook-Einrichtung aus.
-  Liest `STRIPE_SECRET_KEY` aus der Umgebung.
+- `server/abo/katalog.js`: legt Produkte „Saldwell Plus“/„Saldwell Pro“ und alle 8 Preise
+  (`tax_behavior=inclusive`, EUR, lookup_keys aus `preise.js`) idempotent an. Der Server ruft das beim Start auf
+  (`katalog-start.js`, nur mit `STRIPE_SECRET_KEY`, abschaltbar mit `STRIPE_KATALOG_AUTO=0`, Fehler nur im Log).
+  `scripts/stripe-einrichten.mjs` macht dasselbe von Hand und legt mit `--webhook` den Endpunkt an.
 
 ### C Oberfläche (`konto/abo.html`)
 

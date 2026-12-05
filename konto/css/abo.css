@@ -1,6 +1,6 @@
 /* Seite „Tarif und Abo“ (konto/abo.html). Ergänzt konto.css und rechnungen.css (r-optionen, r-meldung).
-   Aufbau: Titel, Karte mit dem aktuellen Tarif, Umschalter Monat/Jahr, drei Tarifkarten (Free, Plus in der
-   Mitte, Pro), eigene Rechnungen. Bestellübersicht als eigene Ansicht mit Zurück wie datev.html.
+   Aufbau nach dem Billing-Muster von Untitled UI: Seitenkopf, zwei Karten (Tarif mit Testbalken, Zahlung mit
+   Kundenportal), Bereich Tarife mit Umschalter Monat/Jahr und drei Karten, Rechnungen als Tabelle. Bestellübersicht als eigene Ansicht mit Zurück wie datev.html.
    Ruhig nach Untitled UI: keine farbigen Balken, Hervorhebung nur über Rahmen und Chip. */
 
 .ab-seite, .ab-bestellen { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -9,20 +9,59 @@
 .ab-fehler { margin: 0; }
 .ab-fehler[hidden] { display: none; }
 
-/* ---------- Aktueller Tarif ---------- */
-.ab-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.ab-status { flex-direction: row; }
-.ab-status-text { display: flex; flex: 1 1 240px; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; text-align: left; }
-.ab-status-kopf, .ab-status-plan { margin: 0; }
-.ab-status-plan { color: var(--text); font-size: 20px; font-weight: 700; line-height: 1.3; }
-.ab-status-zeilen { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--text-3); font-size: 14px; line-height: 1.45; }
-.ab-status-warnung { color: var(--error-text); }
-.ab-status-aktion { display: flex; }
-.ab-status-aktion[hidden] { display: none; }
-.ab-status > .ab-fehler { flex-basis: 100%; }
+/* ---------- Seitenkopf (Untitled UI: Titel + eine Zeile) ---------- */
+.ab-seitenkopf { display: flex; flex-direction: column; gap: 4px; }
+.ab-seitenkopf .k-titel { margin: 0; }
+.ab-seitenkopf-text { margin: 0; color: var(--text-3); font-size: 15px; line-height: 1.5; }
+
+/* ---------- Oben: Karte Tarif und Karte Zahlung nebeneinander ---------- */
+.ab-oben { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.ab-oben > .k-karte + .k-karte { margin-top: 0; }
+.ab-plan, .ab-zahlung { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.ab-plan-inhalt { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 20px 24px; min-width: 0; text-align: left; }
+.ab-plan-kopf { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.ab-plan-name-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ab-plan-name { margin: 0; color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.4; }
+.ab-plan-preis { display: flex; align-items: baseline; gap: 4px; margin: 0; white-space: nowrap; }
+.ab-plan-betrag { color: var(--text); font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ab-plan-zeitraum { color: var(--text-3); font-size: 14px; font-weight: 500; }
+.ab-plan-unter, .ab-plan-hinweis { margin: 0; }
+.ab-plan-hinweis { color: var(--text-3); font-size: 14px; line-height: 1.45; }
+.ab-plan-hinweis[hidden] { display: none; }
+.ab-status-warnung { color: var(--error-text) !important; }
+
+.ab-fortschritt { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.ab-fortschritt[hidden] { display: none; }
+.ab-fortschritt-text { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--text); font-size: 14px; font-weight: 600; }
+.ab-fortschritt-spur { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.ab-fortschritt-wert {
+  --wert: 0; height: 100%; width: 100%; border-radius: inherit; background: var(--primary);
+  transform: scaleX(var(--wert)); transform-origin: left center; transition: transform .4s ease;
+}
+@media (prefers-reduced-motion: reduce) { .ab-fortschritt-wert { transition: none; } }
+
+.ab-karten-fuss { display: flex; justify-content: flex-end; align-items: center; padding: 12px 24px; border-top: 1px solid var(--border); }
+.ab-karten-fuss[hidden] { display: none; }
+.ab-fuss-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.ab-fuss-link .k-ikon { width: 16px; height: 16px; }
+
+.ab-zahlung-kopf { display: flex; align-items: center; gap: 12px; }
+.ab-zahlung-zeilen { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; }
+.ab-zahlung-zeilen[hidden] { display: none; }
+.ab-zahlung-zeile { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 1.45; }
+.ab-zahlung-zeile dt { color: var(--text-3); }
+.ab-zahlung-zeile dd { margin: 0; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.ab-zahlung-text { margin: 0; }
+.ab-zahlung > .ab-plan-inhalt > .ab-fehler { margin-top: 4px; }
+
+/* ---------- Bereiche mit Kopf (Tarife, Rechnungen) ---------- */
+.ab-bereich { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 80px; }
+.ab-bereich[hidden] { display: none; }
+.ab-bereich-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 16px; }
+.ab-bereich-kopf p { margin: 2px 0 0; }
+.ab-bereich-titel { margin: 0; color: var(--text); font-size: 18px; font-weight: 600; line-height: 1.4; }
 
 /* ---------- Monat oder Jahr ---------- */
-.ab-wahl { display: flex; justify-content: center; }
 .ab-segment {
   display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px;
   border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2);
@@ -35,7 +74,6 @@
 .ab-segment-teil:hover { color: var(--text); }
 .ab-segment-teil:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .ab-segment-teil:has(input:focus-visible) { box-shadow: var(--ring); }
-
 /* ---------- Tarifkarten ---------- */
 .ab-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .ab-karte { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; }
@@ -58,16 +96,23 @@
 .ab-funktionen li { display: flex; align-items: flex-start; gap: 8px; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 .ab-funktionen .k-ikon { flex: none; margin-top: 2px; color: var(--primary); }
 
-/* ---------- Eigene Rechnungen ---------- */
-.ab-rechnungen { display: flex; flex-direction: column; gap: 8px; }
-.ab-rechnungen .k-kartentitel { margin: 0; }
-.ab-rechnungen-liste { margin: 0; padding: 0; list-style: none; }
-.ab-rechnung { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 0; }
-.ab-rechnung + .ab-rechnung { border-top: 1px solid var(--border); }
+/* ---------- Rechnungen als Tabelle (Untitled UI „Billing history“) ---------- */
+.ab-tabelle-karte { padding: 0; overflow: hidden; }
+.ab-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ab-tabelle thead th {
+  padding: 12px 24px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+  color: var(--text-3); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap;
+}
+.ab-tabelle td, .ab-tabelle tbody th { padding: 14px 24px; color: var(--text-3); text-align: left; vertical-align: middle; font-weight: 400; }
+.ab-tabelle tbody tr + tr > * { border-top: 1px solid var(--border); }
+.ab-zelle-rechnung { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ab-rechnung-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ab-rechnung-nummer { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
-.ab-rechnung-betrag { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ab-rechnung-dateien { display: flex; gap: 4px; }
+.ab-rechnung-unter { display: none; }
+.ab-tabelle .ab-spalte-betrag { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.ab-tabelle thead .ab-spalte-betrag { color: var(--text-3); }
+.ab-zelle-dateien { white-space: nowrap; text-align: right !important; }
+.ab-zelle-dateien .k-knopf + .k-knopf { margin-left: 4px; }
 
 .ab-vertrag { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 0; }
 
@@ -96,16 +141,29 @@
 
 @media (max-width: 899.98px) {
   .ab-karten { grid-template-columns: minmax(0, 1fr); }
-  .ab-rechnung { grid-template-columns: minmax(0, 1fr) auto; }
-  .ab-rechnung-dateien { grid-column: 1 / -1; }
+  .ab-oben { grid-template-columns: minmax(0, 1fr); }
+  .ab-spalte-datum, .ab-spalte-status { display: none; }
+  .ab-rechnung-unter { display: block; }
+  .ab-tabelle td, .ab-tabelle tbody th, .ab-tabelle thead th { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 560px) {
+  .ab-tabelle thead { display: none; }
+  .ab-tabelle tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .ab-tabelle tbody tr > * { border-top: 0 !important; }
+  .ab-tabelle tbody tr + tr { border-top: 1px solid var(--border); }
+  .ab-zelle-rechnung { padding-bottom: 4px !important; }
+  .ab-tabelle .ab-spalte-betrag { padding-bottom: 4px; }
+  .ab-zelle-dateien { grid-column: 1 / -1; padding-top: 4px !important; text-align: left !important; }
 }
 @media (max-width: 420px) {
-  .ab-status-aktion, .ab-status-aktion .k-knopf { width: 100%; }
-  .ab-wahl, .ab-segment { width: 100%; }
+  .ab-plan-inhalt { padding: 16px; }
+  .ab-karten-fuss { padding: 12px 16px; }
+  .ab-bereich-kopf, .ab-segment { width: 100%; }
   .ab-segment-teil { padding: 0 8px; }
   .ab-uebersicht { padding: 4px 12px; }
   .ab-uebersicht-zeile { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .ab-preis-haupt { font-size: 30px; }
+  .ab-karten-fuss .k-knopf { width: 100%; }
 }
 @media (pointer: coarse) { .ab-segment-teil { min-height: 44px; } }
 
