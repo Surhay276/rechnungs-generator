@@ -158,7 +158,7 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
           code: String(r.err.code ?? ''),
           plan: typeof d.plan === 'string' ? d.plan : 'free',
           grenze: Number.isInteger(d.grenze) ? d.grenze : null,
-          upgradeUrl: typeof d.upgradeUrl === 'string' && d.upgradeUrl.startsWith('https://') ? d.upgradeUrl : null,
+          upgradeUrl: typeof d.upgradeUrl === 'string' && (/^\/konto\/abo\.html(\?plan=(plus|pro))?$/.test(d.upgradeUrl) || d.upgradeUrl.startsWith('https://')) ? d.upgradeUrl : null,
         };
       }
     }

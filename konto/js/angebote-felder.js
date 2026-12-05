@@ -27,7 +27,7 @@ export const ROUTEN = Object.freeze({
   seiteUebersicht: '/konto/',
 });
 
-export const PREISE_URL = 'https://saldwell.de/preise/';
+export const PREISE_URL = '/konto/abo.html';
 
 /** Erster vorhandener Wert unter mehreren möglichen Namen. */
 function feld(obj, ...namen) {
@@ -400,7 +400,8 @@ export function feldZiel(pfad) {
 /** 402 plan_required (oder Tarifgrenze): { text, url } für den ruhigen Hinweis, sonst null. */
 export function planHinweis(err) {
   if (err?.status !== 402) return null;
-  const url = typeof err.daten?.upgradeUrl === 'string' && err.daten.upgradeUrl.startsWith('https://') ? err.daten.upgradeUrl : PREISE_URL;
+  const roh = typeof err.daten?.upgradeUrl === 'string' ? err.daten.upgradeUrl : '';
+  const url = /^\/konto\/abo\.html(\?plan=(plus|pro))?$/.test(roh) || roh.startsWith('https://') ? roh : PREISE_URL;
   const plan = err.daten?.noetig === 'pro' ? 'Pro' : 'Plus';
   return { text: `Das geht mit Saldwell ${plan}.`, url, plan };
 }

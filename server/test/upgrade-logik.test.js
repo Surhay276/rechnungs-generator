@@ -28,7 +28,7 @@ test('Free: Nutzung als Satz, Balken und ein Link „Upgrade“ zur Preisseite',
   assert.equal(k.zeile, '2 von 3 Sicherungen im Dezember');
   assert.equal(k.prozent, 67);
   assert.equal(k.voll, false);
-  assert.deepEqual(k.upgrade, { ziel: 'plus', text: 'Plus ansehen', ton: 'normal', href: PREISE_URL });
+  assert.deepEqual(k.upgrade, { ziel: 'plus', text: 'Plus ansehen', ton: 'normal', href: `${PREISE_URL}?plan=plus` });
   const voll = tarifKarte({ plan: 'free', erstellt: 5, grenze: 3, monat: '2026-01' });
   assert.equal(voll.prozent, 100);
   assert.equal(voll.voll, true);
@@ -38,7 +38,7 @@ test('Free: Nutzung als Satz, Balken und ein Link „Upgrade“ zur Preisseite',
 test('Plus sieht dezent Pro, Pro und Steuerberatung sehen nichts', () => {
   const plus = tarifKarte({ plan: 'plus', erstellt: 1200, grenze: 200 });
   assert.equal(plus.zeile, '1.200 von 200 Sicherungen diesen Monat');
-  assert.deepEqual(plus.upgrade, { ziel: 'pro', text: 'Pro ansehen', ton: 'dezent', href: PREISE_URL });
+  assert.deepEqual(plus.upgrade, { ziel: 'pro', text: 'Pro ansehen', ton: 'dezent', href: `${PREISE_URL}?plan=pro` });
   assert.equal(tarifKarte({ plan: 'pro', erstellt: 1, grenze: 800 }).upgrade, null);
   assert.equal(tarifKarte({ plan: 'free', erstellt: 1, grenze: 3 }, { rolle: 'accountant' }).upgrade, null);
   // Unbekannt oder leer: wie Free mit dessen Grenze, nie kaputt

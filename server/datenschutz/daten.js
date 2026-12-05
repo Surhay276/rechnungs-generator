@@ -68,6 +68,7 @@ export async function sammleDaten(db, userId, { jetzt = new Date() } = {}) {
     'SELECT action, company_id, created_at, details FROM audit_log WHERE user_id = ? ORDER BY id DESC LIMIT ?',
     [userId, MAX_PROTOKOLL],
   );
+  const abo = await aboDaten(db, userId);
   return {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
@@ -82,8 +83,43 @@ export async function sammleDaten(db, userId, { jetzt = new Date() } = {}) {
       angemeldetAm: iso(s.created_at), zuletztAktiv: iso(s.last_seen_at), laeuftAb: iso(s.expires_at), geraet: s.user_agent ?? null,
     })),
     firmen,
+    abo,
     protokoll: protokoll.map((p) => ({
       aktion: p.action, firma: p.company_id ?? null, zeitpunkt: iso(p.created_at), details: json(p.details),
+    })),
+  };
+}
+
+/**
+ * Abo-Stand (Phase H) ohne Stripe-Geheimnisse und Kennungen, dazu die eigenen Abo-Rechnungen von Saldwell
+ * (ohne PDF/XML; die lädt die Person unter „Tarif und Abo“).
+ */
+async function aboDaten(db, userId) {
+  const [[u]] = await db.query('SELECT trial_ends_at, trial_reminded_at, plan_manual FROM users WHERE id = ?', [userId]);
+  const [[s]] = await db.query(
+    `SELECT plan, intervall, founder, status, current_period_end, cancel_at_period_end, canceled_at, business,
+            immediate_start, billing, created_at, updated_at
+       FROM subscriptions WHERE user_id = ?`, [userId]);
+  const [rechnungen] = await db.query(
+    `SELECT number, kind, issue_date, period_start, period_end, net_cents, tax_cents, gross_cents, currency, buyer,
+            sent_at, created_at
+       FROM billing_invoices WHERE user_id = ? ORDER BY issue_date, number`, [userId]);
+  const tag = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : (d ?? null));
+  return {
+    testphaseEndetAm: iso(u?.trial_ends_at ?? null),
+    testphaseHinweisAm: iso(u?.trial_reminded_at ?? null),
+    festerTarif: u?.plan_manual ?? null,
+    abo: s ? {
+      tarif: s.plan ?? null, intervall: s.intervall ?? null, gruenderpreis: Boolean(s.founder), status: s.status ?? null,
+      laeuftBis: iso(s.current_period_end), kuendigungZumEnde: Boolean(s.cancel_at_period_end), gekuendigtAm: iso(s.canceled_at),
+      unternehmer: s.business === null || s.business === undefined ? null : Boolean(s.business),
+      sofortBeginn: Boolean(s.immediate_start), rechnungsanschrift: json(s.billing),
+      angelegtAm: iso(s.created_at), geaendertAm: iso(s.updated_at),
+    } : null,
+    rechnungen: rechnungen.map((r) => ({
+      nummer: r.number, art: r.kind, datum: tag(r.issue_date), zeitraumVon: tag(r.period_start), zeitraumBis: tag(r.period_end),
+      nettoCents: cent(r.net_cents), steuerCents: cent(r.tax_cents), bruttoCents: cent(r.gross_cents), waehrung: r.currency,
+      kaeufer: json(r.buyer), versendetAm: iso(r.sent_at), angelegtAm: iso(r.created_at),
     })),
   };
 }

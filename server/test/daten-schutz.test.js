@@ -140,7 +140,7 @@ dbTest('draft_limit: Free 20 offene Entwürfe, der 21. gibt 402; Ändern und Abs
   const body = r.json();
   assert.equal(body.code, 'draft_limit');
   assert.deepEqual([body.plan, body.grenze, body.anzahl], ['free', 20, 20]);
-  assert.equal(body.upgradeUrl, 'https://saldwell.de/preise/');
+  assert.equal(body.upgradeUrl, '/konto/abo.html?plan=plus');
   assert.match(body.error, /Mit Saldwell Plus geht mehr\.$/);
   assert.doesNotMatch(body.error, /[–—]/);
   assert.equal((await f.anfrage('GET', `/api/rechnungen/${neu.id}`)).statusCode, 404);

@@ -24,10 +24,10 @@ import {
 import { rechnungFuerKunde } from './kunden-logik.js';
 import { zurAnmeldung as zurAnmeldungWeg } from './anmelde-weg.js';
 // Tarife mit ihrer Monatsgrenze (eine Quelle, wie server/daten/grenze.js) für die Hinweise
-import { TARIFE, NAECHSTER } from './tarife.js';
+import { TARIFE, NAECHSTER, ABO_URL, sichereUpgradeUrl } from './tarife.js';
 
 const NEU_GELADEN_KEY = 'saldwell:cloud:neu-geladen';
-const PREISE_URL = 'https://saldwell.de/preise/';
+const PREISE_URL = ABO_URL;
 const TAKT_MS = 3000;
 // Nach 429 (zu viele Schreibzugriffe) so lange nichts senden
 const DROSSEL_PAUSE_MS = 30000;
@@ -201,7 +201,7 @@ function zeigeDialog(titel, text, aktion) {
 function zeigeGrenzeHinweis(daten, code) {
   const plan = TARIFE[daten?.plan] ? daten.plan : (code === 'plan_limit' ? 'plus' : 'free');
   const grenze = Number.isInteger(daten?.grenze) ? daten.grenze : TARIFE[plan].grenze;
-  const url = typeof daten?.upgradeUrl === 'string' && daten.upgradeUrl.startsWith('https://') ? daten.upgradeUrl : PREISE_URL;
+  const url = sichereUpgradeUrl(daten?.upgradeUrl, PREISE_URL);
   const anfang = `Du hast diesen Monat ${grenze} Rechnungen in der Cloud erstellt. Die Rechnung ist in deinem Browser gespeichert.`;
   const naechster = NAECHSTER[plan];
   if (naechster) {

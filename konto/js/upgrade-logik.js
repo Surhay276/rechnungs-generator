@@ -9,9 +9,9 @@
 // - Nie beim Arbeiten (Editor, Senden), nie als Pop-up, kein Countdown, keine erfundene Knappheit.
 // - Wegklicken gilt 14 Tage (localStorage, Schlüssel PAUSE_SCHLUESSEL). Ganz abschalten und wieder
 //   einschalten geht auf der Übersicht unter „Anpassen“ (Schalter „Tarif-Hinweis“, ansicht-logik.js).
-import { TARIFE, NAECHSTER } from './tarife.js';
+import { TARIFE, NAECHSTER, ABO_URL, aboUrl } from './tarife.js';
 
-export const PREISE_URL = 'https://saldwell.de/preise/';
+export const PREISE_URL = ABO_URL;
 export const PAUSE_SCHLUESSEL = 'saldwell:upgrade:aus';
 export const PAUSE_TAGE = 14;
 const TAG_MS = 864e5;
@@ -51,8 +51,8 @@ export function tarifKarte(stand = {}, { rolle = null } = {}) {
   const ziel = rolle === STB ? null : NAECHSTER[tarif] ?? null;
   const upgrade = ziel
     ? (tarif === 'free'
-      ? { ziel, text: `${TARIFE[ziel].name} ansehen`, ton: 'normal', href: PREISE_URL }
-      : { ziel, text: `${TARIFE[ziel].name} ansehen`, ton: 'dezent', href: PREISE_URL })
+      ? { ziel, text: `${TARIFE[ziel].name} ansehen`, ton: 'normal', href: aboUrl(ziel) }
+      : { ziel, text: `${TARIFE[ziel].name} ansehen`, ton: 'dezent', href: aboUrl(ziel) })
     : null;
   return {
     tarif, tarifName: TARIFE[tarif].name, zeile,

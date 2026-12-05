@@ -12,8 +12,9 @@ import { festschreiben } from '../archiv/festschreiben.js';
 import { stornoPruefen } from '../zahlung/storno.js';
 import { naechsteNummer } from '../archiv/nummernkreis.js';
 import { DEFAULT_NUMBER_FORMAT, numberPatternError, sequenceOf } from '../../shared/numbering.js';
+import { UPGRADE_URL, upgradeUrlFuer } from '../plus/tarif.js';
 
-export const UPGRADE_URL = 'https://saldwell.de/preise/';
+export { UPGRADE_URL };
 const TARIF_NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' };
 
 /** 402 bei erreichter Grenze, mit Hinweis auf den nächsten Tarif. */
@@ -22,7 +23,7 @@ export function grenzeErreicht(code, plan, text, extra) {
   const zusatz = naechster
     ? ` Mit Saldwell ${TARIF_NAME[naechster]} geht mehr.`
     : ' Wenn du mehr brauchst, schreib uns an kontakt@saldwell.com.';
-  return anfragefehler(402, code, text + zusatz, { plan, ...extra, upgradeUrl: UPGRADE_URL });
+  return anfragefehler(402, code, text + zusatz, { plan, ...extra, upgradeUrl: upgradeUrlFuer(naechster) });
 }
 
 export const konflikt = (aktuell) => anfragefehler(409, 'conflict',

@@ -14,6 +14,7 @@ import { leseCsv } from './csv.js';
 import { csvZuKunden, hatNamensSpalte } from './kunden.js';
 import { zerlegeSicherung, MAX_KUNDEN } from './sicherung.js';
 import { grenzenFuer, naechsterTarif } from '../daten/grenze.js';
+import { upgradeUrlFuer } from '../plus/tarif.js';
 import { auslagern, PFADE_EINSTELLUNGEN, PFADE_RECHNUNG } from '../daten/assets.js';
 import * as repo from '../daten/repo.js';
 
@@ -23,7 +24,6 @@ export const LIMIT_CSV = 5 * MB;
 const VORSCHAU_KUNDEN = 20;
 const CSV_TYPEN = ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel', 'text/comma-separated-values', 'application/octet-stream'];
 
-const UPGRADE_URL = 'https://saldwell.de/preise/';
 const TARIF_NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' };
 
 /** 402 bei überschrittener Grenze, mit Hinweis auf den nächsten Tarif (wie in daten/index.js). */
@@ -32,7 +32,7 @@ function grenzeFehler(code, plan, text, { grenze, anzahl, neu }) {
   const zusatz = naechster
     ? ` Mit Saldwell ${TARIF_NAME[naechster]} geht mehr.`
     : ' Wenn du mehr brauchst, schreib uns an kontakt@saldwell.com.';
-  return anfragefehler(402, code, text + zusatz, { plan, grenze, anzahl, neu, upgradeUrl: UPGRADE_URL });
+  return anfragefehler(402, code, text + zusatz, { plan, grenze, anzahl, neu, upgradeUrl: upgradeUrlFuer(naechster) });
 }
 
 /** Bestand und Grenzen der Firma für Kunden und importierte Rechnungen. */

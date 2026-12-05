@@ -39,7 +39,7 @@ function cloud({ monatsGrenze = 3, offline = false, drosselAb = Infinity } = {})
     if (tabelle.has(id)) throw fehler(409, art === 'rechnungen' && tabelle.get(id).status === 'erstellt' ? 'locked' : 'conflict');
     if (art === 'rechnungen' && body.data.status === 'erstellt') {
       const erstellt = [...c.rechnungen.values()].filter((r) => r.status === 'erstellt').length;
-      if (erstellt >= monatsGrenze) throw fehler(402, 'free_limit', { plan: 'free', grenze: monatsGrenze, upgradeUrl: 'https://saldwell.de/preise/' });
+      if (erstellt >= monatsGrenze) throw fehler(402, 'free_limit', { plan: 'free', grenze: monatsGrenze, upgradeUrl: '/konto/abo.html?plan=plus' });
     }
     tabelle.set(id, structuredClone(body.data));
     return { clientId: id, version: 1, status: body.data.status };

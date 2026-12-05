@@ -3,7 +3,7 @@
 // Läuft im Browser (uebersicht.js) und in Node (server/test/dashboard-logik.test.js).
 import { centZuText } from './sync-logik.js';
 // Tarife mit ihrer Monatsgrenze (eine Quelle: tarife.js) für Namen und Upgrade-Hinweis
-import { TARIFE, NAECHSTER } from './tarife.js';
+import { TARIFE, NAECHSTER, aboUrl } from './tarife.js';
 import { sendenUrl } from './senden-logik.js';
 // Begrüßung nach Tageszeit und Wochentag, gemeinsam mit der Gast-Startseite
 import { begruessungFuer } from '../../shared/begruessung.js';
@@ -143,7 +143,7 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
   const grenze = Number(b.grenze) || 0;
   // Kein Tarif-Hinweis für die Steuerberatung (sie bucht keinen Tarif)
   if (!nurLesen && grenze && Number(b.erstellt) >= grenze && NAECHSTER[b.plan]) {
-    liste.push({ key: 'backup', text: 'Cloud-Backup diesen Monat voll', link: 'Mehr Platz', href: 'https://saldwell.de/preise/', schreibt: false });
+    liste.push({ key: 'backup', text: 'Cloud-Backup diesen Monat voll', link: 'Mehr Platz', href: aboUrl(NAECHSTER[b.plan]), schreibt: false });
   }
   return liste.filter((x) => !(nurLesen && x.schreibt)).slice(0, 3);
 }

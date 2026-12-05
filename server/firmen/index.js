@@ -20,6 +20,7 @@ import { ulid } from '../lib/ids.js';
 import { inTransaktion, protokoll } from '../daten/repo.js';
 import { ladeKonto, setzeAktiveFirma } from '../auth/sitzungen.js';
 import { pruefeFunktion, PRO_MAX_FIRMEN } from '../plus/tarif.js';
+import { planLesen, testphaseStarten } from '../abo/plan.js';
 
 export { rollenSperre, requireInhaber, requireSchreiben, rollenPlugin, rollenSperreRegistrieren } from './rollen.js';
 
@@ -74,10 +75,6 @@ export async function firmenPlugin(app, { pool } = {}) {
     const name = firmenName(body.name);
     if (!name) throw ungueltig(`Bitte gib einen Firmennamen mit höchstens ${NAME_MAX} Zeichen ein.`);
     const userId = request.konto.user.id;
-    // Tarif wie die aktive Firma (bis zum Abo in Phase H), aber nur, wenn die Person dort Inhaber ist.
-    // Mitarbeiter und Steuerberater bringen den Tarif einer fremden Firma nicht in ihre eigene mit.
-    const aktive = request.konto.company;
-    const plan = aktive?.role === 'owner' ? (aktive.plan ?? 'free') : 'free';
 
     const firma = await inTransaktion(pool, async (conn) => {
       // Nutzerzeile sperren: gleichzeitige Anlagen derselben Person laufen nacheinander (Grenze hält)
@@ -85,6 +82,20 @@ export async function firmenPlugin(app, { pool } = {}) {
       const [[{ n }]] = await conn.query(
         "SELECT COUNT(*) AS n FROM company_members WHERE user_id = ? AND role = 'owner'", [userId]);
       const eigene = Number(n);
+      // Tarif der Person (Abo gehört dem Inhaber, server/abo/plan.js). Die erste eigene Firma startet
+      // die Testphase (nur mit TARIFE_DURCHSETZEN=1). Mitarbeiter und Steuerberater bringen den Tarif
+      // einer fremden Firma nicht mit.
+      const jetzt = new Date();
+      await testphaseStarten(conn, userId, jetzt);
+      const stand = await planLesen(conn, userId, jetzt);
+      let plan = stand.plan;
+      if (stand.quelle === 'free') {
+        // Bestand ohne Abo, Testphase und festen Tarif: Tarif der eigenen Firmen übernehmen
+        // (companies.plan, vor Phase H von Hand gesetzt)
+        const [eigeneFirmen] = await conn.query('SELECT plan FROM companies WHERE owner_user_id = ?', [userId]);
+        const rang = { free: 0, plus: 1, pro: 2 };
+        for (const f of eigeneFirmen) if ((rang[f.plan] ?? 0) > rang[plan]) plan = f.plan;
+      }
       if (eigene >= 1) pruefeFunktion(plan, 'firmen');
       if (eigene >= PRO_MAX_FIRMEN) {
         throw anfragefehler(409, 'limit_reached', `Du kannst höchstens ${PRO_MAX_FIRMEN} eigene Firmen anlegen.`,
