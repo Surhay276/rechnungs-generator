@@ -3,7 +3,7 @@
 // (body.k-seite--nav, leeres nav#k-nav) und alle Ziele der Navigation gibt es unter konto/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT } from '../config.js';
 
@@ -41,7 +41,10 @@ test('navigation.js: kein innerHTML, keine Gedankenstriche, API über api.js', (
   assert.doesNotMatch(NAV_JS, /[–—]/);
   assert.doesNotMatch(NAV_CSS, /[–—]/);
   assert.match(NAV_JS, /import \{ api \} from '\.\/api\.js'/);
-  assert.doesNotMatch(NAV_JS, /\bfetch\(/);
+  // fetch nur im Vorladen (eine Stelle, nie an die API)
+  assert.equal(anzahl(NAV_JS, 'fetch('), 1);
+  assert.match(NAV_JS, /const hole = \(url\) => fetch\(url, \{ credentials: 'same-origin', priority: 'low' \}\)/);
+  assert.doesNotMatch(NAV_JS, /fetch\([^)]*\/api\//);
 });
 
 test('navigation.js: jedes Ziel gibt es unter konto/, Neue Rechnung führt in den Editor', () => {
@@ -163,4 +166,72 @@ test('navigation.js: Blatt „Mehr“ per Runterwischen schließen, ruhig ohne B
   assert.match(NAV_CSS, /\.k-nav-blatt::backdrop \{[^}]*opacity: var\(--k-nav-zug, 1\)/);
   assert.match(NAV_CSS, /\.k-nav-griff \{[^}]*touch-action: none/);
   assert.match(NAV_CSS, /\.k-nav-blatt, \.k-nav-blatt::backdrop \{ animation: none !important; transition: none !important; \}/);
+});
+
+test('navigation.js: Vorladen bei Absicht und im Leerlauf, Ereignis für das Daten-Vorladen', () => {
+  assert.match(NAV_JS, /export function vorladen\(href, \{ grund = 'absicht' \} = \{\}\)/);
+  assert.match(NAV_JS, /const VORLADE_VERZUG = 65;/);
+  // Maus erst nach kurzem Verweilen, Finger, Maustaste und Tastatur sofort
+  for (const ereignis of ['pointerover', 'pointerout', 'pointerdown', 'touchstart', 'focusin']) {
+    assert.match(NAV_JS, new RegExp(`document\\.addEventListener\\('${ereignis}'`), ereignis);
+  }
+  assert.match(NAV_JS, /e\.pointerType !== 'mouse'/);
+  // Jede Adresse nur einmal, nur eigene Seiten (Konto und App-Start), nicht die aktuelle
+  assert.match(NAV_JS, /if \(!ziel \|\| vorgeladen\.has\(ziel\)\) return false;/);
+  assert.match(NAV_JS, /url\.origin !== location\.origin/);
+  // Ereignis: window, 'saldwell:vorladen', detail { bereich, href, grund }
+  assert.match(NAV_JS, /dispatchEvent\(new CustomEvent\('saldwell:vorladen', \{ detail: \{ bereich, href: ziel, grund \} \}\)\)/);
+  // Leerlauf: Hauptbereiche, nicht bei Daten sparen oder 2G, nicht im Hintergrund-Tab
+  assert.match(NAV_JS, /const HAUPT = \['uebersicht', 'rechnungen', 'kunden'\];/);
+  assert.match(NAV_JS, /requestIdleCallback\(leerlauf/);
+  assert.match(NAV_JS, /c\.saveData \|\| \/2g\$\/\.test\(c\.effectiveType/);
+  assert.match(NAV_JS, /document\.visibilityState !== 'visible'/);
+  assert.match(NAV_JS, /vorladen\(b\.href, \{ grund: 'leerlauf' \}\)/);
+  // Teile der Zielseite: begrenzt, nur gleicher Ursprung, Module nach Importen durchsucht
+  assert.match(NAV_JS, /const TEILE_GRENZE = 40;/);
+  assert.match(NAV_JS, /u\.origin === location\.origin/);
+  assert.match(NAV_JS, /new DOMParser\(\)\.parseFromString/);
+  // Keine Spekulationsregeln (bräuchten ein Inline-Skript, das die CSP verbietet)
+  assert.doesNotMatch(NAV_JS, /speculationrules|textContent = JSON/);
+});
+
+test('navigation.js: Import-Suche findet relative Module mit und ohne Version', () => {
+  const quelle = NAV_JS.match(/const IMPORT = (\/.*\/g);/)[1];
+  const IMPORT = new Function(`return ${quelle}`)();
+  const text = "import { api } from './api.js';\nimport * as m from '../../shared/money.js?v=abc';\nimport './seite.js';\nexport { x } from \"./x.js\";\nimport y from 'https://fremd.example/y.js';";
+  assert.deepEqual([...text.matchAll(IMPORT)].map((m) => m[1]), ['./api.js', '../../shared/money.js?v=abc', './seite.js', './x.js']);
+});
+
+test('navigation.css: sanfter Seitenwechsel per View Transitions, Kopf und Navigation bleiben stehen', () => {
+  assert.match(NAV_CSS, /@view-transition \{ navigation: auto; \}/);
+  assert.match(NAV_CSS, /@media \(prefers-reduced-motion: reduce\) \{\s*@view-transition \{ navigation: none; \}/);
+  assert.match(NAV_CSS, /\.k-seite--nav \.k-kopf \{ view-transition-name: k-kopf; \}/);
+  assert.match(NAV_CSS, /\.k-nav-leiste \{ view-transition-name: k-nav-leiste; \}/);
+  assert.match(NAV_CSS, /\.k-nav-tabs \{ view-transition-name: k-nav-tabs; \}/);
+  // Kurz: höchstens 150 ms
+  for (const [, ms] of NAV_CSS.matchAll(/::view-transition[^{]*\{[^}]*animation-duration: (\d+)ms/g)) assert.ok(Number(ms) <= 150, `${ms} ms`);
+  assert.match(NAV_CSS, /::view-transition-new\(\*\) \{ animation-duration: 150ms;/);
+});
+
+test('navigation.css: Platzhalter für Leiste und Tab-Leiste, solange die Navigation noch leer ist', () => {
+  assert.match(NAV_CSS, /@media \(min-width: 900px\) \{\s*\.k-nav:empty::before \{[^}]*position: fixed;[^}]*width: var\(--k-nav-breite\)/);
+  assert.match(NAV_CSS, /\.k-nav:empty::after \{[^}]*background: var\(--primary\)/);
+  assert.match(NAV_CSS, /@media \(max-width: 899\.98px\) \{\s*\/\*[^*]*\*\/\s*\.k-nav:empty::before \{[^}]*height: calc\(var\(--k-tab-hoehe\) \+ env\(safe-area-inset-bottom\)\)/);
+  assert.match(NAV_CSS, /\[data-rolle="accountant"\] \.k-nav:empty::after \{ display: none; \}/);
+  // Seiten bringen ihr eigenes Skelett mit (bewegung.css), die Übersicht ihre Platzhalter-Zeilen
+  for (const name of SEITEN) assert.match(lies(join(KONTO, name)), /class="k-seiten-skelett"/, name);
+  assert.match(lies(join(KONTO, 'index.html')), /class="skelett-zeile/);
+});
+
+test('Konto-Seiten bleiben Back-Forward-Cache-fähig', () => {
+  // Keine unload-Handler in den Konto-Skripten (sperren den bfcache)
+  for (const datei of readdirSync(join(KONTO, 'js')).filter((n) => n.endsWith('.js'))) {
+    const js = lies(join(KONTO, 'js', datei));
+    assert.doesNotMatch(js, /addEventListener\(\s*['"]unload['"]|\bonunload\b/, datei);
+  }
+  // HTML der Konto-Seiten: no-cache (prüfen), nie no-store
+  const server = lies(join(REPO_ROOT, 'server', 'konto-seiten.js'));
+  assert.match(server, /if \(pfad\.endsWith\('\.html'\)\) reply\.header\('Cache-Control', 'no-cache'\);/);
+  // Aus dem Cache zurück: offenes Blatt „Mehr“ schließen, runden Knopf zeigen
+  assert.match(NAV_JS, /addEventListener\('pageshow', \(e\) => \{\s*if \(!e\.persisted\) return;/);
 });
