@@ -8,7 +8,8 @@
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initERechnungAngaben.
  */
-import { validateXRechnungFields, isError } from '../../shared/validate.js?v=31';
+import { validateXRechnungFields, isError } from '../../shared/validate.js?v=33';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=33';
 
 /** Angaben des Verkäufers, die nur die E-Rechnung zusätzlich braucht (Reihenfolge = Reihenfolge im Fenster). */
 export const E_FELDER = Object.freeze([
@@ -71,23 +72,15 @@ export function initERechnungAngaben({ settings, invoice, context, setPath, upda
   function zeigeFehler() {
     const fehler = eAngabenFehler(invoice(), settings(), context(), werte());
     for (const feld of offen) {
-      const input = eingabe(feld);
-      const hinweis = $(`${input.id}-fehler`);
-      const meldung = beruehrt.has(feld) ? fehler.get(feld) : undefined;
-      hinweis.textContent = meldung ?? '';
-      hinweis.hidden = !meldung;
-      if (meldung) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-      input.closest('.wk-feld').classList.toggle('is-valid', beruehrt.has(feld) && !meldung && input.value.trim() !== '');
+      zeigeFeldMeldung(eingabe(feld), beruehrt.has(feld) ? fehler.get(feld) : undefined, beruehrt.has(feld));
     }
     return fehler;
   }
 
   for (const { feld, id } of E_FELDER) {
-    const input = $(id);
-    input.addEventListener('blur', () => { if (offen.includes(feld)) { beruehrt.add(feld); zeigeFehler(); } });
-    // Nach einer Meldung sofort beim Tippen neu prüfen, damit sie verschwindet, sobald es passt
-    input.addEventListener('input', () => {
-      if (input.hasAttribute('aria-invalid') || input.closest('.wk-feld').classList.contains('is-valid')) zeigeFehler();
+    pruefeLaufend($(id), {
+      beimVerlassen: () => { if (offen.includes(feld)) { beruehrt.add(feld); zeigeFehler(); } },
+      pruefen: zeigeFehler,
     });
   }
 

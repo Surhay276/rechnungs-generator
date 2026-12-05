@@ -10,8 +10,7 @@
 // geändert, gewinnt bei Rechnungen die neuere (updatedAt), bei Kunden und Einstellungen der lokale Stand.
 // Erstellte (abgeschlossene) Rechnungen im Browser werden nie überschrieben.
 
-export const STORE_KEY = 'rechnungen:v3';
-export const CLOUD_KEY = 'saldwell:cloud:v1';
+export { STORE_KEY, CLOUD_KEY } from '../../shared/speicher-schluessel.js';
 export const ID_MUSTER = /^[A-Za-z0-9_-]{1,64}$/;
 
 export const leererZustand = (nutzer = null) => ({ nutzer, rechnungen: {}, kunden: {}, einstellungen: null, hinweis: {} });

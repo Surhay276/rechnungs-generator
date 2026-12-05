@@ -8,7 +8,7 @@
  *
  * Die Prüfung nutzt dieselbe Logik wie der Export (checkInvoice), damit es keine zweite Wahrheit gibt.
  */
-import { checkInvoice, isError } from './validate.js?v=31';
+import { checkInvoice, isError } from './validate.js?v=33';
 
 /** Felder in der Reihenfolge, in der das Onboarding sie zeigt. */
 export const MINDESTFELDER = Object.freeze([
@@ -33,3 +33,46 @@ export function fehlendeMindestangaben(settings = {}) {
 
 /** true, wenn alle Mindestangaben gültig vorhanden sind. */
 export const mindestangabenVollstaendig = (settings) => fehlendeMindestangaben(settings).length === 0;
+
+/** true, wenn die Firma einen Namen hat (dann gilt sie als eingerichtet, z. B. für das Vorbelegen). */
+export const hatFirmenname = (settings) => String(settings?.company?.name ?? '').trim() !== '';
+
+// ---------- Steuernummer oder USt-IdNr. in einem Feld ----------
+
+const text = (x) => String(x ?? '').trim();
+
+/**
+ * Ein Eingabefeld für beides: zwei Buchstaben und danach (nach weiteren Buchstaben) eine Ziffer gelten
+ * als USt-IdNr. (z. B. DE123456789, ATU12345678), einheitlich groß und ohne Leerzeichen, Punkte, Bindestriche.
+ * Alles andere ist eine Steuernummer (z. B. 12/345/67890) und bleibt, wie eingegeben.
+ * @returns {{ feld: 'vatId'|'taxId'|null, wert: string }} feld null bei leerer Eingabe
+ */
+export function teileSteuerkennung(eingabe) {
+  const roh = text(eingabe);
+  if (!roh) return { feld: null, wert: '' };
+  const kompakt = roh.replace(/[\s.-]/g, '').toUpperCase();
+  if (/^[A-Z]{2}[A-Z0-9+*]*\d/.test(kompakt)) return { feld: 'vatId', wert: kompakt };
+  return { feld: 'taxId', wert: roh };
+}
+
+/** Welche Kennung zeigt das eine Feld an? Die Steuernummer zuerst, sonst die USt-IdNr. */
+export function angezeigteSteuerkennung(company = {}) {
+  if (text(company?.taxId)) return { feld: 'taxId', wert: text(company.taxId) };
+  if (text(company?.vatId)) return { feld: 'vatId', wert: text(company.vatId) };
+  return { feld: null, wert: '' };
+}
+
+/**
+ * Setzt die Eingabe ins passende Feld (neues Objekt). Das angezeigte Feld wird ersetzt: Wer die Steuernummer
+ * gegen eine USt-IdNr. tauscht oder das Feld leert, löscht die Steuernummer. Das andere Feld bleibt.
+ * @param {object} company bisherige Firmendaten
+ * @param {string} eingabe Inhalt des Felds
+ * @param {'taxId'|'vatId'|null} [angezeigt] Feld, das beim Öffnen im Eingabefeld stand
+ */
+export function wendeSteuerkennungAn(company, eingabe, angezeigt = angezeigteSteuerkennung(company).feld) {
+  const c = { ...company };
+  const { feld, wert } = teileSteuerkennung(eingabe);
+  if (angezeigt) c[angezeigt] = '';
+  if (feld) c[feld] = wert;
+  return c;
+}

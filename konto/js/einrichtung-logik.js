@@ -1,7 +1,12 @@
 // Reine Logik der Einrichtung (konto/willkommen.html), ohne DOM und ohne fetch.
 // Läuft im Browser (willkommen.js) und in Node (server/test/einrichtung-unit.test.js).
 // Speicher (localStorage) wird als Parameter übergeben, damit die Tests ihn ersetzen können.
-import { STORE_KEY, CLOUD_KEY, ladeZustand, istLeererEntwurf } from './sync-logik.js';
+import { STORE_KEY, istLeererEntwurf } from './sync-logik.js';
+import { leseStore, leseGemerkt } from './cloud-upload.js';
+import { angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
+
+// Steuernummer oder USt-IdNr. in einem Feld: gleiche Regeln wie im Gast-Onboarding der App
+export { teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
 
 /** Wahl "Daten aus diesem Browser übernehmen": 'ja' oder 'nein' (liest auch die Cloud-Brücke). */
 export const UEBERNAHME_KEY = 'saldwell:cloud:uebernahme';
@@ -37,41 +42,6 @@ export function vollstaendig(settings) {
   s.kleinunternehmer = s.kleinunternehmer === true;
   s.zugferd ??= BASIS.zugferd;
   return s;
-}
-
-// ---------- Steuernummer oder USt-IdNr. ----------
-
-/**
- * Ein Feld für beides: zwei Buchstaben und dann Ziffern = USt-IdNr. (z. B. DE123456789),
- * sonst Steuernummer (z. B. 12/345/67890).
- * @returns {{ feld: 'vatId'|'taxId'|null, wert: string }}
- */
-export function teileSteuerkennung(eingabe) {
-  const t = text(eingabe);
-  if (!t) return { feld: null, wert: '' };
-  const kompakt = t.replace(/[\s.-]/g, '').toUpperCase();
-  if (/^[A-Z]{2}\d/.test(kompakt)) return { feld: 'vatId', wert: kompakt };
-  return { feld: 'taxId', wert: t };
-}
-
-/** Welche Kennung zeigt das eine Feld an? Steuernummer zuerst, sonst USt-IdNr. */
-export function angezeigteSteuerkennung(company = {}) {
-  if (text(company.taxId)) return { feld: 'taxId', wert: text(company.taxId) };
-  if (text(company.vatId)) return { feld: 'vatId', wert: text(company.vatId) };
-  return { feld: null, wert: '' };
-}
-
-/**
- * Setzt die Eingabe ins passende Feld. Das andere Feld bleibt, außer es war das angezeigte
- * (dann hat die Person die Kennung ersetzt, z. B. Steuernummer gegen USt-IdNr.).
- */
-export function wendeSteuerkennungAn(company, eingabe) {
-  const c = { ...company };
-  const vorher = angezeigteSteuerkennung(company).feld;
-  const { feld, wert } = teileSteuerkennung(eingabe);
-  if (vorher) c[vorher] = '';
-  if (feld) c[feld] = wert;
-  return c;
 }
 
 // ---------- Formular "Deine Firma" ----------
@@ -117,21 +87,12 @@ export function mitBezahlung(settings, { iban, paymentDays }) {
 
 // ---------- Daten aus diesem Browser (Gratis-App) ----------
 
-function leseStore(storage) {
-  try {
-    const s = JSON.parse(storage.getItem(STORE_KEY));
-    return istObjekt(s) && istObjekt(s.settings) && Array.isArray(s.invoices) ? s : null;
-  } catch {
-    return null;
-  }
-}
-
 /**
  * Was liegt im Speicher der Gratis-App? Leere Entwürfe und Kunden ohne Namen zählen nicht.
  * @returns {{ rechnungen: number, kunden: number, firma: boolean, leer: boolean }}
  */
 export function zaehleGastDaten(storage) {
-  const s = leseStore(storage);
+  const s = leseStore(storage).store;
   if (!s) return { rechnungen: 0, kunden: 0, firma: false, leer: true };
   const rechnungen = s.invoices.filter((i) => istObjekt(i) && !istLeererEntwurf(i)).length;
   const kunden = (Array.isArray(s.customers) ? s.customers : []).filter((k) => text(k?.name)).length;
@@ -141,13 +102,12 @@ export function zaehleGastDaten(storage) {
 
 /** Einstellungen aus der Gratis-App (zum Vorbelegen), sonst null. */
 export function gastEinstellungen(storage) {
-  return leseStore(storage)?.settings ?? null;
+  return leseStore(storage).store?.settings ?? null;
 }
 
 /** Hat die Cloud-Brücke diese Person in diesem Browser schon abgeglichen? Dann ist nichts mehr zu fragen. */
 export function schonAbgeglichen(storage, userId) {
-  let z;
-  try { z = ladeZustand(storage.getItem(CLOUD_KEY), userId); } catch { return false; }
+  const z = leseGemerkt(storage, userId);
   return Object.keys(z.rechnungen).length > 0 || Object.keys(z.kunden).length > 0 || z.einstellungen !== null;
 }
 
@@ -202,7 +162,7 @@ export function merkeWahl(storage, wahl) {
  * Nur, wenn es dort einen Stand gibt.
  */
 export function einstellungenInGast(storage, settings) {
-  const s = leseStore(storage);
+  const s = leseStore(storage).store;
   if (!s || !istObjekt(settings)) return false;
   s.settings = structuredClone(settings);
   try {

@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  gastSchritte, teileSteuerAngabe, angezeigteSteuerAngabe, firmaAusEingaben, leseFlag, schreibeGastFlag, FLAG_KEY, TEXTE,
+  gastSchritte, firmaAusEingaben, leseFlag, schreibeGastFlag, TEXTE,
   ersterExportOffen, merkeErstenExport, kontoBekannt, erfolgsZusatz, mitBruecke,
 } from '../web/js/onboarding.js';
+import { ONBOARDING_KEY as FLAG_KEY } from '../shared/speicher-schluessel.js';
 
 const firma = { name: 'Max Muster', street: 'Hauptstraße 5', zip: '10115', city: 'Berlin', country: 'DE', taxId: '12/345/67890', vatId: '' };
 const status = (store) => Object.fromEntries(gastSchritte(store).map((s) => [s.key, s.erledigt]));
@@ -34,30 +35,14 @@ test('gastSchritte: ungültige Steuernummer heißt Firma nicht erledigt', () => 
   assert.equal(status({ settings: { company: { ...firma, taxId: '123' } } }).firma, false);
 });
 
-test('teileSteuerAngabe: USt-IdNr. oder Steuernummer', () => {
-  assert.deepEqual(teileSteuerAngabe('DE136695976'), { feld: 'company.vatId', wert: 'DE136695976' });
-  assert.deepEqual(teileSteuerAngabe(' de 136 695 976 '), { feld: 'company.vatId', wert: 'DE136695976' });
-  assert.deepEqual(teileSteuerAngabe('ATU12345678'), { feld: 'company.vatId', wert: 'ATU12345678' });
-  assert.deepEqual(teileSteuerAngabe('12/345/67890'), { feld: 'company.taxId', wert: '12/345/67890' });
-  assert.deepEqual(teileSteuerAngabe('2893081508152'), { feld: 'company.taxId', wert: '2893081508152' });
-  assert.deepEqual(teileSteuerAngabe(''), { feld: 'company.taxId', wert: '' });
-  assert.deepEqual(teileSteuerAngabe(undefined), { feld: 'company.taxId', wert: '' });
-});
-
-test('angezeigteSteuerAngabe bevorzugt die Steuernummer', () => {
-  assert.deepEqual(angezeigteSteuerAngabe({ taxId: '1', vatId: 'DE1' }), { feld: 'company.taxId', wert: '1' });
-  assert.deepEqual(angezeigteSteuerAngabe({ vatId: 'DE1' }), { feld: 'company.vatId', wert: 'DE1' });
-  assert.deepEqual(angezeigteSteuerAngabe({}), { feld: null, wert: '' });
-});
-
 test('firmaAusEingaben ersetzt nur das angezeigte Steuerfeld', () => {
   const alt = { ...firma, vatId: 'DE136695976' };
-  const neu = firmaAusEingaben(alt, { name: ' Neu ', steuer: 'DE811907980' }, 'company.taxId');
+  const neu = firmaAusEingaben(alt, { name: ' Neu ', steuer: 'DE811907980' }, 'taxId');
   assert.equal(neu.name, 'Neu');
   assert.equal(neu.taxId, '');
   assert.equal(neu.vatId, 'DE811907980');
   assert.equal(alt.name, 'Max Muster'); // Eingabe bleibt unverändert
-  const leer = firmaAusEingaben(alt, { steuer: '' }, 'company.taxId');
+  const leer = firmaAusEingaben(alt, { steuer: '' }, 'taxId');
   assert.equal(leer.taxId, '');
   assert.equal(leer.vatId, 'DE136695976');
   assert.equal(firmaAusEingaben({}, { steuer: '12/345/67890' }, null).taxId, '12/345/67890');
@@ -125,4 +110,12 @@ test('mitBruecke: Skript der Brücke und nicht unter /app/', () => {
 
 test('Texte ohne Gedankenstriche', () => {
   for (const t of [TEXTE.ersterExport, TEXTE.kontoSichern, TEXTE.sicherungHinweis]) assert.doesNotMatch(t, /[\u2013\u2014]/);
+});
+
+test('direktAuftrag erkennt Aufträge aus der Adresse', async () => {
+  const { direktAuftrag } = await import('../web/js/onboarding.js');
+  assert.equal(direktAuftrag('?neu=rechnung'), true);
+  assert.equal(direktAuftrag('?kunde=abc'), true);
+  assert.equal(direktAuftrag(''), false);
+  assert.equal(direktAuftrag('?x=1'), false);
 });

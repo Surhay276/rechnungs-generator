@@ -16,9 +16,10 @@ import {
   ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus, nimmNeuHinweis,
 } from './bruecke-plus.js';
 import { angebotAenderungen } from './angebote-editor.js';
+import { STORE_KEY, brauchtDetails, mischeCloud, ermittleAenderungen, istLeererEntwurf } from './sync-logik.js';
 import {
-  STORE_KEY, CLOUD_KEY, ladeZustand, brauchtDetails, mischeCloud, ermittleAenderungen, istLeererEntwurf,
-} from './sync-logik.js';
+  leseStore as leseStoreAus, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
+} from './cloud-upload.js';
 import { rechnungFuerKunde } from './kunden-logik.js';
 
 const NEU_GELADEN_KEY = 'saldwell:cloud:neu-geladen';
@@ -149,24 +150,16 @@ function voruebergehend(err) {
     pauseBis = Date.now() + DROSSEL_PAUSE_MS;
     return true;
   }
-  return err.status === 0 || err.status >= 500;
+  return fehlerArt(err) === 'voruebergehend';
 }
 
 const pausiert = () => Date.now() < pauseBis;
 
 // ---------- Speicher ----------
-function leseStore() {
-  try {
-    const text = localStorage.getItem(STORE_KEY);
-    const s = text ? JSON.parse(text) : null;
-    if (s?.settings && Array.isArray(s.invoices)) return { text, store: s };
-  } catch { /* nicht lesbar */ }
-  return { text: null, store: null };
-}
+const leseStore = () => leseStoreAus(localStorage);
 
-function merke() {
-  try { localStorage.setItem(CLOUD_KEY, JSON.stringify(gemerkt)); } catch { /* Speicher voll: beim nächsten Mal neu abgleichen */ }
-}
+// Speicher voll: beim nächsten Mal neu abgleichen
+const merke = () => { schreibeGemerkt(localStorage, gemerkt); };
 
 /** Wartet, bis die App ihren Stand geschrieben hat (beim ersten Besuch erst nach dem Start). */
 async function warteAufStore() {
@@ -282,10 +275,8 @@ async function rechnungFuerKundeAnlegen(store, kundeId) {
 
 // ---------- Hochladen ----------
 async function ladeRechnungHoch(r, zweiterVersuch = false) {
-  const body = r.version != null ? { data: r.data, version: r.version } : { data: r.data };
   try {
-    const res = await api('PUT', `/api/rechnungen/${encodeURIComponent(r.id)}`, body);
-    gemerkt.rechnungen[r.id] = { v: res?.version ?? r.version, h: r.hash, status: res?.status ?? r.data.status };
+    await sendeRechnung(api, gemerkt, r);
     return true;
   } catch (err) {
     if (!(err instanceof ApiFehler)) throw err;
@@ -313,15 +304,13 @@ async function ladeRechnungHoch(r, zweiterVersuch = false) {
     }
     if (err.status === 402 && (err.code === 'free_limit' || err.code === 'plan_limit' || err.code === 'draft_limit')) {
       // Rechnung bleibt im Browser; beim nächsten Seitenaufruf neuer Versuch (siehe start)
-      gemerkt.rechnungen[r.id] = { ...alt, h: r.hash, limit: true };
-      if (!gemerkt.hinweis[r.id]) {
-        gemerkt.hinweis[r.id] = true;
+      if (merkeGrenze(gemerkt, r)) {
         if (err.code === 'draft_limit') zeigeEntwurfHinweis(err.daten);
         else zeigeGrenzeHinweis(err.daten, err.code);
       }
       return true;
     }
-    if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
+    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
     if (voruebergehend(err)) return false;
     // Sonstige Ablehnung (z. B. ungültige Daten): nicht im Takt wiederholen
     gemerkt.rechnungen[r.id] = { ...alt, h: r.hash };
@@ -330,10 +319,8 @@ async function ladeRechnungHoch(r, zweiterVersuch = false) {
 }
 
 async function ladeKundeHoch(k, zweiterVersuch = false) {
-  const body = k.version != null ? { data: k.data, version: k.version } : { data: k.data };
   try {
-    const res = await api('PUT', `/api/kunden/${encodeURIComponent(k.id)}`, body);
-    gemerkt.kunden[k.id] = { v: res?.version ?? k.version, h: k.hash };
+    await sendeKunde(api, gemerkt, k);
     return true;
   } catch (err) {
     if (!(err instanceof ApiFehler)) throw err;
@@ -346,7 +333,7 @@ async function ladeKundeHoch(k, zweiterVersuch = false) {
       }
       if (version != null) return ladeKundeHoch({ ...k, version }, true);
     }
-    if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
+    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
     if (voruebergehend(err)) return false;
     gemerkt.kunden[k.id] = { v: gemerkt.kunden[k.id]?.v ?? null, h: k.hash };
     return true;
@@ -360,7 +347,7 @@ async function loesche(art, id) {
   } catch (err) {
     if (!(err instanceof ApiFehler)) throw err;
     if (err.status === 409 && art === 'rechnungen') { bereich[id] = { ...bereich[id], status: 'erstellt' }; return true; }
-    if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
+    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
     if (voruebergehend(err)) return false;
     // 404 und andere: nicht weiter nachverfolgen
   }
@@ -370,8 +357,7 @@ async function loesche(art, id) {
 
 async function ladeEinstellungenHoch(e, zweiterVersuch = false) {
   try {
-    const res = await api('PUT', '/api/firma/einstellungen', { settings: e.settings, version: e.version ?? 0 });
-    gemerkt.einstellungen = { v: res?.settingsVersion ?? e.version, h: e.hash };
+    await sendeEinstellungen(api, gemerkt, e);
     return true;
   } catch (err) {
     if (!(err instanceof ApiFehler)) throw err;
@@ -380,7 +366,7 @@ async function ladeEinstellungenHoch(e, zweiterVersuch = false) {
       if (version == null) version = (await api('GET', '/api/firma').catch(() => null))?.settingsVersion;
       if (version != null) return ladeEinstellungenHoch({ ...e, version }, true);
     }
-    if (err.status === 401 || err.status === 403) { gestoppt = true; return false; }
+    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
     if (voruebergehend(err)) return false;
     gemerkt.einstellungen = { v: gemerkt.einstellungen?.v ?? null, h: e.hash };
     return true;
@@ -465,7 +451,7 @@ async function start() {
   zeigeAbzeichen('laedt');
 
   if (!(await warteAufStore())) { zeigeAbzeichen('offline'); return; }
-  try { gemerkt = ladeZustand(localStorage.getItem(CLOUD_KEY), ich.user.id); } catch { gemerkt = ladeZustand(null, ich.user.id); }
+  gemerkt = leseGemerkt(localStorage, ich.user.id);
   // Wegen einer Grenze (Monat oder Entwürfe) abgelehnte Rechnungen bei jedem Seitenaufruf einmal neu versuchen
   for (const g of Object.values(gemerkt.rechnungen)) if (g.limit) { g.h = null; delete g.limit; }
   // Angebote im Speicherstand kennen, bevor irgendetwas hochgeladen wird
@@ -474,7 +460,7 @@ async function start() {
   try {
     if (await ladeAusCloud(ich.user.id)) return; // Seite lädt neu
   } catch (err) {
-    if (err instanceof ApiFehler && (err.status === 401 || err.status === 403)) { zeigeAbzeichen('lokal'); return; }
+    if (err instanceof ApiFehler && fehlerArt(err) === 'abgemeldet') { zeigeAbzeichen('lokal'); return; }
     zeigeAbzeichen('offline');
   }
   startePlus({ api, leseStore, gemerkt: () => gemerkt });
