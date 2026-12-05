@@ -15,6 +15,7 @@
 //   'saldwell:vorladen' mit detail { bereich, href, grund }   (grund: 'absicht' oder 'leerlauf')
 // bereich ist die id aus NAV_BEREICHE (z. B. 'rechnungen') oder null, href der Pfad ohne Anker.
 import { api } from './api.js';
+import { ladeIchMitCache } from './zwischenspeicher.js';
 import { ikon } from './ikonen.js';
 
 const BREIT = '(min-width: 900px)';
@@ -80,7 +81,7 @@ let ichVersprechen = null;
 
 /** GET /api/konto/ich, nur einmal pro Seite. Fehler werden weitergereicht (nächster Aufruf versucht es erneut). */
 export function ich() {
-  ichVersprechen ??= api('GET', '/api/konto/ich').catch((err) => {
+  ichVersprechen ??= ladeIchMitCache().catch((err) => {
     ichVersprechen = null;
     throw err;
   });

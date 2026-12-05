@@ -219,7 +219,8 @@ test('navigation.css: Platzhalter für Leiste und Tab-Leiste, solange die Naviga
   assert.match(NAV_CSS, /@media \(max-width: 899\.98px\) \{\s*\/\*[^*]*\*\/\s*\.k-nav:empty::before \{[^}]*height: calc\(var\(--k-tab-hoehe\) \+ env\(safe-area-inset-bottom\)\)/);
   assert.match(NAV_CSS, /\[data-rolle="accountant"\] \.k-nav:empty::after \{ display: none; \}/);
   // Seiten bringen ihr eigenes Skelett mit (bewegung.css), die Übersicht ihre Platzhalter-Zeilen
-  for (const name of SEITEN) assert.match(lies(join(KONTO, name)), /class="k-seiten-skelett"/, name);
+  // cloud.html hat Platzhalter direkt im fertigen Layout (skelett-zeile), die übrigen ein eigenes Seiten-Skelett
+  for (const name of SEITEN) assert.match(lies(join(KONTO, name)), name === 'cloud.html' ? /class="skelett-zeile/ : /class="k-seiten-skelett"/, name);
   assert.match(lies(join(KONTO, 'index.html')), /class="skelett-zeile/);
 });
 
