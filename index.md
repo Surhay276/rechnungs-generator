@@ -175,9 +175,7 @@ Then you simply leave. No account, no contract, no cancellation. You take your d
 A real person replies, usually the next working day.
 Prefer email? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Invoice sent. Mind clear.
-Done in 5 minutes.
-[Write an invoice for free](https://saldwell.com/app/)
-No sign-up. Free without limits.
+[Start for free](https://saldwell.com/app/) [See pricing](https://saldwell.com/pricing/)
 Make it easy, not hard.
 
 ---

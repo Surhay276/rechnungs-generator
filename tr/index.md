@@ -175,9 +175,7 @@ O zaman gidersin. Hesap yok, sözleşme yok, iptal yok. Verilerini dosya olarak 
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
 Doğrudan mı yazmak istersin? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Fatura gitti. Kafa rahat.
-5 dakikada hazır.
-[Ücretsiz fatura oluştur](https://saldwell.com/app/)
-Kayıt yok. Sınırsız ücretsiz.
+[Ücretsiz başla](https://saldwell.com/app/) [Fiyatları gör](https://saldwell.com/tr/fiyatlar/)
 Make it easy, not hard.
 
 ---

@@ -175,9 +175,7 @@ Dann gehst du einfach. Ohne Konto, ohne Vertrag, ohne Kündigung. Deine Daten ni
 Wir antworten persönlich, meist am nächsten Werktag.
 Lieber direkt? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Rechnung raus. Kopf frei.
-In 5 Minuten fertig.
-[Kostenlos Rechnung schreiben](https://saldwell.de/app/)
-Ohne Anmeldung. Unbegrenzt kostenlos.
+[Kostenlos starten](https://saldwell.de/app/) [Preise ansehen](https://saldwell.de/preise/)
 Make it easy, not hard.
 
 ---
