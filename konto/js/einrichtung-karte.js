@@ -64,7 +64,7 @@ function ladeStil() {
 }
 
 const merkeAus = (aus) => { try { localStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
-const warAus = () => { try { return localStorage.getItem(AUS_KEY) === '1'; } catch { return false; } };
+const warSichtbar = () => { try { return localStorage.getItem(AUS_KEY) === '0'; } catch { return false; } };
 
 /**
  * Platzhalter in echter Größe: dieselbe Karte mit allen Punkten offen, Inhalte nur angedeutet
@@ -140,7 +140,7 @@ export async function zeigeEinrichtung(container, konto = null) {
     return false;
   }
   ladeStil();
-  if (!warAus() && !container.querySelector('.ei-laedt')) {
+  if (warSichtbar() && !container.querySelector('.ei-laedt')) {
     container.replaceChildren(skelett());
     container.hidden = false;
   }

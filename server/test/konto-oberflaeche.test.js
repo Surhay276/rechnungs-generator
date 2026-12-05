@@ -367,8 +367,10 @@ test('Seitengerüst gegen Layout-Sprünge: Kopf fest hoch, Fußzeile unter dem s
   assert.doesNotMatch(css, /\.k-nav-email:empty \{ display: none; \}/);
   // Einrichtungs-Karte: Platzhalter nur, wenn sie auf diesem Gerät zuletzt sichtbar war
   const ein = lies(join(KONTO, 'js', 'einrichtung-karte.js'));
-  assert.match(ein, /localStorage\.getItem\(AUS_KEY\) === '1'/);
-  assert.match(ein, /if \(!warAus\(\) && !container\.querySelector\('\.ei-laedt'\)\) \{/);
+  assert.match(ein, /localStorage\.getItem\(AUS_KEY\) === '0'/);
+  assert.match(ein, /if \(warSichtbar\(\) && !container\.querySelector\('\.ei-laedt'\)\) \{/);
+  const platz = lies(join(KONTO, 'js', 'einrichtung-platz.js'));
+  assert.match(platz, /getItem\('saldwell:einrichtung:aus'\) === '0'/);
 });
 
 test('Trefferflächen: Textlinks außerhalb von Fließtext mindestens 24 px, auf Touch 44 px', () => {
