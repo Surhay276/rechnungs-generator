@@ -26,10 +26,10 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=27">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=6">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=8">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "XRechnung vs. ZUGFeRD: what's the difference?", "description": "XRechnung and ZUGFeRD compared: structure, profiles, which ones count as an e-invoice in Germany and when to use which. In plain English, as of December 2026.", "inLanguage": "en", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "url": "https://saldwell.com/guide/xrechnung-vs-zugferd/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.com/guide/xrechnung-vs-zugferd/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saldwell.com/"}, {"@type": "ListItem", "position": 2, "name": "Guide", "item": "https://saldwell.com/guide/"}, {"@type": "ListItem", "position": 3, "name": "XRechnung vs. ZUGFeRD", "item": "https://saldwell.com/guide/xrechnung-vs-zugferd/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is ZUGFeRD a valid e-invoice in Germany?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from version 2.0.1 and with a suitable profile. According to the Federal Ministry of Finance, the MINIMUM and BASIC WL profiles do not count as e-invoices."}}, {"@type": "Question", "name": "Which format do public authorities require?", "acceptedAnswer": {"@type": "Answer", "text": "Many public authorities in Germany require XRechnung, often with a Leitweg-ID. This is a routing ID the authority gives you for the invoice."}}, {"@type": "Question", "name": "What is Factur-X?", "acceptedAnswer": {"@type": "Answer", "text": "Factur-X is the French name for the same format. ZUGFeRD 2.5 and Factur-X 1.09 are technically identical and were published together on 10 June 2026."}}]}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "XRechnung vs. ZUGFeRD: what's the difference?", "description": "XRechnung and ZUGFeRD compared: structure, profiles, which ones count as an e-invoice in Germany and when to use which. In plain English, as of December 2026.", "inLanguage": "en", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "url": "https://saldwell.com/guide/xrechnung-vs-zugferd/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.com/guide/xrechnung-vs-zugferd/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saldwell.com/"}, {"@type": "ListItem", "position": 2, "name": "Guide", "item": "https://saldwell.com/guide/"}, {"@type": "ListItem", "position": 3, "name": "XRechnung vs. ZUGFeRD", "item": "https://saldwell.com/guide/xrechnung-vs-zugferd/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is ZUGFeRD a valid e-invoice in Germany?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, from version 2.0.1 and with a suitable profile. According to the Federal Ministry of Finance, the MINIMUM and BASIC WL profiles do not count as e-invoices."}}, {"@type": "Question", "name": "Which format do public authorities require?", "acceptedAnswer": {"@type": "Answer", "text": "Many public authorities in Germany require XRechnung, often with a Leitweg-ID. This is a routing ID the authority gives you for the invoice."}}, {"@type": "Question", "name": "What is Factur-X?", "acceptedAnswer": {"@type": "Answer", "text": "Factur-X is the French name for the same format. ZUGFeRD 2.5 and Factur-X 1.09 are technically identical and were published together on 10 June 2026."}}]}]</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -76,33 +76,59 @@
       <article class="g-article">
         <header class="g-head">
           <h1>XRechnung vs. ZUGFeRD: what's the difference?</h1>
-          <p class="lead">Both formats are e-invoices under the European standard EN 16931. XRechnung is a pure data file, ZUGFeRD is a PDF with data inside. Here is when to use which.</p>
+          <p class="lead">Anyone looking into e-invoicing in Germany quickly comes across two names: XRechnung and ZUGFeRD. Both sound technical, and both are supposed to do the same job. Here you will learn in plain words how they differ and which format to use for which customer.</p>
           <p class="g-meta"><span>Last updated: December 2026</span></p>
         </header>
-        <div class="prose g-short">
+        <div class="g-layout">
+          <nav class="toc" aria-labelledby="toc-h">
+            <h2 id="toc-h" class="toc-title">Contents</h2>
+            <ol><li><a href="#short">In short</a></li><li><a href="#common">What do they have in common?</a></li><li><a href="#xrechnung">XRechnung: data only, no picture</a></li><li><a href="#zugferd">ZUGFeRD: a PDF with data inside</a></li><li><a href="#when">When do you use which format?</a></li><li><a href="#summary">Conclusion</a></li><li><a href="#faq">Frequently asked questions</a></li></ol>
+          </nav>
+          <div class="prose g-short">
 <section aria-labelledby="short">
               <h2 id="short">In short</h2>
-              <p class="answer">XRechnung is a pure XML file without a visual layout, ZUGFeRD is a PDF with the same data embedded as XML. Both count as e-invoices in Germany, ZUGFeRD only from the BASIC profile upwards.</p>
+              <p>XRechnung is a pure data file without a visible invoice. ZUGFeRD is a PDF that carries the same data invisibly inside. Both count as e-invoices in Germany. Public authorities usually want XRechnung, for everyone else ZUGFeRD is often the more convenient choice.</p>
+            </section>
+            <section aria-labelledby="common">
+              <h2 id="common">What do they have in common?</h2>
+              <p>Before we get to the differences: at their core, both formats are very similar. Both follow the European standard EN 16931. This standard defines which details an e-invoice contains and what they are called, so every accounting program in Europe can understand it.</p>
+              <p>So the difference is not in the content but in the packaging. The only question is whether the data comes on its own or together with a PDF that people can read.</p>
+            </section>
+            <section aria-labelledby="xrechnung">
+              <h2 id="xrechnung">XRechnung: data only, no picture</h2>
+              <p>XRechnung is the German standard developed by the federal and state governments. It consists only of an XML file. For software that is ideal, because it reads the invoice right away. For people it feels unusual: if you open the file without a suitable program, you only see code. To view it, you need a viewer such as the free <a href="/e-invoice-viewer/">e-invoice viewer</a>.</p>
+              <p>Public authorities and public clients usually require XRechnung. They often give you a Leitweg-ID with it. That is a kind of address so your invoice reaches the right office.</p>
+            </section>
+            <section aria-labelledby="zugferd">
+              <h2 id="zugferd">ZUGFeRD: a PDF with data inside</h2>
+              <p>ZUGFeRD combines both worlds. You send a normal PDF that anyone can open and read. Inside the PDF there is also an XML file with the same data, which accounting software reads in automatically. That way customers who still look at the PDF and customers who book digitally can work with the same invoice.</p>
+              <p>There is one point you should know: ZUGFeRD comes in different levels, called profiles. Only profiles from BASIC upwards count as an e-invoice, for example EN 16931. The smallest profiles, MINIMUM and BASIC WL, contain too few details and do not count as an e-invoice according to the Federal Ministry of Finance.</p>
+            </section>
+            <section aria-labelledby="when">
+              <h2 id="when">When do you use which format?</h2>
+              <p>The simplest rule is: use the format your customer asks for. If they do not specify one, this overview helps:</p>
               <ul class="checks">
-                <li><strong>To public authorities:</strong> usually XRechnung.</li>
-                <li><strong>To businesses that still look at PDFs:</strong> ZUGFeRD, because the PDF opens as usual.</li>
-                <li><strong>If your customer asks for a format:</strong> use that format.</li>
+                <li><strong>Public authority or public client:</strong> XRechnung, often with a Leitweg-ID.</li>
+                <li><strong>Company with accounting software:</strong> XRechnung or ZUGFeRD, both can be read in automatically.</li>
+                <li><strong>Small company that still looks at PDFs:</strong> ZUGFeRD in the EN 16931 profile.</li>
+                <li><strong>Consumer:</strong> No e-invoice needed. A PDF is enough, but ZUGFeRD does no harm.</li>
               </ul>
             </section>
-            <section aria-labelledby="which">
-              <h2 id="which">When should you use which format?</h2>
-              <p class="answer">Use the format your customer asks for. If they don't specify one, ZUGFeRD with the EN 16931 profile is a safe choice because anyone can open the PDF.</p>
+            <section aria-labelledby="summary">
+              <h2 id="summary">Conclusion</h2>
+              <p>XRechnung and ZUGFeRD are not rivals, but two packages for the same data. If you can write both, you are ready for every customer. In the <a href="/app/">Saldwell app</a> you choose the format with one click, and the invoice is checked before you send it.</p>
             </section>
-          <section class="g-faq" aria-labelledby="faq">
+            <section class="g-faq" aria-labelledby="faq">
           <h2 id="faq">Frequently asked questions</h2>
           <div class="faq"><details><summary>Is ZUGFeRD a valid e-invoice in Germany?</summary><p>Yes, from version 2.0.1 and with a suitable profile. According to the Federal Ministry of Finance, the MINIMUM and BASIC WL profiles do not count as e-invoices.</p></details><details><summary>Which format do public authorities require?</summary><p>Many public authorities in Germany require XRechnung, often with a Leitweg-ID. This is a routing ID the authority gives you for the invoice.</p></details><details><summary>What is Factur-X?</summary><p>Factur-X is the French name for the same format. ZUGFeRD 2.5 and Factur-X 1.09 are technically identical and were published together on 10 June 2026.</p></details></div>
         </section>
-          <details class="g-sources" id="quellen">
-            <summary>Sources</summary>
-            <ol><li><a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Federal Ministry of Finance: FAQ on e-invoicing (as of 30 Nov 2026, German)</a></li><li><a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html" rel="noopener">§ 14 UStG: issuing invoices (German VAT Act)</a></li><li><a href="https://xeinkauf.de/xrechnung/versionen-und-bundles/" rel="noopener">KoSIT / xeinkauf.de: XRechnung versions and bundles (German)</a></li><li><a href="https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf" rel="noopener">FeRD: press release ZUGFeRD 2.5 and Factur-X 1.09, 10 June 2026 (PDF, German)</a></li></ol>
-            <p class="hint">All links last checked on 4 December 2026. Most sources are in German.</p>
-          </details>
-          <p class="g-disclaimer"><strong>Not legal or tax advice.</strong> This guide is general information to the best of our knowledge, as of December 2026. Laws and tax authority guidance can change. For your own case, please ask a tax adviser or your tax office.</p>
+            <details class="g-sources" id="quellen">
+              <summary>Sources</summary>
+              <ol><li><a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Federal Ministry of Finance: FAQ on e-invoicing (as of 30 Nov 2026, German)</a></li><li><a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html" rel="noopener">§ 14 UStG: issuing invoices (German VAT Act)</a></li><li><a href="https://xeinkauf.de/xrechnung/versionen-und-bundles/" rel="noopener">KoSIT / xeinkauf.de: XRechnung versions and bundles (German)</a></li><li><a href="https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf" rel="noopener">FeRD: press release ZUGFeRD 2.5 and Factur-X 1.09, 10 June 2026 (PDF, German)</a></li></ol>
+              <p class="hint">All links last checked on 4 December 2026. Most sources are in German.</p>
+            </details>
+            <p class="g-disclaimer"><strong>Not legal or tax advice.</strong> This guide is general information to the best of our knowledge, as of December 2026. Laws and tax authority guidance can change. For your own case, please ask a tax adviser or your tax office.</p>
+          </div>
         </div>
       </article>
       <section class="g-cta" aria-labelledby="cta-h">

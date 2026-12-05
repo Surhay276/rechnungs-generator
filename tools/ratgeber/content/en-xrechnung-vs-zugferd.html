@@ -12,7 +12,7 @@
   "title": "XRechnung vs. ZUGFeRD: the difference explained | Saldwell",
   "description": "XRechnung and ZUGFeRD compared: structure, profiles, which ones count as an e-invoice in Germany and when to use which. In plain English, as of December 2026.",
   "h1": "XRechnung vs. ZUGFeRD: what's the difference?",
-  "lead": "Both formats are e-invoices under the European standard EN 16931. XRechnung is a pure data file, ZUGFeRD is a PDF with data inside. Here is when to use which.",
+  "lead": "Anyone looking into e-invoicing in Germany quickly comes across two names: XRechnung and ZUGFeRD. Both sound technical, and both are supposed to do the same job. Here you will learn in plain words how they differ and which format to use for which customer.",
   "kicker": "Formats",
   "crumb": "XRechnung vs. ZUGFeRD",
   "card_title": "XRechnung vs. ZUGFeRD",
@@ -58,14 +58,34 @@
 -->
             <section aria-labelledby="short">
               <h2 id="short">In short</h2>
-              <p class="answer">XRechnung is a pure XML file without a visual layout, ZUGFeRD is a PDF with the same data embedded as XML. Both count as e-invoices in Germany, ZUGFeRD only from the BASIC profile upwards.</p>
+              <p>XRechnung is a pure data file without a visible invoice. ZUGFeRD is a PDF that carries the same data invisibly inside. Both count as e-invoices in Germany. Public authorities usually want XRechnung, for everyone else ZUGFeRD is often the more convenient choice.</p>
+            </section>
+            <section aria-labelledby="common">
+              <h2 id="common">What do they have in common?</h2>
+              <p>Before we get to the differences: at their core, both formats are very similar. Both follow the European standard EN 16931. This standard defines which details an e-invoice contains and what they are called, so every accounting program in Europe can understand it.</p>
+              <p>So the difference is not in the content but in the packaging. The only question is whether the data comes on its own or together with a PDF that people can read.</p>
+            </section>
+            <section aria-labelledby="xrechnung">
+              <h2 id="xrechnung">XRechnung: data only, no picture</h2>
+              <p>XRechnung is the German standard developed by the federal and state governments. It consists only of an XML file. For software that is ideal, because it reads the invoice right away. For people it feels unusual: if you open the file without a suitable program, you only see code. To view it, you need a viewer such as the free <a href="/e-invoice-viewer/">e-invoice viewer</a>.</p>
+              <p>Public authorities and public clients usually require XRechnung. They often give you a Leitweg-ID with it. That is a kind of address so your invoice reaches the right office.</p>
+            </section>
+            <section aria-labelledby="zugferd">
+              <h2 id="zugferd">ZUGFeRD: a PDF with data inside</h2>
+              <p>ZUGFeRD combines both worlds. You send a normal PDF that anyone can open and read. Inside the PDF there is also an XML file with the same data, which accounting software reads in automatically. That way customers who still look at the PDF and customers who book digitally can work with the same invoice.</p>
+              <p>There is one point you should know: ZUGFeRD comes in different levels, called profiles. Only profiles from BASIC upwards count as an e-invoice, for example EN 16931. The smallest profiles, MINIMUM and BASIC WL, contain too few details and do not count as an e-invoice according to the Federal Ministry of Finance.</p>
+            </section>
+            <section aria-labelledby="when">
+              <h2 id="when">When do you use which format?</h2>
+              <p>The simplest rule is: use the format your customer asks for. If they do not specify one, this overview helps:</p>
               <ul class="checks">
-                <li><strong>To public authorities:</strong> usually XRechnung.</li>
-                <li><strong>To businesses that still look at PDFs:</strong> ZUGFeRD, because the PDF opens as usual.</li>
-                <li><strong>If your customer asks for a format:</strong> use that format.</li>
+                <li><strong>Public authority or public client:</strong> XRechnung, often with a Leitweg-ID.</li>
+                <li><strong>Company with accounting software:</strong> XRechnung or ZUGFeRD, both can be read in automatically.</li>
+                <li><strong>Small company that still looks at PDFs:</strong> ZUGFeRD in the EN 16931 profile.</li>
+                <li><strong>Consumer:</strong> No e-invoice needed. A PDF is enough, but ZUGFeRD does no harm.</li>
               </ul>
             </section>
-            <section aria-labelledby="which">
-              <h2 id="which">When should you use which format?</h2>
-              <p class="answer">Use the format your customer asks for. If they don't specify one, ZUGFeRD with the EN 16931 profile is a safe choice because anyone can open the PDF.</p>
+            <section aria-labelledby="summary">
+              <h2 id="summary">Conclusion</h2>
+              <p>XRechnung and ZUGFeRD are not rivals, but two packages for the same data. If you can write both, you are ready for every customer. In the <a href="/app/">Saldwell app</a> you choose the format with one click, and the invoice is checked before you send it.</p>
             </section>
