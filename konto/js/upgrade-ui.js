@@ -1,15 +1,13 @@
 // Ruhige Upgrade-Hinweise im Konto (Oberfläche). Regeln und Texte: upgrade-logik.js.
 //
 //   tarifKarteElement(stand, kontext)  Karte unten in der Seitenleiste: Tarif-Chip, „2 von 3 Sicherungen im Dezember“,
-//                                       dünner Balken, darunter (nur Free und Plus) ein Link und ein kleines X zum Wegklicken
+//                                       dünner Balken, darunter (nur Free und Plus) ein Link, immer sichtbar (kein Wegklicken)
 //   tarifZeileElement(stand, kontext)  dieselbe Aussage knapp für das Blatt „Mehr“ auf dem Handy
 //   sperrenSchmuecken(wurzel)          Kästen gesperrter Funktionen (.r-plan) bekommen Schloss, Tarif-Chip und Knopf
 //   hinweiseAbgleichen()               blendet den Upgrade-Link aus, solange eine Sperre sichtbar ist (ein Hinweis pro Bildschirm)
-//                                       oder er unter „Anpassen“ auf der Übersicht abgeschaltet ist (ansicht.js)
 // Ausgabe ins DOM nur über createElement und textContent (strenge CSP).
 import { ikon } from './ikonen.js';
-import { tarifKarte, upgradeZeigen, sperreTexte, PAUSE_SCHLUESSEL } from './upgrade-logik.js';
-import { MERKER as ANSICHT_MERKER, ausMerker } from './ansicht-logik.js';
+import { tarifKarte, upgradeZeigen, sperreTexte } from './upgrade-logik.js';
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -23,39 +21,20 @@ function el(tag, eigenschaften = {}, kinder = []) {
   return e;
 }
 
-function liesPause() {
-  try { return localStorage.getItem(PAUSE_SCHLUESSEL); } catch { return null; }
-}
-
-/** Auf der Übersicht unter „Anpassen“ ganz abgeschaltet? */
-function abgeschaltet() {
-  try { return ausMerker(localStorage.getItem(ANSICHT_MERKER)).includes('upgrade'); } catch { return false; }
-}
-
-function merkePause() {
-  try { localStorage.setItem(PAUSE_SCHLUESSEL, String(Date.now())); } catch { /* ohne Speicher nur für diese Seite */ }
-}
 
 /** Ist gerade ein Kasten einer gesperrten Funktion zu sehen? */
 function sperreSichtbar() {
   return [...document.querySelectorAll('.r-plan')].some((k) => !k.hidden && !k.closest('[hidden], dialog:not([open])'));
 }
 
-/** Upgrade-Link und X; data-upgrade markiert alles, was hinweiseAbgleichen() ein- und ausblendet. */
+/** Upgrade-Link (ohne X, immer sichtbar); data-upgrade markiert, was hinweiseAbgleichen() abgleicht. */
 function upgradeZeile(karte, klasse) {
   const { upgrade } = karte;
   const link = el('a', {
     klasse: `${klasse}-link${upgrade.ton === 'dezent' ? ` ${klasse}-link--dezent` : ''}`,
     href: upgrade.href, target: '_blank', rel: 'noopener',
   }, [el('span', { text: upgrade.text }), ikon('arrow-up-right', `k-ikon ${klasse}-pfeil`)]);
-  const zu = el('button', {
-    type: 'button', klasse: `${klasse}-zu`, 'aria-label': 'Hinweis für 14 Tage ausblenden', title: 'Für 14 Tage ausblenden',
-  }, [ikon('x')]);
-  zu.addEventListener('click', () => {
-    merkePause();
-    hinweiseAbgleichen();
-  });
-  return el('div', { klasse: `${klasse}-upgrade`, 'data-upgrade': true, hidden: true }, [link, zu]);
+  return el('div', { klasse: `${klasse}-upgrade`, 'data-upgrade': true, hidden: true }, [link]);
 }
 
 /**
@@ -103,8 +82,7 @@ export function karteGezeigt(stand, kontext = {}) {
 /** Upgrade-Links zeigen oder verstecken: ruhige Seite, Wegklicken, sichtbare Sperre. */
 export function hinweiseAbgleichen() {
   const zeigen = upgradeZeigen({
-    karte: letzteKarte, pfad: location.pathname, pause: liesPause(), sperreSichtbar: sperreSichtbar(),
-    abgeschaltet: abgeschaltet(),
+    karte: letzteKarte, pfad: location.pathname, sperreSichtbar: sperreSichtbar(),
   });
   // Nur bei Änderung setzen: sonst meldet der MutationObserver jedes Mal neu
   for (const z of document.querySelectorAll('[data-upgrade]')) if (z.hidden === zeigen) z.hidden = !zeigen;
@@ -148,6 +126,4 @@ export function starteUpgradeHinweise() {
     geplant = true;
     requestAnimationFrame(() => { geplant = false; hinweiseAbgleichen(); });
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
-  // Wegklicken in einem anderen Tab gilt auch hier
-  addEventListener('storage', (e) => { if (e.key === PAUSE_SCHLUESSEL || e.key === ANSICHT_MERKER) hinweiseAbgleichen(); });
 }

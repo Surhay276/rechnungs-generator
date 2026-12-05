@@ -270,14 +270,14 @@ dbTest('Ansicht: ausblenden und wieder einblenden, Einrichtung teilt sich das Fe
   await p.anfrage('PUT', '/api/konto/einrichtung', { ausgeblendet: true });
   assert.deepEqual((await p.anfrage('GET', '/api/konto/ansicht')).json().aus, ['einrichtung']);
 
-  r = await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['kacheln', 'upgrade'] });
+  r = await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['kacheln', 'rechnungen'] });
   assert.equal(r.statusCode, 200, r.body);
-  assert.deepEqual(r.json().aus, ['kacheln', 'upgrade']);
+  assert.deepEqual(r.json().aus, ['kacheln', 'rechnungen']);
   assert.equal((await stand(p)).ausgeblendet, false);
 
   // Andere Einrichtungs-Änderungen lassen die Ansicht stehen
   await p.anfrage('PUT', '/api/konto/einrichtung', { erledigt: ['bezahlung'] });
-  assert.deepEqual((await p.anfrage('GET', '/api/konto/ansicht')).json().aus, ['kacheln', 'upgrade']);
+  assert.deepEqual((await p.anfrage('GET', '/api/konto/ansicht')).json().aus, ['kacheln', 'rechnungen']);
 
   r = await p.anfrage('PUT', '/api/konto/ansicht', { aus: [] });
   assert.deepEqual(r.json().aus, []);
@@ -286,6 +286,8 @@ dbTest('Ansicht: ausblenden und wieder einblenden, Einrichtung teilt sich das Fe
 dbTest('Ansicht: ungültige Bereiche 400; Steuerberater darf die eigene Ansicht ändern, ohne Einrichtung', async () => {
   const p = await neuePerson();
   assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['quatsch'] })).statusCode, 400);
+  // Tarif-Hinweis lässt sich nicht ausblenden
+  assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['upgrade'] })).statusCode, 400);
   assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', {})).statusCode, 400);
   const stb = await neuePerson({ role: 'accountant', firmaVon: p.companyId });
   const r = await stb.anfrage('PUT', '/api/konto/ansicht', { aus: ['backup'] });

@@ -1,9 +1,9 @@
 // Ansicht der Konto-Übersicht: welche Bereiche zu sehen sind. Reine Logik ohne DOM, läuft im Browser
-// (ansicht.js, upgrade-ui.js) und in Node (server/test/ansicht-unit.test.js).
+// (ansicht.js) und in Node (server/test/ansicht-unit.test.js).
 //
 // Maßgeblich ist der Stand im Konto (GET/PUT /api/konto/ansicht, server/einrichtung/ansicht.js). Eine Kopie
 // liegt im localStorage (MERKER), damit ansicht-platz.js ausgeblendete Bereiche schon vor dem ersten
-// Zeichnen weglässt (keine Layout-Sprünge) und der Tarif-Hinweis in der Navigation auf allen Seiten gilt.
+// Zeichnen weglässt (keine Layout-Sprünge).
 
 /** Gleiche Reihenfolge wie server/einrichtung/ansicht.js (ANSICHT_BEREICHE). */
 export const BEREICHE = Object.freeze([
@@ -12,7 +12,6 @@ export const BEREICHE = Object.freeze([
   { key: 'einrichtung', titel: 'Einrichtung', ikon: 'check-circle' },
   { key: 'backup', titel: 'Cloud-Backup', ikon: 'cloud' },
   { key: 'rechnungen', titel: 'Letzte Rechnungen', ikon: 'file-text' },
-  { key: 'upgrade', titel: 'Tarif-Hinweis', ikon: 'sparkles' },
 ]);
 export const SCHLUESSEL = Object.freeze(BEREICHE.map((b) => b.key));
 export const MERKER = 'saldwell:ansicht:aus';
@@ -43,15 +42,10 @@ export function schalte(aus, key, an) {
 }
 
 /**
- * Welche Schalter die Person sieht. Die Einrichtung nur, solange es sie für sie gibt (Inhaber, nicht fertig),
- * den Tarif-Hinweis nur, wenn es einen größeren Tarif gibt (Free, Plus; nie für die Steuerberatung).
- * @param {{ einrichtung?: boolean, plan?: string|null, rolle?: string|null }} p
+ * Welche Schalter die Person sieht. Die Einrichtung nur, solange es sie für sie gibt (Inhaber, nicht fertig).
+ * Den Tarif-Hinweis gibt es nicht als Schalter: er bleibt immer sichtbar (Surhay 05.12.).
+ * @param {{ einrichtung?: boolean }} p
  */
-export function angeboteneBereiche({ einrichtung = false, plan = null, rolle = null } = {}) {
-  const tarifHinweis = rolle !== 'accountant' && (plan === 'free' || plan === 'plus' || !plan);
-  return BEREICHE.filter((b) => {
-    if (b.key === 'einrichtung') return einrichtung;
-    if (b.key === 'upgrade') return tarifHinweis;
-    return true;
-  });
+export function angeboteneBereiche({ einrichtung = false } = {}) {
+  return BEREICHE.filter((b) => b.key !== 'einrichtung' || einrichtung);
 }
