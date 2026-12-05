@@ -1119,6 +1119,21 @@ export const WOERTER = {
   'Für Firmenkunden Pflicht: ab 2027 bei über 800.000 € Umsatz, ab 2028 für alle': 'Kurumsal müşteriler için zorunlu: 2027’den itibaren 800.000 € üzeri cirolarda, 2028’den itibaren herkes için',
   'Rechnung im Browser gespeichert': 'Fatura tarayıcıda kaydedildi',
   // Tarif und Abo, Kündigen, Widerrufen (Phase H, abo-logik.js)
+  'Alle Preise inkl. USt. Jederzeit zum Ende der Laufzeit kündbar.': 'Tüm fiyatlara KDV dahildir. Dönem sonunda istediğin zaman iptal edebilirsin.',
+  'Freigeschaltet': 'Etkinleştirildi',
+  'Gekündigt': 'İptal edildi',
+  'Laden': 'İndir',
+  'Läuft bis': 'Bitiş tarihi',
+  'Mit Gründerpreis': 'Kurucu fiyatıyla',
+  'Noch keine Zahlungsart hinterlegt. Du zahlst erst, wenn du einen Tarif bestellst.': 'Henüz ödeme yöntemi yok. Yalnızca bir paket sipariş ettiğinde ödersin.',
+  'Nächste Zahlung': 'Sonraki ödeme',
+  'Tarif wechseln': 'Paketi değiştir',
+  'Tarife': 'Paketler',
+  'Zahlung': 'Ödeme',
+  'in der Testphase': 'deneme süresinde',
+  'Dein Tarif, deine Zahlung und deine Rechnungen.': 'Paketin, ödemen ve faturaların.',
+  'Jede Rechnung als PDF und als E-Rechnung (XML).': 'Her fatura PDF ve e-fatura (XML) olarak.',
+  'Zahlungsart, Rechnungsadresse und Tarifwechsel verwaltest du sicher im Kundenportal.': 'Ödeme yöntemini, fatura adresini ve paket değişikliğini müşteri portalında güvenle yönetirsin.',
   '1 Jahr, verlängert sich jeweils um 1 Jahr': '1 yıl, her seferinde 1 yıl uzar',
   '1 Monat, verlängert sich jeweils um 1 Monat': '1 ay, her seferinde 1 ay uzar',
   'Abo verwalten': 'Aboneliği yönet',
@@ -1227,6 +1242,8 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ['{} inkl. USt.', '{1} KDV dahil'],
+  ['Tag {} von {}', '{2} günün {1}. günü'],
   ["Wir haben dir einen Code an {} geschickt.", "{1} adresine bir kod gönderdik."],
   ["Verlassen: {}", "Ayrıl: {1}"],
   ["„{}“ verlassen?", "“{1}” firmasından ayrılınsın mı?"],

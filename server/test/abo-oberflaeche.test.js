@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { REPO_ROOT } from '../config.js';
 import { buildApp } from '../app.js';
 import { kontoSeitenPlugin } from '../konto-seiten.js';
-import { PREISE, TESTPHASE_HINWEIS_TAGE } from '../abo/preise.js';
+import { PREISE, TESTPHASE_HINWEIS_TAGE, TESTPHASE_TAGE } from '../abo/preise.js';
 import * as L from '../../konto/js/abo-logik.js';
 import { PAUSE_TAGE } from '../../konto/js/upgrade-logik.js';
 
@@ -137,6 +137,7 @@ test('Skripte: kein innerHTML, keine Gedankenstriche, keine Preise im Code auße
 test('Preise: wie server/abo/preise.js, alle enden auf ,99, formatiert mit Komma und €', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(L.PREISE_STANDARD)), JSON.parse(JSON.stringify(PREISE)));
   assert.equal(L.TESTPHASE_HINWEIS_TAGE, TESTPHASE_HINWEIS_TAGE);
+  assert.equal(L.TESTPHASE_TAGE, TESTPHASE_TAGE);
   for (const plan of ['plus', 'pro']) {
     for (const i of ['monat', 'jahr']) {
       for (const art of ['normal', 'gruender']) {
@@ -273,12 +274,13 @@ test('Rückkehr von Stripe: ?status und ?plan lesen, nachladen bis das Abo da is
 test('Rechnungen: Zeile mit Nummer, Datum, Betrag und Download-Pfaden', () => {
   const r = L.rechnungZeile(L.mapAbo(BEISPIEL.plusAktiv).rechnungen[0]);
   assert.deepEqual(r, {
-    id: '01J0', titel: 'SW-2026-00001', unter: '05.12.2026', betrag: '3,99 €',
+    id: '01J0', titel: 'SW-2026-00001', unter: '05.12.2026', datum: '05.12.2026', status: 'Bezahlt', betrag: '3,99 €',
     pdf: '/api/abo/rechnungen/01J0/pdf', xml: '/api/abo/rechnungen/01J0/xml',
   });
   const s = L.rechnungZeile({ id: 'a/b', nummer: 'SW-2026-00002', art: 'storno', datum: '2026-12-06', bruttoCents: 399 });
   assert.equal(s.betrag, '-3,99 €');
   assert.equal(s.unter, '06.12.2026 · Storno');
+  assert.equal(s.status, 'Storno');
   assert.equal(s.pdf, '/api/abo/rechnungen/a%2Fb/pdf');
 });
 
@@ -367,4 +369,43 @@ test('Überweisung: nur beim Jahresabo, Übersicht nennt Zahlungsart und Frist',
   assert.equal(L.bestellUebersicht(stand, 'pro', 'monat', { ueberweisung: true }).zeilen.find((z) => z.name === 'Erste Zahlung').wert, 'Heute');
   assert.ok(L.aboFehlerText({ code: 'address_required' }).includes('Anschrift'));
   assert.match(readFileSync(new URL('../../konto/abo.html', import.meta.url), 'utf8'), /id="ueberweisung"/);
+});
+
+test('Übersichtskarten (Untitled UI Billing): Tarif mit Chip, Preis und Testbalken; Zahlung mit Portal', () => {
+  const test1 = L.planKarte(L.mapAbo(BEISPIEL.test, JETZT));
+  assert.equal(test1.chip, 'Testphase');
+  assert.equal(test1.preis, '0 €');
+  assert.equal(test1.fortschritt.max, 30);
+  assert.equal(test1.fortschritt.wert + L.mapAbo(BEISPIEL.test, JETZT).testTageRest, 30);
+  assert.equal(test1.link, 'Tarif wählen');
+
+  const aktiv = L.mapAbo(BEISPIEL.plusAktiv);
+  const p = L.planKarte(aktiv);
+  assert.equal(p.name, 'Saldwell Plus');
+  assert.equal(p.chip, 'Monatlich');
+  assert.ok(p.preis.endsWith('€') && p.preis !== '0 €');
+  assert.equal(p.zeitraum, 'pro Monat');
+  assert.equal(p.fortschritt, null);
+  assert.equal(p.link, 'Tarif wechseln');
+  const z = L.zahlungKarte(aktiv);
+  assert.equal(z.portal, true);
+  assert.equal(z.zeilen[0].name, 'Nächste Zahlung');
+  assert.match(z.zeilen[1].wert, /inkl\. USt\.$/);
+
+  const gekuendigt = L.mapAbo({ ...BEISPIEL.plusAktiv, abo: { ...BEISPIEL.plusAktiv.abo, kuendigungZumEnde: true } });
+  assert.equal(L.planKarte(gekuendigt).chip, 'Gekündigt');
+  assert.equal(L.zahlungKarte(gekuendigt).zeilen[0].name, 'Läuft bis');
+
+  const offen = L.mapAbo({ ...BEISPIEL.plusAktiv, abo: { ...BEISPIEL.plusAktiv.abo, status: 'past_due' } });
+  assert.equal(L.zahlungKarte(offen).warnung, true);
+  assert.equal(L.planKarte(offen).warnung, true);
+
+  const free = L.mapAbo(BEISPIEL.ohneKauf);
+  assert.equal(L.zahlungKarte(free).portal, false);
+  assert.equal(L.planKarte(free).name, 'Saldwell Free');
+
+  const ma = L.mapAbo(BEISPIEL.mitarbeiter);
+  assert.equal(L.zahlungKarte(ma), null);
+  assert.equal(L.planKarte(ma, { firma: 'Muster GmbH' }).link, null);
+  assert.equal(L.planKarte(ma, { firma: 'Muster GmbH' }).hinweis, 'Den Tarif verwaltet der Inhaber.');
 });

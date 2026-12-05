@@ -12,6 +12,7 @@ import { erinnerungenLauf } from './zahlung/index.js';
 import { serienLauf } from './serien/index.js';
 import { mahnungenLauf } from './mahnung/index.js';
 import { testphaseLauf } from './abo/testphase.js';
+import { katalogBeimStart } from './abo/katalog-start.js';
 
 async function main() {
   ladeEnvDatei();
@@ -62,6 +63,9 @@ async function main() {
     app.addHook('onClose', async () => { await zeitplan.stop(); });
   }
   if (db) app.addHook('onClose', async () => { await db.close(); });
+
+  // Stripe: Produkte und Preise selbst anlegen, sobald ein Schlüssel gesetzt ist (im Hintergrund, Fehler nur im Log)
+  katalogBeimStart(process.env, { log: app.log });
 
   let beendet = false;
   async function herunterfahren(signal) {

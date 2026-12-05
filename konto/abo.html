@@ -47,35 +47,82 @@
       <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
     </div>
 
-    <!-- Übersicht: aktueller Tarif, Monat oder Jahr, drei Karten, eigene Rechnungen -->
+    <!-- Übersicht nach dem Muster „Billing“ aus Untitled UI: Kopf, zwei Karten (Tarif, Zahlung),
+         Tarife mit Umschalter Monat/Jahr, Rechnungen als Tabelle -->
     <div class="ab-seite" id="seite" hidden>
-      <h1 class="k-titel" id="titel">Tarif und Abo</h1>
+      <header class="ab-seitenkopf">
+        <h1 class="k-titel" id="titel">Tarif und Abo</h1>
+        <p class="ab-seitenkopf-text">Dein Tarif, deine Zahlung und deine Rechnungen.</p>
+      </header>
 
-      <section class="k-karte ab-status" aria-labelledby="status-titel">
-        <div class="ab-status-text">
-          <p class="ab-status-kopf"><span class="k-klein" id="status-titel">Dein Tarif</span></p>
-          <p class="ab-status-plan"><span id="status-plan">Free</span></p>
-          <ul class="ab-status-zeilen" id="status-zeilen" role="list"></ul>
-        </div>
-        <div class="ab-status-aktion" id="status-aktion" hidden>
-          <button type="button" class="k-knopf k-knopf--zweit" id="portal">Abo verwalten</button>
-        </div>
-        <p class="r-dialog-fehler ab-fehler" id="status-fehler" role="alert" hidden></p>
-      </section>
+      <div class="ab-oben">
+        <section class="k-karte ab-plan" aria-labelledby="plan-name">
+          <div class="ab-plan-inhalt">
+            <div class="ab-plan-kopf">
+              <div class="ab-plan-name-zeile">
+                <h2 class="ab-plan-name" id="plan-name">Saldwell Free</h2>
+                <span class="k-chip k-chip--rahmen k-chip--ohne-punkt" id="plan-chip" hidden></span>
+              </div>
+              <p class="ab-plan-preis"><span class="ab-plan-betrag" id="plan-preis"></span> <span class="ab-plan-zeitraum" id="plan-zeitraum"></span></p>
+            </div>
+            <p class="k-klein ab-plan-unter" id="plan-unter"></p>
+            <div class="ab-fortschritt" id="plan-fortschritt" hidden>
+              <p class="ab-fortschritt-text"><span id="plan-fortschritt-text"></span><span class="k-klein" id="plan-fortschritt-zahl"></span></p>
+              <div class="ab-fortschritt-spur" role="progressbar" id="plan-balken" aria-label="Testphase"><div class="ab-fortschritt-wert" id="plan-balken-wert"></div></div>
+            </div>
+            <p class="ab-plan-hinweis" id="plan-hinweis" hidden></p>
+          </div>
+          <div class="ab-karten-fuss" id="plan-fuss" hidden>
+            <a class="k-link ab-fuss-link" href="#tarife" id="plan-link"><span id="plan-link-text">Tarif wählen</span><span class="k-ikon-platz" data-ikon="chevron-down"></span></a>
+          </div>
+        </section>
 
-      <div class="ab-wahl">
-        <div class="ab-segment" role="radiogroup" aria-label="Zahlweise">
-          <label class="ab-segment-teil"><input class="k-nur-sr" type="radio" name="intervall" value="monat" checked>Monatlich</label>
-          <label class="ab-segment-teil"><input class="k-nur-sr" type="radio" name="intervall" value="jahr">Jährlich</label>
-        </div>
+        <section class="k-karte ab-zahlung" id="zahlung-karte" aria-labelledby="zahlung-titel" hidden>
+          <div class="ab-plan-inhalt">
+            <div class="ab-zahlung-kopf">
+              <span class="k-featured k-featured--sm" aria-hidden="true"><span class="k-ikon-platz" data-ikon="credit-card"></span></span>
+              <h2 class="ab-plan-name" id="zahlung-titel">Zahlung</h2>
+            </div>
+            <dl class="ab-zahlung-zeilen" id="zahlung-zeilen"></dl>
+            <p class="k-klein ab-zahlung-text" id="zahlung-text"></p>
+            <p class="r-dialog-fehler ab-fehler" id="status-fehler" role="alert" hidden></p>
+          </div>
+          <div class="ab-karten-fuss" id="status-aktion" hidden>
+            <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="portal">Abo verwalten</button>
+          </div>
+        </section>
       </div>
 
-      <div class="ab-karten" id="karten"></div>
-      <p class="r-dialog-fehler ab-fehler" id="karten-fehler" role="alert" hidden></p>
+      <section class="ab-bereich" id="tarife" aria-labelledby="tarife-titel">
+        <div class="ab-bereich-kopf">
+          <div>
+            <h2 class="ab-bereich-titel" id="tarife-titel">Tarife</h2>
+            <p class="k-klein">Alle Preise inkl. USt. Jederzeit zum Ende der Laufzeit kündbar.</p>
+          </div>
+          <div class="ab-segment" role="radiogroup" aria-label="Zahlweise">
+            <label class="ab-segment-teil"><input class="k-nur-sr" type="radio" name="intervall" value="monat" checked>Monatlich</label>
+            <label class="ab-segment-teil"><input class="k-nur-sr" type="radio" name="intervall" value="jahr">Jährlich</label>
+          </div>
+        </div>
+        <div class="ab-karten" id="karten"></div>
+        <p class="r-dialog-fehler ab-fehler" id="karten-fehler" role="alert" hidden></p>
+      </section>
 
-      <section class="k-karte ab-rechnungen" id="rechnungen-karte" aria-labelledby="rechnungen-titel" hidden>
-        <h2 class="k-kartentitel" id="rechnungen-titel">Deine Rechnungen</h2>
-        <ul class="ab-rechnungen-liste" id="rechnungen" role="list"></ul>
+      <section class="ab-bereich" id="rechnungen-karte" aria-labelledby="rechnungen-titel" hidden>
+        <div class="ab-bereich-kopf">
+          <div>
+            <h2 class="ab-bereich-titel" id="rechnungen-titel">Rechnungen</h2>
+            <p class="k-klein">Jede Rechnung als PDF und als E-Rechnung (XML).</p>
+          </div>
+        </div>
+        <div class="k-karte ab-tabelle-karte">
+          <table class="ab-tabelle">
+            <thead>
+              <tr><th scope="col">Rechnung</th><th scope="col" class="ab-spalte-datum">Datum</th><th scope="col" class="ab-spalte-status">Status</th><th scope="col" class="ab-spalte-betrag">Betrag</th><th scope="col"><span class="k-nur-sr">Laden</span></th></tr>
+            </thead>
+            <tbody id="rechnungen"></tbody>
+          </table>
+        </div>
       </section>
 
       <p class="k-links ab-vertrag">

@@ -1118,6 +1118,21 @@ export const WOERTER = {
   'Für Firmenkunden Pflicht: ab 2027 bei über 800.000 € Umsatz, ab 2028 für alle': 'Mandatory for business customers: from 2027 above €800,000 turnover, from 2028 for everyone',
   'Rechnung im Browser gespeichert': 'Invoice saved in the browser',
   // Tarif und Abo, Kündigen, Widerrufen (Phase H, abo-logik.js)
+  'Alle Preise inkl. USt. Jederzeit zum Ende der Laufzeit kündbar.': 'All prices incl. VAT. Cancel any time at the end of the term.',
+  'Freigeschaltet': 'Unlocked',
+  'Gekündigt': 'Cancelled',
+  'Laden': 'Download',
+  'Läuft bis': 'Runs until',
+  'Mit Gründerpreis': 'With founder price',
+  'Noch keine Zahlungsart hinterlegt. Du zahlst erst, wenn du einen Tarif bestellst.': 'No payment method yet. You only pay once you order a plan.',
+  'Nächste Zahlung': 'Next payment',
+  'Tarif wechseln': 'Change plan',
+  'Tarife': 'Plans',
+  'Zahlung': 'Payment',
+  'in der Testphase': 'during the trial',
+  'Dein Tarif, deine Zahlung und deine Rechnungen.': 'Your plan, your payment and your invoices.',
+  'Jede Rechnung als PDF und als E-Rechnung (XML).': 'Every invoice as PDF and as e-invoice (XML).',
+  'Zahlungsart, Rechnungsadresse und Tarifwechsel verwaltest du sicher im Kundenportal.': 'Manage your payment method, billing address and plan changes securely in the customer portal.',
   '1 Jahr, verlängert sich jeweils um 1 Jahr': '1 year, renews for 1 year at a time',
   '1 Monat, verlängert sich jeweils um 1 Monat': '1 month, renews for 1 month at a time',
   'Abo verwalten': 'Manage subscription',
@@ -1226,6 +1241,8 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ['{} inkl. USt.', '{1} incl. VAT'],
+  ['Tag {} von {}', 'Day {1} of {2}'],
   ["Wir haben dir einen Code an {} geschickt.", "We sent a code to {1}."],
   ["Verlassen: {}", "Leave: {1}"],
   ["„{}“ verlassen?", "Leave “{1}”?"],
