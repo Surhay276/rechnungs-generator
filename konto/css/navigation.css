@@ -1,7 +1,11 @@
 /* ==========================================================================
    Gemeinsame Navigation der angemeldeten Konto-Seiten (konto/js/navigation.js füllt nav#k-nav).
-   Nutzt die Tokens aus konto.css. Ruhig wie Qonto und Untitled UI: keine farbigen Balken, aktiver Punkt
-   grau hinterlegt, Text kräftiger. Symbole aus konto/js/ikonen.js (Lucide), überall gleiche Strichstärke.
+   Nutzt die Tokens aus konto.css. Wie Untitled UI und Material 3: inaktiv neutrales Grau, aktiv Symbol und
+   Text im Markengrün (--primary) auf zartem Grün (--primary-soft), in Seitenleiste, Tab-Leiste und Blatt gleich.
+   Kontrast (WCAG AA): hell --primary #107569 auf Weiß 5,6 : 1, auf --primary-soft 5,3 : 1, auf --primary-soft-2 4,9 : 1;
+   dunkel --primary #2ED3B7 auf der Fläche 9,5 : 1, auf den getönten Flächen mindestens 6 : 1.
+   Inaktiv --text-3: hell 5 : 1, dunkel 7 : 1.
+   Symbole aus konto/js/ikonen.js (Lucide), überall gleiche Strichstärke.
    Ab 900 px: feste Seitenleiste (232 px) links unter dem Kopf.
    Darunter: Tab-Leiste unten, Blatt „Mehr“ von unten, runder Knopf „Neue Rechnung“.
    Der Platz wird schon vor dem Skript über body.k-seite--nav reserviert (kein Springen).
@@ -39,8 +43,9 @@
 .k-nav-punkt:hover { background: var(--surface-2); color: var(--text); }
 .k-nav-punkt:hover .k-ikon { color: var(--text-2); }
 .k-nav-punkt:active { background: var(--surface-3); }
-.k-nav-punkt[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
-.k-nav-punkt[aria-current="page"] .k-ikon { color: var(--text); }
+.k-nav-punkt[aria-current="page"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.k-nav-punkt[aria-current="page"] .k-ikon, .k-nav-blatt .k-nav-punkt[aria-current="page"] .k-ikon:first-child { color: var(--primary); }
+.k-nav-punkt[aria-current="page"]:hover { background: var(--primary-soft-2); }
 .k-nav-punkt:focus-visible { outline: none; box-shadow: var(--ring); }
 .k-nav-punkt-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -137,10 +142,15 @@
     transition: background-color var(--k-nav-dauer-mittel) var(--k-nav-kurve), scale var(--k-nav-dauer-kurz) var(--k-nav-kurve);
   }
   .k-nav-tab-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .k-nav-tab:hover { color: var(--text); }
+  /* Nur mit echter Maus: auf Touch bliebe nach dem Tippen sonst eine graue Pille stehen */
+  @media (hover: hover) {
+    .k-nav-tab:hover { color: var(--text-2); }
+    .k-nav-tab:not([aria-current="page"], .ist-aktiv, [aria-expanded="true"]):hover .k-ikon { background: var(--surface-2); }
+  }
   .k-nav-tab:active .k-ikon { scale: .92; }
-  .k-nav-tab[aria-current="page"], .k-nav-tab.ist-aktiv, .k-nav-mehr[aria-expanded="true"] { color: var(--text); font-weight: 600; }
-  .k-nav-tab[aria-current="page"] .k-ikon, .k-nav-tab.ist-aktiv .k-ikon, .k-nav-mehr[aria-expanded="true"] .k-ikon { background: var(--surface-2); }
+  /* Aktiv (und „Mehr“ bei offenem Blatt oder einer Seite daraus): Symbol und Text grün, Pille dahinter zart grün */
+  .k-nav-tab[aria-current="page"], .k-nav-tab.ist-aktiv, .k-nav-mehr[aria-expanded="true"] { color: var(--primary); font-weight: 600; }
+  .k-nav-tab[aria-current="page"] .k-ikon, .k-nav-tab.ist-aktiv .k-ikon, .k-nav-mehr[aria-expanded="true"] .k-ikon { background: var(--primary-soft-2); color: var(--primary); }
   .k-nav-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
 
   /* Runder Knopf „Neue Rechnung“ über der Tab-Leiste */
@@ -149,7 +159,8 @@
     bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom) + 16px);
     display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
     background: var(--primary); color: var(--on-primary); text-decoration: none;
-    box-shadow: 0 8px 20px -6px rgb(16 24 40 / .35), var(--shadow-sm);
+    /* Schatten im Markenton statt Grau: der Knopf gehört sichtbar zur grünen Navigation */
+    box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--primary) 55%, transparent), var(--shadow-sm);
     -webkit-tap-highlight-color: transparent;
     transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), transform var(--k-nav-dauer-mittel) var(--k-nav-kurve), opacity var(--k-nav-dauer-mittel) var(--k-nav-kurve);
   }
@@ -175,13 +186,23 @@
   width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0;
   border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--surface); color: var(--text); box-shadow: 0 -12px 32px -12px rgb(16 24 40 / .25);
-  overscroll-behavior: contain;
+  overflow-y: auto; overscroll-behavior: contain; /* scrollTop entscheidet, ob Ziehen im Inhalt das Blatt bewegt */
 }
-.k-nav-blatt::backdrop { background: rgb(12 17 29 / .45); }
-.k-nav-blatt-innen { display: flex; flex-direction: column; gap: 12px; padding: 8px 12px max(16px, env(safe-area-inset-bottom)); }
-/* Griff als Hinweis, dass das Blatt von unten kommt */
-.k-nav-blatt-innen::before { content: ""; align-self: center; width: 36px; height: 4px; border-radius: 99px; background: var(--border-strong); }
-.k-nav-blatt-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 12px; }
+.k-nav-blatt::backdrop { background: rgb(12 17 29 / .45); opacity: var(--k-nav-zug, 1); }
+.k-nav-blatt-innen { display: flex; flex-direction: column; gap: 12px; padding: 0 12px max(16px, env(safe-area-inset-bottom)); }
+/* Griff: Hinweis, dass das Blatt von unten kommt und sich nach unten wegziehen lässt. Die Fläche ist größer als
+   der Strich, damit der Daumen ihn trifft; Griff und Kopf gehören ganz dem Ziehen (kein Scrollen dort). */
+.k-nav-griff { display: grid; place-items: center; height: 20px; margin-bottom: -12px; cursor: grab; touch-action: none; }
+.k-nav-griff::before { content: ""; width: 36px; height: 4px; border-radius: 99px; background: var(--border-strong); }
+.k-nav-blatt-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 12px; touch-action: none; }
+.k-nav-blatt.zieht, .k-nav-blatt.zieht .k-nav-griff { cursor: grabbing; }
+.k-nav-blatt.zieht { user-select: none; }
+/* Zurückfedern nach zu kurzem Zug */
+.k-nav-blatt.federt { transition: translate 240ms var(--k-nav-kurve); }
+.k-nav-blatt.federt::backdrop { transition: opacity 240ms var(--k-nav-kurve); }
+/* Stand „2 von 3“ rechts neben Cloud-Backup */
+.k-nav-zaehler { flex: none; font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.k-nav-zaehler[hidden] { display: none; }
 .k-nav-blatt-titel { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .k-nav-zu {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
@@ -217,7 +238,7 @@
   .k-nav-neu:hover .k-ikon { rotate: none; }
   .k-nav-tab:active .k-ikon { scale: none; }
   .k-nav-fab:active { transform: none; }
-  .k-nav-blatt, .k-nav-blatt::backdrop { animation: none !important; }
+  .k-nav-blatt, .k-nav-blatt::backdrop { animation: none !important; transition: none !important; }
 }
 
 /* ---------- Sehr schmal (Galaxy Fold zugeklappt, 280 px) ---------- */
