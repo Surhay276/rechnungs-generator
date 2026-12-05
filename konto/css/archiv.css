@@ -28,7 +28,7 @@
 .a-tabelle th:first-child, .a-tabelle td:first-child { padding-left: 0; }
 .a-tabelle th:last-child, .a-tabelle td:last-child { padding-right: 0; }
 .a-tabelle tbody tr:last-child td { border-bottom: 0; }
-.a-nummer { font-family: var(--mono); font-size: 13px; color: var(--text); white-space: nowrap; }
+.a-nummer { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .a-datum { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .a-kunde { color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
 .a-zahl { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -107,7 +107,7 @@ td.a-zahl { color: var(--text); }
 .a-eintrag-text { display: flex; flex-wrap: wrap; gap: 0 10px; min-width: 0; }
 .a-eintrag-aktion { color: var(--text); font-weight: 500; }
 .a-eintrag-detail { color: var(--text-3); overflow-wrap: anywhere; }
-.a-eintrag-seq { font-family: var(--mono); font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.a-eintrag-seq { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--text-3); white-space: nowrap; }
 #protokoll-status:empty { display: none; }
 
 /* ---------- Handy und Tablet hochkant: Rechnungen als Karten (bis 860 px war die Tabelle zu eng) ---------- */

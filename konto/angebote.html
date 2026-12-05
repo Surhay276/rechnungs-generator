@@ -13,6 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/angebote.css">
   <script type="module" src="/konto/js/angebote.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
@@ -30,7 +31,11 @@
   </header>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Angebote werden geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Angebote werden geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <section class="k-karte an-karte" id="bereich" aria-labelledby="titel" hidden>
       <div class="an-kopfzeile">
@@ -44,16 +49,19 @@
         </a>
       </div>
 
-      <div class="an-leer" id="leer" hidden>
-        <span class="an-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
-        <p class="k-text" id="leer-text">Noch keine Angebote. Füll im Editor alles aus wie bei einer Rechnung und tipp oben auf die drei Punkte: „Als Angebot speichern“.</p>
+      <div class="k-leer" id="leer" hidden>
+        <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
+        <p class="k-leer-titel" id="leer-titel">Noch kein Angebot</p>
+        <p class="k-leer-text" id="leer-text">Schreib es im Editor wie eine Rechnung und speichere es über die drei Punkte als Angebot.</p>
+        <a class="k-knopf k-knopf--klein" id="leer-knopf" href="/" data-schreibt>Neues Angebot</a>
       </div>
+      <div id="liste-fehler" hidden></div>
       <div id="plan" hidden></div>
 
       <ul class="an-liste" id="liste" aria-labelledby="titel"></ul>
     </section>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <dialog class="an-dialog" id="versand" aria-labelledby="versand-titel">

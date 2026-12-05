@@ -3,6 +3,8 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { centZuText } from './sync-logik.js';
+import { einblendenFolge, bestaetige } from './bewegung.js';
+import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -70,9 +72,7 @@ function zurAnmeldung() {
 }
 
 function zeigeFehler(text) {
-  const f = $('fehler');
-  f.textContent = text;
-  f.hidden = false;
+  zeigeFehlerBox($('fehler'), { text, nochmal: () => location.reload() });
 }
 
 /** Fehler aus einem Bereich: bei 401 zur Anmeldung, sonst true zurück (Bereich zeigt eigene Zeile). */
@@ -114,7 +114,7 @@ async function ladePruefung() {
   } catch (err) {
     if (istAbgemeldet(err)) return;
     $('pruef-zeile').dataset.zustand = 'unbekannt';
-    $('pruef-text').textContent = 'Die Prüfung ist gerade nicht möglich. Lade die Seite gleich noch einmal.';
+    $('pruef-text').textContent = 'Die Prüfung ist gerade nicht möglich. Versuch es in einem Moment nochmal.';
   }
 }
 
@@ -168,6 +168,8 @@ function zeigeRechnungen(liste) {
   const zeilen = [...liste].sort((a, b) => String(feld(b, 'datum', 'issueDate') ?? '').localeCompare(String(feld(a, 'datum', 'issueDate') ?? ''))
     || String(feld(b, 'nummer', 'finalNumber', 'number') ?? '').localeCompare(String(feld(a, 'nummer', 'finalNumber', 'number') ?? ''), 'de', { numeric: true }));
   $('rechnungen-anzahl').textContent = zeilen.length ? `${zahl(zeilen.length)} ${zeilen.length === 1 ? 'Rechnung' : 'Rechnungen'}` : '';
+  $('rechnungen-laden').hidden = true;
+  versteckeFehler($('rechnungen-fehler'));
   $('rechnungen-leer').hidden = zeilen.length > 0;
   $('rechnungen-tabelle').hidden = zeilen.length === 0;
   $('rechnungen-liste').replaceChildren(...zeilen.map((r) => {
@@ -187,6 +189,7 @@ function zeigeRechnungen(liste) {
       el('td', { klasse: 'a-hash-zelle', 'data-label': 'Prüfsumme' }, [pruefsumme]),
     ]);
   }));
+  einblendenFolge($('rechnungen-liste'));
 }
 
 async function ladeRechnungen() {
@@ -194,8 +197,9 @@ async function ladeRechnungen() {
     zeigeRechnungen(alsListe(await api('GET', '/api/archiv'), 'rechnungen', 'eintraege'));
   } catch (err) {
     if (istAbgemeldet(err)) return;
-    $('rechnungen-leer').hidden = false;
-    $('rechnungen-leer').textContent = 'Das Archiv konnte gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
+    $('rechnungen-laden').hidden = true;
+    $('rechnungen-leer').hidden = true;
+    zeigeFehlerBox($('rechnungen-fehler'), { text: freundlicherFehler(err, 'Das Archiv konnte gerade nicht geladen werden.'), nochmal: ladeRechnungen });
   }
 }
 
@@ -223,12 +227,11 @@ function lueckenFormular(serie, f) {
     try {
       await api('POST', '/api/archiv/luecken', { serie, seq: f.seq, grund });
       form.replaceWith(el('p', { klasse: 'a-luecke-grund', text: grund }));
-      meldung.textContent = 'Gespeichert.';
+      bestaetige(meldung);
       ladeProtokollNeu();
     } catch (err) {
       if (istAbgemeldet(err)) return;
-      meldung.textContent = err instanceof ApiFehler && err.status < 500 && err.status > 0 && err.message
-        ? err.message : 'Das hat nicht geklappt. Bitte versuch es gleich noch einmal.';
+      meldung.textContent = freundlicherFehler(err, 'Das hat nicht geklappt. Bitte versuch es gleich noch einmal.');
       knopf.disabled = false;
     } finally {
       knopf.removeAttribute('aria-busy');
@@ -366,6 +369,7 @@ async function start() {
   }
   if (!ich?.user) { zurAnmeldung(); return; }
   $('email').textContent = ich.user.email ?? '';
+  nurLesenHinweisAutomatisch();
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');

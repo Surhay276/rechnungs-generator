@@ -13,6 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/archiv.css">
   <script type="module" src="/konto/js/archiv.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
@@ -30,7 +31,11 @@
   </header>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Archiv wird geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Archiv wird geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <div class="a-raster" id="bereiche" hidden>
       <section class="k-karte" aria-labelledby="titel">
@@ -52,7 +57,14 @@
           <h2 class="a-titel" id="rechnungen-titel">Abgeschlossene Rechnungen</h2>
           <span class="k-klein" id="rechnungen-anzahl"></span>
         </div>
-        <p class="k-text" id="rechnungen-leer" hidden>Noch nichts im Archiv. Sobald du eine Rechnung abschließt, liegt sie hier.</p>
+        <div class="skelett skelett--liste" id="rechnungen-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
+        <div class="k-leer" id="rechnungen-leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M3 4h18v4H3Z"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/></svg></span>
+          <p class="k-leer-titel">Noch nichts im Archiv</p>
+          <p class="k-leer-text">Jede abgeschlossene Rechnung landet hier automatisch und bleibt 8 Jahre sicher gespeichert.</p>
+          <a class="k-knopf k-knopf--klein" href="/" data-schreibt>Neue Rechnung</a>
+        </div>
+        <div id="rechnungen-fehler" hidden></div>
         <table class="a-tabelle" id="rechnungen-tabelle" hidden>
           <thead>
             <tr><th scope="col">Nummer</th><th scope="col">Datum</th><th scope="col">Kunde</th><th scope="col" class="a-zahl">Betrag</th><th scope="col">Dateien</th><th scope="col">Prüfsumme</th></tr>
@@ -101,7 +113,7 @@
       </details>
     </div>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <footer class="k-fuss">

@@ -13,6 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/rechnungen.js"></script>
@@ -30,7 +31,11 @@
   </header>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Rechnungen werden geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Rechnungen werden geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <div class="r-raster" id="bereiche" hidden>
       <section class="k-karte r-kopf-karte" aria-labelledby="titel">
@@ -73,17 +78,23 @@
           </div>
         </div>
 
-        <p class="k-laden" id="liste-laden">Wird geladen …</p>
-        <div class="r-leer" id="liste-leer" hidden>
-          <p class="k-text">Noch keine abgeschlossene Rechnung. Sobald du eine abschließt, kannst du sie hier versenden und ihren Zahlstatus verfolgen.</p>
-          <a class="k-knopf k-knopf--klein" href="/">Neue Rechnung schreiben</a>
+        <div class="skelett skelett--liste" id="liste-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
+        <div class="k-leer" id="liste-leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <p class="k-leer-titel">Noch keine Rechnung</p>
+          <p class="k-leer-text">Sobald du eine Rechnung abschließt, siehst du hier, was bezahlt ist und was noch offen.</p>
+          <a class="k-knopf k-knopf--klein" href="/" data-schreibt>Neue Rechnung</a>
         </div>
-        <p class="k-text r-keine" id="liste-keine" hidden>Dazu passt gerade keine Rechnung.</p>
+        <div class="k-leer" id="liste-keine" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+          <p class="k-leer-titel">Dazu passt keine Rechnung</p>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="filter-zuruecksetzen">Alle zeigen</button>
+        </div>
         <div class="r-plan" id="liste-plan" hidden>
           <p id="liste-plan-text">Der Zahlstatus geht mit Saldwell Plus.</p>
           <a class="k-link" id="liste-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Plus ansehen</a>
         </div>
-        <p class="k-text" id="liste-fehler" hidden></p>
+        <div id="liste-fehler" hidden></div>
 
         <table class="r-tabelle" id="liste-tabelle" hidden>
           <thead>
@@ -107,12 +118,12 @@
           <p class="k-text">Freundlich und ohne Gebühren. Du musst nicht mehr selbst nachhaken.</p>
         </div>
 
-        <p class="k-laden" id="er-laden">Wird geladen …</p>
+        <div class="skelett skelett--liste" id="er-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
         <div class="r-plan" id="er-plan" hidden>
           <p>Automatische Erinnerungen gibt es mit Saldwell Plus.</p>
           <a class="k-link" id="er-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Plus ansehen</a>
         </div>
-        <p class="k-text" id="er-fehler" hidden></p>
+        <div id="er-fehler" hidden></div>
 
         <form class="r-er-form" id="er-form" novalidate hidden>
           <div class="r-schalter-zeile">
@@ -149,7 +160,7 @@
           </div>
 
           <div class="r-er-fuss">
-            <p class="k-klein r-er-status" id="er-status" aria-live="polite"></p>
+            <p class="k-klein r-er-status" id="er-status" role="status" aria-live="polite"></p>
           </div>
         </form>
 
@@ -165,7 +176,7 @@
       </section>
     </div>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <footer class="k-fuss">
@@ -416,7 +427,7 @@
         <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div class="r-dialog-inhalt">
-        <p class="k-laden" id="me-laden">Wird geladen …</p>
+        <div class="skelett skelett--liste" id="me-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
         <div class="r-me-felder" id="me-felder" hidden>
           <div class="r-schalter-zeile">
             <label class="r-schalter-text" for="me-aktiv">

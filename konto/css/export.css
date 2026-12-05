@@ -16,9 +16,11 @@
 .x-vorschau[aria-busy="true"] .x-zahlen dd { opacity: .5; transition: opacity .2s; }
 .x-zahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .x-zahlen .r-summe dd { font-size: 20px; }
-.x-warnungen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.x-warnung { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
-.x-warnung-punkt { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #F79009; translate: 0 -1px; }
+.x-warnungen { list-style: none; margin: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.x-warnung { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+/* Ruhiger Hinweis wie .k-hinweis: graues Feld, nur das „i“ trägt Farbe */
+.x-warnung-punkt { display: grid; place-items: center; width: 18px; height: 18px; flex: none; margin-top: 1px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 700; line-height: 1; }
+.x-warnung-punkt::before { content: "i"; }
 
 /* ---------- Laden ---------- */
 .x-laden-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -32,7 +34,7 @@
 .x-form { display: flex; flex-direction: column; gap: 18px; }
 .x-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 640px; }
 .x-label { display: inline-flex; align-items: center; }
-.x-nummer { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.x-nummer { font-variant-numeric: tabular-nums; }
 .x-haken-zeile { display: flex; align-items: center; gap: 2px; }
 .x-form-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .x-form-fuss .k-klein:empty { display: none; }
