@@ -10,7 +10,7 @@ import {
 } from './kunden-logik.js';
 import { countryOptions, countryName } from '../../shared/tax.js';
 import {
-  $, el, ikon, IKON, istAbgemeldet, zurAnmeldung, menue, frage, meldung, oeffneDialog, mitLadekreis,
+  $, el, ikon, IKON, istAbgemeldet, zurAnmeldung, frage, meldung, oeffneDialog, mitLadekreis,
 } from './angebote-ui.js';
 
 const SEITE = ROUTEN.seite;
@@ -22,30 +22,36 @@ let ersteAnzeige = true;
 let nurLesen = false;
 
 // ---------- Liste ----------
+// Ruhige Zeile wie eine Kontaktliste: Ein Tipp auf die Zeile öffnet den Kunden (der Knopf am
+// Namen deckt per ::after die ganze Zeile ab), daneben nur der Textlink „Rechnung schreiben“.
+// Löschen steht im Dialog. Steuerberater sehen die Zeile nur lesend, ohne Knopf.
 function zeile(k, i) {
   const d = k.data;
   const name = d.name || 'Ohne Namen';
   const ort = ortZeile(d, countryName);
+  let nameEl;
+  if (nurLesen) {
+    nameEl = el('span', { klasse: 'ku-name', text: name });
+  } else {
+    nameEl = el('button', {
+      type: 'button', klasse: 'ku-name ku-oeffnen', 'aria-label': `Kunde ${name} bearbeiten`,
+    }, [el('span', { text: name })]);
+    nameEl.addEventListener('click', () => oeffneFormular(k));
+  }
   const schreiben = el('a', {
-    klasse: 'k-knopf k-knopf--zweit k-knopf--klein ku-schreiben', href: ROUTEN.rechnungSchreiben(k.id),
+    klasse: 'k-link ku-schreiben', href: ROUTEN.rechnungSchreiben(k.id),
     'aria-label': `Rechnung an ${name} schreiben`, 'data-schreibt': '',
   }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung schreiben' })]);
-  const bearbeiten = el('button', {
-    type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein ku-bearbeiten', 'aria-label': `${name} bearbeiten`, title: 'Bearbeiten', 'data-schreibt': '',
-  }, [ikon(IKON.editor)]);
-  bearbeiten.addEventListener('click', () => oeffneFormular(k));
-  const mehr = menue(`Mehr zu ${name}`, [{ text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(k), schreibt: true }]);
-  mehr.setAttribute('data-schreibt', '');
 
-  const li = el('li', { klasse: `ku-zeile${ersteAnzeige ? ' ist-ein' : ''}`, 'data-id': k.id }, [
+  const li = el('li', { klasse: `ku-zeile${nurLesen ? '' : ' ist-klickbar'}${ersteAnzeige ? ' ist-ein' : ''}`, 'data-id': k.id }, [
     el('span', { klasse: 'ku-zeichen', 'aria-hidden': 'true', text: initialen(d.name) }),
     el('div', { klasse: 'ku-info' }, [
-      el('span', { klasse: 'ku-name', text: name }),
+      nameEl,
       d.isPublic ? el('span', { klasse: 'an-chip ku-chip', text: 'Behörde' }) : null,
     ]),
     el('span', { klasse: `ku-ort${ort ? '' : ' ist-leer'}`, text: ort || 'Keine Adresse' }),
     el('span', { klasse: `ku-email${d.email ? '' : ' ist-leer'}`, text: d.email || 'Keine E-Mail' }),
-    el('div', { klasse: 'ku-aktionen' }, [schreiben, bearbeiten, mehr]),
+    el('div', { klasse: 'ku-aktionen' }, [schreiben]),
   ]);
   // Sanftes Einblenden nacheinander (40 ms Abstand, höchstens 12 Zeilen)
   if (ersteAnzeige) li.style.setProperty('--ku-i', String(Math.min(i, 12)));
@@ -115,6 +121,7 @@ async function loeschen(k) {
     gefahr: true,
   });
   if (!ok) return;
+  $('bearbeiten').close();
   try {
     await api('DELETE', ROUTEN.kunde(k.id));
     kunden = kunden.filter((x) => x.id !== k.id);
@@ -171,6 +178,8 @@ function oeffneFormular(k = null) {
   $('bearbeiten-titel').textContent = k ? 'Kunde bearbeiten' : 'Kunde anlegen';
   $('kunde-speichern').textContent = k ? 'Speichern' : 'Anlegen';
   $('kunde-meldung').textContent = '';
+  // Löschen nur bei bestehenden Kunden, leise unten im Dialog
+  $('kunde-loeschen-zeile').hidden = !k;
   setzeHinweise({});
   oeffneDialog($('bearbeiten'));
   feld('name').focus();
@@ -189,6 +198,7 @@ for (const f of MIT_HINWEIS) {
 $('neu').addEventListener('click', () => oeffneFormular());
 $('leer-neu').addEventListener('click', () => oeffneFormular());
 $('kunde-abbrechen').addEventListener('click', () => $('bearbeiten').close());
+$('kunde-loeschen').addEventListener('click', () => { if (aktuell) loeschen(aktuell); });
 
 $('kunde-form').addEventListener('submit', async (e) => {
   e.preventDefault();

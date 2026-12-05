@@ -79,11 +79,33 @@ test('kunden.html: IDs, die das Skript braucht, sind da', () => {
 test('kunden.html: schreibende Elemente sind für Steuerberater markiert', () => {
   assert.match(HTML, /id="neu" data-schreibt/);
   assert.match(HTML, /id="leer-aktionen" data-schreibt/);
-  // Rechnung schreiben, Bearbeiten und das Menü (Löschen) je Zeile
-  assert.equal((JS.match(/'data-schreibt': ''/g) ?? []).length, 2);
-  assert.match(JS, /mehr\.setAttribute\('data-schreibt', ''\)/);
-  assert.match(JS, /schreibt: true/);
+  // Je Zeile nur „Rechnung schreiben“; Löschen steht im Dialog
+  assert.equal((JS.match(/'data-schreibt': ''/g) ?? []).length, 1);
+  assert.match(HTML, /id="kunde-loeschen-zeile" data-schreibt hidden/);
   assert.match(JS, /role === 'accountant'/);
+});
+
+test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dialog', () => {
+  // Kein Stift und kein Menü mehr je Zeile
+  assert.doesNotMatch(JS, /\bmenue\(/);
+  assert.doesNotMatch(JS, /ku-bearbeiten/);
+  // Name als Knopf mit klarer Beschriftung, Tippfläche über die ganze Zeile
+  assert.match(JS, /'aria-label': `Kunde \$\{name\} bearbeiten`/);
+  assert.match(JS, /type: 'button', klasse: 'ku-name ku-oeffnen'/);
+  assert.match(CSS, /\.ku-oeffnen::after \{ content: ""; position: absolute; inset: 0;/);
+  assert.match(CSS, /\.ku-oeffnen:focus-visible::after \{ box-shadow: var\(--ring\)/);
+  assert.match(CSS, /\.ku-zeile\.ist-klickbar:hover \{ background: var\(--surface-2\); \}/);
+  // Steuerberater: Name nur als Text, kein Knopf
+  assert.match(JS, /if \(nurLesen\) \{\s*nameEl = el\('span', \{ klasse: 'ku-name', text: name \}\);/);
+  // Rechnung schreiben als Textlink über der Tippfläche, Adresse unverändert
+  assert.match(JS, /klasse: 'k-link ku-schreiben', href: ROUTEN\.rechnungSchreiben\(k\.id\)/);
+  assert.match(CSS, /\.ku-schreiben \{\s*position: relative; z-index: 1;/);
+  // Löschen leise im Dialog, nur bei bestehenden Kunden, mit Rückfrage
+  assert.match(HTML, /<button type="button" class="ku-loeschen" id="kunde-loeschen">/);
+  assert.match(HTML, /<span>Kunde löschen<\/span>/);
+  assert.match(JS, /\$\('kunde-loeschen-zeile'\)\.hidden = !k;/);
+  assert.match(JS, /\$\('kunde-loeschen'\)\.addEventListener\('click', \(\) => \{ if \(aktuell\) loeschen\(aktuell\); \}\)/);
+  assert.match(JS, /const ok = await frage\(\{\s*titel: 'Kunden löschen\?'/);
 });
 
 test('kunden.html: leerer Zustand mit CSV-Import, Löschen erklärt GoBD', () => {
