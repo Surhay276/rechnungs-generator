@@ -48,7 +48,8 @@ function art(err) {
   if (status === 429) return 'drossel';
   if (status === 401 || status === 403) return 'abgemeldet';
   if (status === 0 || status >= 500) return 'voruebergehend';
-  if (status === 409) return 'vorhanden';
+  // Nur conflict/locked heißt "schon in der Cloud"; andere 409 (z. B. number_taken) sind Ablehnungen
+  if (status === 409 && (err?.code === 'conflict' || err?.code === 'locked')) return 'vorhanden';
   if (status === 402) return 'grenze';
   return 'abgelehnt';
 }

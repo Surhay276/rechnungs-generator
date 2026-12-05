@@ -133,6 +133,20 @@ test('schon in der Cloud (409): nichts überschrieben, die Brücke mischt späte
   assert.equal(ladeZustand(s.getItem(CLOUD_KEY), 'u1').rechnungen.r2, undefined);
 });
 
+test('andere Ablehnung (z. B. Nummer vergeben): bleibt im Browser, zählt nicht als schon da', async () => {
+  const s = speicher({ [STORE_KEY]: gast({ customers: [] }) });
+  const c = cloud();
+  const api = async (m, pfad, body) => {
+    if (pfad.endsWith('/r1')) throw fehler(409, 'number_taken');
+    return c.api(m, pfad, body);
+  };
+  const e = await uebernimmGastDaten({ api, storage: s, nutzer: 'u1' });
+  assert.equal(e.schonDa, 0);
+  assert.equal(e.rechnungen, 2);
+  assert.deepEqual(e.imBrowser, { rechnungen: 1, kunden: 0 });
+  assert.equal(uebernahmeHinweis(e).text, '1 Rechnung bleibt sicher in deinem Browser.');
+});
+
 test('Konto hat schon Firmendaten: die gelten, auch in der App, und werden nicht überschrieben', async () => {
   const s = speicher({ [STORE_KEY]: gast() });
   const c = cloud();
