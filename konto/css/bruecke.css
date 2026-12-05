@@ -27,19 +27,44 @@
 .sw-cloud--anmelden { padding: 6px 12px; color: var(--text-2, #344054); text-decoration: none; }
 .sw-cloud--anmelden:hover { color: var(--primary, #107569); border-color: var(--primary, #107569); }
 
-/* Handy: über der Aktionsleiste des Editors bleiben */
+/* Ziel des Links: „Übersicht“ mit kleinem Pfeil, damit klar ist, dass es dorthin geht */
+.sw-cloud-ziel { display: inline-flex; align-items: center; gap: 3px; padding-left: 8px; margin-left: 2px; border-left: 1px solid var(--border, #EAECF0); color: var(--primary, #107569); font-weight: 600; }
+.sw-cloud-ziel::after { content: ""; width: 5px; height: 5px; margin-left: 1px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; rotate: 45deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .sw-cloud-ziel::after { transition: translate .15s cubic-bezier(.2, .8, .2, 1); }
+  .sw-cloud-link:hover .sw-cloud-ziel::after { translate: 2px 0; }
+}
 .sw-cloud-kurz { display: none; }
-/* Handy: klein über der Aktionsleiste des Editors, nur Punkt und "Cloud" (ganzer Text als aria-label) */
+
+/* Handy und Tablet: in der Summenleiste der App (cloud-bruecke.js setzt .sw-cloud--leiste), nie über Eingabefeldern */
+.sw-cloud.sw-cloud--leiste {
+  position: relative; z-index: auto; right: auto; bottom: auto; flex: 0 1 auto; min-width: 0;
+  box-shadow: none; opacity: 1; background: var(--surface-2, #F2F4F7);
+}
+.sw-cloud--leiste.sw-cloud--anmelden { background: var(--surface, #FFFFFF); }
+@media (max-width: 1100px) {
+  /* Ohne Summenleiste (Startseite): klein unten rechts */
+  .sw-cloud:not(.sw-cloud--leiste) { bottom: calc(12px + env(safe-area-inset-bottom)); right: 12px; }
+}
+/* Handy: nur Punkt, „Cloud“ und Pfeil (ganzer Text als aria-label) */
 @media (max-width: 900px) {
-  .sw-cloud { bottom: calc(80px + env(safe-area-inset-bottom)); right: 8px; padding: 3px 4px 3px 8px; font-size: 11px; opacity: .85; }
+  .sw-cloud { padding: 3px 6px 3px 8px; font-size: 11px; }
   .sw-cloud--anmelden { padding: 4px 10px; }
   .sw-cloud:not([data-zustand="konflikt"]):not([data-zustand="bestaetigen"]) .sw-cloud-lang { display: none; }
   .sw-cloud:not([data-zustand="konflikt"]):not([data-zustand="bestaetigen"]) .sw-cloud-kurz { display: inline; }
+  .sw-cloud-ziel { padding-left: 0; margin-left: 0; border: 0; }
+  .sw-cloud-ziel-text { display: none; }
+}
+/* Sehr schmal: in der Leiste nur Punkt und Pfeil bzw. ein kurzes „Anmelden“ */
+@media (max-width: 360px) {
+  .sw-cloud--leiste .sw-cloud-kurz { display: none !important; }
+  .sw-cloud--leiste.sw-cloud--anmelden { padding: 4px 8px; }
 }
 
-/* Touch und Handy: das kleine Abzeichen bleibt klein, die Trefferfläche wächst unsichtbar auf 44 px */
+/* Touch und Handy: das Abzeichen bleibt klein, die Trefferfläche wächst unsichtbar auf 44 px.
+   .sw-cloud ist selbst fest (fixed) oder in der Leiste relativ: beides trägt das ::after, daher hier kein position. */
 @media (pointer: coarse), (max-width: 900px) {
-  .sw-cloud-link, .sw-cloud--anmelden, .sw-cloud-knopf { position: relative; }
+  .sw-cloud-link, .sw-cloud-knopf { position: relative; }
   .sw-cloud-link::after, .sw-cloud--anmelden::after, .sw-cloud-knopf::after { content: ""; position: absolute; inset: -10px -4px; }
   .sw-cloud--anmelden::after { inset: -9px -2px; }
 }

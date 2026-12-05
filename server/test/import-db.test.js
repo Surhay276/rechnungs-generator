@@ -247,6 +247,7 @@ dbTest('Sicherung: vorhandene Firmeneinstellungen bleiben, ungültige Kunden in 
   const { companyId, kopf } = await neuesKonto({ settings: { company: { name: 'Schon da' } } });
   const sicherung = JSON.parse(datei('sicherung-beispiel.json'));
   const r = await app.inject({ method: 'POST', url: '/api/import/sicherung', headers: kopf, payload: sicherung });
+  assert.equal(r.statusCode, 200, r.body); // bei einem Fehlschlag die Antwort zeigen (CI schlug einmal ohne Status fehl)
   assert.equal(r.json().einstellungen, 'behalten');
   const [[firma]] = await pool.query('SELECT settings, settings_version FROM companies WHERE id = ?', [companyId]);
   assert.equal(firma.settings_version, 3);

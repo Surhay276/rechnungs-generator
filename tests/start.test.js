@@ -33,6 +33,8 @@ test('leerer Start: nur ein leerer Entwurf', () => {
   assert.deepEqual(z, { monat: NULL, jahr: NULL, entwuerfe: 0 });
   assert.deepEqual(letzte(list), []);
   assert.equal(statusSatz(z, true), 'Schreib deine erste Rechnung in 5 Minuten.');
+  // Angemeldet: keine Aufforderung zur „ersten“ Rechnung
+  assert.equal(statusSatz(z, true, true), 'Leg hier eine neue Rechnung an.');
   assert.equal(entwuerfeInfo(0), 'Alles erledigt');
 });
 

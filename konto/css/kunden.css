@@ -111,6 +111,12 @@
   .ku-aktionen { align-self: center; }
 }
 
+/* ---------- Touch, Handy und Tablet: Trefferflächen mindestens 44 px ---------- */
+@media (pointer: coarse), (max-width: 899.98px) {
+  .ku-suche .k-eingabe { min-height: 44px; }
+  .ku-schreiben { min-height: 44px; }
+}
+
 /* ---------- Handy: Karten, große Tippflächen ---------- */
 @media (max-width: 640px) {
   .ku-suche { flex: 1 1 100%; }
@@ -124,7 +130,7 @@
   .ku-zeile.ist-klickbar:active { background: var(--surface-2); }
   .ku-zeichen { width: 40px; height: 40px; }
   .ku-aktionen { justify-content: flex-start; margin-top: 2px; }
-  .ku-schreiben { min-height: 40px; margin-left: -8px; margin-bottom: -8px; }
+  .ku-schreiben { min-height: 44px; margin-left: -8px; margin-bottom: -8px; }
   .ku-plz-ort { grid-template-columns: minmax(88px, 1fr) minmax(0, 2fr); gap: 12px; }
   .ku-dialog { width: 100%; }
 }

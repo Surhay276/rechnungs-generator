@@ -76,3 +76,8 @@
   .k-fw-fuss { flex-direction: column-reverse; flex-wrap: nowrap; }
   .k-fw-fuss .k-knopf { width: 100%; }
 }
+
+/* Touch, Handy und Tablet: Knopf im Kopf mindestens 44 px hoch */
+@media (pointer: coarse), (max-width: 899.98px) {
+  .k-fw-knopf { min-height: 44px; }
+}

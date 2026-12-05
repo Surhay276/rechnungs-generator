@@ -104,7 +104,7 @@
         <span class="brand-mark"><svg class="icon"><use href="#i-receipt"/></svg></span>
         <span class="start-marke">Saldwell</span>
         <div>
-          <h1 id="doc-title">Neue Rechnung</h1>
+          <h1 id="doc-title" tabindex="-1">Neue Rechnung</h1>
           <p class="save-state" id="save-state" aria-live="polite">Entwurf · automatisch gespeichert</p>
         </div>
       </div>
@@ -134,7 +134,7 @@
     <section id="start" class="start no-print" hidden aria-labelledby="start-titel">
       <div class="start-kopf">
         <div>
-          <h2 id="start-titel">Hallo</h2>
+          <h2 id="start-titel" tabindex="-1">Hallo</h2>
           <p class="start-satz" id="start-satz">Schreib deine erste Rechnung in 5 Minuten.</p>
         </div>
         <div class="start-aktionen">
@@ -148,9 +148,15 @@
         <li class="start-kachel" data-kachel="entwuerfe"><span class="start-kachel-label">Entwürfe</span><strong class="start-kachel-wert mono">0</strong><span class="start-kachel-info">Alles erledigt</span></li>
       </ul>
       <p class="start-konto" id="start-konto" hidden></p>
-      <section class="start-karte" id="start-schritte" aria-labelledby="start-schritte-titel" hidden>
+      <!-- Vorbefüllt in echter Größe (start.js setzt die Haken), damit beim Laden nichts darunter springt -->
+      <section class="start-karte" id="start-schritte" aria-labelledby="start-schritte-titel">
         <h3 id="start-schritte-titel">Einrichtung</h3>
-        <ul class="start-schritte-liste" id="start-schritte-liste"></ul>
+        <ul class="start-schritte-liste" id="start-schritte-liste">
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Firmendaten eintragen</span></li>
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Ersten Kunden anlegen</span></li>
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Erste Rechnung abschließen</span></li>
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Sicherung herunterladen</span></li>
+        </ul>
       </section>
       <section class="start-karte" aria-labelledby="start-letzte-titel">
         <div class="start-karte-kopf">

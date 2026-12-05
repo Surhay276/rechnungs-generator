@@ -972,4 +972,4 @@ const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validat
 fillForm();
 setStep(1);
 update();
-initStart({ open: archive.open, renderArchive: archive.render, openDrawer, openSettings: (feld) => settingsPanel.open(feld) });
+initStart({ open: archive.open, neueRechnung: archive.neueRechnung, renderArchive: archive.render, openDrawer, openSettings: (feld) => settingsPanel.open(feld) });

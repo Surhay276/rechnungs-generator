@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz, zeilenStatus, zeilenZiel,
-  naechsteSchritte, backupTexte, datumText,
+  naechsteSchritte, backupTexte, datumText, ohneSchritteText,
 } from '../../konto/js/dashboard-logik.js';
 
 const nb = (s) => s.replace(/ /g, ' ');
@@ -40,6 +40,15 @@ test('Statussatz', () => {
   assert.equal(statusSatz({ kennzahlen: { offen: { anzahl: 0 } }, letzte: [{}] }), 'Alles bezahlt. Gut gemacht.');
 });
 
+test('Statussatz Steuerberatung: nur Tatsachen, keine Aufforderung zum Erinnern', () => {
+  const nurLesen = { nurLesen: true };
+  assert.equal(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 1 } }, letzte: [{}] }, nurLesen), '1 Rechnung ist überfällig.');
+  assert.equal(statusSatz({ kennzahlen: { ueberfaellig: { anzahl: 3 } }, letzte: [{}] }, nurLesen), '3 Rechnungen sind überfällig.');
+  assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 } }, letzte: [{}] }, nurLesen), /^2 Rechnungen warten/);
+  assert.equal(statusSatz({ kennzahlen: {}, letzte: [] }, nurLesen), 'In dieser Firma gibt es noch keine Rechnungen.');
+  assert.doesNotMatch(statusSatz({ kennzahlen: {}, letzte: [{}] }, nurLesen), /Gut gemacht/);
+});
+
 test('Zeilenstatus immer mit Text, Ziel je Status', () => {
   assert.deepEqual(zeilenStatus({ status: 'entwurf' }), { text: 'Entwurf', art: 'entwurf' });
   assert.equal(zeilenStatus({ status: 'erstellt', zahlstatus: 'ueberfaellig', tageUeberfaellig: 1 }).text, '1 Tag überfällig');
@@ -53,9 +62,23 @@ test('Zeilenstatus immer mit Text, Ziel je Status', () => {
 test('Nächste Schritte: höchstens drei, Dringendes zuerst, Steuerberater ohne Schreibschritte', () => {
   const d = { schritte: { ueberfaellig: 1, ungesendet: 2, entwuerfe: 3, angeboteOffen: 1 }, backup: { plan: 'free', erstellt: 3, grenze: 3 } };
   assert.deepEqual(naechsteSchritte(d).map((s) => s.key), ['ueberfaellig', 'ungesendet', 'entwuerfe']);
-  assert.deepEqual(naechsteSchritte(d, { nurLesen: true }).map((s) => s.key), ['backup']);
+  const stb = naechsteSchritte(d, { nurLesen: true });
+  assert.deepEqual(stb.map((s) => s.key), ['ueberfaellig']);
+  assert.equal(stb[0].text, '1 Rechnung ist überfällig');
+  assert.equal(stb[0].link, 'Überfällige ansehen');
+  assert.equal(stb[0].href, '/konto/rechnungen.html?filter=ueberfaellig');
+  assert.equal(stb[0].schreibt, false);
+  assert.deepEqual(naechsteSchritte({ schritte: {}, backup: { plan: 'free', erstellt: 3, grenze: 3 } }, { nurLesen: true }), []);
+  assert.equal(naechsteSchritte({ schritte: {}, backup: { plan: 'free', erstellt: 3, grenze: 3 } })[0].key, 'backup');
   assert.equal(naechsteSchritte(d, { emailBestaetigt: false })[0].key, 'email');
   assert.deepEqual(naechsteSchritte({ schritte: {} }), []);
+});
+
+test('Ohne Schritte: nie "Alles erledigt", solange etwas überfällig ist', () => {
+  assert.equal(ohneSchritteText({ kennzahlen: { ueberfaellig: { anzahl: 1 } } }, { nurLesen: true }), '1 Rechnung ist überfällig.');
+  assert.equal(ohneSchritteText({ kennzahlen: { ueberfaellig: { anzahl: 1 } } }), '1 Rechnung ist überfällig.');
+  assert.equal(ohneSchritteText({ kennzahlen: {} }, { nurLesen: true }), 'Nichts ist überfällig.');
+  assert.match(ohneSchritteText({ kennzahlen: {} }), /^Alles erledigt/);
 });
 
 test('Backup: Grenzen, voller Monat bleibt ruhig, Pro ohne Upgrade', () => {

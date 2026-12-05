@@ -59,6 +59,13 @@
 
 /* ---------- Kopf: E-Mail und alte Rücksprünge stecken jetzt in der Navigation ---------- */
 .k-seite--nav .k-kopf-aktionen > #email { display: none; }
+/* Ruhiger Seitenaufbau: der Kopf hat schon die Höhe der Firmenwahl, bevor sie geladen ist,
+   und der Inhalt füllt mindestens den Bildschirm, damit die Fußzeile nicht hinter nachladenden Listen herspringt */
+.k-seite--nav .k-kopf-aktionen { min-height: 36px; }
+.k-seite--nav .k-haupt { min-height: calc(100vh - var(--k-kopf-hoehe)); min-height: calc(100dvh - var(--k-kopf-hoehe)); }
+@media (pointer: coarse), (max-width: 899.98px) {
+  .k-seite--nav .k-kopf-aktionen { min-height: 44px; }
+}
 
 /* ---------- Desktop: Seitenleiste ---------- */
 @media (min-width: 900px) {

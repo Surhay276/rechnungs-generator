@@ -8,10 +8,11 @@
  */
 import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=35';
 import { $, el, icon, prefersReducedMotion } from './ui.js?v=35';
-import { state, invoice, newInvoice, persist } from './store.js?v=35';
+import { state, invoice, persist } from './store.js?v=35';
 import {
-  kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu, leererEntwurf,
+  kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
 } from './start-logik.js?v=35';
+import { gastSchritte } from './onboarding.js?v=35';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -46,12 +47,13 @@ const angemeldet = () => Boolean(document.querySelector('.sw-cloud:not(.sw-cloud
 const mitServer = () => Boolean(document.querySelector('script[src*="cloud-bruecke"]'));
 
 /**
- * @param app { open(id), openDrawer(dialog), renderArchive(), openSettings(feld?) }
+ * @param app { open(id), neueRechnung({ leise }), openDrawer(dialog), renderArchive(), openSettings(feld?) }
  */
 export function initStart(app) {
   const section = $('#start');
   const archiv = $('#archive');
   let wechselnNachArchiv = false;
+  let wechselZiel = null; // Fokus nach dem Wechsel aus dem Archiv: Kundenfeld bei „Neue Rechnung“, sonst die Überschrift
 
   // Hinweise für Gäste: lokale Sicherung (immer) und, nur am Server, eine ruhige Zeile zum kostenlosen Konto.
   // Angemeldet: beides ausblenden, die Cloud-Brücke sichert dann selbst.
@@ -69,10 +71,18 @@ export function initStart(app) {
       zeile.replaceChildren('Zahlungen verfolgen, erinnern und in der Cloud sichern: mit einem ',
         el('a', { href: '/konto/registrieren.html', textContent: 'kostenlosen Konto' }), '.');
       zeile.hidden = false;
+    } else if (!gast) {
+      // Angemeldet: eine ruhige Zeile statt Gast-Einrichtung, Zahlen und Zahlungen stehen in der Übersicht
+      zeile.replaceChildren('Deine Rechnungen werden in deinem Konto gesichert. ',
+        el('a', { href: '/konto/', textContent: 'Zur Übersicht' }));
+      zeile.hidden = false;
     } else {
       zeile.replaceChildren();
       zeile.hidden = true;
     }
+    // Begrüßung und Einrichtung hängen ebenfalls davon ab, ob ein Konto angemeldet ist
+    $('#start-satz').textContent = statusSatz(kennzahlen(state.store.invoices, todayIso(), state.store.settings), istLeer(state.store.invoices), !gast);
+    renderSchritte();
   }
 
   $('#start-sichern').replaceChildren(el('button', {
@@ -85,23 +95,19 @@ export function initStart(app) {
     },
   }));
 
-  // Optional: Einrichtungsschritte aus onboarding.js (anderer Teil der App). Fehlt das Modul, keine Karte.
-  // Nur ein einziger Ladeversuch je Seitenaufruf; ein Fehler (z. B. 404) wird geschluckt.
-  let onboardingModul;
-  const ladeOnboarding = () => (onboardingModul ??= import('./onboarding.js?v=35').catch(() => null));
+  // Einrichtungsschritte aus onboarding.js. Synchron (das Modul lädt app.js ohnehin), damit die Karte
+  // schon beim ersten Zeichnen steht und nichts darunter nach unten springt.
   function renderSchritte() {
     const karte = $('#start-schritte');
-    ladeOnboarding()
-      .then((m) => m?.gastSchritte?.(state.store))
-      .catch(() => null)
-      .then((schritte) => {
-        if (!Array.isArray(schritte) || !schritte.length) { karte.hidden = true; return; }
-        $('#start-schritte-liste').replaceChildren(...schritte.map((s) => el('li', { className: `start-schritt${s.erledigt ? ' is-erledigt' : ''}` },
-          el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }, s.erledigt ? icon('check') : ''),
-          el('span', { textContent: s.label }),
-          s.erledigt ? el('span', { className: 'start-sr', textContent: ' (erledigt)' }) : '')));
-        karte.hidden = false;
-      });
+    // Angemeldet: keine Gast-Einrichtung (Sicherung und Firmendaten laufen über das Konto)
+    let schritte = null;
+    if (!angemeldet()) { try { schritte = gastSchritte(state.store); } catch { schritte = null; } }
+    if (!Array.isArray(schritte) || !schritte.length) { karte.hidden = true; return; }
+    $('#start-schritte-liste').replaceChildren(...schritte.map((s) => el('li', { className: `start-schritt${s.erledigt ? ' is-erledigt' : ''}` },
+      el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }, s.erledigt ? icon('check') : ''),
+      el('span', { textContent: s.label }),
+      s.erledigt ? el('span', { className: 'start-sr', textContent: ' (erledigt)' }) : '')));
+    karte.hidden = false;
   }
 
   function render() {
@@ -110,7 +116,7 @@ export function initStart(app) {
     const settings = state.store.settings;
     const zahlen = kennzahlen(invoices, heute, settings);
     const leer = istLeer(invoices);
-    $('#start-satz').textContent = statusSatz(zahlen, leer);
+    $('#start-satz').textContent = statusSatz(zahlen, leer, angemeldet());
     const aktuell = invoice();
     $('#start-weiter').hidden = !(aktuell && !isLocked(aktuell) && hatInhalt(aktuell));
 
@@ -142,6 +148,9 @@ export function initStart(app) {
     renderSchritte();
   }
 
+  // Fokus nach einem Ansichtswechsel nicht auf <body> fallen lassen (Tastatur und Screenreader)
+  const fokus = (node) => node?.focus({ preventScroll: true });
+
   function zeigeStart() {
     render();
     // Animation bei jedem Anzeigen neu starten
@@ -154,35 +163,43 @@ export function initStart(app) {
     $('#scroller').scrollTo?.({ top: 0 });
   }
 
-  function zeigeEditor() {
+  /** @param {HTMLElement|null} [ziel] Fokusziel im Editor; ohne Angabe die Überschrift (#doc-title) */
+  function zeigeEditor(ziel) {
+    const warStart = root.classList.contains('view-start');
     section.hidden = true;
     root.classList.remove('view-start');
     merke('editor');
     $('#scroller').scrollTo?.({ top: 0 });
+    if (warStart || ziel) fokus(ziel instanceof HTMLElement ? ziel : $('#doc-title'));
   }
 
   function oeffne(id) {
     zeigeEditor();
     app.open(id);
+    fokus($('#doc-title'));
   }
 
   $('#start-neu').addEventListener('click', () => {
     zeigeEditor();
-    $('#new-invoice').click(); // legt wie im Archiv eine neue Rechnung an und setzt den Fokus auf den Kunden
+    $('#new-invoice').click(); // wie im Archiv: nimmt einen leeren Entwurf oder legt eine neue Rechnung an, Fokus auf den Kunden
   });
-  $('#start-weiter').addEventListener('click', zeigeEditor);
+  $('#start-weiter').addEventListener('click', () => zeigeEditor());
   $('#start-alle').addEventListener('click', () => { app.renderArchive(); app.openDrawer(archiv); });
-  $('#open-start').addEventListener('click', zeigeStart);
+  $('#open-start').addEventListener('click', () => { zeigeStart(); fokus($('#start-titel')); });
 
   // Aus dem Archiv heraus eine Rechnung öffnen, kopieren, stornieren oder neu anlegen: danach in den Editor
   archiv.addEventListener('click', (e) => {
     if (!root.classList.contains('view-start')) return;
-    if (e.target.closest('.invoice-open, #new-invoice') || e.target.closest('.icon-btn')?.querySelector('use[href="#i-copy"], use[href="#i-undo"]')) wechselnNachArchiv = true;
+    if (e.target.closest('.invoice-open, #new-invoice') || e.target.closest('.icon-btn')?.querySelector('use[href="#i-copy"], use[href="#i-undo"]')) {
+      wechselnNachArchiv = true;
+      wechselZiel = e.target.closest('#new-invoice') ? 'kunde' : null;
+    }
   }, true);
   archiv.addEventListener('close', () => {
     if (!root.classList.contains('view-start')) return;
-    if (wechselnNachArchiv) zeigeEditor(); else render();
+    if (wechselnNachArchiv) zeigeEditor(wechselZiel === 'kunde' ? kundenFeld() : null); else render();
     wechselnNachArchiv = false;
+    wechselZiel = null;
   });
   // Einstellungen (z. B. Sicherung eingespielt, Beispiel geladen): Zahlen frisch berechnen
   $('#settings').addEventListener('close', () => { if (root.classList.contains('view-start')) render(); });
@@ -201,12 +218,7 @@ export function initStart(app) {
   const weg = neuerWeg(location.search);
   if (weg) {
     zeigeEditor();
-    // Ein leerer offener Entwurf reicht; sonst einen frischen anlegen (ohne Toast, wie ein leerer Start)
-    if (!leererEntwurf(invoice())) {
-      const neu = newInvoice();
-      state.store.invoices.push(neu);
-      app.open(neu.id);
-    }
+    app.neueRechnung({ leise: true }); // ein leerer offener Entwurf reicht, sonst ein frischer (ohne Toast)
     persist(); // sofort, damit die Cloud-Brücke den frischen Entwurf schon beim ersten Abgleich sieht
     try {
       if (weg === 'rechnung') sessionStorage.removeItem(NEU_KEY);

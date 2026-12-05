@@ -5,8 +5,9 @@ import { api, ApiFehler } from './api.js';
 import { ich, backupSlot } from './navigation.js';
 import {
   planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
-  zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText,
+  zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText, ohneSchritteText,
 } from './dashboard-logik.js';
+import { zeigeEinrichtung } from './einrichtung-karte.js';
 
 const $ = (id) => document.getElementById(id);
 const PREISE_URL = 'https://saldwell.de/preise';
@@ -124,9 +125,10 @@ function zeigeSchritte(d, optionen) {
   const neu = !(Array.isArray(d?.letzte) && d.letzte.length);
   $('schritte-karte').hidden = !optionen.emailBestaetigt || (neu && !schritte.length);
   if (!schritte.length) {
-    liste.replaceChildren(el('li', { klasse: 'd-schritt d-schritt--fertig' }, [
-      el('span', { klasse: 'd-schritt-ikon' }, [ikon(IKONEN.fertig)]),
-      el('span', { klasse: 'd-schritt-text', text: 'Alles erledigt. Nichts wartet auf dich.' }),
+    const ueber = (Number(d?.kennzahlen?.ueberfaellig?.anzahl) || 0) > 0;
+    liste.replaceChildren(el('li', { klasse: ueber ? 'd-schritt' : 'd-schritt d-schritt--fertig' }, [
+      el('span', { klasse: ueber ? 'd-schritt-ikon d-schritt-ikon--ueberfaellig' : 'd-schritt-ikon' }, [ikon(ueber ? IKONEN.ueberfaellig : IKONEN.fertig)]),
+      el('span', { klasse: 'd-schritt-text', text: ohneSchritteText(d, optionen) }),
     ]));
     return;
   }
@@ -218,7 +220,7 @@ let optionen = { emailBestaetigt: true, nurLesen: false };
 async function ladeDashboard() {
   try {
     const d = await api('GET', '/api/dashboard');
-    $('d-satz').textContent = statusSatz(d);
+    $('d-satz').textContent = statusSatz(d, optionen);
     zeigeKennzahlen(d);
     zeigeSchritte(d, optionen);
     zeigeBackup(d, optionen.nurLesen);
@@ -242,11 +244,10 @@ function zeigeUnbestaetigt() {
   zeigeLetzte([]);
 }
 
-/** Einrichtungs-Karte des Onboardings (konto/js/einrichtung-karte.js), wenn vorhanden. */
+/** Einrichtungs-Karte des Onboardings (konto/js/einrichtung-karte.js). */
 async function zeigeEinrichtungKarte(konto) {
   try {
-    const m = await import('./einrichtung-karte.js');
-    await m.zeigeEinrichtung?.($('einrichtung'), konto);
+    await zeigeEinrichtung($('einrichtung'), konto);
   } catch { /* Karte ist optional */ }
 }
 
@@ -431,12 +432,13 @@ async function start() {
   // Steuerberater: Export ist der Hauptweg (schreibende Knöpfe blendet konto.css über data-schreibt aus)
   $('export-link').hidden = !nurLesen;
   optionen = { emailBestaetigt: Boolean(konto.user?.emailVerified), nurLesen };
-  $('inhalt').removeAttribute('aria-busy');
   zeigeEinrichtungKarte(konto);
 
-  if (!konto.user?.emailVerified) { zeigeUnbestaetigt(); return; }
-  $('umzug-karte').hidden = false;
+  if (!konto.user?.emailVerified) { zeigeUnbestaetigt(); $('inhalt').removeAttribute('aria-busy'); return; }
   await ladeDashboard();
+  $('inhalt').removeAttribute('aria-busy');
+  // Umzug erst nach den Zahlen: steht ganz unten und schiebt so nichts mehr
+  $('umzug-karte').hidden = false;
   // Von der Kundenseite („Kunden als CSV importieren“): Umzug gleich aufgeklappt zeigen
   if (location.hash === '#umzug-karte') {
     $('umzug-karte').open = true;
