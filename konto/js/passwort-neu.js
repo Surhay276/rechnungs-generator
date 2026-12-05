@@ -1,8 +1,9 @@
 // Neues Passwort: Token aus #token=…, sofort aus der Adresse entfernen, dann neues Passwort setzen.
-// Mit Stärke-Anzeige und Feld „Neues Passwort wiederholen“.
+// Mit Stärke-Anzeige und Feld „Neues Passwort wiederholen“. Link abgelaufen oder benutzt: gleich hier einen
+// neuen anfordern (POST /api/konto/passwort-vergessen, Antwort immer gleich), statt zurück an den Anfang.
 import { api } from './api.js';
 import {
-  beimAbsenden, allePasswortUmschalter, markiere, tokenAusHash, zeigeAnsicht, wiederholungBinden,
+  beimAbsenden, allePasswortUmschalter, markiere, tokenAusHash, zeigeAnsicht, wiederholungBinden, siehtAusWieEmail,
   PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
 import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
@@ -15,6 +16,22 @@ const passwort = document.getElementById('passwort');
 const passwort2 = document.getElementById('passwort2');
 
 const token = tokenAusHash();
+
+// ---------- Neuen Link anfordern (Fehleransicht) ----------
+const email = document.getElementById('email');
+email.addEventListener('input', () => markiere(email, false));
+beimAbsenden(document.getElementById('formular-neu'), document.getElementById('meldung-neu'), {
+  ladeText: 'Wird geschickt …',
+  pruefen() {
+    const ok = siehtAusWieEmail(email.value.trim());
+    markiere(email, !ok);
+    return ok ? '' : 'Bitte gib eine gültige E-Mail-Adresse ein.';
+  },
+  async senden() {
+    await api('POST', '/api/konto/passwort-vergessen', { email: email.value.trim() });
+    document.getElementById('neu-status').textContent = 'Wenn es ein Konto zu dieser Adresse gibt, ist der Link schon unterwegs. Er gilt eine Stunde.';
+  },
+});
 
 if (!token) {
   zeigeAnsicht(formAnsicht, fehlerAnsicht);

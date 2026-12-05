@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Änderung rückgängig machen · Saldwell</title>
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
+  <script type="module" src="/konto/js/sprache.js"></script>
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <script type="module" src="/konto/js/ikonen.js"></script>
+  <script type="module" src="/konto/js/email-zurueck.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
+        <span class="k-ikon-platz k-thema-mond" data-ikon="moon"></span>
+        <span class="k-ikon-platz k-thema-sonne" data-ikon="sun"></span>
+      </button>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="https://saldwell.com/">Zur Website</a>
+    </div>
+  </header>
+
+  <main class="k-haupt">
+    <section class="k-karte k-karte--erfolg" id="ansicht-frage" aria-labelledby="titel-frage">
+      <span class="k-symbol" aria-hidden="true"><span class="k-ikon-platz" data-ikon="alert"></span></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-frage">Das warst du nicht?</h1>
+        <p class="k-text">Dann setzen wir die E-Mail-Adresse deines Kontos auf diese Adresse zurück. Alle Geräte werden abgemeldet, danach legst du ein neues Passwort fest.</p>
+      </div>
+      <p class="k-meldung" id="meldung" aria-live="polite"></p>
+      <form class="k-formular" id="formular" novalidate>
+        <button type="submit" class="k-knopf k-knopf--block">Änderung rückgängig machen</button>
+      </form>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
+      <span class="k-symbol k-symbol--erfolg" aria-hidden="true"><span class="k-ikon-platz" data-ikon="check"></span></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-erfolg">Adresse zurückgesetzt</h1>
+        <p class="k-text">Dein Konto gehört wieder zu <strong id="alte-email"></strong>. Alle Geräte sind abgemeldet. Lege jetzt ein neues Passwort fest.</p>
+      </div>
+      <div class="k-aktionen">
+        <a class="k-knopf" id="weiter" href="/konto/passwort-vergessen.html">Neues Passwort festlegen</a>
+      </div>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-fehler" aria-labelledby="titel-fehler" hidden>
+      <span class="k-symbol k-symbol--fehler" aria-hidden="true"><span class="k-ikon-platz" data-ikon="alert"></span></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-fehler">Das hat nicht geklappt</h1>
+        <p class="k-text" id="fehler-text" role="alert">Der Link ist ungültig, abgelaufen oder wurde schon benutzt.</p>
+      </div>
+      <p class="k-klein">Brauchst du Hilfe? Antworte auf die Hinweis-Mail, wir kümmern uns.</p>
+      <div class="k-aktionen">
+        <a class="k-knopf" href="/konto/anmelden.html">Zur Anmeldung</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
+    <a href="/konto/kuendigen.html">Verträge hier kündigen</a>
+    <a href="/konto/widerrufen.html">Vertrag widerrufen</a>
+    <span class="k-fuss-slogan" lang="en">Make it easy, not hard.</span>
+  </footer>
+</body>
+</html>

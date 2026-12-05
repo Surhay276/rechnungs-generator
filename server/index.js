@@ -13,6 +13,7 @@ import { serienLauf } from './serien/index.js';
 import { mahnungenLauf } from './mahnung/index.js';
 import { testphaseLauf } from './abo/testphase.js';
 import { katalogBeimStart } from './abo/katalog-start.js';
+import { basiszinsHinweis } from './mahnung/zinsen.js';
 
 async function main() {
   ladeEnvDatei();
@@ -38,6 +39,10 @@ async function main() {
 
   const mailer = createMailer(process.env);
 
+  // Pflege: fehlt der Basiszinssatz für das laufende Halbjahr, rechnen Mahnungen mit dem letzten Wert weiter
+  const zinsHinweis = basiszinsHinweis();
+  if (zinsHinweis) console.warn(`Warnung: ${zinsHinweis}`);
+
   // Plus- und Pro-Funktionen: Erinnerungen, Mahnungen und wiederkehrende Rechnungen im Hintergrund (alle 15 Minuten,
   // nach Anfragen und per POST /api/intern/zeitplan mit ZEITPLAN_TOKEN). ZEITPLAN_AUS=1 schaltet ab.
   let zeitplan = null;
@@ -46,7 +51,7 @@ async function main() {
     zeitplan = erstelleZeitplan({
       pool: db.pool,
       jobs: [
-        { name: 'serien', lauf: (pool, ctx) => serienLauf(pool, { ...ctx, versenden }) },
+        { name: 'serien', lauf: (pool, ctx) => serienLauf(pool, { ...ctx, versenden, mailer, appOrigin: config.appOrigin }) },
         { name: 'erinnerungen', lauf: (pool, ctx) => erinnerungenLauf(pool, { ...ctx, mailer }) },
         { name: 'mahnungen', lauf: (pool, ctx) => mahnungenLauf(pool, { ...ctx, mailer }) },
         { name: 'testphase', lauf: (pool, ctx) => testphaseLauf(pool, { ...ctx, mailer, appOrigin: config.appOrigin }) },
@@ -55,7 +60,7 @@ async function main() {
   }
 
   const app = await buildApp({
-    production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin, archivSchutz,
+    production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin, zweitdomains: config.zweitdomains, archivSchutz,
     zeitplan, zeitplanToken: process.env.ZEITPLAN_TOKEN ?? '',
   });
   if (zeitplan) {

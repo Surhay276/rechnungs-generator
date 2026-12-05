@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BASISZINS, basiszinsAm, verzugszinsen, rundeBig, kundenart, verzugsbeginn, satzText, halbjahrBeginn, naechstesHalbjahr,
+  BASISZINS, basiszinsAm, basiszinsHinweis, verzugszinsen, rundeBig, kundenart, verzugsbeginn, satzText, halbjahrBeginn, naechstesHalbjahr,
   AUFSCHLAG_GESCHAEFT_BP, AUFSCHLAG_VERBRAUCHER_BP,
 } from '../mahnung/zinsen.js';
 
@@ -154,4 +154,19 @@ test('Satz als Text', () => {
   assert.equal(satzText(1052, 'en'), '10.52');
   assert.equal(satzText(812), '8,12');
   assert.equal(satzText(-88), '-0,88');
+});
+
+test('basiszinsHinweis: Text nur, wenn das laufende Halbjahr fehlt', () => {
+  const tabelle = [{ ab: '2026-01-01', bp: 127 }, { ab: '2026-07-01', bp: 152 }];
+  assert.equal(basiszinsHinweis(new Date('2026-12-31T12:00:00Z'), tabelle), null);
+  // 31.12. 23:30 UTC ist in Berlin schon der 1.1.
+  assert.match(basiszinsHinweis(new Date('2026-12-31T23:30:00Z'), tabelle), /ab 2027-01-01/);
+  assert.match(basiszinsHinweis(new Date('2027-03-01T12:00:00Z'), tabelle), /BASISZINS/);
+});
+
+test('Pflege-Hinweis: Basiszinssatz für heute (scheitert nicht)', (t) => {
+  const hinweis = basiszinsHinweis();
+  // Nur ein Hinweis in der Ausgabe: der Satz wird nie geraten, sondern nach der Bundesbank nachgetragen
+  if (hinweis) t.diagnostic(`HINWEIS: ${hinweis}`);
+  assert.ok(hinweis === null || typeof hinweis === 'string');
 });

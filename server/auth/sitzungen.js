@@ -4,6 +4,14 @@ import { neuerToken, sha256 } from '../lib/ids.js';
 export const SITZUNG_DAUER_MS = 30 * 24 * 60 * 60 * 1000; // 30 Tage, gleitend
 export const LAST_SEEN_INTERVALL_MS = 10 * 60 * 1000; // höchstens alle 10 Minuten schreiben
 
+/**
+ * users.pending_email nur, solange ein gültiger Link zur Änderung offen ist (sonst NULL). Das Aufräumen
+ * (aufraeumen.js) leert abgelaufene Werte nur alle paar Stunden. Ein Platzhalter: jetzt. Tabelle als u.
+ */
+export const PENDING_EMAIL_SQL = `CASE WHEN u.pending_email IS NOT NULL AND EXISTS (
+    SELECT 1 FROM email_tokens pt WHERE pt.user_id = u.id AND pt.purpose = 'email_change'
+       AND pt.used_at IS NULL AND pt.expires_at > ?) THEN u.pending_email END`;
+
 /** Legt eine Sitzung an und liefert den Token (nur für das Cookie). */
 export async function erstelleSitzung(db, userId, { ip, userAgent } = {}, jetzt = new Date()) {
   const token = neuerToken();
@@ -31,11 +39,11 @@ export async function ladeSitzung(db, token, jetzt = new Date()) {
   // Sitzung und Firmen gleichzeitig lesen (eine Wartezeit auf die Datenbank statt zwei, bei jeder API-Anfrage)
   const [[zeilen], firmen] = await Promise.all([
     db.query(
-      `SELECT s.expires_at, s.last_seen_at, s.active_company_id, u.id, u.email, u.name, u.pending_email, u.locale,
-              u.email_verified_at, u.deleted_at
+      `SELECT s.expires_at, s.last_seen_at, s.active_company_id, u.id, u.email, u.name, ${PENDING_EMAIL_SQL} AS pending_email,
+              u.locale, u.email_verified_at, u.deleted_at
          FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.id = ?`,
-      [hash],
+      [jetzt, hash],
     ),
     ladeFirmenZurSitzung(db, hash),
   ]);
@@ -120,7 +128,8 @@ export async function ladeKonto(db, user, aktiveFirmaId = null, vorgeladen = nul
 }
 
 async function ladeKontodaten(db, userId) {
-  const [zeilen] = await db.query('SELECT name, pending_email FROM users WHERE id = ?', [userId]);
+  const [zeilen] = await db.query(`SELECT u.name, ${PENDING_EMAIL_SQL} AS pending_email FROM users u WHERE u.id = ?`,
+    [new Date(), userId]);
   return zeilen[0] ?? {};
 }
 

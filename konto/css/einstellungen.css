@@ -308,3 +308,9 @@
 
 /* Code aus der E-Mail beim Konto löschen: große, gut lesbare Ziffern */
 .e-code { font-size: 20px; letter-spacing: .3em; font-variant-numeric: tabular-nums; max-width: 12ch; }
+
+/* Konto löschen blockiert durch Teammitglieder: Hinweis mit Knopf „Alle Personen entfernen“ */
+.e-blockiert { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.e-blockiert p { margin: 0; }
+.e-alle-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.e-alle-liste:empty { display: none; }

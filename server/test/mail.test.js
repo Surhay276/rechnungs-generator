@@ -161,3 +161,29 @@ test('mailKonfig: Port 465 secure, 587 STARTTLS, Passwort ohne Standard', () => 
   assert.equal(mailKonfig({ SMTP_SECURE: 'false' }).secure, false);
   assert.throws(() => mailKonfig({ SMTP_PORT: 'abc' }));
 });
+
+test('Neue Vorlagen (BPMN S02/S19/S20): Löschhinweis, „Das war ich nicht“, Abschluss nach dem Löschen', async () => {
+  const V = await import('../mail/vorlagen.js');
+  const texte = {
+    de: /Ohne Bestätigung löschen wir das Konto nach 7 Tagen\./,
+    en: /we delete the account after 7 days\./,
+    tr: /7 gün sonra sileriz\./,
+  };
+  for (const [locale, muster] of Object.entries(texte)) assert.match(bestaetigungsMail({ locale, link: LINK }).text, muster);
+  const ZURUECK = 'https://test.saldwell.com/konto/email-zurueck.html#token=abc';
+  for (const locale of ['de', 'en', 'tr']) {
+    const z = V.emailGeaendertMail({ locale, link: ZURUECK });
+    assert.ok(z.text.includes(ZURUECK) && z.html.includes(`href="${ZURUECK}"`), locale);
+    // Ohne Link bleibt der reine Hinweis
+    assert.ok(!/https?:/.test(V.emailGeaendertMail({ locale }).text), locale);
+    for (const modus of ['geloescht', 'geschlossen']) {
+      const m = V.kontoGeloeschtMail({ locale, modus });
+      assert.ok(m.subject && !/https?:\/\//.test(m.text), `${locale}/${modus}`);
+      assert.match(m.html, new RegExp(`<html lang="${locale}">`));
+      for (const teil of [m.subject, m.text]) assert.ok(!/[–—]/.test(teil), 'keine Gedankenstriche');
+    }
+  }
+  assert.match(V.emailGeaendertMail({ locale: 'de', link: ZURUECK }).html, />Das war ich nicht</);
+  assert.equal(V.kontoGeloeschtMail({ locale: 'de', modus: 'geschlossen' }).subject, 'Dein Saldwell-Zugang wurde gelöscht');
+  assert.equal(V.kontoGeloeschtMail({ locale: 'de' }).subject, 'Dein Saldwell-Konto wurde gelöscht');
+});

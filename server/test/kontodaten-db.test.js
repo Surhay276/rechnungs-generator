@@ -221,7 +221,8 @@ dbTest('Passwort ändern: Fehlerfälle, andere Sitzungen enden, aktuelle bleibt,
   const [[log]] = await pool.query(
     "SELECT details FROM audit_log WHERE user_id = ? AND action = 'konto.passwort_geaendert'", [k.userId]);
   const details = typeof log.details === 'string' ? JSON.parse(log.details) : log.details;
-  assert.equal(details.sitzungenBeendet, 1);
+  // Beendet: die zweite Anmeldung und die Sitzung aus dem Bestätigungslink (konto() meldet sich danach neu an)
+  assert.equal(details.sitzungenBeendet, 2);
 });
 
 dbTest('Passwort ändern: Drosselung pro Person', async (t) => {
@@ -363,4 +364,85 @@ dbTest('Datenexport enthält name und emailAusstehend', async (t) => {
   const daten = await sammleDaten(pool, k.userId);
   assert.equal(daten.konto.name, 'Grace Hopper');
   assert.equal(daten.konto.emailAusstehend, neu);
+});
+
+/** E-Mail ändern und bestätigen; liefert den „Das war ich nicht“-Token aus der Mail an die alte Adresse. */
+async function emailTauschen(h, k, neu) {
+  assert.equal((await h.anfrage('POST', '/api/konto/email', { email: neu, passwort: PW }, k.cookie)).statusCode, 200);
+  await h.app.kontoMailsAbwarten();
+  const b = await h.anfrage('POST', '/api/konto/email-bestaetigen', { token: tokenAus(h.mailer.outbox.findLast((m) => m.to === neu)) });
+  assert.equal(b.statusCode, 200);
+  await h.app.kontoMailsAbwarten();
+  const hinweis = h.mailer.outbox.findLast((m) => m.to === k.email);
+  assert.equal(hinweis.subject, 'Deine E-Mail-Adresse wurde geändert');
+  assert.match(hinweis.text, new RegExp(`${ORIGIN}/konto/email-zurueck\\.html#token=`));
+  assert.match(hinweis.html, />Das war ich nicht</);
+  return tokenAus(hinweis);
+}
+
+dbTest('Das war ich nicht: alte Adresse zurück, alle Sitzungen weg, Passwort unbrauchbar, Reset-Token, nur einmal', async (t) => {
+  const h = await neueApp(t);
+  const k = await konto(h);
+  const neu = neueEmail();
+  const zurueck = await emailTauschen(h, k, neu);
+  const [[tok]] = await pool.query(
+    "SELECT expires_at, old_email FROM email_tokens WHERE token_hash = ? AND purpose = 'email_revert'", [sha256(zurueck)]);
+  assert.equal(tok.old_email, k.email);
+  const tage = (new Date(tok.expires_at).getTime() - Date.now()) / 86_400_000;
+  assert.ok(tage > 6.99 && tage <= 7);
+  // Angreifer hat eine neue Sitzung mit der neuen Adresse
+  const angreifer = await anmelden(h, neu, PW);
+
+  const r = await h.anfrage('POST', '/api/konto/email-zuruecksetzen', { token: zurueck });
+  assert.equal(r.statusCode, 200, r.body);
+  const body = r.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.email, k.email);
+  assert.match(body.resetToken, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(r.headers['set-cookie'], undefined); // keine Sitzung
+  // Alle Sitzungen beendet, altes Passwort gilt nicht mehr (weder alte noch neue Adresse)
+  assert.equal((await h.anfrage('GET', '/api/konto/ich', undefined, k.cookie)).statusCode, 401);
+  assert.equal((await h.anfrage('GET', '/api/konto/ich', undefined, angreifer.cookie)).statusCode, 401);
+  assert.equal((await h.anfrage('POST', '/api/konto/anmelden', { email: k.email, passwort: PW })).statusCode, 401);
+  assert.equal((await h.anfrage('POST', '/api/konto/anmelden', { email: neu, passwort: PW })).statusCode, 401);
+  // Nur einmal
+  assert.equal((await h.anfrage('POST', '/api/konto/email-zuruecksetzen', { token: zurueck })).json().code, 'invalid_token');
+  // Mit dem Reset-Token: neues Passwort, angemeldet mit der alten Adresse
+  const pn = await h.anfrage('POST', '/api/konto/passwort-neu', { token: body.resetToken, passwort: PW2 });
+  assert.equal(pn.statusCode, 200);
+  assert.equal(pn.json().user.email, k.email);
+  await anmelden(h, k.email, PW2);
+  assert.ok((await aktionen(k.userId)).includes('konto.email_zurueckgesetzt'));
+});
+
+dbTest('Das war ich nicht: abgelaufen, unbekannt, falsche Form, alte Adresse inzwischen vergeben', async (t) => {
+  const h = await neueApp(t);
+  const k = await konto(h);
+  const zurueck = await emailTauschen(h, k, neueEmail());
+  for (const token of ['kurz', 'b'.repeat(43)]) {
+    assert.equal((await h.anfrage('POST', '/api/konto/email-zuruecksetzen', { token })).json().code, 'invalid_token');
+  }
+  // Alte Adresse gehört inzwischen einem anderen Konto: 409, nichts geändert
+  const anderer = await h.anfrage('POST', '/api/konto/registrieren', { email: k.email, passwort: PW, zustimmung: true, datenschutz: true });
+  assert.equal(anderer.statusCode, 201);
+  const vergeben = await h.anfrage('POST', '/api/konto/email-zuruecksetzen', { token: zurueck });
+  assert.equal(vergeben.statusCode, 409);
+  assert.equal(vergeben.json().code, 'email_taken');
+  // Abgelaufen
+  await pool.query('UPDATE email_tokens SET expires_at = ? WHERE token_hash = ?', [new Date(Date.now() - 1000), sha256(zurueck)]);
+  await pool.query('DELETE FROM users WHERE email = ? AND id <> ?', [k.email, k.userId]).catch(() => {});
+  assert.equal((await h.anfrage('POST', '/api/konto/email-zuruecksetzen', { token: zurueck })).json().code, 'invalid_token');
+});
+
+dbTest('Abgelaufener Link zur E-Mail-Änderung: ich zeigt keine ausstehende Adresse mehr', async (t) => {
+  const h = await neueApp(t);
+  const k = await konto(h);
+  const neu = neueEmail();
+  assert.equal((await h.anfrage('POST', '/api/konto/email', { email: neu, passwort: PW }, k.cookie)).statusCode, 200);
+  assert.equal((await h.anfrage('GET', '/api/konto/ich', undefined, k.cookie)).json().user.emailAusstehend, neu);
+  await pool.query("UPDATE email_tokens SET expires_at = ? WHERE user_id = ? AND purpose = 'email_change'",
+    [new Date(Date.now() - 1000), k.userId]);
+  assert.equal((await h.anfrage('GET', '/api/konto/ich', undefined, k.cookie)).json().user.emailAusstehend, null);
+  const profil = await h.anfrage('PUT', '/api/konto/profil', { name: 'Ada' }, k.cookie);
+  assert.equal(profil.json().user.emailAusstehend, null);
 });

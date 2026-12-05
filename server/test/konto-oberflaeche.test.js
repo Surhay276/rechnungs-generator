@@ -432,18 +432,66 @@ test('Registrierung: schickt zustimmung:true und weiter, 409 email_taken führt 
   assert.match(js, /seite: '\/konto\/passwort-vergessen\.html'/);
 });
 
-test('Bestätigen: keine Sitzung mehr, sondern zur Anmeldung (Knopf und automatisch)', () => {
+test('Bestätigen: meldet direkt an, schon bestätigt zur Anmeldung, Fehler mit neuem Link', () => {
   const html = lies(join(KONTO, 'bestaetigen.html'));
   assert.match(html, /<h1 class="k-titel" id="titel-erfolg">E-Mail bestätigt<\/h1>/);
-  assert.match(html, /Melde dich jetzt an\./);
-  assert.match(html, /id="erfolg-anmelden" href="\/konto\/anmelden\.html\?bestaetigt=1">Zur Anmeldung</);
-  assert.doesNotMatch(html, /Du bist angemeldet/);
+  assert.match(html, /Du bist angemeldet\. Gleich geht es weiter\./);
+  assert.match(html, /id="erfolg-weiter" href="\/konto\/">Weiter zu meinem Konto</);
+  // Schon bestätigt: Knopf zur Anmeldung
+  assert.match(html, /id="ansicht-schon"[\s\S]*Schon bestätigt[\s\S]*id="schon-anmelden" href="\/konto\/anmelden\.html\?bestaetigt=1">Zur Anmeldung</);
+  // Link abgelaufen oder ungültig: neuen Link direkt hier anfordern, Statuszeile mit reserviertem Platz
+  assert.match(html, /id="ansicht-fehler"[\s\S]*<form class="k-formular" id="formular" novalidate>[\s\S]*type="email"[\s\S]*Neuen Link senden/);
+  assert.match(html, /class="k-klein k-status-platz" id="gesendet" role="status"/);
   assert.doesNotMatch(html, /passwort-vergessen/);
   const js = lies(join(KONTO, 'js', 'bestaetigen.js'));
   assert.ok(js.indexOf("get('weiter')") < js.indexOf('const token = tokenAusHash()'), 'weiter vor dem Entfernen des Fragments lesen');
+  assert.ok(js.indexOf('merkeAus(teile)') < js.indexOf('const token = tokenAusHash()'), 'Merker vor dem Entfernen des Fragments lesen');
+  assert.match(js, /if \(!antwort\?\.angemeldet\)/);
   assert.match(js, /anmeldeAdresse\(\{ email: antwort\?\.email \?\? '', weiter, bestaetigt: true \}\)/);
+  assert.match(js, /const ziel = sicheresZiel\(weiter\);/);
   assert.match(js, /setTimeout\(\(\) => location\.replace\(ziel\), AUTOMATISCH_MS\)/);
-  assert.match(js, /const AUTOMATISCH_MS = 2500;/);
+  assert.match(js, /api\('POST', '\/api\/konto\/bestaetigung-anfordern', body\)/);
+});
+
+test('Registrierung: Postfach-Ansicht nennt die Löschung nach 7 Tagen, Website-Merker gehen mit', () => {
+  const html = lies(join(KONTO, 'registrieren.html'));
+  assert.match(html, /id="ansicht-erfolg"[\s\S]*Ohne Bestätigung löschen wir das Konto nach 7 Tagen\./);
+  const js = lies(join(KONTO, 'js', 'registrieren.js'));
+  assert.match(js, /merkeAus\(params\);/);
+  assert.match(js, /if \(plan\) body\.plan = plan;/);
+  assert.match(js, /if \(von\) body\.von = von;/);
+  assert.match(js, /locale: aktuelleSprache\(\)/);
+});
+
+test('Neues Passwort: abgelaufener Link fordert direkt einen neuen an', () => {
+  const html = lies(join(KONTO, 'passwort-neu.html'));
+  assert.match(html, /id="ansicht-fehler"[\s\S]*id="formular-neu"[\s\S]*type="email"[\s\S]*Neuen Link anfordern<\/button>/);
+  assert.match(html, /class="k-klein k-status-platz" id="neu-status"/);
+  const js = lies(join(KONTO, 'js', 'passwort-neu.js'));
+  assert.match(js, /api\('POST', '\/api\/konto\/passwort-vergessen', \{ email: email\.value\.trim\(\) \}\)/);
+});
+
+test('Das war ich nicht: eigene Seite, erst nach Klick, dann zu „Neues Passwort“', () => {
+  const html = lies(join(KONTO, 'email-zurueck.html'));
+  assert.match(html, /src="\/konto\/js\/email-zurueck\.js"/);
+  assert.match(html, /src="\/konto\/js\/sprache\.js"/);
+  assert.match(html, /Änderung rückgängig machen<\/button>/);
+  assert.doesNotMatch(html, /\son[a-z]+=/i);
+  const js = lies(join(KONTO, 'js', 'email-zurueck.js'));
+  assert.match(js, /const token = tokenAusHash\(\);/);
+  // Erst beim Absenden (Klick) an den Server, nicht beim Laden
+  assert.match(js, /beimAbsenden\([\s\S]*api\('POST', '\/api\/konto\/email-zuruecksetzen', \{ token \}\)/);
+  assert.match(js, /\/konto\/passwort-neu\.html#token=\$\{antwort\.resetToken\}/);
+  assert.doesNotMatch(js, /innerHTML/);
+});
+
+test('Sprache aus ?lang=: merken, aus der Adresse entfernen, Unbekanntes ignorieren', () => {
+  const js = lies(join(KONTO, 'js', 'sprache.js'));
+  assert.match(js, /function langAusAdresse\(\)/);
+  assert.match(js, /istSprache\(wert\) \? wert : null/);
+  assert.match(js, /url\.searchParams\.delete\('lang'\)/);
+  assert.match(js, /history\.replaceState\(/);
+  assert.match(js, /let sprache = langAusAdresse\(\) \?\? lies\(\);/);
 });
 
 test('Anmelden: E-Mail aus der Adresse, ruhige Erfolgszeile, Link zur Registrierung', () => {

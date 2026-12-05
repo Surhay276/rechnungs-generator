@@ -118,6 +118,8 @@ function aktionen(r) {
   }
   liste.push({ text: 'Verlauf', los: () => oeffneDetail(r), ikon: 'clock', trenner: liste.length > 0 });
   liste.push({ text: 'Rechnung öffnen', href: PFADE.editor(r.clientId), ikon: 'file-text' });
+  // Stornieren: öffnet den Editor, die Brücke startet dort den Storno der App (Stornoentwurf mit neuer Nummer)
+  if (r.status !== 'storniert' && r.art !== 'storno') liste.push({ text: 'Stornieren', href: PFADE.storno(r.clientId), schreibt: true, ikon: 'rotate-ccw' });
   // Diese Rechnung als Vorlage einer wiederkehrenden Rechnung (konto/serien.html?vorlage=…)
   if (r.status !== 'storniert') liste.push({ text: 'Als wiederkehrende Rechnung', href: `/konto/serien.html?vorlage=${encodeURIComponent(r.clientId)}`, schreibt: true, ikon: 'repeat' });
   if (offen) {

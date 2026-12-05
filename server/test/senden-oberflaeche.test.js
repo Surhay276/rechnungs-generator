@@ -94,8 +94,11 @@ test('sendenUrl und rueckZiel: nur eigene Konto-Pfade, Standard ist die Rechnung
     assert.equal(S.rueckZiel(boese), '/konto/rechnungen.html', String(boese));
   }
   assert.equal(S.rueckZiel('/konto/'), '/konto/');
-  assert.deepEqual(S.leseAdresse('?id=r3&zurueck=%2Fkonto%2F'), { id: 'r3', zurueck: '/konto/' });
-  assert.deepEqual(S.leseAdresse(''), { id: '', zurueck: '/konto/rechnungen.html' });
+  assert.deepEqual(S.leseAdresse('?id=r3&zurueck=%2Fkonto%2F'), { id: 'r3', zurueck: '/konto/', frisch: false });
+  assert.deepEqual(S.leseAdresse(''), { id: '', zurueck: '/konto/rechnungen.html', frisch: false });
+  // frisch=1: direkt nach dem Abschluss im Editor (bruecke-abschluss.js)
+  assert.equal(S.leseAdresse('?id=r3&frisch=1').frisch, true);
+  assert.equal(S.leseAdresse('?id=r3&frisch=ja').frisch, false);
   assert.equal(S.leseAdresse(`?id=${'x'.repeat(101)}`).id, '');
 });
 

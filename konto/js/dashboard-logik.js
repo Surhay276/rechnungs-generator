@@ -128,6 +128,13 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
       ? { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} ${s.ueberfaellig === 1 ? 'ist' : 'sind'} überfällig`, link: 'Überfällige ansehen', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: false }
       : { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} überfällig`, link: 'Erinnern', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: true });
   }
+  if (s.serienFehler > 0) {
+    // Eine Serie lief nicht wie geplant (Entwurf statt Abschluss, Versand, Grenze): der Inhaber bekommt dazu eine Mail
+    liste.push({ key: 'serien', text: s.serienFehler === 1 ? 'Eine wiederkehrende Rechnung braucht dich' : `${zahl(s.serienFehler)} wiederkehrende Rechnungen brauchen dich`, link: 'Ansehen', href: '/konto/serien.html', schreibt: true });
+  }
+  if (s.erinnerungenAus === true) {
+    liste.push({ key: 'erinnerungen', text: 'Automatische Zahlungserinnerungen einschalten', link: 'Einschalten', href: '/konto/einstellungen.html#erinnerungen', schreibt: true });
+  }
   if (s.ungesendet > 0) {
     // Genau eine: gleich auf die Sende-Seite (zurück zur Übersicht); mehrere: Liste, dort hat jede Zeile ihren Sende-Knopf
     const eine = s.ungesendet === 1 ? ungesendeteRechnung(d) : null;

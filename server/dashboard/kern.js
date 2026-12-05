@@ -4,7 +4,8 @@
 // Spalte due_date, wird sie aus den Daten berechnet (wie in zahlung/kern.js), aber nicht nachgetragen.
 // Geld nur in Cent (ganze Zahlen), je Währung getrennt summiert.
 import { berlinerMonat } from '../daten/grenze.js';
-import { berlinerTag, faelligkeit, hatZahlstatus } from '../zahlung/faelligkeit.js';
+import { berlinerTag, erinnerungenLesen, faelligkeit, hatZahlstatus } from '../zahlung/faelligkeit.js';
+import { erlaubt } from '../plus/tarif.js';
 import { eintrag, rechnungsWerte } from '../zahlung/kern.js';
 import { iso } from '../daten/repo.js';
 
@@ -94,6 +95,22 @@ export function kennzahlenBerechnen(status, zahlungen, monat) {
     kennzahlen: { offen, ueberfaellig, bezahltMonat },
     schritte: { ungesendet, ueberfaellig: ueberfaellig.anzahl },
   };
+}
+
+/**
+ * Hinweis „Automatische Zahlungserinnerungen einschalten“: nur, wenn der Tarif Erinnerungen hat, sie aus sind
+ * und mindestens eine überfällige Rechnung über Saldwell versendet wurde (sent_at, server/versand). Nur dann
+ * kennt Saldwell die Empfängeradresse für die Erinnerung. Der Standard bleibt aus (Produktentscheidung).
+ * @param {Map<string, { z, e }>} status aus zahlstatusJeRechnung
+ * @param {{ plan?: string, plusSettings?: object }} firma
+ */
+export function erinnerungVorschlagen(status, firma) {
+  if (!erlaubt(firma?.plan ?? 'free', 'erinnerungen')) return false;
+  if (erinnerungenLesen(firma?.plusSettings).aktiv) return false;
+  for (const { z, e } of status.values()) {
+    if (e.zahlstatus === 'ueberfaellig' && z.sent_at) return true;
+  }
+  return false;
 }
 
 /**

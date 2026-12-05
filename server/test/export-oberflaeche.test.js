@@ -96,19 +96,19 @@ test('export.html: Zeitraum, Vorschau, Export-Knopf, DATEV-Daten im Dialog, letz
   assert.match(DATEV, /class="r-info" aria-label="Info: Kontenrahmen" data-tip="[^"]+"><span class="k-ikon-platz" data-ikon="info"><\/span>/);
 });
 
-test('Rolle accountant: Einstellungen nur lesen, Export bleibt', () => {
-  assert.match(DATEV, /id="ein-knopf" data-schreibt/);
-  assert.match(DATEV, /<div class="dv-leiste" data-schreibt>/, 'ganze Aktionsleiste weg für Steuerberater');
+test('Rolle accountant: nur Berater- und Mandantennummer eintragen, Rest lesen, Export bleibt', () => {
+  // Speichern bleibt für den Steuerberater sichtbar: er trägt die zwei Nummern selbst ein (PUT /api/datev/nummern)
+  assert.doesNotMatch(DATEV, /id="ein-knopf"[^>]*data-schreibt/);
+  assert.doesNotMatch(DATEV, /<div class="dv-leiste"[^>]*data-schreibt/);
   assert.doesNotMatch(HTML, /id="export-laden"[^>]*data-schreibt/, 'Export darf der Steuerberater');
   assert.doesNotMatch(HTML, /id="ein-oeffnen"[^>]*data-schreibt/, 'Ansehen darf der Steuerberater');
   assert.match(jsText('export.js'), /nurLesen\(ich\)/);
   const js = jsText('datev.js');
   assert.match(js, /nurLesen\(ich\)/);
-  assert.match(js, /feld\.disabled = zustand\.nurLesen/);
-  assert.match(js, /if \(zustand\.nurLesen\) return;/);
+  assert.match(js, /feld\.disabled = zustand\.nurLesen && !NUMMERN\.includes\(feld\.id\)/);
+  assert.match(js, /PFADE\.nummern, nummernKoerper/);
 });
 
-// ---------- DATEV-Daten als eigene Seite ----------
 test('datev.html: CSP, Konto-Seite mit Navigation, nur Modul-Skripte im head, kein Pop-up', () => {
   assert.equal(cspMeta(DATEV), cspMeta(lies(join(WEB, 'index.html'))));
   assert.match(DATEV, /<html lang="de">/);

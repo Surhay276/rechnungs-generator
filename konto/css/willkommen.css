@@ -61,6 +61,7 @@
 .wk-weg-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wk-weg-text strong { font-size: 15px; font-weight: 600; color: var(--text); }
 .wk-weg-text span { font-size: 14px; color: var(--text-3); }
+.wk-umzug { margin: 0; color: var(--text-2); }
 .wk-start-aktionen { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
 .wk-start-aktionen .wk-textknopf { align-self: center; text-decoration: none; }
 .wk-start-aktionen .k-knopf[hidden] { display: none; }
@@ -231,6 +232,8 @@
 .ei-ausblenden .k-ikon { width: 18px; height: 18px; }
 .ei-ausblenden:focus-visible { outline: none; box-shadow: var(--wk-ring); }
 @media (pointer: coarse), (max-width: 899.98px) { .ei-ausblenden { width: 44px; min-height: 44px; margin-right: -10px; } }
+.ei-umzug { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: var(--text-sm, 14px); }
+.ei-umzug-ikon { width: 16px; height: 16px; flex: none; }
 .ei-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ei-punkt { display: flex; align-items: center; min-height: 48px; }
 .ei-punkt + .ei-punkt--erledigt { border-top: 1px solid var(--border); }

@@ -92,8 +92,8 @@ dbTest('sevdesk-CSV: Vorschau schreibt nichts, Import legt alle 6 Kunden an, zwe
   const vorschau = await csvSenden(kopf, 'sevdesk-kontakte.csv', true);
   assert.equal(vorschau.statusCode, 200, vorschau.body);
   assert.deepEqual({ ...vorschau.json(), kunden: undefined }, {
-    vorschau: true, format: 'sevdesk', zeilen: 6, neu: 6, vorhanden: 0, kunden: undefined, fehler: [],
-    plan: 'free', grenzeUeberschritten: false, grenze: 200, anzahl: 0,
+    vorschau: true, format: 'sevdesk', zeilen: 6, neu: 6, vorhanden: 0, ausgelassen: 0, kunden: undefined, fehler: [],
+    plan: 'free', teil: false, grenzeUeberschritten: false, grenze: 200, anzahl: 0, frei: 200, gewuenscht: 6,
   });
   assert.equal(vorschau.json().kunden.length, 6);
   assert.equal(await anzahl('customers', companyId), 0);
@@ -169,16 +169,18 @@ dbTest('Sicherung: Entwurf + erstellte Rechnung + Kunden + Einstellungen; zweite
   assert.equal(vorschau.statusCode, 200, vorschau.body);
   assert.deepEqual(vorschau.json(), {
     vorschau: true,
-    rechnungen: { neu: 2, vorhanden: 0, entwuerfe: 1, erstellt: 1 },
-    kunden: { neu: 2, vorhanden: 0 },
+    rechnungen: { neu: 2, vorhanden: 0, entwuerfe: 1, erstellt: 1, ausgelassen: 0, doppelt: 0 },
+    kunden: { neu: 2, vorhanden: 0, ausgelassen: 0 },
     einstellungen: 'uebernommen',
     originaleUebersprungen: 1,
+    doppelteNummern: [],
     fehler: [],
     plan: 'free',
+    teil: false,
     grenzeUeberschritten: false,
     grenze: {
-      rechnungen: { anzahl: 0, grenze: 100, ueberschritten: false },
-      kunden: { anzahl: 0, grenze: 200, ueberschritten: false },
+      rechnungen: { anzahl: 0, grenze: 100, ueberschritten: false, frei: 100, gewuenscht: 2 },
+      kunden: { anzahl: 0, grenze: 200, ueberschritten: false, frei: 200, gewuenscht: 2 },
     },
   });
   assert.equal(await anzahl('invoices', companyId), 0);
@@ -186,8 +188,8 @@ dbTest('Sicherung: Entwurf + erstellte Rechnung + Kunden + Einstellungen; zweite
 
   const r = await app.inject({ method: 'POST', url: '/api/import/sicherung', headers: kopf, payload: sicherung });
   assert.equal(r.statusCode, 200, r.body);
-  assert.deepEqual(r.json().rechnungen, { neu: 2, vorhanden: 0, entwuerfe: 1, erstellt: 1 });
-  assert.deepEqual(r.json().kunden, { neu: 2, vorhanden: 0 });
+  assert.deepEqual(r.json().rechnungen, { neu: 2, vorhanden: 0, entwuerfe: 1, erstellt: 1, ausgelassen: 0, doppelt: 0 });
+  assert.deepEqual(r.json().kunden, { neu: 2, vorhanden: 0, ausgelassen: 0 });
   assert.equal(r.json().einstellungen, 'uebernommen');
 
   const [rech] = await pool.query(
@@ -219,8 +221,8 @@ dbTest('Sicherung: Entwurf + erstellte Rechnung + Kunden + Einstellungen; zweite
   await pool.query("UPDATE invoices SET data = JSON_SET(data, '$.note', 'lokal geändert') WHERE company_id = ? AND status = 'entwurf'", [companyId]);
   const zweiter = await app.inject({ method: 'POST', url: '/api/import/sicherung', headers: kopf, payload: sicherung });
   assert.equal(zweiter.statusCode, 200, zweiter.body);
-  assert.deepEqual(zweiter.json().rechnungen, { neu: 0, vorhanden: 2, entwuerfe: 0, erstellt: 0 });
-  assert.deepEqual(zweiter.json().kunden, { neu: 0, vorhanden: 2 });
+  assert.deepEqual(zweiter.json().rechnungen, { neu: 0, vorhanden: 2, entwuerfe: 0, erstellt: 0, ausgelassen: 0, doppelt: 0 });
+  assert.deepEqual(zweiter.json().kunden, { neu: 0, vorhanden: 2, ausgelassen: 0 });
   assert.equal(zweiter.json().einstellungen, 'behalten');
   const [[n]] = await pool.query("SELECT JSON_UNQUOTE(JSON_EXTRACT(data, '$.note')) AS note FROM invoices WHERE company_id = ? AND status = 'entwurf'", [companyId]);
   assert.equal(n.note, 'lokal geändert');
@@ -303,7 +305,7 @@ dbTest('Grenze: Free-Firma mit 101 Rechnungen in der Sicherung: Vorschau meldet 
   const vorschau = await sicherungSenden(kopf, sicherung, true);
   assert.equal(vorschau.statusCode, 200, vorschau.body);
   assert.equal(vorschau.json().grenzeUeberschritten, true);
-  assert.deepEqual(vorschau.json().grenze.rechnungen, { anzahl: 0, grenze: 100, ueberschritten: true });
+  assert.deepEqual(vorschau.json().grenze.rechnungen, { anzahl: 0, grenze: 100, ueberschritten: true, frei: 100, gewuenscht: 101 });
   assert.equal(vorschau.json().grenze.kunden.ueberschritten, false);
 
   const r = await sicherungSenden(kopf, sicherung);

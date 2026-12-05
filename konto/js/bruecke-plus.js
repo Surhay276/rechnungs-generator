@@ -241,7 +241,7 @@ const plusLink = (err) => {
 // ---------- Kurze Meldung ----------
 let meldungEl = null;
 let meldungTimer;
-function zeigeMeldung(text, link = null, dauer = 7000) {
+export function zeigeMeldung(text, link = null, dauer = 7000) {
   if (!meldungEl) {
     meldungEl = el('div', { klasse: 'sw-meldung', role: 'status', 'aria-live': 'polite' });
     document.body.append(meldungEl);

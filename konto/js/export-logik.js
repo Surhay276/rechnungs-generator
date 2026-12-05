@@ -10,6 +10,8 @@ const q = (v) => encodeURIComponent(String(v ?? ''));
 export const PFADE = Object.freeze({
   ich: '/api/konto/ich',
   einstellungen: '/api/datev/einstellungen',
+  // Nur Berater- und Mandantennummer: auch für den Steuerberater (server/datev/index.js)
+  nummern: '/api/datev/nummern',
   vorschau: (von, bis) => `/api/datev/vorschau?von=${q(von)}&bis=${q(bis)}`,
   export: (von, bis) => `/api/datev/export?von=${q(von)}&bis=${q(bis)}`,
   exporte: '/api/datev/exporte',
@@ -252,3 +254,9 @@ export function exportFehlerArt(err) {
 }
 
 export { datumText };
+
+/** Körper für PUT /api/datev/nummern (Steuerberater): nur die zwei Nummern. */
+export function nummernKoerper(e) {
+  const zahl = (v) => { const z = nurZiffern(v); return z ? Number(z) : null; };
+  return { beraternummer: zahl(e.beraternummer), mandantennummer: zahl(e.mandantennummer) };
+}

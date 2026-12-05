@@ -6,6 +6,7 @@
 // Fertig oder ausgeblendet: container.hidden = true. Ausgabe nur über textContent.
 import { api } from './api.js';
 import { ikon } from './ikonen.js';
+import { kommtAusUmzug, UMZUG_ZIEL } from './umzug-herkunft.js';
 
 const TEXTE = Object.freeze({
   titel: 'Einrichtung',
@@ -15,6 +16,7 @@ const TEXTE = Object.freeze({
   erledigt: (n) => `${n} erledigt`,
   optional: 'optional',
   fortschritt: (erledigt, gesamt) => `${erledigt} von ${gesamt} erledigt`,
+  umzug: 'Daten aus der alten Saldwell-App mitbringen',
   schritte: Object.freeze({
     firma: 'Deine Firmendaten',
     bezahlung: 'Bankverbindung',
@@ -33,6 +35,9 @@ const CSS = '/konto/css/willkommen.css';
 // localStorage statt sessionStorage, damit auch der erste Aufruf einer neuen Sitzung ruhig bleibt.
 const AUS_KEY = 'saldwell:einrichtung:aus';
 const STANDARD_SCHRITTE = Object.freeze(['firma', 'bezahlung', 'erste-rechnung']);
+// Von der Umzugsseite gekommen: Weg zu „Daten mitbringen“ als Fußzeile der Karte, bis eine Sicherung
+// übernommen wurde. Einmal beim Laden gelesen, damit Platzhalter und Karte gleich hoch sind.
+const MIT_UMZUG = kommtAusUmzug();
 // Die Wahl „Daten übernehmen“ zeigt die Karte nicht: sie ist nur eine Frage, keine Aufgabe
 const NICHT_ZEIGEN = new Set(['uebernahme']);
 
@@ -137,6 +142,9 @@ function karte(stand, beimAusblenden) {
       knopf,
     ]),
     el('ol', { klasse: 'ei-liste' }, [...offen.map(punkt), erledigt ? erledigtZeile(erledigt) : null]),
+    MIT_UMZUG ? el('a', { klasse: 'ei-umzug k-link', href: UMZUG_ZIEL }, [
+      ikon('upload', 'k-ikon ei-umzug-ikon'), el('span', { text: TEXTE.umzug }),
+    ]) : null,
   ]);
   // Ring füllt sich nach dem Einfügen weich auf den neuen Wert (Übergang nur ohne reduzierte Bewegung, willkommen.css)
   const ziel = RING_U * (1 - (gesamt ? erledigt / gesamt : 0));

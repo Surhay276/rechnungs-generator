@@ -90,6 +90,21 @@ export function basiszinsAm(tag, tabelle = BASISZINS) {
   return { bp: treffer.bp, fehlt: treffer === letzte && halbjahrBeginn(tag) > letzte.ab };
 }
 
+/** Heutiger Tag in Berlin als 'YYYY-MM-DD'. */
+const berlinHeute = (jetzt) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(jetzt);
+
+/**
+ * Pflege-Hinweis für den Basiszinssatz: Text, wenn für das laufende Halbjahr (Berlin) keine Zeile in BASISZINS
+ * steht, sonst null. Der Server schreibt ihn beim Start ins Log (server/index.js), der Test meldet ihn,
+ * ohne zu scheitern. Werte nie raten: nur aus der Veröffentlichung der Bundesbank nachtragen.
+ */
+export function basiszinsHinweis(jetzt = new Date(), tabelle = BASISZINS) {
+  const heute = berlinHeute(jetzt);
+  if (!basiszinsAm(heute, tabelle).fehlt) return null;
+  return `Basiszinssatz fehlt für das Halbjahr ab ${halbjahrBeginn(heute)}: bitte in server/mahnung/zinsen.js (BASISZINS) `
+    + 'nach der Veröffentlichung der Deutschen Bundesbank nachtragen. Bis dahin rechnen Mahnungen mit dem letzten Wert.';
+}
+
 /** Kaufmännisch gerundete Ganzzahldivision für BigInt (halbe Cent weg von null). */
 export function rundeBig(zaehler, nenner) {
   if (nenner <= 0n) throw new Error('Nenner muss positiv sein');

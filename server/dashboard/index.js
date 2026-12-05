@@ -8,8 +8,9 @@ import { berlinerMonat, grenzeFuer } from '../daten/grenze.js';
 import { entwuerfeAnzahl, erstelltImZeitraum, jsonLesen } from '../daten/repo.js';
 import { firmaLesen, kontext } from '../zahlung/kern.js';
 import { stornierteNummern } from '../zahlung/storno.js';
+import { ladeAnsicht } from '../einrichtung/index.js';
 import {
-  ANGEBOTE_OFFEN, LETZTE_MAX, kennzahlenBerechnen, letzterEintrag, monatsDaten, zahlstatusJeRechnung,
+  ANGEBOTE_OFFEN, LETZTE_MAX, erinnerungVorschlagen, kennzahlenBerechnen, letzterEintrag, monatsDaten, zahlstatusJeRechnung,
 } from './kern.js';
 
 // Spalten wie in zahlung/kern.js (ohne data)
@@ -33,7 +34,7 @@ export async function dashboardLesen(pool, companyId, { jetzt = new Date() } = {
   const monatsanfang = `${monat}-01`;
   const { von, bis } = berlinerMonat(jetzt);
 
-  const [[zeilen], [zahlZeilen], [letzteZeilen], [[angebote]], erstellt, entwuerfe, stornierte] = await Promise.all([
+  const [[zeilen], [zahlZeilen], [letzteZeilen], [[angebote]], erstellt, entwuerfe, stornierte, [[serien]]] = await Promise.all([
     pool.query(
       `SELECT ${SPALTEN} FROM invoices WHERE company_id = ? AND status = 'erstellt' AND deleted_at IS NULL`, [companyId]),
     // Nicht gelöschte Zahlungen je Rechnung: Summe im Berliner Monat und Anzahl insgesamt
@@ -52,6 +53,10 @@ export async function dashboardLesen(pool, companyId, { jetzt = new Date() } = {
     entwuerfeAnzahl(pool, companyId),
     // Stornierte Rechnungen sind nie offen oder überfällig (zahlstatus 'storniert')
     stornierteNummern(pool, companyId),
+    // Aktive Serien, deren letzter Lauf ein Problem hatte (last_error, server/serien/lauf.js)
+    pool.query(
+      'SELECT COUNT(*) AS n FROM recurring_invoices WHERE company_id = ? AND deleted_at IS NULL AND active = 1 AND last_error IS NOT NULL',
+      [companyId]),
   ]);
 
   // data nur für die Zeilen laden, die sie brauchen (in Blöcken, wie zahlung/kern.js)
@@ -81,6 +86,8 @@ export async function dashboardLesen(pool, companyId, { jetzt = new Date() } = {
       ungesendet: schritte.ungesendet,
       ueberfaellig: schritte.ueberfaellig,
       angeboteOffen: Number(angebote.n),
+      serienFehler: Number(serien.n),
+      erinnerungenAus: erinnerungVorschlagen(status, firma),
     },
     backup: {
       plan: firma.plan,
@@ -98,6 +105,13 @@ export async function dashboardLesen(pool, companyId, { jetzt = new Date() } = {
  */
 export async function dashboardPlugin(app, { pool, uhr = () => new Date() }) {
   if (!pool) throw new Error('dashboardPlugin braucht opts.pool');
-  app.get('/api/dashboard', { preHandler: requireKonto }, async (request) =>
-    dashboardLesen(pool, request.konto.company.id, { jetzt: uhr() }));
+  // Mit der Ansicht der Übersicht (wie GET /api/konto/ansicht): eine Anfrage weniger beim Laden.
+  // Scheitert nur die Ansicht, kommt das Dashboard trotzdem (ansicht: null, die Seite nutzt dann ihren Merker).
+  app.get('/api/dashboard', { preHandler: requireKonto }, async (request) => {
+    const [d, ansicht] = await Promise.all([
+      dashboardLesen(pool, request.konto.company.id, { jetzt: uhr() }),
+      ladeAnsicht(pool, request.konto).catch((err) => { request.log.warn({ err }, 'dashboard: Ansicht nicht geladen'); return null; }),
+    ]);
+    return { ...d, ansicht };
+  });
 }

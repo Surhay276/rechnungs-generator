@@ -15,7 +15,7 @@ import { entferneAktiveFirma } from '../auth/sitzungen.js';
 import { aboBeenden as aboBeendenStandard } from '../abo/index.js';
 import { sha256 } from '../lib/ids.js';
 import { randomInt } from 'node:crypto';
-import { kontoLoeschenCodeMail } from '../mail/vorlagen.js';
+import { kontoLoeschenCodeMail, kontoGeloeschtMail } from '../mail/vorlagen.js';
 
 const MINUTE = 60 * 1000;
 export const DROSSEL_STANDARD = Object.freeze({
@@ -171,6 +171,7 @@ export async function datenschutzPlugin(app, opts = {}) {
 
     const conn = await pool.getConnection();
     let ergebnis;
+    let empfaenger = null;
     try {
       await conn.beginTransaction();
       const [[t]] = await conn.query(
@@ -183,6 +184,8 @@ export async function datenschutzPlugin(app, opts = {}) {
       // Laufendes Abo bei Stripe sofort beenden, erst nach allen Prüfungen und vor dem Löschen. Schlägt Stripe fehl,
       // bleibt das Konto (Rollback), damit nicht ein gelöschtes Konto weiter bezahlt.
       await aboBeenden(pool, userId);
+      // Adresse vor dem Löschen merken (danach gibt es sie nicht mehr): für die Abschlussmail
+      [[empfaenger]] = await conn.query('SELECT email, locale FROM users WHERE id = ?', [userId]);
       ergebnis = await kontoLoeschen(conn, userId, { jetzt: uhr() });
       await conn.commit();
     } catch (err) {
@@ -194,6 +197,12 @@ export async function datenschutzPlugin(app, opts = {}) {
     reply.header('Set-Cookie', baueCookie(COOKIE, '', {
       maxAge: 0, httpOnly: true, secure: production, sameSite: 'Lax', path: '/',
     }));
+    // Abschlussmail (gelöscht bzw. Zugang gelöscht, Archiv gesperrt). Ein Versandfehler ändert nichts mehr.
+    if (mailer && empfaenger?.email) {
+      Promise.resolve()
+        .then(() => mailer.send({ to: empfaenger.email, ...kontoGeloeschtMail({ locale: empfaenger.locale, modus: ergebnis.modus }) }))
+        .catch((err) => request.log.error({ err }, 'Abschlussmail nach dem Löschen fehlgeschlagen'));
+    }
     return { ok: true, ...ergebnis };
   });
 

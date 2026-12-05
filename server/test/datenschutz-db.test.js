@@ -211,6 +211,11 @@ dbTest('Löschen ohne Archiv: alles weg, Cookie gelöscht, E-Mail wieder frei', 
   assert.equal(res.statusCode, 200, res.body);
   assert.equal(res.json().modus, 'geloescht');
   assert.match(String(res.headers['set-cookie']), /Max-Age=0/);
+  // Abschlussmail an die bisherige Adresse
+  await new Promise((r) => { setImmediate(r); });
+  const abschluss = mailer.outbox.findLast((m) => m.to === p.email);
+  assert.equal(abschluss.subject, 'Dein Saldwell-Konto wurde gelöscht');
+  assert.match(abschluss.text, /dein Saldwell-Konto und alle Daten sind gelöscht\./);
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM users WHERE id = ?', [p.userId]), 0);
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM companies WHERE id = ?', [p.companyId]), 0);
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM customers WHERE company_id = ?', [p.companyId]), 0);
@@ -294,6 +299,10 @@ dbTest('Löschen mit Archiv: erst Export bestätigen, dann Zugang weg und Archiv
   const res = await loesche(p, { archivExportiert: true });
   assert.equal(res.statusCode, 200, res.body);
   assert.equal(res.json().modus, 'geschlossen');
+  await new Promise((r) => { setImmediate(r); });
+  const abschluss = mailer.outbox.findLast((m) => m.to === p.email);
+  assert.equal(abschluss.subject, 'Dein Saldwell-Zugang wurde gelöscht');
+  assert.match(abschluss.text, /solange das Steuerrecht ihre Aufbewahrung verlangt/);
   // Archiv bleibt unverändert
   assert.equal(await zaehle("SELECT COUNT(*) AS n FROM invoices WHERE id = ? AND status = 'erstellt'", [fest]), 1);
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM companies WHERE id = ?', [p.companyId]), 1);

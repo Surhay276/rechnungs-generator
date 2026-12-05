@@ -104,6 +104,11 @@ Wechsel von Kontenrahmen oder Sachkontenlänge setzt Erlöskonten, Geldkonto und
 Alle: angemeldet (`requireKonto`), `pruefeFunktion(plan, 'datev')` (402 `plan_required`).
 Fehler: `{ error, status, code, ...extra }` wie überall.
 
+### `PUT /api/datev/nummern` (alle Rollen, auch Steuerberater)
+
+Body `{ beraternummer, mandantennummer }`, nur diese zwei Felder (andere: 400 `invalid_request`). Antwort wie
+`GET /api/datev/einstellungen`. Einzige schreibende Ausnahme für den Steuerberater (`server/firmen/rollen.js`).
+
 ### `GET /api/datev/einstellungen` (alle Rollen), `PUT /api/datev/einstellungen` (owner, member)
 
 PUT-Body: beliebige Teilmenge der Felder oben (ohne interne). accountant → 403 `read_only`.

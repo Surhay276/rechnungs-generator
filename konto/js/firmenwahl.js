@@ -1,5 +1,6 @@
 // Firmenwahl im Kopf jeder angemeldeten Konto-Seite: hängt sich selbst in .k-kopf-aktionen ein.
-// Zeigt die aktive Firma, bei Bedarf ein Menü zum Wechseln (PUT /api/firmen/aktiv, danach neu laden)
+// Zeigt die aktive Firma, bei Bedarf ein Menü zum Wechseln (PUT /api/firmen/aktiv, danach neu laden).
+// Vor dem Wechsel: Ungesichertes im Editor-Speicher blockiert den Wechsel, sonst wird er geleert.
 // und einen Link „Firma anlegen“ auf die Vollbild-Seite /konto/firma-neu.html (POST /api/firmen dort).
 // Setzt <html data-rolle="owner|member|accountant">:
 // konto.css blendet für accountant alle Elemente mit data-schreibt aus.
@@ -13,6 +14,8 @@ import { ladeIchMitCache } from './zwischenspeicher.js';
 import {
   PFADE, mapFirmen, rollenName, firmaWechselKoerper, fehlerArt, fehlerText,
 } from './team-logik.js';
+// Editor-Speicher gehört zur Person, nicht zur Firma: vor dem Wechsel prüfen und leeren (firmenwechsel-logik.js)
+import { ungesichertVorWechsel, raeumeFirmaAuf, ungesichertText } from './firmenwechsel-logik.js';
 
 const CSS = '/konto/css/firmenwahl.css';
 const NEU_SEITE = '/konto/firma-neu.html';
@@ -83,11 +86,22 @@ function menueTasten(e) {
   else if (e.key === 'Tab') schliesse();
 }
 
+let nutzerId = null;
+
 async function wechsle(firma, punkt) {
+  // Noch nicht Gesichertes aus dem Editor landete sonst in der neuen Firma: dann nicht wechseln
+  let offen = 0;
+  try { offen = nutzerId ? ungesichertVorWechsel(localStorage, nutzerId) : 0; } catch { offen = 0; }
+  if (offen > 0) {
+    teile.status.textContent = ungesichertText(offen);
+    return;
+  }
   punkt.setAttribute('aria-busy', 'true');
   teile.status.textContent = `Wechsle zu ${firma.name} …`;
   try {
     await api('PUT', PFADE.firmaAktiv, firmaWechselKoerper(firma.id));
+    // Alles liegt in der Cloud: Editor-Stand der alten Firma weg, der Editor lädt danach die neue
+    try { raeumeFirmaAuf(localStorage); } catch { /* Speicher gesperrt */ }
     // Ein Datensatz der alten Firma (z. B. senden.html?id=) gibt es in der neuen nicht: dann zur Liste
     const liste = zielNachFirmenwechsel(location.pathname + location.search);
     if (liste) location.assign(liste);
@@ -175,6 +189,7 @@ async function start() {
     return; // Die Seite selbst kümmert sich um Anmeldung und Fehler
   }
   if (!ich?.user) return;
+  nutzerId = ich.user.id ?? null;
   const daten = mapFirmen(ich);
   if (daten.aktiv) document.documentElement.dataset.rolle = daten.aktiv.rolle;
   document.dispatchEvent(new CustomEvent('konto:firma', { detail: { rolle: daten.aktiv?.rolle ?? null, aktiv: daten.aktiv, firmen: daten.firmen } }));

@@ -129,6 +129,34 @@
     </form>
   </dialog>
 
+  <!-- Nach dem Einladen: Link zum Kopieren (nur für den Inhaber, nur in diesem Moment abrufbar) -->
+  <dialog class="r-dialog" id="dlg-link" aria-labelledby="link-titel" aria-describedby="link-text">
+    <form class="r-dialog-form" id="link-form" method="dialog" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="link-titel">Einladung erstellt</h2>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <p class="k-text" id="link-text"></p>
+        <div class="r-plan" id="link-ohne-mail" hidden>
+          <p>Die E-Mail ging nicht raus. Schick den Link bitte selbst, zum Beispiel per Chat.</p>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="link-feld">Einladungslink</label>
+          <input class="k-eingabe" id="link-feld" type="text" readonly spellcheck="false" autocomplete="off">
+          <p class="k-feld-hinweis" id="link-hinweis">Gilt 7 Tage und nur für diese E-Mail-Adresse. Später bekommst du ihn nur neu über „Erneut senden“.</p>
+        </div>
+        <p class="k-klein" id="link-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Fertig</button>
+        <button type="button" class="k-knopf" id="link-kopieren">Link kopieren</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Rolle ändern -->
   <dialog class="r-dialog" id="dlg-rolle" aria-labelledby="rolle-titel">
     <form class="r-dialog-form" id="rolle-form" novalidate>
