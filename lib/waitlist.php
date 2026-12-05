@@ -16,6 +16,9 @@ const WL_PLANS = ['free', 'plus', 'pro', 'unsure'];
 const WL_BILLING = ['monthly', 'yearly'];
 const WL_LANGS = ['de', 'en', 'tr'];
 const WL_HOSTS = ['saldwell.com', 'www.saldwell.com', 'saldwell.de', 'www.saldwell.de'];
+// Deutsche Seiten liegen unter saldwell.de ohne /de davor. saldwell.com/de/... leitet ohnehin per 301 dorthin (.htaccess),
+// deshalb zeigen deutsche Weiterleitungen gleich auf die Zieladresse (ein Umweg weniger).
+const WL_DE_SITE = 'https://saldwell.de';
 
 const WL_PATHS = [
   'de' => ['form' => '/de/warteliste/', 'check' => '/de/warteliste/pruefen/', 'confirmed' => '/de/warteliste/bestaetigt/', 'unsubscribed' => '/de/warteliste/abgemeldet/', 'error' => '/de/warteliste/fehler/'],
@@ -138,6 +141,13 @@ function wl_origin_ok(array $req, array $cfg): bool {
 // ---------------------------------------------------------------------------------------------
 // Antworten
 
+/** Adresse einer Wartelisten-Seite für Weiterleitungen: DE direkt auf saldwell.de, EN/TR wie bisher als Pfad. */
+function wl_page(string $lang, string $page): string {
+  $lang = wl_lang($lang);
+  $path = WL_PATHS[$lang][$page];
+  return $lang === 'de' ? WL_DE_SITE . substr($path, 3) : $path;
+}
+
 function wl_json(int $status, array $data, string $cache = 'no-store'): array {
   return ['status' => $status, 'headers' => ['Content-Type' => 'application/json; charset=utf-8', 'Cache-Control' => $cache], 'body' => json_encode($data, JSON_UNESCAPED_SLASHES)];
 }
@@ -146,11 +156,24 @@ function wl_redirect(string $location): array {
   return ['status' => 303, 'headers' => ['Location' => $location, 'Cache-Control' => 'no-store'], 'body' => ''];
 }
 
-/** Antwort auf das Formular: JSON für fetch, sonst Weiterleitung (ohne JavaScript). */
+/**
+ * Antwort auf das Formular: JSON für fetch, sonst Weiterleitung (ohne JavaScript).
+ * Erfolg führt auf "Mail prüfen". code 'recent' (Adresse hat heute schon genug Mails bekommen) bzw. 'resent'
+ * (neuer Link angefordert) zeigt dort per Anker denselben Hinweis wie die Statuszeile mit JavaScript.
+ */
 function wl_form_result(array $req, string $lang, bool $ok, string $code, int $status): array {
   if (!empty($req['wants_json'])) { return wl_json($status, ['ok' => $ok, 'code' => $code]); }
-  $p = WL_PATHS[$lang];
-  return wl_redirect($ok ? $p['check'] : $p['form'] . '#fehler-' . $code);
+  if ($ok) { return wl_redirect(wl_page($lang, 'check') . (WL_CHECK_ANCHOR[$code] ?? '')); }
+  return wl_redirect(wl_page($lang, 'form') . '#fehler-' . $code);
+}
+
+/** Anker auf der Seite "Mail prüfen" (per CSS :target sichtbar). */
+const WL_CHECK_ANCHOR = ['recent' => '#schon-gesendet', 'resent' => '#neuer-link'];
+
+/** Antwort auf "Neuen Link anfordern" (Fehlerseite). Fehler ohne JavaScript: zurück zur Fehlerseite mit Anker. */
+function wl_resend_result(array $req, string $lang, bool $ok, string $code, int $status): array {
+  if ($ok || !empty($req['wants_json'])) { return wl_form_result($req, $lang, $ok, $code, $status); }
+  return wl_redirect(wl_page($lang, 'error') . '#fehler-' . (in_array($code, ['email', 'rate'], true) ? $code : 'err'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -174,7 +197,8 @@ function wl_handle(array $req, array $cfg, ?int $now = null): array {
     error_log('warteliste: ' . get_class($e) . ': ' . $e->getMessage());
     if ($action === 'count') { return wl_json(503, ['ok' => false, 'code' => 'unavailable', 'reason' => wl_reason($e)], 'no-store'); }
     if ($action === 'unsubscribe' && wl_is_one_click($req)) { return wl_json(503, ['ok' => false, 'code' => 'server']); }
-    if ($action === 'confirm' || $action === 'unsubscribe') { return wl_redirect(WL_PATHS[$lang]['error'] . '?r=server'); }
+    if ($action === 'confirm' || $action === 'unsubscribe') { return wl_redirect(wl_page($lang, 'error') . '?r=server'); }
+    if ($action === 'resend') { return wl_resend_result($req, $lang, false, 'server', 503); }
     return wl_form_result($req, $lang, false, 'server', 503);
   }
 }
@@ -186,11 +210,15 @@ function wl_dispatch(array $req, array $cfg, string $method, string $action, str
   }
   if ($action === 'confirm' && ($method === 'GET' || $method === 'POST')) { return wl_confirm($req, $cfg, $lang, $now); }
   if ($action === 'unsubscribe' && ($method === 'GET' || $method === 'POST')) { return wl_unsubscribe($req, $cfg, $lang, $now); }
+  if ($action === 'resend') {
+    if ($method !== 'POST') { return wl_resend_result($req, $lang, false, 'method', 405); }
+    return wl_resend($req, $cfg, $lang, $now);
+  }
   if ($action === 'subscribe' || ($action === '' && $method === 'POST')) {
     if ($method !== 'POST') { return wl_form_result($req, $lang, false, 'method', 405); }
     return wl_subscribe($req, $cfg, $lang, $now);
   }
-  return wl_redirect(WL_PATHS[$lang]['form']);
+  return wl_redirect(wl_page($lang, 'form'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -306,6 +334,25 @@ function wl_rate_add(PDO $pdo, string $bucket, int $now): void {
   $pdo->prepare('INSERT INTO waitlist_rate (bucket, created_at) VALUES (?, ?)')->execute([$bucket, wl_ts($now)]);
 }
 
+/** Höchstens 5 gültige Anfragen (Anmelden oder neuer Link) pro Stunde und IP. Zählt den Versuch mit, wenn er erlaubt ist. */
+function wl_rate_ip(PDO $pdo, array $cfg, string $ip, int $now): bool {
+  $bucket = wl_hmac($cfg, 'rate-ip|' . $ip);
+  if (wl_rate_hits($pdo, $bucket, $now - 3600) >= WL_RATE_IP_PER_HOUR) { return false; }
+  wl_rate_add($pdo, $bucket, $now);
+  return true;
+}
+
+/**
+ * Höchstens 3 Mails pro Adresse und Tag (kein Mail-Bombing). Darüber geht keine Mail raus; die Antwort sagt ehrlich,
+ * dass gerade schon eine Mail kam. Das verrät nicht, ob die Adresse auf der Liste steht: gezählt wird jede Anfrage.
+ */
+function wl_rate_mail(PDO $pdo, array $cfg, string $email, int $now): bool {
+  $bucket = wl_hmac($cfg, 'rate-mail|' . $email);
+  if (wl_rate_hits($pdo, $bucket, $now - 86400) >= WL_RATE_MAIL_PER_DAY) { return false; }
+  wl_rate_add($pdo, $bucket, $now);
+  return true;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Anmeldung
 
@@ -316,15 +363,8 @@ function wl_subscribe(array $req, array $cfg, string $lang, int $now): array {
   // Spam-Falle: echte Menschen sehen dieses Feld nicht. Antwort wie bei Erfolg, es passiert aber nichts.
   if (trim(wl_str($post['website'] ?? '')) !== '') { return wl_form_result($req, $lang, true, 'pending', 200); }
 
-  $pdo = wl_pdo($cfg);
-  wl_cleanup($pdo, $now);
-
-  $ip = (string)($req['ip'] ?? '');
-  $ipHash = wl_hmac($cfg, 'ip|' . $ip);
-  $ipBucket = wl_hmac($cfg, 'rate-ip|' . $ip);
-  if (wl_rate_hits($pdo, $ipBucket, $now - 3600) >= WL_RATE_IP_PER_HOUR) { return wl_form_result($req, $lang, false, 'rate', 429); }
-  wl_rate_add($pdo, $ipBucket, $now);
-
+  // Erst die Eingaben prüfen, dann drosseln: Tippfehler zählen nicht gegen die Grenze je IP.
+  // Ungültige Versuche kosten nichts (keine Mail, kein Eintrag), der Schutz gegen Missbrauch bleibt bei den gültigen.
   $email = wl_normalize_email(wl_str($post['email'] ?? ''));
   if ($email === null) { return wl_form_result($req, $lang, false, 'email', 422); }
   $plan = wl_str($post['plan'] ?? 'unsure');
@@ -335,10 +375,12 @@ function wl_subscribe(array $req, array $cfg, string $lang, int $now): array {
   if ($name === null) { return wl_form_result($req, $lang, false, 'name', 422); }
   if (($post['consent'] ?? '') !== '1') { return wl_form_result($req, $lang, false, 'consent', 422); }
 
-  // Pro Adresse höchstens 3 Mails am Tag. Darüber: gleiche Antwort, aber keine Mail (kein Mail-Bombing, kein Hinweis).
-  $mailBucket = wl_hmac($cfg, 'rate-mail|' . $email);
-  if (wl_rate_hits($pdo, $mailBucket, $now - 86400) >= WL_RATE_MAIL_PER_DAY) { return wl_form_result($req, $lang, true, 'pending', 200); }
-  wl_rate_add($pdo, $mailBucket, $now);
+  $pdo = wl_pdo($cfg);
+  wl_cleanup($pdo, $now);
+  $ip = (string)($req['ip'] ?? '');
+  $ipHash = wl_hmac($cfg, 'ip|' . $ip);
+  if (!wl_rate_ip($pdo, $cfg, $ip, $now)) { return wl_form_result($req, $lang, false, 'rate', 429); }
+  if (!wl_rate_mail($pdo, $cfg, $email, $now)) { return wl_form_result($req, $lang, true, 'recent', 200); }
 
   $row = wl_find_by_email($pdo, $email);
   if ($row === null) {
@@ -376,10 +418,45 @@ function wl_subscribe(array $req, array $cfg, string $lang, int $now): array {
 }
 
 function wl_find_by_email(PDO $pdo, string $email): ?array {
-  $st = $pdo->prepare('SELECT id, status, lang, created_at FROM waitlist WHERE email = ?');
+  $st = $pdo->prepare('SELECT id, status, name, plan, billing, lang, created_at FROM waitlist WHERE email = ?');
   $st->execute([$email]);
   $r = $st->fetch(PDO::FETCH_ASSOC);
   return $r ?: null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Neuen Link anfordern (Fehlerseite, nur E-Mail-Feld). Name, Plan, Zahlweise und Sprache kommen aus dem
+// bestehenden Eintrag. Nach außen immer dieselbe neutrale Antwort, egal ob es die Adresse gibt.
+
+function wl_resend(array $req, array $cfg, string $lang, int $now): array {
+  $post = (array)($req['post'] ?? []);
+  if (!wl_origin_ok($req, $cfg)) { return wl_resend_result($req, $lang, false, 'origin', 403); }
+  if (trim(wl_str($post['website'] ?? '')) !== '') { return wl_resend_result($req, $lang, true, 'resent', 200); }
+  $email = wl_normalize_email(wl_str($post['email'] ?? ''));
+  if ($email === null) { return wl_resend_result($req, $lang, false, 'email', 422); }
+
+  $pdo = wl_pdo($cfg);
+  $ip = (string)($req['ip'] ?? '');
+  if (!wl_rate_ip($pdo, $cfg, $ip, $now)) { return wl_resend_result($req, $lang, false, 'rate', 429); }
+  if (!wl_rate_mail($pdo, $cfg, $email, $now)) { return wl_resend_result($req, $lang, true, 'recent', 200); }
+
+  $row = wl_find_by_email($pdo, $email);
+  if ($row === null || $row['status'] === 'unsubscribed') { return wl_resend_result($req, $lang, true, 'resent', 200); }
+  $id = (int)$row['id'];
+  $rowLang = wl_lang($row['lang']);
+  $unsubToken = wl_unsub_token($cfg, $id, (string)$row['created_at']);
+  $unsubHash = hash('sha256', $unsubToken);
+  if ($row['status'] === 'confirmed') {
+    $pdo->prepare('UPDATE waitlist SET unsub_hash = ? WHERE id = ?')->execute([$unsubHash, $id]);
+    $sent = wl_send_mail($cfg, $email, ...wl_mail_already($cfg, $rowLang, $unsubToken));
+  } else {
+    $token = wl_new_token();
+    $pdo->prepare('UPDATE waitlist SET token_hash = ?, token_expires_at = ?, unsub_hash = ? WHERE id = ?')
+      ->execute([hash('sha256', $token), wl_ts($now + WL_TOKEN_TTL), $unsubHash, $id]);
+    $sent = wl_send_mail($cfg, $email, ...wl_mail_confirm($cfg, $rowLang, $token, $unsubToken, $row['name'] !== null ? (string)$row['name'] : null));
+  }
+  if (!$sent) { return wl_resend_result($req, $lang, false, 'send', 500); }
+  return wl_resend_result($req, $lang, true, 'resent', 200);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -388,8 +465,8 @@ function wl_find_by_email(PDO $pdo, string $email): ?array {
 function wl_confirm(array $req, array $cfg, string $lang, int $now): array {
   $isPost = strtoupper((string)($req['method'] ?? '')) === 'POST';
   $token = wl_str($isPost ? ($req['post']['t'] ?? '') : ($req['get']['t'] ?? ''));
-  if (!wl_valid_token($token)) { return wl_redirect(WL_PATHS[$lang]['error'] . '?r=invalid'); }
-  if ($isPost && !wl_origin_ok($req, $cfg)) { return wl_redirect(WL_PATHS[$lang]['error'] . '?r=origin'); }
+  if (!wl_valid_token($token)) { return wl_redirect(wl_page($lang, 'error') . '?r=invalid'); }
+  if ($isPost && !wl_origin_ok($req, $cfg)) { return wl_redirect(wl_page($lang, 'error') . '?r=origin'); }
   $hash = hash('sha256', $token);
   $pdo = wl_pdo($cfg);
   wl_maybe_cleanup($pdo, $cfg, $now);
@@ -400,29 +477,29 @@ function wl_confirm(array $req, array $cfg, string $lang, int $now): array {
     $st->execute([$hash]);
     $row = $st->fetch(PDO::FETCH_ASSOC);
     if (!$row || !hash_equals((string)$row['token_hash'], $hash) || $row['status'] === 'unsubscribed') {
-      return wl_redirect(WL_PATHS[$lang]['error'] . '?r=invalid');
+      return wl_redirect(wl_page($lang, 'error') . '?r=invalid');
     }
     $lang = wl_lang($row['lang']);
     if ($row['status'] === 'confirmed') { return wl_confirmed_redirect($lang, wl_rank($pdo, (int)$row['position'])); }
-    if ((string)$row['token_expires_at'] < wl_ts($now)) { return wl_redirect(WL_PATHS[$lang]['error'] . '?r=expired'); }
+    if ((string)$row['token_expires_at'] < wl_ts($now)) { return wl_redirect(wl_page($lang, 'error') . '?r=expired'); }
     return wl_html(200, wl_action_page('confirm', $lang, $token));
   }
 
   $pdo->beginTransaction();
   try {
-    $st = $pdo->prepare('SELECT id, email, name, plan, billing, status, lang, token_hash, token_expires_at, position FROM waitlist WHERE token_hash = ?' . wl_for_update($pdo));
+    $st = $pdo->prepare('SELECT id, email, name, plan, billing, status, lang, token_hash, token_expires_at, position, created_at FROM waitlist WHERE token_hash = ?' . wl_for_update($pdo));
     $st->execute([$hash]);
     $row = $st->fetch(PDO::FETCH_ASSOC);
     if (!$row || !hash_equals((string)$row['token_hash'], $hash) || $row['status'] === 'unsubscribed') {
       $pdo->rollBack();
-      return wl_redirect(WL_PATHS[$lang]['error'] . '?r=invalid');
+      return wl_redirect(wl_page($lang, 'error') . '?r=invalid');
     }
     $lang = wl_lang($row['lang']);
     $fresh = false;
     if ($row['status'] === 'pending') {
       if ((string)$row['token_expires_at'] < wl_ts($now)) {
         $pdo->rollBack();
-        return wl_redirect(WL_PATHS[$lang]['error'] . '?r=expired');
+        return wl_redirect(wl_page($lang, 'error') . '?r=expired');
       }
       $position = wl_next_position($pdo);
       $up = $pdo->prepare("UPDATE waitlist SET status = 'confirmed', confirmed_at = ?, position = ?, token_expires_at = NULL WHERE id = ? AND status = 'pending'");
@@ -439,6 +516,17 @@ function wl_confirm(array $req, array $cfg, string $lang, int $now): array {
     throw $e;
   }
 
+  if ($fresh) {
+    // Nur nach einer echten, frischen Bestätigung: kurze Mail mit Platz und dem, was als Nächstes passiert.
+    try {
+      $unsubToken = wl_unsub_token($cfg, (int)$row['id'], (string)$row['created_at']);
+      if (!wl_send_mail($cfg, (string)$row['email'], ...wl_mail_welcome($cfg, $lang, $rank, $unsubToken, $row['name'] !== null ? (string)$row['name'] : null))) {
+        error_log('warteliste: Mail nach Bestätigung nicht gesendet');
+      }
+    } catch (Throwable $e) {
+      error_log('warteliste: Mail nach Bestätigung: ' . $e->getMessage());
+    }
+  }
   if ($fresh && !empty($cfg['admin_to'])) {
     wl_notify_admin($cfg, 'confirmed', ['name' => (string)$row['name'], 'email' => (string)$row['email'], 'plan' => (string)$row['plan'], 'billing' => $row['billing'], 'lang' => $lang, 'rank' => $rank]);
   }
@@ -446,7 +534,7 @@ function wl_confirm(array $req, array $cfg, string $lang, int $now): array {
 }
 
 function wl_confirmed_redirect(string $lang, int $rank): array {
-  $target = WL_PATHS[$lang]['confirmed'];
+  $target = wl_page($lang, 'confirmed');
   return wl_redirect($rank >= 1 && $rank <= WL_LIMIT ? $target . '?p=' . $rank : $target);
 }
 
@@ -484,29 +572,29 @@ function wl_unsubscribe(array $req, array $cfg, string $lang, int $now): array {
   $oneClick = wl_is_one_click($req);
   $token = wl_str($isPost && !$oneClick ? ($req['post']['t'] ?? '') : ($req['get']['t'] ?? ''));
   if (!wl_valid_token($token)) {
-    return $oneClick ? wl_json(400, ['ok' => false, 'code' => 'invalid']) : wl_redirect(WL_PATHS[$lang]['error'] . '?r=invalid');
+    return $oneClick ? wl_json(400, ['ok' => false, 'code' => 'invalid']) : wl_redirect(wl_page($lang, 'error') . '?r=invalid');
   }
   // Knopf auf unserer Seite: Herkunft prüfen. One-Click kommt vom Mailanbieter und hat keinen Origin von uns.
-  if ($isPost && !$oneClick && !wl_origin_ok($req, $cfg)) { return wl_redirect(WL_PATHS[$lang]['error'] . '?r=origin'); }
+  if ($isPost && !$oneClick && !wl_origin_ok($req, $cfg)) { return wl_redirect(wl_page($lang, 'error') . '?r=origin'); }
   $hash = hash('sha256', $token);
   $pdo = wl_pdo($cfg);
   $st = $pdo->prepare('SELECT id, status, lang, unsub_hash FROM waitlist WHERE unsub_hash = ?');
   $st->execute([$hash]);
   $row = $st->fetch(PDO::FETCH_ASSOC);
   if (!$row || !hash_equals((string)$row['unsub_hash'], $hash)) {
-    return $oneClick ? wl_json(404, ['ok' => false, 'code' => 'invalid']) : wl_redirect(WL_PATHS[$lang]['error'] . '?r=invalid');
+    return $oneClick ? wl_json(404, ['ok' => false, 'code' => 'invalid']) : wl_redirect(wl_page($lang, 'error') . '?r=invalid');
   }
   $lang = wl_lang($row['lang']);
   if (!$isPost) {
     // GET ändert nichts (Mail-Scanner), nur der Knopf meldet ab.
-    if ($row['status'] === 'unsubscribed') { return wl_redirect(WL_PATHS[$lang]['unsubscribed']); }
+    if ($row['status'] === 'unsubscribed') { return wl_redirect(wl_page($lang, 'unsubscribed')); }
     return wl_html(200, wl_action_page('unsubscribe', $lang, $token));
   }
   if ($row['status'] !== 'unsubscribed') {
     $pdo->prepare("UPDATE waitlist SET status = 'unsubscribed', email = NULL, name = NULL, token_hash = NULL, token_expires_at = NULL, ip_hash = NULL, unsubscribed_at = ? WHERE id = ?")
       ->execute([wl_ts($now), (int)$row['id']]);
   }
-  return $oneClick ? wl_json(200, ['ok' => true, 'code' => 'unsubscribed']) : wl_redirect(WL_PATHS[$lang]['unsubscribed']);
+  return $oneClick ? wl_json(200, ['ok' => true, 'code' => 'unsubscribed']) : wl_redirect(wl_page($lang, 'unsubscribed'));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -666,11 +754,11 @@ function wl_mail_confirm(array $cfg, string $lang, string $token, string $unsubT
   $hi = wl_hello($lang, $name);
   $t = [
     'de' => ['Bitte bestätigen Sie Ihre Anmeldung zur Saldwell-Warteliste',
-      "{$hi}\n\nSie möchten auf die Warteliste für Saldwell Plus und Pro. Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:\n\n{$link}\n\nDer Link ist 7 Tage gültig. Erst nach dem Klick stehen Sie auf der Liste.\n\nWenn Sie sich nicht eingetragen haben, ignorieren Sie diese Mail. Dann passiert nichts weiter und wir löschen die Anfrage nach 7 Tagen.\n\n"],
+      "{$hi}\n\nSie möchten auf die Warteliste für Saldwell Plus und Pro. Bitte bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:\n\n{$link}\n\nDer Link ist 7 Tage gültig. Er öffnet eine Seite mit dem Knopf „Eintrag bestätigen“. Erst nach dem Klick darauf stehen Sie auf der Liste.\n\nWenn Sie sich nicht eingetragen haben, ignorieren Sie diese Mail. Dann passiert nichts weiter und wir löschen die Anfrage nach 7 Tagen.\n\n"],
     'en' => ['Please confirm your spot on the Saldwell waitlist',
-      "{$hi}\n\nyou asked to join the waitlist for Saldwell Plus and Pro. Please confirm your email address with this link:\n\n{$link}\n\nThe link is valid for 7 days. You are only on the list after you click it.\n\nIf you did not sign up, just ignore this email. Nothing else will happen and we delete the request after 7 days.\n\n"],
+      "{$hi}\n\nyou asked to join the waitlist for Saldwell Plus and Pro. Please confirm your email address with this link:\n\n{$link}\n\nThe link is valid for 7 days. It opens a page with a “Confirm my spot” button. You are only on the list after you click that button.\n\nIf you did not sign up, just ignore this email. Nothing else will happen and we delete the request after 7 days.\n\n"],
     'tr' => ['Saldwell bekleme listesi kaydınızı onaylayın',
-      "{$hi}\n\nSaldwell Plus ve Pro için bekleme listesine katılmak istediniz. Lütfen e-posta adresinizi bu bağlantıyla onaylayın:\n\n{$link}\n\nBağlantı 7 gün geçerlidir. Listeye ancak tıkladıktan sonra eklenirsiniz.\n\nKaydı siz yapmadıysanız bu e-postayı dikkate almayın. Başka bir şey olmaz ve talebi 7 gün sonra sileriz.\n\n"],
+      "{$hi}\n\nSaldwell Plus ve Pro için bekleme listesine katılmak istediniz. Lütfen e-posta adresinizi bu bağlantıyla onaylayın:\n\n{$link}\n\nBağlantı 7 gün geçerlidir. Bağlantı, “Kaydı onaylayın” düğmesinin olduğu bir sayfa açar. Listeye ancak bu düğmeye tıkladıktan sonra eklenirsiniz.\n\nKaydı siz yapmadıysanız bu e-postayı dikkate almayın. Başka bir şey olmaz ve talebi 7 gün sonra sileriz.\n\n"],
   ][$lang];
   return [$t[0], $t[1] . wl_mail_footer($lang, $unsub), wl_unsub_headers($unsub)];
 }
@@ -684,6 +772,29 @@ function wl_mail_already(array $cfg, string $lang, string $unsubToken): array {
       "Hi,\n\nsomeone just tried to add this address to the waitlist for Saldwell Plus and Pro again. You are already on it, so there is nothing to do.\n\nIf that was not you, just ignore this email.\n\n"],
     'tr' => ['Zaten Saldwell bekleme listesindesiniz',
       "Merhaba,\n\nbiri bu adresi Saldwell Plus ve Pro bekleme listesine tekrar eklemek istedi. Zaten listedesiniz, bir şey yapmanıza gerek yok.\n\nBu siz değilseniz bu e-postayı dikkate almayın.\n\n"],
+  ][$lang];
+  return [$t[0], $t[1] . wl_mail_footer($lang, $unsub), wl_unsub_headers($unsub)];
+}
+
+/** Mail nach der Bestätigung: Platz und was als Nächstes passiert. Gründerpreis nur für Platz 1 bis 100. */
+function wl_mail_welcome(array $cfg, string $lang, int $rank, string $unsubToken, ?string $name = null): array {
+  $lang = wl_lang($lang);
+  $unsub = wl_unsub_url($cfg, $lang, $unsubToken);
+  $hi = wl_hello($lang, $name);
+  $founder = $rank >= 1 && $rank <= WL_LIMIT;
+  $t = [
+    'de' => ['Sie sind auf der Saldwell-Warteliste',
+      "{$hi}\n\ndanke für Ihre Bestätigung. Sie stehen auf Platz {$rank} der Warteliste für Saldwell Plus und Pro.\n\n"
+      . ($founder ? "Der Gründerpreis gilt für Platz 1 bis 100. Damit ist er Ihnen sicher.\n\n" : "Der Gründerpreis gilt für Platz 1 bis 100. Diese Plätze sind leider schon vergeben.\n\n")
+      . "Wie geht es weiter? Sie müssen nichts tun. Wir melden uns per Mail, sobald Plus und Pro starten.\n\n"],
+    'en' => ['You are on the Saldwell waitlist',
+      "{$hi}\n\nthank you for confirming. You are number {$rank} on the waitlist for Saldwell Plus and Pro.\n\n"
+      . ($founder ? "The founder price applies to spots 1 to 100, so it is yours.\n\n" : "The founder price applies to spots 1 to 100. Sorry, those spots are already taken.\n\n")
+      . "What happens next? Nothing for you to do. We will email you as soon as Plus and Pro launch.\n\n"],
+    'tr' => ['Saldwell bekleme listesindesiniz',
+      "{$hi}\n\nonayınız için teşekkürler. Saldwell Plus ve Pro bekleme listesinde {$rank}. sıradasınız.\n\n"
+      . ($founder ? "Kurucu fiyatı 1 ile 100 arasındaki sıralar için geçerlidir. Böylece bu fiyat sizin.\n\n" : "Kurucu fiyatı 1 ile 100 arasındaki sıralar için geçerlidir. Bu yerler maalesef doldu.\n\n")
+      . "Sırada ne var? Bir şey yapmanıza gerek yok. Plus ve Pro başlar başlamaz size e-posta göndereceğiz.\n\n"],
   ][$lang];
   return [$t[0], $t[1] . wl_mail_footer($lang, $unsub), wl_unsub_headers($unsub)];
 }
