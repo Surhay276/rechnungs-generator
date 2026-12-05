@@ -33,7 +33,7 @@ Angebote, Free-Grenze, Entwürfe, dazu `data` in Blöcken nur für Zeilen, die s
       "currency": "EUR", "zahlstatus": "offen", "tageUeberfaellig": 0, "sentAt": null,
       "updatedAt": "2026-12-04T10:00:00.000Z" }
   ],
-  "schritte": { "entwuerfe": 2, "ungesendet": 1, "ueberfaellig": 2, "angeboteOffen": 3 },
+  "schritte": { "entwuerfe": 2, "ungesendet": 1, "ueberfaellig": 2, "angeboteOffen": 3, "serienFehler": 0, "erinnerungenAus": false },
   "backup": { "plan": "plus", "erstellt": 6, "grenze": 200, "verbleibend": 194, "gesichert": 7 }
 }
 ```
@@ -52,6 +52,9 @@ Alle Beträge in Cent (ganze Zahlen), Summen je Währung getrennt (Schlüssel nu
 | `schritte.ungesendet` | abgeschlossen, Zahlstatus `offen`, `teilweise` oder `ueberfaellig`, `sentAt` leer |
 | `schritte.ueberfaellig` | gleich `kennzahlen.ueberfaellig.anzahl` |
 | `schritte.angeboteOffen` | Angebote mit Status `entwurf`, `gesendet` oder `angenommen` (nicht `abgelehnt`, nicht `umgewandelt`) |
+| `ansicht` | Ansicht der Übersicht wie `GET /api/konto/ansicht` (`{ aus, einrichtung }`), `null`, wenn sie nicht geladen werden konnte |
+| `schritte.serienFehler` | aktive wiederkehrende Rechnungen, deren letzter Lauf ein Problem hatte (`last_error`) |
+| `schritte.erinnerungenAus` | `true`, wenn der Tarif Zahlungserinnerungen hat, sie aus sind und eine überfällige Rechnung über Saldwell versendet wurde (`sent_at`) |
 | `backup.plan`, `erstellt`, `grenze`, `verbleibend` | dieselben Zahlen wie `GET /api/nutzung` (`grenzeFuer`, `erstelltImZeitraum`) |
 | `backup.gesichert` | alle abgeschlossenen, nicht gelöschten Rechnungen der Firma in der Cloud (auch importierte, alle Zeit) |
 

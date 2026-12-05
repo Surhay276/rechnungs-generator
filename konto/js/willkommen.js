@@ -8,8 +8,8 @@
 //      (Kleinunternehmer brauchen keine USt-IdNr.) oder "Steuernummer oder USt-IdNr."
 //   4. Wie wirst du bezahlt? (optional): IBAN und Zahlungsziel
 // Am PC rechts eine Live-Vorschau des Rechnungskopfs. Danach "Alles bereit." mit "Erste Rechnung schreiben".
-// Beim Öffnen merkt sich der Server "gestartet": die Übersicht leitet danach nicht mehr hierher um
-// (server/einrichtung/umleitung.js).
+// Beim Öffnen merkt sich der Server "gestartet" für die Person und die aktive Firma: die Übersicht leitet
+// danach für diese Firma nicht mehr hierher um (server/einrichtung/umleitung.js).
 // Prüfung der Firmendaten mit derselben Logik wie der Export (shared/firma-minimum.js).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
@@ -26,6 +26,7 @@ import { fehlendeMindestangaben, hatFirmenname, mindestangabenVollstaendig, steu
 import { gliedereSteuernummer, beispielSteuernummer, markeNachGliedern, istUstIdEingabe } from '../../shared/steuernummer.js';
 import { isValidIBAN } from '../../shared/checks.js';
 import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js';
+import { kommtAusUmzug } from './umzug-herkunft.js';
 
 const TEXTE = Object.freeze({
   laden: 'Dein Konto konnte gerade nicht geladen werden. Lade die Seite bitte gleich noch einmal.',
@@ -702,6 +703,9 @@ async function start() {
   // Einmal geöffnet: die Übersicht leitet nicht mehr hierher um
   api('PUT', '/api/konto/einrichtung', { gestartet: true }).catch(() => {});
   if (zustand.schritte.includes('uebernahme')) richteUebernahmeEin();
+  // Von der Umzugsseite (alte Gratis-App): Weg zu „Daten mitbringen“ gleich auf der Willkommensseite.
+  // Steht im HTML schon an seinem Platz und wird vor dem ersten Zeigen eingeblendet (kein Sprung).
+  $('start-umzug').hidden = !kommtAusUmzug();
   starteSchritte(ziel);
 }
 
@@ -720,6 +724,8 @@ function richteNeueFirmaEin(ich, firma) {
   $('titel-start').textContent = TEXTE.neuTitel;
   $('start-unter').textContent = TEXTE.neuUnter(ich.company?.name || 'deine neue Firma');
   document.title = `${TEXTE.neuTitel} · Saldwell`;
+  // Auch die neue Firma leitet die Übersicht danach nicht mehr hierher (je Firma gemerkt, Migration 015)
+  api('PUT', '/api/konto/einrichtung', { gestartet: true }).catch(() => {});
   starteSchritte(null);
 }
 

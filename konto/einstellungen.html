@@ -27,6 +27,7 @@
   <script type="module" src="/konto/js/einstellungen-firma.js"></script>
   <script type="module" src="/konto/js/einstellungen-erinnerungen.js"></script>
   <script type="module" src="/konto/js/einstellungen-firmen.js"></script>
+  <script type="module" src="/konto/js/team-alle-entfernen.js"></script>
   <script type="module" src="/konto/js/dialog-fokus.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
@@ -450,11 +451,14 @@
         <div class="u-umzug">
           <div class="u-schritt">
             <h3 class="u-untertitel">Sicherung der Gratis-App</h3>
-            <p class="k-klein">Die Datei aus „Sicherung herunterladen“. Vorhandenes bleibt.</p>
-            <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
-              <input type="file" id="sicherung-datei" accept=".json,application/json" class="k-nur-sr">
-              Sicherung wählen
-            </label>
+            <p class="k-klein">Direkt aus der alten Saldwell-App in diesem Browser oder die Datei aus „Sicherung herunterladen“. Vorhandenes bleibt.</p>
+            <div class="u-knoepfe">
+              <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="sicherung-holen">Aus der alten App holen</button>
+              <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
+                <input type="file" id="sicherung-datei" accept=".json,application/json" class="k-nur-sr">
+                Sicherung wählen
+              </label>
+            </div>
             <div class="u-ergebnis" id="sicherung-ergebnis" aria-live="polite"></div>
           </div>
           <div class="u-schritt">
@@ -516,7 +520,10 @@
             <button type="button" class="k-knopf k-knopf--gefahr k-knopf--klein" id="loeschen-knopf" disabled>Konto löschen …</button>
           </div>
         </div>
-        <p class="k-warnung" id="plan-blockiert" hidden>Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
+        <div class="k-warnung e-blockiert" id="plan-blockiert" hidden>
+          <p>Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="alle-entfernen-knopf">Alle Personen entfernen …</button>
+        </div>
       </section>
       </section>
       <!-- Eine Leiste für die ganze Seite: Änderungen aus allen Reitern zusammen speichern (einstellungen-sammeln.js) -->
@@ -569,6 +576,27 @@
   </dialog>
 
   <!-- Konto löschen: Schritt 1 Passwort, Schritt 2 Code aus der E-Mail -->
+  <!-- Löschen blockiert durch Teammitglieder: alle in einem Schritt entfernen (konto/js/team-alle-entfernen.js) -->
+  <dialog class="r-dialog" id="dlg-alle-entfernen" aria-labelledby="alle-titel" aria-describedby="alle-text">
+    <form class="r-dialog-form" id="alle-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="alle-titel">Alle Personen entfernen?</h2>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <p class="k-text" id="alle-text">Wer noch in deinen Firmen arbeitet, hat danach keinen Zugriff mehr. Offene Einladungen gelten nicht mehr. Rechnungen und Daten bleiben.</p>
+        <ul class="e-alle-liste" id="alle-liste"></ul>
+        <p class="r-dialog-fehler" id="alle-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--gefahr" id="alle-knopf">Alle entfernen</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="r-dialog" id="dlg-loeschen" aria-labelledby="dlg-titel" aria-describedby="dlg-text">
     <form class="r-dialog-form" id="loeschen-form" novalidate>
       <div class="r-dialog-kopf">

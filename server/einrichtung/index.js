@@ -1,7 +1,9 @@
 // Einrichtung nach der Registrierung (Konto-Onboarding):
 //   GET /api/konto/einrichtung  → { schritte: [{ key, erledigt, optional }], ausgeblendet, fertig }
 //   PUT /api/konto/einrichtung  Body { erledigt?: [keys], ausgeblendet?: bool, gestartet?: true, uebernahme?: 'ja'|'nein' }
-//   GET /api/konto/ansicht      → { aus: [bereiche], einrichtung: bool }  Ansicht der Übersicht (ansicht.js);
+//                               gestartet merkt sich zusätzlich die aktive Firma (companies.einrichtung_gesehen_at)
+//   GET /api/konto/ansicht      → { aus: [bereiche], einrichtung: bool }  Ansicht der Übersicht (ansicht.js), steckt
+//                                 auch in GET /api/dashboard (ansicht);
 //                                 einrichtung = die Karte gibt es für diese Person (Inhaber, noch nicht fertig)
 //   PUT /api/konto/ansicht      Body { aus: [bereiche] } → wie GET. 'einrichtung' setzt dasselbe Feld wie das X der Karte.
 // Beide nur angemeldet mit bestätigter E-Mail (requireKonto). CSRF prüft das Konto-Plugin für alle
@@ -12,6 +14,7 @@ import { anfragefehler } from '../lib/fehler.js';
 import { jsonLesen } from '../daten/repo.js';
 import { SCHLUESSEL, UEBERNAHME_WERTE, aendere, berechneSchritte } from './schritte.js';
 import { ANSICHT_BEREICHE, leseAus, setzeAus } from './ansicht.js';
+import { firmaGesehen } from './umleitung.js';
 
 export const LIMIT_EINRICHTUNG = 1024;
 
@@ -52,8 +55,11 @@ async function ladeStand(pool, userId, companyId) {
   });
 }
 
-/** Ansicht der Übersicht für diese Person; die Einrichtung zählt nur für Inhaber, solange sie nicht fertig ist. */
-async function ladeAnsicht(pool, konto) {
+/**
+ * Ansicht der Übersicht für diese Person; die Einrichtung zählt nur für Inhaber, solange sie nicht fertig ist.
+ * Auch GET /api/dashboard liefert sie mit (server/dashboard/index.js), damit die Übersicht eine Anfrage spart.
+ */
+export async function ladeAnsicht(pool, konto) {
   const [[nutzer]] = await pool.query('SELECT onboarding FROM users WHERE id = ?', [konto.user.id]);
   const aus = leseAus(jsonLesen(nutzer?.onboarding ?? null));
   const inhaber = !konto.company?.role || konto.company.role === 'owner';
@@ -94,6 +100,10 @@ export async function einrichtungPlugin(app, { pool }) {
     if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
     const userId = request.konto.user.id;
     await aendereGespeichert(pool, userId, (alt) => aendere(alt, request.body ?? {}));
+    // Einrichtung geöffnet: gilt auch für die aktive Firma (die Übersicht leitet dann nicht mehr um, Migration 015)
+    if (request.body?.gestartet === true && request.konto.company.role === 'owner') {
+      await firmaGesehen(pool, request.konto.company.id).catch((err) => request.log.warn({ err }, 'einrichtung: Firma nicht gemerkt'));
+    }
     return ladeStand(pool, userId, request.konto.company.id);
   });
 

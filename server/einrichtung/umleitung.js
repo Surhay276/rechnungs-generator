@@ -1,11 +1,12 @@
-// Erster Besuch der Übersicht nach der Registrierung: zuerst die Einrichtung (/konto/willkommen.html).
+// Übersicht nach der Registrierung und nach „Firma anlegen“: zuerst die Einrichtung (/konto/willkommen.html).
 // Serverseitig, damit die Übersicht nicht erst aufblitzt. Greift nur bei GET /konto/ bzw. /konto/index.html,
-// nur mit gültiger Sitzung, bestätigter E-Mail und als Inhaber (Steuerberater und Mitarbeiter richten nichts ein,
-// wie in konto/js/willkommen.js),
-// und nur, solange die Einrichtung nie geöffnet wurde und die Mindestangaben fehlen (sollZurEinrichtung).
+// nur mit gültiger Sitzung, bestätigter E-Mail und als Inhaber der aktiven Firma (Steuerberater und Mitarbeiter
+// richten nichts ein, wie in konto/js/willkommen.js), und nur, solange die Einrichtung für diese Firma nie
+// geöffnet wurde (companies.einrichtung_gesehen_at, Migration 015) und ihre Mindestangaben fehlen
+// (sollZurEinrichtung). „Später“ gilt so je Firma: jede Firma führt höchstens einmal hierher.
 // Fehler beim Lesen: keine Umleitung, die Übersicht zeigt dann ihre Einrichtungs-Karte.
 import { jsonLesen } from '../daten/repo.js';
-import { aendere, sollZurEinrichtung } from './schritte.js';
+import { aendere, einrichtungsZiel, sollZurEinrichtung } from './schritte.js';
 
 export const EINRICHTUNG = '/konto/willkommen.html';
 
@@ -22,25 +23,37 @@ export function darfEinrichten(konto) {
 }
 
 /**
+ * Merkt, dass die Einrichtung dieser Firma geöffnet wurde (nur beim ersten Mal, bedingtes UPDATE).
+ * @param {import('mysql2/promise').Pool} db
+ */
+export async function firmaGesehen(db, companyId, jetzt = new Date()) {
+  await db.query('UPDATE companies SET einrichtung_gesehen_at = ? WHERE id = ? AND einrichtung_gesehen_at IS NULL',
+    [jetzt, companyId]);
+}
+
+/**
  * onRequest-Hook. Muss vor dem Ausliefern der Konto-Seiten laufen (server/konto-seiten.js).
  * @param {import('mysql2/promise').Pool} pool
  */
 export function einrichtungUmleitung(pool) {
   return async function zurEinrichtung(request, reply) {
     if (!istUebersicht(request) || !darfEinrichten(request.konto)) return;
-    let ziel = false;
+    let ziel = null;
     try {
-      const [[nutzer]] = await pool.query('SELECT onboarding FROM users WHERE id = ?', [request.konto.user.id]);
-      const gespeichert = jsonLesen(nutzer?.onboarding ?? null);
-      // Schon ein Stand gespeichert (geöffnet, ausgeblendet, gewählt): ohne zweite Abfrage weiter zur Übersicht
-      if (gespeichert !== null && typeof gespeichert === 'object') return;
-      const [[firma]] = await pool.query('SELECT settings FROM companies WHERE id = ?', [request.konto.company.id]);
-      ziel = sollZurEinrichtung({ gespeichert, settings: jsonLesen(firma?.settings ?? null) });
-      // Nur einmal: schon beim Umleiten merken, damit „Später einrichten“ (oder ein Fehler auf der Seite)
-      // nie im Kreis führt. Nur setzen, solange noch nichts gespeichert ist.
-      if (ziel) {
+      const { user, company } = request.konto;
+      const [[z]] = await pool.query(
+        `SELECT u.onboarding, c.settings, c.einrichtung_gesehen_at FROM users u JOIN companies c ON c.id = ?
+          WHERE u.id = ?`, [company.id, user.id]);
+      if (!z || z.einrichtung_gesehen_at) return;
+      const gespeichert = jsonLesen(z.onboarding ?? null);
+      if (!sollZurEinrichtung({ gespeichert, settings: jsonLesen(z.settings ?? null), gesehen: false })) return;
+      ziel = einrichtungsZiel(gespeichert, EINRICHTUNG);
+      // Nur einmal je Firma: schon beim Umleiten merken, damit „Später einrichten“ (oder ein Fehler auf der
+      // Seite) nie im Kreis führt. Beim ersten Mal auch den Stand der Person (wie bisher).
+      await firmaGesehen(pool, company.id);
+      if (gespeichert === null || typeof gespeichert !== 'object') {
         await pool.query('UPDATE users SET onboarding = ? WHERE id = ? AND onboarding IS NULL',
-          [JSON.stringify(aendere(null, { gestartet: true })), request.konto.user.id]);
+          [JSON.stringify(aendere(null, { gestartet: true })), user.id]);
       }
     } catch (err) {
       request.log.warn({ err }, 'einrichtung: Umleitung übersprungen');
@@ -49,7 +62,7 @@ export function einrichtungUmleitung(pool) {
     if (!ziel) return;
     reply.header('Cache-Control', 'no-store');
     reply.header('Vary', 'Cookie');
-    await reply.redirect(EINRICHTUNG, 302);
+    await reply.redirect(ziel, 302);
     return reply;
   };
 }

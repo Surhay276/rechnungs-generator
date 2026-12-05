@@ -2,11 +2,12 @@
 // „Weitere Optionen“. Früher ein Pop-up auf export.html, jetzt eine eigene Seite wie alle Formulare:
 // Kopf mit Zurück zum Export, Formular in einer Spalte, Speichern unten (am Handy fest über der Tab-Leiste).
 // Gleiche API und Prüfung wie vorher (export-logik.js). Ausgabe ins DOM nur über textContent (strenge CSP).
-// Rolle accountant: alles sichtbar, aber nur lesend (Felder gesperrt, Speichern über data-schreibt ausgeblendet).
+// Rolle accountant: alles sichtbar, Berater- und Mandantennummer darf er selbst eintragen (PUT /api/datev/nummern),
+// alle anderen Felder bleiben gesperrt.
 import { api } from './api.js';
 import { fehlerArt, fehlerText, nurLesen } from './rechnungen-logik.js';
 import {
-  PFADE, SEITEN, EXPORT_NACH_SPEICHERN, mapEinstellungen, einstellungenKoerper, pruefeNummern, nurZiffern, feldAusAdresse,
+  PFADE, SEITEN, EXPORT_NACH_SPEICHERN, mapEinstellungen, einstellungenKoerper, nummernKoerper, pruefeNummern, nurZiffern, feldAusAdresse,
 } from './export-logik.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import { baueNavigation } from './navigation.js';
@@ -40,7 +41,6 @@ function fuelleFormular(e) {
 
 async function speichern(ev) {
   ev.preventDefault();
-  if (zustand.nurLesen) return;
   const f = $('ein-fehler');
   f.hidden = true;
   const werte = {
@@ -64,7 +64,9 @@ async function speichern(ev) {
   knopf.setAttribute('aria-busy', 'true');
   $('ein-status').textContent = '';
   try {
-    await api('PUT', PFADE.einstellungen, einstellungenKoerper(zustand.einstellungen?.roh, werte));
+    // Steuerberater: nur die zwei Nummern (eigene Route), sonst alle Einstellungen
+    if (zustand.nurLesen) await api('PUT', PFADE.nummern, nummernKoerper(werte));
+    else await api('PUT', PFADE.einstellungen, einstellungenKoerper(zustand.einstellungen?.roh, werte));
     // Zurück zum Export, dort erscheint „Gespeichert.“ (replace: Zurück im Browser führt nicht ins Formular)
     location.replace(EXPORT_NACH_SPEICHERN);
   } catch (err) {
@@ -120,7 +122,8 @@ async function start() {
   }
   zustand.einstellungen = e;
   fuelleFormular(e);
-  for (const feld of $('ein-form').querySelectorAll('input')) feld.disabled = zustand.nurLesen;
+  // Steuerberater: nur die Nummern sind offen, der Rest bleibt gesperrt
+  for (const feld of $('ein-form').querySelectorAll('input')) feld.disabled = zustand.nurLesen && !NUMMERN.includes(feld.id);
   $('ein-lesen').hidden = !zustand.nurLesen;
   $('ein-unter').hidden = zustand.nurLesen;
   $('laden').hidden = true;
@@ -128,7 +131,7 @@ async function start() {
   $('inhalt').removeAttribute('aria-busy');
 
   // Vom Export geschickt, weil eine Nummer fehlt: dieses Feld markieren und in den Fokus
-  const feld = zustand.nurLesen ? null : feldAusAdresse(location.search);
+  const feld = feldAusAdresse(location.search);
   if (feld && !$(feld).value.trim()) {
     $(feld).setAttribute('aria-invalid', 'true');
     $(feld).focus();

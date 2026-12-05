@@ -12,7 +12,7 @@ import {
 import { einblendenFolge, zaehleHoch } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } from './zustaende.js';
 import { zeigeEinrichtung } from './einrichtung-karte.js';
-import { starteAnsicht } from './ansicht.js';
+import { starteAnsicht, uebernimmAnsicht } from './ansicht.js';
 import { gastFirmaOffen, uebernimmGastFirma } from './gast-uebernahme.js';
 import { ikon } from './ikonen.js';
 import { ladeMitCache, hatCache, kontoGewechselt } from './zwischenspeicher.js';
@@ -40,9 +40,11 @@ const SCHRITT_IKONEN = {
   entwuerfe: 'pencil',
   angebote: 'file-check', // Angebot wie in der Navigation
   backup: 'cloud',
+  serien: 'repeat',
+  erinnerungen: 'bell',
 };
 // Ton des runden Symbols: Uhr warm, Senden und Entwürfe neutral, sonst Markenton
-const SCHRITT_TON = { ueberfaellig: 'warnung', ungesendet: 'neutral', entwuerfe: 'neutral', angebote: 'neutral' };
+const SCHRITT_TON = { ueberfaellig: 'warnung', serien: 'warnung', ungesendet: 'neutral', entwuerfe: 'neutral', angebote: 'neutral' };
 
 // Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
 const zurAnmeldung = () => geheZurAnmeldung();
@@ -218,6 +220,8 @@ function mitFokus(container, zeichne) {
 
 function zeigeDashboard(d, ruhig = false) {
   versteckeFehler($('fehler'));
+  // Ansicht kommt mit dem Dashboard (keine eigene Anfrage mehr, ansicht.js)
+  if (d?.ansicht) uebernimmAnsicht(d.ansicht);
   zeigeDatenBereiche(true);
   $('d-satz').textContent = statusSatz(d, optionen);
   zeigeKennzahlen(d, ruhig);

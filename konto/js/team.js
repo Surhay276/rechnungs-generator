@@ -270,9 +270,9 @@ $('einladen-form').addEventListener('submit', async (e) => {
   zeigeFehlerIn('einladen-fehler', '');
   $('einladen-plan').hidden = true;
   try {
-    await api('POST', PFADE.einladungen, einladungKoerper(email, rolle));
+    const antwort = await api('POST', PFADE.einladungen, einladungKoerper(email, rolle));
     schliesse($('dlg-einladen'));
-    melde(`Einladung an ${email} ist unterwegs.`);
+    zeigeLink(email, antwort?.einladung);
     await ladeTeam();
   } catch (err) {
     const art = fehlerArt(err);
@@ -284,10 +284,47 @@ $('einladen-form').addEventListener('submit', async (e) => {
   }
 });
 
+// ---------- Link nach dem Einladen ----------
+/**
+ * Zeigt den Einladungslink zum Kopieren (nur der Inhaber bekommt ihn, nur in der Antwort aufs Einladen).
+ * Ging die Mail nicht raus (mailGesendet false), steht das deutlich darüber.
+ */
+function zeigeLink(email, einladung) {
+  const link = typeof einladung?.link === 'string' && /^https?:\/\//.test(einladung.link) ? einladung.link : '';
+  const ohneMail = einladung?.mailGesendet === false;
+  if (!link) {
+    melde(ohneMail ? `Die E-Mail an ${email} ging nicht raus. Versuch es mit „Erneut senden“.` : `Einladung an ${email} ist unterwegs.`);
+    return;
+  }
+  $('link-text').textContent = ohneMail
+    ? `Die Einladung an ${email} ist angelegt.`
+    : `Die E-Mail an ${email} ist unterwegs. Du kannst den Link auch selbst schicken.`;
+  $('link-ohne-mail').hidden = !ohneMail;
+  $('link-feld').value = link;
+  $('link-status').textContent = '';
+  oeffne($('dlg-link'));
+  $('link-kopieren').focus();
+}
+
+async function kopiereLink() {
+  const feld = $('link-feld');
+  try {
+    await navigator.clipboard.writeText(feld.value);
+    $('link-status').textContent = 'Link kopiert.';
+  } catch {
+    // Ohne Zugriff auf die Zwischenablage: Text markieren, dann reicht Strg+C bzw. Kopieren
+    feld.focus();
+    feld.select();
+    $('link-status').textContent = 'Link markiert. Jetzt kopieren.';
+  }
+}
+$('link-kopieren').addEventListener('click', kopiereLink);
+$('link-feld').addEventListener('focus', () => $('link-feld').select());
+
 async function sendeErneut(e) {
   try {
-    await api('POST', PFADE.erneut(e.id));
-    melde(`Neuer Link an ${e.email} ist unterwegs.`);
+    const antwort = await api('POST', PFADE.erneut(e.id));
+    zeigeLink(e.email, antwort?.einladung);
     await ladeTeam();
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }

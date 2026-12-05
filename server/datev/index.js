@@ -1,7 +1,9 @@
 // DATEV-Export (Phase G, Teil 3): Routen für Einstellungen, Vorschau, Export und Exportliste.
 // Alle Routen nur angemeldet (requireKonto), Funktion 'datev' (pruefeFunktion) und immer auf
 // request.konto.company.id beschränkt. Einstellungen ändern dürfen owner und member; der
-// Steuerberater (accountant) darf lesen und exportieren. Antworten: siehe server/datev/README.md.
+// Steuerberater (accountant) darf lesen und exportieren und als einzige Ausnahme Berater- und
+// Mandantennummer eintragen (PUT /api/datev/nummern, Ausnahme in server/firmen/rollen.js).
+// Antworten: siehe server/datev/README.md.
 import { requireKonto } from '../auth/guard.js';
 import { anfragefehler } from '../lib/fehler.js';
 import { pruefeFunktion } from '../plus/tarif.js';
@@ -12,6 +14,8 @@ import { firmaLesen, einstellungenSpeichern, datevVorschau, erzeugeDatevExport, 
 export { erzeugeDatevExport, datevVorschau } from './export.js';
 
 const SCHREIBEN = new Set(['owner', 'member']);
+/** Felder, die auch der Steuerberater ändern darf (PUT /api/datev/nummern). */
+export const NUMMERN = Object.freeze(['beraternummer', 'mandantennummer']);
 
 /** preHandler: angemeldet und Tarif mit DATEV. */
 async function datevZugang(request) {
@@ -58,6 +62,24 @@ export async function datevPlugin(app, { pool, uhr = () => new Date() } = {}) {
 
   app.put('/api/datev/einstellungen', schreiben, async (request) => {
     const e = await einstellungenSpeichern(pool, { companyId: firmaId(request), userId: nutzerId(request), eingabe: request.body });
+    return einstellungenAntwort(e);
+  });
+
+  // PUT /api/datev/nummern { beraternummer, mandantennummer } → wie GET /api/datev/einstellungen.
+  // Für alle Rollen mit DATEV-Zugang, auch den Steuerberater. Nur diese zwei Felder, alles andere bleibt.
+  app.put('/api/datev/nummern', lesen, async (request) => {
+    const body = request.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      throw anfragefehler(400, 'invalid_request', 'Bitte gib Berater- und Mandantennummer an.');
+    }
+    const fremd = Object.keys(body).filter((k) => !NUMMERN.includes(k));
+    if (fremd.length) {
+      throw anfragefehler(400, 'invalid_request', 'Hier lassen sich nur Berater- und Mandantennummer ändern.', { felder: fremd });
+    }
+    const eingabe = {};
+    for (const k of NUMMERN) if (Object.hasOwn(body, k)) eingabe[k] = body[k];
+    if (!Object.keys(eingabe).length) throw anfragefehler(400, 'invalid_request', 'Bitte gib Berater- und Mandantennummer an.');
+    const e = await einstellungenSpeichern(pool, { companyId: firmaId(request), userId: nutzerId(request), eingabe });
     return einstellungenAntwort(e);
   });
 

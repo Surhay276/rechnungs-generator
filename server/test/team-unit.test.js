@@ -79,3 +79,21 @@ test('pruefeGrenze: Nutzer und Steuerberater getrennt, 409 limit_reached', () =>
   assert.throws(() => pruefeGrenze('accountant', PRO_MAX_STEUERBERATER), (e) => e.code === 'limit_reached' && e.extra.rolle === 'accountant');
   try { pruefeGrenze('member', 9); } catch (e) { assert.doesNotMatch(e.message, GEDANKENSTRICH); }
 });
+
+test('blockierteFirmen: nur blockierte Firmen aus dem Löschplan', async () => {
+  const { blockierteFirmen, alleEntfernenText } = await import('../../konto/js/team-logik.js');
+  const plan = { firmen: [
+    { id: 'f1', name: 'Alt GmbH', modus: 'blockiert', mitglieder: 2 },
+    { id: 'f2', name: 'Solo', modus: 'loeschen', mitglieder: 0 },
+    { id: 'f3', modus: 'blockiert', mitglieder: 'x' },
+    { modus: 'blockiert', name: 'ohne id' },
+  ] };
+  assert.deepEqual(blockierteFirmen(plan), [
+    { id: 'f1', name: 'Alt GmbH', mitglieder: 2 },
+    { id: 'f3', name: 'Firma', mitglieder: 0 },
+  ]);
+  assert.deepEqual(blockierteFirmen(null), []);
+  const t = alleEntfernenText([{ mitglieder: 2 }, { mitglieder: 1 }]);
+  assert.match(t, /: 3\./);
+  assert.doesNotMatch(t, GEDANKENSTRICH);
+});

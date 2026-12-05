@@ -22,10 +22,15 @@ export const AUSNAHMEN_GENAU = Object.freeze(['/api/firmen/aktiv']);
 /**
  * Ausnahmen, die nur für eine Methode gelten. Ein Steuerberater darf eine eigene Firma anlegen
  * (POST /api/firmen, dort ist er Inhaber) und die Firma verlassen (DELETE auf sich selbst).
+ * Für den DATEV-Export trägt er Berater- und Mandantennummer selbst ein (PUT /api/datev/nummern, nur diese
+ * zwei Felder, server/datev/index.js). „Alle Personen entfernen“ prüft selbst, dass die Firmen ihm gehören
+ * (aus einer fremden aktiven Firma heraus, für das Löschen des eigenen Kontos).
  */
 export const AUSNAHMEN_METHODE = Object.freeze([
   { methode: 'POST', pfad: '/api/firmen' },
   { methode: 'DELETE', pfad: '/api/team/mitglieder/:userId', nurSelbst: true },
+  { methode: 'PUT', pfad: '/api/datev/nummern' },
+  { methode: 'POST', pfad: '/api/team/alle-entfernen' },
 ]);
 
 /** true, wenn die Anfrage unter eine Ausnahme mit Methode fällt (nurSelbst: userId ist die eigene ID). */

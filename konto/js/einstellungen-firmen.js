@@ -11,6 +11,8 @@ import { fehlerText } from './formular.js';
 import { zurAnmeldung } from './anmelde-weg.js';
 import { ikon, featured } from './ikonen.js';
 import { firmaZeilen, loeschAnsicht } from './einstellungen-firmen-logik.js';
+// Editor-Speicher gehört zur Person: vor dem Wechsel prüfen und leeren (wie die Firmenwahl im Kopf)
+import { ungesichertVorWechsel, raeumeFirmaAuf, ungesichertText } from './firmenwechsel-logik.js';
 
 const $ = (id) => document.getElementById(id);
 const karte = $('firmen');
@@ -46,9 +48,13 @@ function gehe(ziel, gewechselt) {
 /** Firma aktiv machen (falls nötig) und zu ziel gehen. */
 async function wechsleUndGehe(firmaId, ziel, knopf) {
   if (firmaId === stand.aktiv) { gehe(ziel, false); return; }
+  let offen = 0;
+  try { const nutzer = (await ich())?.user?.id; offen = nutzer ? ungesichertVorWechsel(localStorage, nutzer) : 0; } catch { offen = 0; }
+  if (offen > 0) { zeigeFehler('firmen-fehler', ungesichertText(offen)); return; }
   if (knopf) { knopf.disabled = true; knopf.setAttribute('aria-busy', 'true'); }
   try {
     await api('PUT', '/api/firmen/aktiv', { companyId: firmaId });
+    try { raeumeFirmaAuf(localStorage); } catch { /* Speicher gesperrt */ }
     gehe(ziel, true);
   } catch (err) {
     if (err.status === 401) { zurAnmeldung(); return; }

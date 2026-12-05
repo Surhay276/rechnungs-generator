@@ -1,7 +1,7 @@
 // Einrichtung (Konto-Onboarding): reine Logik von Server (schritte.js) und Seite (einrichtung-logik.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { berechneSchritte, aendere, leseGespeichert, firmenNameAus, sollZurEinrichtung, SCHLUESSEL } from '../einrichtung/schritte.js';
+import { berechneSchritte, aendere, leseGespeichert, firmenNameAus, sollZurEinrichtung, einrichtungsZiel, SCHLUESSEL } from '../einrichtung/schritte.js';
 import { istUebersicht, darfEinrichten } from '../einrichtung/umleitung.js';
 import {
   teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn, mitFirma, firmaFelder, mitBezahlung,
@@ -274,4 +274,20 @@ test('Umleitung greift nur für die Übersicht und nur für Personen, die einric
   assert.equal(darfEinrichten({ ...konto, user: { id: 'u', emailVerified: false } }), false);
   assert.equal(darfEinrichten({ ...konto, company: { id: 'c', role: 'accountant' } }), false, 'Steuerberater nur lesend');
   assert.equal(darfEinrichten({ ...konto, company: { id: 'c', role: 'member' } }), false, 'Mitarbeiter ändern keine Firmendaten');
+});
+
+test('sollZurEinrichtung: je Firma (gesehen) statt je Person', () => {
+  // Neue Firma eines Bestandskunden: Person hat schon einen Stand, die Firma ist aber noch nicht eingerichtet
+  assert.equal(sollZurEinrichtung({ gespeichert: { gestartet: true }, gesehen: false }), true);
+  assert.equal(sollZurEinrichtung({ gespeichert: null, gesehen: true }), false, '„Später“ für diese Firma gemerkt');
+  assert.equal(sollZurEinrichtung({ settings: FIRMA, gesehen: false }), false, 'Mindestangaben da: nie umleiten');
+  // Ohne Spalte (Migration 015 fehlt): alte Regel
+  assert.equal(sollZurEinrichtung({ gespeichert: { gestartet: true }, gesehen: undefined }), false);
+});
+
+test('einrichtungsZiel: erste Firma ganze Einrichtung, weitere Firma ?firma=neu', () => {
+  assert.equal(einrichtungsZiel(null), '/konto/willkommen.html');
+  assert.equal(einrichtungsZiel('kaputt'), '/konto/willkommen.html');
+  assert.equal(einrichtungsZiel({ gestartet: true }), '/konto/willkommen.html?firma=neu');
+  assert.equal(einrichtungsZiel({}, '/x.html'), '/x.html?firma=neu');
 });

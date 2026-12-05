@@ -88,6 +88,7 @@ export function oeffneZahlung(r) {
   $('zahlung-datum').removeAttribute('aria-invalid');
   $('zahlung-notiz').value = '';
   zeigeFehlerIn('zahlung-fehler', '');
+  zeigeRestKnopf(false);
   oeffne($('dlg-zahlung'));
   $('zahlung-betrag').select();
 }
@@ -132,10 +133,24 @@ async function speichereZahlung(e) {
     seite.melde(`Zahlung über ${geld(cent, r.waehrung)} gespeichert.`);
     await seite.nachAenderung();
   } catch (err) {
+    // Inzwischen ist weniger offen (z. B. Zahlung aus einem anderen Tab): neuen Rest merken und anbieten
+    const offen = Number(err?.daten?.offenCents);
+    if (err?.code === 'amount_too_high' && Number.isSafeInteger(offen) && offen > 0) {
+      r.offenCent = offen;
+      betragHinweis();
+    }
     behandleFehler(err, 'zahlung');
   } finally {
     beschaeftigt(knopf, false);
   }
+}
+
+/** „Offenen Rest übernehmen“ zeigen oder verstecken (Platz bleibt reserviert, siehe rechnungen.css). */
+function zeigeRestKnopf(an) {
+  const k = $('zahlung-rest');
+  k.classList.toggle('ist-sichtbar', an);
+  if (an) { k.removeAttribute('aria-hidden'); k.removeAttribute('tabindex'); }
+  else { k.setAttribute('aria-hidden', 'true'); k.setAttribute('tabindex', '-1'); }
 }
 
 // Live-Hinweis zum Betrag: zeigt, was erkannt wurde, und ob mehr als offen eingegeben ist
@@ -145,10 +160,22 @@ function betragHinweis() {
   const cent = centAusText($('zahlung-betrag').value);
   const hinweis = $('zahlung-hinweis');
   hinweis.className = 'k-feld-hinweis';
+  zeigeRestKnopf(cent != null && cent > r.offenCent && r.offenCent > 0);
   if (cent == null || cent <= 0) { hinweis.textContent = `Offen: ${geld(r.offenCent, r.waehrung)}`; return; }
   if (cent > r.offenCent) hinweis.textContent = `Mehr als offen (${geld(r.offenCent, r.waehrung)})`;
   else if (cent === r.offenCent) hinweis.textContent = 'Damit ist die Rechnung bezahlt.';
   else hinweis.textContent = `Danach offen: ${geld(r.offenCent - cent, r.waehrung)}`;
+}
+
+/** Betrag auf den offenen Rest setzen (Knopf neben dem Hinweis). */
+function uebernimmRest() {
+  const r = zahlung.r;
+  if (!r || !(r.offenCent > 0)) return;
+  $('zahlung-betrag').value = centAlsEingabe(r.offenCent);
+  $('zahlung-betrag').removeAttribute('aria-invalid');
+  zeigeFehlerIn('zahlung-fehler', '');
+  betragHinweis();
+  $('zahlung-betrag').focus();
 }
 
 // ---------- Rückfrage ----------
@@ -326,5 +353,6 @@ export function einrichten({ nachAenderung, melde, abgemeldet }) {
   }
   $('zahlung-form').addEventListener('submit', speichereZahlung);
   $('zahlung-betrag').addEventListener('input', betragHinweis);
+  $('zahlung-rest').addEventListener('click', uebernimmRest);
   $('frage-form').addEventListener('submit', bestaetige);
 }

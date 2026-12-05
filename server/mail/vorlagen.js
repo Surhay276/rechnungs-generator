@@ -339,3 +339,65 @@ export function kontoGeloeschtMail({ locale, modus } = {}) {
   const t = TEXTE[modus === 'geschlossen' ? 'kontoGeschlossen' : 'kontoGeloescht'][sprache];
   return { subject: t.subject, text: baueText(sprache, t, null), html: baueHtml(sprache, t, null) };
 }
+
+// Wiederkehrende Rechnung mit Problem (server/serien/lauf.js): an den Inhaber, einmal je Serie und Fehlerart.
+// art: 'entwurf' (Pflichtangaben fehlten, Rechnung blieb Entwurf), 'versand' (abgeschlossen, Mail ging nicht raus),
+// 'erstellen' (nicht erstellt, z. B. Monatsgrenze erreicht). {serie} ist der Name der Serie.
+const SERIE_FEHLER = {
+  de: {
+    subject: 'Wiederkehrende Rechnung „{serie}“ braucht dich',
+    hallo: 'Hallo,',
+    art: {
+      entwurf: 'bei der wiederkehrenden Rechnung „{serie}“ hat etwas gefehlt. Die neue Rechnung liegt deshalb als Entwurf bereit und wurde nicht abgeschlossen.',
+      versand: 'die neue Rechnung aus „{serie}“ ist abgeschlossen, aber der Versand per E-Mail hat nicht geklappt. Schick sie bitte selbst.',
+      erstellen: 'aus der wiederkehrenden Rechnung „{serie}“ konnte keine neue Rechnung erstellt werden.',
+    },
+    details: 'Was Saldwell dazu meldet: {text}',
+    knopf: 'Serie ansehen',
+    nach: ['Wir schreiben dir zu diesem Problem nur einmal. Die Serie läuft weiter.'],
+  },
+  en: {
+    subject: 'Recurring invoice “{serie}” needs your attention',
+    hallo: 'Hello,',
+    art: {
+      entwurf: 'something was missing in the recurring invoice “{serie}”. The new invoice is waiting as a draft and was not finalized.',
+      versand: 'the new invoice from “{serie}” is finalized, but sending it by email did not work. Please send it yourself.',
+      erstellen: 'no new invoice could be created from the recurring invoice “{serie}”.',
+    },
+    details: 'What Saldwell reports (in German): {text}',
+    knopf: 'View series',
+    nach: ['We only write to you once about this problem. The series keeps running.'],
+  },
+  tr: {
+    subject: '“{serie}” tekrarlayan faturası ilgini bekliyor',
+    hallo: 'Merhaba,',
+    art: {
+      entwurf: '“{serie}” tekrarlayan faturasında bir şey eksikti. Yeni fatura bu yüzden taslak olarak bekliyor ve kesinleştirilmedi.',
+      versand: '“{serie}” serisinden yeni fatura kesinleştirildi, ancak e-postayla gönderilemedi. Lütfen kendin gönder.',
+      erstellen: '“{serie}” tekrarlayan faturasından yeni fatura oluşturulamadı.',
+    },
+    details: 'Saldwell’in bildirdiği (Almanca): {text}',
+    knopf: 'Seriyi görüntüle',
+    nach: ['Bu sorun hakkında sana yalnızca bir kez yazıyoruz. Seri çalışmaya devam ediyor.'],
+  },
+};
+
+export const SERIE_FEHLER_ARTEN = Object.freeze(['entwurf', 'versand', 'erstellen']);
+
+/** Mail an den Inhaber, wenn eine wiederkehrende Rechnung nicht wie geplant lief. link: Seite der Serien. */
+export function serieFehlerMail({ locale, link, serie, art, text } = {}) {
+  if (!SERIE_FEHLER_ARTEN.includes(art)) throw new TypeError('E-Mail-Vorlage: unbekannte Fehlerart');
+  pruefeLink(link);
+  const sprache = spracheVon(locale);
+  const roh = SERIE_FEHLER[sprache];
+  const name = [...String(serie ?? '').replace(/\s+/g, ' ').trim()].slice(0, 120).join('') || 'Serie';
+  const ein = (x) => x.replaceAll('{serie}', name);
+  const detail = [...String(text ?? '').trim()].slice(0, 500).join('');
+  const t = {
+    subject: ein(roh.subject),
+    vor: [roh.hallo, ein(roh.art[art]), ...(detail ? [roh.details.replace('{text}', detail)] : [])],
+    knopf: roh.knopf,
+    nach: roh.nach,
+  };
+  return { subject: t.subject, text: baueText(sprache, t, link), html: baueHtml(sprache, t, link) };
+}
