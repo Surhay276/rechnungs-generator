@@ -150,3 +150,53 @@ export function ohneNeu(pfad, suche, anker = '') {
 export function leererEntwurf(inv) {
   return Boolean(inv) && !isLocked(inv) && kindOf(inv).key === 'invoice' && !hatInhalt(inv);
 }
+
+// ---------- Erste Schritte (Gast) ----------
+/** Zeilen der Karte „Erste Schritte“ in fester Reihenfolge. */
+export const ERSTE_SCHRITTE = Object.freeze({
+  firma: 'Firma eintragen',
+  rechnung: 'Erste Rechnung schreiben',
+  pdf: 'Als PDF speichern',
+});
+
+/**
+ * Stand der Karte „Erste Schritte“. Nur abgeleitet, nichts zusätzlich gespeichert.
+ * Eine abgeschlossene Rechnung zählt auch als geschrieben. Die nächste offene Zeile ist die erste offene
+ * in der Reihenfolge oben: Wer im Onboarding „Später“ wählt, sieht also „Firma eintragen“ als Nächstes.
+ * Die Karte verschwindet mit der ersten fertigen Rechnung (dann ist auch das PDF erledigt).
+ * @param {{ firma: boolean, rechnung: boolean, pdf: boolean }} erledigt
+ * @returns {{ schritte: { key: string, label: string, erledigt: boolean, naechster: boolean }[], fertig: number, gesamt: number, sichtbar: boolean }}
+ */
+export function ersteSchritte({ firma = false, rechnung = false, pdf = false } = {}) {
+  const stand = { firma: Boolean(firma), rechnung: Boolean(rechnung || pdf), pdf: Boolean(pdf) };
+  const keys = Object.keys(ERSTE_SCHRITTE);
+  const naechster = keys.find((k) => !stand[k]) ?? null;
+  const schritte = keys.map((key) => ({ key, label: ERSTE_SCHRITTE[key], erledigt: stand[key], naechster: key === naechster }));
+  const fertig = schritte.filter((s) => s.erledigt).length;
+  return { schritte, fertig, gesamt: schritte.length, sichtbar: !stand.pdf };
+}
+
+/**
+ * Erledigt-Stand aus dem Speicherstand der App.
+ * @param {{ invoices?: object[] }} store
+ * @param {{ firma: boolean, exportiert?: boolean }} extra  firma: Mindestangaben vollständig; exportiert: Merker „erster Export“
+ */
+export function ersteSchritteAus(store = {}, { firma = false, exportiert = false } = {}) {
+  const invoices = store.invoices ?? [];
+  const abgeschlossen = invoices.some((i) => isLocked(i));
+  return ersteSchritte({
+    firma,
+    rechnung: abgeschlossen || invoices.some((i) => hatInhalt(i)),
+    pdf: abgeschlossen || Boolean(exportiert),
+  });
+}
+
+/** Zähler „1 von 3“. */
+export const schritteZaehler = (fertig, gesamt) => `${fertig} von ${gesamt}`;
+
+/** Satz unter dem Gruß, solange die Karte „Erste Schritte“ sichtbar ist. */
+export function schritteSatz(offen) {
+  if (offen >= 3) return 'Schreib deine erste Rechnung in 5 Minuten.';
+  if (offen === 1) return 'Noch ein Schritt bis zur ersten Rechnung.';
+  return `Noch ${offen} Schritte bis zur ersten Rechnung.`;
+}

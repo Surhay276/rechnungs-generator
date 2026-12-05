@@ -1278,25 +1278,6 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 /* Ohne Rechnungen unsichtbar, behält aber seine Höhe: die Karte springt nicht, wenn der Link erscheint */
 .start-karte-kopf .link-btn[hidden] { display: inline-flex !important; visibility: hidden; }
 
-/* Startkarte für den ersten Besuch: drei Wege nebeneinander, ganze Kachel klickbar */
-.start-los h2 { margin-bottom: 16px; }
-.start-los-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.start-los-kachel {
-  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 100%; height: 100%; min-height: 156px;
-  padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
-  color: var(--text); text-align: left; cursor: pointer;
-}
-.start-los-kachel:hover { border-color: var(--border-strong); background: var(--bg); }
-.start-los-kachel:focus-visible { outline: none; box-shadow: var(--ring); }
-.start-los-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.start-los-text strong { font-size: 16px; font-weight: 600; line-height: 24px; }
-.start-los-text span { font-size: 14px; line-height: 20px; color: var(--text-3); }
-.start-los-haken {
-  position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--primary); color: var(--on-primary); visibility: hidden;
-}
-.start-los-haken .icon { width: 14px; height: 14px; stroke-width: 3; }
-.start-los-kachel.is-erledigt .start-los-haken { visibility: visible; }
 
 /* Kennzahlen (Untitled UI „Metric with icon“) */
 .start-kacheln { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -1309,16 +1290,15 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-kachel-wert { margin-top: 4px; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 38px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .start-kachel-info { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 
-/* Letzte Rechnungen und Einrichtung: 2 : 1 nebeneinander, solange die Einrichtung offen ist */
+/* Letzte Rechnungen */
 .start-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
-.start-raster.mit-einrichtung { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 
 .start-lokal { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 .start-lokal .icon { width: 16px; height: 16px; }
 .start-lokal .link-btn { min-height: 24px; padding: 0 2px; }
 .start-lokal-punkt { color: var(--border-strong); }
 
-.start-liste, .start-schritte-liste { list-style: none; margin: 0; padding: 0; }
+.start-liste { list-style: none; margin: 0; padding: 0; }
 .start-liste { margin: 0 -12px -8px; }
 .start-liste li + li { border-top: 1px solid var(--border); }
 .start-zeile {
@@ -1361,24 +1341,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-leer p { max-width: 340px; margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 .start-leer .btn { margin-top: 20px; }
 
-/* Einrichtung kompakt: Fortschrittsring, offene Schritte, erledigte als eine Zeile */
-.start-einrichtung .start-karte-kopf { align-items: center; margin-bottom: 4px; }
-.start-fortschritt { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 14px; font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.start-fortschritt svg { transform: rotate(-90deg); }
-.start-fortschritt circle { fill: none; stroke-width: 4; }
-.start-fortschritt .spur { stroke: var(--surface-3); }
-.start-fortschritt .wert { stroke: var(--primary); stroke-linecap: round; }
 .start-schritte-liste { margin: 0 -12px; }
-.start-schritt {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 4px 12px; border: 0; border-radius: var(--radius-md);
-  background: none; color: var(--text); font-size: 14px; line-height: 20px; text-align: left; cursor: pointer;
-}
-.start-schritt:hover { background: var(--bg); }
-.start-schritt-text { flex: 1; min-width: 0; }
-.start-schritt > .icon { width: 16px; height: 16px; color: var(--text-3); }
-.start-schritt-haken { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid var(--border-strong); }
-.start-schritte-erledigt { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-3); }
-.start-schritte-erledigt .icon { width: 16px; height: 16px; color: var(--success-text); stroke-width: 2.5; }
 .start-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Fußzeile auf der Startseite mit mehr Luft */
@@ -1398,13 +1361,6 @@ html.view-start .footer { margin-top: 40px; font-size: 13px; }
   .start.is-animiert .start-liste li:nth-child(3) { animation-delay: 200ms; }
   .start.is-animiert .start-liste li:nth-child(4) { animation-delay: 240ms; }
   .start.is-animiert .start-liste li:nth-child(5) { animation-delay: 280ms; }
-  .start.is-animiert #start-schritte { animation-delay: 160ms; }
-  .start-zeile, .start-schritt { transition: background-color var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
-  .start-los-kachel { transition: border-color 150ms var(--kurve-raus), background-color 150ms var(--kurve-raus), transform 150ms var(--kurve-raus); }
-  .start-los-kachel:active { transform: scale(.99); }
-  .start-los-kachel .start-icon { transition: transform 200ms var(--kurve-raus); }
-  .start-los-kachel:hover .start-icon { transform: translateY(-2px); }
-  .start-fortschritt .wert { transition: stroke-dasharray 300ms var(--kurve-raus); }
 }
 
 @media (max-width: 1100px) {
@@ -1412,13 +1368,9 @@ html.view-start .footer { margin-top: 40px; font-size: 13px; }
   .start { padding: 32px 24px 8px; }
 }
 @media (max-width: 900px) {
-  .start-raster.mit-einrichtung { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .start-raster.mit-einrichtung #start-schritte { order: -1; }
   .start-kacheln { gap: 16px; }
   .start-kachel { padding: 20px; min-height: 0; }
   .start-kachel-wert { font-size: 24px; line-height: 32px; }
-  .start-los-liste { gap: 12px; }
-  .start-los-kachel { padding: 16px; }
 }
 @media (max-width: 640px) {
   .start > * + * { margin-top: 16px; }
@@ -1429,13 +1381,6 @@ html.view-start .footer { margin-top: 40px; font-size: 13px; }
   .start-karte { padding: 16px 20px 20px; }
   .start-lokal-punkt { display: none; }
   .start-lokal .link-btn { flex-basis: 100%; justify-content: flex-start; padding: 0; }
-  /* Startkarte: drei Wege als Zeilen mit Trennlinien in einer Karte */
-  .start-los h2 { margin-bottom: 4px; }
-  .start-los-liste { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 -12px -8px; }
-  .start-los-liste li + li .start-los-kachel::before { content: ""; position: absolute; top: 0; left: 64px; right: 12px; border-top: 1px solid var(--border); }
-  .start-los-kachel { flex-direction: row; align-items: center; gap: 12px; min-height: 76px; padding: 12px 44px 12px 12px; border: 0; border-radius: var(--radius-md); }
-  .start-los-kachel:hover { background: var(--bg); }
-  .start-los-haken { top: 50%; right: 12px; margin-top: -12px; }
   /* Kennzahlen als Zeilen in einer Karte (Icon 32 px, Bezeichnung links, Betrag rechts) */
   .start-kacheln {
     grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 20px;
@@ -1470,6 +1415,99 @@ html.view-start .footer { margin-top: 40px; font-size: 13px; }
   .start-karte-kopf .link-btn { min-height: 44px; }
   .start-lokal .link-btn { min-height: 44px; }
 }
+
+/* ---------- Profil und erste Schritte (Gast) ---------- */
+/* Erste Schritte (Muster Checkliste): Kopf mit Zähler, dünner Balken, drei Zeilen. Erledigt gedämpft und durchgestrichen,
+   die nächste offene Zeile mit Pfeil hervorgehoben. Keine farbigen Hinweisflächen. */
+.erste-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.erste-zaehler { flex: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.erste-balken { height: 6px; margin: 12px 0 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.erste-balken-wert { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); }
+.erste-liste { list-style: none; margin: 0 -12px -8px; padding: 0; }
+.erste-liste li + li { border-top: 1px solid var(--border); }
+.erste-schritt {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 12px;
+  border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2);
+  font: inherit; font-size: 15px; line-height: 22px; text-align: left; cursor: pointer;
+}
+.erste-schritt:hover { background: var(--bg); color: var(--text); }
+.erste-schritt:focus-visible { outline: none; box-shadow: var(--ring); }
+.erste-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.erste-haken {
+  display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--border-strong); color: transparent;
+}
+.erste-haken .icon { width: 13px; height: 13px; stroke-width: 3; }
+.erste-pfeil { flex: none; width: 18px; height: 18px; color: var(--text-3); opacity: 0; }
+/* Nächste offene Zeile: kräftiger Text, Ring in Markenfarbe, Pfeil */
+.erste-schritt.is-naechster { color: var(--text); font-weight: 600; }
+.erste-schritt.is-naechster .erste-haken { border-color: var(--primary); }
+.erste-schritt.is-naechster .erste-pfeil { opacity: 1; color: var(--primary); }
+.erste-schritt:hover .erste-pfeil { opacity: 1; }
+/* Erledigt: gefüllter Haken, Text gedämpft und durchgestrichen, nicht mehr antippbar */
+.erste-schritt.is-erledigt { color: var(--text-3); cursor: default; }
+.erste-schritt.is-erledigt:hover { background: none; }
+.erste-schritt.is-erledigt .erste-text { text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.erste-schritt.is-erledigt .erste-haken { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.erste-schritt.is-erledigt .erste-pfeil { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .erste-balken-wert { transition: width var(--dauer-lang) var(--kurve-raus); }
+  .erste-haken { transition: background-color var(--dauer-mittel) var(--kurve-raus), border-color var(--dauer-mittel) var(--kurve-raus), color var(--dauer-mittel) var(--kurve-raus); }
+  .erste-schritt { transition: background-color var(--dauer-kurz) var(--kurve-raus); }
+  .erste-pfeil { transition: opacity var(--dauer-kurz) var(--kurve-raus), translate var(--dauer-kurz) var(--kurve-raus); }
+  .erste-schritt.is-naechster:hover .erste-pfeil { translate: 2px 0; }
+}
+/* .start-kacheln setzt margin: 0: Abstand zur Karte darüber wie zwischen den anderen Karten */
+.erste-schritte + .start-kacheln { margin-top: 24px; }
+@media (max-width: 640px) { .erste-schritte + .start-kacheln { margin-top: 16px; } }
+@media (max-width: 360px) { .erste-liste { margin-inline: -8px; } .erste-schritt { padding-inline: 8px; } }
+
+/* Profil-Knopf ganz rechts: rund wie ein Avatar, sonst wie die anderen Symbolknöpfe */
+.profil-knopf { border-radius: 50%; }
+.profil-knopf .icon { width: 22px; height: 22px; }
+.profil-knopf[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
+.profil-knopf:focus-visible { outline: none; box-shadow: var(--ring); }
+/* Am Server zeigt die Cloud-Brücke ihr eigenes Profil: schon vor profil.js ausblenden (kein Springen) */
+html:has(script[src*="cloud-bruecke"]) .profil-knopf { display: none; }
+/* Konto-Knopf der Cloud-Brücke sitzt rechts außen, wie das Profil in der statischen Kopie */
+.topbar-actions > .sw-konto { order: 1; }
+/* Editor am Handy: die Rechnungsnummer braucht den Platz (Fold 280 px: „RE-2026-0002“ ganz lesbar).
+   Das Profil bleibt auf der Startseite, ein Tipp auf „Zurück“ führt dorthin. */
+@media (max-width: 400px) { html:not(.view-start) .profil-knopf { display: none; } }
+/* Sehr schmal (Fold 280 px): Titel, Rechnungen, Einstellungen und Profil in einer Zeile */
+@media (max-width: 320px) {
+  html.view-start .topbar .start-marke { font-size: 17px; }
+  html.view-start .topbar-actions .icon-btn { width: 40px; }
+}
+
+/* Fenster „Dein Konto“: am Handy Blatt von unten (.blatt), am PC kleines Fenster unter dem Knopf */
+.profil-fenster .modal-body { gap: 8px; }
+.profil-fenster h2 { margin-top: 4px; }
+.profil-fenster p { color: var(--text-3); }
+.profil-bild { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
+.profil-bild .icon { width: 26px; height: 26px; }
+.profil-aktionen { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 12px; }
+.profil-aktionen .btn { width: 100%; }
+.profil-aktionen .link-btn { align-self: center; min-height: 44px; padding: 0 12px; }
+.profil-bald:not(:empty) { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; line-height: 20px; color: var(--text-2); text-align: center; }
+.profil-bald a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.profil-fenster .profil-lokal { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; font-size: 13px; line-height: 18px; text-align: center; }
+.profil-lokal .icon { flex: none; width: 14px; height: 14px; }
+@media (min-width: 481px) {
+  dialog.modal.profil-fenster {
+    position: fixed; inset: calc(var(--header-h, 65px) + 8px) 16px auto auto; margin: 0; width: 340px;
+    border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+  }
+  dialog.modal.profil-fenster::backdrop { background: rgb(12 17 29 / .12); backdrop-filter: none; }
+  .profil-fenster .modal-body { padding: 20px; }
+  .profil-fenster .modal-zu { top: 8px; right: 8px; }
+  .profil-fenster .profil-lokal { justify-content: flex-start; align-items: flex-start; text-align: left; }
+  .profil-lokal .icon { margin-top: 2px; }
+}
+@media (min-width: 481px) and (prefers-reduced-motion: no-preference) {
+  dialog.modal.profil-fenster[open] { animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus); }
+}
+@media print { .profil-knopf { display: none !important; } }
 
 /* ==========================================================================
    Bausteine angleichen: gleiche Teal-Skala und Knopfmaße wie im Konto (konto/css/konto.css).

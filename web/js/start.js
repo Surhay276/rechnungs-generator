@@ -11,8 +11,10 @@ import { $, el, icon, prefersReducedMotion } from './ui.js?v=49';
 import { state, invoice, persist } from './store.js?v=49';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
+  ersteSchritteAus, schritteZaehler, schritteSatz,
 } from './start-logik.js?v=49';
-import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=49';
+import { gastSchritte, sitzungAngekuendigt, ersterExportOffen } from './onboarding.js?v=49';
+import { initProfil } from './profil.js?v=49';
 import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=49';
 import { begruessungFuer, vornameAus } from '../../shared/begruessung.js?v=49';
 
@@ -21,6 +23,8 @@ const ANSICHT_KEY = 'saldwell:ansicht';
 const NEU_KEY = 'saldwell:neu';
 const root = document.documentElement;
 const minus = (text) => text.replace(/^-/, '−');
+/** Handy oder Tablet (Finger statt Maus)? Dann beim Anlegen keine Tastatur aufspringen lassen. */
+const finger = () => globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
 const anzahlText = (n) => (n ? anzahlRechnungen(n) : 'Keine Rechnungen');
 
 function merke(ansicht) {
@@ -94,60 +98,80 @@ export function initStart(app) {
     // Ruhige Zeile im Kopf von „Letzte Rechnungen“: nur für Gäste, angemeldet sichert die Cloud-Brücke
     $('#start-lokal').hidden = !gast;
     // Begrüßung und Einrichtung hängen ebenfalls davon ab, ob ein Konto angemeldet ist
-    $('#start-satz').textContent = statusSatz(kennzahlen(state.store.invoices, todayIso(), state.store.settings), istLeer(state.store.invoices), !gast);
     renderSchritte();
   }
 
 
-  // Einrichtungsschritte aus onboarding.js. Synchron (das Modul lädt app.js ohnehin), damit Startkarte und
-  // Einrichtung schon beim ersten Zeichnen stehen und nichts darunter nach unten springt.
-  // Noch nichts angefangen: Startkarte mit drei Wegen (statt Nullen und Liste). Danach: kompakte Einrichtung
-  // neben „Letzte Rechnungen“, bis alles erledigt ist. Angemeldet: beides nicht (das Konto übernimmt).
+  /**
+   * Karte „Erste Schritte“ (nur Gäste): Firma eintragen, erste Rechnung schreiben, als PDF speichern.
+   * Firma kommt aus gastSchritte (onboarding.js, Mindestangaben wie beim Export), das PDF aus einer
+   * abgeschlossenen Rechnung oder dem Merker „erster Export“. Mit der ersten fertigen Rechnung verschwindet sie.
+   * Synchron, damit die Karte schon beim ersten Zeichnen steht. Setzt auch den Satz unter dem Gruß.
+   * Nur Text, Klassen und Attribute ändern sich: Mehrfaches Zeichnen ist harmlos.
+   */
   function renderSchritte() {
-    const leer = istLeer(state.store.invoices);
-    let schritte = null;
-    if (!angemeldet()) { try { schritte = gastSchritte(state.store); } catch { schritte = null; } }
-    const gast = Array.isArray(schritte) && schritte.length > 0;
-    const erledigt = new Set(gast ? schritte.filter((s) => s.erledigt).map((s) => s.key) : []);
-
-    const los = $('#start-los');
-    los.hidden = !(gast && leer);
-    for (const kachel of los.querySelectorAll('[data-los]')) {
-      const fertig = erledigt.has(kachel.dataset.los);
-      kachel.classList.toggle('is-erledigt', fertig);
-      kachel.querySelector('.start-los-sr').textContent = fertig ? ' (erledigt)' : '';
+    const karte = $('#start-erste');
+    let stand = null;
+    if (!angemeldet()) {
+      try {
+        const firma = Boolean(gastSchritte(state.store).find((s) => s.key === 'firma')?.erledigt);
+        stand = ersteSchritteAus(state.store, { firma, exportiert: !ersterExportOffen() });
+      } catch { stand = null; }
     }
-
-    const karte = $('#start-schritte');
-    const offen = gast ? schritte.filter((s) => !s.erledigt) : [];
-    karte.hidden = leer || !offen.length;
-    $('#start-raster').classList.toggle('mit-einrichtung', !karte.hidden);
-    if (karte.hidden) return;
-    const fertig = schritte.length - offen.length;
-    $('#start-fortschritt-text').textContent = `${fertig}/${schritte.length}`;
-    $('#start-fortschritt').setAttribute('aria-label', `${fertig} von ${schritte.length} erledigt`);
-    $('#start-fortschritt-wert').setAttribute('stroke-dasharray', `${Math.round((fertig / schritte.length) * 100)} 100`);
-    $('#start-schritte-liste').replaceChildren(...offen.map((s) => el('li', {},
-      el('button', { type: 'button', className: 'start-schritt', onclick: () => schrittStarten(s.key) },
-        el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }),
-        el('span', { className: 'start-schritt-text', textContent: s.label }),
-        icon('right')))));
-    const zeile = $('#start-schritte-erledigt');
-    zeile.replaceChildren(icon('check'), el('span', { textContent: `${fertig} erledigt` }));
-    zeile.hidden = fertig === 0;
+    karte.hidden = !stand?.sichtbar;
+    const satz = $('#start-satz');
+    if (karte.hidden) {
+      satz.textContent = statusSatz(kennzahlen(state.store.invoices, todayIso(), state.store.settings), istLeer(state.store.invoices), angemeldet());
+      return;
+    }
+    satz.textContent = schritteSatz(stand.gesamt - stand.fertig);
+    const zaehler = schritteZaehler(stand.fertig, stand.gesamt);
+    $('#start-erste-zaehler').textContent = zaehler;
+    const balken = $('#start-erste-balken');
+    balken.setAttribute('aria-valuenow', String(stand.fertig));
+    balken.setAttribute('aria-valuemax', String(stand.gesamt));
+    balken.setAttribute('aria-valuetext', `${zaehler} erledigt`);
+    $('#start-erste-wert').style.width = `${Math.round((stand.fertig / stand.gesamt) * 100)}%`;
+    for (const s of stand.schritte) {
+      const zeile = karte.querySelector(`[data-schritt="${s.key}"]`);
+      if (!zeile) continue;
+      zeile.classList.toggle('is-erledigt', s.erledigt);
+      zeile.classList.toggle('is-naechster', s.naechster);
+      zeile.setAttribute('aria-disabled', String(s.erledigt));
+      zeile.setAttribute('aria-label', s.erledigt ? `${s.label}, erledigt` : s.label);
+      if (s.naechster) zeile.setAttribute('aria-current', 'step'); else zeile.removeAttribute('aria-current');
+    }
   }
 
   /** Firmendaten: Einstellungen beim ersten fehlenden Pflichtfeld öffnen (wie der Hinweis im Editor). */
+  // Fokus nach einem Ansichtswechsel nicht auf <body> fallen lassen (Tastatur und Screenreader)
+  const fokus = (node) => node?.focus({ preventScroll: true });
   const firmaOeffnen = () => app.openSettings(fehlendeMindestangaben(state.store.settings)[0]?.field ?? 'company.name');
-  const neueRechnung = () => { zeigeEditor(); $('#new-invoice').click(); };
-  /** Sicherung herunterladen wie in den Einstellungen (setzt „Letzte Sicherung“, Toast, Einrichtung frisch über #backup-status). */
+  const kundenFeld = () => $('[data-field="customer.name"]');
+  /**
+   * Neue Rechnung wie „Neue Rechnung“ im Archiv. Mit Maus oder Tastatur landet der Fokus im Kundennamen,
+   * am Handy auf der Überschrift: sonst springt sofort die Bildschirmtastatur auf und verdeckt das Formular.
+   */
+  const neueRechnung = () => {
+    zeigeEditor();
+    app.neueRechnung();
+    fokus(finger() ? $('#doc-title') : kundenFeld());
+  };
+  /** Sicherung herunterladen wie in den Einstellungen (setzt „Letzte Sicherung“, Toast, Startseite frisch über #backup-status). */
   const sichern = () => $('#backup-export').click();
+  /** Sicherung einspielen: Dateiauswahl wie „Sicherung einspielen“ in den Einstellungen. */
+  const sicherungLaden = () => $('#backup-input').click();
 
+  /** Zeile der Karte „Erste Schritte“ antippen. Erledigte Zeilen tun nichts. */
   function schrittStarten(key) {
-    if (key === 'firma') firmaOeffnen();
-    else if (key === 'sicherung') sichern();
-    else if (key === 'rechnung' && !$('#start-weiter').hidden) zeigeEditor();
-    else neueRechnung();
+    if (key === 'firma') {
+      // Das Onboarding (onboarding.js) öffnet dann freundlich direkt im Firmen-Schritt
+      document.dispatchEvent(new CustomEvent('saldwell:onboarding-oeffnen'));
+    } else if (!$('#start-weiter').hidden) {
+      zeigeEditor(); // angefangene Rechnung weiter bearbeiten bzw. als PDF speichern
+    } else {
+      neueRechnung();
+    }
   }
 
   function render() {
@@ -188,13 +212,14 @@ export function initStart(app) {
     $('#start-alle').hidden = zeilen.length === 0;
     // Noch nichts angefangen: keine Nullen, stattdessen die Startkarte (renderSchritte)
     $('#start-kacheln').hidden = leer;
+    // Noch nichts da: statt „Sicherung herunterladen“ (leer) der Weg zurück aus einer Sicherung
+    $('#start-sichern').textContent = leer ? 'Sicherung laden' : 'Sicherung herunterladen';
+    $('#start-sichern').dataset.weg = leer ? 'laden' : 'sichern';
 
     renderHinweis();
     renderSchritte();
   }
 
-  // Fokus nach einem Ansichtswechsel nicht auf <body> fallen lassen (Tastatur und Screenreader)
-  const fokus = (node) => node?.focus({ preventScroll: true });
 
   function zeigeStart() {
     // Angemeldet: zurück in die Übersicht des Kontos statt auf die Gast-Startseite
@@ -229,13 +254,10 @@ export function initStart(app) {
 
   // wie im Archiv: nimmt einen leeren Entwurf oder legt eine neue Rechnung an, Fokus auf den Kunden
   $('#start-neu').addEventListener('click', neueRechnung);
-  $('#start-sichern').addEventListener('click', sichern);
-  // Startkarte: drei Wege für den ersten Besuch
-  $('#start-los').addEventListener('click', (e) => {
-    const weg = e.target.closest('[data-los]')?.dataset.los;
-    if (weg === 'firma') firmaOeffnen();
-    else if (weg === 'rechnung') neueRechnung();
-    else if (weg === 'sicherung') $('#backup-input').click(); // Dateiauswahl wie „Sicherung einspielen“ in den Einstellungen
+  $('#start-sichern').addEventListener('click', (e) => { if (e.currentTarget.dataset.weg === 'laden') sicherungLaden(); else sichern(); });
+  $('#start-erste').addEventListener('click', (e) => {
+    const zeile = e.target.closest('[data-schritt]');
+    if (zeile && !zeile.classList.contains('is-erledigt')) schrittStarten(zeile.dataset.schritt);
   });
   $('#start-weiter').addEventListener('click', () => zeigeEditor());
   $('#start-alle').addEventListener('click', () => { app.renderArchive(); app.openDrawer(archiv); });
@@ -251,12 +273,17 @@ export function initStart(app) {
   }, true);
   archiv.addEventListener('close', () => {
     if (!root.classList.contains('view-start')) return;
-    if (wechselnNachArchiv) zeigeEditor(wechselZiel === 'kunde' ? kundenFeld() : null); else render();
+    if (wechselnNachArchiv) zeigeEditor(wechselZiel === 'kunde' && !finger() ? kundenFeld() : null); else render();
     wechselnNachArchiv = false;
     wechselZiel = null;
   });
-  // Einstellungen (z. B. Sicherung eingespielt, Beispiel geladen): Zahlen frisch berechnen
+  // Einstellungen (z. B. Firmendaten, Sicherung eingespielt, Beispiel geladen): Zahlen und erste Schritte frisch
   $('#settings').addEventListener('close', () => { if (root.classList.contains('view-start')) render(); });
+  // Onboarding geschlossen (gespeichert oder „Später“): Haken bei „Firma eintragen“ sofort, ohne Neuladen.
+  // Nur auf Ereignisse hin, nie aus einem MutationObserver: renderSchritte ändert selbst das DOM.
+  const nachOnboarding = () => { if (root.classList.contains('view-start')) renderSchritte(); };
+  document.addEventListener('saldwell:onboarding-fertig', nachOnboarding);
+  document.getElementById('willkommen')?.addEventListener('close', nachOnboarding);
   // Sicherung heruntergeladen oder eingespielt (auch direkt von der Startseite aus, ohne die Einstellungen):
   // settings-panel.js schreibt dann „Letzte Sicherung“ neu. Daran erkennt die Startseite den neuen Stand.
   new MutationObserver(() => { if (root.classList.contains('view-start') && !$('#settings').open) render(); })
@@ -268,6 +295,8 @@ export function initStart(app) {
     beobachter.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     setTimeout(() => beobachter.disconnect(), 8000);
   }
+
+  initProfil();
 
   // Beim Laden: Angemeldete bleiben im Editor (die Übersicht kennen sie schon, kein Hin und Her),
   // Gäste sehen die Startseite wie bisher

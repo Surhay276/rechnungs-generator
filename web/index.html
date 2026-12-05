@@ -63,6 +63,7 @@
   <link rel="modulepreload" href="js/onboarding.js?v=49">
   <link rel="modulepreload" href="js/fehlende-angaben.js?v=49">
   <link rel="modulepreload" href="js/start-logik.js?v=49">
+  <link rel="modulepreload" href="js/profil.js?v=49">
   <link rel="modulepreload" href="js/start.js?v=49">
   <link rel="modulepreload" href="js/entwurf-frage-logik.js?v=49">
   <link rel="modulepreload" href="js/entwurf-frage.js?v=49">
@@ -99,6 +100,8 @@
       <symbol id="i-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
       <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></symbol>
       <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
     </defs>
   </svg>
@@ -128,6 +131,8 @@
       <div class="topbar-actions">
         <button type="button" class="icon-btn" id="open-archive" title="Rechnungen" aria-label="Rechnungen anzeigen"><svg class="icon"><use href="#i-folder"/></svg></button>
         <button type="button" class="icon-btn" id="open-settings" title="Einstellungen" aria-label="Einstellungen öffnen"><svg class="icon"><use href="#i-gear"/></svg></button>
+        <!-- Profil (profil.js): Anmelden oder registrieren. Am Server ausgeblendet, dort zeigt die Cloud-Brücke #sw-konto -->
+        <button type="button" class="icon-btn profil-knopf" id="profil-knopf" title="Konto" aria-label="Konto: anmelden oder registrieren" aria-haspopup="dialog" aria-expanded="false" aria-controls="profil"><svg class="icon"><use href="#i-user"/></svg></button>
       </div>
     </header>
 
@@ -151,29 +156,18 @@
         </div>
       </div>
       <p class="start-konto" id="start-konto" hidden></p>
-      <!-- Erster Besuch: Startkarte vorbefüllt in echter Größe (start.js setzt nur Haken und schaltet um), damit beim Laden nichts springt -->
-      <section class="start-karte start-los" id="start-los" aria-labelledby="start-los-titel">
-        <h2 id="start-los-titel">Womit möchtest du anfangen?</h2>
-        <ul class="start-los-liste">
-          <li><button type="button" class="start-los-kachel" data-los="firma">
-            <span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-gear"/></svg></span>
-            <span class="start-los-text"><strong>Firmendaten eintragen</strong><span>Name und Anschrift für deine Rechnungen.</span></span>
-            <span class="start-los-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-            <span class="start-sr start-los-sr"></span>
-          </button></li>
-          <li><button type="button" class="start-los-kachel" data-los="rechnung">
-            <span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span>
-            <span class="start-los-text"><strong>Erste Rechnung schreiben</strong><span>Als PDF und E-Rechnung, in wenigen Minuten.</span></span>
-            <span class="start-los-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-            <span class="start-sr start-los-sr"></span>
-          </button></li>
-          <li><button type="button" class="start-los-kachel" data-los="sicherung">
-            <span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg></span>
-            <span class="start-los-text"><strong>Sicherung laden</strong><span>Hol deine Rechnungen aus einer Sicherung zurück.</span></span>
-            <span class="start-los-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-            <span class="start-sr start-los-sr"></span>
-          </button></li>
-        </ul>
+      <!-- Erste Schritte (Gast, start.js): bis zur ersten fertigen Rechnung. Vorbefüllt in echter Größe, damit beim Laden nichts springt -->
+      <section class="start-karte erste-schritte" id="start-erste" aria-labelledby="start-erste-titel">
+        <div class="erste-kopf">
+          <h2 id="start-erste-titel">Erste Schritte</h2>
+          <span class="erste-zaehler" id="start-erste-zaehler">0 von 3</span>
+        </div>
+        <div class="erste-balken" id="start-erste-balken" role="progressbar" aria-labelledby="start-erste-titel" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-valuetext="0 von 3 erledigt"><span class="erste-balken-wert" id="start-erste-wert"></span></div>
+        <ol class="erste-liste" id="start-erste-liste">
+          <li><button type="button" class="erste-schritt is-naechster" data-schritt="firma"><span class="erste-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="erste-text">Firma eintragen</span><svg class="icon erste-pfeil" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></li>
+          <li><button type="button" class="erste-schritt" data-schritt="rechnung"><span class="erste-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="erste-text">Erste Rechnung schreiben</span><svg class="icon erste-pfeil" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></li>
+          <li><button type="button" class="erste-schritt" data-schritt="pdf"><span class="erste-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span class="erste-text">Als PDF speichern</span><svg class="icon erste-pfeil" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></li>
+        </ol>
       </section>
       <ul class="start-kacheln" id="start-kacheln" aria-label="Überblick" hidden>
         <li class="start-kachel" data-kachel="monat"><span class="start-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span><span class="start-kachel-label">Diesen Monat</span><strong class="start-kachel-wert">0,00 €</strong><span class="start-kachel-info">Keine Rechnungen</span></li>
@@ -204,17 +198,6 @@
             <h3>Noch keine Rechnungen</h3>
             <p>Hier erscheinen deine Rechnungen, sobald du die erste angelegt hast.</p>
           </div>
-        </section>
-        <section class="start-karte start-einrichtung" id="start-schritte" aria-labelledby="start-schritte-titel" hidden>
-          <div class="start-karte-kopf">
-            <h2 id="start-schritte-titel">Einrichtung</h2>
-            <span class="start-fortschritt" id="start-fortschritt">
-              <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle class="spur" cx="16" cy="16" r="13"/><circle class="wert" id="start-fortschritt-wert" cx="16" cy="16" r="13" pathLength="100" stroke-dasharray="0 100"/></svg>
-              <span id="start-fortschritt-text">0/4</span>
-            </span>
-          </div>
-          <ul class="start-schritte-liste" id="start-schritte-liste"></ul>
-          <p class="start-schritte-erledigt" id="start-schritte-erledigt" hidden></p>
         </section>
       </div>
     </section>
@@ -518,6 +501,22 @@
         <button type="submit" class="btn btn-primary" value="behalten" autofocus>Entwurf behalten</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Profil in der Gratis-App (web/js/profil.js): am Handy Blatt von unten, am PC kleines Fenster am Knopf -->
+  <dialog id="profil" class="modal blatt profil-fenster" aria-labelledby="profil-titel" aria-describedby="profil-text">
+    <div class="modal-body">
+      <button type="button" class="icon-btn modal-zu" data-profil-zu aria-label="Schließen"><svg class="icon"><use href="#i-x"/></svg></button>
+      <span class="profil-bild" aria-hidden="true"><svg class="icon"><use href="#i-user"/></svg></span>
+      <h2 id="profil-titel">Dein Konto</h2>
+      <p id="profil-text">Mit einem kostenlosen Konto sind deine Rechnungen auf jedem Gerät da.</p>
+      <div class="profil-aktionen">
+        <button type="button" class="btn btn-primary" id="profil-registrieren">Konto erstellen</button>
+        <button type="button" class="link-btn" id="profil-anmelden">Anmelden</button>
+      </div>
+      <p class="profil-bald" id="profil-bald" role="status" hidden></p>
+      <p class="profil-lokal"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Ohne Konto bleiben deine Daten in diesem Browser.</p>
+    </div>
   </dialog>
 
   <dialog id="confirm" class="modal" aria-labelledby="confirm-title" aria-describedby="confirm-text">
