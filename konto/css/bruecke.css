@@ -8,7 +8,7 @@
 .sw-konto-punkt {
   position: absolute; top: 8px; right: 7px; width: 8px; height: 8px; border-radius: 50%;
   background: var(--success-text, #067647); box-shadow: 0 0 0 2px var(--surface, #FFFFFF);
-  transition: background-color .3s;
+  transition: background-color var(--dauer-lang, 320ms) var(--kurve-standard, cubic-bezier(.4, 0, .2, 1));
 }
 .sw-konto[data-zustand="laedt"] .sw-konto-punkt,
 .sw-konto[data-zustand="speichert"] .sw-konto-punkt,
@@ -103,7 +103,8 @@
   background: none; color: var(--text-2, #344054); font: 500 14px/1.2 var(--font, system-ui, sans-serif); text-align: left; text-decoration: none; cursor: pointer;
 }
 .sw-menue-punkt .icon { width: 17px; height: 17px; color: var(--text-3, #667085); }
-.sw-menue-punkt:hover, .sw-menue-punkt:focus-visible { outline: none; background: var(--surface-2, #F2F4F7); color: var(--text, #101828); }
+.sw-menue-punkt:focus-visible { outline: none; background: var(--surface-2, #F2F4F7); color: var(--text, #101828); }
+@media (hover: hover) { .sw-menue-punkt:hover { outline: none; background: var(--surface-2, #F2F4F7); color: var(--text, #101828); } }
 .sw-trenner { height: 1px; margin: 6px 4px; background: var(--border, #EAECF0); }
 @media (pointer: coarse), (max-width: 640px) {
   .sw-menue { min-width: min(260px, calc(100vw - 16px)); }
@@ -112,7 +113,7 @@
 
 
 /* Gesuchtes Feld kurz sanft hervorheben */
-.sw-gesucht { box-shadow: var(--ring, 0 0 0 4px #CCFBEF) !important; transition: box-shadow .3s; }
+.sw-gesucht { box-shadow: var(--ring, 0 0 0 4px #CCFBEF) !important; transition: box-shadow var(--dauer-lang, 320ms) var(--kurve-standard, cubic-bezier(.4, 0, .2, 1)); }
 
 /* Angebots-Modus: ruhige Zeile unter der Kopfzeile, kein farbiger Balken */
 .sw-leiste {
@@ -145,10 +146,10 @@
 .sw-modus-wahl {
   flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; min-width: 0;
   border: 1px solid var(--border-strong, #D0D5DD); border-radius: var(--radius-md, 8px); cursor: pointer; font-size: 14px; color: var(--text-2, #344054);
-  transition: border-color .15s, background-color .15s;
+  transition: border-color var(--dauer-kurz, 120ms) var(--kurve-standard, cubic-bezier(.4, 0, .2, 1)), background-color var(--dauer-kurz, 120ms) var(--kurve-standard, cubic-bezier(.4, 0, .2, 1));
 }
 .sw-modus { display: flex; align-items: center; gap: 4px; }
-.sw-modus-wahl:hover { background: var(--surface-2, #F2F4F7); }
+@media (hover: hover) { .sw-modus-wahl:hover { background: var(--surface-2, #F2F4F7); } }
 .sw-modus-wahl input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--primary, #107569); }
 .sw-modus-wahl:has(input:checked) { border-color: var(--primary, #107569); background: var(--primary-soft, #F0FDF9); color: var(--text, #101828); }
 .sw-modus-wahl:has(input:focus-visible) { box-shadow: var(--ring, 0 0 0 4px #CCFBEF); }
@@ -171,7 +172,7 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: max-content; max-width: calc(100vw - 24px);
   padding: 10px 16px; border-radius: var(--radius-lg, 12px); background: #101828; color: #fff;
   box-shadow: 0 12px 16px -4px rgb(16 24 40 / .2); font: 500 14px/1.4 var(--font, system-ui, sans-serif);
-  translate: -50% 16px; opacity: 0; pointer-events: none; transition: translate .22s cubic-bezier(.2, .8, .2, 1), opacity .22s;
+  translate: -50% 16px; opacity: 0; pointer-events: none; transition: translate var(--dauer-mittel, 200ms) var(--kurve-raus, cubic-bezier(.2, .8, .2, 1)), opacity var(--dauer-mittel, 200ms) var(--kurve-standard, cubic-bezier(.4, 0, .2, 1));
 }
 .sw-meldung.ist-sichtbar { translate: -50% 0; opacity: 1; pointer-events: auto; }
 .sw-meldung a { color: #5FE9D0; font-weight: 600; }

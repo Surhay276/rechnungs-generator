@@ -6,15 +6,16 @@
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 4px 8px 4px 10px;
   border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--text);
   font-size: 14px; font-weight: 550; cursor: pointer; box-shadow: var(--shadow-xs);
-  transition: background-color .15s, border-color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard);
 }
-.k-fw-knopf:hover, .k-fw-knopf[aria-expanded="true"] { background: var(--surface-2); }
+.k-fw-knopf[aria-expanded="true"] { background: var(--surface-2); }
+@media (hover: hover) { .k-fw-knopf:hover { background: var(--surface-2); } }
 .k-fw-knopf .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .k-fw-symbol { color: var(--text-3); }
 .k-fw-knopf { min-width: 0; }
 /* Name mit Ellipse, aber nie ganz weg (Mindestbreite), damit klar bleibt, welche Firma aktiv ist */
 .k-fw-name { flex: 0 1 auto; min-width: 3.5em; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-fw-pfeil { color: var(--text-3); transition: rotate .15s var(--ease); }
+.k-fw-pfeil { color: var(--text-3); transition: rotate var(--dauer-kurz) var(--kurve-raus); }
 .k-fw-knopf[aria-expanded="true"] .k-fw-pfeil { rotate: 180deg; }
 .k-fw-lesen {
   flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 99px;
@@ -35,7 +36,8 @@
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px;
   border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); font-size: 14px; text-align: left; cursor: pointer;
 }
-.k-fw-punkt:hover, .k-fw-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; }
+.k-fw-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; }
+@media (hover: hover) { .k-fw-punkt:hover { background: var(--surface-2); color: var(--text); box-shadow: none; } }
 .k-fw-punkt[aria-busy="true"] { cursor: progress; opacity: .7; }
 .k-fw-punkt .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .k-fw-punkt-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
@@ -43,7 +45,8 @@
 .k-fw-punkt-rolle { font-size: 12px; color: var(--text-3); }
 .k-fw-haken { color: var(--primary); }
 .k-fw-punkt--neu { min-height: 44px; color: var(--primary); font-weight: 550; text-decoration: none; }
-.k-fw-punkt--neu:hover, .k-fw-punkt--neu:focus-visible { color: var(--primary); }
+.k-fw-punkt--neu:focus-visible { color: var(--primary); }
+@media (hover: hover) { .k-fw-punkt--neu:hover { color: var(--primary); } }
 .k-fw-trenner { height: 1px; margin: 4px 2px; background: var(--border); }
 .k-fw-status { padding: 0 10px; font-size: 13px; color: var(--text-3); }
 .k-fw-status:empty { display: none; }

@@ -38,7 +38,7 @@
 .ab-fortschritt-spur { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .ab-fortschritt-wert {
   --wert: 0; height: 100%; width: 100%; border-radius: inherit; background: var(--primary);
-  transform: scaleX(var(--wert)); transform-origin: left center; transition: transform .4s ease;
+  transform: scaleX(var(--wert)); transform-origin: left center; transition: transform var(--dauer-lang) var(--kurve-standard);
 }
 @media (prefers-reduced-motion: reduce) { .ab-fortschritt-wert { transition: none; } }
 
@@ -70,9 +70,9 @@
 .ab-segment-teil {
   display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 20px; border-radius: 6px;
   font-size: 14px; font-weight: 600; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color .15s, color .15s, box-shadow .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), box-shadow var(--dauer-kurz) var(--kurve-standard);
 }
-.ab-segment-teil:hover { color: var(--text); }
+@media (hover: hover) { .ab-segment-teil:hover { color: var(--text); } }
 .ab-segment-teil:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
 .ab-segment-teil:has(input:focus-visible) { box-shadow: var(--ring); }
 /* ---------- Tarifkarten ---------- */
@@ -123,9 +123,9 @@
 .ab-zurueck {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px; padding: 0;
   border: 0; border-radius: 99px; background: none; color: var(--text-2); cursor: pointer;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
-.ab-zurueck:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .ab-zurueck:hover { background: var(--surface-2); color: var(--text); } }
 .ab-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
 .ab-bestellen-karte { display: flex; flex-direction: column; gap: 20px; }
 .ab-kaeufer { margin: 0; padding: 0; border: 0; min-width: 0; }

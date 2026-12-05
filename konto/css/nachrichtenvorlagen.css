@@ -15,14 +15,14 @@
   font: inherit; font-size: 14px; font-weight: 600; color: var(--text-2);
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
   box-shadow: var(--shadow-xs); cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard);
 }
-.nv-knopf:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .nv-knopf:hover { background: var(--surface-2); color: var(--text); } }
 .nv-knopf .k-ikon { width: 16px; height: 16px; flex: none; stroke-width: 2; }
-.nv-knopf .nv-pfeil { color: var(--text-3); transition: transform .15s var(--ease); }
+.nv-knopf .nv-pfeil { color: var(--text-3); transition: transform var(--dauer-kurz) var(--kurve-raus); }
 .nv-knopf[aria-expanded="true"] .nv-pfeil { transform: rotate(180deg); }
 .nv-knopf--geist { background: transparent; border-color: transparent; box-shadow: none; color: var(--primary); }
-.nv-knopf--geist:hover { background: var(--primary-soft); color: var(--primary-hover); }
+@media (hover: hover) { .nv-knopf--geist:hover { background: var(--primary-soft); color: var(--primary-hover); } }
 .nv-knopf:focus-visible, .nv-icon-knopf:focus-visible, .nv-eintrag-waehlen:focus-visible { outline: none; box-shadow: var(--ring); }
 
 .nv-anzahl {
@@ -46,7 +46,7 @@
 
 .nv-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .nv-eintrag { display: flex; align-items: center; gap: 4px; border-radius: var(--radius-md); }
-.nv-eintrag:hover { background: var(--surface-2); }
+@media (hover: hover) { .nv-eintrag:hover { background: var(--surface-2); } }
 .nv-eintrag.ist-loeschen { background: var(--error-soft); }
 .nv-eintrag-waehlen {
   flex: 1; min-width: 0; min-height: 44px; display: grid; gap: 1px; align-content: center;
@@ -62,11 +62,11 @@
 .nv-icon-knopf {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
   color: var(--text-3); background: none; border: 0; border-radius: var(--radius-md); cursor: pointer;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
 .nv-icon-knopf .k-ikon { width: 20px; height: 20px; }
-.nv-icon-knopf:hover { background: var(--surface-3); color: var(--text); }
-.nv-eintrag-loeschen:hover { background: var(--error-soft); color: var(--error-text); }
+@media (hover: hover) { .nv-icon-knopf:hover { background: var(--surface-3); color: var(--text); } }
+@media (hover: hover) { .nv-eintrag-loeschen:hover { background: var(--error-soft); color: var(--error-text); } }
 .nv-icon-knopf[hidden] { display: none; }
 
 .nv-leer { margin: 0; padding: 10px; font-size: 13px; color: var(--text-3); }

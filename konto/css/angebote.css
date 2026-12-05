@@ -28,7 +28,7 @@
 /* ---------- Liste: eine Zeile je Eintrag ---------- */
 .an-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .an-liste:empty { display: none; }
-.an-eintrag { border-bottom: 1px solid var(--border); transition: background-color .6s var(--ease); }
+.an-eintrag { border-bottom: 1px solid var(--border); transition: background-color var(--dauer-lang) var(--kurve-standard); }
 .an-eintrag:last-child { border-bottom: 0; }
 /* Offenes Menü liegt über den folgenden Zeilen (die Einblende-Animation legt je Zeile eine eigene Ebene an) */
 .an-eintrag:has(.an-menue-liste:not([hidden])) { position: relative; z-index: 5; }
@@ -71,9 +71,9 @@
 .an-verlauf { font-size: 13px; color: var(--text-3); }
 .an-verlauf-kopf { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; border-radius: var(--radius-sm); }
 .an-verlauf-kopf::-webkit-details-marker { display: none; }
-.an-verlauf-kopf::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate .15s var(--ease); }
+.an-verlauf-kopf::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate var(--dauer-kurz) var(--kurve-raus); }
 .an-verlauf[open] > .an-verlauf-kopf::after { rotate: 225deg; margin-top: 3px; }
-.an-verlauf-kopf:hover { color: var(--text); }
+@media (hover: hover) { .an-verlauf-kopf:hover { color: var(--text); } }
 .an-laeufe { list-style: none; margin: 8px 0 0; padding: 0 0 0 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
 .an-lauf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .an-lauf-datum { font-variant-numeric: tabular-nums; color: var(--text-3); min-width: 10ch; }
@@ -87,7 +87,8 @@
   margin: 0 0 0 4px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
 }
 .an-info .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
-.an-info:hover, .an-info[aria-describedby] { color: var(--primary); }
+.an-info[aria-describedby] { color: var(--primary); }
+@media (hover: hover) { .an-info:hover { color: var(--primary); } }
 .an-info::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
 .an-tipp {
   position: fixed; z-index: 1000; max-width: min(260px, calc(100vw - 16px)); padding: 8px 11px; margin: 0;
@@ -107,9 +108,10 @@
 .an-menue { position: relative; }
 .an-menue-knopf {
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid transparent;
-  border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer; transition: background-color .15s, color .15s;
+  border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer; transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
-.an-menue-knopf:hover, .an-menue-knopf[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
+.an-menue-knopf[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .an-menue-knopf:hover { background: var(--surface-2); color: var(--text); } }
 .an-menue-knopf .k-ikon { width: 20px; height: 20px; }
 .an-menue-knopf[aria-busy="true"] { opacity: .5; cursor: progress; }
 .an-menue-liste {
@@ -127,9 +129,10 @@
   background: none; color: var(--text-2); font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
 .an-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); stroke-width: 2; }
-.an-menue-punkt:hover, .an-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); }
+.an-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .an-menue-punkt:hover { background: var(--surface-2); color: var(--text); } }
 .an-menue-punkt.ist-gefahr, .an-menue-punkt.ist-gefahr .k-ikon { color: var(--error-text); }
-.an-menue-punkt.ist-gefahr:hover { background: var(--error-soft); }
+@media (hover: hover) { .an-menue-punkt.ist-gefahr:hover { background: var(--error-soft); } }
 
 /* ---------- Dialoge ---------- */
 .an-dialog {
@@ -161,9 +164,9 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 .an-wahl-karte {
   display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; min-width: 0; cursor: pointer;
   border: 1px solid var(--border-strong); border-radius: var(--radius-md);
-  transition: border-color .15s, background-color .15s;
+  transition: border-color var(--dauer-kurz) var(--kurve-standard), background-color var(--dauer-kurz) var(--kurve-standard);
 }
-.an-wahl-karte:hover { background: var(--surface-2); }
+@media (hover: hover) { .an-wahl-karte:hover { background: var(--surface-2); } }
 .an-wahl-karte input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--primary); cursor: pointer; }
 .an-wahl-karte:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
 .an-wahl-karte:has(input:focus-visible) { box-shadow: var(--ring); }
@@ -242,7 +245,8 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; width: 100%; padding: 10px 12px; text-align: left;
   border: 1px solid var(--border); border-radius: var(--radius-md, 10px); background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
 }
-.sv-wahl:hover, .sv-wahl:focus-visible { background: var(--surface-2); border-color: var(--border-strong, var(--border)); }
+.sv-wahl:focus-visible { background: var(--surface-2); border-color: var(--border-strong, var(--border)); }
+@media (hover: hover) { .sv-wahl:hover { background: var(--surface-2); border-color: var(--border-strong, var(--border)); } }
 .sv-kunde { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-betrag { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .sv-meta { grid-column: 1 / -1; color: var(--text-3); font-size: 13px; }

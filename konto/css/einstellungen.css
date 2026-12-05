@@ -24,7 +24,7 @@
 
 /* Konto löschen: schlichter Zweitknopf mit roter Schrift, kein roter Kasten */
 .e-loeschen { color: var(--error-text); }
-.e-loeschen:hover:not(:disabled) { background: var(--error-soft); color: var(--error-text); }
+@media (hover: hover) { .e-loeschen:hover:not(:disabled) { background: var(--error-soft); color: var(--error-text); } }
 
 #export-status { display: inline-flex; align-items: center; min-height: 24px; }
 #export-status:empty { display: none; }
@@ -67,7 +67,7 @@
 .e-reiter-knopf .k-ikon, .e-reiter-ikon { width: 20px; height: 20px; }
 /* Schmal: nur die Wörter, damit alle vier Reiter ohne Wischen passen */
 @media (max-width: 520px) { .e-reiter-knopf .k-ikon, .e-reiter-ikon { display: none; } }
-.e-reiter-knopf:hover { color: var(--text-2); }
+@media (hover: hover) { .e-reiter-knopf:hover { color: var(--text-2); } }
 .e-reiter-knopf[aria-selected="true"] { color: var(--primary); }
 .e-reiter-knopf[aria-selected="true"]::after {
   content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--primary);
@@ -109,11 +109,11 @@
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
   box-shadow: 0 12px 24px -12px rgb(16 24 40 / .22), var(--shadow-sm);
   opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity .18s var(--ease, ease), transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .22s;
+  transition: opacity var(--dauer-mittel) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus), visibility 0s linear var(--dauer-mittel);
 }
 .e-bereiche.ist-geaendert > .e-fuss, .e-fuss:has(.e-status:not(:empty)) {
   opacity: 1; visibility: visible; transform: none;
-  transition: opacity .18s var(--ease, ease), transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+  transition: opacity var(--dauer-mittel) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus), visibility 0s;
 }
 .e-fuss .k-knopf { min-width: 120px; }
 /* Einblenden der Seite (bewegung.css) setzte sonst ein eigenes transform auf die Leiste */
@@ -139,7 +139,7 @@
   background: var(--farbe); box-shadow: 0 0 0 1px var(--border-strong);
 }
 .e-farbe[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--farbe); }
-.e-farbe:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.e-farbe:focus-visible { outline: none; box-shadow: var(--ring); }
 .e-wahl { display: flex; gap: 20px; flex-wrap: wrap; }
 .e-wahl-punkt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; color: var(--text); cursor: pointer; }
 .e-wahl-punkt input { width: 18px; height: 18px; accent-color: var(--primary); margin: 0; }
@@ -158,14 +158,14 @@
     border: 0; border-top: 1px solid var(--border); border-radius: 0;
     box-shadow: 0 -6px 16px -8px rgb(16 24 40 / .16);
     opacity: 1; transform: translateY(calc(100% + 16px)); visibility: hidden;
-    transition: transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .22s;
+    transition: transform var(--dauer-mittel) var(--kurve-raus), visibility 0s linear var(--dauer-mittel);
   }
   /* Mit Tab-Leiste: direkt darüber, gleitet unter ihr hervor (z-index knapp unter navigation.css) */
   .k-seite--nav .e-fuss {
     bottom: calc(var(--k-tab-hoehe, 60px) + env(safe-area-inset-bottom)); padding-bottom: 10px; z-index: 49;
   }
   .e-bereiche.ist-geaendert > .e-fuss, .e-fuss:has(.e-status:not(:empty)) {
-    transform: none; visibility: visible; transition: transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+    transform: none; visibility: visible; transition: transform var(--dauer-mittel) var(--kurve-raus), visibility 0s;
   }
   .e-fuss .k-knopf { min-width: 0; width: 100%; min-height: 44px; }
   /* Beim Ausblenden behält Verwerfen seinen Platz, sonst springt Speichern auf volle Breite */
@@ -191,7 +191,7 @@
   list-style: none;
 }
 .e-mehr > summary::-webkit-details-marker { display: none; }
-.e-mehr > summary::after { content: ""; width: 8px; height: 8px; margin-left: 10px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate .2s; }
+.e-mehr > summary::after { content: ""; width: 8px; height: 8px; margin-left: 10px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate var(--dauer-mittel) var(--kurve-standard); }
 .e-mehr[open] > summary::after { rotate: -135deg; translate: 0 2px; }
 .e-mehr[open] { gap: 16px; }
 .e-mehr[open] > :not(summary) { margin-top: 12px; }
@@ -220,7 +220,7 @@
   border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
   color: var(--primary); font-weight: 600; font-size: 14px;
 }
-.ek-textknopf:hover { text-decoration: underline; }
+@media (hover: hover) { .ek-textknopf:hover { text-decoration: underline; } }
 .ek-textknopf:focus-visible { outline: none; box-shadow: var(--ring); }
 .ek-textknopf:disabled { opacity: .6; cursor: default; }
 @media (max-width: 480px) {
@@ -239,9 +239,9 @@
 .ek-zurueck {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px;
   border-radius: 99px; color: var(--text-2); text-decoration: none;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
-.ek-zurueck:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .ek-zurueck:hover { background: var(--surface-2); color: var(--text); } }
 .ek-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
 .ek-zurueck .k-ikon, .ek-zurueck .k-ikon-platz { width: 22px; height: 22px; }
 .ek-seitenkopf-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 7px; }
@@ -267,11 +267,11 @@
 .ek-sprache {
   position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px;
   border-radius: var(--radius-sm); cursor: pointer; color: var(--text-2); font-size: 14px; font-weight: 500;
-  transition: background-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease);
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard), box-shadow var(--dauer-kurz) var(--kurve-standard);
 }
 .ek-sprache input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .ek-sprache img { display: block; width: 20px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
-.ek-sprache:hover { color: var(--text); }
+@media (hover: hover) { .ek-sprache:hover { color: var(--text); } }
 .ek-sprache:has(input:checked) { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-xs); }
 .ek-sprache:has(input:focus-visible) { box-shadow: var(--ring); }
 .ek-sprache:has(input:disabled) { cursor: default; opacity: .7; }
@@ -302,7 +302,7 @@
   display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-sm);
   background: none; color: var(--text-3); cursor: pointer;
 }
-.ef-loeschen:hover { background: var(--error-soft); color: var(--error-text); }
+@media (hover: hover) { .ef-loeschen:hover { background: var(--error-soft); color: var(--error-text); } }
 .ef-loeschen:focus-visible { outline: none; box-shadow: var(--ring); }
 .ef-loeschen .k-ikon, .ef-loeschen .k-ikon-platz { width: 20px; height: 20px; }
 @media (max-width: 480px) {

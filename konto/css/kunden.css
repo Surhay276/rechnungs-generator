@@ -39,10 +39,10 @@
   grid-template-areas: "zeichen info aktionen";
   position: relative;
   border-bottom: 1px solid var(--border); border-radius: var(--radius-md);
-  transition: background-color var(--dauer-kurz) var(--kurve-raus);
+  transition: background-color var(--dauer-kurz) var(--kurve-standard);
 }
 .ku-zeile:last-child { border-bottom: 0; }
-.ku-zeile.ist-klickbar:hover { background: var(--surface-2); }
+@media (hover: hover) { .ku-zeile.ist-klickbar:hover { background: var(--surface-2); } }
 .ku-zeile.ist-klickbar:active { background: var(--surface-2); }
 .ku-zeichen {
   grid-area: zeichen; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
@@ -97,10 +97,10 @@
 .ku-loeschen {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; margin-left: -8px;
   border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 14px; font-weight: 600;
-  color: var(--error-text); cursor: pointer; transition: background-color var(--dauer-kurz) var(--kurve-raus);
+  color: var(--error-text); cursor: pointer; transition: background-color var(--dauer-kurz) var(--kurve-standard);
 }
 .ku-loeschen .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
-.ku-loeschen:hover { background: var(--error-soft); }
+@media (hover: hover) { .ku-loeschen:hover { background: var(--error-soft); } }
 .ku-loeschen:focus-visible { outline: none; box-shadow: var(--ring); }
 
 /* ---------- Touch, Handy und Tablet: Trefferflächen mindestens 44 px ---------- */

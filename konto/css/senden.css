@@ -9,9 +9,9 @@
 .s-zurueck {
   display: grid; place-items: center; width: 44px; height: 44px; flex: none; margin: -6px 0 0 -10px;
   border-radius: 99px; color: var(--text-2); text-decoration: none;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
-.s-zurueck:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .s-zurueck:hover { background: var(--surface-2); color: var(--text); } }
 .s-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
 .s-zurueck .k-ikon, .s-zurueck .k-ikon-platz { width: 20px; height: 20px; }
 .s-titel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

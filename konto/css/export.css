@@ -22,7 +22,7 @@
 
 /* ---------- Vorschau ---------- */
 .x-vorschau { display: flex; flex-direction: column; gap: 12px; }
-.x-vorschau[aria-busy="true"] .x-zahlen dd { opacity: .5; transition: opacity .2s; }
+.x-vorschau[aria-busy="true"] .x-zahlen dd { opacity: .5; transition: opacity var(--dauer-mittel) var(--kurve-standard); }
 .x-zahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; max-width: 520px; }
 .x-zahlen .r-summe dd { font-size: 20px; }
 .x-warnungen { list-style: none; margin: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); }
@@ -50,7 +50,7 @@
 .x-mehr-kopf::-webkit-details-marker { display: none; }
 .x-mehr-kopf::after {
   content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.75px solid currentColor; border-bottom: 1.75px solid currentColor;
-  rotate: 45deg; transition: rotate .15s;
+  rotate: 45deg; transition: rotate var(--dauer-kurz) var(--kurve-standard);
 }
 .x-mehr[open] > .x-mehr-kopf::after { rotate: 225deg; margin-top: 3px; }
 .x-mehr-kopf:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm, 6px); }
@@ -65,10 +65,10 @@
 .x-exporte .r-verlauf-was { font-variant-numeric: tabular-nums; }
 .x-erneut {
   display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-md);
-  color: var(--text-3); transition: background-color .15s, color .15s;
+  color: var(--text-3); transition: background-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard);
 }
 .x-erneut .k-ikon { width: 20px; height: 20px; }
-.x-erneut:hover { background: var(--surface-2); color: var(--text); }
+@media (hover: hover) { .x-erneut:hover { background: var(--surface-2); color: var(--text); } }
 .x-erneut:focus-visible { outline: none; box-shadow: var(--ring); }
 @media (pointer: coarse), (max-width: 640px) { .x-erneut { width: 44px; height: 44px; } }
 
