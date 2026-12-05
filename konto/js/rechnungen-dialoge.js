@@ -298,6 +298,7 @@ export async function oeffneVerlauf(r) {
   verlauf.r = r;
   $('verlauf-unter').textContent = kopf(r);
   $('verlauf-status').textContent = 'Wird geladen …';
+  $('verlauf-status').dataset.laedt = '1';
   $('verlauf-zahlungen').replaceChildren();
   $('verlauf-versand').replaceChildren();
   $('verlauf-zahlungen-leer').hidden = true;
@@ -306,7 +307,9 @@ export async function oeffneVerlauf(r) {
   $('verlauf-versand-leer').textContent = 'Noch nichts versendet.';
   oeffne($('dlg-verlauf'));
   await ladeVerlauf(r);
-  if ($('verlauf-status').textContent === 'Wird geladen …') $('verlauf-status').textContent = '';
+  // Vergleich über Merker statt Text: die Sprachwahl (sprache.js) übersetzt den Text
+  if ($('verlauf-status').dataset.laedt === '1') $('verlauf-status').textContent = '';
+  delete $('verlauf-status').dataset.laedt;
 }
 
 // ---------- Einrichten ----------

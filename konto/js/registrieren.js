@@ -7,6 +7,7 @@ import {
   wiederholungBinden, anmeldeAdresse, PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
 import { bindeStaerke } from './passwort-staerke.js';
+import { aktuelleSprache } from './sprache.js';
 import { zaehleGastDaten, gastEinstellungen } from './einrichtung-logik.js';
 
 const form = document.getElementById('formular');
@@ -75,7 +76,7 @@ beimAbsenden(form, meldung, {
   },
   async senden() {
     const mail = email.value.trim();
-    const body = { email: mail, passwort: passwort.value, zustimmung: true, locale: 'de' };
+    const body = { email: mail, passwort: passwort.value, zustimmung: true, locale: aktuelleSprache() };
     if (gastFirma) body.firma = gastFirma;
     if (weiter) body.weiter = weiter;
     try {
