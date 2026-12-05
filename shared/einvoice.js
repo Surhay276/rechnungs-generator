@@ -5,12 +5,12 @@
  * - XRechnung 3.0 (profile „xrechnung“): als eigene XML-Datei, z. B. für Behörden
  * - ZUGFeRD 2 / Factur-X, Profil EN 16931 (profile „en16931“): eingebettet ins PDF/A-3
  */
-import { centsToDecimal, formatQuantity, toQuantityUnits, toPriceUnits, parseScaled, roundDiv, scaledToString, QUANTITY_SCALE } from './money.js?v=47';
-import { invoiceTotals, skontoInfo } from './calc.js?v=47';
-import { dueDate, servicePeriod, formatDate } from './dates.js?v=47';
-import { kindOf, KLEINUNTERNEHMER_HINWEIS, RETENTION_NOTICE, TAX_TYPES, LEGAL_FORMS } from './tax.js?v=47';
-import { cleanIBAN, cleanVatId, isValidIBAN } from './checks.js?v=47';
-import { validateXRechnungFields, validateInvoiceFields } from './validate.js?v=47';
+import { centsToDecimal, formatQuantity, toQuantityUnits, toPriceUnits, parseScaled, roundDiv, scaledToString, QUANTITY_SCALE } from './money.js?v=48';
+import { invoiceTotals, skontoInfo } from './calc.js?v=48';
+import { dueDate, servicePeriod, formatDate } from './dates.js?v=48';
+import { kindOf, KLEINUNTERNEHMER_HINWEIS, RETENTION_NOTICE, TAX_TYPES, LEGAL_FORMS } from './tax.js?v=48';
+import { cleanIBAN, cleanVatId, isValidIBAN } from './checks.js?v=48';
+import { validateXRechnungFields, validateInvoiceFields } from './validate.js?v=48';
 
 export const PROFILES = Object.freeze({
   xrechnung: {

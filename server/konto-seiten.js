@@ -2,8 +2,10 @@
 // an die vom Server ausgelieferte Gratis-App. web/index.html bleibt dabei unverändert,
 // die Zeile wird nur in die Antwort eingefügt (nicht in die Datei, nicht in den statischen Build).
 import fastifyStatic from '@fastify/static';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO_ROOT } from './config.js';
+import { kontoAssets, kontoAssetHandler } from './konto-assets.js';
 
 export const BRUECKE_ZEILE = '<script type="module" src="/konto/js/cloud-bruecke.js"></script>';
 
@@ -70,6 +72,9 @@ export function sollZurUebersicht(request) {
  * @param {object} [opts]
  * @param {string} [opts.kontoRoot] Standard: <repo>/konto
  * @param {string} [opts.webRoot]   Standard: <repo>/web (nur zur Dokumentation: Quelle der Gratis-App)
+ * @param {string} [opts.sharedRoot] Standard: <repo>/shared (für das Vorladen der Shared-Module)
+ * @param {() => string} [opts.webVersion] Version der Gratis-App (?v= der Shared-Imports), Standard: web/version.json
+ * @param {boolean} [opts.production] Produktion: Konto-Version nur einmal berechnen
  * @param {object|null} [opts.pool] Mit Datenbank prüft das Konto-Plugin die Sitzung am Einstieg echt:
  *   Angemeldete landen in der Übersicht, der Sitzungs-Hinweis kommt nur bei gültiger Sitzung.
  *   Ohne Datenbank bleibt es beim Hinweis nach dem Cookie und es gibt keine Umleitung.
@@ -77,6 +82,22 @@ export function sollZurUebersicht(request) {
 export async function kontoSeitenPlugin(app, opts = {}) {
   const kontoRoot = opts.kontoRoot ?? join(REPO_ROOT, 'konto');
   const sitzungGeprueft = Boolean(opts.pool);
+  const webRoot = opts.webRoot ?? join(REPO_ROOT, 'web');
+  let webVersionCache = null;
+  const webVersion = opts.webVersion ?? (() => {
+    if (webVersionCache == null) {
+      try { webVersionCache = String(JSON.parse(readFileSync(join(webRoot, 'version.json'), 'utf8')).version); } catch { webVersionCache = '0'; }
+    }
+    return webVersionCache;
+  });
+
+  // HTML, JS und CSS unter /konto/ versioniert, vorkomprimiert und mit modulepreload (server/konto-assets.js).
+  // Bilder und alles andere liefert weiter @fastify/static.
+  const assets = kontoAssets({
+    kontoRoot, sharedRoot: opts.sharedRoot ?? join(REPO_ROOT, 'shared'), webVersion, festeVersion: Boolean(opts.production),
+  });
+  app.decorate('kontoAssets', assets);
+  app.addHook('onRequest', kontoAssetHandler(assets));
 
   // Gleiche Cache-Regeln wie server/app.js: HTML immer prüfen, Dateien mit ?v= lange
   const setHeaders = (reply, pfad) => {

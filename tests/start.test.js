@@ -172,3 +172,14 @@ test('Angemeldet am Server: Zurück führt in die Übersicht /konto/, Gäste beh
   // beim Laden kein Sprung ins Konto: Angemeldete bleiben im Editor
   assert.match(quelle, /else if \(mitUebersicht\(\)\) zeigeEditor\(\);\s*else zeigeStart\(\);/);
 });
+
+test('Gruß der Startseite: neutraler Platzhalter im HTML, start.js setzt den Gruß vor dem ersten Zeichnen', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
+  const quelle = await readFile(new URL('../web/js/start.js', import.meta.url), 'utf8');
+  assert.match(html, /<h1 id="start-titel" tabindex="-1">Hallo<\/h1>/);
+  assert.match(quelle, /import \{ begruessungFuer, vornameAus \} from '\.\.\/\.\.\/shared\/begruessung\.js\?v=\d+';/);
+  // in render(), also bevor zeigeStart() die Klasse start-laedt entfernt
+  const render = quelle.slice(quelle.indexOf('function render()'), quelle.indexOf('function zeigeStart()'));
+  assert.match(render, /\$\('#start-titel'\)\.textContent = begruessungFuer\(new Date\(\), vornameAus\(settings\?\.company\?\.contact\)\);/);
+});

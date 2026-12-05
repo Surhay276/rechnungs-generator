@@ -24,6 +24,7 @@ import { einrichtungPlugin } from './einrichtung/index.js';
 import { datenschutzPlugin } from './datenschutz/index.js';
 import { dashboardPlugin } from './dashboard/index.js';
 import { timingSafeEqual } from 'node:crypto';
+import { kompressionHook } from './kompression.js';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'";
@@ -77,6 +78,7 @@ export async function buildApp(opts = {}) {
     logger: opts.logger ?? (production ? { level: 'info' } : false),
     trustProxy: production, // hinter dem Proxy von Hostinger
   });
+  app.decorateRequest('startZeit', null);
 
   // Einheitlicher Fehler-Handler: keine Stacktraces nach außen. Muss vor den Plugins stehen,
   // weil Fastify-Plugins den Handler beim Registrieren übernehmen (sonst greift Fastifys Standardformat).
@@ -94,8 +96,14 @@ export async function buildApp(opts = {}) {
   });
 
 
+  // Server-Timing für die API: nur die Dauer bis zum Senden (keine Daten), sichtbar in den Entwicklerwerkzeugen
+  app.addHook('onRequest', async (request) => {
+    if (request.url.startsWith('/api/')) request.startZeit = process.hrtime.bigint();
+  });
+
   // Sicherheits-Header für jede Antwort (ohne Zusatzpaket)
   app.addHook('onSend', async (request, reply, payload) => {
+    if (request.startZeit) reply.header('Server-Timing', `app;dur=${(Number(process.hrtime.bigint() - request.startZeit) / 1e6).toFixed(1)}`);
     reply.header('Content-Security-Policy', CSP);
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -115,6 +123,10 @@ export async function buildApp(opts = {}) {
       reply.header('Cache-Control', 'no-cache');
     } else if (/[?&]v=/.test(reply.request?.url ?? '')) {
       reply.header('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (pfad.endsWith('.woff2')) {
+      // Schriften haben keinen Versionsparameter (CSS der Gratis-App bleibt byte-gleich): einen Tag frisch,
+      // danach im Hintergrund prüfen. So blockiert die Schrift keinen Seitenwechsel mit einer Rückfrage.
+      reply.header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
     } else {
       reply.header('Cache-Control', 'no-cache');
     }
@@ -154,7 +166,7 @@ export async function buildApp(opts = {}) {
     // damit der Hook für alle danach registrierten Routen gilt.
     await app.register(rollenPlugin);
     // Konto-Seiten unter /konto/ und Cloud-Brücke im Editor (nur auf dem Server, web/ bleibt unverändert)
-    await app.register(kontoSeitenPlugin, { kontoRoot, webRoot, pool });
+    await app.register(kontoSeitenPlugin, { kontoRoot, webRoot, sharedRoot, pool, production, webVersion: () => version });
     // Cloud-Daten (TP13) und Umzug (TP14) brauchen die Datenbank
     if (pool) {
       await app.register(datenPlugin, { pool });
@@ -212,6 +224,9 @@ export async function buildApp(opts = {}) {
       return reply.code(503).send({ status: 'error', db: 'unavailable' });
     }
   });
+
+  // Zuletzt: Kompression (nach allen onSend-Hooks, die den Inhalt noch ändern, z. B. die Cloud-Brücke)
+  app.addHook('onSend', kompressionHook);
 
   const seite404 = join(webRoot, '404.html');
   app.setNotFoundHandler((request, reply) => {

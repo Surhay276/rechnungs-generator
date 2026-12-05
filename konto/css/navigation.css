@@ -261,3 +261,76 @@
 .k-nav-mini-zahl { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .k-nav-mini-balken { display: block; height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .k-nav-mini-fuellung { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+
+/* ---------- Seitenwechsel ohne Flackern ---------- */
+/* Platzhalter, solange nav#k-nav noch leer ist (navigation.js läuft als Modul erst nach dem Seiten-Skript).
+   Leiste bzw. Tab-Leiste stehen so schon im ersten Bild an ihrem Platz, mit ruhigen Skelett-Balken statt Lücke. */
+@media (min-width: 900px) {
+  .k-nav:empty::before {
+    content: ""; position: fixed; z-index: 40; left: 0; top: var(--k-kopf-hoehe); bottom: 0; width: var(--k-nav-breite);
+    box-sizing: border-box; background-color: var(--surface); border-right: 1px solid var(--border);
+    /* Fünf Zeilen wie die Bereiche: Symbol (18 px) und Text (10 px hoch) an ihrem späteren Platz */
+    --k-nav-skelett: linear-gradient(var(--surface-3), var(--surface-3));
+    background-image:
+      var(--k-nav-skelett), var(--k-nav-skelett), var(--k-nav-skelett), var(--k-nav-skelett), var(--k-nav-skelett),
+      var(--k-nav-skelett), var(--k-nav-skelett), var(--k-nav-skelett), var(--k-nav-skelett), var(--k-nav-skelett);
+    background-repeat: no-repeat;
+    background-size: 18px 18px, 18px 18px, 18px 18px, 18px 18px, 18px 18px, 84px 10px, 96px 10px, 72px 10px, 84px 10px, 64px 10px;
+    /* Erste Zeile beginnt unter dem Knopf: 16 px Rand + Knopf + 12 px + 4 px Lücke, Zeilen 42 px hoch */
+    --k-nav-z: calc(var(--knopf-hoehe, 40px) + 32px);
+    background-position:
+      25px calc(var(--k-nav-z) + 11px), 25px calc(var(--k-nav-z) + 53px), 25px calc(var(--k-nav-z) + 95px), 25px calc(var(--k-nav-z) + 137px), 25px calc(var(--k-nav-z) + 179px),
+      57px calc(var(--k-nav-z) + 15px), 57px calc(var(--k-nav-z) + 57px), 57px calc(var(--k-nav-z) + 99px), 57px calc(var(--k-nav-z) + 141px), 57px calc(var(--k-nav-z) + 183px);
+  }
+  /* Knopf „Neue Rechnung“ an seinem späteren Platz */
+  .k-nav:empty::after {
+    content: ""; position: fixed; z-index: 40; left: 12px; top: calc(var(--k-kopf-hoehe) + 16px);
+    width: calc(var(--k-nav-breite) - 24px); height: var(--knopf-hoehe, 40px);
+    border-radius: var(--radius-md); background: var(--primary); opacity: .9;
+  }
+}
+@media (max-width: 899.98px) {
+  /* Tab-Leiste: Fläche, Linie und vier Plätze (Symbol und Text) im Raster der echten Tabs */
+  .k-nav:empty::before {
+    content: ""; position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
+    height: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .k-nav:empty::after {
+    content: ""; position: fixed; z-index: 50; bottom: env(safe-area-inset-bottom); left: 50%; translate: -50% 0;
+    width: min(100% - 8px, 560px); height: var(--k-tab-hoehe);
+    background-image:
+      radial-gradient(circle at 50% 22px, var(--surface-3) 10px, transparent 10.5px),
+      linear-gradient(90deg, transparent calc(50% - 18px), var(--surface-3) calc(50% - 18px), var(--surface-3) calc(50% + 18px), transparent calc(50% + 18px));
+    background-size: 25% 100%, 25% 8px;
+    background-position: 0 0, 0 42px;
+    background-repeat: repeat-x;
+  }
+}
+@media print { .k-nav:empty::before, .k-nav:empty::after { display: none; } }
+
+/* Sanfter Seitenwechsel (Cross-Document View Transitions; Chrome und Edge ab 126, Safari ab 18.2).
+   Kopf und Navigation bleiben stehen, nur der Inhalt blendet kurz über. Browser ohne Unterstützung
+   (Firefox) überspringen die Regel und wechseln wie bisher. Ohne Bewegung: aus. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+@media (min-width: 900px) {
+  /* Kopf nur hier benennen: er klebt oben. Am Handy scrollt er mit und würde sonst von oben hereinrutschen. */
+  .k-seite--nav .k-kopf { view-transition-name: k-kopf; }
+  .k-nav-leiste { view-transition-name: k-nav-leiste; }
+}
+@media (max-width: 899.98px) {
+  .k-nav-tabs { view-transition-name: k-nav-tabs; }
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) { animation-duration: 150ms; animation-timing-function: var(--k-nav-kurve); }
+/* Alter Inhalt geht schneller als der neue kommt: kein grauer Moment in der Mitte */
+::view-transition-old(root) { animation-duration: 90ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* Steuerberater haben keinen Knopf „Neue Rechnung“ */
+[data-rolle="accountant"] .k-nav:empty::after { display: none; }

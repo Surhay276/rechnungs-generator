@@ -1,5 +1,7 @@
 // Kleiner Wrapper um fetch für die Server-API (gleicher Ursprung, Sitzung per HttpOnly-Cookie).
 // Antworten sind JSON; Fehler kommen als { error, status, code, ...extra } und werden zu ApiFehler.
+// Jede schreibende Anfrage und jede 401 leert den Lese-Zwischenspeicher (konto/js/zwischenspeicher.js).
+import { istSchreibend, leereAlle } from './zwischenspeicher-logik.js';
 
 export class ApiFehler extends Error {
   /**
@@ -15,6 +17,24 @@ export class ApiFehler extends Error {
     this.code = code;
     this.daten = daten;
   }
+}
+
+/** sessionStorage dieses Tabs, falls vorhanden (in Node und bei gesperrtem Speicher: null). */
+export function tabAblage() {
+  try { return globalThis.sessionStorage ?? null; } catch { return null; }
+}
+
+// Zählt, wie oft der Zwischenspeicher wegen einer Änderung geleert wurde. Eine Lese-Anfrage, die vor
+// der Änderung begann, speichert ihr Ergebnis danach nicht mehr (sonst stünde der alte Stand wieder drin).
+let cacheStandZahl = 0;
+export function cacheStand() {
+  return cacheStandZahl;
+}
+
+/** Leert den ganzen Lese-Zwischenspeicher (Abmelden, Firmenwechsel, Änderungen, 401). */
+export function leereZwischenspeicher() {
+  cacheStandZahl += 1;
+  leereAlle(tabAblage());
 }
 
 /**
@@ -37,12 +57,18 @@ export async function api(methode, pfad, body, { csv = false } = {}) {
     }
   }
 
+  const schreibt = istSchreibend(methode);
+  if (schreibt) leereZwischenspeicher();
+
   let antwort;
   try {
     antwort = await fetch(pfad, init);
   } catch {
+    if (schreibt) leereZwischenspeicher();
     throw new ApiFehler('Keine Verbindung zum Server.', 0, 'network');
   }
+  // Nach der Antwort noch einmal: Lese-Anfragen, die währenddessen liefen, speichern nichts mehr
+  if (schreibt || antwort.status === 401) leereZwischenspeicher();
 
   let daten = null;
   const text = await antwort.text().catch(() => '');

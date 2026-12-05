@@ -86,9 +86,13 @@ test('/konto/js/… und CSS werden ausgeliefert, mit ?v= lange gecacht', async (
   const js = await app.inject('/konto/js/cloud-bruecke.js');
   assert.equal(js.statusCode, 200);
   assert.match(js.headers['content-type'], /javascript/);
-  const css = await app.inject('/konto/css/bruecke.css?v=1');
+  const css = await app.inject(`/konto/css/bruecke.css?v=${app.kontoAssets.version()}`);
   assert.equal(css.statusCode, 200);
   assert.match(css.headers['cache-control'], /immutable/);
+  // Veraltete oder fremde Version: ausliefern, aber nicht lange cachen
+  const alt = await app.inject('/konto/css/bruecke.css?v=1');
+  assert.equal(alt.statusCode, 200);
+  assert.equal(alt.headers['cache-control'], 'no-cache');
   const fehlt = await app.inject('/konto/gibt-es-nicht.js');
   assert.equal(fehlt.statusCode, 404);
 });
