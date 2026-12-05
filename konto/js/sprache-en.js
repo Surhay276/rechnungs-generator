@@ -818,6 +818,9 @@ export const WOERTER = {
   'Saldwell Konto': 'Saldwell account',
   'Saldwell legt diese Rechnung regelmäßig neu an, mit neuer Nummer und neuem Datum.': 'Saldwell creates this invoice again regularly, with a new number and a new date.',
   'Du hast dich mit dieser Adresse schon registriert. Wir haben dir den Link noch einmal geschickt.': 'You already signed up with this address. We sent you the link again.',
+  "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben. Wieder dabei bist du nur mit einer neuen Einladung.": "You will no longer have access. The company's data stays. You can only rejoin with a new invitation.",
+  "Als Inhaber kannst du die Firma nicht verlassen, nur löschen.": "As the owner you can't leave the company, only delete it.",
+  "Diese Firma gibt es nicht oder du gehörst nicht dazu.": "This company doesn't exist or you're not part of it.",
   'Schau auch im Spam-Ordner nach.': 'Also check your spam folder.',
   'Schau in dein Postfach': 'Check your inbox',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Finalise the invoice in the editor, then you can send it.',
@@ -1095,6 +1098,8 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ["Verlassen: {}", "Leave: {1}"],
+  ["„{}“ verlassen?", "Leave “{1}”?"],
   // Postfach-Ansicht nach der Registrierung: Knopf zum Mail-Anbieter (Namen aus mail-anbieter.js)
   [/^(Gmail|Outlook|GMX|WEB\.DE|Yahoo Mail|iCloud Mail|T-Online) öffnen$/, 'Open $1'],
   // Zahlen mit Einzahl/Mehrzahl (Texte aus dashboard-logik.js, rechnungen-logik.js, serien.js, umzug.js u. a.)

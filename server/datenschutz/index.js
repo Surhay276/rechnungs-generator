@@ -197,4 +197,36 @@ export async function datenschutzPlugin(app, opts = {}) {
     }
     return { ok: true, ...ergebnis };
   });
+
+  // POST /api/konto/firmen/:id/verlassen → { ok }: Mitarbeiter oder Steuerberater verlässt eine fremde Firma.
+  // Unter /api/konto/, damit die Rollen-Sperre auch Steuerberater (nur lesend) gehen lässt.
+  // Der Inhaber kann seine Firma nicht verlassen, nur löschen. Die Daten der Firma bleiben unberührt.
+  app.post('/api/konto/firmen/:id/verlassen', { preHandler: requireAnmeldung, bodyLimit: 1024 }, async (request) => {
+    const userId = request.konto.user.id;
+    const companyId = firmaId(request);
+    drossle('firmaLoeschen', `user:${userId}`);
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      const [[m]] = await conn.query(
+        'SELECT role FROM company_members WHERE company_id = ? AND user_id = ? FOR UPDATE', [companyId, userId]);
+      if (!m) throw anfragefehler(404, 'not_found', 'Diese Firma gibt es nicht oder du gehörst nicht dazu.');
+      if (m.role === 'owner') {
+        throw anfragefehler(409, 'owner_cannot_leave', 'Als Inhaber kannst du die Firma nicht verlassen, nur löschen.');
+      }
+      await conn.query('DELETE FROM company_members WHERE company_id = ? AND user_id = ?', [companyId, userId]);
+      await entferneAktiveFirma(conn, userId, companyId);
+      await conn.query(
+        'INSERT INTO audit_log (company_id, user_id, action, entity, entity_id, created_at, details) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [companyId, userId, 'firma.verlassen', 'company', companyId, uhr(), JSON.stringify({ rolle: m.role })],
+      );
+      await conn.commit();
+    } catch (err) {
+      try { await conn.rollback(); } catch { /* Verbindung ggf. kaputt */ }
+      throw err;
+    } finally {
+      conn.release();
+    }
+    return { ok: true };
+  });
 }

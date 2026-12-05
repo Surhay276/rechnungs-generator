@@ -623,5 +623,23 @@
       </div>
     </form>
   </dialog>
+
+  <!-- Eine fremde Firma verlassen (Mitarbeiter, Steuerberater) -->
+  <dialog class="r-dialog" id="dlg-verlassen" aria-labelledby="dlg-verlassen-titel" aria-describedby="dlg-verlassen-text">
+    <form class="r-dialog-form" id="firma-verlassen-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="dlg-verlassen-titel">Firma verlassen?</h2>
+          <p class="k-klein" id="dlg-verlassen-text">Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben. Wieder dabei bist du nur mit einer neuen Einladung.</p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
+      </div>
+      <p class="r-dialog-fehler" id="dlg-verlassen-fehler" role="alert" hidden></p>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-verlassen-knopf">Firma verlassen</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

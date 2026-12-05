@@ -365,3 +365,22 @@ dbTest('Firma löschen: fremde Firma 404, Mitglied darf nicht', async () => {
   assert.equal(res.json().code, 'team_active');
   await pool.query('DELETE FROM company_members WHERE company_id = ? AND user_id = ?', [a.companyId, b.userId]);
 });
+
+dbTest('Firma verlassen: Mitarbeiter und Steuerberater ja, Inhaber nein, Daten bleiben', async () => {
+  const inhaber = await person();
+  await kunde(inhaber.companyId);
+  for (const rolle of ['member', 'accountant']) {
+    const m = await person({ firma: false });
+    await pool.query('INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, ?)', [inhaber.companyId, m.userId, rolle]);
+    const r = await m.post(`/api/konto/firmen/${inhaber.companyId}/verlassen`, {});
+    assert.equal(r.statusCode, 200, r.body);
+    assert.equal(await zaehle('SELECT COUNT(*) AS n FROM company_members WHERE company_id = ? AND user_id = ?', [inhaber.companyId, m.userId]), 0);
+    assert.equal(await zaehle("SELECT COUNT(*) AS n FROM audit_log WHERE user_id = ? AND action = 'firma.verlassen'", [m.userId]), 1);
+    // zweites Mal: nicht mehr dabei
+    assert.equal((await m.post(`/api/konto/firmen/${inhaber.companyId}/verlassen`, {})).statusCode, 404);
+  }
+  const selbst = await inhaber.post(`/api/konto/firmen/${inhaber.companyId}/verlassen`, {});
+  assert.equal(selbst.statusCode, 409);
+  assert.equal(selbst.json().code, 'owner_cannot_leave');
+  assert.equal(await zaehle('SELECT COUNT(*) AS n FROM customers WHERE company_id = ?', [inhaber.companyId]), 1);
+});
