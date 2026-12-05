@@ -163,7 +163,7 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
   min-height: 260px; padding: 0 0 4px; text-align: center;
 }
 .k-leer.d-leer[hidden] { display: none; }
-.d-leer .k-leer-zeichen { width: auto; height: auto; margin: 0 0 8px; border-radius: 0; background: none; }
+.d-leer .k-leer-zeichen { width: auto; height: auto; margin: 0 0 8px; border-radius: 0; background: none; box-shadow: none; } /* Illustration statt Featured Icon */
 .d-leer .k-leer-zeichen > .k-ikon { display: block; width: 120px; height: 96px; } /* Illustration 120 x 96 */
 .d-leer-kreis { fill: none; stroke: var(--border); stroke-width: 1; }
 .d-leer-blatt { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }

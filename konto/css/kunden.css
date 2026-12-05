@@ -67,7 +67,7 @@
 .ku-aktionen:has([aria-expanded="true"]), .ku-zeile:has([aria-expanded="true"]) { z-index: 5; }
 .ku-aktionen .an-menue-knopf { width: 40px; height: 40px; }
 .ku-aktionen .an-menue-knopf .k-ikon { width: 20px; height: 20px; }
-.ku-aktionen .an-menue-punkt .k-ikon { width: 18px; height: 18px; }
+.ku-aktionen .an-menue-punkt .k-ikon { width: 16px; height: 16px; }
 .ku-zeile.ist-neu { animation: an-hervor 1.6s var(--ease); }
 
 /* Neue Zeilen nacheinander einblenden: Keyframes und Tokens aus bewegung.css (40 ms Abstand, je 200 ms) */
@@ -87,7 +87,7 @@
 }
 .ku-mehr-kopf::-webkit-details-marker { display: none; }
 .ku-mehr-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
-.ku-mehr-kopf .k-ikon { width: 18px; height: 18px; color: var(--text-3); transition: rotate var(--dauer-mittel) var(--kurve-raus); }
+.ku-mehr-kopf .k-ikon { width: 20px; height: 20px; color: var(--text-3); transition: rotate var(--dauer-mittel) var(--kurve-raus); }
 .ku-mehr[open] .ku-mehr-kopf .k-ikon { rotate: 180deg; }
 .ku-mehr-inhalt { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; }
 /* Löschen leise unten im Dialog, mit Rückfrage */

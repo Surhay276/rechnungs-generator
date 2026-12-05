@@ -64,7 +64,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const IKON = {
   person: ['M20 21a8 8 0 0 0-16 0', 'M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z'],
   wolke: ['M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'],
-  neu: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
+  neu: ['M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8', 'M21 3v5h-5'], // Lucide rotate-cw
 };
 function ikon(pfade) {
   const svg = document.createElementNS(SVG_NS, 'svg');

@@ -42,7 +42,7 @@
 }
 .x-daten[hidden] { display: none; }
 .x-daten-zeichen { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
-.x-daten-zeichen .k-ikon { width: 18px; height: 18px; }
+.x-daten-zeichen .k-ikon { width: 20px; height: 20px; }
 .x-daten-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .x-daten-titel { font-size: 15px; font-weight: 600; color: var(--text); }
 .x-daten-text .k-klein { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -75,7 +75,7 @@
   display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-md);
   color: var(--text-3); transition: background-color .15s, color .15s;
 }
-.x-erneut .k-ikon { width: 18px; height: 18px; }
+.x-erneut .k-ikon { width: 20px; height: 20px; }
 .x-erneut:hover { background: var(--surface-2); color: var(--text); }
 .x-erneut:focus-visible { outline: none; box-shadow: var(--ring); }
 @media (pointer: coarse), (max-width: 640px) { .x-erneut { width: 44px; height: 44px; } }

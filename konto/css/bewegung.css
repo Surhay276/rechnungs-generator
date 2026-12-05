@@ -57,7 +57,7 @@
 @keyframes bw-haken { to { stroke-dashoffset: 0; } }
 @keyframes bw-ampel { 0% { box-shadow: 0 0 0 0 currentColor; } 100% { box-shadow: 0 0 0 6px transparent; } }
 
-.bw-haken { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bw-haken { width: 16px; height: 16px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bw-bestaetigung { display: inline-flex; align-items: center; gap: 6px; color: var(--success-text); font-size: 14px; font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {

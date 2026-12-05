@@ -13,7 +13,7 @@
 }
 .s-zurueck:hover { background: var(--surface-2); color: var(--text); }
 .s-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
-.s-zurueck .k-ikon, .s-zurueck .k-ikon-platz { width: 22px; height: 22px; }
+.s-zurueck .k-ikon, .s-zurueck .k-ikon-platz { width: 20px; height: 20px; }
 .s-titel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .s-unter { margin: 0; font-size: 15px; color: var(--text-3); overflow-wrap: anywhere; }
 .s-unter:empty { display: none; }
@@ -34,7 +34,7 @@
   display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; min-height: 30px; padding: 0 10px;
   border-radius: 99px; background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500;
 }
-.s-datei .k-ikon { width: 15px; height: 15px; flex: none; color: var(--text-3); }
+.s-datei .k-ikon { width: 16px; height: 16px; flex: none; color: var(--text-3); }
 .s-datei-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .s-form .r-weitere { margin-top: -4px; }

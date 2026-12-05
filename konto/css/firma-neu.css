@@ -14,7 +14,7 @@
 }
 .fn-rund:hover { background: var(--surface-2); color: var(--text); }
 .fn-rund:focus-visible { box-shadow: var(--ring); }
-.fn-rund .k-ikon, .fn-rund .k-ikon-platz { width: 22px; height: 22px; }
+.fn-rund .k-ikon, .fn-rund .k-ikon-platz { width: 20px; height: 20px; }
 
 .fn-haupt { flex: 1; display: flex; width: 100%; max-width: calc(480px + 2 * var(--rand)); margin: 0 auto; padding: 32px var(--rand) 24px; }
 .fn-form { flex: 1; display: flex; flex-direction: column; gap: 32px; }

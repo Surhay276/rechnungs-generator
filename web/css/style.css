@@ -1465,7 +1465,7 @@ html.view-start .footer { margin-top: 40px; font-size: 13px; }
   display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%;
   border: 1.5px solid var(--border-strong); color: transparent;
 }
-.erste-haken .icon { width: 13px; height: 13px; stroke-width: 3; }
+.erste-haken .icon { width: 14px; height: 14px; } /* Strich 2 wie alle Symbole */
 .erste-pfeil { flex: none; width: 18px; height: 18px; color: var(--text-3); opacity: 0; }
 /* Nächste offene Zeile: kräftiger Text, Ring in Markenfarbe, Pfeil */
 .erste-schritt.is-naechster { color: var(--text); font-weight: 600; }

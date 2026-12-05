@@ -15,7 +15,7 @@
 }
 .dv-zurueck:hover { background: var(--surface-2); color: var(--text); }
 .dv-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
-.dv-zurueck .k-ikon, .dv-zurueck .k-ikon-platz { width: 22px; height: 22px; }
+.dv-zurueck .k-ikon, .dv-zurueck .k-ikon-platz { width: 20px; height: 20px; }
 /* Titel 24 px mit Zeile 30 px: 7 px Abstand bringen seine Mitte auf die Mitte des Pfeils (22 px) */
 .dv-kopf-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 7px; }
 .dv-kopf-text .k-unter { margin: 0; }
