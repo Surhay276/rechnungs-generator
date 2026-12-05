@@ -155,7 +155,7 @@ TEXT = {
       <p><strong>Withdrawal:</strong> You can withdraw your consent at any time with effect for the future: via the unsubscribe link in each of our emails or with a short message to {MAIL}. Signing up is voluntary. Without a name and email address we cannot put you on the list.</p>
 
       <h2 id="e-rechnung-lesen">15. E-invoice viewer</h2>
-      <p>With the free e-invoice viewer (<a href="/e-invoice-viewer/">saldwell.com/e-invoice-viewer</a>, in German at /de/e-rechnung-lesen/ and in Turkish at /tr/e-fatura-goruntule/) you can view XRechnung and ZUGFeRD files. The file you select is processed only locally in your browser. It is not uploaded to us or to third parties and is not stored anywhere, not even in your browser's storage. As soon as you close or reload the page, it is gone.</p>
+      <p>With the free e-invoice viewer (<a href="/e-invoice-viewer/">saldwell.com/e-invoice-viewer</a>, in German at /de/e-rechnung-lesen/ and in Turkish at /tr/e-fatura-goruntule/) you can view XRechnung and ZUGFeRD files. The file you select is processed only locally in your browser. It is not uploaded to us or to third parties and is not stored anywhere, not even in your browser's storage. As soon as you close or reload the page, it is gone. So that the list of opened files survives a reload, the page only keeps the file name, file type and check result in your browser's session storage (sessionStorage). This information does not leave your device and is deleted as soon as you close the tab.</p>
       <p>Opening the page only produces the usual connection data in the server log files (see section 2).</p>
 
       <h2 id="rechte">16. Your rights</h2>
@@ -375,7 +375,7 @@ TEXT = {
       <p><strong>Geri alma:</strong> Rızanızı istediğiniz zaman gelecekte geçerli olmak üzere geri alabilirsiniz: e-postalarımızın her birindeki abonelikten çıkış bağlantısıyla veya {MAIL} adresine kısa bir mesajla. Kayıt isteğe bağlıdır. Ad ve e-posta adresi olmadan sizi listeye ekleyemeyiz.</p>
 
       <h2 id="e-rechnung-lesen">15. E-fatura görüntüleyici</h2>
-      <p>Ücretsiz e-fatura görüntüleyiciyle (<a href="/tr/e-fatura-goruntule/">saldwell.com/tr/e-fatura-goruntule</a>, Almanca olarak /de/e-rechnung-lesen/ ve İngilizce olarak /e-invoice-viewer/ adresinde) XRechnung ve ZUGFeRD dosyalarını görüntüleyebilirsiniz. Seçtiğiniz dosya yalnızca tarayıcınızda yerel olarak işlenir. Bize veya üçüncü taraflara yüklenmez ve hiçbir yerde, tarayıcınızın depolamasında bile saklanmaz. Sayfayı kapattığınız veya yenilediğiniz anda dosya oradan kaybolur.</p>
+      <p>Ücretsiz e-fatura görüntüleyiciyle (<a href="/tr/e-fatura-goruntule/">saldwell.com/tr/e-fatura-goruntule</a>, Almanca olarak /de/e-rechnung-lesen/ ve İngilizce olarak /e-invoice-viewer/ adresinde) XRechnung ve ZUGFeRD dosyalarını görüntüleyebilirsiniz. Seçtiğiniz dosya yalnızca tarayıcınızda yerel olarak işlenir. Bize veya üçüncü taraflara yüklenmez ve hiçbir yerde, tarayıcınızın depolamasında bile saklanmaz. Sayfayı kapattığınız veya yenilediğiniz anda dosya oradan kaybolur. Açılan dosyalar listesinin sayfa yenilendiğinde kaybolmaması için sayfa, tarayıcınızın oturum depolamasında (sessionStorage) yalnızca dosya adını, dosya türünü ve kontrol sonucunu tutar. Bu bilgiler cihazınızdan çıkmaz ve sekmeyi kapattığınız anda silinir.</p>
       <p>Sayfa açıldığında yalnızca sunucu günlük dosyalarındaki olağan bağlantı verileri oluşur (bkz. bölüm 2).</p>
 
       <h2 id="rechte">16. Haklarınız</h2>

@@ -63,6 +63,12 @@
 .rd-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--rd-ok); }
 .rd-warning .rd-dot { background: var(--rd-warn); }
 .rd-error .rd-dot { background: var(--rd-err); }
+/* Einträge von vor dem Neuladen: nur Name und Ergebnis, nicht mehr zu öffnen */
+.rd-hist-past { border-style: dashed; cursor: default; color: var(--muted); }
+.rd-hist-kind { flex: none; font-size: var(--fs-micro); color: var(--muted); }
+.rd-hist-note { margin-top: .5rem; font-size: var(--fs-small); color: var(--muted); }
+/* Beispiel ohne eigene Datei */
+.rd-sample { margin-top: .25rem; }
 
 /* ---------- Ergebnis ---------- */
 .rd-output { margin-top: 1.75rem; scroll-margin-top: 5rem; }
@@ -130,6 +136,8 @@
 .rd-error-detail summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
 .rd-error-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: .8125rem; color: var(--ink-2); }
 .rd-fail .rd-pdf-files { margin-top: 1rem; }
+.rd-error-help { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1rem; font-size: var(--fs-small); }
+.rd-error-help a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 /* ---------- Rechnung als Papier ---------- */
 .rd-doc-col { min-width: 0; display: grid; gap: 1rem; }
@@ -296,6 +304,7 @@
 .rd-simple { display: grid; gap: 1.25rem; }
 .rd-simple > :not(.rd-more) { max-width: 46rem; }
 .rd-simple .rd-toolbar { margin-bottom: 0; }
+@media (min-width: 641px) { .rd-toolbar .rd-write { margin-left: auto; } }
 .rd-verdict { padding: 0 0 1.25rem; gap: .9rem; align-items: center; }
 .rd-verdict-ico { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--bg-sunk); }
 .rd-verdict-ico .rd-ico { width: 30px; height: 30px; margin: 0; }

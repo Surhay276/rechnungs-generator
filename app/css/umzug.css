@@ -102,3 +102,17 @@ p { margin: 0 0 12px; }
 .u-fuss { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; padding: 24px 16px 32px; font-size: 13px; }
 .u-fuss a { color: inherit; opacity: .7; }
 .u-fuss a:hover { opacity: 1; }
+
+/* Rückfrage „Ohne Sicherung weiter?“ */
+.u-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-2);
+  box-shadow: 0 12px 32px rgb(16 24 40 / .18);
+}
+.u-dialog::backdrop { background: rgb(16 24 40 / .45); }
+.u-dialog h2 { font-size: 20px; margin-bottom: 8px; }
+.u-dialog .u-aktionen .u-knopf { flex: 1 1 auto; }

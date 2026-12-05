@@ -121,6 +121,10 @@
 .g-disclaimer strong { color: var(--ink); }
 
 /* Abschluss mit Handlungsaufruf */
+/* Nächster Schritt passend zum Thema, am Ende des Artikels */
+.prose .g-next { margin-top: 2rem; }
+.prose .g-next .btn { max-width: 100%; white-space: normal; text-align: left; line-height: 1.3; padding-block: .6rem; }
+.prose .g-next a.btn, .prose .g-next a.btn:hover { color: var(--on-accent); text-decoration: none; }
 
 /* Karten (Hub und Weiterlesen) */
 .g-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }

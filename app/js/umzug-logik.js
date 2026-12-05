@@ -68,20 +68,53 @@ export function hatDaten(stand) {
   return z.rechnungen > 0 || z.kunden > 0 || z.firma;
 }
 
+// Wörter für beschreibe(): [Einzahl, Mehrzahl]
+const WORTE = {
+  de: { erstellt: 'abgeschlossen', entwurf: ['Entwurf', 'Entwürfe'], rechnung: ['Rechnung', 'Rechnungen'], kunde: ['Kunde', 'Kunden'], und: ' und ', firma: 'Ihre Firmendaten', sowie: ' sowie Ihre Firmendaten' },
+  en: { erstellt: 'finalised', entwurf: ['draft', 'drafts'], rechnung: ['invoice', 'invoices'], kunde: ['customer', 'customers'], und: ' and ', firma: 'your business details', sowie: ' as well as your business details' },
+  tr: { erstellt: 'tamamlanmış', entwurf: ['taslak', 'taslak'], rechnung: ['fatura', 'fatura'], kunde: ['müşteri', 'müşteri'], und: ' ve ', firma: 'firma bilgileriniz', sowie: ' ile firma bilgileriniz' },
+};
+
 /** Kurzer Satz für die Seite, z. B. „3 Rechnungen (2 abgeschlossen, 1 Entwurf) und 4 Kunden“. */
-export function beschreibe(z) {
+export function beschreibe(z, sprache = 'de') {
+  const w = WORTE[sprache] || WORTE.de;
+  const zahl = (n, [eins, viele]) => `${n} ${n === 1 ? eins : viele}`;
   const teile = [];
   if (z.rechnungen) {
     const art = [];
-    if (z.erstellt) art.push(`${z.erstellt} abgeschlossen`);
-    if (z.entwuerfe) art.push(`${z.entwuerfe} ${z.entwuerfe === 1 ? 'Entwurf' : 'Entwürfe'}`);
-    teile.push(`${z.rechnungen} ${z.rechnungen === 1 ? 'Rechnung' : 'Rechnungen'} (${art.join(', ')})`);
+    if (z.erstellt) art.push(`${z.erstellt} ${w.erstellt}`);
+    if (z.entwuerfe) art.push(zahl(z.entwuerfe, w.entwurf));
+    teile.push(`${zahl(z.rechnungen, w.rechnung)} (${art.join(', ')})`);
   }
-  if (z.kunden) teile.push(`${z.kunden} ${z.kunden === 1 ? 'Kunde' : 'Kunden'}`);
-  if (!teile.length) return z.firma ? 'deine Firmendaten' : '';
-  const satz = teile.join(' und ');
-  return z.firma ? `${satz} sowie deine Firmendaten` : satz;
+  if (z.kunden) teile.push(zahl(z.kunden, w.kunde));
+  if (!teile.length) return z.firma ? w.firma : '';
+  const satz = teile.join(w.und);
+  return z.firma ? `${satz}${w.sowie}` : satz;
 }
+
+/** Sprachen der Seite. */
+export const SPRACHEN = ['de', 'en', 'tr'];
+/** Von der alten Gratis-App gemerkte Sprache (app/js/lang.js, de oder en). */
+export const SPRACH_KEY = 'saldwell:app-lang';
+
+/**
+ * Sprache der Umzugsseite: 1. ?lang= in der Adresse, 2. in der alten App gemerkte Sprache,
+ * 3. Browser auf Türkisch, 4. Domain: saldwell.de Deutsch, saldwell.com Englisch, sonst Deutsch.
+ * sofort.js enthält dieselbe Regel als klassisches Skript (der Test gleicht beide ab).
+ */
+export function waehleSprache({ suche = '', gemerkt = '', host = '', browser = '' } = {}) {
+  let q = null;
+  try { q = new URLSearchParams(String(suche)).get('lang'); } catch { q = null; }
+  if (SPRACHEN.includes(q)) return q;
+  if (SPRACHEN.includes(gemerkt)) return gemerkt;
+  if (/^tr(-|$)/i.test(String(browser))) return 'tr';
+  if (/(^|\.)saldwell\.de$/i.test(String(host))) return 'de';
+  if (/(^|\.)saldwell\.com$/i.test(String(host))) return 'en';
+  return 'de';
+}
+
+/** Adresse in die Konto-App mit Sprache und Herkunft, z. B. ?lang=en&von=umzug. */
+export const mitHerkunft = (ziel, sprache, von) => `${ziel}?lang=${encodeURIComponent(sprache)}&von=${encodeURIComponent(von)}`;
 
 /** Bytes als Base64 (wie toBase64 in web/js/export.js). */
 export function zuBase64(bytes) {

@@ -22,7 +22,7 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
     assert.ok(html.includes('/css/pages/wechseln.css?v='));
     assert.ok(html.includes(`href="${p.pricing}"`));
-    assert.ok(html.includes(`href="https://app.saldwell.com/konto/registrieren.html?lang=${lang}"`), 'Registrierung mit Sprache der Seite');
+    assert.ok(html.includes(`href="https://app.saldwell.com/konto/registrieren.html?lang=${lang}&amp;von=wechseln"`), 'Registrierung mit Sprache der Seite');
     assert.ok(html.includes(`href="https://app.saldwell.com/konto/anmelden.html?lang=${lang}"`), 'Anmelden-Link für bestehende Konten');
   });
   test(`${lang}: CSP-tauglich (keine Inline-Styles, keine Inline-Skripte, nichts von außen)`, () => {
@@ -48,6 +48,19 @@ for (const [lang, p] of Object.entries(pages)) {
     const summaries = [...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1]);
     assert.deepEqual(faq.mainEntity.map((q) => q.name), summaries);
     assert.ok(summaries.length >= 3 && summaries.length <= 8);
+  });
+}
+
+for (const [lang, p] of Object.entries(pages)) {
+  const html = read(p.file);
+  test(`${lang}: Kunden-Import per CSV, Wechsler-Knöpfe mit Sprache und Herkunft`, () => {
+    // Hero und Abschluss führen mit ?lang= und &von=wechseln in die Konto-App
+    const reg = `https://app.saldwell.com/konto/registrieren.html?lang=${lang}&amp;von=wechseln`;
+    assert.equal(html.split(`href="${reg}"`).length - 1, 2);
+    // Kein „kommt bald“/„gibt es noch nicht“ mehr beim Import, CSV und Kunden-importieren-Seite genannt
+    assert.doesNotMatch(html, /Kunden-Import kommt bald|gibt es noch nicht|Customer import is coming soon|not available yet|Müşteri aktarımı yakında|henüz yok/);
+    assert.ok(html.includes('Kunden importieren'));
+    assert.match(html, /CSV/);
   });
 }
 

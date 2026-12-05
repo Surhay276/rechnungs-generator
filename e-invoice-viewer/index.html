@@ -26,10 +26,10 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=33">
-  <link rel="stylesheet" href="/css/pages/reader.css?v=4">
+  <link rel="stylesheet" href="/css/pages/reader.css?v=5">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=23" defer></script>
-  <script type="module" src="/js/reader/main.js?v=2"></script>
+  <script type="module" src="/js/reader/main.js?v=3"></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saldwell e-invoice viewer", "url": "https://saldwell.com/e-invoice-viewer/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "browserRequirements": "Current browser with JavaScript", "inLanguage": "en", "isAccessibleForFree": true, "description": "Read and check XRechnung (UBL, CII) and ZUGFeRD/Factur-X in your browser. The file stays on your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz - Surhay", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the e-invoice viewer free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No sign-up, no limits and no ads."}}, {"@type": "Question", "name": "Is my invoice uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Reading and checking run only in your browser. The file never leaves your device and we store nothing."}}, {"@type": "Question", "name": "Which files can I open?", "acceptedAnswer": {"@type": "Answer", "text": "XRechnung as UBL or CII, ZUGFeRD 2.x and Factur-X as PDF or XML. We show ZUGFeRD 1.0 but only check its calculations. Up to 20 MB."}}, {"@type": "Question", "name": "Is my invoice surely valid if everything is green?", "acceptedAnswer": {"@type": "Answer", "text": "Not surely. We check the most important rules. The official check for XRechnung is the KoSIT validator."}}, {"@type": "Question", "name": "Why is my PDF not an e-invoice?", "acceptedAnswer": {"@type": "Answer", "text": "A PDF without an embedded XML file is only an other invoice. An e-invoice carries its data machine-readable under EN 16931."}}, {"@type": "Question", "name": "What do I do if errors are found?", "acceptedAnswer": {"@type": "Answer", "text": "Tell the sender and attach the check report. They can then correct the invoice."}}]}]</script>
 </head>
 <body>
@@ -91,6 +91,7 @@
             <p class="rd-drop-title">Drop your e-invoice here</p>
             <p class="rd-drop-hint">XML or PDF, up to 20 MB.</p>
             <button type="button" class="btn btn-primary" data-pick>Choose file</button>
+            <p class="rd-sample"><button type="button" class="rd-linkbtn" data-sample="pdf">Try it with a sample</button></p>
             <label class="sr-only" for="rd-file">Choose an e-invoice</label>
             <input id="rd-file" class="rd-file" type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf" multiple data-file tabindex="-1">
           </div>
