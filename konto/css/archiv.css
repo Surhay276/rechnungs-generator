@@ -3,7 +3,7 @@
 .a-raster { display: flex; flex-direction: column; gap: 16px; }
 .a-raster > .k-karte + .k-karte { margin-top: 0; }
 .a-kopfzeile { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.a-titel { font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+/* .a-titel: Baustein .k-kartentitel in konto.css */
 .a-email { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-3); }
 
 /* ---------- Prüfstatus: eine ruhige Zeile, kein Balken ---------- */
@@ -38,7 +38,7 @@ td.a-zahl { color: var(--text); }
 .a-datei {
   display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px;
   border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
-  color: var(--text-2); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
+  color: var(--primary); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
   transition: background-color .15s, color .15s, border-color .15s;
 }
 .a-datei .k-ikon { width: 13px; height: 13px; }

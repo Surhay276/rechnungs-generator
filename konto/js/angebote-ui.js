@@ -223,8 +223,8 @@ export function frage({ titel, text, ja, gefahr = false }) {
       d = el('dialog', { klasse: 'an-dialog an-dialog--klein', id: 'an-frage', 'aria-labelledby': 'an-frage-titel', 'aria-describedby': 'an-frage-text' });
       document.body.append(d);
     }
-    const nein = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', text: 'Abbrechen' });
-    const okKnopf = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${gefahr ? ' k-knopf--gefahr' : ''}`, text: ja });
+    const nein = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit', text: 'Abbrechen' });
+    const okKnopf = el('button', { type: 'button', klasse: `k-knopf${gefahr ? ' k-knopf--gefahr' : ''}`, text: ja });
     d.replaceChildren(
       el('h2', { klasse: 'an-dialog-titel', id: 'an-frage-titel', text: titel }),
       el('p', { klasse: 'k-text', id: 'an-frage-text', text }),

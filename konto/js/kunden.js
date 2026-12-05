@@ -47,7 +47,7 @@ function zeile(k, i) {
     el('span', { klasse: 'ku-zeichen', 'aria-hidden': 'true', text: initialen(d.name) }),
     el('div', { klasse: 'ku-info' }, [
       nameEl,
-      d.isPublic ? el('span', { klasse: 'an-chip ku-chip', text: 'Behörde' }) : null,
+      d.isPublic ? el('span', { klasse: 'k-chip k-chip--ohne-punkt ku-chip', text: 'Behörde' }) : null,
     ]),
     el('span', { klasse: `ku-ort${ort ? '' : ' ist-leer'}`, text: ort || 'Keine Adresse' }),
     el('span', { klasse: `ku-email${d.email ? '' : ' ist-leer'}`, text: d.email || 'Keine E-Mail' }),
