@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Kunden · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/angebote.css">
+  <link rel="stylesheet" href="/konto/css/kunden.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
+  <script type="module" src="/konto/js/kunden.js"></script>
+  <script type="module" src="/konto/js/firmenwahl.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
+</head>
+<body class="k-seite k-seite--nav">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="an-email" id="email"></span>
+    </div>
+  </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
+
+  <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
+    <p class="k-laden" id="laden">Wird geladen …</p>
+
+    <section class="k-karte an-karte ku-karte" id="bereich" aria-labelledby="titel" hidden>
+      <div class="an-kopfzeile">
+        <div class="k-kartenkopf">
+          <h1 class="k-titel" id="titel">Kunden</h1>
+          <p class="k-unter" id="zusammenfassung">Einmal anlegen, bei jeder Rechnung mit einem Tipp auswählen.</p>
+        </div>
+        <button type="button" class="k-knopf an-neu" id="neu" data-schreibt>
+          <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Kunde anlegen</span>
+        </button>
+      </div>
+
+      <div class="ku-grenze" id="grenze" role="status" hidden>
+        <p class="k-text" id="grenze-text"></p>
+        <a class="k-link" id="grenze-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Tarife ansehen</a>
+      </div>
+
+      <div class="ku-werkzeuge" id="werkzeuge" hidden>
+        <div class="ku-suche">
+          <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="k-nur-sr" for="suche">Kunden suchen</label>
+          <input class="k-eingabe" id="suche" type="search" placeholder="Name, Ort oder E-Mail" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="k-klein ku-anzahl" id="anzahl" aria-live="polite"></p>
+      </div>
+
+      <div class="an-leer ku-leer" id="leer" hidden>
+        <span class="an-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0"/><path d="M15 9h3M15 13h3"/></svg></span>
+        <div class="ku-leer-inhalt">
+          <p class="k-text" id="leer-text">Noch keine Kunden. Leg deinen ersten an, dann ist die Adresse bei jeder Rechnung sofort da.</p>
+          <div class="ku-leer-aktionen" id="leer-aktionen" data-schreibt>
+            <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="leer-neu">Kunde anlegen</button>
+            <a class="k-link k-klein" href="/konto/#umzug-karte">Kunden als CSV importieren</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="k-text ku-keine" id="keine-treffer" role="status" hidden></p>
+
+      <ul class="ku-liste" id="liste" aria-labelledby="titel"></ul>
+    </section>
+
+    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+  </main>
+
+  <dialog class="an-dialog ku-dialog" id="bearbeiten" aria-labelledby="bearbeiten-titel">
+    <form class="k-formular" id="kunde-form" method="dialog" novalidate>
+      <h2 class="an-dialog-titel" id="bearbeiten-titel">Kunde anlegen</h2>
+      <div class="k-feld">
+        <label class="k-label" for="kunde-name">Name oder Firma</label>
+        <input class="k-eingabe" id="kunde-name" name="name" type="text" maxlength="200" autocomplete="off" required aria-describedby="kunde-name-hinweis">
+        <p class="k-feld-hinweis" id="kunde-name-hinweis"></p>
+      </div>
+      <div class="k-feld">
+        <label class="k-label" for="kunde-street">Straße und Hausnummer</label>
+        <input class="k-eingabe" id="kunde-street" name="street" type="text" maxlength="150" autocomplete="off" placeholder="z. B. Hauptstraße 5" aria-describedby="kunde-street-hinweis">
+        <p class="k-feld-hinweis" id="kunde-street-hinweis"></p>
+      </div>
+      <div class="ku-plz-ort">
+        <div class="k-feld">
+          <label class="k-label" for="kunde-zip">PLZ</label>
+          <input class="k-eingabe" id="kunde-zip" name="zip" type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="kunde-zip-hinweis">
+          <p class="k-feld-hinweis" id="kunde-zip-hinweis"></p>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="kunde-city">Ort</label>
+          <input class="k-eingabe" id="kunde-city" name="city" type="text" maxlength="100" autocomplete="off" aria-describedby="kunde-city-hinweis">
+          <p class="k-feld-hinweis" id="kunde-city-hinweis"></p>
+        </div>
+      </div>
+      <div class="k-feld">
+        <label class="k-label" for="kunde-country">Land</label>
+        <select class="k-eingabe" id="kunde-country" name="country"></select>
+      </div>
+      <div class="k-feld">
+        <label class="k-label" for="kunde-email">E-Mail <span class="k-optional">für den Versand der E-Rechnung</span></label>
+        <input class="k-eingabe" id="kunde-email" name="email" type="email" inputmode="email" maxlength="254" autocomplete="off" spellcheck="false" aria-describedby="kunde-email-hinweis">
+        <p class="k-feld-hinweis" id="kunde-email-hinweis"></p>
+      </div>
+      <details class="ku-mehr" id="kunde-mehr">
+        <summary class="ku-mehr-kopf">
+          <span>Weitere Angaben</span>
+          <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="ku-mehr-inhalt">
+          <div class="k-feld">
+            <label class="k-label" for="kunde-vatId">USt-IdNr. <span class="k-optional">bei Reverse-Charge und EU-Lieferungen</span></label>
+            <input class="k-eingabe" id="kunde-vatId" name="vatId" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. ATU12345678" aria-describedby="kunde-vatId-hinweis">
+            <p class="k-feld-hinweis" id="kunde-vatId-hinweis"></p>
+          </div>
+          <div class="k-feld">
+            <label class="k-label" for="kunde-reference">Käuferreferenz oder Leitweg-ID <span class="k-optional">optional</span></label>
+            <input class="k-eingabe" id="kunde-reference" name="reference" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="z. B. 04011000-1234512345-06" aria-describedby="kunde-reference-hinweis">
+            <p class="k-feld-hinweis" id="kunde-reference-hinweis"></p>
+          </div>
+          <label class="k-haken">
+            <input type="checkbox" id="kunde-isPublic" name="isPublic">
+            <span>Öffentlicher Auftraggeber. Behörden verlangen eine E-Rechnung mit Leitweg-ID.</span>
+          </label>
+        </div>
+      </details>
+      <p class="k-klein an-dialog-meldung" id="kunde-meldung" role="alert"></p>
+      <div class="an-dialog-knoepfe">
+        <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="kunde-abbrechen">Abbrechen</button>
+        <button type="submit" class="k-knopf k-knopf--klein" id="kunde-speichern">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

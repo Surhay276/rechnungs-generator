@@ -433,6 +433,12 @@ async function start() {
   if (!konto.user?.emailVerified) { zeigeUnbestaetigt(); return; }
   $('umzug-karte').hidden = false;
   await ladeDashboard();
+  // Von der Kundenseite („Kunden als CSV importieren“): Umzug gleich aufgeklappt zeigen
+  if (location.hash === '#umzug-karte') {
+    $('umzug-karte').open = true;
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('umzug-karte').scrollIntoView({ block: 'start', behavior: ruhig ? 'auto' : 'smooth' });
+  }
 }
 
 start();

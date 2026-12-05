@@ -9,7 +9,7 @@ import { REPO_ROOT } from '../config.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
-const SEITEN = ['rechnungen.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html'];
+const SEITEN = ['rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html'];
 const NAV_JS = lies(join(KONTO, 'js', 'navigation.js'));
 const NAV_CSS = lies(join(KONTO, 'css', 'navigation.css'));
 const STIL = '<link rel="stylesheet" href="/konto/css/navigation.css">';
@@ -47,7 +47,7 @@ test('navigation.js: kein innerHTML, keine Gedankenstriche, API über api.js', (
 test('navigation.js: jedes Ziel gibt es unter konto/, Neue Rechnung führt in den Editor', () => {
   const hrefs = [...NAV_JS.matchAll(/href: '([^']+)'/g)].map((m) => m[1]);
   const konto = hrefs.filter((h) => h.startsWith('/konto/'));
-  assert.ok(konto.length >= 7, 'sieben Bereiche');
+  assert.ok(konto.length >= 8, 'acht Bereiche');
   for (const h of konto) {
     const datei = h === '/konto/' ? 'index.html' : h.slice('/konto/'.length);
     assert.ok(existsSync(join(KONTO, datei)), `${h} fehlt`);
@@ -74,7 +74,7 @@ test('navigation.js: Rollen, Blatt, Abmelden und Schnittstelle', () => {
   }
   // Steuerberater: Angebote, Serien und Team sind ausgeblendet
   for (const id of ['angebote', 'serien', 'team']) assert.match(NAV_JS, new RegExp(`id: '${id}'[^\\n]*stb: false`), id);
-  for (const id of ['uebersicht', 'rechnungen', 'archiv', 'export']) assert.match(NAV_JS, new RegExp(`id: '${id}'[^\\n]*stb: true`), id);
+  for (const id of ['uebersicht', 'rechnungen', 'kunden', 'archiv', 'export']) assert.match(NAV_JS, new RegExp(`id: '${id}'[^\\n]*stb: true`), id);
 });
 
 test('navigation.css: Tokens, Breakpoint 900 px, ruhige Bewegung, Druck', () => {
@@ -86,4 +86,18 @@ test('navigation.css: Tokens, Breakpoint 900 px, ruhige Bewegung, Druck', () => 
   assert.match(NAV_CSS, /prefers-reduced-motion: reduce/);
   assert.match(NAV_CSS, /@media print \{\s*\.k-nav \{ display: none !important; \}/);
   assert.match(NAV_CSS, /\[data-rolle="accountant"\] \.k-nav \[data-ohne-stb\]/);
+});
+
+test('navigation.js: Kunden nach Rechnungen, Tabs Übersicht, Rechnungen, Kunden, Mehr; Angebote zuerst im Blatt', () => {
+  const ids = [...NAV_JS.matchAll(/\{ id: '([a-z]+)', text: '[^']+', href:/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['uebersicht', 'rechnungen', 'kunden', 'angebote', 'serien', 'archiv', 'export', 'team']);
+  assert.match(NAV_JS, /\{ id: 'kunden', text: 'Kunden', href: '\/konto\/kunden\.html', stb: true \}/);
+  assert.match(NAV_JS, /const TABS = \['uebersicht', 'rechnungen', 'kunden'\];/);
+  assert.match(NAV_JS, /const TABS_STB = \['uebersicht', 'rechnungen', 'archiv'\];/);
+  assert.match(NAV_JS, /\n {2}kunden: \[/, 'eigenes Symbol');
+  // Im Blatt: alles, was nicht für beide Rollen ein Tab ist; Angebote ist damit der erste Eintrag
+  const blatt = ids.filter((id) => !['uebersicht', 'rechnungen'].includes(id));
+  assert.equal(blatt.filter((id) => id !== 'kunden')[0], 'angebote');
+  assert.match(NAV_JS, /if \(TABS\.includes\(b\.id\)\) a\.setAttribute\('data-nur-stb', ''\)/);
+  assert.match(NAV_JS, /if \(!TABS_STB\.includes\(id\)\) a\.setAttribute\('data-ohne-stb', ''\)/);
 });

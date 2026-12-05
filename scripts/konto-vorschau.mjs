@@ -86,6 +86,21 @@ export const STANDARD_STUBS = {
     funktionen: { versand: true, zahlstatus: true, erinnerungen: true },
   },
   'GET /api/mahnungen/einstellungen': { einstellungen: {}, funktionen: {} },
+  'GET /api/kunden': {
+    kunden: [
+      ['k1', { name: 'Bäckerei Sonnenschein', street: 'Lindenstraße 12', zip: '50667', city: 'Köln', email: 'buchhaltung@baeckerei-sonnenschein.de' }],
+      ['k2', { name: 'Kanzlei Weber & Partner', street: 'Am Markt 3', zip: '20095', city: 'Hamburg', email: 'rechnungen@weber-partner.de', vatId: 'DE136695976' }],
+      ['k3', { name: 'Studio Nord', street: 'Hafenweg 8', zip: '24103', city: 'Kiel', email: '' }],
+      ['k4', { name: 'Gärtnerei Lindenhof', street: 'Feldweg 21', zip: '80331', city: 'München', email: 'info@lindenhof-gaertnerei.de' }],
+      ['k5', { name: 'Stadtverwaltung Musterstadt', street: 'Rathausplatz 1', zip: '04109', city: 'Leipzig', email: 'erechnung@musterstadt.de', reference: '04011000-1234512345-06', isPublic: true }],
+      ['k6', { name: 'Atelier Huber', street: 'Mariahilfer Straße 40', zip: '1070', city: 'Wien', country: 'AT', email: 'office@atelier-huber.at', vatId: 'ATU12345678' }],
+    ].map(([id, d], i) => ({
+      clientId: id,
+      data: { id, street: '', zip: '', city: '', country: 'DE', email: '', vatId: '', reference: '', isPublic: false, ...d },
+      version: 1,
+      updatedAt: `${tag(-i)}T08:00:00Z`,
+    })),
+  },
   'GET /api/angebote': { angebote: [] },
   'GET /api/serien': { serien: [] },
   'GET /api/archiv': { eintraege: [], rechnungen: [], anzahl: 0 },

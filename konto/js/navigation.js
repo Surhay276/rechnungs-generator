@@ -1,8 +1,8 @@
-// Gemeinsame Navigation aller angemeldeten Konto-Seiten (Übersicht, Rechnungen, Angebote, Serien, Archiv, Export, Team).
+// Gemeinsame Navigation aller angemeldeten Konto-Seiten (Übersicht, Rechnungen, Kunden, Angebote, Serien, Archiv, Export, Team).
 // Ab 900 px: feste Seitenleiste links unter dem Kopf. Darunter: Tab-Leiste unten mit „Mehr“ (Blatt von unten)
 // und rundem Knopf „Neue Rechnung“. Füllt <nav id="k-nav"> (legt es nach header.k-kopf an, falls es fehlt).
 // Rollen: firmenwahl.js setzt <html data-rolle> und meldet „konto:firma“. Steuerberater sehen nur
-// Übersicht, Rechnungen, Archiv und Export; Elemente mit data-schreibt blendet konto.css für sie aus.
+// Übersicht, Rechnungen, Kunden (lesend), Archiv und Export; Elemente mit data-schreibt blendet konto.css für sie aus.
 // Ausgabe ins DOM nur über createElement und textContent (strenge CSP).
 //
 // Schnittstelle für Seiten:
@@ -19,6 +19,7 @@ const STB = 'accountant';
 const IKON = {
   uebersicht: ['M3 10.5 12 3l9 7.5', 'M5 9.5V21h14V9.5', 'M10 21v-6h4v6'],
   rechnungen: ['M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z', 'M8 8h8M8 12h8'],
+  kunden: ['M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z', [9, 10, 2.5], 'M5.5 17a3.5 3.5 0 0 1 7 0', 'M15 9h3M15 13h3'],
   angebote: ['M14 3H6v18h12V7Z', 'M14 3v4h4', 'M9 13h6M9 17h4'],
   serien: ['M21 12a9 9 0 1 1-3-6.7', 'M21 4v5h-5'],
   archiv: ['M3 4h18v4H3z', 'M5 8v12h14V8', 'M10 12h4'],
@@ -34,6 +35,7 @@ const IKON = {
 const BEREICHE = [
   { id: 'uebersicht', text: 'Übersicht', href: '/konto/', stb: true },
   { id: 'rechnungen', text: 'Rechnungen', href: '/konto/rechnungen.html', stb: true },
+  { id: 'kunden', text: 'Kunden', href: '/konto/kunden.html', stb: true },
   { id: 'angebote', text: 'Angebote', href: '/konto/angebote.html', stb: false },
   { id: 'serien', text: 'Serien', href: '/konto/serien.html', stb: false },
 ];
@@ -43,8 +45,8 @@ const ABLAGE = [
   { id: 'team', text: 'Team', href: '/konto/team.html', stb: false },
 ];
 const ALLE = [...BEREICHE, ...ABLAGE];
-// Tabs unten auf dem Handy; der Rest steckt im Blatt „Mehr“
-const TABS = ['uebersicht', 'rechnungen', 'angebote'];
+// Tabs unten auf dem Handy; der Rest steckt im Blatt „Mehr“ (Angebote dort zuerst)
+const TABS = ['uebersicht', 'rechnungen', 'kunden'];
 const TABS_STB = ['uebersicht', 'rechnungen', 'archiv'];
 
 export const NAV_BEREICHE = ALLE.map(({ id, text, href, stb }) => ({ id, text, href, stb }));
@@ -148,8 +150,9 @@ function baueTabs(aktiv) {
   const tabs = [...new Set([...TABS, ...TABS_STB])].map((id) => {
     const b = ALLE.find((x) => x.id === id);
     const a = punkt(b, aktiv, 'k-nav-tab');
-    // Archiv ist nur für Steuerberater ein eigener Tab, sonst steckt es unter „Mehr“
+    // Archiv ist nur für Steuerberater ein eigener Tab, Kunden nur für alle anderen; der Rest steckt unter „Mehr“
     if (!TABS.includes(id)) a.setAttribute('data-nur-stb', '');
+    if (!TABS_STB.includes(id)) a.setAttribute('data-ohne-stb', '');
     return el('li', {}, [a]);
   });
   const imBlatt = !TABS.includes(aktiv) && aktiv != null;
@@ -164,15 +167,17 @@ function baueTabs(aktiv) {
 }
 
 function baueBlatt(aktiv) {
-  const weitere = ALLE.filter((b) => !TABS.includes(b.id));
+  // Alles, was nicht für beide Rollen ein Tab ist
+  const weitere = ALLE.filter((b) => !(TABS.includes(b.id) && TABS_STB.includes(b.id)));
   const zu = el('button', { type: 'button', klasse: 'k-nav-zu', 'aria-label': 'Schließen' }, [ikon('schliessen')]);
   const innen = el('div', { klasse: 'k-nav-blatt-innen' }, [
     el('div', { klasse: 'k-nav-blatt-kopf' }, [el('h2', { klasse: 'k-nav-blatt-titel', id: 'k-nav-blatt-titel', text: 'Mehr' }), zu]),
     el('div', { klasse: 'k-nav-blatt-slot' }),
     el('ul', { klasse: 'k-nav-liste', role: 'list' }, weitere.map((b) => {
       const a = punkt(b, aktiv, 'k-nav-punkt');
-      // Archiv hat bei Steuerberatern einen eigenen Tab
+      // Archiv hat bei Steuerberatern einen eigenen Tab, Kunden bei allen anderen
       if (TABS_STB.includes(b.id)) a.setAttribute('data-ohne-stb', '');
+      if (TABS.includes(b.id)) a.setAttribute('data-nur-stb', '');
       return el('li', {}, [a]);
     })),
     kontoZeile('k-nav-abmelden-blatt'),
@@ -238,6 +243,9 @@ function rolleAnwenden(rolle) {
   const stb = rolle === STB;
   teile.nav.querySelectorAll('[data-ohne-stb]').forEach((e) => { e.closest('li').hidden = stb; });
   teile.nav.querySelectorAll('[data-nur-stb]').forEach((e) => { e.closest('li').hidden = !stb; });
+  // „Mehr“ leuchtet, wenn die aktuelle Seite für diese Rolle im Blatt steckt
+  const aktiv = aktiverBereich();
+  teile.mehr.classList.toggle('ist-aktiv', aktiv != null && !(stb ? TABS_STB : TABS).includes(aktiv));
   // Ablage-Überschrift bleibt (Archiv und Export sind auch für Steuerberater da)
 }
 

@@ -1,0 +1,123 @@
+/* Kunden im Konto (konto/kunden.html). Baut auf konto.css und angebote.css auf (Dialog, Menü, Meldung).
+   Desktop: ruhige Zeilen (Name, Ort, E-Mail, Aktionen). Handy: Karten untereinander, Dialog als Blatt von unten.
+   Präfix ku-. Hell und dunkel über die Tokens aus konto.css. */
+
+.ku-karte { gap: 20px; }
+
+/* ---------- Suche ---------- */
+.ku-werkzeuge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.ku-suche { position: relative; flex: 0 1 320px; min-width: 0; }
+.ku-suche .k-ikon { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
+.ku-suche .k-eingabe { min-height: 38px; padding: 6px 12px 6px 34px; font-size: 15px; }
+.ku-suche .k-eingabe::-webkit-search-cancel-button { cursor: pointer; }
+.ku-anzahl { font-variant-numeric: tabular-nums; }
+
+/* ---------- Leer, keine Treffer, Grenze ---------- */
+.ku-leer { align-items: flex-start; }
+.ku-leer-inhalt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ku-leer-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ku-keine { padding: 16px 0 4px; border-top: 1px solid var(--border); }
+.ku-grenze {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-2);
+}
+.ku-grenze .k-text { max-width: 62ch; }
+.ku-grenze .k-link { font-weight: 600; }
+
+/* ---------- Liste ---------- */
+.ku-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.ku-liste:empty { display: none; }
+.ku-zeile {
+  display: grid; align-items: center; gap: 4px 16px; padding: 12px 8px; margin: 0 -8px; min-width: 0;
+  grid-template-columns: 36px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  grid-template-areas: "zeichen info ort email aktionen";
+  border-bottom: 1px solid var(--border); border-radius: var(--radius-md);
+  transition: background-color .15s var(--ease);
+}
+.ku-zeile:last-child { border-bottom: 0; }
+.ku-zeile:hover { background: var(--surface-2); }
+.ku-zeichen {
+  grid-area: zeichen; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 600; letter-spacing: .02em;
+}
+.ku-info { grid-area: info; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ku-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
+.ku-chip { flex: none; }
+.ku-ort, .ku-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-2); }
+.ku-ort { grid-area: ort; }
+.ku-email { grid-area: email; }
+.ku-ort.ist-leer, .ku-email.ist-leer { color: var(--text-3); font-style: italic; }
+.ku-aktionen { grid-area: aktionen; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.ku-aktionen .k-knopf { white-space: nowrap; }
+.ku-aktionen .k-knopf .k-ikon { width: 16px; height: 16px; }
+/* Bearbeiten nur als Stift (Name steht im aria-label), gleiche Größe wie der Menüknopf */
+.ku-aktionen .ku-bearbeiten { width: 36px; padding: 0; flex: none; }
+.ku-zeile.ist-neu { animation: an-hervor 1.6s var(--ease); }
+
+/* Neue Zeilen nacheinander einblenden (40 ms Abstand, je 200 ms) */
+@media (prefers-reduced-motion: no-preference) {
+  .ku-zeile.ist-ein { animation: ku-ein .2s var(--ease) both; animation-delay: calc(var(--ku-i, 0) * 40ms); }
+  .ku-grenze:not([hidden]) { animation: ku-ein .2s var(--ease); }
+  .ku-mehr[open] .ku-mehr-inhalt { animation: ku-ein .18s var(--ease); }
+}
+@keyframes ku-ein { from { opacity: 0; translate: 0 4px; } }
+
+/* ---------- Dialog ---------- */
+.ku-dialog { width: min(520px, calc(100vw - 24px)); }
+.ku-plz-ort { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(0, 2fr); gap: 16px; }
+.ku-mehr { border-top: 1px solid var(--border); }
+.ku-mehr-kopf {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer;
+  list-style: none; font-size: 14px; font-weight: 600; color: var(--text-2); border-radius: var(--radius-md);
+}
+.ku-mehr-kopf::-webkit-details-marker { display: none; }
+.ku-mehr-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.ku-mehr-kopf .k-ikon { width: 18px; height: 18px; color: var(--text-3); transition: rotate .18s var(--ease); }
+.ku-mehr[open] .ku-mehr-kopf .k-ikon { rotate: 180deg; }
+.ku-mehr-inhalt { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; }
+
+/* ---------- Mittlere Breite: Zeile wird zur Karte mit Aktionen rechts ---------- */
+@media (max-width: 1180px) {
+  .ku-zeile {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas: "zeichen info aktionen" "zeichen ort aktionen" "zeichen email aktionen";
+    align-items: start; row-gap: 2px; padding: 14px 8px;
+  }
+  .ku-aktionen { align-self: center; }
+}
+
+/* ---------- Handy: Karten, große Tippflächen ---------- */
+@media (max-width: 640px) {
+  .ku-suche { flex: 1 1 100%; }
+  .ku-suche .k-eingabe { min-height: 44px; font-size: 16px; }
+  .ku-zeile {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas: "zeichen info" "zeichen ort" "zeichen email" "aktionen aktionen";
+    padding: 16px 0; margin: 0; border-radius: 0;
+  }
+  .ku-zeile:hover { background: none; }
+  .ku-zeichen { width: 40px; height: 40px; }
+  .ku-aktionen { justify-content: flex-start; gap: 8px; margin-top: 10px; }
+  .ku-aktionen > .ku-schreiben { flex: 1 1 auto; }
+  .ku-aktionen .ku-bearbeiten { width: 44px; }
+  .ku-aktionen > .an-menue { flex: none; }
+  .ku-aktionen .an-menue-knopf { border-color: var(--border-strong); }
+  .ku-plz-ort { grid-template-columns: minmax(88px, 1fr) minmax(0, 2fr); gap: 12px; }
+  .ku-dialog { width: 100%; }
+}
+
+/* Galaxy Fold zugeklappt (280 px) */
+@media (max-width: 360px) {
+  .ku-zeile { grid-template-columns: 32px minmax(0, 1fr); column-gap: 12px; }
+  .ku-zeichen { width: 32px; height: 32px; font-size: 12px; }
+  /* Zu schmal für drei Knöpfe nebeneinander: „Rechnung schreiben“ in voller Breite, darunter Stift und Menü */
+  .ku-aktionen { flex-wrap: wrap; }
+  .ku-aktionen > .ku-schreiben { flex: 1 1 100%; }
+  .ku-plz-ort { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ku-grenze .k-link { width: 100%; }
+}
+
+@media print {
+  .ku-aktionen, .ku-werkzeuge, .an-neu { display: none; }
+  .ku-zeile { break-inside: avoid; }
+}
