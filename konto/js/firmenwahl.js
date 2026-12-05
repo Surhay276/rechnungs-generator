@@ -6,6 +6,7 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
 import { ikon } from './ikonen.js';
+import { zurAnmeldung, zielNachFirmenwechsel } from './anmelde-weg.js';
 // Konto aus dem Lese-Zwischenspeicher (sofort beim Seitenwechsel). Der Import meldet auf jeder Konto-Seite
 // auch das Vorladen an ('saldwell:vorladen'). Der Firmenwechsel (PUT) leert den Speicher in api.js.
 import { ladeIchMitCache } from './zwischenspeicher.js';
@@ -87,10 +88,13 @@ async function wechsle(firma, punkt) {
   teile.status.textContent = `Wechsle zu ${firma.name} …`;
   try {
     await api('PUT', PFADE.firmaAktiv, firmaWechselKoerper(firma.id));
-    location.reload();
+    // Ein Datensatz der alten Firma (z. B. senden.html?id=) gibt es in der neuen nicht: dann zur Liste
+    const liste = zielNachFirmenwechsel(location.pathname + location.search);
+    if (liste) location.assign(liste);
+    else location.reload();
   } catch (err) {
     punkt.removeAttribute('aria-busy');
-    if (fehlerArt(err) === 'abgemeldet') { location.replace('/konto/anmelden.html'); return; }
+    if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     teile.status.textContent = fehlerText(err);
   }
 }

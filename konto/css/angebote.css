@@ -250,3 +250,16 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 @media print {
   .an-menue, .an-info { display: none; }
 }
+
+/* ---------- Serie aus bestehender Rechnung (konto/serien.html) ---------- */
+.sv-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: min(360px, 50dvh); overflow: auto; }
+.sv-liste:empty { display: none; }
+.sv-wahl {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; width: 100%; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--border); border-radius: var(--radius-md, 10px); background: var(--surface); color: var(--text); font: inherit; cursor: pointer;
+}
+.sv-wahl:hover, .sv-wahl:focus-visible { background: var(--surface-2); border-color: var(--border-strong, var(--border)); }
+.sv-kunde { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-betrag { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.sv-meta { grid-column: 1 / -1; color: var(--text-3); font-size: 13px; }
+.sv-knoepfe { justify-content: space-between; }

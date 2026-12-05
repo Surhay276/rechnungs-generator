@@ -367,6 +367,19 @@ function zeigeNummer() {
   $('nummer-vorschau').textContent = beispiel || '-';
 }
 
+// ---------- Firma: nur der Inhaber ändert die Firmendaten ----------
+// Mitarbeiter sehen Name, Anschrift, Steuernummer und Bank nur lesend (der Server lehnt Änderungen ab),
+// dazu der Hinweis #firma-nur-inhaber aus einstellungen.html.
+function zeigeFirmaNurLesen() {
+  const { form } = formulare.firma;
+  const nurLesen = document.documentElement.dataset.rolle === 'member';
+  for (const feld of form.elements) feld.disabled = nurLesen;
+  fussVon(form).hidden = nurLesen;
+  $('firma-nur-inhaber').hidden = !nurLesen;
+}
+zeigeFirmaNurLesen();
+document.addEventListener('konto:firma', zeigeFirmaNurLesen);
+
 // ---------- Start ----------
 async function lade() {
   try {

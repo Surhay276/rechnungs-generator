@@ -211,3 +211,46 @@ dbTest('Umwandeln: Rechnungsentwurf entsteht, zweiter Klick 409, Angebot schreib
   const inv2 = (await f.anfrage('GET', `/api/rechnungen/${r2.invoiceClientId}`)).json();
   assert.equal(inv2.data.number, `RE-${heute.slice(0, 4)}-0002`);
 });
+
+dbTest('Umgewandelt: nicht löschen, nicht wiederbeleben, kein zweites Umwandeln', async () => {
+  const f = await neueFirma();
+  const a = angebot();
+  await f.anfrage('PUT', `/api/angebote/${a.id}`, { data: a });
+  assert.equal((await f.anfrage('POST', `/api/angebote/${a.id}/umwandeln`)).statusCode, 200);
+  const loeschen = await f.anfrage('DELETE', `/api/angebote/${a.id}`);
+  assert.equal(loeschen.statusCode, 409);
+  assert.equal(loeschen.json().code, 'locked');
+  assert.equal((await f.anfrage('GET', `/api/angebote/${a.id}`)).json().status, 'umgewandelt');
+  // Altbestand: schon gelöschtes umgewandeltes Angebot lässt sich nicht als neuer Entwurf wiederbeleben
+  await pool.query('UPDATE offers SET deleted_at = ? WHERE company_id = ? AND client_id = ?', [new Date(), f.companyId, a.id]);
+  const neu = await f.anfrage('PUT', `/api/angebote/${a.id}`, { data: a });
+  assert.equal(neu.statusCode, 409);
+  assert.equal(neu.json().code, 'locked');
+  const [[z]] = await pool.query('SELECT status, invoice_client_id FROM offers WHERE company_id = ? AND client_id = ?', [f.companyId, a.id]);
+  assert.equal(z.status, 'umgewandelt');
+  assert.ok(z.invoice_client_id);
+  assert.equal((await f.anfrage('POST', `/api/angebote/${a.id}/umwandeln`)).statusCode, 404);
+  // gelöschte, nicht umgewandelte Angebote lassen sich weiter wiederbeleben
+  const b = angebot();
+  await f.anfrage('PUT', `/api/angebote/${b.id}`, { data: b });
+  assert.equal((await f.anfrage('DELETE', `/api/angebote/${b.id}`)).statusCode, 200);
+  assert.equal((await f.anfrage('DELETE', `/api/angebote/${b.id}`)).statusCode, 404);
+  const wieder = await f.anfrage('PUT', `/api/angebote/${b.id}`, { data: b });
+  assert.equal(wieder.statusCode, 200);
+  assert.equal(wieder.json().status, 'entwurf');
+});
+
+dbTest('Abgelehnt: erst nach „angenommen“ umwandelbar (wie die Oberfläche)', async () => {
+  const f = await neueFirma();
+  const a = angebot();
+  await f.anfrage('PUT', `/api/angebote/${a.id}`, { data: a });
+  await f.anfrage('POST', `/api/angebote/${a.id}/status`, { status: 'abgelehnt' });
+  const r = await f.anfrage('POST', `/api/angebote/${a.id}/umwandeln`);
+  assert.equal(r.statusCode, 409);
+  assert.equal(r.json().code, 'offer_declined');
+  assert.match(r.json().error, /markiere es zuerst als angenommen/);
+  const [[n]] = await pool.query("SELECT COUNT(*) AS n FROM invoices WHERE company_id = ?", [f.companyId]);
+  assert.equal(Number(n.n), 0);
+  await f.anfrage('POST', `/api/angebote/${a.id}/status`, { status: 'angenommen' });
+  assert.equal((await f.anfrage('POST', `/api/angebote/${a.id}/umwandeln`)).statusCode, 200);
+});

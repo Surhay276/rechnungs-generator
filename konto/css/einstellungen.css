@@ -99,6 +99,8 @@
    Desktop: als Fuß der Karte angesetzt, bei Änderungen sticky am unteren Rand.
    Handy und Tablet: eigene Leiste über der Tab-Leiste (Media Query weiter unten). */
 .e-formular:has(+ .e-fuss) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none; }
+/* Nur lesend (Mitarbeiter im Bereich Firma): ohne Fußleiste wieder eine ganze Karte */
+.e-formular:has(+ .e-fuss[hidden]) { border-bottom: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
 .e-fuss {
   --karte-innen: 32px;
   position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap;

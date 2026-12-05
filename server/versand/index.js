@@ -18,6 +18,7 @@ import { dateiAblegen, dateiLesen, dateinameBereinigen } from '../archiv/dateien
 import { sha256Hex } from '../archiv/kanonisch.js';
 import { anhaengen } from '../archiv/kette.js';
 import { settingsFor } from '../../shared/lock.js';
+import { istStorniert } from '../zahlung/storno.js';
 import { rechnungsDateien } from './dokumente.js';
 import { rechnungsMail, vorlage, absenderName, spracheAus, spracheFuerKunde } from './vorlagen.js';
 
@@ -79,7 +80,7 @@ async function firmaLesen(conn, companyId) {
 
 async function rechnungLesen(conn, companyId, clientId) {
   const [[z]] = await conn.query(
-    `SELECT id, client_id, number, final_number, status, data, sent_at FROM invoices
+    `SELECT id, client_id, number, final_number, status, kind, data, sent_at FROM invoices
       WHERE company_id = ? AND client_id = ? AND deleted_at IS NULL`,
     [companyId, clientId],
   );
@@ -167,6 +168,10 @@ export async function versendeRechnung(pool, mailer, {
   if (!zeile) throw nichtGefunden();
   if (zeile.status !== 'erstellt') {
     throw anfragefehler(409, 'not_finalized', 'Die Rechnung ist noch ein Entwurf. Schließe sie zuerst ab, dann kannst du sie senden.');
+  }
+  if (await istStorniert(pool, companyId, zeile)) {
+    throw anfragefehler(409, 'invoice_cancelled',
+      'Diese Rechnung ist storniert und kann nicht mehr gesendet werden. Sende deinem Kunden stattdessen die Stornorechnung.');
   }
 
   // Tarif: Funktion frei? Free: höchstens FREE_VERSAND_MONAT Rechnungs-Mails im Monat

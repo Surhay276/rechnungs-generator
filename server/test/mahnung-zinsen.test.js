@@ -135,8 +135,16 @@ test('Kundenart aus den Rechnungsdaten und Einstellung', () => {
   assert.deepEqual(kundenart(r({ name: 'Erika' }), 'unternehmen'), { geschaeftskunde: true, grund: 'einstellung' });
 });
 
-test('Verzugsbeginn: Geschäftskunde nach Fälligkeit, Verbraucher nach erster Mahnung', () => {
-  assert.equal(verzugsbeginn({ geschaeftskunde: true, dueDate: '2026-11-20' }), '2026-11-21');
+test('Verzugsbeginn: Geschäftskunde nach Mahnung oder 30 Tagen, Verbraucher nach erster Mahnung', () => {
+  // Ohne Mahnung: 30 Tage nach Fälligkeit (§ 286 Abs. 3 BGB), erster Zinstag ist der 31. Tag
+  assert.equal(verzugsbeginn({ geschaeftskunde: true, dueDate: '2026-11-20' }), '2026-12-21');
+  // Mahnung früher: Tag danach
+  assert.equal(verzugsbeginn({ geschaeftskunde: true, dueDate: '2026-11-20', ersteMahnungTag: '2026-12-07' }), '2026-12-08');
+  // Mahnung später als 30 Tage: die 30 Tage gelten
+  assert.equal(verzugsbeginn({ geschaeftskunde: true, dueDate: '2026-11-20', ersteMahnungTag: '2027-01-10' }), '2026-12-21');
+  // Nie vor dem Tag nach der Fälligkeit (Mahnung vor Fälligkeit begründet keinen Verzug)
+  assert.equal(verzugsbeginn({ geschaeftskunde: true, dueDate: '2026-11-20', ersteMahnungTag: '2026-11-10' }), '2026-11-21');
+  assert.equal(verzugsbeginn({ geschaeftskunde: true, dueDate: null, ersteMahnungTag: '2026-12-07' }), null);
   assert.equal(verzugsbeginn({ geschaeftskunde: false, dueDate: '2026-11-20' }), null);
   assert.equal(verzugsbeginn({ geschaeftskunde: false, dueDate: '2026-11-20', ersteMahnungTag: '2026-12-07' }), '2026-12-08');
 });

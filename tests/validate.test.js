@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  checkInvoice, validateInvoiceFields, validateXRechnungFields, checkName, checkStreet, checkZip, checkCity, nameError,
+  checkInvoice, validateInvoiceFields, validateXRechnungFields, validateEInvoiceFields, isKleinbetrag, createStorno, finalizeInvoice, settingsFor, checkName, checkStreet, checkZip, checkCity, nameError,
   vatIdError, isValidTaxNumber, leitwegIdError, isValidIBAN, formatIBAN, nextInvoiceNumber, numberPatternError, sequenceOf,
   addDays, dueDate, isValidIsoDate, guessLegalForm, epcPayload,
 } from '../shared/invoice.js';
@@ -11,6 +11,7 @@ const ctx = { today: '2026-11-27' };
 const fields = (issues) => issues.map((e) => e.field);
 const errorsOf = (inv, s, c = ctx) => fields(validateInvoiceFields(inv, s, c));
 const warningsOf = (inv, s, c = ctx) => fields(checkInvoice(inv, s, c).filter((e) => e.level === 'warning'));
+const eErrorsOf = (inv, s, c = ctx) => fields(validateEInvoiceFields(inv, s, c));
 
 test('Beispielrechnung ist vollständig', () => {
   assert.deepEqual(checkInvoice(sampleInvoice(), sampleSettings(), ctx), []);
@@ -195,7 +196,10 @@ test('Steuerarten: Voraussetzungen nach § 13b, § 6a, § 6 und § 4 UStG', () =
   const s = sampleSettings();
   const inv = sampleInvoice();
   inv.items.forEach((i) => { i.taxType = 'AE'; });
-  assert.deepEqual(errorsOf(inv, s), ['customer.vatId']);
+  // Reverse-Charge im Inland: fürs PDF reicht der Hinweis (§ 14a Abs. 5 UStG), die E-Rechnung braucht die USt-IdNr. (BR-AE-02)
+  assert.deepEqual(errorsOf(inv, s), []);
+  assert.deepEqual(warningsOf(inv, s), ['customer.vatId']);
+  assert.deepEqual(eErrorsOf(inv, s), ['customer.vatId']);
   inv.customer.vatId = 'DE136695976';
   assert.deepEqual(errorsOf(inv, s), []);
 
@@ -260,4 +264,130 @@ test('Reverse-Charge an Kunden in einem anderen EU-Land: eigene USt-IdNr. Pflich
   const ohne = sampleSettings();
   ohne.company.vatId = '';
   assert.ok(!errorsOf(inland, ohne).includes('company.vatId'));
+});
+
+// ---------- Kleinunternehmer, Kleinbetrag, Storno, Ausland ----------
+
+/** Kleine Rechnung: eine Leistung zu 100 Euro netto. */
+const kleineRechnung = (preis = '100') => {
+  const inv = sampleInvoice();
+  inv.items = [{ ...inv.items[0], quantity: '1', unitPrice: preis, discount: null }];
+  inv.discount = null;
+  return inv;
+};
+
+test('Kleinunternehmer: eine Kennung bleibt Pflicht (§ 34a UStDV), die Steuernummer reicht', () => {
+  const s = { ...sampleSettings(), kleinunternehmer: true };
+  s.company.vatId = '';
+  assert.deepEqual(errorsOf(sampleInvoice(), s), []);
+  s.company.taxId = '';
+  const fehler = validateInvoiceFields(sampleInvoice(), s, ctx);
+  assert.deepEqual(fields(fehler), ['company.taxId']);
+  assert.match(fehler[0].message, /reicht sie, eine USt-IdNr\. brauchst du nicht/);
+  // E-Rechnung: BR-CO-26 verlangt eine Kennung, mit verständlichem Text
+  const e = validateEInvoiceFields(sampleInvoice(), s, ctx).find((x) => x.field === 'company.taxId');
+  assert.match(e.message, /E-Rechnung braucht sie immer/);
+});
+
+test('Kleinbetragsrechnung bis 250 Euro (§ 33 UStDV): Anschrift des Kunden und Steuernummer nur als Hinweis', () => {
+  const s = sampleSettings();
+  s.company.taxId = '';
+  const inv = kleineRechnung('100');
+  Object.assign(inv.customer, { street: '', zip: '', city: '' });
+  assert.equal(isKleinbetrag(inv, s), true);
+  assert.deepEqual(errorsOf(inv, s), []);
+  assert.deepEqual(warningsOf(inv, s).sort(), ['company.taxId', 'customer.city', 'customer.street', 'customer.zip']);
+  // Name bleibt Pflicht
+  inv.customer.name = '';
+  assert.deepEqual(errorsOf(inv, s), ['customer.name']);
+  inv.customer.name = 'Erika Musterfrau';
+  // E-Rechnung: alles Pflicht
+  assert.deepEqual(eErrorsOf(inv, s).sort(), ['company.taxId', 'customer.city', 'customer.street', 'customer.zip']);
+  // Grenze: 210,08 netto = 250,00 brutto ist klein, 210,09 netto = 250,01 brutto nicht
+  assert.equal(isKleinbetrag(kleineRechnung('210.08'), s), true);
+  assert.equal(isKleinbetrag(kleineRechnung('210.09'), s), false);
+  const gross = kleineRechnung('210,09');
+  Object.assign(gross.customer, { street: '' });
+  assert.deepEqual(errorsOf(gross, s).sort(), ['company.taxId', 'customer.street']);
+  // Eingegebene, aber ungültige Angaben bleiben Fehler
+  const falsch = kleineRechnung('100');
+  falsch.customer.zip = '123';
+  assert.deepEqual(errorsOf(falsch, sampleSettings()), ['customer.zip']);
+});
+
+test('Kleinbetragsrechnung gilt nicht für Storno, Fremdwährung, Reverse-Charge und leere Rechnungen', () => {
+  const s = sampleSettings();
+  assert.equal(isKleinbetrag({ ...kleineRechnung(), kind: 'storno' }, s), false);
+  assert.equal(isKleinbetrag({ ...kleineRechnung(), currency: 'USD', fxRate: '0,9' }, s), false);
+  const rc = kleineRechnung();
+  rc.items[0].taxType = 'AE';
+  assert.equal(isKleinbetrag(rc, s), false);
+  assert.equal(isKleinbetrag({ customer: {}, items: [] }, s), false);
+  // Kleinunternehmer: alle Positionen § 19, Kleinbetrag möglich
+  assert.equal(isKleinbetrag(rc, { ...s, kleinunternehmer: true }), true);
+});
+
+test('Stornorechnung mit negativem Betrag ist ein Fehler (doppelte Verneinung)', () => {
+  const inv = { ...sampleInvoice(), kind: 'storno', number: 'RE-2026-0002', reference: { number: 'RE-2026-0001', date: '2026-11-01' } };
+  inv.items = inv.items.map((i) => ({ ...i, unitPrice: `-${i.unitPrice}` }));
+  const fehler = validateInvoiceFields(inv, sampleSettings(), ctx);
+  assert.deepEqual(fields(fehler), ['items']);
+  assert.match(fehler[0].message, /negativen Betrag/);
+});
+
+test('Kunden außerhalb der EU: unbekannte Steuerkennung nur als Hinweis, in der EU weiter Fehler', () => {
+  const s = sampleSettings();
+  const inv = sampleInvoice();
+  Object.assign(inv.customer, { country: 'US', zip: '10001', city: 'New York', vatId: '12-3456789' });
+  assert.deepEqual(errorsOf(inv, s), []);
+  assert.ok(warningsOf(inv, s).includes('customer.vatId'));
+  assert.ok(eErrorsOf(inv, s).includes('customer.vatId'));
+  Object.assign(inv.customer, { country: 'AT', zip: '1010', city: 'Wien', vatId: 'ATU1' });
+  assert.ok(errorsOf(inv, s).includes('customer.vatId'));
+});
+
+test('Eigene USt-IdNr.: Länderkürzel passend zum Land der Firma', () => {
+  const s = sampleSettings();
+  Object.assign(s.company, { country: 'AT', zip: '1010', city: 'Wien', vatId: 'ATU12345678' });
+  assert.ok(!warningsOf(sampleInvoice(), s).includes('company.vatId'));
+  s.company.vatId = 'DE136695976';
+  const w = checkInvoice(sampleInvoice(), s, ctx).find((x) => x.field === 'company.vatId');
+  assert.match(w.message, /passt nicht zum Land deiner Firma/);
+  const de = sampleSettings();
+  de.company.vatId = 'ATU12345678';
+  assert.match(checkInvoice(sampleInvoice(), de, ctx).find((x) => x.field === 'company.vatId').message, /beginnt mit „DE“/);
+});
+
+test('Ausfuhr: eigene USt-IdNr. nur für die E-Rechnung (BR-G-02)', () => {
+  const s = sampleSettings();
+  const inv = sampleInvoice();
+  inv.items.forEach((i) => { i.taxType = 'G'; });
+  Object.assign(inv.customer, { country: 'CH', zip: '8001', city: 'Zürich', vatId: '' });
+  assert.deepEqual(errorsOf(inv, s), []);
+  assert.ok(warningsOf(inv, s).includes('company.vatId'));
+  assert.ok(eErrorsOf(inv, s).includes('company.vatId'));
+  // Reverse-Charge an EU-Kunden: USt-IdNr. des Kunden bleibt auch fürs PDF Pflicht (§ 14a Abs. 1 UStG)
+  const rc = sampleInvoice();
+  rc.items.forEach((i) => { i.taxType = 'AE'; });
+  Object.assign(rc.customer, { country: 'AT', zip: '1010', city: 'Wien', vatId: '' });
+  assert.ok(errorsOf(rc, { ...s, company: { ...s.company, vatId: 'DE136695976' } }).includes('customer.vatId'));
+});
+
+test('Stornorechnung übernimmt den Kleinunternehmer-Status der Originalrechnung', () => {
+  const ku = { ...sampleSettings(), kleinunternehmer: true };
+  const original = finalizeInvoice(sampleInvoice(), ku, { now: 1 });
+  const regel = sampleSettings(); // inzwischen regelbesteuert
+  const storno = createStorno(original, { id: 's', number: 'RE-2026-0002', date: '2026-11-27' });
+  assert.deepEqual(storno.taxBasis, { kleinunternehmer: true });
+  assert.equal(settingsFor(storno, regel).kleinunternehmer, true);
+  const fertig = finalizeInvoice(storno, regel, { now: 2 });
+  assert.equal(fertig.snapshot.kleinunternehmer, true);
+  // Umgekehrt: Original regelbesteuert, heute Kleinunternehmer
+  const original2 = finalizeInvoice(sampleInvoice(), regel, { now: 1 });
+  const storno2 = createStorno(original2, { id: 't', number: 'RE-2026-0003', date: '2026-11-27' });
+  assert.equal(settingsFor(storno2, ku).kleinunternehmer, false);
+  // Entwurf ohne eingefrorenen Stand: aktuelle Einstellungen wie bisher
+  const offen = createStorno({ ...sampleInvoice(), status: 'entwurf' }, { id: 'u', number: 'RE-2026-0004', date: '2026-11-27' });
+  assert.equal('taxBasis' in offen, false);
+  assert.equal(settingsFor(offen, ku), ku);
 });

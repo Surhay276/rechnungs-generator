@@ -3,6 +3,7 @@
 // Schreibende Knöpfe tragen data-schreibt: für die Rolle accountant blendet konto.css sie aus.
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in rechnungen-logik.js.
 import { api } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import {
   PFADE, mapZahlstatus, mapEinstellungen, pausierenKoerper,
   filtere, zaehle, FILTER, statusText, badgeText, faelligText, zeilenHinweis, hauptAktion, hatOffenes, geld, datumText,
@@ -37,9 +38,8 @@ function el(tag, eigenschaften = {}, kinder = []) {
 // ---------- Zustand ----------
 const zustand = { rechnungen: [], filter: 'alle', suche: '', einstellungen: null, nurLesen: false };
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/rechnungen.html');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 // ---------- kurze Meldung unten (ruhig, kein farbiger Balken) ----------
 let meldungZeit;
@@ -109,14 +109,17 @@ function aktionen(r) {
     // „Als bezahlt markieren“ steckt in „Zahlung erfassen“: der Betrag ist mit dem offenen Rest vorbelegt
     liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true, ikon: 'banknote' });
   }
-  // Senden ist eine eigene Seite (konto/senden.html), zurück geht es auf diese Liste
-  if (haupt !== 'senden') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', href: sendenZiel(r), schreibt: true, ikon: 'send' });
+  // Senden ist eine eigene Seite (konto/senden.html), zurück geht es auf diese Liste.
+  // Stornierte Rechnungen gehen nicht mehr raus (Server: 409 invoice_cancelled)
+  if (haupt !== 'senden' && r.status !== 'storniert') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', href: sendenZiel(r), schreibt: true, ikon: 'send' });
   if (offen) {
     if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true, ikon: 'bell' });
     if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, ikon: 'alert-triangle' });
   }
   liste.push({ text: 'Verlauf', los: () => oeffneDetail(r), ikon: 'clock', trenner: liste.length > 0 });
   liste.push({ text: 'Rechnung öffnen', href: PFADE.editor(r.clientId), ikon: 'file-text' });
+  // Diese Rechnung als Vorlage einer wiederkehrenden Rechnung (konto/serien.html?vorlage=…)
+  if (r.status !== 'storniert') liste.push({ text: 'Als wiederkehrende Rechnung', href: `/konto/serien.html?vorlage=${encodeURIComponent(r.clientId)}`, schreibt: true, ikon: 'repeat' });
   if (offen) {
     liste.push({
       text: r.erinnerungen.pausiert ? 'Erinnerungen fortsetzen' : 'Erinnerungen pausieren',

@@ -553,8 +553,9 @@ async function start() {
     return;
   }
   if (!ich?.user?.id) { location.replace(ANMELDEN); return; }
-  // Unbestätigt oder Steuerberater (nur lesend): die Übersicht erklärt den Rest
-  if (!ich.user.emailVerified || ich.company?.role === 'accountant' || !ich.company?.id) {
+  // Unbestätigt, Steuerberater (nur lesend) oder Mitarbeiter (Firmendaten ändert nur der Inhaber):
+  // die Übersicht erklärt den Rest
+  if (!ich.user.emailVerified || !ich.company?.id || ich.company.role !== 'owner') {
     location.replace(DASHBOARD);
     return;
   }

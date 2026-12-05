@@ -19,6 +19,25 @@ const LESEND = new Set(['GET', 'HEAD', 'OPTIONS']);
 export const AUSNAHMEN_PRAEFIX = Object.freeze(['/api/konto/', '/api/team/einladung/', '/api/intern/']);
 export const AUSNAHMEN_GENAU = Object.freeze(['/api/firmen/aktiv']);
 
+/**
+ * Ausnahmen, die nur für eine Methode gelten. Ein Steuerberater darf eine eigene Firma anlegen
+ * (POST /api/firmen, dort ist er Inhaber) und die Firma verlassen (DELETE auf sich selbst).
+ */
+export const AUSNAHMEN_METHODE = Object.freeze([
+  { methode: 'POST', pfad: '/api/firmen' },
+  { methode: 'DELETE', pfad: '/api/team/mitglieder/:userId', nurSelbst: true },
+]);
+
+/** true, wenn die Anfrage unter eine Ausnahme mit Methode fällt (nurSelbst: userId ist die eigene ID). */
+export function istMethodenAusnahme(request, pfad) {
+  return AUSNAHMEN_METHODE.some((a) => {
+    if (a.methode !== request.method || a.pfad !== pfad) return false;
+    if (!a.nurSelbst) return true;
+    const eigene = request.konto?.user?.id;
+    return Boolean(eigene) && request.params?.userId === eigene;
+  });
+}
+
 /** true, wenn der Pfad (ohne Query) von der Lese-Sperre ausgenommen ist. */
 export function istAusnahme(pfad) {
   if (AUSNAHMEN_GENAU.includes(pfad)) return true;
@@ -44,6 +63,7 @@ export async function rollenSperre(request) {
   const pfad = pfadVon(request);
   if (!pfad.startsWith('/api/')) return;
   if (istAusnahme(pfad)) return;
+  if (istMethodenAusnahme(request, pfad)) return;
   throw nurLesen();
 }
 

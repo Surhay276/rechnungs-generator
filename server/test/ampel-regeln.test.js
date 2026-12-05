@@ -83,14 +83,43 @@ test('fehlende Adresse des Kunden und der Firma: rot', () => {
   assert.ok(regelnVon(r).includes('BR-DE-9'));
 });
 
-test('Reverse-Charge ohne USt-IdNr. des Kunden: rot mit BR-AE-02', () => {
+test('Reverse-Charge ohne USt-IdNr. des Kunden: im Inland gelb (§ 14a Abs. 5 UStG), an EU-Kunden rot, jeweils BR-AE-02', () => {
   const i = sampleInvoice();
   i.items.forEach((x) => { x.taxType = 'AE'; });
-  const r = ampel(i, sampleSettings(), { heute: HEUTE });
+  const inland = ampel(i, sampleSettings(), { heute: HEUTE });
+  const pi = inland.punkte.find((x) => x.feld === 'customer.vatId');
+  assert.equal(pi.stufe, 'gelb');
+  assert.equal(pi.regel, 'BR-AE-02');
+  // öffentlicher Auftraggeber: E-Rechnung Pflicht, also rot
+  const oeffentlich = { ...i, customer: { ...i.customer, isPublic: true, reference: '991-01234-44' } };
+  assert.equal(ampel(oeffentlich, sampleSettings(), { heute: HEUTE }).punkte.find((x) => x.feld === 'customer.vatId').stufe, 'rot');
+  const eu = { ...i, customer: { ...i.customer, country: 'AT', zip: '1010', city: 'Wien' } };
+  const s = sampleSettings();
+  s.company.vatId = 'DE136695976';
+  const r = ampel(eu, s, { heute: HEUTE });
   assert.equal(r.stufe, 'rot');
   const p = r.punkte.find((x) => x.feld === 'customer.vatId');
   assert.equal(p.stufe, 'rot');
   assert.equal(p.regel, 'BR-AE-02');
+});
+
+test('Kleinbetragsrechnung ohne Kundenanschrift: gelb, keine kaputte E-Rechnung', () => {
+  const i = sampleInvoice();
+  i.items = [{ ...i.items[0], quantity: '1', unitPrice: '50', discount: null }];
+  i.discount = null;
+  Object.assign(i.customer, { street: '', zip: '', city: '' });
+  const r = ampel(i, sampleSettings(), { heute: HEUTE });
+  assert.equal(r.stufe, 'gelb');
+  assert.ok(!r.punkte.some((p) => p.stufe === 'rot'));
+  assert.ok(r.punkte.some((p) => p.feld === 'customer.street'));
+});
+
+test('Kleinunternehmer: Erklärung zur Steuerkennung nennt die Steuernummer als ausreichend', () => {
+  const s = { ...sampleSettings(), kleinunternehmer: true };
+  s.company.taxId = '';
+  const p = ampel(sampleInvoice(), s, { heute: HEUTE }).punkte.find((x) => x.feld === 'company.taxId');
+  assert.equal(p.stufe, 'rot');
+  assert.match(p.erklaerung, /Als Kleinunternehmer reicht/);
 });
 
 test('EU-Lieferung ohne eigene USt-IdNr.: rot mit BR-IC-02', () => {
