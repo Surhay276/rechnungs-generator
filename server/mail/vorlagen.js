@@ -74,19 +74,19 @@ const TEXTE = {
   bereitsRegistriert: {
     de: {
       subject: 'Du hast schon ein Saldwell-Konto',
-      vor: ['Hallo,', 'mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich einfach an:'],
+      vor: ['Hallo,', 'gerade wollte sich jemand mit deiner E-Mail-Adresse bei Saldwell registrieren. Dafür gibt es schon dein Konto. Warst du das? Dann melde dich einfach an:'],
       knopf: 'Zur Anmeldung',
       nach: ['Passwort vergessen? Auf der Anmeldeseite legst du ein neues fest. Warst du das nicht? Dann ignoriere diese E-Mail.'],
     },
     en: {
       subject: 'You already have a Saldwell account',
-      vor: ['Hello,', 'there is already an account with this email address. Simply sign in:'],
+      vor: ['Hello,', 'someone just tried to sign up for Saldwell with your email address. You already have an account. Was it you? Then simply sign in:'],
       knopf: 'Go to sign in',
       nach: ['Forgot your password? You can set a new one on the sign in page. Was this not you? Then ignore this email.'],
     },
     tr: {
       subject: 'Zaten bir Saldwell hesabın var',
-      vor: ['Merhaba,', 'bu e-posta adresiyle zaten bir hesap var. Giriş yapman yeterli:'],
+      vor: ['Merhaba,', 'az önce biri e-posta adresinle Saldwell’e kaydolmak istedi. Bu adresle zaten hesabın var. Sen miydin? O zaman giriş yapman yeterli:'],
       knopf: 'Girişe git',
       nach: ['Şifreni mi unuttun? Giriş sayfasında yenisini belirleyebilirsin. Bu sen değil miydin? O zaman bu e-postayı görmezden gel.'],
     },
@@ -101,7 +101,7 @@ const GRUSS = {
 
 // Einfaches HTML mit Inline-Styles (viele Mailprogramme ignorieren <style>).
 function baueHtml(sprache, t, link) {
-  const l = escapeHtml(link);
+  const l = link === null ? '' : escapeHtml(link);
   const absatz = (s) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#1f2933">${escapeHtml(s)}</p>`;
   const gruss = GRUSS[sprache].map(escapeHtml).join('<br>');
   return [
@@ -112,8 +112,11 @@ function baueHtml(sprache, t, link) {
     '<div style="background:#ffffff;border-radius:8px;padding:28px 24px">',
     '<p style="margin:0 0 20px;font-size:20px;font-weight:bold;color:#1f2933">Saldwell</p>',
     ...t.vor.map(absatz),
-    `<p style="margin:0 0 16px"><a href="${l}" style="display:inline-block;background:#1f4e79;color:#ffffff;text-decoration:none;font-size:15px;padding:12px 20px;border-radius:6px">${escapeHtml(t.knopf)}</a></p>`,
-    `<p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#52606d;word-break:break-all"><a href="${l}" style="color:#1f4e79">${l}</a></p>`,
+    // Ohne Link (reine Hinweis-Mail) fallen Knopf und Adresszeile weg
+    ...(link === null ? [] : [
+      `<p style="margin:0 0 16px"><a href="${l}" style="display:inline-block;background:#1f4e79;color:#ffffff;text-decoration:none;font-size:15px;padding:12px 20px;border-radius:6px">${escapeHtml(t.knopf)}</a></p>`,
+      `<p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#52606d;word-break:break-all"><a href="${l}" style="color:#1f4e79">${l}</a></p>`,
+    ]),
     ...t.nach.map(absatz),
     `<p style="margin:0;font-size:15px;line-height:1.5;color:#1f2933">${gruss}</p>`,
     '</div>',
@@ -123,7 +126,7 @@ function baueHtml(sprache, t, link) {
 }
 
 function baueText(sprache, t, link) {
-  return [...t.vor, link, ...t.nach, GRUSS[sprache].join('\n'), `${FUSSZEILE}`].join('\n\n') + '\n';
+  return [...t.vor, ...(link === null ? [] : [link]), ...t.nach, GRUSS[sprache].join('\n'), `${FUSSZEILE}`].join('\n\n') + '\n';
 }
 
 function vorlage(name, { locale, link } = {}) {
@@ -143,7 +146,89 @@ export function resetMail(opts) {
   return vorlage('reset', opts);
 }
 
-/** Hinweis, dass zu dieser Adresse schon ein Konto existiert (Link z. B. zur Anmeldung). */
+/**
+ * Hinweis, dass zu dieser Adresse schon ein Konto existiert. Der Link zeigt auf die Anmeldung
+ * (/konto/anmelden.html), nicht auf passwort-vergessen. Geht raus, wenn sich jemand mit einer schon
+ * registrierten Adresse anmelden wollte (Registrierung antwortet 409 email_taken).
+ */
 export function bereitsRegistriertMail(opts) {
   return vorlage('bereitsRegistriert', opts);
+}
+
+// Kontodaten ändern (server/auth/kontodaten.js). Hinweis-Mails ohne Link haben kein knopf.
+Object.assign(TEXTE, {
+  emailAendern: {
+    de: {
+      subject: 'Bitte bestätige deine neue E-Mail-Adresse',
+      vor: ['Hallo,', 'du möchtest diese Adresse für dein Saldwell-Konto nutzen. Bitte bestätige sie:'],
+      knopf: 'Neue E-Mail-Adresse bestätigen',
+      nach: ['Der Link gilt 24 Stunden. Bis dahin meldest du dich weiter mit deiner bisherigen Adresse an. Warst du das nicht? Dann ignoriere diese E-Mail.'],
+    },
+    en: {
+      subject: 'Please confirm your new email address',
+      vor: ['Hello,', 'you want to use this address for your Saldwell account. Please confirm it:'],
+      knopf: 'Confirm new email address',
+      nach: ['The link is valid for 24 hours. Until then, keep signing in with your current address. Was this not you? Then ignore this email.'],
+    },
+    tr: {
+      subject: 'Lütfen yeni e-posta adresini doğrula',
+      vor: ['Merhaba,', 'bu adresi Saldwell hesabın için kullanmak istiyorsun. Lütfen doğrula:'],
+      knopf: 'Yeni e-posta adresini doğrula',
+      nach: ['Bağlantı 24 saat geçerlidir. O zamana kadar mevcut adresinle giriş yapmaya devam et. Bu sen değil miydin? O zaman bu e-postayı görmezden gel.'],
+    },
+  },
+  emailGeaendert: {
+    de: {
+      subject: 'Deine E-Mail-Adresse wurde geändert',
+      vor: ['Hallo,', 'die E-Mail-Adresse deines Saldwell-Kontos wurde geändert. Ab jetzt meldest du dich mit der neuen Adresse an.'],
+      nach: ['Warst du das nicht? Antworte auf diese E-Mail, wir helfen dir sofort.'],
+    },
+    en: {
+      subject: 'Your email address was changed',
+      vor: ['Hello,', 'the email address of your Saldwell account was changed. From now on, sign in with the new address.'],
+      nach: ['Was this not you? Reply to this email and we will help you right away.'],
+    },
+    tr: {
+      subject: 'E-posta adresin değiştirildi',
+      vor: ['Merhaba,', 'Saldwell hesabının e-posta adresi değiştirildi. Bundan sonra yeni adresle giriş yap.'],
+      nach: ['Bu sen değil miydin? Bu e-postayı yanıtla, sana hemen yardım edelim.'],
+    },
+  },
+  passwortGeaendert: {
+    de: {
+      subject: 'Dein Passwort wurde geändert',
+      vor: ['Hallo,', 'das Passwort deines Saldwell-Kontos wurde gerade geändert. Andere Geräte wurden abgemeldet.'],
+      knopf: 'Passwort zurücksetzen',
+      nach: ['Warst du das nicht? Setze dein Passwort über den Link sofort zurück und antworte auf diese E-Mail.'],
+    },
+    en: {
+      subject: 'Your password was changed',
+      vor: ['Hello,', 'the password of your Saldwell account was just changed. Other devices were signed out.'],
+      knopf: 'Reset password',
+      nach: ['Was this not you? Reset your password right away using the link and reply to this email.'],
+    },
+    tr: {
+      subject: 'Şifren değiştirildi',
+      vor: ['Merhaba,', 'Saldwell hesabının şifresi az önce değiştirildi. Diğer cihazlarda oturum kapatıldı.'],
+      knopf: 'Şifreyi sıfırla',
+      nach: ['Bu sen değil miydin? Bağlantıyla şifreni hemen sıfırla ve bu e-postayı yanıtla.'],
+    },
+  },
+});
+
+/** An die NEUE Adresse: Link zum Bestätigen der E-Mail-Änderung (24 h gültig, einmalig). */
+export function emailAendernMail(opts) {
+  return vorlage('emailAendern', opts);
+}
+
+/** An die ALTE Adresse: Hinweis, dass die E-Mail geändert wurde (ohne Link, Antwort auf die Mail genügt). */
+export function emailGeaendertMail({ locale } = {}) {
+  const sprache = spracheVon(locale);
+  const t = TEXTE.emailGeaendert[sprache];
+  return { subject: t.subject, text: baueText(sprache, t, null), html: baueHtml(sprache, t, null) };
+}
+
+/** Hinweis nach einer Passwortänderung; link führt zu „Passwort vergessen“. */
+export function passwortGeaendertMail(opts) {
+  return vorlage('passwortGeaendert', opts);
 }

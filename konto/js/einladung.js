@@ -2,9 +2,11 @@
 // Adresse entfernen. Für den Umweg über die Anmeldung bleibt er nur im sessionStorage dieses Tabs,
 // nie in einer Adresse. Danach geht es zur Übersicht.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
+import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
+import { aktuelleSprache } from './sprache.js';
 import { api } from './api.js';
 import {
-  beimAbsenden, allePasswortUmschalter, markiere, passwortHinweis, zeigeMeldung, tokenAusHash,
+  beimAbsenden, allePasswortUmschalter, markiere, zeigeMeldung, tokenAusHash, wiederholungBinden,
   PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
 import {
@@ -111,7 +113,8 @@ $('abmelden').addEventListener('click', async () => {
 const passwort = $('passwort');
 const zustimmung = $('zustimmung');
 allePasswortUmschalter();
-passwortHinweis(passwort, $('passwort-hinweis'));
+bindeStaerke(passwort, $('passwort-staerke'), { email: () => $('reg-email').value });
+const gleich = wiederholungBinden(passwort, $('passwort2'), $('passwort2-hinweis'));
 zustimmung.addEventListener('change', () => markiere(zustimmung, false));
 
 beimAbsenden($('formular'), $('meldung'), {
@@ -120,14 +123,17 @@ beimAbsenden($('formular'), $('meldung'), {
     const laenge = [...passwort.value].length;
     markiere(passwort, laenge < PASSWORT_MIN || laenge > PASSWORT_MAX);
     markiere(zustimmung, !zustimmung.checked);
+    const gleichOk = gleich();
     if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
     if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
-    if (!zustimmung.checked) return 'Bitte akzeptiere AGB und Datenschutzerklärung.';
+    if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
+    if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
+    if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
     return '';
   },
   async senden() {
     try {
-      await api('POST', PFADE.registrieren, { token: zustand.token, passwort: passwort.value, sprache: 'de' });
+      await api('POST', PFADE.registrieren, { token: zustand.token, passwort: passwort.value, sprache: aktuelleSprache() });
     } catch (err) {
       if (err?.code === 'account_exists') {
         // Es gibt doch schon ein Konto: zur Anmeldung wechseln

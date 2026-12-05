@@ -390,3 +390,71 @@ test('Cloud-Brücke bei 280 px: Ampel überdeckt „Saldwell“ nicht (Angebote/
   const css = lies(join(KONTO, 'css', 'bruecke.css'));
   assert.match(css, /@media \(max-width: 320px\) \{ \.topbar-actions \.sw-mehr \{ display: none; \} \}/);
 });
+
+// ---------- Registrierung: Passwort wiederholen, Stärke, Konto schon vorhanden, Bestätigung → Anmeldung ----------
+test('Registrierung und neues Passwort: Wiederholen-Feld mit eigenem Auge und Stärke-Anzeige', () => {
+  for (const name of ['registrieren.html', 'passwort-neu.html']) {
+    const html = lies(join(KONTO, name));
+    assert.equal((html.match(/type="password" autocomplete="new-password"/g) ?? []).length, 2, `${name}: zwei new-password-Felder`);
+    assert.match(html, /<label class="k-label" for="passwort2">(?:Neues )?Passwort wiederholen<\/label>/, `${name}: Label`);
+    assert.match(html, /data-passwort-fuer="passwort2"/, `${name}: Auge fürs Wiederholen`);
+    assert.match(html, /id="passwort2-hinweis" aria-live="polite" hidden/, `${name}: Hinweis Wiederholen`);
+    assert.match(html, /<div class="k-staerke" id="passwort-staerke" data-stufe="leer">/, `${name}: Stärke-Anzeige`);
+    assert.equal((html.match(/<div class="k-staerke-balken" aria-hidden="true">(?:<span><\/span>){4}<\/div>/g) ?? []).length, 1, `${name}: 4 Segmente`);
+    assert.match(html, /class="k-feld-hinweis k-staerke-wort" id="passwort-hinweis" aria-live="polite"/, `${name}: Wort mit aria-live`);
+  }
+  for (const name of ['registrieren.js', 'passwort-neu.js']) {
+    const js = lies(join(KONTO, 'js', name));
+    assert.match(js, /from '\.\/passwort-staerke\.js'/, `${name}: Stärke-Modul`);
+    assert.match(js, /bindeStaerke\(passwort, document\.getElementById\('passwort-staerke'\)/, `${name}: Anzeige verbunden`);
+    assert.match(js, /wiederholungBinden\(passwort, passwort2,/, `${name}: Wiederholung geprüft`);
+    assert.match(js, /'Die Passwörter stimmen nicht überein\.'/, `${name}: Text beim Absenden`);
+  }
+  const formular = lies(join(KONTO, 'js', 'formular.js'));
+  assert.match(formular, /addEventListener\('blur'/, 'Prüfung nach dem Verlassen des Feldes');
+  const css = lies(join(KONTO, 'css', 'konto.css'));
+  assert.match(css, /\/\* Passwort-Stärke \(Registrierung\) \*\//);
+  assert.match(css, /\.k-staerke\[data-stufe="1"\] \{ --k-staerke-farbe: var\(--error\); \}/);
+});
+
+test('Registrierung: schickt zustimmung:true und weiter, 409 email_taken führt zur Anmeldung', () => {
+  const html = lies(join(KONTO, 'registrieren.html'));
+  assert.match(html, /<div class="k-schon-konto" id="email-vorhanden" role="status" hidden>/);
+  assert.match(html, /Mit dieser E-Mail gibt es schon ein Konto\./);
+  assert.match(html, /id="vorhanden-anmelden" href="\/konto\/anmelden\.html">Anmelden</);
+  assert.match(html, /id="vorhanden-vergessen" href="\/konto\/passwort-vergessen\.html">Passwort vergessen\?</);
+  const js = lies(join(KONTO, 'js', 'registrieren.js'));
+  assert.match(js, /zustimmung: true/);
+  assert.match(js, /if \(weiter\) body\.weiter = weiter;/);
+  assert.match(js, /sicheresZiel\(params\.get\('weiter'\), ''\)/);
+  assert.match(js, /e\.code === 'email_taken'\) \{ zeigeVorhanden\(mail\); return; \}/);
+  assert.match(js, /anmeldeAdresse\(\{ email: mail, weiter \}\)/);
+  assert.match(js, /seite: '\/konto\/passwort-vergessen\.html'/);
+});
+
+test('Bestätigen: keine Sitzung mehr, sondern zur Anmeldung (Knopf und automatisch)', () => {
+  const html = lies(join(KONTO, 'bestaetigen.html'));
+  assert.match(html, /<h1 class="k-titel" id="titel-erfolg">E-Mail bestätigt<\/h1>/);
+  assert.match(html, /Melde dich jetzt an\./);
+  assert.match(html, /id="erfolg-anmelden" href="\/konto\/anmelden\.html\?bestaetigt=1">Zur Anmeldung</);
+  assert.doesNotMatch(html, /Du bist angemeldet/);
+  assert.doesNotMatch(html, /passwort-vergessen/);
+  const js = lies(join(KONTO, 'js', 'bestaetigen.js'));
+  assert.ok(js.indexOf("get('weiter')") < js.indexOf('const token = tokenAusHash()'), 'weiter vor dem Entfernen des Fragments lesen');
+  assert.match(js, /anmeldeAdresse\(\{ email: antwort\?\.email \?\? '', weiter, bestaetigt: true \}\)/);
+  assert.match(js, /setTimeout\(\(\) => location\.replace\(ziel\), AUTOMATISCH_MS\)/);
+  assert.match(js, /const AUTOMATISCH_MS = 2500;/);
+});
+
+test('Anmelden: E-Mail aus der Adresse, ruhige Erfolgszeile, Link zur Registrierung', () => {
+  const html = lies(join(KONTO, 'anmelden.html'));
+  assert.match(html, /<p class="k-bestaetigt" id="bestaetigt" role="status" hidden>.*E-Mail bestätigt\. Melde dich an\./);
+  assert.match(html, /<span>Noch kein Konto\?<\/span> <a class="k-link" id="link-registrieren" href="\/konto\/registrieren\.html">Kostenlos registrieren<\/a>/);
+  const js = lies(join(KONTO, 'js', 'anmelden.js'));
+  assert.match(js, /params\.get\('email'\)/);
+  assert.match(js, /passwort\.focus\(\)/);
+  assert.match(js, /params\.get\('bestaetigt'\) === '1'/);
+  assert.match(js, /link\.search = `\?weiter=\$\{encodeURIComponent\(ziel\)\}`/);
+  const vergessen = lies(join(KONTO, 'js', 'passwort-vergessen.js'));
+  assert.match(vergessen, /new URLSearchParams\(location\.search\)\.get\('email'\)/);
+});

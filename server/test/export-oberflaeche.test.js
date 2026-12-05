@@ -35,7 +35,7 @@ test('export.html: CSP identisch zu web/index.html, Grundgerüst, nur Modul-Skri
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Export · Saldwell<\/title>/);
-  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/\/konto\/js\/(?:thema|sprache)\.js/.test(m[1])) /* Thema: klassisches Skript vor den Stylesheets */;
   assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/export.js', '/konto/js/navigation.js']);
   for (const m of skripte) {
     assert.match(m[1], /type="module"/);
@@ -116,7 +116,7 @@ test('datev.html: CSP, Konto-Seite mit Navigation, nur Modul-Skripte im head, ke
   assert.match(DATEV, /<title>DATEV-Daten · Saldwell<\/title>/);
   assert.match(DATEV, /<body class="k-seite k-seite--nav">/);
   assert.match(DATEV, /<\/header>\s*<nav class="k-nav" id="k-nav" aria-label="Bereiche"><\/nav>/);
-  const skripte = [...DATEV.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js'));
+  const skripte = [...DATEV.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/\/konto\/js\/(?:thema|sprache)\.js/.test(m[1]));
   assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/datev.js', '/konto/js/navigation.js']);
   for (const m of skripte) { assert.match(m[1], /type="module"/); assert.equal(m[2].trim(), ''); }
   assert.ok(DATEV.lastIndexOf('<script') < DATEV.indexOf('</head>'));

@@ -9,6 +9,7 @@ export const FEHLERTEXTE = Object.freeze({
   login_failed: 'E-Mail oder Passwort stimmt nicht. Prüf die Schreibweise oder nutze „Passwort vergessen?“.',
   weak_password: 'Dein Passwort braucht mindestens 10 Zeichen.',
   invalid_email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+  email_taken: 'Mit dieser E-Mail gibt es schon ein Konto.',
   invalid_token: 'Der Link ist ungültig oder abgelaufen. Fordere bitte einen neuen an.',
   rate_limited: 'Zu viele Versuche. Warte bitte ein paar Minuten und versuch es dann noch einmal.',
   csrf: 'Die Anfrage wurde aus Sicherheitsgründen abgelehnt. Lade die Seite neu und versuch es noch einmal.',
@@ -156,6 +157,47 @@ export function passwortHinweis(input, hinweis) {
   input.addEventListener('input', aktualisieren);
   aktualisieren();
   return aktualisieren;
+}
+
+export const TEXT_UNGLEICH = 'Die Passwörter stimmen nicht überein.';
+
+/**
+ * Feld „Passwort wiederholen“: prüft nach dem Verlassen des Feldes und beim Absenden.
+ * Ist der Fehler einmal sichtbar, verschwindet er beim Tippen, sobald beide gleich sind.
+ * @returns {() => boolean} beim Absenden aufrufen: true, wenn beide Felder gleich sind
+ */
+export function wiederholungBinden(passwort, wiederholung, hinweis) {
+  let sichtbar = false;
+  const zeige = (fehler) => {
+    sichtbar = fehler;
+    markiere(wiederholung, fehler);
+    hinweis.textContent = fehler ? TEXT_UNGLEICH : '';
+    hinweis.classList.toggle('ist-fehler', fehler);
+    hinweis.hidden = !fehler;
+  };
+  const ungleich = () => wiederholung.value !== passwort.value;
+  wiederholung.addEventListener('blur', () => { if (wiederholung.value) zeige(ungleich()); });
+  for (const feld of [passwort, wiederholung]) feld.addEventListener('input', () => { if (sichtbar) zeige(ungleich()); });
+  // Beim Absenden: Fehler zeigen (auch bei leerem Wiederholungsfeld)
+  return () => {
+    zeige(ungleich());
+    return !sichtbar;
+  };
+}
+
+/**
+ * Adresse der Anmeldeseite mit vorbefüllter E-Mail und sicherem Weiterleitungsziel.
+ * @param {{ email?: string, weiter?: string, bestaetigt?: boolean, seite?: string }} [teile]
+ */
+export function anmeldeAdresse({ email = '', weiter = '', bestaetigt = false, seite = '/konto/anmelden.html' } = {}) {
+  const p = new URLSearchParams();
+  const mail = String(email ?? '').trim();
+  if (mail && siehtAusWieEmail(mail)) p.set('email', mail);
+  if (bestaetigt) p.set('bestaetigt', '1');
+  const ziel = sicheresZiel(weiter, '');
+  if (ziel) p.set('weiter', ziel);
+  const q = p.toString();
+  return q ? `${seite}?${q}` : seite;
 }
 
 /** Knopf zum Anzeigen/Verbergen eines Passworts (aria-pressed, Icon per CSS). */

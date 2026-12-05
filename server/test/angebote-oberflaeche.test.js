@@ -45,7 +45,7 @@ for (const [datei, [titel, skript]] of Object.entries(SEITEN)) {
     assert.match(HTML, /<html lang="de">/);
     assert.match(HTML, /<meta name="robots" content="noindex">/);
     assert.ok(HTML.includes(`<title>${titel} · Saldwell</title>`));
-    const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
+    const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/\/konto\/js\/(?:thema|sprache)\.js/.test(m[1])) /* Thema: klassisches Skript vor den Stylesheets */;
     // Seiten-Skript, Firmenwahl im Kopf (Phase G), gemeinsame Navigation und Fokus nach Dialogen (Barrierefreiheit)
     assert.equal(skripte.length, 4);
     assert.ok(skripte[3][1].includes('type="module" src="/konto/js/dialog-fokus.js"'));

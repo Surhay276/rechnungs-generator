@@ -42,7 +42,7 @@ test('rechnungen.html: Grundgerüst, Modul-Skripte (Firmenwahl, Seite, Navigatio
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Rechnungen · Saldwell<\/title>/);
-  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/\/konto\/js\/(?:thema|sprache)\.js/.test(m[1])) /* Thema: klassisches Skript vor den Stylesheets */;
   assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/ikonen.js', '/konto/js/firmenwahl.js', '/konto/js/rechnungen.js', '/konto/js/navigation.js', '/konto/js/dialog-fokus.js']);
   for (const m of skripte) {
     assert.match(m[1], /type="module"/);

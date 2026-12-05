@@ -13,6 +13,7 @@
   <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
   <script src="/konto/js/thema.js"></script>
+  <script type="module" src="/konto/js/sprache.js"></script>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
   <link rel="stylesheet" href="/konto/css/bewegung.css">
@@ -30,7 +31,7 @@
         <span class="k-ikon-platz k-thema-mond" data-ikon="moon"></span>
         <span class="k-ikon-platz k-thema-sonne" data-ikon="sun"></span>
       </button>
-      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/">Zur App</a>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="https://saldwell.com/">Zur Website</a>
     </div>
   </header>
 
@@ -45,6 +46,13 @@
         <div class="k-feld">
           <label class="k-label" for="email">E-Mail</label>
           <input class="k-eingabe" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
+          <div class="k-schon-konto" id="email-vorhanden" role="status" hidden>
+            <p class="k-schon-konto-text">Mit dieser E-Mail gibt es schon ein Konto.</p>
+            <p class="k-schon-konto-aktionen">
+              <a class="k-knopf k-knopf--zweit k-knopf--klein" id="vorhanden-anmelden" href="/konto/anmelden.html">Anmelden</a>
+              <a class="k-link" id="vorhanden-vergessen" href="/konto/passwort-vergessen.html">Passwort vergessen?</a>
+            </p>
+          </div>
         </div>
         <div class="k-feld">
           <label class="k-label" for="passwort">Passwort</label>
@@ -55,12 +63,27 @@
               <span class="k-ikon-platz k-auge-zu" data-ikon="eye-off"></span>
             </button>
           </div>
-          <p class="k-feld-hinweis" id="passwort-hinweis" aria-live="polite">Mindestens 10 Zeichen.</p>
+          <div class="k-staerke" id="passwort-staerke" data-stufe="leer">
+            <div class="k-staerke-balken" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <p class="k-feld-hinweis k-staerke-wort" id="passwort-hinweis" aria-live="polite">Mindestens 10 Zeichen.</p>
+          </div>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="passwort2">Passwort wiederholen</label>
+          <div class="k-passwort">
+            <input class="k-eingabe" id="passwort2" name="passwort2" type="password" autocomplete="new-password" required maxlength="200" aria-describedby="passwort2-hinweis">
+            <button type="button" class="k-auge" data-passwort-fuer="passwort2" aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen">
+              <span class="k-ikon-platz k-auge-auf" data-ikon="eye"></span>
+              <span class="k-ikon-platz k-auge-zu" data-ikon="eye-off"></span>
+            </button>
+          </div>
+          <p class="k-feld-hinweis" id="passwort2-hinweis" aria-live="polite" hidden></p>
         </div>
         <label class="k-haken">
           <input type="checkbox" id="zustimmung" name="zustimmung" required>
-          <span>Ich akzeptiere die <a href="https://saldwell.com/nutzungsbedingungen.html" target="_blank" rel="noopener">AGB</a> und stimme der <a href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> zu.</span>
+          <span>Ich akzeptiere die <a href="https://saldwell.com/nutzungsbedingungen.html" target="_blank" rel="noopener">AGB</a>.</span>
         </label>
+        <p class="k-klein k-datenschutz-info">Wie wir deine Daten verarbeiten, steht in der <a class="k-link" href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>
         <button type="submit" class="k-knopf k-knopf--block">Konto anlegen</button>
       </form>
       <p class="k-klein" id="gast-hinweis" hidden>Deine Rechnungen aus diesem Browser nimmst du mit.</p>
@@ -74,11 +97,11 @@
       </div>
       <p class="k-klein">Keine Mail da? Schau im Spam-Ordner nach.</p>
       <div class="k-aktionen">
-        <a class="k-knopf k-knopf--zweit" href="/konto/anmelden.html">Zur Anmeldung</a>
+        <a class="k-knopf k-knopf--zweit" id="erfolg-anmelden" href="/konto/anmelden.html">Zur Anmeldung</a>
       </div>
     </section>
 
-    <p class="k-links" id="links-unten"><span>Schon ein Konto?</span> <a class="k-link" href="/konto/anmelden.html">Anmelden</a></p>
+    <p class="k-links" id="links-unten"><span>Schon ein Konto?</span> <a class="k-link" id="link-anmelden" href="/konto/anmelden.html">Anmelden</a></p>
   </main>
 
   <footer class="k-fuss">

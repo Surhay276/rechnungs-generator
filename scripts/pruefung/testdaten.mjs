@@ -124,7 +124,7 @@ export async function legeTestdatenAn({ basis, log, zustandPfad = STANDARD_ZUSTA
   const c = client(basis);
   const seit = Date.now();
   pruefe(await c.anfrage('POST', '/api/konto/registrieren', {
-    email: zustand.email, passwort: zustand.passwort, firma: 'Mustermann Webdesign', locale: 'de',
+    email: zustand.email, passwort: zustand.passwort, firma: 'Mustermann Webdesign', locale: 'de', zustimmung: true,
   }), 'Registrieren');
   const token = await bestaetigungsToken(log, zustand.email, seit);
   zustand.bestaetigungsToken = token; // eingelöst, nur zur Nachverfolgung

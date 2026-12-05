@@ -217,7 +217,8 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
   };
   try {
     await schritt('Registrieren: Hinweis auf die Übernahme der Gast-Daten', async () => {
-      await page.goto('/konto/registrieren.html');
+      // weiter geht über den Bestätigungslink und die Anmeldung mit (server/auth/index.js)
+      await page.goto(`/konto/registrieren.html?weiter=${encodeURIComponent('/konto/willkommen.html')}`);
       // Der Firmenname geht ohne eigenes Feld mit (konto/js/registrieren.js), geprüft später über /api/firma
       await page.locator('#gast-hinweis').waitFor({ state: 'visible' });
       erwarte(await page.locator('#firma').count() === 0, 'Altes Feld #firma ist wieder da');
@@ -237,15 +238,21 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       await app.kontoMailsAbwarten();
       const mail = mailer.outbox.findLast((m) => m.to === email);
       erwarte(mail, 'keine Mail im Postfach');
-      link = /https?:\/\/\S+\/konto\/bestaetigen\.html#token=[A-Za-z0-9_-]+/.exec(mail.text)?.[0];
+      link = /https?:\/\/\S+\/konto\/bestaetigen\.html#token=[A-Za-z0-9_-]+(?:&weiter=\S+)?/.exec(mail.text)?.[0];
+      erwarte(link && /&weiter=%2Fkonto%2Fwillkommen\.html$/.test(link), `weiter fehlt im Link: ${link}`);
       erwarte(link?.startsWith(baseURL), `Link fehlt oder zeigt nicht auf ${baseURL}`);
     });
     await schritt('Link öffnen: „E-Mail bestätigt“', async () => {
       await page.goto(link);
       await page.getByRole('heading', { name: 'E-Mail bestätigt' }).waitFor();
     });
-    await schritt('„Weiter“ führt zu /konto/willkommen.html', async () => {
-      await page.getByRole('link', { name: 'Weiter', exact: true }).click();
+    await schritt('„Zur Anmeldung“, anmelden, weiter zu /konto/willkommen.html', async () => {
+      // Bestätigen legt keine Sitzung an: erst anmelden, dann geht es zum weiter-Ziel
+      await page.getByRole('link', { name: 'Zur Anmeldung' }).click();
+      await page.waitForURL(/\/konto\/anmelden\.html/);
+      await page.getByLabel('E-Mail').fill(email);
+      await page.getByLabel('Passwort', { exact: true }).fill(PASSWORT);
+      await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
       await page.waitForURL(/\/konto\/willkommen\.html/);
       await page.locator('#schritt-uebernahme').waitFor({ state: 'visible' });
       const fund = await page.locator('#fund-text').textContent();

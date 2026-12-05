@@ -37,7 +37,7 @@ test('cloud.html: CSP wie web/index.html, Grundgerüst, nur leere Modul-Skripte 
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Cloud-Backup · Saldwell<\/title>/);
-  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js'));
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/\/konto\/js\/(?:thema|sprache)\.js/.test(m[1]));
   assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]),
     ['/konto/js/ikonen.js', '/konto/js/cloud.js', '/konto/js/firmenwahl.js', '/konto/js/navigation.js']);
   for (const m of skripte) {

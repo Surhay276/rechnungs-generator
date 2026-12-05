@@ -189,3 +189,65 @@
 .e-mehr[open] > :not(summary) { margin-top: 12px; }
 .e-stufen .e-zahl { width: 84px; }
 .e-haken { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- Kontodaten (Reiter Konto, E-Mail und Passwort ändern) ----------
+   Karte „Persönliche Daten“ wie Untitled UI „Settings / My details“: Name links, Wert oder Knopf rechts.
+   Dazu die Ganzseiten konto/email-aendern.html, passwort-aendern.html und email-bestaetigen.html. */
+.ek-kopf { display: flex; flex-direction: column; gap: 2px; padding: 12px 0 14px; border-bottom: 1px solid var(--border); }
+.ek-zeile > div:first-child { min-width: 0; }
+.ek-wert { color: var(--text); font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.ek-punkte { letter-spacing: .12em; color: var(--text-3); }
+.ek-voll { grid-column: 1 / -1; margin: -4px 0 0; }
+.ek-voll:empty { display: none; }
+.ek-name .k-eingabe { width: min(260px, 100%); }
+.ek-auswahl { width: auto; min-width: 160px; }
+.ek-status { display: inline-flex; align-items: center; min-height: 24px; font-size: 14px; color: var(--text-3); }
+.ek-status:empty { display: none; }
+.ek-ausstehend {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 6px 0 0;
+  color: var(--text-2); font-size: 14px; line-height: 1.45;
+}
+.ek-ausstehend[hidden] { display: none; }
+.ek-ausstehend-ikon { width: 16px; height: 16px; flex: none; color: var(--warning-text); }
+.ek-textknopf {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; margin: 0 -4px;
+  border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
+  color: var(--primary); font-weight: 600; font-size: 14px;
+}
+.ek-textknopf:hover { text-decoration: underline; }
+.ek-textknopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.ek-textknopf:disabled { opacity: .6; cursor: default; }
+@media (max-width: 480px) {
+  .ek-name { flex-wrap: wrap; }
+  .ek-name .k-eingabe { flex: 1; width: auto; min-width: 0; }
+  /* „Gespeichert“ in eigener Zeile unter dem Feld, damit das Feld nicht schrumpft */
+  .ek-name .ek-status { order: 1; flex-basis: 100%; }
+  .ek-auswahl { width: 100%; }
+}
+
+/* Ganzseiten: Zurück-Pfeil links neben dem Titel (wie DATEV-Daten), ein schmales Formular darunter */
+.ek-haupt { max-width: calc(520px + 2 * var(--rand)); }
+.ek-seite { display: flex; flex-direction: column; gap: 16px; }
+.ek-seite[hidden] { display: none; }
+.ek-seitenkopf { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.ek-zurueck {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px;
+  border-radius: 99px; color: var(--text-2); text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.ek-zurueck:hover { background: var(--surface-2); color: var(--text); }
+.ek-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
+.ek-zurueck .k-ikon, .ek-zurueck .k-ikon-platz { width: 22px; height: 22px; }
+.ek-seitenkopf-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 7px; }
+.ek-seitenkopf-text .k-titel, .ek-seitenkopf-text .k-unter { margin: 0; }
+.ek-karte { display: flex; flex-direction: column; gap: 16px; }
+.ek-karte .k-feld-hinweis:empty { display: none; }
+.ek-aktuell { margin: 0; color: var(--text-3); font-size: 14px; }
+.ek-aktuell strong { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.ek-leiste { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.ek-leiste .k-knopf { min-width: 140px; }
+@media (max-width: 480px) {
+  .ek-leiste { flex-direction: column-reverse; }
+  .ek-leiste .k-knopf { width: 100%; min-height: 44px; }
+}
+/* Ende Kontodaten */

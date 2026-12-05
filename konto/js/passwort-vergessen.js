@@ -12,6 +12,9 @@ try {
   sessionStorage.removeItem('konto:email');
   if (vorher && siehtAusWieEmail(vorher)) email.value = vorher;
 } catch { /* egal */ }
+// ?email= (z. B. von der Registrierung, wenn es das Konto schon gibt) hat Vorrang
+const ausAdresse = (new URLSearchParams(location.search).get('email') || '').trim();
+if (ausAdresse && siehtAusWieEmail(ausAdresse)) email.value = ausAdresse;
 
 email.addEventListener('input', () => markiere(email, false));
 

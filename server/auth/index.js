@@ -9,10 +9,11 @@
 import { anfragefehler } from '../lib/fehler.js';
 import { ulid, neuerToken, sha256 } from '../lib/ids.js';
 import { requireAnmeldung } from './guard.js';
-import { hashPasswort, pruefePasswort, passwortLaengeOk, PASSWORT_MAX } from './passwort.js';
+import { hashPasswort, pruefePasswort, passwortLaengeOk, passwortZuBekannt, PASSWORT_MAX } from './passwort.js';
 import { leseCookies, baueCookie } from './cookies.js';
 import { erstelleDrossel } from './drossel.js';
 import { starteAufraeumen } from './aufraeumen.js';
+import { kontodatenRouten } from './kontodaten.js';
 import {
   erstelleSitzung, ladeSitzung, ladeKonto, loescheSitzung, loescheAlleSitzungen, raeumeSitzungenAuf,
   SITZUNG_DAUER_MS,
@@ -22,6 +23,9 @@ import { bestaetigungsMail, resetMail, bereitsRegistriertMail } from '../mail/vo
 export const BESTAETIGUNG_DAUER_MS = 48 * 60 * 60 * 1000;
 export const RESET_DAUER_MS = 60 * 60 * 1000;
 export const EMAIL_MAX = 254;
+// Version der AGB/Datenschutzhinweise, denen bei der Registrierung zugestimmt wird (im audit_log)
+export const ZUSTIMMUNG_VERSION = '2026-12';
+export const WEITER_MAX = 300;
 const LOCALES = ['de', 'en', 'tr'];
 const SCHREIBEND = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const MINUTE = 60 * 1000;
@@ -38,6 +42,17 @@ export const DROSSEL_STANDARD = Object.freeze({
 
 export function cookieName(production) {
   return production ? '__Host-sw_sitzung' : 'sw_sitzung';
+}
+
+/**
+ * Ziel nach der Bestätigung: nur sichere relative Pfade (beginnt mit "/", nicht "//", kein "\\",
+ * keine Leer- oder Steuerzeichen). Sonst null (wird still ignoriert).
+ */
+export function sichererWeiterPfad(eingabe) {
+  if (typeof eingabe !== 'string' || eingabe.length > WEITER_MAX) return null;
+  if (!eingabe.startsWith('/') || eingabe.startsWith('//') || eingabe.includes('\\')) return null;
+  if (/[\s\u0000-\u001f\u007f]/u.test(eingabe)) return null;
+  return eingabe;
 }
 
 /** E-Mail normalisieren (trim, Kleinbuchstaben); null, wenn die Form nicht passt. */
@@ -65,6 +80,8 @@ const SCHEMAS = {
   registrieren: schema({
     email: S_EMAIL, passwort: S_PASSWORT,
     firma: { type: 'string', maxLength: 200 }, locale: { type: 'string', maxLength: 10 },
+    // ohne type: Ajv wandelt sonst "true" (Text) still in true um; geprüft wird im Handler auf === true
+    zustimmung: {}, weiter: { type: 'string', maxLength: WEITER_MAX },
   }, ['email', 'passwort']),
   bestaetigen: schema({ token: S_TOKEN }, ['token']),
   anmelden: schema({ email: S_EMAIL, passwort: S_PASSWORT }, ['email', 'passwort']),
@@ -76,9 +93,14 @@ function pruefeValidierung(request) {
   if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
 }
 
+const ZUSTIMMUNG_FEHLER = () => anfragefehler(400, 'consent_required',
+  'Bitte akzeptiere die AGB.');
+const VERGEBEN_FEHLER = () => anfragefehler(409, 'email_taken', 'Mit dieser E-Mail gibt es schon ein Konto.');
 const LOGIN_FEHLER = () => anfragefehler(401, 'login_failed', 'E-Mail oder Passwort ist falsch.');
 const TOKEN_FEHLER = () => anfragefehler(400, 'invalid_token',
   'Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.');
+const BEKANNT_FEHLER = () => anfragefehler(400, 'common_password',
+  'Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.');
 const SCHWACH_FEHLER = () => anfragefehler(400, 'weak_password',
   `Das Passwort muss mindestens 10 und höchstens ${PASSWORT_MAX} Zeichen lang sein.`);
 
@@ -245,10 +267,15 @@ export async function kontoPlugin(app, opts = {}) {
     drossle('registrieren', `ip:${request.ip}`, email && `mail:${email}`);
     if (!email) throw anfragefehler(400, 'invalid_email', 'Bitte gib eine gültige E-Mail-Adresse ein.');
     if (!passwortLaengeOk(request.body.passwort)) throw SCHWACH_FEHLER();
+    if (passwortZuBekannt(request.body.passwort)) throw BEKANNT_FEHLER();
+    if (request.body.zustimmung !== true) throw ZUSTIMMUNG_FEHLER();
     // Erst nach der Prüfung zählen, damit kaputte Anfragen die gemeinsame Grenze nicht aufbrauchen
     drossle('registrierenGesamt', 'gesamt');
     const locale = LOCALES.includes(request.body.locale) ? request.body.locale : 'de';
     const firma = (request.body.firma ?? '').trim() || email.split('@')[0];
+    const weiter = sichererWeiterPfad(request.body.weiter);
+    // Annahme der AGB (Vertrag). Der Datenschutz ist nur Information (Art. 13 DSGVO), keine Einwilligung.
+    const agbAkzeptiert = { zeitpunkt: new Date().toISOString(), version: ZUSTIMMUNG_VERSION };
     const hash = await hashPasswort(request.body.passwort);
 
     const ergebnis = await inTransaktion(async (conn) => {
@@ -260,7 +287,7 @@ export async function kontoPlugin(app, opts = {}) {
         await conn.query('INSERT INTO users (id, email, password_hash, locale) VALUES (?, ?, ?, ?)',
           [userId, email, hash, locale]);
       } catch (err) {
-        if (err?.code === 'ER_DUP_ENTRY') return { vorhanden: { locale: 'de', wettlauf: true } };
+        if (err?.code === 'ER_DUP_ENTRY') return { vorhanden: { deleted_at: null, wettlauf: true } };
         throw err;
       }
       await conn.query("INSERT INTO companies (id, owner_user_id, name, plan) VALUES (?, ?, ?, 'free')",
@@ -268,22 +295,29 @@ export async function kontoPlugin(app, opts = {}) {
       await conn.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'owner')",
         [companyId, userId]);
       const token = await neuerEmailToken(conn, userId, 'verify', BESTAETIGUNG_DAUER_MS);
-      await protokoll(conn, { action: 'konto.registriert', userId, companyId, details: { locale } });
+      await protokoll(conn, { action: 'konto.registriert', userId, companyId, details: { locale, agb_akzeptiert: agbAkzeptiert } });
       return { token };
     });
 
-    const basis = linkBasis(request);
+    // Konto existiert schon: 409, kein neues Konto. Die Seite leitet zur Anmeldung, der Inhaber bekommt einen
+    // kurzen Hinweis (gedrosselt über 'registrieren' je E-Mail, siehe oben).
+    if (!ergebnis.token && !ergebnis.vorhanden.deleted_at) {
+      sendeImHintergrund(request.log, {
+        to: email,
+        ...bereitsRegistriertMail({ locale: ergebnis.vorhanden.locale || 'de', link: `${linkBasis(request)}/konto/anmelden.html?email=${encodeURIComponent(email)}` }),
+      }, 'bereits_registriert');
+      throw VERGEBEN_FEHLER();
+    }
     if (ergebnis.token) {
-      sendeImHintergrund(request.log, { to: email, ...bestaetigungsMail({ locale, link: `${basis}/konto/bestaetigen.html#token=${ergebnis.token}` }) }, 'bestaetigung');
-    } else if (!ergebnis.vorhanden.deleted_at) {
-      const l = ergebnis.vorhanden.locale || 'de';
-      sendeImHintergrund(request.log, { to: email, ...bereitsRegistriertMail({ locale: l, link: `${basis}/konto/passwort-vergessen.html` }) }, 'bereits_registriert');
+      const ziel = weiter ? `&weiter=${encodeURIComponent(weiter)}` : '';
+      const link = `${linkBasis(request)}/konto/bestaetigen.html#token=${ergebnis.token}${ziel}`;
+      sendeImHintergrund(request.log, { to: email, ...bestaetigungsMail({ locale, link }) }, 'bestaetigung');
     }
     return reply.code(201).send({ ok: true });
   });
 
-  // POST /api/konto/bestaetigen
-  app.post('/api/konto/bestaetigen', routenOpts(SCHEMAS.bestaetigen), async (request, reply) => {
+  // POST /api/konto/bestaetigen (legt keine Sitzung an: danach meldet man sich an)
+  app.post('/api/konto/bestaetigen', routenOpts(SCHEMAS.bestaetigen), async (request) => {
     pruefeValidierung(request);
     brauchtDb();
     const user = await inTransaktion(async (conn) => {
@@ -296,9 +330,7 @@ export async function kontoPlugin(app, opts = {}) {
       await protokoll(conn, { action: 'konto.bestaetigt', userId: z.id });
       return z;
     });
-    const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));
-    setzeCookie(reply, token);
-    return ladeKonto(pool, user);
+    return { ok: true, email: user.email };
   });
 
   // POST /api/konto/bestaetigung-erneut (angemeldet)
@@ -378,6 +410,7 @@ export async function kontoPlugin(app, opts = {}) {
     pruefeValidierung(request);
     brauchtDb();
     if (!passwortLaengeOk(request.body.passwort)) throw SCHWACH_FEHLER();
+    if (passwortZuBekannt(request.body.passwort)) throw BEKANNT_FEHLER();
     const hash = await hashPasswort(request.body.passwort);
     const user = await inTransaktion(async (conn) => {
       const z = await loeseTokenEin(conn, request.body.token, 'reset');
@@ -394,6 +427,8 @@ export async function kontoPlugin(app, opts = {}) {
     setzeCookie(reply, token);
     return ladeKonto(pool, user);
   });
+
+  kontodatenRouten(app, { pool, sendeImHintergrund, linkBasis, protokoll, inTransaktion, normalisiereEmail, drossel: opts.drossel });
 
   // GET /api/konto/ich
   app.get('/api/konto/ich', { preHandler: requireAnmeldung }, async (request) => request.konto);

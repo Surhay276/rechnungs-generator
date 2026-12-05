@@ -31,7 +31,8 @@ export async function ladeSitzung(db, token, jetzt = new Date()) {
   // Sitzung und Firmen gleichzeitig lesen (eine Wartezeit auf die Datenbank statt zwei, bei jeder API-Anfrage)
   const [[zeilen], firmen] = await Promise.all([
     db.query(
-      `SELECT s.expires_at, s.last_seen_at, s.active_company_id, u.id, u.email, u.locale, u.email_verified_at, u.deleted_at
+      `SELECT s.expires_at, s.last_seen_at, s.active_company_id, u.id, u.email, u.name, u.pending_email, u.locale,
+              u.email_verified_at, u.deleted_at
          FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.id = ?`,
       [hash],
@@ -94,21 +95,33 @@ async function ladeFirmenZurSitzung(db, hash) {
 }
 
 /**
- * Baut request.konto aus einer users-Zeile (id, email, locale, email_verified_at).
+ * Baut request.konto aus einer users-Zeile (id, email, locale, email_verified_at, name, pending_email).
+ * Fehlen name oder pending_email in der Zeile (ältere Abfragen), liest ladeKonto sie nach.
  * aktiveFirmaId: in der Sitzung gewählte Firma (sessions.active_company_id). Ist sie nicht
  * (mehr) unter den Firmen der Person, gilt die erste (Inhaber zuerst).
  * vorgeladen: Firmen, wenn schon gelesen (ladeSitzung).
  * Ergebnis: { user, company: { id, name, plan, role } | null, firmen: [...], rechte: { schreiben, teamVerwalten, exportieren } }
  */
 export async function ladeKonto(db, user, aktiveFirmaId = null, vorgeladen = null) {
-  const firmen = vorgeladen ?? await ladeFirmen(db, user.id);
+  const [firmen, extra] = await Promise.all([
+    vorgeladen ?? ladeFirmen(db, user.id),
+    'name' in user && 'pending_email' in user ? user : ladeKontodaten(db, user.id),
+  ]);
   const f = (aktiveFirmaId && firmen.find((x) => x.id === aktiveFirmaId)) || firmen[0] || null;
   return {
-    user: { id: user.id, email: user.email, locale: user.locale, emailVerified: Boolean(user.email_verified_at) },
+    user: {
+      id: user.id, email: user.email, locale: user.locale, emailVerified: Boolean(user.email_verified_at),
+      name: extra.name ?? null, emailAusstehend: extra.pending_email ?? null,
+    },
     company: f ? { ...f } : null,
     firmen,
     rechte: rechteFuer(f?.role ?? null),
   };
+}
+
+async function ladeKontodaten(db, userId) {
+  const [zeilen] = await db.query('SELECT name, pending_email FROM users WHERE id = ?', [userId]);
+  return zeilen[0] ?? {};
 }
 
 /** Wählt die Firma für eine Sitzung (hash = SHA-256 des Tokens). Prüft die Mitgliedschaft nicht. */
@@ -130,6 +143,12 @@ export async function loescheSitzung(db, hash) {
 /** Löscht alle Sitzungen eines Nutzers; liefert die Anzahl. */
 export async function loescheAlleSitzungen(db, userId) {
   const [r] = await db.query('DELETE FROM sessions WHERE user_id = ?', [userId]);
+  return r.affectedRows;
+}
+
+/** Löscht alle Sitzungen eines Nutzers außer der aktuellen (hash = SHA-256 des Tokens); liefert die Anzahl. */
+export async function loescheAndereSitzungen(db, userId, hash) {
+  const [r] = await db.query('DELETE FROM sessions WHERE user_id = ? AND id <> ?', [userId, hash]);
   return r.affectedRows;
 }
 
