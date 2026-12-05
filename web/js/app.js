@@ -858,6 +858,8 @@ function renderSaveState(saved) {
   }
   if (saved === false) { $('#save-state').textContent = 'Speichern nicht möglich: Speicher voll (Logo zu groß?)'; return; }
   $('#save-state').textContent = saved ? `Entwurf · gespeichert um ${timeFmt.format(new Date())}` : 'Entwurf · wird automatisch gespeichert';
+  // Kurzer Puls als Bestätigung (CSS „Micro-Animationen“, bei reduzierter Bewegung aus)
+  if (saved) { const s = $('#save-state'); s.classList.remove('is-saved'); void s.offsetWidth; s.classList.add('is-saved'); }
 }
 
 function update() {

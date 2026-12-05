@@ -107,11 +107,11 @@
         </div>
       </div>
       <nav class="stepper" aria-label="Schritte">
-        <button type="button" class="step" data-step="1"><span class="step-no">1</span><span class="step-label">Rechnungsdetails</span></button>
+        <button type="button" class="step" data-step="1"><span class="step-no">1</span><span class="step-label" data-text="Rechnungsdetails">Rechnungsdetails</span><span class="step-short">Details</span></button>
         <svg class="icon step-sep" aria-hidden="true"><use href="#i-right"/></svg>
-        <button type="button" class="step" data-step="2"><span class="step-no">2</span><span class="step-label">Leistungen</span></button>
+        <button type="button" class="step" data-step="2"><span class="step-no">2</span><span class="step-label" data-text="Leistungen">Leistungen</span><span class="step-short">Leistungen</span></button>
         <svg class="icon step-sep" aria-hidden="true"><use href="#i-right"/></svg>
-        <button type="button" class="step" data-step="3"><span class="step-no">3</span><span class="step-label">Zahlung &amp; Texte</span></button>
+        <button type="button" class="step" data-step="3"><span class="step-no">3</span><span class="step-label" data-text="Zahlung &amp; Texte">Zahlung &amp; Texte</span><span class="step-short">Zahlung</span></button>
       </nav>
       <div class="topbar-actions">
         <button type="button" class="btn btn-ghost btn-sm start-btn" id="open-start" title="Zur Startseite" aria-label="Zur Startseite"><svg class="icon"><use href="#i-left"/></svg><span class="start-btn-text">Start</span></button>
@@ -390,10 +390,10 @@
 
     <footer class="footer no-print">
       <p>
-        <a href="https://saldwell.de/impressum.html">Impressum</a> ·
-        <a href="https://saldwell.de/datenschutz.html">Datenschutz</a> ·
-        <a href="https://saldwell.de/nutzungsbedingungen.html">Nutzungsbedingungen</a> ·
-        <a href="https://saldwell.de/kontakt.html">Kontakt</a>
+        <a href="https://saldwell.com/impressum.html" data-legal-link="imprint">Impressum</a> ·
+        <a href="https://saldwell.com/datenschutz.html" data-legal-link="privacy">Datenschutz</a> ·
+        <a href="https://saldwell.com/nutzungsbedingungen.html">Nutzungsbedingungen</a> ·
+        <a href="https://saldwell.com/kontakt.html">Kontakt</a>
       </p>
       <p>
         Gebaut von <a href="https://github.com/Surhay276">Hüseyin Surhay Yilmaz</a> ·
@@ -737,6 +737,12 @@
           <button type="button" class="btn btn-ghost btn-sm danger-text" id="reset-all">Daten löschen …</button>
         </div>
       </section>
+
+      <nav class="settings-legal" aria-label="Rechtliches">
+        <a data-legal-link="imprint" href="https://saldwell.com/impressum.html" target="_blank" rel="noopener">Impressum</a>
+        <a data-legal-link="privacy" href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>
+      </nav>
+    </form>
   </dialog>
 
   <template id="item-template">
