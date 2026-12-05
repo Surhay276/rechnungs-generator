@@ -877,8 +877,8 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
   @keyframes wk-haken { from { opacity: 0; transform: scale(.4); } }
 }
 
-/* ---------- Export: E-Rechnung-Angaben und erste Rechnung ---------- */
-/* Fenster #e-angaben nutzt die Felder des Gast-Onboardings (.wk-feld). Ausgeblendete Felder wirklich weg. */
+/* ---------- Export: fehlende Angaben und erste Rechnung ---------- */
+/* Fenster #fehlende-angaben nutzt die Felder des Gast-Onboardings (.wk-feld). Ausgeblendete Felder wirklich weg. */
 .wk-feld[hidden] { display: none; }
 /* Erfolgskarte nach dem ersten Export: sitzt über dem Toast, damit „PDF gespeichert · Öffnen“ sichtbar bleibt */
 .erfolg {

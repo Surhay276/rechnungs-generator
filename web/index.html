@@ -59,7 +59,9 @@
   <link rel="modulepreload" href="js/address.js?v=34">
   <link rel="modulepreload" href="../shared/fx.js?v=34">
   <link rel="modulepreload" href="../shared/firma-minimum.js?v=34">
+  <link rel="modulepreload" href="js/feld-meldung.js?v=34">
   <link rel="modulepreload" href="js/onboarding.js?v=34">
+  <link rel="modulepreload" href="js/fehlende-angaben.js?v=34">
   <link rel="modulepreload" href="js/start-logik.js?v=34">
   <link rel="modulepreload" href="js/start.js?v=34">
 </head>
@@ -513,32 +515,57 @@
     </div>
   </dialog>
 
-  <!-- E-Rechnung: nur die fehlenden Angaben des Verkäufers (web/js/erechnung-angaben.js) -->
-  <dialog id="e-angaben" class="modal wk" aria-labelledby="ef-titel" aria-describedby="ef-text">
-    <form class="modal-body" id="ef-form" novalidate autocomplete="on">
-      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-code"/></svg></span>
-      <h2 id="ef-titel">Für die E-Rechnung fehlt noch</h2>
-      <p id="ef-text" class="wk-lead">Einmal eintragen, dann bist du fertig.</p>
+  <!-- Export: nur die fehlenden Angaben zur eigenen Firma (web/js/fehlende-angaben.js), Texte setzt das Modul -->
+  <dialog id="fehlende-angaben" class="modal wk" aria-labelledby="fa-titel" aria-describedby="fa-text">
+    <form class="modal-body" id="fa-form" novalidate autocomplete="on">
+      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use id="fa-icon" href="#i-receipt"/></svg></span>
+      <h2 id="fa-titel">Für die Rechnung fehlt noch</h2>
+      <p id="fa-text" class="wk-lead">Einmal eintragen, dann bist du fertig.</p>
       <div class="wk-felder">
-        <div class="field wk-feld wk-voll">
-          <label class="field-label" for="ef-email">Deine E-Mail-Adresse</label>
-          <div class="wk-eingabe"><input class="input" id="ef-email" type="email" inputmode="email" autocomplete="email" placeholder="name@firma.de" aria-describedby="ef-email-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
-          <p class="field-error" id="ef-email-fehler" hidden></p>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-name">Name oder Firma</label>
+          <div class="wk-eingabe"><input class="input" id="fa-name" autocomplete="organization" aria-describedby="fa-name-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-name-fehler" hidden></p>
         </div>
-        <div class="field wk-feld wk-voll">
-          <label class="field-label" for="ef-phone">Deine Telefonnummer</label>
-          <div class="wk-eingabe"><input class="input" id="ef-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 030 1234567" aria-describedby="ef-phone-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
-          <p class="field-error" id="ef-phone-fehler" hidden></p>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-street">Straße und Hausnummer</label>
+          <div class="wk-eingabe"><input class="input" id="fa-street" autocomplete="address-line1" aria-describedby="fa-street-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-street-fehler" hidden></p>
         </div>
-        <div class="field wk-feld wk-voll">
-          <label class="field-label" for="ef-iban">IBAN für die Zahlung</label>
-          <div class="wk-eingabe"><input class="input" id="ef-iban" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="DE00 0000 0000 0000 0000 00" aria-describedby="ef-iban-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
-          <p class="field-error" id="ef-iban-fehler" hidden></p>
+        <div class="field wk-feld" hidden>
+          <label class="field-label" for="fa-zip">PLZ</label>
+          <div class="wk-eingabe"><input class="input" id="fa-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" aria-describedby="fa-zip-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-zip-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld" hidden>
+          <label class="field-label" for="fa-city">Ort</label>
+          <div class="wk-eingabe"><input class="input" id="fa-city" autocomplete="address-level2" aria-describedby="fa-city-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-city-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-steuer" id="fa-steuer-label">Steuernummer oder USt-IdNr.</label>
+          <div class="wk-eingabe"><input class="input" id="fa-steuer" placeholder="z. B. 12/345/67890" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="fa-steuer-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-steuer-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-email">Deine E-Mail-Adresse</label>
+          <div class="wk-eingabe"><input class="input" id="fa-email" type="email" inputmode="email" autocomplete="email" placeholder="name@firma.de" aria-describedby="fa-email-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-email-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-phone">Deine Telefonnummer</label>
+          <div class="wk-eingabe"><input class="input" id="fa-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 030 1234567" aria-describedby="fa-phone-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-phone-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-iban">IBAN für die Zahlung</label>
+          <div class="wk-eingabe"><input class="input" id="fa-iban" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="DE00 0000 0000 0000 0000 00" aria-describedby="fa-iban-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-iban-fehler" hidden></p>
         </div>
       </div>
-      <p class="modal-legal">Die XRechnung verlangt Kontaktdaten und Bankverbindung des Rechnungsstellers. Wir speichern sie in deinen Firmendaten.</p>
+      <p class="modal-legal" id="fa-hinweis"></p>
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" id="ef-abbrechen">Abbrechen</button>
+        <button type="button" class="btn btn-secondary" id="fa-abbrechen">Abbrechen</button>
         <button type="submit" class="btn btn-primary">Speichern und weiter</button>
       </div>
     </form>

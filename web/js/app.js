@@ -17,7 +17,7 @@ import { saveOriginal } from './originals.js?v=34';
 import { initSettingsPanel } from './settings-panel.js?v=34';
 import { initArchivePanel } from './archive-panel.js?v=34';
 import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=34';
-import { initERechnungAngaben, fehlendeEAngaben } from './erechnung-angaben.js?v=34';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=34';
 import { attachAddressLookup, locatePlace } from './address.js?v=34';
 import { fetchRate } from '../../shared/fx.js?v=34';
 import { initStart } from './start.js?v=34';
@@ -731,9 +731,7 @@ function goToField(field) {
   input.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
   input.focus({ preventScroll: true });
 }
-// Fehler erst zeigen, wenn der Nutzer ein Feld geändert hat (change kommt beim Verlassen nach einer Eingabe),
-// nicht schon beim bloßen Hineinklicken und Weiterklicken. „Weiter“ und Export zeigen ohnehin alle Meldungen.
-document.addEventListener('change', (e) => {
+document.addEventListener('focusout', (e) => {
   if (!e.target.matches?.('[data-field], [data-setting], .item [data-key], .prepayment [data-pkey]')) return;
   const key = fieldKeyOf(e.target);
   if (key) { touched.add(key); renderFieldErrors(); }
@@ -763,10 +761,11 @@ async function exportDocument(mode) {
   if (isLocked(inv)) { (mode === 'pdf' ? downloadPdf : downloadXml)(inv); return; }
   exportMode = mode;
   const errors = currentIssues().filter(isError);
-  // E-Rechnung: fehlen nur E-Mail, Telefon oder IBAN der eigenen Firma, genau die kurz abfragen und weitermachen
-  const eFelder = mode === 'xml' ? fehlendeEAngaben(errors) : [];
-  if (eFelder.length) {
-    if (await eAngaben.frage(eFelder)) exportDocument(mode);
+  // Fehlen Angaben zur eigenen Firma, genau die im kleinen Fenster abfragen und danach weitermachen.
+  // Was das Fenster nicht abfragt (Rechtsform, Register, BIC), öffnet beim nächsten Durchlauf die Einstellungen.
+  const fehlend = fehlendeAngaben(errors, { mode, company: settings().company });
+  if (fehlend.felder.length) {
+    if (await angabenFenster.frage(fehlend)) exportDocument(mode);
     return;
   }
   if (errors.length) {
@@ -967,7 +966,7 @@ themeBtn.addEventListener('click', () => {
 // Daten speichert es wie die Einstellungen (setPath + update), Kleinunternehmer ändert die Steuerarten der Leistungen.
 initGuestOnboarding({ settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); } });
 const erfolgsKarte = initErfolgsKarte();
-const eAngaben = initERechnungAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
+const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
 
 // ---------- Start ----------
 fillForm();
