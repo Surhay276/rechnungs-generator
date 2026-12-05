@@ -38,12 +38,15 @@ export const schreibeGemerkt = (storage, gemerkt) => schreibeJson(storage, CLOUD
 
 /**
  * Art einer abgelehnten Anfrage (ApiFehler oder gleich aufgebautes Objekt).
- * @returns {'drossel'|'abgemeldet'|'voruebergehend'|'vorhanden'|'grenze'|'abgelehnt'}
+ * 401 heißt abgemeldet. 403 read_only (Steuerberater, server/firmen/rollen.js) heißt nur lesen,
+ * andere 403 (E-Mail unbestätigt, CSRF, keine Firma) sperren das Schreiben, sind aber keine Abmeldung.
+ * @returns {'drossel'|'abgemeldet'|'nurLesen'|'gesperrt'|'voruebergehend'|'vorhanden'|'grenze'|'abgelehnt'}
  */
 export function fehlerArt(err) {
   const status = Number(err?.status ?? 0);
   if (status === 429) return 'drossel';
-  if (status === 401 || status === 403) return 'abgemeldet';
+  if (status === 401) return 'abgemeldet';
+  if (status === 403) return err?.code === 'read_only' ? 'nurLesen' : 'gesperrt';
   if (status === 0 || status >= 500) return 'voruebergehend';
   // Nur conflict und locked heißt "schon in der Cloud"; andere 409 (z. B. number_taken) sind Ablehnungen
   if (status === 409 && (err?.code === 'conflict' || err?.code === 'locked')) return 'vorhanden';

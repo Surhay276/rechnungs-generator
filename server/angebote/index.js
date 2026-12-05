@@ -135,6 +135,12 @@ export async function angebotUmwandeln(pool, { companyId, userId = null, clientI
       throw anfragefehler(409, 'already_converted', 'Dieses Angebot ist schon in eine Rechnung umgewandelt.',
         { invoiceClientId: angebot.invoice_client_id });
     }
+    // Abgelehnt heißt: der Kunde will es nicht. Wie in der Oberfläche (angebotAktionen) erst wieder
+    // umwandelbar, wenn es als angenommen markiert ist; das geht jederzeit über das Menü.
+    if (angebot.status === 'abgelehnt') {
+      throw anfragefehler(409, 'offer_declined',
+        'Dieses Angebot ist als abgelehnt markiert. Wenn dein Kunde es doch annimmt, markiere es zuerst als angenommen und wandle es dann um.');
+    }
     const settings = repo.jsonLesen(firma.settings) ?? {};
     const quelle = await einsetzen(conn, companyId, repo.jsonLesen(angebot.data), PFADE_RECHNUNG);
     const heute = heuteBerlin(jetzt);
@@ -238,6 +244,9 @@ export async function angebotePlugin(app, { pool, mailer = null, schreibDrossel 
       const aktuell = async () => ({
         data: await einsetzen(conn, companyId, repo.jsonLesen(vorhanden.data), PFADE_RECHNUNG), version: vorhanden.version,
       });
+      // Umgewandelte Angebote bleiben, wie sie sind: auch gelöschte nicht wiederbeleben,
+      // sonst ließe sich dasselbe Angebot ein zweites Mal in eine Rechnung umwandeln
+      if (vorhanden?.status === 'umgewandelt') throw umgewandeltGesperrt();
       if (neu) {
         if (lebt) throw konflikt(await aktuell());
         const anzahl = await angeboteAnzahl(conn, companyId);
@@ -247,7 +256,6 @@ export async function angebotePlugin(app, { pool, mailer = null, schreibDrossel 
         }
       } else {
         if (!lebt) throw nichtGefunden();
-        if (vorhanden.status === 'umgewandelt') throw umgewandeltGesperrt();
         if (vorhanden.version !== version) throw konflikt(await aktuell());
       }
       const gespeichert = await auslagern(conn, companyId, data, PFADE_RECHNUNG);
@@ -286,14 +294,22 @@ export async function angebotePlugin(app, { pool, mailer = null, schreibDrossel 
 
   app.delete('/api/angebote/:clientId', schreibend, async (request) => {
     const clientId = clientIdAus(request);
-    const jetzt = new Date();
-    const [r] = await pool.query(
-      `UPDATE offers SET deleted_at = ?, updated_at = ?, version = version + 1
-        WHERE company_id = ? AND client_id = ? AND deleted_at IS NULL`,
-      [jetzt, jetzt, firmaId(request), clientId],
-    );
-    if (r.affectedRows !== 1) throw nichtGefunden();
-    return { ok: true };
+    const companyId = firmaId(request);
+    return repo.inTransaktion(pool, async (conn) => {
+      const z = await angebotLesen(conn, companyId, clientId, { sperren: true });
+      if (!z || z.deleted_at) throw nichtGefunden();
+      // Umgewandelte Angebote gehören zur Rechnung (Bezug im Text, Nachweis): nicht löschen
+      if (z.status === 'umgewandelt') {
+        throw anfragefehler(409, 'locked',
+          'Dieses Angebot ist schon in eine Rechnung umgewandelt. Es bleibt als Nachweis erhalten und kann nicht gelöscht werden.');
+      }
+      const jetzt = new Date();
+      await conn.query(
+        'UPDATE offers SET deleted_at = ?, updated_at = ?, version = version + 1 WHERE id = ? AND company_id = ?',
+        [jetzt, jetzt, z.id, companyId],
+      );
+      return { ok: true };
+    });
   });
 
   app.post('/api/angebote/:clientId/status', schreibend, async (request) => {

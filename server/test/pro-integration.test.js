@@ -237,3 +237,51 @@ dbTest('Rollen-Hook greift für alle Pro-Routen eines Steuerberaters', async () 
   }
   assert.equal((await berater.fragen('GET', '/api/team')).statusCode, 200);
 });
+
+dbTest('Steuerberater verlässt die Firma und legt eine eigene an, Mitarbeiter ändert keine Stammdaten', async () => {
+  const inhaber = await registrieren('Stamm GmbH');
+  await rechnungAbschliessen(inhaber, 'RE-2026-0201');
+
+  // Mitarbeiter: Design und Nummernkreis ja, Firmendaten nein
+  const mitarbeiter = await mitEinladungRegistrieren(await einladen(inhaber, `ma-${randomUUID().slice(0, 8)}@example.test`, 'member'));
+  const firma = (await mitarbeiter.fragen('GET', '/api/firma')).json();
+  const iban = await mitarbeiter.fragen('PUT', '/api/firma/einstellungen', {
+    settings: { ...firma.settings, company: { ...firma.settings.company, iban: 'DE02120300000000202051' } }, version: firma.settingsVersion,
+  });
+  assert.equal(iban.statusCode, 403, iban.body);
+  assert.equal(iban.json().code, 'owner_only');
+  const name = await mitarbeiter.fragen('PUT', '/api/firma/einstellungen', {
+    settings: { ...firma.settings, company: { ...firma.settings.company, name: 'Fremd GmbH' } }, version: firma.settingsVersion,
+  });
+  assert.equal(name.statusCode, 403, name.body);
+  const design = await mitarbeiter.fragen('PUT', '/api/firma/einstellungen', {
+    settings: { ...firma.settings, design: { ...(firma.settings.design ?? {}), color: '#123456' } }, version: firma.settingsVersion,
+  });
+  assert.equal(design.statusCode, 200, design.body);
+  // Veralteter Stand: Konflikt mit dem aktuellen Stand statt 403
+  const alt = await mitarbeiter.fragen('PUT', '/api/firma/einstellungen', {
+    settings: { ...firma.settings, company: { ...firma.settings.company, name: 'X' } }, version: firma.settingsVersion,
+  });
+  assert.equal(alt.statusCode, 409, alt.body);
+  // Inhaber darf die Stammdaten ändern
+  const aktuell = (await inhaber.fragen('GET', '/api/firma')).json();
+  const ok = await inhaber.fragen('PUT', '/api/firma/einstellungen', {
+    settings: { ...aktuell.settings, company: { ...aktuell.settings.company, iban: 'DE02120300000000202051' } }, version: aktuell.settingsVersion,
+  });
+  assert.equal(ok.statusCode, 200, ok.body);
+
+  // Steuerberater ohne eigene Firma: legt eine an (Tarif free), wechselt zurück und verlässt den Mandanten
+  const berater = await mitEinladungRegistrieren(await einladen(inhaber, `stb-${randomUUID().slice(0, 8)}@example.test`, 'accountant'));
+  const fremd = await berater.fragen('DELETE', `/api/team/mitglieder/${inhaber.userId}`);
+  assert.equal(fremd.statusCode, 403, fremd.body);
+  assert.equal(fremd.json().code, 'read_only');
+  const neu = await berater.fragen('POST', '/api/firmen', { name: 'Kanzlei Muster' });
+  assert.equal(neu.statusCode, 201, neu.body);
+  firmen.add(neu.json().firma.id);
+  assert.equal(neu.json().firma.plan, 'free');
+  assert.equal((await berater.fragen('PUT', '/api/firmen/aktiv', { companyId: inhaber.companyId })).statusCode, 200);
+  const geht = await berater.fragen('DELETE', `/api/team/mitglieder/${berater.ich.user.id}`);
+  assert.equal(geht.statusCode, 200, geht.body);
+  const ich = (await berater.fragen('GET', '/api/konto/ich')).json();
+  assert.deepEqual(ich.firmen.map((f) => f.id), [neu.json().firma.id]);
+});

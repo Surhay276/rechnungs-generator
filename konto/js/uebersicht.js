@@ -2,6 +2,7 @@
 // mit rundem Symbol, darunter 2 : 1 „Als Nächstes“ und Einrichtung bzw. Cloud-Backup, letzte Rechnungen. Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import { ich } from './navigation.js';
 import {
   planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
@@ -41,9 +42,8 @@ const SCHRITT_IKONEN = {
 // Ton des runden Symbols: Uhr warm, Senden und Entwürfe neutral, sonst Markenton
 const SCHRITT_TON = { ueberfaellig: 'warnung', ungesendet: 'neutral', entwuerfe: 'neutral', angebote: 'neutral' };
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 /** Fehler mit „Nochmal versuchen“ (gemeinsames Muster aus zustaende.js). */
 function zeigeFehler(text, nochmal = () => location.reload()) {

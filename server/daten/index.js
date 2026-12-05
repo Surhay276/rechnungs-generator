@@ -14,8 +14,9 @@ import { erstelleDrossel } from '../auth/drossel.js';
 import { CLIENT_ID_MUSTER, STATUS, istObjekt, kundenSpalten } from './spalten.js';
 import * as repo from './repo.js';
 import { firmenNameAus } from '../einrichtung/schritte.js';
+import { stammdatenGeaendert } from './stammdaten.js';
 import {
-  UPGRADE_URL, grenzeErreicht, konflikt, gesperrt, nichtGefunden, ungueltig, rechnungSpeichern,
+  UPGRADE_URL, grenzeErreicht, konflikt, gesperrt, nichtGefunden, ungueltig, rechnungSpeichern, STATUS_UNGUELTIG,
 } from './rechnung-speichern.js';
 
 export { UPGRADE_URL };
@@ -59,6 +60,7 @@ function rechnungZeile(z) {
     clientId: z.client_id,
     number: z.number,
     status: z.status,
+    kind: z.kind ?? 'invoice',
     issueDate: z.issue_date ?? null,
     customerName: z.customer_name,
     totalGrossCents: z.total_gross_cents === null ? null : Number(z.total_gross_cents),
@@ -121,7 +123,17 @@ export async function datenPlugin(app, { pool, schreibDrossel = SCHREIB_DROSSEL 
     const version = versionAus(body, 0);
     if (version === undefined) throw ungueltig('Die Version fehlt.');
     const companyId = firmaId(request);
+    const inhaber = request.konto.company.role === 'owner';
     return repo.inTransaktion(pool, async (conn) => {
+      if (!inhaber) {
+        // Stammdaten (Name, Anschrift, Steuernummer, IBAN, Kleinunternehmer) ändert nur der Inhaber.
+        // Bei veraltetem Stand (andere Version) antwortet unten der Konflikt mit dem aktuellen Stand.
+        const vorher = await repo.firmaLesen(conn, companyId, { sperren: true });
+        if (vorher && vorher.settings_version === version
+          && stammdatenGeaendert(repo.jsonLesen(vorher.settings), body.settings)) {
+          throw anfragefehler(403, 'owner_only', 'Die Firmendaten kann nur der Inhaber ändern.');
+        }
+      }
       const settings = await auslagern(conn, companyId, body.settings, PFADE_EINSTELLUNGEN);
       const ok = await repo.einstellungenSpeichern(conn, companyId, settings, version);
       const firma = await repo.firmaLesen(conn, companyId);
@@ -220,7 +232,7 @@ export async function datenPlugin(app, { pool, schreibDrossel = SCHREIB_DROSSEL 
     const clientId = clientIdAus(request);
     const data = datenAus(request.body, clientId);
     const version = versionAus(request.body);
-    if (!STATUS.includes(data.status)) throw ungueltig('Der Status muss "entwurf" oder "erstellt" sein.');
+    if (!STATUS.includes(data.status)) throw ungueltig(STATUS_UNGUELTIG);
     const companyId = firmaId(request);
     const userId = nutzerId(request);
     // Sperren, Grenzen, Speichern und Festschreibung: server/daten/rechnung-speichern.js

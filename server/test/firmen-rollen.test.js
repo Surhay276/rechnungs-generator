@@ -50,6 +50,15 @@ test('rollenSperre: nur accountant mit schreibender Methode', async () => {
   assert.equal(await fehlerVon(rollenSperre, anfrage('accountant', 'POST', '/api/konto/abmelden')), null);
   assert.equal(await fehlerVon(rollenSperre, anfrage('accountant', 'PUT', '/api/firmen/aktiv')), null);
   assert.equal(await fehlerVon(rollenSperre, anfrage('accountant', 'POST', '/api/team/einladung/annehmen')), null);
+  // Eigene Firma anlegen und die Firma verlassen (nur sich selbst) sind erlaubt
+  assert.equal(await fehlerVon(rollenSperre, anfrage('accountant', 'POST', '/api/firmen')), null);
+  assert.equal((await fehlerVon(rollenSperre, anfrage('accountant', 'PUT', '/api/firmen'))).code, 'read_only');
+  const entfernen = (userId) => ({
+    konto: konto('accountant'), method: 'DELETE', url: `/api/team/mitglieder/${userId}`,
+    routeOptions: { url: '/api/team/mitglieder/:userId' }, params: { userId },
+  });
+  assert.equal(await fehlerVon(rollenSperre, entfernen('u')), null);
+  assert.equal((await fehlerVon(rollenSperre, entfernen('anderer'))).code, 'read_only');
   // Nicht-API (z. B. Konto-Seiten) bleibt unberührt
   assert.equal(await fehlerVon(rollenSperre, anfrage('accountant', 'POST', '/konto/x')), null);
 });

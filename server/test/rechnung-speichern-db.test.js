@@ -138,3 +138,76 @@ dbTest('Nummernvorschlag: an Entwürfen und festgeschriebenen Nummern vorbei', a
   assert.equal(await vorschlag(), 'RE-2026-0006');
   assert.equal(await nummerVorschlag(pool, { companyId, numberFormat: format, isoDatum: '2027-01-02' }), 'RE-2027-0001');
 });
+
+const stornoZu = (ziel, over = {}) => rechnung({
+  number: `ST-${ziel.number}`, kind: 'storno', reference: { number: ziel.number, date: ziel.date }, ...over,
+});
+
+dbTest('Storno: zählt nicht zur Monatsgrenze, Free kann an der Grenze noch stornieren', async () => {
+  const { companyId } = await neueFirma('free');
+  const fertig = [];
+  for (let i = 0; i < 3; i++) {
+    const inv = rechnung();
+    await speichern({ companyId, clientId: inv.id, data: abschliessen(inv) });
+    fertig.push(inv);
+  }
+  const st = stornoZu(fertig[0]);
+  const r = await speichern({ companyId, clientId: st.id, data: abschliessen(st) });
+  assert.equal(r.status, 'erstellt');
+  // Grenze gilt weiter für normale Rechnungen
+  const viert = rechnung();
+  assert.equal((await fehlerCode(speichern({ companyId, clientId: viert.id, data: abschliessen(viert) }))).code, 'free_limit');
+});
+
+dbTest('Storno: Bezug muss abgeschlossene Rechnung derselben Firma sein, nur einmal', async () => {
+  const { companyId } = await neueFirma('plus');
+  const andere = await neueFirma('plus');
+  const fertig = rechnung();
+  await speichern({ companyId, clientId: fertig.id, data: abschliessen(fertig) });
+  const entwurf = rechnung();
+  await speichern({ companyId, clientId: entwurf.id, data: entwurf });
+  const fremd = rechnung();
+  await speichern({ companyId: andere.companyId, clientId: fremd.id, data: abschliessen(fremd) });
+
+  const ohne = rechnung({ kind: 'storno' });
+  const f0 = await fehlerCode(speichern({ companyId, clientId: ohne.id, data: abschliessen(ohne) }));
+  assert.deepEqual([f0.status, f0.code], [409, 'storno_reference_missing']);
+  for (const ziel of [entwurf, fremd, rechnung({ number: 'RE-GIBTSNICHT' })]) {
+    const st = stornoZu(ziel);
+    const f = await fehlerCode(speichern({ companyId, clientId: st.id, data: abschliessen(st) }));
+    assert.deepEqual([f.status, f.code], [409, 'storno_reference_missing'], ziel.number);
+    assert.match(f.message, /nur abgeschlossene Rechnungen stornieren/);
+  }
+  // Storno-Entwurf ist erlaubt, Abschluss auch
+  const st = stornoZu(fertig);
+  await speichern({ companyId, clientId: st.id, data: st });
+  await speichern({ companyId, clientId: st.id, data: abschliessen(st), version: 1 });
+  // Zweites Storno derselben Rechnung: als Entwurf ok, Abschluss 409
+  const nochmal = stornoZu(fertig, { number: `ST2-${fertig.number}` });
+  await speichern({ companyId, clientId: nochmal.id, data: nochmal });
+  const f2 = await fehlerCode(speichern({ companyId, clientId: nochmal.id, data: abschliessen(nochmal), version: 1 }));
+  assert.deepEqual([f2.status, f2.code], [409, 'already_cancelled']);
+  assert.match(f2.message, /schon storniert/);
+  // Storno eines Stornos geht nicht
+  const stSt = stornoZu(st);
+  assert.equal((await fehlerCode(speichern({ companyId, clientId: stSt.id, data: abschliessen(stSt) }))).code, 'storno_reference_missing');
+  // Route: gleiche Antwort
+  const route = await app.inject({ method: 'PUT', url: `/api/rechnungen/${nochmal.id}`, payload: { data: abschliessen(nochmal), version: 1 }, headers: { 'x-test-firma': companyId } });
+  assert.equal(route.statusCode, 409);
+  assert.equal(route.json().code, 'already_cancelled');
+});
+
+dbTest('Meldungen: verständlich in Du-Form, Codes unverändert', async () => {
+  const { companyId } = await neueFirma();
+  const inv = rechnung();
+  const weg = await fehlerCode(speichern({ companyId, clientId: inv.id, data: inv, version: 1 }));
+  assert.equal(weg.code, 'not_found');
+  assert.match(weg.message, /^Diese Rechnung gibt es nicht mehr\./);
+  const status = await fehlerCode(speichern({ companyId, clientId: inv.id, data: { ...inv, status: 'bezahlt' } }));
+  assert.equal(status.code, 'invalid_data');
+  assert.doesNotMatch(status.message, /"entwurf"|"erstellt"/);
+  assert.match(status.message, /Speichere sie als Entwurf oder schließe sie ab/);
+  const keineFirma = await fehlerCode(speichern({ companyId: ulid(), clientId: inv.id, data: inv }));
+  assert.equal(keineFirma.code, 'not_found');
+  assert.match(keineFirma.message, /Deine Firma/);
+});

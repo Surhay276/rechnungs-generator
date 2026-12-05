@@ -244,7 +244,7 @@ dbTest('accountant: GET erlaubt, schreiben 403 read_only, Ausnahmen bleiben offe
   assert.equal(r.json().error, 'Als Steuerberater kannst du hier nur lesen.');
   r = await sb.anfrage('PUT', `/api/rechnungen/${randomUUID()}`, { data: rechnung() });
   assert.equal(r.statusCode, 403);
-  for (const [m, u] of [['DELETE', `/api/rechnungen/${d.entwurf}`], ['DELETE', `/api/kunden/${d.kunde}`], ['PUT', '/api/firma/einstellungen'], ['POST', '/api/firmen'], ['POST', '/api/archiv/luecken']]) {
+  for (const [m, u] of [['DELETE', `/api/rechnungen/${d.entwurf}`], ['DELETE', `/api/kunden/${d.kunde}`], ['PUT', '/api/firma/einstellungen'], ['POST', '/api/archiv/luecken']]) {
     r = await sb.anfrage(m, u, {});
     assert.equal(r.statusCode, 403, `${m} ${u}`);
     assert.equal(r.json().code, 'read_only', `${m} ${u}`);
@@ -272,6 +272,33 @@ dbTest('Rolle zählt je aktiver Firma: in der eigenen Firma darf der Steuerberat
   await sb.anfrage('PUT', '/api/firmen/aktiv', { companyId: inhaber.companyId });
   const r = await sb.anfrage('PUT', `/api/kunden/${randomUUID()}`, { data: { ...k, id: randomUUID() } });
   assert.equal(r.statusCode, 403);
+});
+
+dbTest('accountant ohne eigene Firma legt eine Firma an (Tarif free, nicht den des Mandanten)', async () => {
+  const inhaber = await neuePerson({ firmaName: 'Mandant Pro GmbH' });
+  await pool.query("UPDATE companies SET plan = 'pro' WHERE id = ?", [inhaber.companyId]);
+  const sb = await neuePerson({ ohneFirma: true });
+  await aufnehmen(inhaber.companyId, sb.userId, 'accountant');
+  const r = await sb.anfrage('POST', '/api/firmen', { name: 'Kanzlei Beispiel' });
+  assert.equal(r.statusCode, 201, r.body);
+  assert.equal(r.json().firma.role, 'owner');
+  assert.equal(r.json().firma.plan, 'free');
+  assert.equal(r.json().konto.company.id, r.json().firma.id);
+  const [[c]] = await pool.query('SELECT plan FROM companies WHERE id = ?', [r.json().firma.id]);
+  assert.equal(c.plan, 'free');
+});
+
+dbTest('member legt Firma an: Tarif free, Inhaber erbt den Tarif der aktiven Firma', async () => {
+  const inhaber = await neuePerson({ firmaName: 'Pro GmbH' });
+  await pool.query("UPDATE companies SET plan = 'pro' WHERE id = ?", [inhaber.companyId]);
+  const ma = await neuePerson({ ohneFirma: true });
+  await aufnehmen(inhaber.companyId, ma.userId, 'member');
+  let r = await ma.anfrage('POST', '/api/firmen', { name: 'Eigene Firma' });
+  assert.equal(r.statusCode, 201, r.body);
+  assert.equal(r.json().firma.plan, 'free');
+  r = await inhaber.anfrage('POST', '/api/firmen', { name: 'Zweite Pro GmbH' });
+  assert.equal(r.statusCode, 201, r.body);
+  assert.equal(r.json().firma.plan, 'pro');
 });
 
 // ---------- Entfernen ----------

@@ -15,6 +15,7 @@ import { isEU, kindOf } from '../../shared/tax.js';
 import { centsInEUR } from '../../shared/einvoice.js';
 import { toCents } from '../../shared/money.js';
 import { belegfeld, ustIdTeilen } from './format.js';
+import { gegenkontoFuer } from './konten.js';
 
 /** Schlüssel für die stabile Debitor-Zuordnung: Kunden-ID aus dem Adressbuch, sonst Name und USt-IdNr. */
 export function kundenSchluessel(kunde = {}) {
@@ -114,7 +115,7 @@ export function rechnungsBuchungen(rechnung, { einstellungen, firmenSettings = {
     if (cents === 0) return;
     const euUstId = ['igl', 'rcEu'].includes(fall) && ust && ust[0] !== 'DE' ? `${ust[0]}${ust[1]}` : undefined;
     buchungen.push({
-      cents: Math.abs(cents), sh: cents > 0 ? 'S' : 'H', konto: debitor, gegenkonto: einstellungen.erloeskonten[fall],
+      cents: Math.abs(cents), sh: cents > 0 ? 'S' : 'H', konto: debitor, gegenkonto: gegenkontoFuer(einstellungen, fall, rechnung.datum),
       bu: einstellungen.buSchluessel?.[fall] || undefined, datum: rechnung.datum, beleg: beleg.wert, text: buText,
       euUstId, faellig: faellig ?? undefined, leistungsdatum: leistungsdatum ?? undefined, zusatz, steuerfall: fall, ...extra,
     });

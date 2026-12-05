@@ -10,7 +10,7 @@ import { invoiceTotals, skontoInfo } from './calc.js?v=50';
 import { dueDate, servicePeriod, formatDate } from './dates.js?v=50';
 import { kindOf, KLEINUNTERNEHMER_HINWEIS, RETENTION_NOTICE, TAX_TYPES, LEGAL_FORMS } from './tax.js?v=50';
 import { cleanIBAN, cleanVatId, isValidIBAN } from './checks.js?v=50';
-import { validateXRechnungFields, validateInvoiceFields } from './validate.js?v=50';
+import { validateXRechnungFields, validateEInvoiceFields } from './validate.js?v=50';
 
 export const PROFILES = Object.freeze({
   xrechnung: {
@@ -18,7 +18,7 @@ export const PROFILES = Object.freeze({
     process: 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0',
     validate: validateXRechnungFields,
   },
-  en16931: { guideline: 'urn:cen.eu:en16931:2017', process: null, validate: validateInvoiceFields },
+  en16931: { guideline: 'urn:cen.eu:en16931:2017', process: null, validate: validateEInvoiceFields },
 });
 
 /**
