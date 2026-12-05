@@ -37,7 +37,7 @@
       </a>
       <nav class="main-nav" id="main-nav" aria-label="Main navigation" data-nav>
         <ul>
-          <li><a href="/pricing/" aria-current="page">Pricing</a></li>
+          <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
           <li><a href="/guide/">Guide</a></li>
           <li><a href="/switch/">Switch</a></li>
@@ -84,6 +84,7 @@
       <p>The purpose is to deliver the website and the app and to keep them secure and stable, for example to fend off attacks. The legal basis is Art. 6 (1) (f) GDPR; our legitimate interest lies in secure and error-free operation. According to Hostinger, access logs are kept for up to 7 days and then deleted automatically. The app also logs every request (IP address, address requested, status code and response time) so that we can detect errors and attacks. We keep these logs for no more than 30 days. We have a data processing agreement with Hostinger under Art. 28 GDPR.</p>
       <p><strong>Transfers to third countries:</strong> Hostinger delivers content through its own network of delivery servers (content delivery network). Your request may run through a server near you, which may also be outside the EU. Hostinger also uses sub-processors, including providers based in the USA. For transfers to countries without an adequacy decision of the European Commission, the European Commission’s standard contractual clauses apply (Art. 46 (2) (c) GDPR); they are part of the data processing agreement with Hostinger.</p>
       <p><strong>Test environment test.saldwell.com:</strong> At test.saldwell.com we run a test environment for the next version of the app. It is not advertised and not meant for customers. We do not process real customer data there. The same connection and log data as described above arise there, on the same legal basis.</p>
+      <p><strong>Backups:</strong> We back up the database daily in encrypted form (AES-256-GCM) on the Hostinger server and keep 14 daily and 12 monthly backups. A second encrypted copy is kept for 30 days in a private repository at GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. GitHub cannot read the contents. The transfer to the USA is based on the adequacy decision of the European Commission (EU-US Data Privacy Framework) and on standard contractual clauses. The legal basis is Art. 6 (1) (b) and (f) GDPR; our legitimate interest is protecting your data against loss. Section 10 applies to the data of your customers.</p>
 
       <h2>3. Encryption</h2>
       <p>The website and the app are delivered exclusively over an encrypted connection (TLS/HTTPS). We never store passwords in plain text, only as a hash (scrypt).</p>
@@ -103,7 +104,7 @@
 
       <h2 id="konto">6. Your Saldwell account</h2>
       <p>You create invoices in the app at app.saldwell.com. You need an account for this; on the Free plan it costs nothing.</p>
-      <p><strong>Sign-up:</strong> We process your email address, your password (only as a hash), your chosen language, the times of sign-up and confirmation, and the time and version of the terms of use you accepted. To confirm, we send you an email with a link. Accounts that are not confirmed within 7 days are deleted automatically. If someone tries to sign up again with an address that is already registered, the owner of that address receives a short notice by email.</p>
+      <p><strong>Sign-up:</strong> We process your email address, your password (only as a hash), your chosen language, the times of sign-up and confirmation, and, in the log, when you accepted which version of the terms of use with the data processing agreement and confirmed that you have read this privacy policy. To confirm, we send you an email with a link. Accounts that are not confirmed within 7 days are deleted automatically. If someone tries to sign up again with an address that is already registered, the owner of that address receives a short notice by email.</p>
       <p><strong>Sign-in and sessions:</strong> For each session we store the time, the browser identifier (user agent) and a non-reversible hash of your IP address, not the IP address itself. Expired sessions are deleted automatically. To protect against password guessing, the server counts attempts per IP address and per email address in memory only, without storing them permanently.</p>
       <p><strong>Account emails:</strong> Links to confirm your address, reset your password and change your email address are time-limited. Of the codes in these links we only store a hash and delete it a few days after it expires or is used.</p>
       <p><strong>Log:</strong> We record important events in the account with their time in a log (for example sign-in, change of password or email address, finalising or sending an invoice, data export). It serves security, proof and, for invoices, traceability under the GoBD.</p>
@@ -123,7 +124,7 @@
       <p>Stripe processes the data partly on our behalf and partly as an independent controller, for example for its regulated payment services and to prevent fraud. In doing so, Stripe also assesses payments automatically. Stripe may transfer data to Stripe group companies in the USA, based on the European Commission’s adequacy decision (EU-US Data Privacy Framework) and on standard contractual clauses. Details are in <a href="https://stripe.com/privacy" rel="noopener">Stripe’s privacy policy</a>.</p>
       <p><strong>What we store:</strong> the identifiers of your customer and subscription records at Stripe, plan, billing interval (monthly or yearly), whether the founder price applies, status and term of the subscription, whether it is cancelled at the end of the term, your billing address with VAT ID, and what you stated when ordering: whether you order as a consumer or as a business and whether the subscription should start immediately. Stripe notifies us of payments, failed payments and refunds.</p>
       <p><strong>Invoices for your subscription:</strong> For every payment and every refund we issue our own invoice or cancellation invoice as an e-invoice (XRechnung and ZUGFeRD). We send it to you by email, and you can download it in the app. We keep these invoices for 10 years (§ 147 AO, § 14b UStG).</p>
-      <p><strong>Cancel or withdraw without signing in:</strong> With <a href="https://app.saldwell.com/konto/kuendigen.html">Terminate contracts here</a> and <a href="https://app.saldwell.com/konto/widerrufen.html">Withdraw from contract</a> you can cancel your subscription or withdraw from it without signing in. For this we process the details in the form (name, email address, the contract reference if you give one, and for a cancellation its type, date and reason), the time of receipt and a non-reversible hash of your IP address. We store these details as proof that and when your notice was received. You immediately receive a confirmation of receipt by email; a copy goes to kontakt@saldwell.com. If the email address matches an account with a running subscription, we carry out the cancellation or withdrawal at Stripe. To prevent misuse, the server counts attempts per IP address and email address in memory only.</p>
+      <p><strong>Cancel or withdraw without signing in:</strong> With <a href="https://app.saldwell.com/konto/kuendigen.html?lang=en">Terminate contracts here</a> and <a href="https://app.saldwell.com/konto/widerrufen.html?lang=en">Withdraw from contract</a> you can cancel your subscription or withdraw from it without signing in. For this we process the details in the form (name, email address, the contract reference if you give one, and for a cancellation its type, date and reason), the time of receipt and a non-reversible hash of your IP address. We store these details as proof that and when your notice was received. You immediately receive a confirmation of receipt by email; a copy goes to kontakt@saldwell.com. If the email address matches an account with a running subscription, we carry out the cancellation or withdrawal at Stripe. To prevent misuse, the server counts attempts per IP address and email address in memory only.</p>
       <p><strong>Legal basis and storage period:</strong> The legal basis is the subscription contract (Art. 6 (1) (b) GDPR). We keep invoices because tax law requires it (Art. 6 (1) (c) GDPR in conjunction with § 147 AO and § 14b UStG). We keep the proof of cancellations and withdrawals to meet and document our obligations under § 312k and § 356a BGB (Art. 6 (1) (c) and (f) GDPR) until possible claims under the contract are time-barred, usually three years after the end of the year in which the contract ends. We keep the other subscription details as long as your account exists.</p>
 
       <h2 id="versand">9. Emails from the account</h2>
@@ -136,7 +137,7 @@
       <p>For each email we store recipient, copy, subject, time and result so that you and we can trace what was sent when. We do not measure whether emails are opened and use no tracking pixels. The legal basis is the performance of the contract of use (Art. 6 (1) (b) GDPR); section 10 applies to the data of your recipients.</p>
 
       <h2 id="auftrag">10. Data of your customers (processing on your behalf)</h2>
-      <p>We store and send names, addresses, email addresses and other details of your customers, and the invoices to them, only because and as you instruct in the app. For this you are the controller under the GDPR and we are your processor (Art. 28 GDPR). We process this data only on your instructions, do not pass it on to third parties and do not use it for our own purposes. Our sub-processor is Hostinger (hosting, database and email sending, see section 2). Please inform your customers about the processing yourself, for example in your own privacy policy.</p>
+      <p>We store and send names, addresses, email addresses and other details of your customers, and the invoices to them, only because and as you instruct in the app. For this you are the controller under the GDPR and we are your processor (Art. 28 GDPR). The basis is our <a href="/dpa/">data processing agreement</a> with the <a href="/toms/">technical and organisational measures</a>, which you conclude together with the terms of use. We process this data only on your instructions, do not pass it on to third parties and do not use it for our own purposes. Our sub-processors are Hostinger (hosting, database and email sending) and GitHub (encrypted backup copies only), see section 2. Please inform your customers about the processing yourself, for example in your own privacy policy.</p>
 
       <h2 id="team">11. Team and tax adviser</h2>
       <p>On the Pro plan you can invite other people to your company, including your tax adviser with read-only access. For the invitation we process the email address and role of the invited person. The invitation link is valid for 7 days; of its code we only store a hash. Whoever accepts the invitation creates their own account and then sees the company’s data according to their role. The legal basis is the performance of the contract of use with you and with the invited person (Art. 6 (1) (b) GDPR).</p>
@@ -218,7 +219,7 @@
         <ul>
           <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free</a></li>
           <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a></li>
-          <li><a href="/pricing/" aria-current="page">Pricing</a></li>
+          <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
           <li><a href="/switch/">Switch</a></li>
           <li><a href="/waitlist/">Waitlist</a></li>
@@ -236,8 +237,9 @@
         <p class="footer-h">Legal</p>
         <ul>
           <li><a href="/imprint/">Legal notice</a></li>
-          <li><a href="/privacy/">Privacy policy</a></li>
+          <li><a href="/privacy/" aria-current="page">Privacy policy</a></li>
           <li><a href="/terms/">Terms of use</a></li>
+          <li><a href="/dpa/">Data processing agreement</a></li>
           <li><a href="/withdrawal/">Right of withdrawal</a></li>
           <li><a href="https://app.saldwell.com/konto/kuendigen.html?lang=en">Terminate contracts here</a></li>
           <li><a href="https://app.saldwell.com/konto/widerrufen.html?lang=en">Withdraw from contract</a></li>
@@ -246,7 +248,7 @@
     </div>
     <div class="wrap footer-bottom">
       <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin, Germany</p>
-      <ul class="footer-lang" aria-label="Language"><li><a href="https://saldwell.de/preise/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/pricing/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="https://saldwell.com/tr/fiyatlar/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
+      <ul class="footer-lang" aria-label="Language"><li><a href="https://saldwell.de/datenschutz.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/privacy/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="https://saldwell.com/tr/gizlilik/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </div>
     <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>

@@ -13,6 +13,8 @@ from __future__ import annotations
 import pathlib
 import re
 
+from legal_texts_avv import PAGES_AVV, TEXT_AVV
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://saldwell.com"
 BASE_DE = "https://saldwell.de"  # deutsche Seiten laufen unter saldwell.de
@@ -77,6 +79,7 @@ TEXT = {
       <p>The purpose is to deliver the website and the app and to keep them secure and stable, for example to fend off attacks. The legal basis is Art. 6 (1) (f) GDPR; our legitimate interest lies in secure and error-free operation. According to Hostinger, access logs are kept for up to 7 days and then deleted automatically. The app also logs every request (IP address, address requested, status code and response time) so that we can detect errors and attacks. We keep these logs for no more than 30 days. We have a data processing agreement with Hostinger under Art. 28 GDPR.</p>
       <p><strong>Transfers to third countries:</strong> Hostinger delivers content through its own network of delivery servers (content delivery network). Your request may run through a server near you, which may also be outside the EU. Hostinger also uses sub-processors, including providers based in the USA. For transfers to countries without an adequacy decision of the European Commission, the European Commission’s standard contractual clauses apply (Art. 46 (2) (c) GDPR); they are part of the data processing agreement with Hostinger.</p>
       <p><strong>Test environment test.saldwell.com:</strong> At test.saldwell.com we run a test environment for the next version of the app. It is not advertised and not meant for customers. We do not process real customer data there. The same connection and log data as described above arise there, on the same legal basis.</p>
+      <p><strong>Backups:</strong> We back up the database daily in encrypted form (AES-256-GCM) on the Hostinger server and keep 14 daily and 12 monthly backups. A second encrypted copy is kept for 30 days in a private repository at GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. GitHub cannot read the contents. The transfer to the USA is based on the adequacy decision of the European Commission (EU-US Data Privacy Framework) and on standard contractual clauses. The legal basis is Art. 6 (1) (b) and (f) GDPR; our legitimate interest is protecting your data against loss. Section 10 applies to the data of your customers.</p>
 
       <h2>3. Encryption</h2>
       <p>The website and the app are delivered exclusively over an encrypted connection (TLS/HTTPS). We never store passwords in plain text, only as a hash (scrypt).</p>
@@ -96,7 +99,7 @@ TEXT = {
 
       <h2 id="konto">6. Your Saldwell account</h2>
       <p>You create invoices in the app at app.saldwell.com. You need an account for this; on the Free plan it costs nothing.</p>
-      <p><strong>Sign-up:</strong> We process your email address, your password (only as a hash), your chosen language, the times of sign-up and confirmation, and the time and version of the terms of use you accepted. To confirm, we send you an email with a link. Accounts that are not confirmed within 7 days are deleted automatically. If someone tries to sign up again with an address that is already registered, the owner of that address receives a short notice by email.</p>
+      <p><strong>Sign-up:</strong> We process your email address, your password (only as a hash), your chosen language, the times of sign-up and confirmation, and, in the log, when you accepted which version of the terms of use with the data processing agreement and confirmed that you have read this privacy policy. To confirm, we send you an email with a link. Accounts that are not confirmed within 7 days are deleted automatically. If someone tries to sign up again with an address that is already registered, the owner of that address receives a short notice by email.</p>
       <p><strong>Sign-in and sessions:</strong> For each session we store the time, the browser identifier (user agent) and a non-reversible hash of your IP address, not the IP address itself. Expired sessions are deleted automatically. To protect against password guessing, the server counts attempts per IP address and per email address in memory only, without storing them permanently.</p>
       <p><strong>Account emails:</strong> Links to confirm your address, reset your password and change your email address are time-limited. Of the codes in these links we only store a hash and delete it a few days after it expires or is used.</p>
       <p><strong>Log:</strong> We record important events in the account with their time in a log (for example sign-in, change of password or email address, finalising or sending an invoice, data export). It serves security, proof and, for invoices, traceability under the GoBD.</p>
@@ -129,7 +132,7 @@ TEXT = {
       <p>For each email we store recipient, copy, subject, time and result so that you and we can trace what was sent when. We do not measure whether emails are opened and use no tracking pixels. The legal basis is the performance of the contract of use (Art. 6 (1) (b) GDPR); section 10 applies to the data of your recipients.</p>
 
       <h2 id="auftrag">10. Data of your customers (processing on your behalf)</h2>
-      <p>We store and send names, addresses, email addresses and other details of your customers, and the invoices to them, only because and as you instruct in the app. For this you are the controller under the GDPR and we are your processor (Art. 28 GDPR). We process this data only on your instructions, do not pass it on to third parties and do not use it for our own purposes. Our sub-processor is Hostinger (hosting, database and email sending, see section 2). Please inform your customers about the processing yourself, for example in your own privacy policy.</p>
+      <p>We store and send names, addresses, email addresses and other details of your customers, and the invoices to them, only because and as you instruct in the app. For this you are the controller under the GDPR and we are your processor (Art. 28 GDPR). The basis is our <a href="/dpa/">data processing agreement</a> with the <a href="/toms/">technical and organisational measures</a>, which you conclude together with the terms of use. We process this data only on your instructions, do not pass it on to third parties and do not use it for our own purposes. Our sub-processors are Hostinger (hosting, database and email sending) and GitHub (encrypted backup copies only), see section 2. Please inform your customers about the processing yourself, for example in your own privacy policy.</p>
 
       <h2 id="team">11. Team and tax adviser</h2>
       <p>On the Pro plan you can invite other people to your company, including your tax adviser with read-only access. For the invitation we process the email address and role of the invited person. The invitation link is valid for 7 days; of its code we only store a hash. Whoever accepts the invitation creates their own account and then sees the company’s data according to their role. The legal basis is the performance of the contract of use with you and with the invited person (Art. 6 (1) (b) GDPR).</p>
@@ -198,7 +201,7 @@ TEXT = {
 
       <h2>1. Provider and scope</h2>
       <p>The provider is Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Germany, see <a href="/imprint/">legal notice</a> (“we”). These terms apply to your Saldwell account and all functions of the app. Deviating terms of users do not apply.</p>
-      <p>For the paid Plus and Pro plans, <a href="#tarife">section 6</a> also applies. If you order as a consumer, you have a right of withdrawal, see <a href="/withdrawal/">right of withdrawal</a>.</p>
+      <p>For the paid Plus and Pro plans, <a href="#tarife">section 7</a> also applies. If you order as a consumer, you have a right of withdrawal, see <a href="/withdrawal/">right of withdrawal</a>.</p>
 
       <h2>2. Account and conclusion of contract</h2>
       <ul>
@@ -220,44 +223,47 @@ TEXT = {
       <ul>
         <li>You are responsible for the content of your invoices and quotes, including tax rates, mandatory details and deadlines. The checks in the app help but do not replace tax advice.</li>
         <li>The statutory retention duty for your invoices (§ 147 AO, § 14b UStG) lies with you. The archive in the account supports you. Download it before you cancel.</li>
-        <li>You are the controller under data protection law for the data of your customers. You may only enter data and send invoices that you are entitled to. We process this data on your behalf (see <a href="/privacy/#auftrag">privacy policy, section 10</a>).</li>
+        <li>You are the controller under data protection law for the data of your customers. You may only enter data and send invoices that you are entitled to. We process this data on your behalf (see <a href="#avv">section 6</a>).</li>
         <li>Do not use Saldwell for unlawful purposes, in particular not for sham invoices, fraud, spam or to spread malware, and do not access the app in an automated or excessive way.</li>
       </ul>
 
       <h2>5. Team and tax adviser</h2>
       <p>Whoever creates a company is its owner. The owner decides whom to invite and which role the person gets, and can withdraw access at any time. Invited people act in the company on behalf of the owner. A tax adviser only has read access.</p>
 
-      <h2 id="tarife">6. Paid plans Plus and Pro</h2>
+      <h2 id="avv">6. Processing on your behalf</h2>
+      <p>Where we process personal data of your customers on your behalf, the <a href="/dpa/">data processing agreement</a> applies, with the <a href="/toms/">technical and organisational measures</a> as an annex. It is concluded when you accept these terms. In the event of a conflict, it takes precedence over these terms on data protection.</p>
+
+      <h2 id="tarife">7. Paid plans Plus and Pro</h2>
       <ul>
         <li><strong>Trial:</strong> Every account can try the Plus plan once for 30 days free of charge. You do not need payment details for this. If you do not order during this time, the Free plan applies again automatically afterwards. No subscription is created, there are no costs and nothing is deleted.</li>
         <li><strong>Prices:</strong> The prices shown on the <a href="/pricing/">pricing page</a> and in the order summary when you order apply. All prices include 19 % VAT and are the same for consumers and businesses.</li>
         <li><strong>Founder price:</strong> The first 100 subscriptions get a founder price. It applies permanently as long as the subscription runs without interruption, including after every renewal. If the subscription ends, the price valid at that time applies to a new order.</li>
-        <li><strong>Ordering:</strong> You order in the app under “Subscription”. Beforehand you see plan, price, term and cancellation at a glance. The button “zahlungspflichtig bestellen” (order with obligation to pay) takes you to the payment page of our payment service provider Stripe. The contract is concluded when you complete the order there.</li>
-        <li><strong>Term and renewal:</strong> Depending on your choice, the subscription runs for one month or one year. It renews automatically for the same term unless you cancel it beforehand.</li>
+        <li><strong>Ordering:</strong> You order in the app under “Subscription”. Beforehand you see plan, price, term and cancellation at a glance. The button “zahlungspflichtig bestellen” (order with obligation to pay) takes you to the payment page of our payment service provider Stripe. The contract is concluded when you complete the order there. Afterwards you receive a confirmation by email with the contract details, these terms and the information on the right of withdrawal.</li>
+        <li><strong>Term and renewal:</strong> Depending on your choice, the subscription runs for one month or one year. It renews automatically for the same term unless you cancel it beforehand. Once a yearly subscription has renewed automatically, you can cancel it as a consumer at any time with one month’s notice.</li>
         <li><strong>Payment:</strong> You pay in advance for each term through Stripe (see <a href="/privacy/#zahlung">privacy policy, section 8</a>), by card, SEPA Direct Debit, Apple Pay, Google Pay, PayPal or Klarna. You can also pay the yearly subscription by bank transfer; the invoice is then due within 14 days.</li>
         <li><strong>Late payment:</strong> If a payment fails, we let you know by email and Stripe tries again. Your plan remains in place during this time. If you still do not pay, we can end the subscription. Amounts already due remain owed.</li>
         <li><strong>Changing plans:</strong> You switch between Plus and Pro and between monthly and yearly payment in the app under “Manage subscription”. Before you switch, you see there how the new price is offset against your last payment.</li>
-        <li><strong>Cancellation:</strong> You can cancel the subscription at any time with effect from the end of the current term: in the app under “Manage subscription” or without signing in via <a href="https://app.saldwell.com/konto/kuendigen.html">Terminate contracts here</a>. You immediately receive a confirmation by email and keep using your plan until the end of the term. We can cancel the subscription with 30 days’ notice to the end of a term. The right of both parties to terminate for good cause remains unaffected.</li>
+        <li><strong>Cancellation:</strong> You can cancel the subscription at any time with effect from the end of the current term: in the app under “Manage subscription” or without signing in via <a href="https://app.saldwell.com/konto/kuendigen.html">Terminate contracts here</a>. You immediately receive a confirmation by email and keep using your plan until the end of the term. After a yearly subscription has renewed automatically, you can cancel it as a consumer at any time with one month’s notice; we refund the amount paid in advance for the time after the contract ends on a pro rata basis. We can cancel the subscription with 30 days’ notice to the end of a term. The right of both parties to terminate for good cause remains unaffected.</li>
         <li><strong>After the end:</strong> When the subscription ends, the Free plan applies again. Your archive stays readable and exportable, nothing is deleted. You then write new invoices within the Free plan; the Plus and Pro functions are locked.</li>
         <li><strong>Invoices:</strong> For every payment you receive an invoice from us as an e-invoice (XRechnung and ZUGFeRD) by email. You also find it in the app under “Subscription”.</li>
         <li><strong>Right of withdrawal:</strong> If you order as a consumer, you can withdraw from the contract within 14 days, also via <a href="https://app.saldwell.com/konto/widerrufen.html">Withdraw from contract</a>. Details are in the <a href="/withdrawal/">right of withdrawal</a>.</li>
       </ul>
 
-      <h2>7. Term, cancellation and suspension</h2>
+      <h2>8. Term, cancellation and suspension</h2>
       <ul>
-        <li>The contract of use for your account runs for an indefinite period. You can cancel it at any time without notice by deleting your account in the app under Settings or by writing to us. A running subscription then ends immediately. If you only cancel the subscription (section 6), your account remains on the Free plan.</li>
+        <li>The contract of use for your account runs for an indefinite period. You can cancel it at any time without notice by deleting your account in the app under Settings or by writing to us. A running subscription then ends immediately. If you only cancel the subscription (section 7), your account remains on the Free plan.</li>
         <li>We can cancel the contract of use with 30 days’ notice by email, and if a subscription is running, no earlier than the end of its term. The right to terminate without notice for good cause remains unaffected, for example in the case of a serious breach of section 4.</li>
         <li>In the case of a breach of section 4 or a specific security risk, we can temporarily suspend the account. We will then let you know and give you the opportunity to respond.</li>
         <li>After the contract ends we delete your data. Finalised invoices remain stored and blocked until the statutory retention period has expired. Details are in the <a href="/privacy/#loeschen">privacy policy, section 12</a>.</li>
       </ul>
 
-      <h2>8. Liability</h2>
+      <h2>9. Liability</h2>
       <p>We are liable without limitation for intent and gross negligence, for injury to life, body or health, for fraudulently concealed defects and under the German Product Liability Act. Otherwise we are not liable for free use, to the extent permitted by law. On the Plus and Pro plans, in cases of slight negligence we are only liable for breach of essential contractual obligations, meaning obligations that make the performance of the contract possible in the first place and on whose fulfilment you may rely, and only for the typical, foreseeable damage.</p>
 
-      <h2>9. Changes to these terms</h2>
+      <h2>10. Changes to these terms</h2>
       <p>We may change these terms if laws, case law or the app change. We will inform you of changes by email at least 30 days in advance. If you do not object before they take effect, the new terms are deemed accepted; we will point this out specifically in the email. If you object, both sides may terminate the contract as of the date the changes take effect. Changes to prices or essential services only apply with your express consent.</p>
 
-      <h2>10. Final provisions</h2>
+      <h2>11. Final provisions</h2>
       <p>German law applies, excluding the UN Convention on Contracts for the International Sale of Goods. Mandatory consumer protection rules of your country of residence remain unaffected. If you are a merchant, the place of jurisdiction is Berlin. We do not take part in dispute resolution proceedings before a consumer arbitration board (see <a href="/imprint/">legal notice</a>). If a provision is invalid, the remaining provisions remain valid.</p>
       <p class="hint">Last updated: 5 December 2026</p>"""),
 "withdrawal": ("Right of withdrawal", "Right of withdrawal and model withdrawal form for the Saldwell Plus and Pro plans.", f"""
@@ -353,6 +359,7 @@ TEXT = {
       <p>Amaç, web sitesini ve uygulamayı sunmak ve örneğin saldırıları önleyerek güvenli ve kararlı çalışmalarını sağlamaktır. Hukuki dayanak GDPR md. 6 (1) (f)’dir; meşru menfaatimiz güvenli ve hatasız işletimdir. Hostinger’ın açıklamasına göre erişim günlükleri en fazla 7 gün saklanır ve ardından otomatik olarak silinir. Uygulama ayrıca hataları ve saldırıları fark edebilmemiz için her isteği kaydeder (IP adresi, açılan adres, durum kodu ve yanıt süresi). Bu kayıtları en fazla 30 gün saklarız. Hostinger ile GDPR md. 28 uyarınca bir veri işleme sözleşmesi vardır.</p>
       <p><strong>Üçüncü ülkelere aktarım:</strong> Hostinger içerikleri kendi dağıtım sunucuları ağı (içerik dağıtım ağı, CDN) üzerinden sunar. İsteğiniz, AB dışında da olabilecek, size yakın bir sunucu üzerinden işlenebilir. Hostinger ayrıca, aralarında ABD merkezli sağlayıcıların da bulunduğu alt işleyenler kullanır. AB Komisyonu’nun yeterlilik kararı bulunmayan ülkelere aktarımlarda, Hostinger ile yapılan veri işleme sözleşmesinin parçası olan AB Komisyonu standart sözleşme maddeleri (GDPR md. 46 (2) (c)) geçerlidir.</p>
       <p><strong>Test ortamı test.saldwell.com:</strong> test.saldwell.com adresinde uygulamanın bir sonraki sürümü için bir test ortamı işletiyoruz. Herkese açık olarak tanıtılmaz ve müşterilere yönelik değildir. Orada gerçek müşteri verisi işlemeyiz. Yukarıda açıklanan bağlantı ve kayıt verilerinin aynısı aynı hukuki dayanakla oluşur.</p>
+      <p><strong>Yedekler:</strong> Veritabanını her gün şifreli olarak (AES-256-GCM) Hostinger sunucusunda yedekleriz ve 14 günlük ile 12 aylık yedeği saklarız. Şifreli ikinci bir kopya 30 gün boyunca GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, ABD nezdinde özel bir depoda tutulur. GitHub içeriği okuyamaz. ABD’ye aktarım, AB Komisyonu’nun yeterlilik kararına (EU-US Data Privacy Framework) ve standart sözleşme maddelerine dayanır. Hukuki dayanak GDPR md. 6 (1) (b) ve (f)’dir; meşru menfaatimiz verilerinizi kayba karşı korumaktır. Müşterilerinizin verileri için bölüm 10 geçerlidir.</p>
 
       <h2>3. Şifreleme</h2>
       <p>Web sitesi ve uygulama yalnızca şifreli bir bağlantı (TLS/HTTPS) üzerinden sunulur. Parolaları asla düz metin olarak değil, yalnızca karma değer (scrypt) olarak saklarız.</p>
@@ -372,7 +379,7 @@ TEXT = {
 
       <h2 id="konto">6. Saldwell hesabınız</h2>
       <p>Faturaları app.saldwell.com adresindeki uygulamada oluşturursunuz. Bunun için bir hesaba ihtiyacınız vardır; Free planında ücretsizdir.</p>
-      <p><strong>Kayıt:</strong> E-posta adresinizi, parolanızı (yalnızca karma değer olarak), seçtiğiniz dili, kayıt ve onay zamanlarını ve kabul ettiğiniz kullanım koşullarının zamanını ve sürümünü işleriz. Onay için size bağlantı içeren bir e-posta göndeririz. 7 gün içinde onaylanmayan hesapları otomatik olarak sileriz. Biri zaten kayıtlı bir adresle yeniden kaydolmaya çalışırsa, bu adresin sahibi kısa bir bilgilendirme e-postası alır.</p>
+      <p><strong>Kayıt:</strong> E-posta adresinizi, parolanızı (yalnızca karma değer olarak), seçtiğiniz dili, kayıt ve onay zamanlarını ve kayıt defterinde, veri işleme sözleşmesiyle birlikte kullanım koşullarının hangi sürümünü ne zaman kabul ettiğinizi ve bu gizlilik politikasını okuduğunuzu ne zaman onayladığınızı işleriz. Onay için size bağlantı içeren bir e-posta göndeririz. 7 gün içinde onaylanmayan hesapları otomatik olarak sileriz. Biri zaten kayıtlı bir adresle yeniden kaydolmaya çalışırsa, bu adresin sahibi kısa bir bilgilendirme e-postası alır.</p>
       <p><strong>Giriş ve oturumlar:</strong> Her oturum için zamanı, tarayıcı kimliğini (user agent) ve IP adresinizin geri döndürülemeyen bir karma değerini saklarız, IP adresinin kendisini değil. Süresi dolan oturumları otomatik olarak sileriz. Parola tahminine karşı korunmak için sunucu, IP adresi ve e-posta adresi başına denemeleri kalıcı olarak saklamadan yalnızca bellekte sayar.</p>
       <p><strong>Hesap e-postaları:</strong> Adresinizi onaylama, parolanızı sıfırlama ve e-posta adresinizi değiştirme bağlantıları zamanla sınırlıdır. Bu bağlantılardaki kodların yalnızca karma değerini saklar, süresi dolduktan veya kullanıldıktan birkaç gün sonra sileriz.</p>
       <p><strong>Kayıt defteri:</strong> Hesaptaki önemli işlemleri (örneğin giriş, parola veya e-posta adresi değişikliği, bir faturanın kesinleştirilmesi veya gönderilmesi, veri dışa aktarımı) zamanıyla birlikte bir kayıt defterine yazarız. Bu, güvenliğe, ispata ve faturalar için GoBD’ye göre izlenebilirliğe hizmet eder.</p>
@@ -405,7 +412,7 @@ TEXT = {
       <p>Neyin ne zaman gönderildiğini sizin ve bizim izleyebilmemiz için her gönderimde alıcıyı, kopyayı, konuyu, zamanı ve sonucu saklarız. E-postaların açılıp açılmadığını ölçmeyiz ve izleme pikseli kullanmayız. Hukuki dayanak kullanım sözleşmesinin ifasıdır (GDPR md. 6 (1) (b)); alıcılarınızın verileri için bölüm 10 geçerlidir.</p>
 
       <h2 id="auftrag">10. Müşterilerinizin verileri (sizin adınıza işleme)</h2>
-      <p>Müşterilerinizin adlarını, adreslerini, e-posta adreslerini ve diğer bilgilerini ve onlara kesilen faturaları yalnızca siz uygulamada talimat verdiğiniz için ve verdiğiniz şekilde saklar ve göndeririz. Bunun için GDPR anlamında veri sorumlusu sizsiniz, biz de sizin veri işleyeniniziz (GDPR md. 28). Bu verileri yalnızca talimatlarınıza göre işler, üçüncü taraflara vermez ve kendi amaçlarımız için kullanmayız. Alt işleyenimiz Hostinger’dır (barındırma, veritabanı ve e-posta gönderimi, bkz. bölüm 2). Lütfen müşterilerinizi işleme hakkında kendiniz bilgilendirin, örneğin kendi gizlilik politikanızda.</p>
+      <p>Müşterilerinizin adlarını, adreslerini, e-posta adreslerini ve diğer bilgilerini ve onlara kesilen faturaları yalnızca siz uygulamada talimat verdiğiniz için ve verdiğiniz şekilde saklar ve göndeririz. Bunun için GDPR anlamında veri sorumlusu sizsiniz, biz de sizin veri işleyeniniziz (GDPR md. 28). Dayanak, kullanım koşullarıyla birlikte kurduğunuz <a href="/tr/veri-isleme-sozlesmesi/">veri işleme sözleşmemiz</a> ve <a href="/tr/teknik-tedbirler/">teknik ve organizasyonel tedbirlerdir</a>. Bu verileri yalnızca talimatlarınıza göre işler, üçüncü taraflara vermez ve kendi amaçlarımız için kullanmayız. Alt işleyenlerimiz Hostinger (barındırma, veritabanı ve e-posta gönderimi) ve GitHub’dır (yalnızca şifreli yedek kopyalar), bkz. bölüm 2. Lütfen müşterilerinizi işleme hakkında kendiniz bilgilendirin, örneğin kendi gizlilik politikanızda.</p>
 
       <h2 id="team">11. Ekip ve vergi danışmanı</h2>
       <p>Pro planında firmanıza başka kişileri, yalnızca okuma erişimiyle vergi danışmanınızı da davet edebilirsiniz. Davet için davet edilen kişinin e-posta adresini ve rolünü işleriz. Davet bağlantısı 7 gün geçerlidir; kodunun yalnızca karma değerini saklarız. Daveti kabul eden kişi kendi hesabını açar ve ardından firmanın verilerini rolüne göre görür. Hukuki dayanak sizinle ve davet edilen kişiyle yapılan kullanım sözleşmesinin ifasıdır (GDPR md. 6 (1) (b)).</p>
@@ -474,7 +481,7 @@ TEXT = {
 
       <h2>1. Sağlayıcı ve kapsam</h2>
       <p>Sağlayıcı Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Almanya’dır, bkz. <a href="/tr/kunye/">künye</a> (“biz”). Bu koşullar Saldwell hesabınız ve uygulamanın tüm işlevleri için geçerlidir. Kullanıcıların farklı koşulları geçerli değildir.</p>
-      <p>Ücretli Plus ve Pro planları için ayrıca <a href="#tarife">bölüm 6</a> geçerlidir. Tüketici olarak sipariş verirseniz cayma hakkınız vardır, bkz. <a href="/tr/cayma-hakki/">cayma hakkı bilgilendirmesi</a>.</p>
+      <p>Ücretli Plus ve Pro planları için ayrıca <a href="#tarife">bölüm 7</a> geçerlidir. Tüketici olarak sipariş verirseniz cayma hakkınız vardır, bkz. <a href="/tr/cayma-hakki/">cayma hakkı bilgilendirmesi</a>.</p>
 
       <h2>2. Hesap ve sözleşmenin kurulması</h2>
       <ul>
@@ -496,44 +503,47 @@ TEXT = {
       <ul>
         <li>Vergi oranları, zorunlu bilgiler ve süreler dahil faturalarınızın ve tekliflerinizin içeriğinden siz sorumlusunuz. Uygulamadaki kontrol yardımcı olur, ancak vergi danışmanlığının yerini tutmaz.</li>
         <li>Faturalarınız için yasal saklama yükümlülüğü (§ 147 AO, § 14b UStG) size aittir. Hesaptaki arşiv size bu konuda destek olur. Fesihten önce arşivi indirin.</li>
-        <li>Müşterilerinizin verileri için veri koruma hukuku açısından sorumlu sizsiniz. Yalnızca yetkili olduğunuz verileri girebilir ve faturaları gönderebilirsiniz. Bu verileri sizin adınıza işleriz (bkz. <a href="/tr/gizlilik/#auftrag">gizlilik politikası, bölüm 10</a>).</li>
+        <li>Müşterilerinizin verileri için veri koruma hukuku açısından sorumlu sizsiniz. Yalnızca yetkili olduğunuz verileri girebilir ve faturaları gönderebilirsiniz. Bu verileri sizin adınıza işleriz (bkz. <a href="#avv">bölüm 6</a>).</li>
         <li>Saldwell’i hukuka aykırı amaçlarla, özellikle sahte fatura, dolandırıcılık, spam veya zararlı yazılım yaymak için kullanmayın ve uygulamaya otomatik ya da aşırı şekilde erişmeyin.</li>
       </ul>
 
       <h2>5. Ekip ve vergi danışmanı</h2>
       <p>Bir firma oluşturan kişi onun sahibidir. Sahip kimi davet edeceğine ve kişinin hangi rolü alacağına karar verir ve erişimi istediği zaman geri alabilir. Davet edilen kişiler firmada sahibin adına hareket eder. Vergi danışmanının yalnızca okuma erişimi vardır.</p>
 
-      <h2 id="tarife">6. Ücretli Plus ve Pro planları</h2>
+      <h2 id="avv">6. Sizin adınıza veri işleme</h2>
+      <p>Müşterilerinizin kişisel verilerini sizin adınıza işlediğimiz ölçüde, ek olarak <a href="/tr/teknik-tedbirler/">teknik ve organizasyonel tedbirlerle</a> birlikte <a href="/tr/veri-isleme-sozlesmesi/">veri işleme sözleşmesi</a> geçerlidir. Bu sözleşme, bu koşulları kabul etmenizle kurulur. Çelişki hâlinde veri koruma konusunda bu koşullardan önce gelir.</p>
+
+      <h2 id="tarife">7. Ücretli Plus ve Pro planları</h2>
       <ul>
         <li><strong>Deneme süresi:</strong> Her hesap Plus planını bir kez 30 gün boyunca ücretsiz deneyebilir. Bunun için ödeme bilgisine ihtiyacınız yoktur. Bu süre içinde sipariş vermezseniz ardından otomatik olarak yeniden Free planı geçerli olur. Abonelik oluşmaz, ücret doğmaz ve hiçbir şey silinmez.</li>
         <li><strong>Fiyatlar:</strong> Siparişiniz sırasında <a href="/tr/fiyatlar/">fiyatlar sayfasında</a> ve sipariş özetinde yer alan fiyatlar geçerlidir. Tüm fiyatlara %19 KDV dahildir ve tüketiciler ile işletmeler için aynıdır.</li>
         <li><strong>Kurucu fiyatı:</strong> İlk 100 abonelik kurucu fiyatı alır. Bu fiyat, abonelik kesintisiz devam ettiği sürece, her yenilemeden sonra da kalıcı olarak geçerlidir. Abonelik sona ererse yeni bir sipariş için o tarihte geçerli fiyat uygulanır.</li>
-        <li><strong>Sipariş:</strong> Uygulamada “Abonelik” altında sipariş verirsiniz. Öncesinde planı, fiyatı, süreyi ve feshi tek bakışta görürsünüz. “zahlungspflichtig bestellen” (ödeme yükümlülüğüyle sipariş ver) düğmesi sizi ödeme hizmeti sağlayıcımız Stripe’ın ödeme sayfasına götürür. Sözleşme, siparişi orada tamamladığınızda kurulur.</li>
-        <li><strong>Süre ve yenileme:</strong> Abonelik, seçiminize göre bir ay veya bir yıl sürer. Önceden feshetmezseniz otomatik olarak aynı süre kadar uzar.</li>
+        <li><strong>Sipariş:</strong> Uygulamada “Abonelik” altında sipariş verirsiniz. Öncesinde planı, fiyatı, süreyi ve feshi tek bakışta görürsünüz. “zahlungspflichtig bestellen” (ödeme yükümlülüğüyle sipariş ver) düğmesi sizi ödeme hizmeti sağlayıcımız Stripe’ın ödeme sayfasına götürür. Sözleşme, siparişi orada tamamladığınızda kurulur. Ardından sözleşme bilgilerini, bu koşulları ve cayma hakkı bilgilendirmesini içeren bir onay e-postası alırsınız.</li>
+        <li><strong>Süre ve yenileme:</strong> Abonelik, seçiminize göre bir ay veya bir yıl sürer. Önceden feshetmezseniz otomatik olarak aynı süre kadar uzar. Yıllık abonelik otomatik olarak uzadıktan sonra, tüketici olarak onu istediğiniz zaman bir ay önceden bildirerek feshedebilirsiniz.</li>
         <li><strong>Ödeme:</strong> Her süre için ödemeyi peşin olarak Stripe üzerinden (bkz. <a href="/tr/gizlilik/#zahlung">gizlilik politikası, bölüm 8</a>) kart, SEPA otomatik ödeme, Apple Pay, Google Pay, PayPal veya Klarna ile yaparsınız. Yıllık aboneliği havale ile de ödeyebilirsiniz; bu durumda fatura 14 gün içinde ödenir.</li>
         <li><strong>Ödeme gecikmesi:</strong> Bir ödeme başarısız olursa size e-postayla haber veririz ve Stripe yeniden dener. Bu süre boyunca planınız devam eder. Yine de ödeme yapmazsanız aboneliği sonlandırabiliriz. Vadesi gelmiş tutarlar borç olarak kalır.</li>
         <li><strong>Plan değiştirme:</strong> Plus ile Pro arasında ve aylık ile yıllık ödeme arasında uygulamada “Aboneliği yönet” altında geçiş yaparsınız. Yeni fiyatın son ödemenizle nasıl mahsup edileceğini geçişten önce orada görürsünüz.</li>
-        <li><strong>Fesih:</strong> Aboneliği istediğiniz zaman mevcut sürenin sonu itibarıyla feshedebilirsiniz: uygulamada “Aboneliği yönet” altında veya giriş yapmadan <a href="https://app.saldwell.com/konto/kuendigen.html">Sözleşmeleri buradan feshedin</a> sayfasında. Hemen e-postayla bir onay alırsınız ve planınızı sürenin sonuna kadar kullanmaya devam edersiniz. Biz de aboneliği 30 gün önceden bildirerek bir sürenin sonu itibarıyla feshedebiliriz. Her iki tarafın haklı sebeple olağanüstü fesih hakkı saklıdır.</li>
+        <li><strong>Fesih:</strong> Aboneliği istediğiniz zaman mevcut sürenin sonu itibarıyla feshedebilirsiniz: uygulamada “Aboneliği yönet” altında veya giriş yapmadan <a href="https://app.saldwell.com/konto/kuendigen.html">Sözleşmeleri buradan feshedin</a> sayfasında. Hemen e-postayla bir onay alırsınız ve planınızı sürenin sonuna kadar kullanmaya devam edersiniz. Yıllık abonelik otomatik olarak uzadıktan sonra, tüketici olarak onu istediğiniz zaman bir ay önceden bildirerek feshedebilirsiniz; sözleşmenin sona ermesinden sonraki süre için peşin ödenen tutarı orantılı olarak iade ederiz. Biz de aboneliği 30 gün önceden bildirerek bir sürenin sonu itibarıyla feshedebiliriz. Her iki tarafın haklı sebeple olağanüstü fesih hakkı saklıdır.</li>
         <li><strong>Sona erdikten sonra:</strong> Abonelik sona erdiğinde yeniden Free planı geçerli olur. Arşiviniz okunabilir ve dışa aktarılabilir kalır, hiçbir şey silinmez. Yeni faturaları Free planı kapsamında yazarsınız; Plus ve Pro işlevleri kilitlenir.</li>
         <li><strong>Faturalar:</strong> Her ödeme için bizden e-fatura (XRechnung ve ZUGFeRD) olarak bir faturayı e-postayla alırsınız. Faturayı uygulamada “Abonelik” altında da bulursunuz.</li>
         <li><strong>Cayma hakkı:</strong> Tüketici olarak sipariş verirseniz sözleşmeden 14 gün içinde, <a href="https://app.saldwell.com/konto/widerrufen.html">Sözleşmeden cayma</a> sayfası üzerinden de cayabilirsiniz. Ayrıntılar <a href="/tr/cayma-hakki/">cayma hakkı bilgilendirmesinde</a> yer alır.</li>
       </ul>
 
-      <h2>7. Süre, fesih ve askıya alma</h2>
+      <h2>8. Süre, fesih ve askıya alma</h2>
       <ul>
-        <li>Hesabınıza ilişkin kullanım sözleşmesi belirsiz süreliydir. Hesabınızı uygulamada Ayarlar altında silerek veya bize yazarak sözleşmeyi istediğiniz zaman süresiz feshedebilirsiniz. Devam eden bir abonelik bu durumda hemen sona erer. Yalnızca aboneliği feshederseniz (bölüm 6) hesabınız Free planında devam eder.</li>
+        <li>Hesabınıza ilişkin kullanım sözleşmesi belirsiz süreliydir. Hesabınızı uygulamada Ayarlar altında silerek veya bize yazarak sözleşmeyi istediğiniz zaman süresiz feshedebilirsiniz. Devam eden bir abonelik bu durumda hemen sona erer. Yalnızca aboneliği feshederseniz (bölüm 7) hesabınız Free planında devam eder.</li>
         <li>Kullanım sözleşmesini e-postayla 30 gün önceden bildirerek, devam eden bir abonelik varsa en erken onun süresinin sonunda feshedebiliriz. Örneğin bölüm 4’ün ağır ihlalinde olduğu gibi, haklı sebeple derhal fesih hakkı saklıdır.</li>
         <li>Bölüm 4’ün ihlalinde veya somut bir güvenlik riskinde hesabı geçici olarak askıya alabiliriz. Bu durumda size haber verir ve görüşünüzü bildirme fırsatı tanırız.</li>
         <li>Sözleşme sona erdikten sonra verilerinizi sileriz. Tamamlanan faturalar yasal saklama süresi dolana kadar kilitli olarak saklanır. Ayrıntılar <a href="/tr/gizlilik/#loeschen">gizlilik politikası, bölüm 12</a>’dedir.</li>
       </ul>
 
-      <h2>8. Sorumluluk</h2>
+      <h2>9. Sorumluluk</h2>
       <p>Kasıt ve ağır ihmal, yaşamın, vücudun veya sağlığın zarar görmesi, kasten gizlenen ayıplar ve Ürün Sorumluluğu Kanunu kapsamında sınırsız sorumluyuz. Bunun dışında ücretsiz kullanım için, yasaların izin verdiği ölçüde sorumlu değiliz. Plus ve Pro planlarında hafif ihmal hâlinde yalnızca esaslı sözleşme yükümlülüklerinin, yani sözleşmenin uygulanmasını ancak mümkün kılan ve yerine getirilmesine güvenebileceğiniz yükümlülüklerin ihlalinden ve yalnızca sözleşmeye özgü, öngörülebilir zarardan sorumluyuz.</p>
 
-      <h2>9. Bu koşullardaki değişiklikler</h2>
+      <h2>10. Bu koşullardaki değişiklikler</h2>
       <p>Yasalar, içtihat veya uygulama değiştiğinde bu koşulları değiştirebiliriz. Değişiklikleri size en az 30 gün önceden e-postayla bildiririz. Yürürlüğe girmeden önce itiraz etmezseniz yeni koşullar kabul edilmiş sayılır; bunu e-postada özellikle belirtiriz. İtiraz ederseniz her iki taraf da sözleşmeyi değişikliklerin yürürlüğe girdiği tarih itibarıyla feshedebilir. Fiyatlardaki veya temel hizmetlerdeki değişiklikler yalnızca açık onayınızla geçerli olur.</p>
 
-      <h2>10. Son hükümler</h2>
+      <h2>11. Son hükümler</h2>
       <p>BM Satım Sözleşmesi hariç olmak üzere Alman hukuku geçerlidir. İkamet ettiğiniz ülkenin emredici tüketici koruma hükümleri saklıdır. Tacir iseniz yetkili mahkeme Berlin’dir. Tüketici hakem kurulu önündeki uyuşmazlık çözüm süreçlerine katılmıyoruz (bkz. <a href="/tr/kunye/">künye</a>). Bir hüküm geçersizse diğer hükümler geçerliliğini korur.</p>
       <p class="hint">Son güncelleme: 5 Aralık 2026</p>"""),
 "withdrawal": ("Cayma hakkı bilgilendirmesi", "Saldwell Plus ve Pro planları için cayma hakkı bilgilendirmesi ve örnek cayma formu.", f"""
@@ -594,6 +604,11 @@ TEXT = {
       <p>Hakkımızda daha fazlası <a href="/tr/hakkimizda/">Hakkımızda</a> sayfasında, sağlayıcıya ilişkin tüm bilgiler <a href="/tr/kunye/">künyede</a>.</p>"""),
 },
 }
+
+# AVV und TOMs (Anlagen zu den Nutzungsbedingungen) stehen in legal_texts_avv.py
+PAGES.update(PAGES_AVV)
+for _lang in TEXT_AVV:
+    TEXT[_lang].update(TEXT_AVV[_lang])
 
 
 def switcher(paths: tuple[str, str, str], current: str) -> str:
