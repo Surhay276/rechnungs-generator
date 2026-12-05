@@ -164,3 +164,5 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 
 /* Nur eine Karte sichtbar (z. B. ganz neues Konto): volle Breite */
 .d-spalten:has(> .k-karte[hidden]) { grid-template-columns: minmax(0, 1fr); }
+/* Beide Karten aus (z. B. E-Mail noch nicht bestätigt): keine leere Rasterzeile mit Abstand */
+.d-spalten:not(:has(> .k-karte:not([hidden]))) { display: none; }

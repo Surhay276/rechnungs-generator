@@ -11,7 +11,7 @@ const TEXTE = Object.freeze({
   zahl: (erledigt, gesamt) => `${erledigt} von ${gesamt}`,
   ausblenden: 'Ausblenden',
   optional: 'optional',
-  laden: 'Einrichtung wird geladen',
+  fortschritt: (erledigt, gesamt) => `${erledigt} von ${gesamt} erledigt`,
   schritte: Object.freeze({
     uebernahme: 'Daten aus dem Browser übernommen',
     firma: 'Deine Firmendaten',
@@ -104,6 +104,7 @@ function karte(stand, beimAusblenden) {
   const balken = el('div', {
     klasse: 'ei-balken', role: 'progressbar', 'aria-labelledby': titelId,
     'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(erledigt),
+    'aria-valuetext': TEXTE.fortschritt(erledigt, gesamt),
   }, [fuellung]);
   const knopf = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden', text: TEXTE.ausblenden });
   if (beimAusblenden) knopf.addEventListener('click', () => beimAusblenden(knopf));
@@ -168,7 +169,16 @@ export async function zeigeEinrichtung(container, konto = null) {
     }
     merkeAus(true);
     const k = container.firstElementChild;
-    const weg = () => { container.hidden = true; container.replaceChildren(); };
+    let schonWeg = false;
+    const weg = () => {
+      if (schonWeg) return;
+      schonWeg = true;
+      container.hidden = true;
+      container.replaceChildren();
+      // Der Knopf ist weg: Fokus auf die Überschrift der Seite statt ins Nichts
+      const ziel = document.querySelector('main h1');
+      if (ziel) { ziel.setAttribute('tabindex', '-1'); ziel.focus({ preventScroll: true }); }
+    };
     if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) { weg(); return; }
     k.classList.add('ei-weg');
     k.addEventListener('transitionend', weg, { once: true });
