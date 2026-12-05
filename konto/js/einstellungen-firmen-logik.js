@@ -10,7 +10,7 @@ export function datumDe(iso) {
 
 /**
  * Zeilen der Liste: aktive Firma zuerst, dann eigene, dann die übrigen (jeweils nach Name).
- * Löschen nur als Inhaber und nur, wenn es noch eine weitere eigene Firma gibt.
+ * Löschen nur als Inhaber und nur, wenn es noch eine weitere eigene Firma gibt. Verlassen nur ohne Inhaber-Rolle.
  * @param {{ aktiv: string|null, firmen: Array<{ id, name, role }> }} stand
  */
 export function firmaZeilen({ aktiv = null, firmen = [] } = {}) {
@@ -25,6 +25,8 @@ export function firmaZeilen({ aktiv = null, firmen = [] } = {}) {
       aktiv: f.id === aktiv,
       kannBearbeiten: f.role === 'owner',
       kannLoeschen: f.role === 'owner' && eigene > 1,
+      // Mitarbeiter und Steuerberater können eine fremde Firma verlassen (die Daten bleiben)
+      kannVerlassen: f.role !== 'owner',
     }));
 }
 

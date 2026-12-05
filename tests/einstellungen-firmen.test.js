@@ -12,6 +12,8 @@ test('firmaZeilen: aktive zuerst, Löschen nur als Inhaber mit weiterer eigener 
   assert.equal(z[2].rolle, 'Steuerberater');
   assert.equal(z[2].kannLoeschen, false);
   assert.equal(z[2].kannBearbeiten, false);
+  // Verlassen nur für fremde Firmen (Mitarbeiter, Steuerberater)
+  assert.deepEqual(z.map((x) => x.kannVerlassen), [false, false, true]);
   const eine = firmaZeilen({ aktiv: 'a', firmen: [{ id: 'a', name: 'Alpha', role: 'owner' }] });
   assert.equal(eine[0].kannLoeschen, false);
 });

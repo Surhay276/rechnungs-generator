@@ -86,6 +86,15 @@ function zeichne() {
       loeschen.addEventListener('click', () => oeffneLoeschen(z, loeschen));
       aktionen.append(loeschen);
     }
+    if (z.kannVerlassen) {
+      const verlassen = el('button', 'ef-loeschen');
+      verlassen.type = 'button';
+      verlassen.setAttribute('aria-label', `Verlassen: ${z.name}`);
+      verlassen.title = 'Firma verlassen';
+      verlassen.append(ikon('log-out'));
+      verlassen.addEventListener('click', () => oeffneVerlassen(z));
+      aktionen.append(verlassen);
+    }
     li.append(aktionen);
     liste.append(li);
   }
@@ -163,6 +172,46 @@ $('firma-loeschen-form').addEventListener('submit', async (e) => {
     if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
     zeigeFehler('dlg-firma-fehler', fehlerText(err));
     if (err.code === 'wrong_password') $('firma-loeschen-passwort').select();
+  }
+  knopf.disabled = false;
+  knopf.removeAttribute('aria-busy');
+});
+
+// ---------- Verlassen (Mitarbeiter, Steuerberater) ----------
+
+const dlgVerlassen = $('dlg-verlassen');
+let zuVerlassen = null;
+
+function oeffneVerlassen(firma) {
+  zeigeFehler('firmen-fehler', '');
+  zuVerlassen = firma;
+  $('dlg-verlassen-titel').textContent = `„${firma.name}“ verlassen?`;
+  zeigeFehler('dlg-verlassen-fehler', '');
+  if (!dlgVerlassen.open) dlgVerlassen.showModal();
+  $('dlg-verlassen-knopf').focus();
+}
+
+for (const k of dlgVerlassen.querySelectorAll('[data-schliessen]')) k.addEventListener('click', () => dlgVerlassen.close());
+let aussenV = false;
+dlgVerlassen.addEventListener('pointerdown', (e) => { aussenV = e.target === dlgVerlassen; });
+dlgVerlassen.addEventListener('click', (e) => { if (aussenV && e.target === dlgVerlassen) dlgVerlassen.close(); aussenV = false; });
+
+$('firma-verlassen-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const knopf = $('dlg-verlassen-knopf');
+  if (!zuVerlassen || knopf.disabled) return;
+  knopf.disabled = true;
+  knopf.setAttribute('aria-busy', 'true');
+  try {
+    await api('POST', `/api/konto/firmen/${encodeURIComponent(zuVerlassen.id)}/verlassen`, {});
+    dlgVerlassen.close();
+    // Firmenwahl und Navigation neu (war es die aktive Firma, gilt jetzt eine andere)
+    location.hash = 'firmen';
+    location.reload();
+    return;
+  } catch (err) {
+    if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
+    zeigeFehler('dlg-verlassen-fehler', fehlerText(err));
   }
   knopf.disabled = false;
   knopf.removeAttribute('aria-busy');

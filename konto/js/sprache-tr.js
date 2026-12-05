@@ -819,6 +819,9 @@ export const WOERTER = {
   'Saldwell Konto': 'Saldwell hesabı',
   'Saldwell legt diese Rechnung regelmäßig neu an, mit neuer Nummer und neuem Datum.': 'Saldwell bu faturayı düzenli olarak yeni numara ve yeni tarihle yeniden oluşturur.',
   'Du hast dich mit dieser Adresse schon registriert. Wir haben dir den Link noch einmal geschickt.': 'Bu adresle zaten kayıt oldun. Bağlantıyı sana tekrar gönderdik.',
+  "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben. Wieder dabei bist du nur mit einer neuen Einladung.": "Sonrasında erişimin olmaz. Firmanın verileri kalır. Ancak yeni bir davetle tekrar katılabilirsin.",
+  "Als Inhaber kannst du die Firma nicht verlassen, nur löschen.": "Sahip olarak firmadan ayrılamazsın, yalnızca silebilirsin.",
+  "Diese Firma gibt es nicht oder du gehörst nicht dazu.": "Bu firma yok veya bu firmaya dahil değilsin.",
   'Schau auch im Spam-Ordner nach.': 'Spam klasörüne de bak.',
   'Schau in dein Postfach': 'Gelen kutuna bak',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Faturayı düzenleyicide kesinleştir, sonra gönderebilirsin.',
@@ -1096,6 +1099,8 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ["Verlassen: {}", "Ayrıl: {1}"],
+  ["„{}“ verlassen?", "“{1}” firmasından ayrılınsın mı?"],
   // Postfach-Ansicht nach der Registrierung: Knopf zum Mail-Anbieter (Namen aus mail-anbieter.js)
   [/^(Gmail|Outlook|GMX|WEB\.DE|Yahoo Mail|iCloud Mail|T-Online) öffnen$/, '$1 gelen kutusunu aç'],
   // Zahlen mit Einzahl/Mehrzahl (Türkisch: nach Zahlen steht das Nomen im Singular)
