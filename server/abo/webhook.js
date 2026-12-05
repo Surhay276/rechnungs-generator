@@ -223,27 +223,26 @@ export async function verarbeiteEvent(pool, event, deps) {
       if (!invoiceId) break; // keine Zahlung zu einer Abo-Rechnung
       userId = await nutzerZumAbo(pool, { customerId });
       if (!userId) break;
-      let refund = obj.refunds?.data?.[0] ?? null;
-      if (!refund) {
-        const liste = await stripe('GET', '/v1/refunds', { charge: obj.id, limit: 1 });
-        refund = liste?.data?.[0] ?? null;
+      // Jede Erstattung der Charge wird eine eigene Stornorechnung (idempotent über refund.id),
+      // auch mehrere Teilerstattungen. Älteste zuerst, damit die Nummern der Reihenfolge folgen.
+      let refunds = Array.isArray(obj.refunds?.data) && obj.refunds.has_more !== true ? obj.refunds.data : null;
+      if (!refunds) {
+        const liste = await stripe('GET', '/v1/refunds', { charge: obj.id, limit: 100 });
+        refunds = liste?.data ?? [];
       }
+      const erstattungen = refunds
+        .filter((f) => f && typeof f.id === 'string' && f.status !== 'failed' && f.status !== 'canceled' && Number.isSafeInteger(f.amount) && f.amount > 0)
+        .sort((a, b) => (a.created ?? 0) - (b.created ?? 0));
       const r = await deps.rechnung();
-      const storno = await r.aboStornoErstellen(pool, {
-        userId,
-        stripeInvoiceId: invoiceId,
-        refund: {
-          id: refund?.id ?? null,
-          betragCents: Number.isInteger(refund?.amount) ? refund.amount : obj.amount_refunded,
-          gesamtErstattetCents: obj.amount_refunded,
-          chargeBetragCents: obj.amount,
-          voll: obj.refunded === true,
-          chargeId: obj.id,
-          erstelltAm: ausSek(refund?.created) ?? jetzt,
-        },
-        jetzt,
-      });
-      await sendenFallsOffen(pool, r, deps.mailer, storno?.id);
+      for (const f of erstattungen) {
+        const storno = await r.aboStornoErstellen(pool, {
+          userId,
+          stripeInvoiceId: invoiceId,
+          refund: { id: f.id, amount: f.amount, currency: f.currency ?? obj.currency ?? 'eur', created: f.created ?? Math.floor(jetzt.getTime() / 1000) },
+          jetzt,
+        });
+        await sendenFallsOffen(pool, r, deps.mailer, storno?.id);
+      }
       break;
     }
     default:

@@ -256,21 +256,22 @@ dbTest('charge.refunded: Storno über Invoice Payments (basil) und charge.invoic
   const { userId, sub } = await abschluss();
   const neu = { id: `ch_${ulid()}`, object: 'charge', customer: sub.customer, payment_intent: 'pi_1', amount: 399, amount_refunded: 399, refunded: true };
   assert.equal((await senden(stripeEvent('charge.refunded', neu))).statusCode, 200);
-  const s = rechnung.aufrufe.find((a) => a.fn === 'storno' && a.refund.chargeId === neu.id);
+  const s = rechnung.aufrufe.find((a) => a.fn === 'storno' && a.refund.id === `re_${neu.id}`);
   assert.equal(s.userId, userId);
   assert.equal(s.stripeInvoiceId, 'in_von_pi_1');
-  assert.equal(s.refund.id, `re_${neu.id}`);
-  assert.equal(s.refund.betragCents, 399);
-  assert.equal(s.refund.voll, true);
-  const [[b]] = await pool.query("SELECT sent_at FROM billing_invoices WHERE stripe_invoice_id = 'in_von_pi_1' AND kind = 'storno'");
+  assert.equal(s.refund.amount, 399);
+  assert.equal(s.refund.created, 1_765_000_000);
+  const [[b]] = await pool.query("SELECT sent_at FROM billing_invoices WHERE stripe_refund_id = ?", [`re_${neu.id}`]);
   assert.ok(b.sent_at);
 
-  const alt = { id: `ch_${ulid()}`, customer: sub.customer, invoice: `in_alt_${ulid()}`, amount: 399, amount_refunded: 100, refunded: false, refunds: { data: [{ id: `re_alt_${ulid()}`, amount: 100 }] } };
+  // Zwei Teilerstattungen an einer Charge: je eine Stornorechnung, älteste zuerst
+  const r1 = `re_alt1_${ulid()}`;
+  const r2 = `re_alt2_${ulid()}`;
+  const alt = { id: `ch_${ulid()}`, customer: sub.customer, invoice: `in_alt_${ulid()}`, amount: 399, amount_refunded: 150, refunded: false, currency: 'eur',
+    refunds: { data: [{ id: r2, amount: 50, created: 1_765_000_200 }, { id: r1, amount: 100, created: 1_765_000_100 }] } };
   assert.equal((await senden(stripeEvent('charge.refunded', alt))).statusCode, 200);
-  const s2 = rechnung.aufrufe.find((a) => a.fn === 'storno' && a.refund.chargeId === alt.id);
-  assert.equal(s2.stripeInvoiceId, alt.invoice);
-  assert.equal(s2.refund.voll, false);
-  assert.equal(s2.refund.betragCents, 100);
+  const teile = rechnung.aufrufe.filter((a) => a.fn === 'storno' && a.stripeInvoiceId === alt.invoice);
+  assert.deepEqual(teile.map((a) => [a.refund.id, a.refund.amount, a.refund.currency]), [[r1, 100, 'eur'], [r2, 50, 'eur']]);
 
   // Erstattung ohne Rechnung (keine Abo-Zahlung): übergangen
   const zahl = rechnung.aufrufe.length;

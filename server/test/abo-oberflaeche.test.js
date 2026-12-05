@@ -354,3 +354,17 @@ test('Seiten werden ohne Anmeldung ausgeliefert (Kündigen und Widerrufen sind �
     assert.equal((await app.inject(`/konto/${datei}`)).statusCode, 200, datei);
   }
 });
+
+test('Überweisung: nur beim Jahresabo, Übersicht nennt Zahlungsart und Frist', () => {
+  const stand = L.mapAbo({ ...BEISPIEL.test, gruenderFrei: false });
+  assert.deepEqual(L.bestellung({ plan: 'pro', intervall: 'jahr', kaeufer: 'unternehmer', agb: true, ueberweisung: true }).koerper,
+    { plan: 'pro', intervall: 'jahr', unternehmer: true, sofortBeginn: false, agb: true, ueberweisung: true });
+  assert.equal(L.bestellung({ plan: 'pro', intervall: 'monat', kaeufer: 'unternehmer', agb: true, ueberweisung: true }).koerper.ueberweisung, undefined);
+  const u = L.bestellUebersicht(stand, 'pro', 'jahr', { ueberweisung: true });
+  const wert = (n) => u.zeilen.find((z) => z.name === n).wert;
+  assert.equal(wert('Erste Zahlung'), 'Innerhalb von 14 Tagen');
+  assert.match(wert('Zahlungsart'), /^Überweisung/);
+  assert.equal(L.bestellUebersicht(stand, 'pro', 'monat', { ueberweisung: true }).zeilen.find((z) => z.name === 'Erste Zahlung').wert, 'Heute');
+  assert.ok(L.aboFehlerText({ code: 'address_required' }).includes('Anschrift'));
+  assert.match(readFileSync(new URL('../../konto/abo.html', import.meta.url), 'utf8'), /id="ueberweisung"/);
+});

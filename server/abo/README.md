@@ -139,6 +139,20 @@ Lesemodus). TP24 „eigene Abo-Rechnungen bestehen KoSIT“.
   und Einstellungen verlinken „Tarif und Abo“, Upgrade-Karte zeigt auf `abo.html`.
 - Strenge CSP, nur `textContent`, Seiten in DE/EN/TR wie die übrigen Konto-Seiten.
 
+### Stand nach der Umsetzung (Abweichungen vom ersten Entwurf)
+
+- Überweisung: Stripe Checkout kann `customer_balance` nicht im Abo-Modus. `POST /api/abo/checkout` mit
+  `ueberweisung: true` (nur `jahr`) legt das Abo direkt an (`collection_method=send_invoice`, 14 Tage) und liefert die
+  gehostete Rechnungsseite als `url` (`art: 'ueberweisung'`). Braucht die Firmenanschrift (400 `address_required`).
+- Stornos: je Stripe-Erstattung eine Stornorechnung, eindeutig über `stripe_refund_id`, mit `stripe_invoice_id = NULL`
+  (Bezug in `data.reference`). `charge.refunded` legt für jede Erstattung der Charge eine an (älteste zuerst).
+- Widerruf über den Knopf beendet nur Verbraucher-Abos innerhalb von 15 Tagen sofort, sonst `outcome = 'pruefung'`
+  (von Hand), damit niemand mit einer fremden E-Mail-Adresse fremde Abos beendet. Außerordentliche Kündigungen ebenso.
+- Mails zu Abo und Vertrag: `server/abo/mails.js` (Testphase) und `server/abo/vorlagen.js` (Zahlung, Vertrag).
+- Beispiel-Abo-Rechnungen für KoSIT/veraPDF: `scripts/abo-rechnung-samples.mjs` (eigenes Skript, damit `check:app`
+  byte-gleich bleibt).
+- Migration `011_abo_bestand.sql`: von Hand gesetzte Tarife werden einmalig `users.plan_manual`.
+
 ### D Abo-Rechnungen (`server/abo/rechnung.js`)
 
 - `aboRechnungErstellen(db, { userId, stripeInvoice, jetzt }) → { id, nummer }`: idempotent über

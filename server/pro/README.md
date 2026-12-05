@@ -16,7 +16,7 @@ Export öffnet in DATEV-Format“, dazu Mahnstufen mit Verzugszinsen.
 
 - `server/plus/tarif.js`: neue Funktionen `team`, `firmen`, `steuerberater`, `datev`, `mahnungen` (alle ab Pro),
   `PRO_MAX_NUTZER` = 3 (owner + member je Firma, Steuerberater zählen nicht mit), `PRO_MAX_FIRMEN` = 3
-  (Firmen, in denen eine Person Inhaber ist), `PRO_MAX_STEUERBERATER` = 3. Bis zum Abo (Phase H) ist alles offen.
+  (Firmen, in denen eine Person Inhaber ist), `PRO_MAX_STEUERBERATER` = 3. Ohne `TARIFE_DURCHSETZEN=1` ist alles offen; der Tarif ist seit Phase H der des Inhabers (`server/abo/README.md`).
   Prüfen immer mit `pruefeFunktion(request.konto.company.plan, '<funktion>')`.
 - Rollen (`company_members.role`): `owner` darf alles, `member` darf arbeiten (Rechnungen, Angebote, Versand,
   Einstellungen der Funktionen), aber kein Team und keine Firma verwalten, `accountant` (Steuerberater) sieht

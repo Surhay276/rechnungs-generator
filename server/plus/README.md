@@ -10,7 +10,7 @@ Geld nur in Cent (ganze Zahlen). Gratis-App (`web/`, `shared/`) bleibt byte-glei
 ## Gemeinsame Bausteine (fertig)
 
 - `server/plus/tarif.js`: `pruefeFunktion(plan, 'versand'|'zahlstatus'|'erinnerungen'|'angebote'|'serien')`
-  wirft 402 `plan_required`. Bis zum Abo (Phase H) ist alles offen (`TARIFE_DURCHSETZEN` nicht gesetzt).
+  wirft 402 `plan_required`. Ohne `TARIFE_DURCHSETZEN=1` ist alles offen; Tarif und Abo: `server/abo/README.md`.
   `FREE_VERSAND_MONAT` = 3. `funktionenFuer(plan)` für die Oberfläche.
 - `server/plus/zeitplan.js`: `erstelleZeitplan({ pool, jobs: [{ name, lauf(pool, { jetzt, log }) }] })`.
   Jobs müssen idempotent sein. Verdrahtung in `server/index.js` und `server/app.js` macht die Integration.

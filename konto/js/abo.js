@@ -150,7 +150,10 @@ function kaeufer() {
 }
 
 function zeichneUebersicht() {
-  const u = bestellUebersicht(zustand.stand, zustand.plan, zustand.intervall);
+  const jahr = zustand.intervall === 'jahr';
+  $('ueberweisung-zeile').hidden = !jahr;
+  if (!jahr) $('ueberweisung').checked = false;
+  const u = bestellUebersicht(zustand.stand, zustand.plan, zustand.intervall, { ueberweisung: $('ueberweisung').checked });
   $('uebersicht').replaceChildren(...u.zeilen.map((z) => el('div', { klasse: 'ab-uebersicht-zeile' }, [
     el('dt', { text: z.name }), el('dd', { text: z.wert }),
   ])));
@@ -185,6 +188,7 @@ async function bestellen(ev) {
   zeigeFehlerText('bestellen-fehler', '');
   const ergebnis = bestellung({
     plan: zustand.plan, intervall: zustand.intervall, kaeufer: kaeufer(), agb: $('agb').checked, sofort: $('sofort').checked,
+    ueberweisung: $('ueberweisung').checked,
   });
   for (const r of document.querySelectorAll('input[name="kaeufer"]')) r.setAttribute('aria-invalid', ergebnis.fehler?.kaeufer ? 'true' : 'false');
   $('agb').setAttribute('aria-invalid', ergebnis.fehler?.agb ? 'true' : 'false');
@@ -237,6 +241,7 @@ function verdrahte() {
     r.addEventListener('change', () => { zeichneUebersicht(); r.removeAttribute('aria-invalid'); });
   }
   $('agb').addEventListener('change', () => $('agb').removeAttribute('aria-invalid'));
+  $('ueberweisung').addEventListener('change', () => zeichneUebersicht());
   $('bestellen').addEventListener('submit', bestellen);
   $('zurueck').addEventListener('click', () => { if (history.state?.bestellen) history.back(); else zeigeUebersicht(); });
   $('portal').addEventListener('click', () => zumPortal($('portal')));

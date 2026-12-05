@@ -68,7 +68,10 @@ export function fakePlan(pool, { stand = null } = {}) {
 export function fakeRechnung() {
   const aufrufe = [];
   async function zeile(db, { userId, kind, stripeInvoiceId, refundId = null }) {
-    const [vorhanden] = await db.query('SELECT id, number FROM billing_invoices WHERE stripe_invoice_id = ? AND kind = ?', [stripeInvoiceId, kind]);
+    // Wie rechnung.js: Rechnungen eindeutig je Stripe-Rechnung, Stornos je Erstattung (stripe_invoice_id NULL)
+    const [vorhanden] = kind === 'storno'
+      ? await db.query('SELECT id, number FROM billing_invoices WHERE stripe_refund_id = ?', [refundId])
+      : await db.query('SELECT id, number FROM billing_invoices WHERE stripe_invoice_id = ? AND kind = ?', [stripeInvoiceId, kind]);
     if (vorhanden[0]) return { id: vorhanden[0].id, nummer: vorhanden[0].number };
     const id = ulid();
     const nummer = `TEST-${id.slice(-10)}`;
@@ -76,7 +79,7 @@ export function fakeRechnung() {
       `INSERT INTO billing_invoices (id, user_id, number, kind, stripe_invoice_id, stripe_refund_id, issue_date, net_cents, tax_cents,
          gross_cents, buyer, data, xml, pdf, xml_sha256, pdf_sha256)
        VALUES (?, ?, ?, ?, ?, ?, '2026-12-05', 335, 64, 399, '{}', '{}', '<x/>', '%PDF', ?, ?)`,
-      [id, userId, nummer, kind, stripeInvoiceId, refundId, '0'.repeat(64), '0'.repeat(64)]);
+      [id, userId, nummer, kind, kind === 'storno' ? null : stripeInvoiceId, refundId, '0'.repeat(64), '0'.repeat(64)]);
     return { id, nummer };
   }
   return {

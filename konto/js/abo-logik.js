@@ -252,7 +252,7 @@ export function nettoAusBrutto(bruttoCents, satz = UST_SATZ) {
  * Tarif, Preis inkl. USt. pro Zeitraum, Laufzeit und Verlängerung, Kündigung, erste Zahlung, Zahlungsart.
  * @returns {{ plan: string, intervall: string, gruender: boolean, cent: number, zeilen: Array<{ name: string, wert: string }> }}
  */
-export function bestellUebersicht(stand, plan, intervall) {
+export function bestellUebersicht(stand, plan, intervall, { ueberweisung = false } = {}) {
   if (!KAUFBAR.has(plan)) throw new Error(`Nicht bestellbar: ${plan}`);
   const i = intervallVon(intervall);
   const gruender = Boolean(stand.gruenderFrei);
@@ -263,8 +263,9 @@ export function bestellUebersicht(stand, plan, intervall) {
     { name: 'Preis', wert: jahr ? `${preisText(cent)} pro Jahr inkl. ${UST_SATZ} % USt.` : `${preisText(cent)} pro Monat inkl. ${UST_SATZ} % USt.` },
     { name: 'Laufzeit', wert: jahr ? '1 Jahr, verlängert sich jeweils um 1 Jahr' : '1 Monat, verlängert sich jeweils um 1 Monat' },
     { name: 'Kündigung', wert: jahr ? 'Jederzeit zum Ende des laufenden Jahres' : 'Jederzeit zum Ende des laufenden Monats' },
-    { name: 'Erste Zahlung', wert: 'Heute' },
-    { name: 'Zahlungsart', wert: 'Wählst du im nächsten Schritt' },
+    ...(jahr && ueberweisung
+      ? [{ name: 'Erste Zahlung', wert: 'Innerhalb von 14 Tagen' }, { name: 'Zahlungsart', wert: 'Überweisung, die Bankdaten bekommst du im nächsten Schritt' }]
+      : [{ name: 'Erste Zahlung', wert: 'Heute' }, { name: 'Zahlungsart', wert: 'Wählst du im nächsten Schritt' }]),
   ];
   if (gruender) zeilen.splice(2, 0, { name: 'Gründerpreis', wert: 'Gilt für die ganze Laufzeit deines Abos' });
   return { plan, intervall: i, gruender, cent, zeilen };
@@ -275,7 +276,7 @@ export const sofortText = (plan) => `Ich möchte, dass Saldwell ${TARIFE[plan]?.
 
 /**
  * Formular der Bestellübersicht prüfen. Liefert { fehler: { feld: text } } oder { koerper } für POST /api/abo/checkout.
- * @param {{ plan: string, intervall: string, kaeufer: 'verbraucher'|'unternehmer'|'', agb: boolean, sofort: boolean }} f
+ * @param {{ plan: string, intervall: string, kaeufer: 'verbraucher'|'unternehmer'|'', agb: boolean, sofort: boolean, ueberweisung?: boolean }} f
  */
 export function bestellung(f) {
   const fehler = {};
@@ -290,6 +291,8 @@ export function bestellung(f) {
       // Sofort-Beginn betrifft nur Verbraucher (Widerrufsrecht); Unternehmer starten ohnehin sofort
       sofortBeginn: unternehmer ? false : f.sofort === true,
       agb: true,
+      // Überweisung gibt es nur beim Jahresabo (server/abo/index.js)
+      ...(intervallVon(f.intervall) === 'jahr' && f.ueberweisung === true ? { ueberweisung: true } : {}),
     },
   };
 }
@@ -309,6 +312,8 @@ export const FEHLER = Object.freeze({
   terms_required: 'Bitte stimm den Nutzungsbedingungen zu.',
   already_subscribed: 'Du hast schon ein Abo. Den Tarif wechselst du unter „Abo verwalten“.',
   stripe_error: 'Die Zahlung ist gerade nicht erreichbar. Versuch es bitte in ein paar Minuten noch einmal.',
+  transfer_yearly_only: 'Per Überweisung zahlen geht nur beim Jahresabo.',
+  address_required: 'Für die Überweisung brauchen wir die Anschrift deiner Firma. Trag sie bitte in den Einstellungen ein.',
   rate_limited: 'Zu viele Versuche. Warte bitte ein paar Minuten und versuch es dann noch einmal.',
   network: 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.',
 });
