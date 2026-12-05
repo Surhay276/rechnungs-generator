@@ -53,6 +53,7 @@ Nur Namen und Bedeutung. Echte Werte stehen ausschließlich in hPanel, nie im Re
 | `PORT` | Port, auf dem der Server lauscht. Setzt Hostinger in der Regel selbst; nur eintragen, wenn die App sonst nicht erreichbar ist |
 | `HOST` | Adresse zum Lauschen. Leer lassen: in Produktion gilt `0.0.0.0` |
 | `APP_ORIGIN` | Öffentliche Adresse der App, z. B. `https://test.saldwell.com`. **Pflicht für das Konto**: daraus entstehen die Links in den E-Mails, und die CSRF-Prüfung vergleicht damit |
+| `WEITERLEITUNG_HOSTS` | Optional. Zweitdomains, die dauerhaft (301, bei POST 308) auf `APP_ORIGIN` weiterleiten, Pfad und Abfrage bleiben. Ohne Angabe: `app.saldwell.de,www.app.saldwell.de`. Leer gesetzt schaltet die Weiterleitung ab |
 | `DB_HOST` | immer `127.0.0.1` |
 | `DB_PORT` | `3306` |
 | `DB_USER` | Datenbank-Benutzer der jeweiligen Umgebung |
@@ -122,7 +123,8 @@ Ziel: Rechnungen gibt es nur noch mit Konto. Heute laufen Konten nur auf test.sa
    Die Seite liest den localStorage von saldwell.com (dieselbe Herkunft wie die alte App). Liegen dort Rechnungen, Kunden oder Firmendaten, bietet sie „Sicherung herunterladen“ an: dieselbe JSON-Datei wie Einstellungen, Sicherung in der alten App (samt PDF-Originalen aus der IndexedDB; über 20 MB zwei Dateien, eine fürs Konto ohne Originale). Danach führt sie zur Registrierung, und im Konto liest Einstellungen, Daten mitbringen die Datei ein. Ohne Daten leitet sie direkt zur Registrierung weiter. Die Daten im Browser löscht sie nicht.
    Achtung: Free darf höchstens 100 Rechnungen importieren (`importRechnungen` in `server/daten/grenze.js`). Wer mehr hat, bekommt 402. Vor dem Umzug entscheiden, ob die Grenze für Umzügler höher sein soll.
 7. **Website-CTAs** auf saldwell.com (Website-Branch): alle Links „App öffnen“, „Kostenlos starten“ und Ähnliches auf `https://app.saldwell.com/konto/registrieren.html` bzw. `/konto/anmelden.html` umstellen, Texte von „ohne Anmeldung“ auf „kostenloses Konto“ ändern. Die Upgrade-Links des Servers zeigen seit Phase H auf die Seite „Tarif und Abo“ im Konto (`/konto/abo.html?plan=…`, `UPGRADE_URL` in `server/plus/tarif.js`).
-8. **Prüfen**: `https://app.saldwell.com/` ohne Sitzung führt zur Anmeldung, `robots.txt` erlaubt Indexierung, Registrierung mit Bestätigungsmail, Umzug mit einer echten Sicherung aus saldwell.com/app/.
+8. **Deutsche Adresse `app.saldwell.de`**: in hPanel als Parked Domain an der Website `app.saldwell.com` (legt den DNS-Eintrag in der Zone von saldwell.de an), SSL für `app.saldwell.de` installieren. Der Server leitet sie per 301 auf `APP_ORIGIN` weiter (`server/lib/zweitdomain.js`). Warum kein echter Alias: Sitzungs-Cookie, CSRF-Prüfung, Links in E-Mails und der Rücksprung aus Stripe hängen an einer Herkunft, auf einer zweiten Domain wäre man nach jedem Mail-Link abgemeldet. Links der Website zeigen deshalb direkt auf `app.saldwell.com`, auch auf saldwell.de.
+9. **Prüfen**: `https://app.saldwell.com/` ohne Sitzung führt zur Anmeldung, `robots.txt` erlaubt Indexierung, Registrierung mit Bestätigungsmail, Umzug mit einer echten Sicherung aus saldwell.com/app/.
 
 ### Tarife
 
