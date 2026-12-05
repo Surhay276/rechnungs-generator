@@ -8,6 +8,8 @@ import {
 } from './team-logik.js';
 import { tippsAktivieren, infoKnopf } from './rechnungen-tipp.js';
 
+import { einblendenFolge } from './bewegung.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -141,8 +143,10 @@ function initiale(email) {
   return z.toLocaleUpperCase('de-DE');
 }
 
+// Rollen-Chip: ruhig, nur der Inhaber in Teal, Steuerberater mit Rahmen (Baustein .k-chip aus konto.css)
+const ROLLEN_CHIP = { owner: ' k-chip--marke', accountant: ' k-chip--rahmen' };
 function rollenChip(rolle) {
-  return el('span', { klasse: `t-rolle-chip t-rolle-chip--${rolle}` }, [
+  return el('span', { klasse: `k-chip k-chip--ohne-punkt${ROLLEN_CHIP[rolle] ?? ''}` }, [
     el('span', { text: rollenName(rolle) }),
   ]);
 }
@@ -188,13 +192,22 @@ function zeigeTeam() {
   const r = rechte(zustand.rolle);
   $('personen-laden').hidden = true;
   $('plan').hidden = true;
-  $('personen-fehler').hidden = true;
+  versteckeFehler($('personen-fehler'));
   $('grenzen').hidden = false;
-  $('grenze-nutzer').textContent = grenzeText(t.grenzen.nutzer, 'nutzer');
-  $('grenze-steuerberater').textContent = grenzeText(t.grenzen.steuerberater, 'steuerberater');
+  // Die Einheit steht schon im Titel darüber („Personen“, „Steuerberater“): hier nur die Zahl
+  const zahl = (g) => `${g.belegt} von ${g.max}`;
+  $('grenze-nutzer').textContent = zahl(t.grenzen.nutzer);
+  $('grenze-nutzer').setAttribute('aria-label', grenzeText(t.grenzen.nutzer, 'nutzer'));
+  $('grenze-steuerberater').textContent = zahl(t.grenzen.steuerberater);
+  $('grenze-steuerberater').setAttribute('aria-label', grenzeText(t.grenzen.steuerberater, 'steuerberater'));
+  const ersteMal = !$('mitglieder').children.length;
   $('mitglieder').replaceChildren(...t.mitglieder.map(mitgliedZeile));
+  if (ersteMal) einblendenFolge($('mitglieder'));
   $('einladen').hidden = !r.verwalten;
-  $('einladungen-karte').hidden = !r.verwalten || t.einladungen.length === 0;
+  // Allein in der Firma: Leerzustand mit einem klaren nächsten Schritt
+  const allein = t.mitglieder.length <= 1 && t.einladungen.length === 0;
+  $('einladungen-karte').hidden = !r.verwalten || (t.einladungen.length === 0 && !allein);
+  $('einladungen-leer').hidden = !allein;
   $('einladungen').replaceChildren(...t.einladungen.map(einladungZeile));
   $('verlassen-zeile').hidden = !(r.verlassen && t.mitglieder.some((m) => m.ich));
 }
@@ -216,10 +229,10 @@ async function ladeTeam() {
     if (art === 'abgemeldet') { zurAnmeldung(); return; }
     $('personen-laden').hidden = true;
     if (art === 'plan') { zeigePlanIn('plan', err); return; }
-    $('personen-fehler').textContent = zustand.team
-      ? 'Die Liste konnte gerade nicht neu geladen werden.'
-      : 'Dein Team konnte gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
-    $('personen-fehler').hidden = false;
+    zeigeFehler($('personen-fehler'), {
+      text: freundlicherFehler(err, zustand.team ? 'Die Liste konnte gerade nicht neu geladen werden.' : 'Dein Team konnte gerade nicht geladen werden.'),
+      nochmal: ladeTeam,
+    });
   }
 }
 
@@ -231,6 +244,7 @@ function aktualisiereGrenzeImDialog() {
   $('einladen-grenze').textContent = t ? vollText(t.grenzen, gewaehlteRolle('einladen-rolle')) : '';
 }
 
+$('einladen-leer').addEventListener('click', () => $('einladen').click());
 $('einladen').addEventListener('click', () => {
   $('einladen-form').reset();
   $('einladen-email').removeAttribute('aria-invalid');
@@ -417,8 +431,7 @@ async function start() {
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     $('laden').hidden = true;
-    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    zeigeFehler($('fehler'), { text: freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'), nochmal: () => location.reload() });
     return;
   }
   if (!ich?.user) { zurAnmeldung(); return; }
@@ -426,6 +439,7 @@ async function start() {
   zustand.rolle = meineRolle(null, ich);
   $('email').textContent = ich.user.email ?? '';
   $('firma-name').textContent = ich.company?.name || 'deiner Firma';
+  nurLesenHinweisAutomatisch();
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');

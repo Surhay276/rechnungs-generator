@@ -132,7 +132,7 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
   const grenze = Number(b.grenze) || 0;
   // Kein Tarif-Hinweis für die Steuerberatung (sie bucht keinen Tarif)
   if (!nurLesen && grenze && Number(b.erstellt) >= grenze && NAECHSTER[b.plan]) {
-    liste.push({ key: 'backup', text: 'Cloud-Backup für diesen Monat voll. Neue Rechnungen bleiben im Browser.', link: 'Mehr Platz', href: 'https://saldwell.de/preise', schreibt: false });
+    liste.push({ key: 'backup', text: 'Cloud-Backup für diesen Monat voll. Neue Rechnungen bleiben im Browser.', link: 'Mehr Platz', href: 'https://saldwell.de/preise/', schreibt: false });
   }
   return liste.filter((x) => !(nurLesen && x.schreibt)).slice(0, 3);
 }

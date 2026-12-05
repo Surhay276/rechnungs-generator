@@ -222,15 +222,15 @@ test('cloud-bruecke.js: Angebote aus dem Abgleich der Rechnungen heraus, Registe
   // ?angebot= wird wie ?rechnung= aus der Adresse entfernt
   assert.match(js, /searchParams\.delete\('angebot'\)/);
   // Neue Stilversion, weil bruecke.css lange gecacht wird
-  assert.match(js, /bruecke\.css\?v=4/);
+  assert.match(js, /bruecke\.css\?v=5/);
   // Auftrag aus der Adresse (?kunde= kurz nach ?neu=angebot) geht nicht im Schutz gegen Neuladen verloren
   assert.match(js, /darfNeuLaden\(\{ auftrag \}\)/);
   assert.match(js, /const einmalig = auftrag && !auftragInAdresse\(\)/);
   assert.match(js, /raeumeAngeboteNach\(neu\)/);
   assert.match(js, /behalteAngeboteFuer\(store, registerVorher\)/);
-  // Abzeichen bzw. „Anmelden“ am Handy in der Summenleiste, nie über Eingabefeldern
-  assert.match(js, /leiste\.insertBefore\(e, knopf\)/);
-  assert.match(js, /title: 'Zur Übersicht'/);
+  // Konto-Knopf bzw. „Anmelden“ in der Kopfzeile der App, nie über Eingabefeldern oder der Summenleiste
+  assert.match(js, /function setzeInKopf\(knopf\)/);
+  assert.match(js, /querySelector\('\.topbar-actions'\)/);
 });
 
 test('bruecke-plus.js: „Zur Übersicht“ zuerst im Menü, Beschriftungen im Angebot', () => {

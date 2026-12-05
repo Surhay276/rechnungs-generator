@@ -10,6 +10,8 @@ import {
   $, el, ikon, IKON, datum, zeit, istAbgemeldet, zurAnmeldung, menue, frage, meldung, zeigeFehlerMeldung, planBlock,
   oeffneDialog, mitLadekreis, infoKnopf,
 } from './angebote-ui.js';
+import { einblendenFolge } from './bewegung.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const SEITE = ROUTEN.seiteSerien;
 let serien = [];
@@ -44,22 +46,26 @@ function verlauf(s) {
 }
 
 function eintrag(s) {
-  const jetzt = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name}: jetzt eine Rechnung erstellen`, 'data-schreibt': '' }, [ikon(IKON.jetzt), el('span', { text: 'Jetzt erstellen' })]);
-  jetzt.addEventListener('click', () => jetztErstellen(s, jetzt));
+  // Ein klarer Knopf je Serie (läuft: Bearbeiten, pausiert: Fortsetzen), der Rest im Menü
   const bearbeiten = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} bearbeiten`, 'data-schreibt': '' }, [ikon(IKON.editor), el('span', { text: 'Bearbeiten' })]);
   bearbeiten.addEventListener('click', () => oeffneBearbeiten(s));
-  const pause = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} ${s.aktiv ? 'pausieren' : 'fortsetzen'}`, 'data-schreibt': '' }, [
-    ikon(s.aktiv ? IKON.pause : IKON.weiter), el('span', { text: s.aktiv ? 'Pausieren' : 'Fortsetzen' }),
+  const fortsetzen = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} fortsetzen`, 'data-schreibt': '' }, [ikon(IKON.weiter), el('span', { text: 'Fortsetzen' })]);
+  fortsetzen.addEventListener('click', () => umschalten(s, fortsetzen));
+  const haupt = s.aktiv ? bearbeiten : fortsetzen;
+  const mehr = menue(`Mehr zu ${s.name}`, [
+    { text: 'Jetzt erstellen', ikon: IKON.jetzt, aktion: () => jetztErstellen(s, haupt), schreibt: true },
+    s.aktiv
+      ? { text: 'Pausieren', ikon: IKON.pause, aktion: () => umschalten(s, haupt), schreibt: true }
+      : { text: 'Bearbeiten', ikon: IKON.editor, aktion: () => oeffneBearbeiten(s), schreibt: true },
+    { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(s), schreibt: true },
   ]);
-  pause.addEventListener('click', () => umschalten(s, pause));
-  const mehr = menue(`Mehr zu ${s.name}`, [{ text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(s), schreibt: true }]);
-  mehr.setAttribute('data-schreibt', ''); // nur Löschen darin
+  mehr.setAttribute('data-schreibt', ''); // nur schreibende Punkte darin
 
   return el('li', { klasse: `an-eintrag an-eintrag--zeile${s.aktiv ? '' : ' ist-pausiert'}`, 'data-id': s.id }, [
     el('div', { klasse: 'an-eintrag-info' }, [
       el('div', { klasse: 'an-eintrag-kopf' }, [
         el('span', { klasse: 'an-name', text: s.name || 'Ohne Namen' }),
-        el('span', { klasse: `an-chip an-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
+        el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
       ]),
       s.kunde ? el('p', { klasse: 'an-kunde', text: s.kunde }) : null,
       el('p', { klasse: 'k-klein an-meta' }, beschreibung(s)),
@@ -67,11 +73,12 @@ function eintrag(s) {
       verlauf(s),
       s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Beim letzten Mal hat es nicht geklappt: ${s.letzterFehler}` })]) : null,
     ]),
-    el('div', { klasse: 'an-eintrag-aktionen' }, s.aktiv ? [jetzt, bearbeiten, pause, mehr] : [pause, bearbeiten, jetzt, mehr]),
+    el('div', { klasse: 'an-eintrag-aktionen' }, [haupt, mehr]),
   ]);
 }
 
 function zeige() {
+  versteckeFehler($('liste-fehler'));
   const leer = serien.length === 0;
   $('leer').hidden = !leer;
   $('liste').hidden = leer;
@@ -97,12 +104,12 @@ async function lade() {
       $('leer').hidden = true;
     } else if (err instanceof ApiFehler && err.status === 404) {
       $('leer').hidden = false;
+      $('leer-titel').textContent = 'Wiederkehrende Rechnungen kommen bald';
+      $('leer-text').textContent = 'Sobald es so weit ist, findest du sie hier.';
       $('leer-neu').hidden = true;
-      $('leer-text').textContent = 'Wiederkehrende Rechnungen kommen bald. Sobald es so weit ist, findest du sie hier.';
     } else {
-      $('leer').hidden = false;
-      $('leer-neu').hidden = true;
-      $('leer-text').textContent = 'Das konnte gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
+      $('leer').hidden = true;
+      zeigeFehler($('liste-fehler'), { text: freundlicherFehler(err, 'Deine wiederkehrenden Rechnungen konnten gerade nicht geladen werden.'), nochmal: lade });
     }
   }
 }
@@ -248,15 +255,16 @@ async function start() {
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(SEITE); return; }
     $('laden').hidden = true;
-    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    zeigeFehler($('fehler'), { text: freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'), nochmal: () => location.reload() });
     return;
   }
   if (!ich?.user) { zurAnmeldung(SEITE); return; }
   $('email').textContent = ich.user.email ?? '';
   await lade();
+  nurLesenHinweisAutomatisch();
   $('laden').hidden = true;
   $('bereich').hidden = false;
+  einblendenFolge($('liste'));
   $('inhalt').removeAttribute('aria-busy');
 }
 

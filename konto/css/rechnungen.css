@@ -4,7 +4,7 @@
 .r-raster { display: flex; flex-direction: column; gap: 16px; }
 .r-raster > .k-karte + .k-karte { margin-top: 0; }
 .r-email { min-width: 0; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text-3); }
-.r-titel { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+/* .r-titel: Baustein .k-kartentitel in konto.css */
 .r-zahl { text-align: right !important; font-variant-numeric: tabular-nums; }
 
 /* ---------- Kopf mit Summen ---------- */
@@ -44,19 +44,6 @@
 .r-suche .k-eingabe { min-height: 38px; padding: 6px 12px 6px 34px; font-size: 15px; }
 .r-suche .k-eingabe::-webkit-search-cancel-button { cursor: pointer; }
 
-/* Ladeplatzhalter der Liste: Zeilen in echter Zeilenhöhe statt eines Satzes */
-.r-skelett { display: flex; flex-direction: column; }
-.r-skelett-zeile { display: block; height: 76px; border-bottom: 1px solid var(--border); background: linear-gradient(var(--surface-2), var(--surface-2)) 0 18px / 60% 14px no-repeat, linear-gradient(var(--surface-2), var(--surface-2)) 0 42px / 35% 12px no-repeat; }
-.r-skelett-zeile:last-child { border-bottom: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .r-skelett-zeile { animation: r-puls 1.2s ease-in-out infinite; }
-}
-@keyframes r-puls { 50% { opacity: .55; } }
-@container r-liste (max-width: 719px) {
-  .r-skelett-zeile { height: 136px; }
-}
-.r-leer { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 8px 0; }
-.r-keine { padding: 8px 0; }
 
 /* Ruhiger Plan-Hinweis: nur Text und Link */
 .r-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; color: var(--text-2); }
@@ -79,7 +66,7 @@
 .r-rechnung { display: table-cell; min-width: 0; }
 .r-kunde { display: block; color: var(--text); font-weight: 550; overflow-wrap: break-word; }
 .r-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 13px; color: var(--text-3); }
-.r-nummer { font-family: var(--mono); font-size: 12px; color: var(--text-2); white-space: nowrap; } /* Nummern nie mitten im Wort trennen */
+.r-nummer { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .r-datum { font-variant-numeric: tabular-nums; }
 .r-faellig { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .r-faellig-label { display: none; }
@@ -90,25 +77,11 @@
 .r-zusatz { display: block; margin-top: 4px; font-size: 13px; color: var(--text-3); }
 .r-zusatz--pausiert { font-style: italic; }
 
-/* Status-Chip: kleiner Punkt plus Text, Farbe nur dezent */
-.r-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 9px 0 8px;
-  border-radius: 99px; background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500; white-space: nowrap;
-}
-.r-chip-punkt { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--text-3); }
-.r-chip--offen .r-chip-punkt { background: var(--text-3); }
-.r-chip--teilweise .r-chip-punkt { background: #F79009; }
-.r-chip--bezahlt { background: var(--success-soft); color: var(--success-text); }
-.r-chip--bezahlt .r-chip-punkt { background: var(--success-text); }
-.r-chip--ueberfaellig { background: var(--error-soft); color: var(--error-text); }
-.r-chip--ueberfaellig .r-chip-punkt { background: var(--error); }
-.r-chip--keiner,
-.r-chip--storniert { color: var(--text-3); }
+/* Status-Chip: Baustein .k-chip in konto.css */
 
 /* ---------- Aktionen ---------- */
 .r-aktionen-zelle { width: 1%; white-space: nowrap; }
 .r-aktionen { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.r-schnell { min-height: 34px; padding: 4px 10px; font-size: 13px; }
 .r-schnell .k-ikon { width: 15px; height: 15px; }
 .r-menue-huelle { position: relative; }
 .r-mehr {
@@ -183,7 +156,9 @@
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
   padding-top: 20px; border-top: 1px solid var(--border); transition: opacity .2s;
 }
-.r-er-felder.ist-aus { opacity: .55; }
+/* Ausgeschaltet: kein Abdunkeln per Deckkraft (fiel unter 3 : 1), sondern gedämpfte Textfarbe mit voller Lesbarkeit (WCAG AA) */
+.r-er-felder.ist-aus .k-label, .r-er-felder.ist-aus .k-haken { color: var(--text-3); }
+.r-er-felder.ist-aus .k-haken { cursor: not-allowed; }
 .r-zahl-feld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .r-zahl-eingabe { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .r-zahl-eingabe .k-eingabe { width: 76px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
@@ -306,8 +281,9 @@
 .r-verlauf-betrag, .r-verlauf-was { font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .r-verlauf-fehler { margin-left: 8px; font-weight: 500; color: var(--error-text); }
 .r-mini-knopf {
-  flex: none; min-height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
-  background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer;
+  /* Maße wie .k-knopf--klein + --zweit (konto.css) */
+  flex: none; display: inline-flex; align-items: center; min-height: var(--knopf-klein); padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text-2); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
   transition: background-color .15s, color .15s, border-color .15s;
 }
 .r-mini-knopf:hover { background: var(--surface-2); color: var(--text); }
@@ -321,12 +297,12 @@
   .r-info { width: 44px; height: 44px; margin: -12px -12px -12px -8px; }
   .r-info::after { display: none; }
   .r-schnell { min-height: 44px; }
-  .r-mehr { width: 44px; height: 44px; }
+  .r-mehr { width: 44px; height: 44px; border-color: var(--border-strong); }
   .r-filter label > span { min-height: 44px; }
   .r-suche .k-eingabe { min-height: 44px; font-size: 16px; }
   .r-menue-punkt { min-height: 44px; font-size: 15px; }
   .r-schliessen { width: 44px; height: 44px; margin: -8px -10px 0 0; }
-  .r-mini-knopf { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .r-mini-knopf { min-height: 44px; padding: 0 14px; }
   .r-option span { min-height: 44px; padding: 0 14px; }
   /* Schalter: das Label daneben ist mit antippbar, der Schalter selbst etwas größer */
   .r-schalter { width: 48px; height: 28px; }

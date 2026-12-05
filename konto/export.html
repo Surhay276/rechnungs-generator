@@ -10,9 +10,12 @@
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
   <title>Export · Saldwell</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/export.css">
   <link rel="stylesheet" href="/konto/css/navigation.css">
@@ -23,17 +26,25 @@
 <body class="k-seite k-seite--nav">
   <header class="k-kopf">
     <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
-      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
       <span class="k-marke-name">Saldwell</span>
     </a>
     <div class="k-kopf-aktionen">
       <span class="r-email" id="email"></span>
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
+        <svg class="k-ikon k-thema-mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="k-ikon k-thema-sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
     </div>
   </header>
   <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Wird geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Wird geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <div class="r-raster" id="bereiche" hidden>
       <section class="k-karte" aria-labelledby="titel">
@@ -89,12 +100,12 @@
             <div class="r-summe"><dt>Brutto</dt><dd id="v-brutto">…</dd></div>
           </dl>
           <ul class="x-warnungen" id="warnungen" hidden></ul>
-          <p class="k-text" id="vorschau-fehler" hidden></p>
+          <div id="vorschau-fehler" hidden></div>
         </section>
 
         <div class="r-plan" id="plan" hidden>
           <p id="plan-text">Der DATEV-Export geht mit Saldwell Pro.</p>
-          <a class="k-link" id="plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Pro ansehen</a>
+          <a class="k-link" id="plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Pro ansehen</a>
         </div>
 
         <div class="x-laden-zeile">
@@ -114,7 +125,7 @@
           </h2>
           <p class="k-klein" id="ein-lesen" hidden>Nur lesen</p>
         </div>
-        <p class="k-laden" id="ein-laden">Wird geladen …</p>
+        <div class="skelett skelett--liste" id="ein-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
         <form class="x-form" id="ein-form" novalidate hidden>
           <div class="x-zwei">
             <div class="k-feld">
@@ -159,27 +170,32 @@
           <p class="r-dialog-fehler" id="ein-fehler" role="alert" hidden></p>
           <div class="x-form-fuss">
             <button type="submit" class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-knopf" data-schreibt>Speichern</button>
-            <p class="k-klein" id="ein-status" aria-live="polite"></p>
+            <p class="k-klein" id="ein-status" role="status" aria-live="polite"></p>
           </div>
         </form>
-        <p class="k-text" id="ein-fehler-laden" hidden></p>
+        <div id="ein-fehler-laden" hidden></div>
       </section>
 
       <section class="k-karte" aria-labelledby="exporte-titel">
         <h2 class="r-titel" id="exporte-titel">Letzte Exporte</h2>
-        <p class="k-laden" id="exporte-laden">Wird geladen …</p>
-        <p class="k-text" id="exporte-leer" hidden>Noch kein Export.</p>
+        <div class="skelett skelett--liste" id="exporte-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
+        <div class="k-leer" id="exporte-leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+          <p class="k-leer-titel">Noch kein Export</p>
+          <p class="k-leer-text">Wähl oben den Zeitraum und lade den Export. Danach findest du ihn hier wieder.</p>
+        </div>
+        <div id="exporte-fehler" hidden></div>
         <ul class="r-verlauf-liste x-exporte" id="exporte"></ul>
       </section>
     </div>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <footer class="k-fuss">
-    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
-    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
-    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
   </footer>
 
   <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>

@@ -1,8 +1,9 @@
 /* ==========================================================================
    Einrichtung: Seite konto/willkommen.html (Präfix wk-) und Karte "Einrichtung"
    auf dem Dashboard (konto/js/einrichtung-karte.js, Präfix ei-).
-   Baut auf konto.css auf (Tokens, k-karte, k-knopf, k-feld). Bewegung nur über
-   transform und opacity, 150 bis 250 ms, nur bei prefers-reduced-motion: no-preference.
+   Baut auf konto.css und bewegung.css auf (Tokens, k-karte, k-knopf, k-feld, .skelett, .einblenden).
+   Bewegung nur über transform und opacity mit den Tokens --dauer-kurz/-mittel/-lang und --kurve-raus,
+   nur bei prefers-reduced-motion: no-preference.
    ========================================================================== */
 
 /* ---------- Seite ---------- */
@@ -159,26 +160,28 @@
 .ei-laedt .ei-text { flex: 0 1 60%; text-decoration: none; }
 .ei-laedt .ei-kreis { border-radius: 50%; }
 .ei-laedt .ei-link { pointer-events: none; }
+.wk-laden { min-height: 320px; }
 .ei-weg { opacity: 0; transform: translateY(-4px); }
 
-/* ---------- Ruhige Bewegung ---------- */
+/* ---------- Ruhige Bewegung (Tokens aus bewegung.css) ---------- */
 @keyframes wk-von-rechts { from { opacity: 0; transform: translateX(16px); } }
 @keyframes wk-von-links { from { opacity: 0; transform: translateX(-16px); } }
-@keyframes wk-haken { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes ei-puls { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: no-preference) {
-  .wk-balken-fuellung, .ei-balken-fuellung { transition: transform .25s var(--ease); }
-  .wk-schritt[data-richtung="vor"] { animation: wk-von-rechts .22s var(--ease); }
-  .wk-schritt[data-richtung="zurueck"] { animation: wk-von-links .22s var(--ease); }
-  .wk-ok { transition: opacity .15s, transform .15s var(--ease); }
-  .wk-schalter-bahn, .wk-schalter-bahn::after { transition: background-color .15s, border-color .15s, transform .18s var(--ease); }
-  .wk-chip span { transition: background-color .15s, border-color .15s, color .15s; }
-  .wk-fertig .wk-haken { animation: wk-haken .25s var(--ease) .05s both; }
-  .wk-erfolg-zeile:not([hidden]) .wk-erfolg-haken { animation: wk-haken .25s var(--ease) both; }
-  .wk-ergebnis:not([hidden]) { animation: wk-von-rechts .2s var(--ease); }
-  .ei-kreis, .ei-kreis .k-ikon { transition: opacity .15s, transform .2s var(--ease), background-color .15s, border-color .15s; }
-  .ei-karte { transition: opacity .2s, transform .2s var(--ease); }
-  .ei-laedt .ei-liste, .ei-laedt .ei-zahl, .ei-laedt .ei-ausblenden { animation: ei-puls 1.2s ease-in-out infinite; }
+  .wk-balken-fuellung, .ei-balken-fuellung { transition: transform var(--dauer-lang) var(--kurve-raus); }
+  .wk-schritt[data-richtung="vor"] { animation: wk-von-rechts var(--dauer-mittel) var(--kurve-raus); }
+  .wk-schritt[data-richtung="zurueck"] { animation: wk-von-links var(--dauer-mittel) var(--kurve-raus); }
+  .wk-ok { transition: opacity var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
+  .wk-schalter-bahn, .wk-schalter-bahn::after { transition: background-color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard), transform var(--dauer-mittel) var(--kurve-raus); }
+  .wk-chip span { transition: background-color var(--dauer-kurz) var(--kurve-standard), border-color var(--dauer-kurz) var(--kurve-standard), color var(--dauer-kurz) var(--kurve-standard); }
+  /* Erfolg: Kreis pulst kurz (bw-puls), der Haken zeichnet sich (bw-haken), wie .bestaetigt */
+  .wk-fertig:not([hidden]) .wk-haken, .wk-erfolg-zeile:not([hidden]) .wk-erfolg-haken { animation: bw-puls var(--dauer-lang) var(--kurve-raus) 60ms both; }
+  .wk-fertig:not([hidden]) .wk-haken path, .wk-erfolg-zeile:not([hidden]) .wk-erfolg-haken path {
+    stroke-dasharray: 24; stroke-dashoffset: 24; animation: bw-haken var(--dauer-lang) var(--kurve-raus) 120ms forwards;
+  }
+  .wk-ergebnis:not([hidden]) { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus); }
+  .wk-tipp:not([hidden]) { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus); }
+  .ei-kreis, .ei-kreis .k-ikon { transition: opacity var(--dauer-kurz), transform var(--dauer-mittel) var(--kurve-raus), background-color var(--dauer-kurz), border-color var(--dauer-kurz); }
+  .ei-karte { transition: opacity var(--dauer-mittel) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus); }
 }
 
 /* ---------- Kleine Bildschirme ---------- */

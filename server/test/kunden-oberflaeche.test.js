@@ -43,7 +43,7 @@ test('kunden.html: Grundgerüst, Navigation, keine Inline-Skripte, -Handler oder
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.ok(HTML.includes('<title>Kunden · Saldwell</title>'));
-  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
   assert.equal(skripte.length, 3);
   assert.ok(skripte[0][1].includes('type="module" src="/konto/js/kunden.js"'));
   assert.ok(skripte[1][1].includes('type="module" src="/konto/js/firmenwahl.js"'));
@@ -96,9 +96,11 @@ test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dia
   assert.match(CSS, /\.ku-oeffnen:focus-visible::after \{ box-shadow: var\(--ring\)/);
   assert.match(CSS, /\.ku-zeile\.ist-klickbar:hover \{ background: var\(--surface-2\); \}/);
   // Steuerberater: Name nur als Text, kein Knopf
-  assert.match(JS, /if \(nurLesen\) \{\s*nameEl = el\('span', \{ klasse: 'ku-name', text: name \}\);/);
+  assert.match(JS, /if \(nurLesen\) \{\s*nameEl = el\('span', \{ klasse: 'ku-name', text: name, title: name \}\);/);
   // Rechnung schreiben als Textlink über der Tippfläche, Adresse unverändert
   assert.match(JS, /klasse: 'k-link ku-schreiben', href: ROUTEN\.rechnungSchreiben\(k\.id\)/);
+  // WCAG 2.5.3: der Name beginnt mit dem sichtbaren Text „Rechnung schreiben“
+  assert.match(JS, /'aria-label': `Rechnung schreiben an \$\{name\}`/);
   assert.match(CSS, /\.ku-schreiben \{\s*position: relative; z-index: 1;/);
   // Löschen leise im Dialog, nur bei bestehenden Kunden, mit Rückfrage
   assert.match(HTML, /<button type="button" class="ku-loeschen" id="kunde-loeschen">/);
@@ -143,8 +145,10 @@ test('kunden.css: Präfix ku-, Tokens statt Farben, Fold 280 px, ruhige Bewegung
   assert.doesNotMatch(CSS, /#[0-9a-f]{3,8}\b/i);
   assert.match(CSS, /max-width: 360px/);
   assert.match(CSS, /prefers-reduced-motion: no-preference/);
-  assert.match(CSS, /ku-ein \.2s/);
+  // Gemeinsame Keyframes und Tokens aus bewegung.css, keine eigenen
+  assert.match(CSS, /\.ku-zeile\.ist-ein \{ animation: bw-einblenden var\(--dauer-mittel\) var\(--kurve-raus\) both;/);
   assert.match(CSS, /var\(--ku-i, 0\) \* 40ms/);
+  assert.doesNotMatch(CSS, /@keyframes/);
 });
 
 test('cloud-bruecke.js: ?kunde= legt eine Rechnung für den Kunden an und verschwindet aus der Adresse', () => {
@@ -256,11 +260,11 @@ test('saeubere und kundeZuBody: neu ohne Version, bestehend mit Version, unbekan
 });
 
 test('Grenze und Fehlertexte: ruhig, Link auf die Preise, nichts geht verloren', () => {
-  const g = grenzeHinweis({ status: 402, daten: { grenze: 200, upgradeUrl: 'https://saldwell.de/preise' } });
+  const g = grenzeHinweis({ status: 402, daten: { grenze: 200, upgradeUrl: 'https://saldwell.de/preise/' } });
   assert.match(g.text, /200 Kunden/);
   assert.match(g.text, /bleiben/);
-  assert.equal(g.url, 'https://saldwell.de/preise');
-  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: 'javascript:alert(1)' } }).url, 'https://saldwell.de/preise');
+  assert.equal(g.url, 'https://saldwell.de/preise/');
+  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: 'javascript:alert(1)' } }).url, 'https://saldwell.de/preise/');
   assert.equal(grenzeHinweis({ status: 400 }), null);
   assert.match(fehlerText({ status: 0 }), /Verbindung/);
   assert.match(fehlerText({ status: 409 }), /geändert/);

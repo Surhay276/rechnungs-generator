@@ -9,7 +9,7 @@
 :root {
   --k-nav-breite: 232px;
   --k-tab-hoehe: 60px;
-  --k-kopf-hoehe: 61px; /* navigation.js misst nach */
+  --k-kopf-hoehe: 61px; /* Kopf: 36 px Aktionen + 2 x 12 px + Linie; navigation.js misst nach */
   --k-nav-dauer-kurz: var(--dauer-kurz, 120ms);
   --k-nav-dauer-mittel: var(--dauer-mittel, 200ms);
   --k-nav-kurve: var(--kurve-raus, cubic-bezier(.2, .8, .2, 1));
@@ -43,7 +43,8 @@
 /* ---------- Konto unten: E-Mail und Abmelden ---------- */
 .k-nav-konto { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
 .k-nav-email { padding: 0 12px; font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-nav-email:empty { display: none; }
+/* Zeile ist schon vor dem Laden da (leer), sonst schiebt die E-Mail Abmelden nach oben */
+.k-nav-email { min-height: 20px; }
 .k-nav-abmelden {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 12px;
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer;
@@ -54,18 +55,30 @@
 .k-nav-abmelden:focus-visible { outline: none; box-shadow: var(--ring); }
 .k-nav-abmelden[aria-busy="true"] { cursor: progress; opacity: .7; }
 
+/* Hell/Dunkel im Blatt „Mehr“: nur, wenn der Knopf im Kopf fehlt (sehr schmal, siehe unten) */
+.k-nav-thema { display: none; }
+.k-nav-thema .k-thema-sonne, .k-nav-thema .k-nav-thema-hell { display: none; }
+:root[data-theme="dark"] .k-nav-thema .k-thema-mond, :root[data-theme="dark"] .k-nav-thema .k-nav-thema-dunkel { display: none; }
+:root[data-theme="dark"] .k-nav-thema .k-thema-sonne, :root[data-theme="dark"] .k-nav-thema .k-nav-thema-hell { display: inline; }
+
 /* Platz für die Sicherung (füllt die Übersicht) */
 .k-nav-backup { min-width: 0; }
 
 /* ---------- Kopf: E-Mail und alte Rücksprünge stecken jetzt in der Navigation ---------- */
 .k-seite--nav .k-kopf-aktionen > #email { display: none; }
-/* Ruhiger Seitenaufbau: der Kopf hat schon die Höhe der Firmenwahl, bevor sie geladen ist,
-   und der Inhalt füllt mindestens den Bildschirm, damit die Fußzeile nicht hinter nachladenden Listen herspringt */
-.k-seite--nav .k-kopf-aktionen { min-height: 36px; }
-.k-seite--nav .k-haupt { min-height: calc(100vh - var(--k-kopf-hoehe)); min-height: calc(100dvh - var(--k-kopf-hoehe)); }
+.k-seite--nav .k-kopf-aktionen { min-height: 36px; flex: 1 1 auto; justify-content: flex-end; }
+/* Kopf von Anfang an so hoch wie mit Firmenwahl und Modus-Knopf, Aktionen stehen rechts fest (kein Springen beim Laden) */
 @media (pointer: coarse), (max-width: 899.98px) {
+  :root { --k-kopf-hoehe: 69px; }
   .k-seite--nav .k-kopf-aktionen { min-height: 44px; }
 }
+/* Unter 420 px nur das Zeichen ohne Namen, damit die Firmenwahl Platz hat. Steht hier (nicht in
+   firmenwahl.css, das erst nachgeladen wird), damit der Name schon im ersten Bild fehlt. */
+@media (max-width: 419.98px) {
+  .k-seite--nav .k-marke-name { display: none; }
+}
+/* Fußzeile beginnt unter dem sichtbaren Bereich: wächst der Inhalt nach dem Laden, springt nichts */
+.k-seite--nav .k-haupt { min-height: calc(100dvh - var(--k-kopf-hoehe)); }
 
 /* ---------- Desktop: Seitenleiste ---------- */
 @media (min-width: 900px) {
@@ -90,6 +103,8 @@
   .k-seite--nav { padding-bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom)); }
   /* Platz, damit der runde Knopf nichts am Seitenende verdeckt */
   .k-seite--nav .k-fuss { padding-bottom: 84px; }
+  /* Fokus und Sprungziele nie unter Tab-Leiste und rundem Knopf (WCAG 2.4.11): beim Scrollen frei halten */
+  html:has(.k-seite--nav) { scroll-padding-bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom) + 88px); }
   .k-nav-leiste { display: none; }
 
   .k-nav-tabs {
@@ -185,6 +200,9 @@
 
 /* ---------- Sehr schmal (Galaxy Fold zugeklappt, 280 px) ---------- */
 @media (max-width: 360px) {
+  /* Modus-Knopf wandert vom Kopf ins Blatt „Mehr“, damit Marke und Firmenwahl Platz haben */
+  .k-seite--nav .k-kopf-thema { display: none; }
+  .k-nav-blatt .k-nav-thema { display: flex; }
   .k-nav-tab { font-size: 11px; padding-inline: 0; }
   .k-nav-tab .k-ikon { padding: 3px 10px; }
   .k-nav-fab { right: 12px; width: 52px; height: 52px; }

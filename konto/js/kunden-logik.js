@@ -20,7 +20,7 @@ export const ROUTEN = Object.freeze({
   importieren: '/konto/#umzug-karte',
 });
 
-export const PREISE_URL = 'https://saldwell.de/preise';
+export const PREISE_URL = 'https://saldwell.de/preise/';
 // Wie CLIENT_ID_MUSTER in server/daten/spalten.js
 export const ID_MUSTER = /^[A-Za-z0-9_-]{1,64}$/;
 // Längen wie im Server (kundenSpalten) und im Editor

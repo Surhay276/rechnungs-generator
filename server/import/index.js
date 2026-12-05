@@ -23,7 +23,7 @@ export const LIMIT_CSV = 5 * MB;
 const VORSCHAU_KUNDEN = 20;
 const CSV_TYPEN = ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel', 'text/comma-separated-values', 'application/octet-stream'];
 
-const UPGRADE_URL = 'https://saldwell.de/preise';
+const UPGRADE_URL = 'https://saldwell.de/preise/';
 const TARIF_NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' };
 
 /** 402 bei überschrittener Grenze, mit Hinweis auf den nächsten Tarif (wie in daten/index.js). */

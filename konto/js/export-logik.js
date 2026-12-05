@@ -200,7 +200,8 @@ export function mapExporte(antwort) {
     bis: text(x?.bis ?? x?.periodTo ?? x?.period_to).slice(0, 10),
     anzahl: Math.max(0, ganz(x?.anzahl ?? x?.invoiceCount ?? x?.invoice_count)),
     zeit: text(x?.zeit ?? x?.erstelltAm ?? x?.createdAt ?? x?.created_at),
-    wer: text(x?.wer ?? x?.email ?? x?.erstelltVon ?? ''),
+    // erstelltVon kommt vom Server als { id, email }; nie das Objekt selbst anzeigen
+    wer: text(x?.wer ?? x?.email ?? x?.erstelltVon?.email ?? (typeof x?.erstelltVon === 'string' ? x.erstelltVon : '')),
   })).sort((a, b) => b.zeit.localeCompare(a.zeit));
 }
 

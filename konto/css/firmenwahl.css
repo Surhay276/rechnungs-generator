@@ -11,7 +11,9 @@
 .k-fw-knopf:hover, .k-fw-knopf[aria-expanded="true"] { background: var(--surface-2); }
 .k-fw-knopf .k-ikon { width: 16px; height: 16px; }
 .k-fw-symbol { color: var(--text-3); }
-.k-fw-name { min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-fw-knopf { min-width: 0; }
+/* Name mit Ellipse, aber nie ganz weg (Mindestbreite), damit klar bleibt, welche Firma aktiv ist */
+.k-fw-name { flex: 0 1 auto; min-width: 3.5em; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-fw-pfeil { color: var(--text-3); transition: rotate .15s var(--ease); }
 .k-fw-knopf[aria-expanded="true"] .k-fw-pfeil { rotate: 180deg; }
 .k-fw-lesen {
@@ -59,6 +61,10 @@
 .k-fw-plan { font-size: 14px; color: var(--text-2); }
 
 /* Kopf mit Firmenwahl: auf schmalen Bildschirmen Platz schaffen */
+@media (pointer: coarse), (max-width: 640px) {
+  /* gleiche Höhe wie der Modus-Knopf daneben (44 px zum Antippen) */
+  .k-fw-knopf { min-height: 44px; }
+}
 @media (max-width: 760px) {
   .mit-firmenwahl .k-kopf-aktionen > [id="email"] { display: none; }
 }
@@ -66,10 +72,12 @@
   /* Das Logo führt auch zur Übersicht */
   .mit-firmenwahl .k-kopf-aktionen > a[href="/konto/"] { display: none; }
   .k-fw-menue { position: fixed; left: 12px; right: 12px; top: var(--fw-oben, 64px); width: auto; min-width: 0; max-width: none; }
-  .k-fw-name { max-width: 16ch; }
+}
+@media (max-width: 419.98px) {
+  /* Nur das Zeichen ohne Namen, sonst überdeckt die Firmenwahl „Saldwell“ (Seiten mit Navigation: navigation.css) */
+  .mit-firmenwahl .k-marke-name { display: none; }
 }
 @media (max-width: 360px) {
-  .mit-firmenwahl .k-marke-name { display: none; }
   .k-fw-symbol { display: none; }
   .k-fw-knopf { gap: 6px; padding: 4px 6px 4px 8px; }
   .k-fw-form { padding: 20px 16px; }

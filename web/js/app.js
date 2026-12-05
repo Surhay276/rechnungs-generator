@@ -6,21 +6,22 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=37';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=37';
+} from '../../shared/invoice.js?v=38';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=38';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=37';
-import { renderPreview, setupZoom } from './preview.js?v=37';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=37';
-import { saveOriginal } from './originals.js?v=37';
-import { initSettingsPanel } from './settings-panel.js?v=37';
-import { initArchivePanel } from './archive-panel.js?v=37';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=37';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=37';
-import { attachAddressLookup, locatePlace } from './address.js?v=37';
-import { fetchRate } from '../../shared/fx.js?v=37';
-import { initStart } from './start.js?v=37';
+} from './store.js?v=38';
+import { renderPreview, setupZoom } from './preview.js?v=38';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=38';
+import { saveOriginal } from './originals.js?v=38';
+import { initSettingsPanel } from './settings-panel.js?v=38';
+import { initArchivePanel } from './archive-panel.js?v=38';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=38';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=38';
+import { attachAddressLookup, locatePlace } from './address.js?v=38';
+import { fetchRate } from '../../shared/fx.js?v=38';
+import { initStart } from './start.js?v=38';
+import './barrierefrei.js?v=38'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -859,6 +860,8 @@ function renderSaveState(saved) {
   }
   if (saved === false) { $('#save-state').textContent = 'Speichern nicht möglich: Speicher voll (Logo zu groß?)'; return; }
   $('#save-state').textContent = saved ? `Entwurf · gespeichert um ${timeFmt.format(new Date())}` : 'Entwurf · wird automatisch gespeichert';
+  // Kurzer Puls als Bestätigung (CSS „Micro-Animationen“, bei reduzierter Bewegung aus)
+  if (saved) { const s = $('#save-state'); s.classList.remove('is-saved'); void s.offsetWidth; s.classList.add('is-saved'); }
 }
 
 function update() {

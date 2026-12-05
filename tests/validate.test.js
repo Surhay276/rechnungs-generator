@@ -240,3 +240,24 @@ test('E-Rechnung verlangt zusätzlich E-Mail, Telefon und IBAN', () => {
   settings.company.phone = '';
   assert.deepEqual(fields(validateXRechnungFields(inv, settings, ctx)).sort(), ['company.phone', 'customer.email']);
 });
+
+test('Reverse-Charge an Kunden in einem anderen EU-Land: eigene USt-IdNr. Pflicht (§ 14a Abs. 1 UStG)', () => {
+  const s = sampleSettings();
+  s.company.vatId = '';
+  const inv = sampleInvoice();
+  inv.items.forEach((i) => { i.taxType = 'AE'; });
+  Object.assign(inv.customer, { country: 'AT', zip: '1010', city: 'Wien', vatId: 'ATU12345678' });
+  assert.ok(errorsOf(inv, s).includes('company.vatId'));
+  const meldung = validateInvoiceFields(inv, s, ctx).find((e) => e.field === 'company.vatId').message;
+  assert.match(meldung, /§ 14a Abs\. 1 UStG/);
+  assert.doesNotMatch(meldung, /[–—]/);
+  s.company.vatId = 'DE136695976';
+  assert.deepEqual(errorsOf(inv, s), []);
+  // Inland (§ 13b, z. B. Bauleistung): eigene USt-IdNr. nicht nötig
+  const inland = sampleInvoice();
+  inland.items.forEach((i) => { i.taxType = 'AE'; });
+  inland.customer.vatId = 'DE136695976';
+  const ohne = sampleSettings();
+  ohne.company.vatId = '';
+  assert.ok(!errorsOf(inland, ohne).includes('company.vatId'));
+});

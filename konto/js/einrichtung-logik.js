@@ -222,7 +222,7 @@ export function uebernahmeText({ rechnungen = 0, kunden = 0, einstellungen = fal
   return 'Nichts Neues zu übernehmen';
 }
 
-const PREISE_URL = 'https://saldwell.de/preise';
+const PREISE_URL = 'https://saldwell.de/preise/';
 
 /**
  * Ruhiger Hinweis, wenn etwas im Browser geblieben ist (Grenze erreicht oder Verbindung weg).

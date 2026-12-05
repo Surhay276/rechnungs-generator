@@ -53,7 +53,9 @@ test('navigation.js: jedes Ziel gibt es unter konto/, Neue Rechnung führt in de
     assert.ok(existsSync(join(KONTO, datei)), `${h} fehlt`);
   }
   // Neue Rechnung: direkter Weg in einen frischen Entwurf (web/js/start.js wertet ?neu= aus)
-  for (const h of hrefs.filter((x) => !x.startsWith('/konto/'))) assert.equal(h, '/?neu=rechnung');
+  // außerhalb von /konto/ nur der Editor und der Sprunglink „Zum Inhalt“
+  for (const h of hrefs.filter((x) => !x.startsWith('/konto/') && x !== '#inhalt')) assert.equal(h, '/?neu=rechnung');
+  assert.match(NAV_JS, /klasse: 'k-sprunglink', href: '#inhalt', text: 'Zum Inhalt'/);
   // beide Wege zur neuen Rechnung sind schreibend markiert
   assert.equal(anzahl(NAV_JS, "href: '/?neu=rechnung', 'data-schreibt': true"), 1);
   assert.match(NAV_JS, /'aria-label': 'Neue Rechnung'[^\n]*'data-schreibt': true/);

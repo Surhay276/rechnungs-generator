@@ -1,13 +1,15 @@
 /* ==========================================================================
    Saldwell Konto: gemeinsames Stylesheet für alle Seiten unter /konto/.
    Tokens wie in der Gratis-App (web/css/style.css): Teal, Inter, gleiche Radien.
-   Hell ist Standard, dunkel folgt dem System (prefers-color-scheme).
-   Erzwingen geht mit <html data-theme="light"> bzw. <html data-theme="dark">.
+   Hell ist Standard wie in der App. konto/js/thema.js setzt <html data-theme="light|dark">
+   aus localStorage 'rechnungen:theme' (gleicher Schlüssel wie die App), bevor die Stylesheets laden.
+   Nur ohne data-theme (Skript blockiert) folgt dunkel dem System (prefers-color-scheme).
 
    Klassen zum Mitbenutzen (z. B. für konto/index.html):
    Seitengerüst
      body.k-seite              Grundlayout: Kopf, Inhalt, Fuß untereinander
-     .k-kopf                   Kopfzeile; darin a.k-marke > span.k-marke-zeichen (SVG) + span.k-marke-name ("Saldwell")
+     .k-kopf                   Kopfzeile; darin a.k-marke > span.k-marke-zeichen (svg.k-logo: Saldwell-Zeichen) + span.k-marke-name
+     .k-thema-knopf            Knopf hell/dunkel ([data-thema-knopf], verbunden von thema.js)
      .k-kopf-aktionen          rechter Bereich im Kopf (Knöpfe/Links)
      main.k-haupt              zentrierter Inhalt (schmal, für Formulare)
      main.k-haupt.k-haupt--breit  breiter Inhalt (Übersicht, bis 960 px)
@@ -23,6 +25,10 @@
      .k-raster                 Raster mit automatischen Spalten (min. 240 px)
      .k-liste                  ruhige Liste ohne Punkte, Einträge mit Trennlinie
      .k-marke-plan             kleines Etikett (z. B. "Free")
+     .k-chip (+ Variante)      Status-Chip mit Punkt: --offen, --entwurf, --bezahlt, --teilweise, --ueberfaellig,
+                               --gesendet, --angenommen, --aktiv, --pausiert, --abgelehnt, --abgelaufen,
+                               --umgewandelt (Haken), --marke (Teal), --rahmen (nur Rahmen); --ohne-punkt ohne Punkt
+     .k-kartentitel            Titel einer Karte (17 px, 600); H1 der Seite ist .k-titel (24 px, 700)
    Formulare
      form.k-formular           Felder untereinander mit Abstand
      .k-feld                   Feld-Gruppe: label.k-label + input.k-eingabe + p.k-feld-hinweis
@@ -37,8 +43,10 @@
      .k-knopf--geist           ruhiger Knopf ohne Rahmen
      .k-knopf--gefahr          roter Knopf (Löschen o. ä.)
      .k-knopf--block           volle Breite
-     .k-knopf--klein           kleiner Knopf
+     .k-knopf--klein           kleiner Knopf (36 px, auf Touch 44 px)
      .k-aktionen               Knopfreihe (bricht auf dem Handy um)
+                               Maße für alle Knöpfe: Standard und Zweit gleich hoch (--knopf-hoehe: 44 px,
+                               ab 1024 px mit Maus 40 px), 14 px, Gewicht 600; klein 36 px (Touch 44 px)
      .k-link                   Textlink; .k-links = Zeile mit Links (zentriert)
    Meldungen (role="status"/"alert", aria-live)
      .k-hinweis                neutrale Info-Box (grau, Symbol in Teal)
@@ -46,6 +54,10 @@
      .k-fehler                 Fehler (Rot)
      .k-erfolg                 Erfolg (grau, Symbol in Grün)
      .k-laden                  Ladezeile mit Kreis
+   Zustände der Arbeitsseiten (JS dazu: konto/js/zustaende.js, Animationen: bewegung.css)
+     .k-leer                   Leerzustand: span.k-leer-zeichen (Icon) + p.k-leer-titel (+ p.k-leer-text) + ein Knopf
+     .k-fehlerbox              Fehler mit Knopf „Nochmal versuchen“ (rot, role="alert")
+     .k-seiten-skelett         Platzhalter beim Laden der Seite: zwei Karten mit .skelett-Zeilen
    Hilfen
      .k-nur-sr                 nur für Screenreader sichtbar
      [hidden]                  bleibt immer verborgen
@@ -56,6 +68,21 @@
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
 :root {
+  /* Eine Teal-Skala (Untitled UI) für App und Konto. Primär in hell ist Teal 700, in dunkel Teal 400. */
+  --teal-25: #F6FEFC;
+  --teal-50: #F0FDF9;
+  --teal-100: #CCFBEF;
+  --teal-200: #99F6E0;
+  --teal-300: #5FE9D0;
+  --teal-400: #2ED3B7;
+  --teal-500: #15B79E;
+  --teal-600: #0E9384;
+  --teal-700: #107569;
+  --teal-800: #125D56;
+  --teal-900: #134E48;
+  /* Knopfhöhen: Standard 44 px (Touch, schmale Fenster), ab 1024 px mit Maus 40 px; klein 36 px */
+  --knopf-hoehe: 44px;
+  --knopf-klein: 36px;
   --bg: #F9FAFB;
   --surface: #FFFFFF;
   --surface-2: #F2F4F7;
@@ -65,12 +92,17 @@
   --text: #101828;
   --text-2: #344054;
   --text-3: #667085;
-  --primary: #107569; /* Teal 700: weiße Schrift erreicht 5,3 : 1 (WCAG AA) */
-  --primary-hover: #125D56;
-  --primary-soft: #F0FDF9;
-  --primary-soft-2: #CCFBEF;
+  --primary: var(--teal-700); /* weiße Schrift erreicht 5,3 : 1 (WCAG AA) */
+  --primary-hover: var(--teal-800);
+  --primary-soft: var(--teal-50);
+  --primary-soft-2: var(--teal-100);
   --on-primary: #FFFFFF;
-  --ring: 0 0 0 4px #CCFBEF;
+  /* Fokus-Ring: innen Fläche, außen Teal, gut sichtbar auf jedem Grund (WCAG 2.4.7) */
+  --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
+  --ring-weich: 0 0 0 4px var(--teal-100);
+  /* Logo: Markenfarbe aus den Saldwell-Markendateien (saldwell.com), bewusst nur hier, nie für Bedienelemente */
+  --logo-grund: #0F6E63;
+  --logo-balken: #FFFFFF;
   --error: #D92D20;
   --error-text: #B42318;
   --error-soft: #FEF3F2;
@@ -108,12 +140,14 @@
     --text: #F4F4F5;
     --text-2: #D4D4D8;
     --text-3: #A1A1AA;
-    --primary: #2ED3B7;
-    --primary-hover: #5FE9D0;
+    --primary: var(--teal-400);
+    --primary-hover: var(--teal-300);
     --primary-soft: rgb(46 211 183 / .1);
     --primary-soft-2: rgb(46 211 183 / .22);
     --on-primary: #06201C;
-    --ring: 0 0 0 4px rgb(46 211 183 / .25);
+    --ring-weich: 0 0 0 4px rgb(46 211 183 / .25);
+    --logo-grund: #3CC4A8;
+    --logo-balken: #06201C;
     --error: #F97066;
     --error-text: #FDA29B;
     --error-soft: rgb(240 68 56 / .1);
@@ -140,12 +174,14 @@
   --text: #F4F4F5;
   --text-2: #D4D4D8;
   --text-3: #A1A1AA;
-  --primary: #2ED3B7;
-  --primary-hover: #5FE9D0;
+  --primary: var(--teal-400);
+  --primary-hover: var(--teal-300);
   --primary-soft: rgb(46 211 183 / .1);
   --primary-soft-2: rgb(46 211 183 / .22);
   --on-primary: #06201C;
-  --ring: 0 0 0 4px rgb(46 211 183 / .25);
+  --ring-weich: 0 0 0 4px rgb(46 211 183 / .25);
+  --logo-grund: #3CC4A8;
+  --logo-balken: #06201C;
   --error: #F97066;
   --error-text: #FDA29B;
   --error-soft: rgb(240 68 56 / .1);
@@ -162,6 +198,7 @@
   color-scheme: dark;
 }
 @media (pointer: coarse), (max-width: 899.98px) { :root { --tap: 44px; } }
+@media (min-width: 1024px) and (pointer: fine) { :root { --knopf-hoehe: 40px; } }
 
 /* ---------- Basis ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -176,6 +213,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: none; box-shadow: var(--ring); }
 /* Überschriften, die per Skript den Fokus bekommen (Ansichtswechsel), ohne Ring */
 [tabindex="-1"]:focus { outline: none; box-shadow: none; }
+/* Sprunglink „Zum Inhalt“ (navigation.js): erst beim ersten Tab sichtbar, wie in der App */
+.k-sprunglink {
+  position: fixed; z-index: 100; top: 12px; left: 12px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+  box-shadow: var(--shadow-sm); translate: 0 calc(-100% - 24px);
+}
+.k-sprunglink:focus-visible { translate: 0 0; outline: none; box-shadow: var(--ring), var(--shadow-sm); }
+#inhalt[tabindex="-1"]:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) { .k-sprunglink { transition: translate var(--dauer-kurz, .15s) var(--kurve-raus, ease-out); } }
 .k-nur-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .k-ikon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -188,8 +234,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .k-marke { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--text); text-decoration: none; border-radius: var(--radius-md); }
 .k-marke:focus-visible { box-shadow: var(--ring); }
-.k-marke-zeichen { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary); }
-.k-marke-zeichen .k-ikon { width: 20px; height: 20px; }
+/* Saldwell-Zeichen wie auf saldwell.com (assets/brand/saldwell-mark-light/-dark.svg) */
+.k-marke-zeichen { display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
+.k-logo { display: block; width: 100%; height: 100%; }
+.k-logo-grund { fill: var(--logo-grund); transition: fill var(--dauer-mittel, .2s); }
+.k-logo-balken { fill: var(--logo-balken); transition: fill var(--dauer-mittel, .2s); }
+.k-logo-balken--2 { opacity: .72; }
 .k-marke-name { font-size: 17px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; }
 .k-kopf-aktionen { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
@@ -200,8 +250,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 16px var(--rand); padding-bottom: max(16px, env(safe-area-inset-bottom));
   font-size: 13px; color: var(--text-3);
 }
-.k-fuss a { color: inherit; }
+.k-fuss a { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; color: inherit; }
 .k-fuss a:hover { color: var(--text); }
+
+/* Textlinks außerhalb von Fließtext (Fußzeile, „Passwort vergessen?“, „Alle ansehen“ in Kartenköpfen):
+   unsichtbare Trefferfläche um den Link, mindestens 24 px, auf Touch 44 px. Verschiebt kein Layout.
+   inset in % bezieht sich auf den Link selbst (position: relative): 50% - Ziel/2 = halber Überstand. */
+.k-fuss a, .k-label-zeile .k-link, .u-kopfzeile .k-link { --k-ziel: 24px; position: relative; }
+.k-fuss a::after, .k-label-zeile .k-link::after, .u-kopfzeile .k-link::after {
+  content: ""; position: absolute;
+  inset: min(0px, calc(50% - var(--k-ziel) / 2)) min(0px, calc(50% - var(--k-ziel) / 2));
+}
 
 /* ---------- Karten und Texte ---------- */
 .k-karte {
@@ -211,9 +270,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-karte--erfolg { align-items: center; text-align: center; }
 .k-karte--erfolg .k-aktionen { justify-content: center; }
 .k-karte + .k-karte { margin-top: 16px; }
-.k-haupt > .k-links { margin-top: 20px; }
+.k-haupt > .k-links { margin-top: 12px; }
 .k-kartenkopf { display: flex; flex-direction: column; gap: 6px; }
 .k-titel { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; overflow-wrap: anywhere; }
+/* Kartentitel: gemeinsamer Baustein; r-/u-/a-titel sind ältere Namen derselben Überschrift */
+.k-kartentitel, .r-titel, .u-titel, .a-titel { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
 .k-unter, .k-text { font-size: 15px; color: var(--text-3); overflow-wrap: anywhere; }
 .k-text strong, .k-unter strong { color: var(--text); font-weight: 600; }
 .k-klein { font-size: 13px; color: var(--text-3); }
@@ -232,6 +293,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-liste { list-style: none; padding: 0; display: flex; flex-direction: column; }
 .k-liste > li { padding: 12px 0; border-top: 1px solid var(--border); }
 .k-liste > li:first-child { border-top: 0; }
+/* Status-Chip: ein Baustein für Rechnungen, Angebote, Serien, Übersicht, Team und Kunden.
+   Punkt plus Text; Farbe nur dezent, Text mindestens 4,5 : 1 auf der Chipfläche (hell und dunkel). */
+.k-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 9px 0 8px; border-radius: 99px;
+  background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap;
+}
+/* Grundform = offen bzw. neutral (Storno, Erstellt) */
+.k-chip::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--text-3); }
+.k-chip--ohne-punkt::before { content: none; }
+.k-chip--ohne-punkt { padding: 0 10px; }
+.k-chip--entwurf, .k-chip--pausiert, .k-chip--keiner { color: var(--text-3); }
+.k-chip--teilweise::before { background: var(--warning-text); }
+.k-chip--bezahlt, .k-chip--angenommen, .k-chip--aktiv { background: var(--success-soft); color: var(--success-text); }
+.k-chip--bezahlt::before, .k-chip--angenommen::before, .k-chip--aktiv::before { background: var(--success-text); }
+.k-chip--ueberfaellig, .k-chip--abgelehnt { background: var(--error-soft); color: var(--error-text); }
+.k-chip--ueberfaellig::before, .k-chip--abgelehnt::before { background: var(--error); }
+.k-chip--abgelaufen { background: var(--warning-soft); color: var(--warning-text); }
+.k-chip--abgelaufen::before { background: var(--warning-text); }
+.k-chip--gesendet, .k-chip--marke { background: var(--primary-soft); color: var(--primary); }
+.k-chip--gesendet::before, .k-chip--marke::before { background: var(--primary); }
+.k-chip--rahmen { background: none; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.k-chip--umgewandelt::before { width: 8px; height: 5px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; margin-top: -2px; }
 .k-marke-plan { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600; }
 
 /* ---------- Formulare ---------- */
@@ -248,8 +331,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-xs);
   transition: border-color .15s, box-shadow .15s, background-color .15s;
 }
-.k-eingabe:focus-visible { border-color: var(--primary); box-shadow: var(--shadow-xs), var(--ring); }
-.k-eingabe::placeholder { color: var(--text-3); opacity: .8; }
+.k-eingabe:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), var(--ring-weich); }
+.k-eingabe::placeholder { color: var(--text-3); opacity: 1; } /* Barrierefreiheit: 4,8 : 1 statt 3,3 : 1 (WCAG 1.4.3) */
 .k-eingabe:disabled { background: var(--surface-2); color: var(--text-3); }
 .k-eingabe[aria-invalid="true"] { border-color: var(--error-border); background: var(--error-soft); }
 .k-eingabe[aria-invalid="true"]:focus-visible { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
@@ -287,15 +370,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-haken input:checked::after { scale: 1; }
 .k-haken input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
 .k-haken input:focus-visible { box-shadow: var(--ring); }
+.k-haken:has(input[aria-invalid="true"]) { color: var(--error-text); }
 .k-haken a { font-weight: 500; }
 
 /* ---------- Knöpfe und Links ---------- */
 .k-knopf {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: max(44px, var(--tap)); padding: 8px 18px; max-width: 100%;
+  min-height: var(--knopf-hoehe); padding: 8px 16px; max-width: 100%;
   border: 1px solid transparent; border-radius: var(--radius-md);
   background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-xs);
-  font-size: 15px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
+  font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer;
   transition: background-color .15s, color .15s, border-color .15s, transform .1s, opacity .15s;
   -webkit-tap-highlight-color: transparent;
 }
@@ -308,8 +392,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-knopf--geist:hover { background: var(--surface-2); color: var(--text); }
 .k-knopf--gefahr { background: var(--error); color: #fff; }
 .k-knopf--gefahr:hover { background: var(--error-text); }
+/* Weiß auf hellem Rot (#F97066) hätte im Dunkelmodus nur 2,8 : 1: dort das kräftige Rot (4,8 : 1) */
+:root[data-theme="dark"] .k-knopf--gefahr { background: #D92D20; }
+:root[data-theme="dark"] .k-knopf--gefahr:hover { background: #B42318; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-knopf--gefahr { background: #D92D20; } }
+/* Fokusring für alle Knöpfe, auch die ohne eigenen Schatten (Geist) (WCAG 2.4.7) */
+.k-knopf:focus-visible, .k-knopf--geist:focus-visible { box-shadow: var(--ring); }
 .k-knopf--block { width: 100%; }
-.k-knopf--klein { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.k-knopf--klein { min-height: var(--knopf-klein); padding: 6px 12px; font-size: 14px; }
 .k-knopf:disabled, .k-knopf[aria-disabled="true"] { opacity: .6; cursor: not-allowed; transform: none; }
 /* Während des Sendens: Ladekreis vor dem Text */
 .k-knopf[aria-busy="true"] { cursor: progress; opacity: .85; }
@@ -320,7 +410,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-aktionen { display: flex; flex-wrap: wrap; gap: 10px; }
 .k-link { color: var(--primary); font-weight: 600; text-decoration: none; border-radius: var(--radius-sm); }
 .k-link:hover { text-decoration: underline; }
-.k-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; font-size: 14px; color: var(--text-3); text-align: center; }
+/* Frage und Link auf einer Grundlinie; wird es eng, bricht der Link sauber in die nächste Zeile */
+.k-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 6px; font-size: 15px; line-height: 1.5; color: var(--text-3); text-align: center; }
+.k-links > * { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Hell/Dunkel-Knopf im Kopf (wie Mond/Sonne in der App) */
+.k-thema-knopf { width: max(36px, var(--tap)); padding: 0; }
+.k-thema-knopf .k-thema-sonne { display: none; }
+:root[data-theme="dark"] .k-thema-knopf .k-thema-mond { display: none; }
+:root[data-theme="dark"] .k-thema-knopf .k-thema-sonne { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .k-thema-knopf .k-ikon { transition: rotate var(--dauer-mittel, .2s) var(--kurve-raus, var(--ease)); }
+  .k-thema-knopf:active .k-ikon { rotate: -20deg; }
+}
 
 /* ---------- Meldungen ---------- */
 .k-hinweis, .k-warnung, .k-fehler, .k-erfolg {
@@ -346,6 +448,49 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 2px solid var(--primary); border-right-color: transparent; animation: k-drehen .7s linear infinite;
 }
 
+/* ---------- Zustände der Arbeitsseiten ---------- */
+/* Leerzustand nach dem Muster Linear/Stripe: kleines Icon, ein Satz, ein Knopf */
+.k-leer {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px;
+  text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg);
+}
+.k-leer-zeichen {
+  display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 4px; border-radius: var(--radius-md);
+  background: var(--surface-2); color: var(--text-3);
+}
+.k-leer-titel { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.k-leer-text { max-width: 44ch; font-size: 14px; color: var(--text-3); overflow-wrap: anywhere; }
+.k-leer > .k-knopf { margin-top: 8px; }
+
+/* Fehler mit „Nochmal versuchen“ */
+.k-fehlerbox {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px;
+  background: var(--error-soft); border: 1px solid var(--error-border); border-radius: var(--radius-lg);
+  font-size: 14px; color: var(--error-text);
+}
+.k-fehlerbox-text { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.k-fehlerbox-text::before {
+  content: "!"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%;
+  background: var(--error); color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
+}
+.k-fehlerbox .k-knopf { flex: none; }
+
+/* Platzhalter beim Laden: gleiche Karten wie die echte Seite, damit nichts springt */
+.k-seiten-skelett { display: flex; flex-direction: column; gap: 16px; }
+.k-seiten-skelett .k-karte { animation: none; }
+.k-seiten-skelett .k-karte + .k-karte { margin-top: 0; }
+.skelett > .skelett-zeile:nth-child(5n+1) { width: 90%; }
+.skelett > .skelett-zeile:nth-child(5n+2) { width: 70%; }
+.skelett > .skelett-zeile:nth-child(5n+3) { width: 80%; }
+.skelett > .skelett-zeile:nth-child(5n+4) { width: 55%; }
+.skelett > .skelett-zeile:nth-child(5n) { width: 75%; }
+.skelett > .skelett-zeile--gross:first-child { width: 40%; }
+.skelett--liste { gap: 14px; padding: 8px 0; }
+
+/* Steuerberater: ruhiger Hinweis oben */
+.k-nur-lesen { margin-bottom: 16px; }
+
+
 /* ---------- Ruhige Bewegung ---------- */
 @keyframes k-drehen { to { rotate: 360deg; } }
 @keyframes k-einblenden { from { opacity: 0; translate: 0 6px; } }
@@ -359,6 +504,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-knopf:active { transform: none; }
 }
 
+/* ---------- Barrierefreiheit: Fokus nie unter festen Leisten (WCAG 2.4.7, 2.4.11) ----------
+   Der Browser scrollt ein fokussiertes Element nur so weit, dass es über der Tab-Leiste (Handy)
+   bzw. unter dem festen Kopf (Desktop) bleibt. Leisten selbst: navigation.css */
+@media (max-width: 899.98px) {
+  html:has(.k-seite--nav) { scroll-padding-bottom: calc(var(--k-tab-hoehe, 60px) + env(safe-area-inset-bottom) + 88px); } /* Tab-Leiste und runder Knopf */
+}
+@media (min-width: 900px) {
+  html:has(.k-seite--nav) { scroll-padding-top: calc(var(--k-kopf-hoehe, 61px) + 16px); }
+}
+
 /* ---------- Touch, Handy und Tablet: Trefferflächen mindestens 44 px ---------- */
 @media (pointer: coarse), (max-width: 899.98px) {
   .k-knopf--klein { min-height: 44px; }
@@ -367,7 +522,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   /* Kontrollkästchen: ganze Zeile antippbar, mindestens 44 px hoch */
   .k-haken { min-height: 44px; padding-top: 2px; }
   /* Textlinks in Linkzeilen bekommen etwas Luft zum Antippen */
-  .k-links .k-link, .k-label-zeile .k-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .k-label-zeile .k-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .k-thema-knopf { width: 44px; }
   .k-label-zeile { align-items: center; }
   .k-fuss a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 4px; }
   .k-marke { min-height: 44px; min-width: 44px; }
@@ -386,6 +542,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-haken input:focus-visible { box-shadow: none; }
   .k-haken input:focus-visible::before { box-shadow: var(--ring); }
   .k-haken input:disabled::before { opacity: .6; }
+  .k-fuss a, .k-label-zeile .k-link, .u-kopfzeile .k-link { --k-ziel: 44px; }
+  .k-marke { justify-content: center; }
 }
 
 /* ---------- Kleine Bildschirme ---------- */
@@ -407,6 +565,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-aktionen { flex-direction: column; }
   .k-aktionen > .k-knopf { width: 100%; }
   .k-hinweis, .k-warnung, .k-fehler, .k-erfolg { padding: 12px; }
+  .k-leer { padding: 22px 12px; }
+  .k-fehlerbox .k-knopf { width: 100%; }
 }
 
 @media print {

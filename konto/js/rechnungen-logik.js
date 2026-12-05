@@ -5,7 +5,7 @@
 // Weicht der Server ab, wird nur dieser Teil angepasst; die Oberfläche nutzt die
 // gemappten Objekte mit festen deutschen Feldnamen.
 
-export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise';
+export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise/';
 
 // ---------- API-Pfade ----------
 const id = (clientId) => encodeURIComponent(String(clientId ?? ''));
@@ -230,6 +230,8 @@ export function fehlerArt(err) {
   if (status === 422 && code === 'ampel_rot') return 'ampel';
   if (status === 502 || code === 'mail_failed') return 'mail';
   if (status === 0 || code === 'network') return 'netz';
+  if (status === 403 && code === 'read_only') return 'nurLesen';
+  if (status === 429) return 'zuViele';
   return 'sonst';
 }
 
@@ -245,6 +247,8 @@ export function fehlerText(err) {
     case 'mail': return 'Die E-Mail konnte gerade nicht verschickt werden. Versuch es gleich noch einmal.';
     case 'netz': return 'Keine Verbindung zum Server. Prüf deine Verbindung und versuch es noch einmal.';
     case 'plan': return 'Das geht mit Saldwell Plus.';
+    case 'nurLesen': return 'Als Steuerberater siehst du hier alles, änderst aber nichts.';
+    case 'zuViele': return 'Das waren gerade viele Anfragen. Warte einen Moment und versuch es nochmal.';
     default: {
       const s = err?.status;
       if (s >= 400 && s < 500 && err?.message) return String(err.message);

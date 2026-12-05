@@ -294,8 +294,13 @@ html.pdf-busy #next-step, html.pdf-busy #export-pdf, html.pdf-busy #sumbar-actio
 }
 .topbar-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .topbar-title > div { min-width: 0; }
-.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary); flex: none; }
-.brand-mark .icon { width: 22px; height: 22px; }
+/* Saldwell-Zeichen wie auf saldwell.com (assets/brand/saldwell-mark-light/-dark.svg) */
+.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.brand-logo { display: block; width: 100%; height: 100%; }
+.brand-logo-grund { fill: #0F6E63; }
+.brand-logo-balken { fill: #FFFFFF; }
+[data-theme="dark"] .brand-logo-grund { fill: #3CC4A8; }
+[data-theme="dark"] .brand-logo-balken { fill: #06201C; }
 h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .save-state { font-size: 12px; color: var(--text-3); white-space: nowrap; }
 .topbar-actions { display: flex; justify-content: flex-end; gap: 4px; }
@@ -656,7 +661,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   }
   .sumbar-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-3); }
   .sumbar-total { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.015em; line-height: 1.3; white-space: nowrap; }
-  .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom)); } /* Abstand zur Summenleiste */
 }
 
 @media (max-width: 640px) {
@@ -735,6 +740,106 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   html:not(.view-start):has(script[src*="cloud-bruecke"]) .topbar-actions,
   html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(5)) .topbar-actions { justify-content: flex-end; }
 }
+
+/* ==========================================================================
+   Feinschliff UI: Schritte, Trefferflächen, Abstände (alle Breiten 280 bis 1440 px)
+   ========================================================================== */
+/* Kurzlabel nur auf dem Handy */
+.step-short { display: none; }
+/* Aktiver Schritt wird fett: Breite des fetten Texts vorab reservieren, sonst rutschen die Schritte beim Wechsel */
+.step-label { display: inline-grid; }
+.step-label::after { content: attr(data-text); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.step-no { transition: background-color var(--dauer-mittel) var(--ease), border-color var(--dauer-mittel) var(--ease), color var(--dauer-mittel) var(--ease); }
+/* „Weitere Angaben“, „Währung“: ganze Zeile antippbar, mindestens so hoch wie andere Bedienelemente */
+.more summary { display: flex; align-items: center; gap: .3em; align-self: flex-start; min-height: var(--tap); padding: 0 4px 0 0; border-radius: var(--radius-sm); } /* gap: im Flex-Layout fällt das Leerzeichen nach „+“ weg */
+.more summary:focus-visible { box-shadow: var(--ring); }
+/* Platzhalter lesbar (4,8 : 1 statt 3,3 : 1) */
+.input::placeholder { opacity: 1; }
+/* Ausgeblendete Meldung mit Aktion („Rückgängig“) setzt pointer-events per JS auf auto: unsichtbar, fängt aber Taps ab
+   (z. B. auf „Weiter“ in der Summenleiste). Ausgeblendet nie antippbar. */
+.toast:not(.show) { pointer-events: none !important; }
+/* Meldung unten nicht über die Aktionsleiste legen (Weiter/PDF bleibt sichtbar) */
+@media (min-width: 1101px) { .toast { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+/* Impressum und Datenschutz am Ende der Einstellungen */
+.settings-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 4px 0 8px; }
+.settings-legal a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 4px; font-size: 13px; color: var(--text-3); border-radius: var(--radius-sm); }
+.settings-legal a:hover { color: var(--text); }
+.footer a { border-radius: 4px; }
+
+@media (max-width: 640px) {
+  /* Handy: alle drei Schritte mit Kurzlabel unter der Nummer, verbunden durch eine Linie.
+     Gleich breite Spalten: beim Wechsel springt nichts, und jeder Schritt ist mindestens 44 px groß. */
+  .stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-inline: -4px; }
+  .step-sep { display: none; }
+  .step { position: relative; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 4px 2px; font-size: 12px; }
+  .step .step-label { display: none; }
+  .step-short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 16px; hyphens: auto; }
+  .step.is-active .step-short { font-weight: 600; }
+  .step:hover { background: none; }
+  .step:not(:first-child)::before {
+    content: ""; position: absolute; top: 15px; left: calc(-50% + 18px); right: calc(50% + 18px); height: 2px; border-radius: 1px;
+    background: var(--border-strong); transition: background-color var(--dauer-lang) var(--ease);
+  }
+  .step.is-active::before, .step.is-done::before { background: var(--primary); }
+}
+@media (max-width: 400px) {
+  /* Kopfzeile: Symbolknöpfe bleiben 44 px breit, dafür weniger Abstand zum Titel */
+  .topbar { column-gap: 4px; }
+  .topbar-actions .icon-btn { width: var(--tap); }
+}
+/* Fold zugeklappt (280 px): fünf Symbolknöpfe lassen dem Titel („RE-2026-0002“) nur 40 px.
+   Im Editor darum Titel oben, Knöpfe in einer eigenen Zeile darunter (Startseite bleibt einzeilig) */
+@media (max-width: 320px) {
+  html:not(.view-start) .topbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; }
+  html:not(.view-start) .topbar-actions { justify-content: space-between; }
+}
+/* Touch: Trefferflächen 44 px auch für Zoom und Toast */
+@media (pointer: coarse) {
+  .zoom-btn, .zoom-level { height: 44px; }
+}
+
+/* ==========================================================================
+   Micro-Animationen der Gratis-App
+   Werte wie konto/css/bewegung.css (120/200/320 ms, cubic-bezier(.2, .8, .2, 1)),
+   hier eigenständig, weil die Gratis-App keine Konto-Dateien lädt.
+   Nur opacity und translate: kein Layout-Sprung. Bei prefers-reduced-motion aus.
+   ========================================================================== */
+:root {
+  --dauer-kurz: 120ms;
+  --dauer-mittel: 200ms;
+  --dauer-lang: 320ms;
+  --kurve-raus: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Schrittwechsel: der neue Schritt blendet sanft ein (läuft, sobald hidden wegfällt) */
+  .step-panel:not([hidden]) { animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) backwards; }
+  /* Mobil: Bearbeiten und Vorschau blenden beim Umschalten ein */
+  .layout[data-view="preview"] .preview-wrap, .layout[data-view="edit"] .editor { animation: ga-einblenden-ruhig var(--dauer-mittel) var(--kurve-raus) backwards; }
+  /* Aktive Schrittnummer: kurzer Puls beim Erreichen */
+  .step.is-active .step-no { animation: ga-puls var(--dauer-lang) var(--kurve-raus); }
+  /* Validierung: Hinweis schiebt sich weich ein, die Schrittnummer mit Fehler pulsiert einmal */
+  .field-error, .field-warn { animation: ga-hinweis var(--dauer-mittel) var(--kurve-raus) backwards; }
+  .step.has-error .step-no { animation: ga-fehler 400ms var(--kurve-raus); }
+  .input[aria-invalid="true"] { transition: border-color var(--dauer-mittel), background-color var(--dauer-mittel), box-shadow var(--dauer-mittel); }
+  /* Speichern bestätigt: Status in der Kopfzeile leuchtet kurz in der Erfolgsfarbe auf */
+  .save-state.is-saved { animation: ga-gespeichert 1200ms var(--kurve-raus); }
+  /* Knöpfe und Chips: weicher Farbwechsel */
+  .chip, .tab, .export-option, .step { transition: background-color var(--dauer-kurz) var(--kurve-raus), color var(--dauer-kurz) var(--kurve-raus), border-color var(--dauer-kurz) var(--kurve-raus), box-shadow var(--dauer-kurz) var(--kurve-raus); }
+  .more[open] > :not(summary) { animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Vorhandene Bewegungen (Dialoge, Seitenfenster, Toast, Schalter) abschalten */
+  dialog.modal[open], .drawer[open] { animation: none; }
+  .toast { transition: opacity var(--dauer-kurz); translate: -50% 0; }
+  .switch-track::after, .item-toggle .icon, .btn { transition: none; }
+  .btn:active { transform: none; }
+}
+@keyframes ga-einblenden { from { opacity: 0; translate: 0 6px; } }
+@keyframes ga-einblenden-ruhig { from { opacity: 0; } }
+@keyframes ga-hinweis { from { opacity: 0; translate: 0 -4px; } }
+@keyframes ga-puls { 40% { scale: 1.12; } }
+@keyframes ga-fehler { 0%, 100% { translate: 0 0; } 25% { translate: -2px 0; } 50% { translate: 2px 0; } 75% { translate: -1px 0; } }
+@keyframes ga-gespeichert { 0% { color: var(--success-text); } 70% { color: var(--success-text); } }
 
 /* ---------- Druck / PDF ---------- */
 @page { size: A4; margin: 15mm 20mm 12mm 25mm; }
@@ -863,6 +968,7 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
 .wk-klein .switch input { top: 50%; margin-top: -10px; }
 .wk-klein .switch-track { margin-top: 0; }
 .wk-fertig { align-items: center; text-align: center; padding-block: 32px; }
+.wk h2:focus { outline: none; box-shadow: none; }
 .wk-fertig h2:focus { outline: none; box-shadow: none; }
 /* Fokusring der Knöpfe in den kleinen Fenstern und der Erfolgskarte: Teal mit Abstand, Kontrast mindestens 3 : 1 (hell und dunkel).
    .btn-primary und .btn-secondary überschreiben sonst den Ring mit ihrem Schatten. */
@@ -875,11 +981,13 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
   .wk .modal-body { padding: 18px 14px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wk-schritt:not([hidden]) { animation: wk-rein .22s var(--ease); }
-  .wk-ok { transition: opacity .15s var(--ease), transform .2s var(--ease); }
-  .wk-haken .icon { animation: wk-haken .25s var(--ease) .05s both; }
-  @keyframes wk-rein { from { opacity: 0; transform: translateX(12px); } }
-  @keyframes wk-haken { from { opacity: 0; transform: scale(.4); } }
+  .wk-schritt:not([hidden]) { animation: wk-rein var(--dauer-mittel) var(--kurve-raus); }
+  .wk-ok { transition: opacity var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus); }
+  .wk-haken { animation: wk-puls var(--dauer-lang) var(--kurve-raus) 60ms both; }
+  .wk-haken .icon { stroke-dasharray: 24; stroke-dashoffset: 24; animation: wk-strich var(--dauer-lang) var(--kurve-raus) 120ms forwards; }
+  @keyframes wk-rein { from { opacity: 0; translate: 12px 0; } }
+  @keyframes wk-puls { from { opacity: 0; scale: .6; } 70% { scale: 1.06; } }
+  @keyframes wk-strich { to { stroke-dashoffset: 0; } }
 }
 
 /* ---------- Export: fehlende Angaben und erste Rechnung ---------- */
@@ -915,8 +1023,8 @@ a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: unde
   .erfolg-haken .icon { width: 16px; height: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .erfolg { transition: translate .25s var(--ease), opacity .2s var(--ease); }
-  .erfolg.is-offen .erfolg-haken { animation: erfolg-haken .3s var(--ease) .08s both; }
+  .erfolg { transition: translate var(--dauer-lang) var(--kurve-raus), opacity var(--dauer-mittel) var(--kurve-raus); }
+  .erfolg.is-offen .erfolg-haken { animation: erfolg-haken var(--dauer-lang) var(--kurve-raus) 80ms both; }
   @keyframes erfolg-haken { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
 }
 
@@ -934,7 +1042,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start { max-width: 880px; margin: 0 auto; padding: 32px 24px 8px; }
 .start > * + * { margin-top: 16px; }
 .start-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
-.start-kopf h2 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.start-kopf h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: normal; overflow: visible; }
 .start-satz { margin-top: 4px; color: var(--text-3); font-size: 15px; }
 .start-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -950,9 +1058,9 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-konto a { color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 .start-karte { padding: 8px 8px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs); }
-.start-karte h3 { font-size: 15px; font-weight: 600; }
+.start-karte h2 { font-size: 15px; font-weight: 600; }
 .start-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px 12px; }
-#start-schritte h3 { padding: 8px 8px 4px 12px; }
+#start-schritte h2 { padding: 8px 8px 4px 12px; }
 .start-karte-kopf .link-btn { white-space: nowrap; align-self: center; }
 /* Ohne Rechnungen unsichtbar, behält aber seine Höhe: die Karte springt nicht, wenn der Link erscheint */
 .start-karte-kopf .link-btn[hidden] { display: inline-flex !important; visibility: hidden; }
@@ -961,13 +1069,14 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-zeile {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 16px;
   width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-md);
-  background: none; text-align: left; cursor: pointer; transition: background-color .15s, transform .1s;
+  background: none; text-align: left; cursor: pointer;
 }
 .start-zeile:hover { background: var(--surface-2); }
 .start-zeile:active { transform: scale(.99); }
 .start-zeile-haupt { display: flex; flex-direction: column; min-width: 0; }
 .start-zeile-nummer { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.start-zeile-kunde { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Kundenname nicht kürzen: lange Namen dürfen umbrechen */
+.start-zeile-kunde { font-size: 13px; color: var(--text-3); overflow-wrap: break-word; }
 .start-zeile-datum { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .start-zeile-betrag { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
 .start-pill {
@@ -987,26 +1096,28 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-hinweis { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-xl); background: var(--surface-2); color: var(--text-2); font-size: 14px; }
 .start-hinweis-icon { color: var(--text-3); margin-top: 1px; }
 .start-hinweis p { margin: 0; }
-.start-hinweis .link-btn { display: inline; min-height: 0; padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+.start-hinweis .link-btn { display: inline; position: relative; min-height: 0; padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+/* Link im Satz: unsichtbare Trefferfläche ohne Layout-Änderung (24 px, Touch 44 px) wie im Konto */
+.start-hinweis .link-btn::after { --ziel: 24px; content: ""; position: absolute; inset: min(0px, calc(50% - var(--ziel) / 2)) 0; }
 .start-hinweis a { font-weight: 600; }
 
-/* Mikroanimationen: Kacheln und Zeilen nacheinander einblenden */
+/* Mikroanimationen: Kacheln und Zeilen nacheinander einblenden (Tokens wie im Konto: 200 ms, 40 ms Abstand) */
 @media (prefers-reduced-motion: no-preference) {
-  .start.is-animiert .start-kopf, .start.is-animiert .start-kachel, .start.is-animiert .start-konto, .start.is-animiert .start-karte, .start.is-animiert .start-hinweis {
-    animation: start-ein .2s var(--ease) both;
+  .start.is-animiert .start-kopf, .start.is-animiert .start-kachel, .start.is-animiert .start-konto, .start.is-animiert .start-karte, .start.is-animiert .start-hinweis,
+  .start.is-animiert .start-liste li {
+    animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) both;
   }
   .start.is-animiert .start-kachel:nth-child(2) { animation-delay: 40ms; }
   .start.is-animiert .start-kachel:nth-child(3) { animation-delay: 80ms; }
-  .start.is-animiert .start-konto { animation-delay: 100ms; }
-  .start.is-animiert .start-karte { animation-delay: 120ms; }
-  .start.is-animiert .start-liste li { animation: start-ein .2s var(--ease) both; }
-  .start.is-animiert .start-liste li:nth-child(2) { animation-delay: 150ms; }
-  .start.is-animiert .start-liste li:nth-child(3) { animation-delay: 180ms; }
-  .start.is-animiert .start-liste li:nth-child(4) { animation-delay: 210ms; }
-  .start.is-animiert .start-liste li:nth-child(5) { animation-delay: 240ms; }
-  .start.is-animiert .start-liste li:first-child { animation-delay: 120ms; }
+  .start.is-animiert .start-konto { animation-delay: 120ms; }
+  .start.is-animiert .start-karte, .start.is-animiert .start-liste li:first-child { animation-delay: 120ms; }
+  .start.is-animiert .start-liste li:nth-child(2) { animation-delay: 160ms; }
+  .start.is-animiert .start-liste li:nth-child(3) { animation-delay: 200ms; }
+  .start.is-animiert .start-liste li:nth-child(4) { animation-delay: 240ms; }
+  .start.is-animiert .start-liste li:nth-child(5) { animation-delay: 280ms; }
   .start.is-animiert #start-schritte, .start.is-animiert .start-hinweis { animation-delay: 160ms; }
-  @keyframes start-ein { from { opacity: 0; transform: translateY(6px); } }
+  .start-zeile { transition: background-color var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
+  .start-schritt-haken { transition: background-color var(--dauer-mittel) var(--kurve-raus), border-color var(--dauer-mittel) var(--kurve-raus); }
 }
 
 @media (max-width: 1100px) {
@@ -1015,7 +1126,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 }
 @media (max-width: 640px) {
   .start-kopf { align-items: stretch; flex-direction: column; margin-bottom: 16px; }
-  .start-kopf h2 { font-size: 24px; }
+  .start-kopf h1 { font-size: 24px; }
   .start-aktionen { flex-direction: column-reverse; }
   .start-aktionen .btn { width: 100%; }
   .start-kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -1042,5 +1153,70 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 @media (pointer: coarse) {
   .start-zeile { min-height: 56px; }
   .start-schritt { min-height: 44px; }
-  .start-hinweis .link-btn, .start-karte-kopf .link-btn { min-height: 44px; }
+  .start-karte-kopf .link-btn { min-height: 44px; }
+  .start-hinweis .link-btn::after { --ziel: 44px; }
+}
+
+/* ==========================================================================
+   Bausteine angleichen: gleiche Teal-Skala und Knopfmaße wie im Konto (konto/css/konto.css).
+   Primär bleibt Teal 700 (hell) bzw. Teal 400 (dunkel). Das Logo (.brand-logo-grund) behält die
+   Markenfarbe aus den Saldwell-Markendateien. Kopf-Titel (h1, 18 px) bleibt kleiner als die H1 im
+   Konto (24 px): er ist der Name im Werkzeugkopf, keine Seitenüberschrift.
+   ========================================================================== */
+:root {
+  --teal-25: #F6FEFC;
+  --teal-50: #F0FDF9;
+  --teal-100: #CCFBEF;
+  --teal-200: #99F6E0;
+  --teal-300: #5FE9D0;
+  --teal-400: #2ED3B7;
+  --teal-500: #15B79E;
+  --teal-600: #0E9384;
+  --teal-700: #107569;
+  --teal-800: #125D56;
+  --teal-900: #134E48;
+  /* Standard 44 px (Touch, schmale Fenster), ab 1024 px mit Maus 40 px; klein 36 px (Touch 44 px) */
+  --knopf-hoehe: 44px;
+  --knopf-klein: 36px;
+}
+@media (min-width: 1024px) and (pointer: fine) { :root { --knopf-hoehe: 40px; } }
+.btn { min-height: var(--knopf-hoehe); }
+.btn-sm { min-height: var(--knopf-klein); font-size: 14px; }
+@media (pointer: coarse) { .btn-sm { min-height: 44px; } }
+/* Ausgeschalteter Schalter (z. B. „GiroCode auf der Rechnung“ ohne IBAN): Text nicht per Deckkraft
+   abdunkeln (fiel auf 3,4 : 1), sondern gedämpfte Farbe mit mindestens 4,5 : 1. Nur die Schiene bleibt blass. */
+.switch.is-disabled strong, .switch.is-disabled small:not(.giro-warning) { opacity: 1; color: var(--text-3); }
+
+/* ==========================================================================
+   Barrierefreiheit (WCAG 2.1 AA, EN 301 549): Sprunglink, Fokusring, Schalter,
+   Abstand zu festen Leisten. JS dazu: web/js/barrierefrei.js
+   ========================================================================== */
+.nur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Sprunglink „Zum Inhalt“: erst beim ersten Tab sichtbar */
+.sprunglink {
+  position: fixed; z-index: 1100; top: 12px; left: 12px; padding: 12px 16px; border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+  box-shadow: var(--shadow-lg); translate: 0 calc(-100% - 24px);
+}
+.sprunglink:focus, .sprunglink:focus-visible { translate: 0 0; box-shadow: var(--shadow-lg), var(--ring); }
+/* Fokusring mit 3 : 1 zum Hintergrund (1.4.11), wie im Konto: Lücke in Flächenfarbe, dann Primärfarbe.
+   Vorher 4 px #CCFBEF auf Weiß (1,1 : 1) bzw. 25 % Teal auf Schwarz. */
+:root:root { --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--error); }
+/* Knöpfe: .btn-primary/.btn-secondary setzen einen eigenen Schatten und überschrieben damit den Fokusring */
+.btn:focus-visible, .tab:focus-visible, label.btn:has(input:focus-visible) { box-shadow: var(--ring); }
+/* Programmatischer Fokus auf Überschriften (Schrittwechsel, Sprunglink): kein Ring um den ganzen Text */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { box-shadow: none; outline: none; }
+/* Schalter aus: Spur mit 3 : 1 zu Fläche und Knopf (vorher #EAECF0 auf Weiß, 1,2 : 1) */
+.switch-track { background: #878F9F; }
+[data-theme="dark"] .switch-track { background: #6B6C74; }
+.switch input:checked + .switch-track { background: var(--primary); }
+/* Fokus nie unter Kopf oder Aktionsleiste (Desktop) bzw. unter der Ansicht-Umschaltung (Tablet/Mobil) */
+html { scroll-padding-top: calc(var(--header-h, 65px) + 16px); scroll-padding-bottom: 96px; }
+@media (max-width: 1100px) {
+  html { scroll-padding: 0; }
+  .scroller { scroll-padding-top: 80px; scroll-padding-bottom: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sprunglink { transition: translate var(--dauer-kurz, .15s) var(--kurve-raus, ease-out); }
 }

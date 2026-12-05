@@ -29,6 +29,8 @@ const IKON = {
   mehr: [[5, 12, 1], [12, 12, 1], [19, 12, 1]],
   abmelden: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
   schliessen: ['M18 6 6 18', 'M6 6l12 12'],
+  mond: ['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z'],
+  sonne: [[12, 12, 4], 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
 };
 
 // stb: auch für Steuerberater sichtbar
@@ -103,6 +105,7 @@ export async function abmelden(knopf) {
   try {
     localStorage.removeItem('saldwell:cloud:v1');
     localStorage.removeItem('saldwell-archiv-hochgeladen');
+    localStorage.removeItem('saldwell:einrichtung:aus');
   } catch { /* egal */ }
   location.replace('/konto/anmelden.html');
 }
@@ -133,6 +136,19 @@ function kontoZeile(id) {
   const knopf = el('button', { type: 'button', klasse: 'k-nav-abmelden', id }, [ikon('abmelden'), el('span', { text: 'Abmelden' })]);
   knopf.addEventListener('click', () => abmelden(knopf));
   return el('div', { klasse: 'k-nav-konto' }, [email, knopf]);
+}
+
+/** Hell/Dunkel im Blatt „Mehr“: auf sehr schmalen Bildschirmen statt des Knopfs im Kopf. thema.js schaltet ihn um. */
+function themaZeile() {
+  const dunkel = document.documentElement.dataset.theme === 'dark';
+  const text = dunkel ? 'Helles Design einschalten' : 'Dunkles Design einschalten';
+  return el('button', {
+    type: 'button', klasse: 'k-nav-abmelden k-nav-thema', 'data-thema-knopf': true, 'aria-label': text, title: text,
+  }, [
+    ikon('mond', 'k-ikon k-thema-mond'), ikon('sonne', 'k-ikon k-thema-sonne'),
+    el('span', { klasse: 'k-nav-thema-dunkel', text: 'Dunkles Design' }),
+    el('span', { klasse: 'k-nav-thema-hell', text: 'Helles Design' }),
+  ]);
 }
 
 function baueLeiste(aktiv, slot) {
@@ -180,6 +196,7 @@ function baueBlatt(aktiv) {
       if (TABS.includes(b.id)) a.setAttribute('data-nur-stb', '');
       return el('li', {}, [a]);
     })),
+    themaZeile(),
     kontoZeile('k-nav-abmelden-blatt'),
   ]);
   const dlg = el('dialog', { klasse: 'k-nav-blatt', id: 'k-nav-blatt', 'aria-labelledby': 'k-nav-blatt-titel' }, [innen]);
@@ -257,6 +274,19 @@ function zeigeEmail(email) {
 }
 
 /** Baut die Navigation einmal auf (mehrfacher Aufruf ist harmlos). */
+/** Sprunglink „Zum Inhalt“ (WCAG 2.4.1) vor Kopf und Navigation, sichtbar erst mit Tastaturfokus */
+function baueSprunglink() {
+  const inhalt = document.getElementById('inhalt');
+  if (!inhalt || document.querySelector('.k-sprunglink')) return;
+  const sprung = el('a', { klasse: 'k-sprunglink', href: '#inhalt', text: 'Zum Inhalt' });
+  sprung.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!inhalt.hasAttribute('tabindex')) inhalt.setAttribute('tabindex', '-1');
+    inhalt.focus();
+  });
+  document.body.prepend(sprung);
+}
+
 export function baueNavigation() {
   if (teile) return teile;
   let nav = document.getElementById('k-nav');
@@ -266,6 +296,7 @@ export function baueNavigation() {
     if (kopf) kopf.after(nav); else document.body.prepend(nav);
   }
   document.body.classList.add('k-seite--nav');
+  baueSprunglink();
   const aktiv = aktiverBereich();
   const slot = document.getElementById('nav-backup') ?? el('div', { id: 'nav-backup', klasse: 'k-nav-backup', hidden: true });
   slot.classList.add('k-nav-backup');

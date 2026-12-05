@@ -12,6 +12,7 @@ import { countryOptions, countryName } from '../../shared/tax.js';
 import {
   $, el, ikon, IKON, istAbgemeldet, zurAnmeldung, frage, meldung, oeffneDialog, mitLadekreis,
 } from './angebote-ui.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler } from './zustaende.js';
 
 const SEITE = ROUTEN.seite;
 const FELDER = ['name', 'street', 'zip', 'city', 'country', 'email', 'vatId', 'reference', 'isPublic'];
@@ -31,26 +32,26 @@ function zeile(k, i) {
   const ort = ortZeile(d, countryName);
   let nameEl;
   if (nurLesen) {
-    nameEl = el('span', { klasse: 'ku-name', text: name });
+    nameEl = el('span', { klasse: 'ku-name', text: name, title: name });
   } else {
     nameEl = el('button', {
-      type: 'button', klasse: 'ku-name ku-oeffnen', 'aria-label': `Kunde ${name} bearbeiten`,
+      type: 'button', klasse: 'ku-name ku-oeffnen', 'aria-label': `Kunde ${name} bearbeiten`, title: name,
     }, [el('span', { text: name })]);
     nameEl.addEventListener('click', () => oeffneFormular(k));
   }
   const schreiben = el('a', {
     klasse: 'k-link ku-schreiben', href: ROUTEN.rechnungSchreiben(k.id),
-    'aria-label': `Rechnung an ${name} schreiben`, 'data-schreibt': '',
+    'aria-label': `Rechnung schreiben an ${name}`, 'data-schreibt': '',
   }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung schreiben' })]);
 
   const li = el('li', { klasse: `ku-zeile${nurLesen ? '' : ' ist-klickbar'}${ersteAnzeige ? ' ist-ein' : ''}`, 'data-id': k.id }, [
     el('span', { klasse: 'ku-zeichen', 'aria-hidden': 'true', text: initialen(d.name) }),
     el('div', { klasse: 'ku-info' }, [
       nameEl,
-      d.isPublic ? el('span', { klasse: 'an-chip ku-chip', text: 'Behörde' }) : null,
+      d.isPublic ? el('span', { klasse: 'k-chip k-chip--ohne-punkt ku-chip', text: 'Behörde' }) : null,
     ]),
-    el('span', { klasse: `ku-ort${ort ? '' : ' ist-leer'}`, text: ort || 'Keine Adresse' }),
-    el('span', { klasse: `ku-email${d.email ? '' : ' ist-leer'}`, text: d.email || 'Keine E-Mail' }),
+    el('span', { klasse: `ku-ort${ort ? '' : ' ist-leer'}`, text: ort || 'Keine Adresse', title: ort || null }),
+    el('span', { klasse: `ku-email${d.email ? '' : ' ist-leer'}`, text: d.email || 'Keine E-Mail', title: d.email || null }),
     el('div', { klasse: 'ku-aktionen' }, [schreiben]),
   ]);
   // Sanftes Einblenden nacheinander (40 ms Abstand, höchstens 12 Zeilen)
@@ -82,10 +83,14 @@ async function lade() {
     return true;
   } catch (err) {
     if (istAbgemeldet(err, SEITE)) return false;
-    $('fehler').textContent = err instanceof ApiFehler && err.status === 0
-      ? 'Keine Verbindung. Prüf dein Internet und lade die Seite gleich noch einmal.'
-      : 'Deine Kunden konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    zeigeFehler($('fehler'), {
+      text: freundlicherFehler(err, 'Deine Kunden konnten gerade nicht geladen werden.'),
+      nochmal: async () => {
+        if (!(await lade())) return;
+        versteckeFehler($('fehler'));
+        $('bereich').hidden = false;
+      },
+    });
     return false;
   }
 }
@@ -242,8 +247,8 @@ async function start() {
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(SEITE); return; }
     $('laden').hidden = true;
-    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    $('inhalt').removeAttribute('aria-busy');
+    zeigeFehler($('fehler'), { text: freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'), nochmal: () => location.reload() });
     return;
   }
   if (!konto?.user) { zurAnmeldung(SEITE); return; }

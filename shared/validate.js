@@ -9,12 +9,12 @@
 import {
   nameError, nameWarning, streetError, streetWarning, checkZip, cityError, cityWarning, isValidEmail, isValidPhone,
   isValidTaxNumber, vatIdError, vatIdCountry, isValidIBAN, isValidBIC, leitwegIdError, looksLikeLeitwegId, looksLikeGibberish,
-} from './checks.js?v=37';
-import { toCents, toQuantityUnits, toPriceUnits, toPercent, parseScaled, isEmptyNumber } from './money.js?v=37';
-import { discountCents, lineBase, invoiceTotals } from './calc.js?v=37';
-import { isValidIsoDate, dueDate, serviceModeOf, daysBetween, addDays, todayIso } from './dates.js?v=37';
-import { TAX_TYPES, taxTypeOf, taxKeyOf, isEU, CURRENCIES, LEGAL_FORMS, guessLegalForm, kindOf } from './tax.js?v=37';
-import { sequenceOf, sameNumber, numberPatternError } from './numbering.js?v=37';
+} from './checks.js?v=38';
+import { toCents, toQuantityUnits, toPriceUnits, toPercent, parseScaled, isEmptyNumber } from './money.js?v=38';
+import { discountCents, lineBase, invoiceTotals } from './calc.js?v=38';
+import { isValidIsoDate, dueDate, serviceModeOf, daysBetween, addDays, todayIso } from './dates.js?v=38';
+import { TAX_TYPES, taxTypeOf, taxKeyOf, isEU, CURRENCIES, LEGAL_FORMS, guessLegalForm, kindOf } from './tax.js?v=38';
+import { sequenceOf, sameNumber, numberPatternError } from './numbering.js?v=38';
 
 const filled = (value) => String(value ?? '').trim() !== '';
 export const isError = (issue) => issue.level !== 'warning';
@@ -233,6 +233,8 @@ function checkTaxTypes(inv, c, k, error, warn) {
       if (need === 'nonEuBuyer' && isEU(country)) error(field(key), 'Ausfuhrlieferungen gehen nur an Kunden außerhalb der EU.');
     }
     if (key === 'K' && filled(k.vatId) && vatIdCountry(k.vatId) === 'DE') error('customer.vatId', 'Bei innergemeinschaftlichen Lieferungen braucht der Kunde eine ausländische USt-IdNr.');
+    // § 14a Abs. 1 UStG: Leistung an Kunden in einem anderen EU-Land, Steuer schuldet der Kunde. Dann gehören beide USt-IdNr. auf die Rechnung.
+    if (key === 'AE' && isEU(country) && country !== 'DE' && !filled(c.vatId)) error('company.vatId', `${type.label}: Bei Kunden in einem anderen EU-Land gehört deine eigene USt-IdNr. auf die Rechnung (§ 14a Abs. 1 UStG).`);
   }
   if (types.has('E') && !filled(inv.exemptionReason)) error('exemptionReason', 'Bitte den Grund der Steuerbefreiung angeben, z. B. „Steuerfreie Heilbehandlung nach § 4 Nr. 14 UStG“.');
   if (types.has('E') && types.has('M')) error(field('M'), 'Steuerfreie Leistungen (§ 4) und Differenzbesteuerung (§ 25a) bitte auf getrennten Rechnungen abrechnen.');

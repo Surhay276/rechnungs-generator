@@ -12,7 +12,7 @@ import { festschreiben } from '../archiv/festschreiben.js';
 import { naechsteNummer } from '../archiv/nummernkreis.js';
 import { DEFAULT_NUMBER_FORMAT, numberPatternError, sequenceOf } from '../../shared/numbering.js';
 
-export const UPGRADE_URL = 'https://saldwell.de/preise';
+export const UPGRADE_URL = 'https://saldwell.de/preise/';
 const TARIF_NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' };
 
 /** 402 bei erreichter Grenze, mit Hinweis auf den nächsten Tarif. */

@@ -10,30 +10,42 @@
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
   <title>Team · Saldwell</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/team.css">
   <link rel="stylesheet" href="/konto/css/navigation.css">
   <script type="module" src="/konto/js/team.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
+  <script type="module" src="/konto/js/dialog-fokus.js"></script>
 </head>
 <body class="k-seite k-seite--nav">
   <header class="k-kopf">
     <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
-      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
       <span class="k-marke-name">Saldwell</span>
     </a>
     <div class="k-kopf-aktionen">
       <span class="r-email" id="email"></span>
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
+        <svg class="k-ikon k-thema-mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="k-ikon k-thema-sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
     </div>
   </header>
   <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Team wird geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Team wird geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <div class="r-raster" id="bereiche" hidden>
       <section class="k-karte r-kopf-karte" aria-labelledby="titel">
@@ -65,12 +77,12 @@
 
       <section class="k-karte" aria-labelledby="personen-titel">
         <h2 class="r-titel" id="personen-titel">Personen</h2>
-        <p class="k-laden" id="personen-laden">Wird geladen …</p>
+        <div class="skelett skelett--liste" id="personen-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
         <div class="r-plan" id="plan" hidden>
           <p id="plan-text">Team gibt es mit Saldwell Pro.</p>
-          <a class="k-link" id="plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Pro ansehen</a>
+          <a class="k-link" id="plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Pro ansehen</a>
         </div>
-        <p class="k-text" id="personen-fehler" hidden></p>
+        <div id="personen-fehler" hidden></div>
         <ul class="t-liste" id="mitglieder" aria-labelledby="personen-titel"></ul>
         <div class="t-verlassen" id="verlassen-zeile" hidden>
           <p class="k-klein">Du brauchst keinen Zugang mehr?</p>
@@ -83,16 +95,22 @@
           <button type="button" class="r-info" aria-label="Info: Offene Einladungen" data-tip="Der Link in der E-Mail gilt 7 Tage. Erneut senden schickt einen neuen Link, der alte gilt dann nicht mehr."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
         </h2>
         <ul class="t-liste" id="einladungen" aria-labelledby="einladungen-titel"></ul>
+        <div class="k-leer" id="einladungen-leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+          <p class="k-leer-titel">Noch niemand eingeladen</p>
+          <p class="k-leer-text">Hol dein Team oder deinen Steuerberater dazu. Steuerberater sehen alles, ändern aber nichts.</p>
+          <button type="button" class="k-knopf k-knopf--klein" id="einladen-leer">Person einladen</button>
+        </div>
       </section>
     </div>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <footer class="k-fuss">
-    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
-    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
-    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
   </footer>
 
   <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>
@@ -110,7 +128,7 @@
       <div class="r-dialog-inhalt">
         <div class="k-feld">
           <label class="k-label" for="einladen-email">E-Mail</label>
-          <input class="k-eingabe" id="einladen-email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required>
+          <input class="k-eingabe" id="einladen-email" type="email" autocomplete="off" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="einladen-fehler">
         </div>
         <fieldset class="t-rollen">
           <legend class="k-label">Rolle</legend>
@@ -126,7 +144,7 @@
         <p class="k-klein" id="einladen-grenze" aria-live="polite"></p>
         <div class="r-plan" id="einladen-plan" hidden>
           <p id="einladen-plan-text">Team gibt es mit Saldwell Pro.</p>
-          <a class="k-link" id="einladen-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Pro ansehen</a>
+          <a class="k-link" id="einladen-plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Pro ansehen</a>
         </div>
         <p class="r-dialog-fehler" id="einladen-fehler" role="alert" hidden></p>
       </div>
@@ -161,7 +179,7 @@
         </fieldset>
         <div class="r-plan" id="rolle-plan" hidden>
           <p id="rolle-plan-text">Das geht mit Saldwell Pro.</p>
-          <a class="k-link" id="rolle-plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Pro ansehen</a>
+          <a class="k-link" id="rolle-plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Pro ansehen</a>
         </div>
         <p class="r-dialog-fehler" id="rolle-fehler" role="alert" hidden></p>
       </div>

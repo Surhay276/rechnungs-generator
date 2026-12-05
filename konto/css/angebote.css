@@ -24,9 +24,9 @@
 }
 .an-eintrag:last-child { border-bottom: 0; padding-bottom: 0; }
 .an-eintrag-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
-.an-nummer { font-family: var(--mono); font-size: 14px; color: var(--text); white-space: nowrap; }
+.an-nummer { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .an-name { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
-.an-betrag { margin-left: auto; font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-betrag { margin-left: auto; font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .an-kunde { font-size: 15px; font-weight: 500; color: var(--text-2); overflow-wrap: anywhere; }
 .an-meta { overflow-wrap: anywhere; }
 .an-meta-teil { white-space: nowrap; }
@@ -46,17 +46,7 @@
 .an-eintrag.ist-neu { animation: an-hervor 1.6s var(--ease); border-radius: var(--radius-md); }
 
 /* ---------- Status-Chips ---------- */
-.an-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 8px; border-radius: 99px;
-  font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text-3);
-}
-.an-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.an-chip--gesendet { background: var(--primary-soft); color: var(--primary); }
-.an-chip--angenommen, .an-chip--aktiv { background: var(--success-soft); color: var(--success-text); }
-.an-chip--abgelehnt { background: var(--error-soft); color: var(--error-text); }
-.an-chip--abgelaufen { background: var(--warning-soft); color: var(--warning-text); }
-.an-chip--umgewandelt { background: var(--surface-2); color: var(--text-2); }
-.an-chip--umgewandelt::before { width: 8px; height: 5px; border-radius: 0; background: none; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; margin-top: -2px; }
+/* Baustein .k-chip in konto.css (Varianten entwurf, gesendet, angenommen, abgelehnt, abgelaufen, umgewandelt, aktiv, pausiert) */
 
 /* ---------- Ruhiger Fehler (kein Balken) ---------- */
 .an-ruhig-fehler { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
@@ -96,6 +86,7 @@
 .an-tipp[data-seite="oben"]::after { bottom: -5px; }
 .an-tipp[data-seite="unten"]::after { top: -5px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .an-tipp { background: #F4F4F5; color: #18181B; } }
+:root[data-theme="dark"] .an-tipp { background: #F4F4F5; color: #18181B; }
 
 /* ---------- Menü (drei Punkte) ---------- */
 .an-menue { position: relative; }
@@ -135,7 +126,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .an-dialog[open] { animation: an-auf .18s var(--ease); }
 }
-.an-dialog-titel { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.an-dialog-titel { font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
 .an-dialog-knoepfe { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .an-dialog-meldung { color: var(--error-text); }
 .an-dialog-meldung:empty { display: none; }
@@ -173,8 +164,10 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 .an-meldung a { color: #5FE9D0; font-weight: 600; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .an-meldung { background: #F4F4F5; color: #101828; }
-  :root:not([data-theme="light"]) .an-meldung a { color: #107569; }
+  :root:not([data-theme="light"]) .an-meldung a { color: var(--teal-700); }
 }
+:root[data-theme="dark"] .an-meldung { background: #F4F4F5; color: #101828; }
+:root[data-theme="dark"] .an-meldung a { color: var(--teal-700); }
 
 /* ---------- Kleine Bildschirme ---------- */
 /* Bis 900 px Knöpfe unter die Angaben, sonst bleiben für Name und Kunde nur ein paar Wörter je Zeile */
@@ -201,7 +194,7 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
   .an-kopfzeile { gap: 16px; }
   /* Ein Eintrag: Angaben, Betrag, dann die Knöpfe; nichts quetscht sich nebeneinander */
   .an-eintrag--zeile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "betrag" "aktionen"; gap: 6px; }
-  .an-eintrag--zeile .an-betrag { justify-self: start; font-size: 18px; margin-top: 2px; }
+  .an-eintrag--zeile .an-betrag { justify-self: start; font-size: 16px; margin-top: 2px; }
   .an-eintrag--zeile .an-eintrag-aktionen { justify-content: flex-start; align-self: stretch; margin-top: 10px; }
   .an-eintrag { padding: 20px 0; }
   .an-eintrag-aktionen { gap: 8px; }

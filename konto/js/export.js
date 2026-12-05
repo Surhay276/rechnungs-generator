@@ -10,6 +10,9 @@ import {
 } from './export-logik.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 
+import { zaehleHoch, einblendenFolge, bestaetige, wenigBewegung } from './bewegung.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
+
 const $ = (id) => document.getElementById(id);
 
 function el(tag, eigenschaften = {}, kinder = []) {
@@ -103,7 +106,7 @@ function zeitraumGeaendert({ sofort = false } = {}) {
 
 // ---------- Vorschau ----------
 function zeigeVorschauLeer(zeichen = '·') {
-  for (const id of ['v-anzahl', 'v-netto', 'v-steuer', 'v-brutto']) $(id).textContent = zeichen;
+  for (const id of ['v-anzahl', 'v-netto', 'v-steuer', 'v-brutto']) { $(id).textContent = zeichen; delete $(id).dataset.cent; }
   $('warnungen').hidden = true;
 }
 
@@ -112,15 +115,16 @@ async function ladeVorschau() {
   if (!z) return;
   const lauf = ++zustand.vorschauLauf;
   $('vorschau').setAttribute('aria-busy', 'true');
-  $('vorschau-fehler').hidden = true;
+  versteckeFehler($('vorschau-fehler'));
   try {
     const v = mapVorschau(await api('GET', PFADE.vorschau(z.von, z.bis)));
     if (lauf !== zustand.vorschauLauf) return;
     $('plan').hidden = true;
     $('v-anzahl').textContent = String(v.anzahl);
-    $('v-netto').textContent = geld(v.netto);
-    $('v-steuer').textContent = geld(v.steuer);
-    $('v-brutto').textContent = geld(v.brutto);
+    // Beträge zählen weich auf den neuen Wert (bei reduzierter Bewegung sofort)
+    zaehleHoch($('v-netto'), v.netto, geld);
+    zaehleHoch($('v-steuer'), v.steuer, geld);
+    zaehleHoch($('v-brutto'), v.brutto, geld);
     $('warnungen').replaceChildren(...v.warnungen.map((w) => el('li', { klasse: 'x-warnung' }, [
       el('span', { klasse: 'x-warnung-punkt', 'aria-hidden': 'true' }),
       el('span', { text: w }),
@@ -132,8 +136,7 @@ async function ladeVorschau() {
     if (a === 'abgemeldet') { zurAnmeldung(); return; }
     zeigeVorschauLeer();
     if (a === 'plan') { zeigePlan(err); return; }
-    $('vorschau-fehler').textContent = 'Die Vorschau hat gerade nicht geklappt. Der Export geht trotzdem.';
-    $('vorschau-fehler').hidden = false;
+    zeigeFehler($('vorschau-fehler'), { text: freundlicherFehler(err, 'Die Vorschau hat gerade nicht geklappt. Der Export geht trotzdem.'), nochmal: ladeVorschau });
   } finally {
     if (lauf === zustand.vorschauLauf) $('vorschau').removeAttribute('aria-busy');
   }
@@ -145,7 +148,7 @@ function zuDenEinstellungen() {
   $('export-status').textContent = zustand.nurLesen
     ? 'Für den Export fehlen noch Berater- und Mandantennummer. Gib sie deinem Mandanten, er trägt sie hier ein.'
     : 'Trag zuerst Berater- und Mandantennummer ein.';
-  $('einstellungen-karte').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('einstellungen-karte').scrollIntoView({ behavior: wenigBewegung() ? 'auto' : 'smooth', block: 'start' }); // ruhige Bewegung
   const leer = ['beraternummer', 'mandantennummer'].find((id) => !$(id).value.trim());
   if (!zustand.nurLesen && leer) {
     $(leer).setAttribute('aria-invalid', 'true');
@@ -214,8 +217,7 @@ async function ladeEinstellungen() {
     if (a === 'abgemeldet') { zurAnmeldung(); return; }
     $('ein-laden').hidden = true;
     if (a === 'plan') { zeigePlan(err); $('einstellungen-karte').hidden = true; return; }
-    $('ein-fehler-laden').textContent = 'Die Einstellungen konnten gerade nicht geladen werden.';
-    $('ein-fehler-laden').hidden = false;
+    zeigeFehler($('ein-fehler-laden'), { text: freundlicherFehler(err, 'Die Einstellungen konnten gerade nicht geladen werden.'), nochmal: ladeEinstellungen });
   }
 }
 
@@ -248,13 +250,13 @@ async function speichereEinstellungen(e) {
     const antwort = await api('PUT', PFADE.einstellungen, einstellungenKoerper(zustand.einstellungen?.roh, werte));
     const neu = antwort ? mapEinstellungen(antwort) : mapEinstellungen(einstellungenKoerper(zustand.einstellungen?.roh, werte));
     zeigeEinstellungen(neu);
-    $('ein-status').textContent = 'Gespeichert.';
+    bestaetige($('ein-status'));
     if (neu.vollstaendig) $('export-status').textContent = '';
   } catch (err) {
     const a = fehlerArt(err);
     if (a === 'abgemeldet') { zurAnmeldung(); return; }
     if (a === 'plan') { zeigePlan(err); return; }
-    f.textContent = fehlerText(err);
+    f.textContent = freundlicherFehler(err, fehlerText(err));
     f.hidden = false;
   } finally {
     knopf.disabled = false;
@@ -273,6 +275,7 @@ async function ladeExporte() {
   try {
     const liste = mapExporte(await api('GET', PFADE.exporte));
     $('exporte-laden').hidden = true;
+    versteckeFehler($('exporte-fehler'));
     $('exporte-leer').hidden = liste.length > 0;
     $('exporte').replaceChildren(...liste.slice(0, 10).map((x) => el('li', { klasse: 'r-verlauf-eintrag' }, [
       el('span', { klasse: 'r-verlauf-haupt' }, [
@@ -281,12 +284,17 @@ async function ladeExporte() {
       ]),
       x.von && x.bis ? el('a', { klasse: 'r-mini-knopf r-mini-link', href: PFADE.export(x.von, x.bis), download: true, text: 'Erneut laden', 'aria-label': `Export ${datumText(x.von)} bis ${datumText(x.bis)} erneut laden` }) : null,
     ])));
+    einblendenFolge($('exporte'));
   } catch (err) {
     const a = fehlerArt(err);
     if (a === 'abgemeldet') { zurAnmeldung(); return; }
     $('exporte-laden').hidden = true;
-    $('exporte-leer').textContent = a === 'plan' ? 'Mit Saldwell Pro siehst du hier deine Exporte.' : 'Die Liste konnte gerade nicht geladen werden.';
-    $('exporte-leer').hidden = false;
+    if (a === 'plan') {
+      $('exporte-leer').hidden = false;
+      $('exporte-leer').querySelector('.k-leer-text').textContent = 'Mit Saldwell Pro siehst du hier deine Exporte.';
+      return;
+    }
+    zeigeFehler($('exporte-fehler'), { text: freundlicherFehler(err, 'Die Liste konnte gerade nicht geladen werden.'), nochmal: ladeExporte });
   }
 }
 
@@ -313,13 +321,13 @@ async function start() {
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     $('laden').hidden = true;
-    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    zeigeFehler($('fehler'), { text: freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'), nochmal: () => location.reload() });
     return;
   }
   if (!ich?.user) { zurAnmeldung(); return; }
   $('email').textContent = ich.user.email ?? '';
   zustand.nurLesen = nurLesen(ich) || document.documentElement.dataset.rolle === 'accountant';
+  nurLesenHinweisAutomatisch();
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');
