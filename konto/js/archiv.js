@@ -224,7 +224,7 @@ function zeigeRechnungen(liste) {
   const zeilen = [...liste].sort((a, b) => String(feld(b, 'datum', 'issueDate') ?? '').localeCompare(String(feld(a, 'datum', 'issueDate') ?? ''))
     || String(feld(b, 'nummer', 'finalNumber', 'number') ?? '').localeCompare(String(feld(a, 'nummer', 'finalNumber', 'number') ?? ''), 'de', { numeric: true }));
   $('rechnungen-anzahl').textContent = zeilen.length
-    ? `${zahl(zeilen.length)} abgeschlossene ${zeilen.length === 1 ? 'Rechnung' : 'Rechnungen'}`
+    ? `${zahl(zeilen.length)} ${zeilen.length === 1 ? 'Rechnung' : 'Rechnungen'}`
     : '';
   $('rechnungen-laden').hidden = true;
   versteckeFehler($('rechnungen-fehler'));

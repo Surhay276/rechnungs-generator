@@ -29,16 +29,16 @@ test('leseAus: Einrichtung kommt aus ausgeblendet, Unbekanntes fällt weg', () =
 
 test('setzeAus behält die Einrichtung und schreibt einrichtung als ausgeblendet', () => {
   const alt = { erledigt: ['bezahlung'], gestartet: true, uebernahme: 'ja', ausgeblendet: false };
-  const neu = setzeAus(alt, ['einrichtung', 'backup', 'upgrade'], new Date('2026-12-05T10:00:00Z'));
-  // 'upgrade' (Tarif-Hinweis) lässt sich nicht mehr ausblenden und fällt weg
+  const neu = setzeAus(alt, ['einrichtung', 'rechnungen', 'upgrade', 'backup'], new Date('2026-12-05T10:00:00Z'));
+  // 'upgrade' (Tarif-Hinweis) und 'backup' (nur noch in der Seitenleiste) lassen sich nicht mehr ausblenden und fallen weg
   assert.deepEqual(neu.erledigt, ['bezahlung']);
   assert.equal(neu.gestartet, true);
   assert.equal(neu.uebernahme, 'ja');
   assert.equal(neu.ausgeblendet, true);
-  assert.deepEqual(neu.ansicht, { aus: ['backup'] });
-  assert.deepEqual(leseAus(neu), ['einrichtung', 'backup']);
-  // Alter gespeicherter Wert mit 'upgrade' wird ignoriert
-  assert.deepEqual(leseAus({ ansicht: { aus: ['upgrade', 'kacheln'] } }), ['kacheln']);
+  assert.deepEqual(neu.ansicht, { aus: ['rechnungen'] });
+  assert.deepEqual(leseAus(neu), ['einrichtung', 'rechnungen']);
+  // Alte gespeicherte Werte mit 'upgrade' oder 'backup' werden ignoriert
+  assert.deepEqual(leseAus({ ansicht: { aus: ['upgrade', 'backup', 'kacheln'] } }), ['kacheln']);
   // Wieder einblenden
   assert.deepEqual(leseAus(setzeAus(neu, [])), []);
 });
@@ -53,21 +53,30 @@ test('PUT /api/konto/einrichtung (aendere) verliert die Ansicht nicht', () => {
 
 test('Merker und Schalter', () => {
   assert.deepEqual(normalisiere(['upgrade', 'kacheln', 'kacheln', 'x']), ['kacheln']);
-  assert.deepEqual(ausMerker('backup  kacheln quatsch'), ['kacheln', 'backup']);
+  assert.deepEqual(ausMerker('rechnungen  kacheln backup quatsch'), ['kacheln', 'rechnungen']);
   assert.deepEqual(ausMerker(null), []);
   assert.equal(merkerWert(['rechnungen', 'kacheln']), 'kacheln rechnungen');
-  assert.deepEqual(schalte(['kacheln'], 'backup', false), ['kacheln', 'backup']);
-  assert.deepEqual(schalte(['kacheln', 'backup'], 'kacheln', true), ['backup']);
+  assert.deepEqual(schalte(['kacheln'], 'schritte', false), ['kacheln', 'schritte']);
+  assert.deepEqual(schalte(['kacheln', 'schritte'], 'kacheln', true), ['schritte']);
 });
 
 test('Angebotene Schalter: Einrichtung nur solange offen, nie ein Schalter für den Tarif-Hinweis', () => {
   const keys = (p) => angeboteneBereiche(p).map((b) => b.key);
   assert.deepEqual(keys({ einrichtung: true }), [...SCHLUESSEL]);
-  assert.deepEqual(keys({ einrichtung: false }), ['kacheln', 'schritte', 'backup', 'rechnungen']);
+  assert.deepEqual(keys({ einrichtung: false }), ['kacheln', 'schritte', 'rechnungen']);
   assert.ok(!SCHLUESSEL.includes('upgrade'));
+  assert.ok(!SCHLUESSEL.includes('backup'));
 });
 
 test('Tarif-Hinweis ist immer sichtbar, auch auf der Übersicht', () => {
   const karte = tarifKarte({ plan: 'free', erstellt: 1, grenze: 3 });
   assert.equal(upgradeZeigen({ karte, pfad: '/konto/' }), true);
+});
+
+test('Übersicht entschlackt: Cloud-Backup nur in der Seitenleiste, kein Statussatz, Tarif-Pille nur für „Nur lesen“', () => {
+  const html = readFileSync(new URL('../../konto/index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../../konto/js/uebersicht.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /id="nutzung-karte"|id="d-satz"|d-kachel-unter/);
+  assert.match(js, /zeigeBackupMini\(/, 'Seitenleiste bekommt die Backup-Zahlen weiter von hier');
+  assert.match(js, /\$\('plan'\)\.hidden = !nurLesen;/);
 });

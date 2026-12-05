@@ -13,7 +13,6 @@ const TEXTE = Object.freeze({
   laden: 'Einrichtung wird geladen',
   zahl: (erledigt, gesamt) => `${erledigt}/${gesamt}`,
   ausblenden: 'Einrichtung ausblenden',
-  erledigt: (n) => `${n} erledigt`,
   optional: 'optional',
   fortschritt: (erledigt, gesamt) => `${erledigt} von ${gesamt} erledigt`,
   umzug: 'Daten aus der alten Saldwell-App mitbringen',
@@ -112,13 +111,6 @@ function punkt({ key, optional }) {
   return el('li', { klasse: 'ei-punkt' }, inhalt);
 }
 
-/** Erledigte Punkte als eine ruhige Zeile „2 erledigt“ (kein Durchstreichen). */
-function erledigtZeile(n) {
-  return el('li', { klasse: 'ei-punkt ei-punkt--erledigt' }, [
-    el('span', { klasse: 'ei-erledigt' }, [ikon('check', 'k-ikon ei-haken'), el('span', { text: TEXTE.erledigt(n) })]),
-  ]);
-}
-
 function karte(stand, beimAusblenden) {
   const gesamt = stand.schritte.length;
   const erledigt = stand.schritte.filter((s) => s.erledigt).length;
@@ -141,7 +133,8 @@ function karte(stand, beimAusblenden) {
       fortschritt,
       knopf,
     ]),
-    el('ol', { klasse: 'ei-liste' }, [...offen.map(punkt), erledigt ? erledigtZeile(erledigt) : null]),
+    // Nur offene Punkte: wie viel erledigt ist, zeigt der Ring (1/3), keine eigene Zeile dafür
+    el('ol', { klasse: 'ei-liste' }, offen.map(punkt)),
     MIT_UMZUG ? el('a', { klasse: 'ei-umzug k-link', href: UMZUG_ZIEL }, [
       ikon('upload', 'k-ikon ei-umzug-ikon'), el('span', { text: TEXTE.umzug }),
     ]) : null,

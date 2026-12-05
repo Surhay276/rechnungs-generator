@@ -77,7 +77,7 @@ function zeige() {
   $('liste').replaceChildren(...angebote.map(eintrag));
   const zus = angebotZusammenfassung(angebote, heuteBerlin());
   // Teile einzeln, damit „1 abgelaufen“ auf dem Handy nicht auseinanderbricht
-  if (zus) $('zusammenfassung').replaceChildren(...metaTeile(zus.split(' · ')));
+  $('zusammenfassung').replaceChildren(...(zus ? metaTeile(zus.split(' · ')) : []));
 }
 
 async function lade() {

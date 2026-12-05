@@ -123,7 +123,7 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
 .icon-btn.danger:hover { background: var(--error-soft); color: var(--error-text); }
 .onboarding {
   display: flex; align-items: center; gap: 16px; padding: 16px;
-  background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); /* neutrale Fläche wie der Sperrhinweis */
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); /* ruhige Karte wie die übrigen, kein farbiger Balken */
 }
 /* Erster Besuch (noch keine Daten, boot.js setzt .first-run): Hinweis gleich zeigen, sonst springt das Formular, wenn app.js ihn einblendet */
 .first-run #onboarding[hidden] { display: flex !important; }
@@ -147,7 +147,7 @@ html.scroll-locked, html.scroll-locked body { overflow: hidden; }
 /* Gesperrte Felder lesbar halten (nicht ausgegraut), aber klar als nicht editierbar zeigen */
 .is-locked .input:disabled { background: var(--surface-2); color: var(--text); -webkit-text-fill-color: var(--text); opacity: 1; cursor: default; border-style: dashed; }
 .is-locked select.input:disabled { background-image: none; }
-.is-locked #add-item, .is-locked [data-action="remove"], .is-locked [data-action="add-discount"], .is-locked [data-action="remove-discount"], .is-locked #save-defaults, .is-locked #onboarding { display: none !important; }
+.is-locked #add-item, .is-locked [data-action="remove"], .is-locked [data-action="add-discount"], .is-locked [data-action="remove-discount"], .is-locked #save-defaults, .is-locked #onboarding, .is-locked #discount-more:not([open]) { display: none !important; }
 .is-locked .chip:disabled:not(.is-active) { opacity: .45; cursor: default; }
 .is-locked .chip:disabled.is-active { cursor: default; }
 .is-locked .switch { cursor: default; }
@@ -180,7 +180,7 @@ dialog.modal[open] { animation: pop-in .18s var(--ease); }
   .modal-actions .btn { flex: none; width: 100%; }
 }
 
-.onboarding-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface); color: var(--primary); box-shadow: var(--shadow-xs); }
+.onboarding-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
 .onboarding-text { flex: 1; min-width: 0; }
 .onboarding-text strong { display: block; font-size: 15px; }
 .onboarding-text p { font-size: 14px; color: var(--text-2); }

@@ -29,8 +29,8 @@ const ROLLEN_NAME = Object.freeze({ owner: 'Inhaber', member: 'Mitarbeiter', acc
 /** Was die Rolle darf, in einem kurzen Satz (Rollenwahl im Dialog und „i“-Knopf der Einladung). */
 export const ROLLEN_TIPP = Object.freeze({
   owner: 'Darf alles, auch Team und Firma verwalten.',
-  member: 'Schreibt und sendet Rechnungen und Angebote.',
-  accountant: 'Sieht alles nur lesend und lädt Exporte.',
+  member: 'Schreibt und sendet Rechnungen.',
+  accountant: 'Nur lesend, lädt Exporte.',
 });
 
 export const istRolle = (rolle) => ROLLEN.includes(rolle);

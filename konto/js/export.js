@@ -1,5 +1,5 @@
 // Konto-Seite „Export für den Steuerberater“ (konto/export.html): Zeitraum wählen, Vorschau,
-// DATEV-Export laden, Kurzinfo DATEV-Daten (Formular auf eigener Seite: datev.html) und letzte Exporte (TP21).
+// DATEV-Export laden, Knopf „DATEV-Daten“ im Kopf (Formular auf eigener Seite: datev.html) und letzte Exporte (TP21).
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in export-logik.js.
 // Rolle accountant: Vorschau und Export ja, Einstellungen nur lesen (schreibende Knöpfe mit data-schreibt).
 import { api, ApiFehler } from './api.js';
@@ -190,15 +190,15 @@ async function ladeExport(e) {
   }
 }
 
-// ---------- DATEV-Daten (Kurzinfo, Formular auf datev.html) ----------
+// ---------- DATEV-Daten (Knopf im Seitenkopf, Formular auf datev.html) ----------
+// Eine Zeile unter dem Export-Knopf nur, wenn noch eine Nummer fehlt. Sonst steht hier nichts.
 function zeigeEinstellungen(e) {
   zustand.einstellungen = e;
-  $('ein-laden').hidden = true;
-  $('ein-kurz').textContent = datenKurz(e);
+  $('ein-kurz').textContent = e.vollstaendig ? '' : datenKurz(e);
+  $('ein-kurz').hidden = e.vollstaendig;
   const knopf = $('ein-oeffnen');
   knopf.removeAttribute('aria-disabled');
   knopf.href = datevAdresse();
-  knopf.textContent = zustand.nurLesen ? 'Ansehen' : e.vollstaendig ? 'Ändern' : 'Eintragen';
 }
 
 async function ladeEinstellungen() {
@@ -207,12 +207,11 @@ async function ladeEinstellungen() {
   } catch (err) {
     const a = fehlerArt(err);
     if (a === 'abgemeldet') { zurAnmeldung(); return; }
-    $('ein-laden').hidden = true;
-    if (a === 'plan') { zeigePlan(err); $('einstellungen-karte').hidden = true; return; }
-    $('einstellungen-karte').hidden = true;
+    if (a === 'plan') { zeigePlan(err); $('ein-oeffnen').hidden = true; return; }
+    $('ein-oeffnen').removeAttribute('aria-disabled'); // die Seite DATEV-Daten zeigt ihren eigenen Fehler
     zeigeFehler($('ein-fehler-laden'), {
       text: freundlicherFehler(err, 'Die DATEV-Daten konnten gerade nicht geladen werden.'),
-      nochmal: () => { versteckeFehler($('ein-fehler-laden')); $('einstellungen-karte').hidden = false; $('ein-laden').hidden = false; ladeEinstellungen(); },
+      nochmal: () => { versteckeFehler($('ein-fehler-laden')); ladeEinstellungen(); },
     });
   }
 }
@@ -256,7 +255,7 @@ async function ladeExporte() {
 for (const r of document.querySelectorAll('input[name="art"]')) r.addEventListener('change', () => zeitraumGeaendert({ sofort: true }));
 for (const id of ['monat', 'quartal', 'jahr', 'von', 'bis']) $(id).addEventListener('change', () => zeitraumGeaendert());
 $('export-laden').addEventListener('click', ladeExport);
-// Bis die Daten da sind, führt „Ändern“ noch nirgends hin
+// Bis die Daten da sind, führt „DATEV-Daten“ noch nirgends hin
 $('ein-oeffnen').addEventListener('click', (e) => { if ($('ein-oeffnen').getAttribute('aria-disabled') === 'true') e.preventDefault(); });
 
 /** Zurück von der Seite DATEV-Daten nach dem Speichern: kurz bestätigen, Adresse wieder sauber. */

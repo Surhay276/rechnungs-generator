@@ -54,12 +54,7 @@
         <h1 class="k-titel wk-titel" id="titel-start">Willkommen bei Saldwell</h1>
         <p class="k-unter" id="start-unter">Drei kurze Schritte, dann schreibst du deine erste Rechnung.</p>
       </div>
-      <ol class="wk-weg" id="weg">
-        <li class="wk-weg-punkt"><span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="percent"></span></span><span class="wk-weg-text"><strong>Steuer</strong><span>Mit oder ohne Umsatzsteuer</span></span></li>
-        <li class="wk-weg-punkt"><span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="building"></span></span><span class="wk-weg-text"><strong>Deine Firma</strong><span>Name, Anschrift, Steuernummer</span></span></li>
-        <li class="wk-weg-punkt"><span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="landmark"></span></span><span class="wk-weg-text"><strong>Bezahlt werden</strong><span>Bankverbindung, wenn du magst</span></span></li>
-      </ol>
-      <p class="k-klein wk-umzug" id="start-umzug" hidden>Du hast Rechnungen in der alten Saldwell-App? <a class="k-link" id="start-umzug-link" href="/konto/einstellungen.html#umzug-karte">Daten aus der alten Saldwell-App mitbringen</a></p>
+      <p class="k-klein wk-umzug" id="start-umzug" hidden><a class="k-link" id="start-umzug-link" href="/konto/einstellungen.html#umzug-karte">Daten aus der alten Saldwell-App mitbringen</a></p>
       <div class="wk-start-aktionen">
         <button type="button" class="k-knopf k-knopf--block" id="los">Los geht’s</button>
         <a class="wk-textknopf" href="/konto/" id="start-spaeter">Später einrichten</a>
@@ -122,7 +117,7 @@
             <span class="k-ikon-platz k-ikon--sm" data-ikon="info"></span>Bin ich Kleinunternehmer?
           </button>
         </div>
-        <p class="wk-tipp" id="klein-info" hidden>Kleinunternehmer nach § 19 UStG bist du, wenn dein Umsatz im Vorjahr höchstens 25.000 € betrug und im laufenden Jahr 100.000 € nicht übersteigt. Im Jahr der Gründung gilt 25.000 €. Dann weist du keine Umsatzsteuer aus, auf deinen Rechnungen steht der Hinweis auf § 19 UStG. Eine Steuernummer reicht, eine USt-IdNr. brauchst du nicht.</p>
+        <p class="wk-tipp" id="klein-info" hidden>Ja, wenn dein Umsatz im Vorjahr höchstens 25.000 € betrug und im laufenden Jahr 100.000 € nicht übersteigt (§ 19 UStG).</p>
         <div class="wk-navi">
           <button type="button" class="k-knopf k-knopf--geist" data-zurueck><span class="k-ikon-platz" data-ikon="arrow-left"></span>Zurück</button>
           <button type="submit" class="k-knopf">Weiter</button>
@@ -174,12 +169,12 @@
         <div class="k-feld" data-feld="steuer">
           <label class="k-label" for="f-steuer" id="f-steuer-label">Steuernummer oder USt-IdNr.</label>
           <div class="wk-huelle">
-            <input class="k-eingabe" id="f-steuer" name="steuer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="12/345/67890" aria-describedby="f-steuer-info f-steuer-hinweis">
+            <input class="k-eingabe" id="f-steuer" name="steuer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="12/345/67890" aria-describedby="f-steuer-hinweis">
             <span class="k-ikon-platz wk-ok" data-ikon="check"></span>
           </div>
-          <p class="k-feld-hinweis" id="f-steuer-info">Eine von beiden reicht.</p>
+          <p class="k-feld-hinweis" id="f-steuer-info" hidden></p>
           <p class="k-feld-hinweis ist-fehler" id="f-steuer-hinweis" aria-live="polite"></p>
-          <button type="button" class="wk-textknopf wk-steuer-spaeter" id="steuer-spaeter">Hab ich gerade nicht, später eintragen</button>
+          <button type="button" class="wk-textknopf wk-steuer-spaeter" id="steuer-spaeter">Später eintragen</button>
           <p class="wk-steuer-offen" id="steuer-offen" hidden>
             <span class="k-ikon-platz k-ikon--sm" data-ikon="clock"></span>
             <span>Trägst du vor der ersten Rechnung nach.</span>
@@ -192,7 +187,7 @@
             <input class="k-eingabe" id="f-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="rechnung@firma.de" aria-describedby="f-email-info f-email-hinweis">
             <span class="k-ikon-platz wk-ok" data-ikon="check"></span>
           </div>
-          <p class="k-feld-hinweis" id="f-email-info">Kunden antworten auf deine Rechnungen an diese Adresse. Deine Anmeldung bleibt gleich.</p>
+          <p class="k-feld-hinweis" id="f-email-info">Kunden antworten an diese Adresse.</p>
           <p class="k-feld-hinweis ist-fehler" id="f-email-hinweis" aria-live="polite"></p>
         </div>
         <div class="wk-navi">

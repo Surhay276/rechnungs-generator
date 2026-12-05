@@ -1,12 +1,11 @@
 /* Neue Firma als Vollbild-Formular (konto/firma-neu.html). Aufbau wie Qonto und Untitled UI:
-   oben Zurück und Schließen, darunter Titel und ein Feld, der Hauptknopf unten (am Handy fest am Rand).
+   oben Zeichen und Schließen, darunter Titel und ein Feld, der Hauptknopf unten (am Handy fest am Rand).
    Nutzt die Tokens aus konto.css, Hell und Dunkel kommen von dort. */
 
 .fn-seite { background: var(--surface); }
 
-/* Kopf: ohne Rahmen, Zurück links, Zeichen in der Mitte, Schließen rechts */
+/* Kopf: ohne Rahmen, Zeichen links, Schließen rechts */
 .fn-kopf { border-bottom: 0; background: var(--surface); }
-.fn-marke { margin-inline: auto; }
 .fn-rund {
   display: grid; place-items: center; width: 44px; height: 44px; flex: none;
   border-radius: 99px; color: var(--text-2); text-decoration: none;

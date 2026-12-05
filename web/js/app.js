@@ -102,6 +102,8 @@ function fillForm() {
   renderItems();
   renderPrepayments();
   $('#skonto-fields').hidden = !inv.skonto?.enabled;
+  // Gesamtrabatt ist eingeklappt; steht schon einer drin, gleich offen zeigen
+  if (String(inv.discount?.value ?? '').trim()) $('#discount-more').open = true;
   renderBankSummary();
   applyLock();
 }

@@ -20,7 +20,9 @@
 .sw-konto[data-zustand="konflikt"] { color: var(--warning-text, #B54708); }
 @media (prefers-reduced-motion: no-preference) { .sw-konto { animation: sw-auf .2s cubic-bezier(.2, .8, .2, 1); } }
 
-/* Handy: angemeldet steht der Cloud-Stand im Menü „Mehr“; der eigene Knopf nur, wenn er etwas Wichtiges zeigt */
+/* Angemeldet steht der Cloud-Stand im Menü „Mehr“ (und „gespeichert“ unter dem Titel): der eigene Knopf erscheint
+   nur, wenn der Abgleich nicht rund läuft. Auf dem Handy nur bei Konflikt oder offener E-Mail-Bestätigung. */
+.topbar-actions:has(#sw-mehr) .sw-konto:is([data-zustand="gespeichert"], [data-zustand="laedt"], [data-zustand="speichert"], [data-zustand="wartet"]) { display: none; }
 @media (max-width: 640px) {
   .topbar-actions:has(#sw-mehr) .sw-konto:not([data-zustand="konflikt"]):not([data-zustand="bestaetigen"]) { display: none; }
 }
@@ -183,4 +185,4 @@
 .sw-abschluss { max-width: 440px; }
 .sw-abschluss-punkte { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text, inherit); }
 .sw-abschluss .modal-actions a.btn, a.sw-fertig-senden { text-decoration: none; }
-.sw-fertig-senden[hidden], .sw-fertig-hinweis[hidden] { display: none; }
+.sw-fertig-senden[hidden] { display: none; }

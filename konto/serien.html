@@ -51,7 +51,7 @@
       <div class="an-seitenkopf">
         <div class="an-seitenkopf-text">
           <h1 class="k-titel" id="titel">Wiederkehrende Rechnungen</h1>
-          <p class="k-unter" id="zusammenfassung">Rechnungen, die regelmäßig kommen.</p>
+          <p class="k-unter" id="zusammenfassung"></p>
         </div>
         <a id="neu" class="k-knopf an-neu" href="/?neu=serie" data-schreibt data-hauptaktion>
           <span class="k-ikon-platz" data-ikon="plus"></span>
@@ -63,7 +63,7 @@
         <div class="k-leer" id="leer" hidden>
           <span class="k-leer-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="repeat"></span></span>
           <p class="k-leer-titel" id="leer-titel">Noch keine wiederkehrende Rechnung</p>
-          <p class="k-leer-text" id="leer-text">Leg einmal fest, wie oft. Saldwell schreibt die Rechnungen dann für dich.</p>
+          <p class="k-leer-text" id="leer-text">Saldwell schreibt sie dann regelmäßig für dich.</p>
           <a class="k-knopf k-knopf--klein" id="leer-neu" href="/?neu=serie" data-schreibt>Serie anlegen</a>
         </div>
         <div id="liste-fehler" hidden></div>
@@ -79,7 +79,7 @@
   <dialog class="an-dialog" id="vorlage" aria-labelledby="vorlage-titel" aria-describedby="vorlage-text">
     <div class="k-formular">
       <h2 class="an-dialog-titel" id="vorlage-titel">Neue wiederkehrende Rechnung</h2>
-      <p class="k-unter" id="vorlage-text">Wähl eine Rechnung als Vorlage. Saldwell schreibt sie dann regelmäßig neu, mit neuer Nummer und neuem Datum.</p>
+      <p class="k-unter" id="vorlage-text">Wähl eine Rechnung als Vorlage.</p>
       <div class="k-feld" id="vorlage-suche-feld" hidden>
         <label class="k-label k-nur-sr" for="vorlage-suche">Rechnung suchen</label>
         <input class="k-eingabe" id="vorlage-suche" type="search" placeholder="Kunde oder Nummer" autocomplete="off">
@@ -123,7 +123,7 @@
       <div class="k-feld">
         <label class="k-label" for="serie-ende">Endet am <span class="k-optional">optional</span></label>
         <input class="k-eingabe" id="serie-ende" name="endDatum" type="date" aria-describedby="serie-ende-hinweis">
-        <p class="k-feld-hinweis" id="serie-ende-hinweis">Leer lassen, wenn sie einfach weiterläuft.</p>
+        <p class="k-feld-hinweis" id="serie-ende-hinweis"></p>
       </div>
       <fieldset class="an-modi" id="serie-modi">
         <legend class="k-label">Was passiert am Termin?</legend>

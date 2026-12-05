@@ -76,7 +76,7 @@ test('export.html: alle IDs aus export.js vorhanden und eindeutig, jedes Feld mi
   }
 });
 
-test('export.html: Zeitraum, Vorschau, Export-Knopf, DATEV-Daten im Dialog, letzte Exporte, Archiv-Hinweis', () => {
+test('export.html: Zeitraum, Vorschau, Export-Knopf, DATEV-Daten als Knopf im Kopf, letzte Exporte', () => {
   for (const a of ['monat', 'quartal', 'jahr', 'frei']) assert.match(HTML, new RegExp(`name="art" value="${a}"`));
   assert.match(HTML, /name="art" value="monat" checked/, 'Vorbelegung Monat');
   assert.match(HTML, /id="von" type="date"/);
@@ -84,12 +84,15 @@ test('export.html: Zeitraum, Vorschau, Export-Knopf, DATEV-Daten im Dialog, letz
   assert.match(HTML, /<a class="k-knopf" id="export-laden" href="\/api\/datev\/export" download>/);
   assert.match(HTML, />\s*DATEV-Export laden\s*</);
 
-  // DATEV-Daten: auf dem Export nur eine Zeile mit Link, das Formular ist eine eigene Seite (kein Pop-up mehr)
+  // DATEV-Daten: auf dem Export nur ein Knopf im Seitenkopf, das Formular ist eine eigene Seite (kein Pop-up, keine eigene Karte)
   assert.doesNotMatch(HTML, /<dialog\b/, 'kein Pop-up');
   assert.doesNotMatch(HTML, /dialog-fokus\.js/);
-  assert.match(HTML, /<a class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-oeffnen" href="\/konto\/datev\.html">/);
+  assert.match(HTML, /<a class="k-knopf k-knopf--zweit x-daten-knopf" id="ein-oeffnen" href="\/konto\/datev\.html">/);
+  const kopf = HTML.slice(HTML.indexOf('class="x-seitenkopf"'), HTML.indexOf('<section'));
+  assert.match(kopf, /id="ein-oeffnen"/, 'Knopf im Seitenkopf');
+  assert.doesNotMatch(HTML, /aria-label="DATEV-Daten"|id="einstellungen-karte"/, 'keine eigene DATEV-Karte mehr');
+  assert.match(HTML, /id="ein-kurz"[^>]*hidden/, 'Hinweis nur, wenn Nummern fehlen');
   assert.doesNotMatch(HTML, /name="kontenrahmen"|id="beraternummer"/, 'Formular steht auf datev.html');
-  assert.match(HTML, /href="\/konto\/archiv\.html"/);
   assert.match(HTML, /id="exporte"/);
   assert.match(HTML, /id="vorschau"[^>]*aria-live="polite"/);
   // Info-Knopf: gleiches Symbol wie in der App

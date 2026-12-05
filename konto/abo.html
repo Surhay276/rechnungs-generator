@@ -47,12 +47,11 @@
       <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
     </div>
 
-    <!-- Übersicht nach dem Muster „Billing“ aus Untitled UI: Kopf, zwei Karten (Tarif, Zahlung),
-         Tarife mit Umschalter Monat/Jahr, Rechnungen als Tabelle -->
+    <!-- Übersicht nach dem Muster „Billing“ aus Untitled UI: Kopf, Karte Tarif (mit Abo daneben Zahlung),
+         Tarife mit Umschalter Monat/Jahr, Rechnungen als Tabelle. Kündigen und Widerrufen stehen im Fuß jeder Seite. -->
     <div class="ab-seite" id="seite" hidden>
       <header class="ab-seitenkopf">
         <h1 class="k-titel" id="titel">Tarif und Abo</h1>
-        <p class="ab-seitenkopf-text">Dein Tarif, deine Zahlung und deine Rechnungen.</p>
       </header>
 
       <div class="ab-oben">
@@ -71,9 +70,6 @@
               <div class="ab-fortschritt-spur" role="progressbar" id="plan-balken" aria-label="Testphase"><div class="ab-fortschritt-wert" id="plan-balken-wert"></div></div>
             </div>
             <p class="ab-plan-hinweis" id="plan-hinweis" hidden></p>
-          </div>
-          <div class="ab-karten-fuss" id="plan-fuss" hidden>
-            <a class="k-link ab-fuss-link" href="#tarife" id="plan-link"><span id="plan-link-text">Tarif wählen</span><span class="k-ikon-platz" data-ikon="chevron-down"></span></a>
           </div>
         </section>
 
@@ -97,7 +93,7 @@
         <div class="ab-bereich-kopf">
           <div>
             <h2 class="ab-bereich-titel" id="tarife-titel">Tarife</h2>
-            <p class="k-klein">Alle Preise inkl. USt. Jederzeit zum Ende der Laufzeit kündbar.</p>
+            <p class="k-klein">Jederzeit zum Ende der Laufzeit kündbar.</p>
           </div>
           <div class="ab-segment" role="radiogroup" aria-label="Zahlweise">
             <label class="ab-segment-teil"><input class="k-nur-sr" type="radio" name="intervall" value="monat" checked>Monatlich</label>
@@ -110,10 +106,7 @@
 
       <section class="ab-bereich" id="rechnungen-karte" aria-labelledby="rechnungen-titel" hidden>
         <div class="ab-bereich-kopf">
-          <div>
-            <h2 class="ab-bereich-titel" id="rechnungen-titel">Rechnungen</h2>
-            <p class="k-klein">Jede Rechnung als PDF und als E-Rechnung (XML).</p>
-          </div>
+          <h2 class="ab-bereich-titel" id="rechnungen-titel">Rechnungen</h2>
         </div>
         <div class="k-karte ab-tabelle-karte">
           <table class="ab-tabelle">
@@ -124,11 +117,6 @@
           </table>
         </div>
       </section>
-
-      <p class="k-links ab-vertrag">
-        <a class="k-link" href="/konto/kuendigen.html">Verträge hier kündigen</a>
-        <a class="k-link" href="/konto/widerrufen.html">Vertrag widerrufen</a>
-      </p>
     </div>
 
     <!-- Bestellübersicht vor dem Weg zur Zahlung (Button-Lösung § 312j BGB) -->

@@ -7,6 +7,7 @@ export const FEHLERTEXTE = Object.freeze({
   auth_required: 'Bitte melde dich an.',
   email_unverified: 'Bitte bestätige zuerst deine E-Mail-Adresse. Den Link findest du in deinem Postfach.',
   login_failed: 'E-Mail oder Passwort stimmt nicht. Prüf die Schreibweise oder nutze „Passwort vergessen?“.',
+  no_account: 'Zu dieser E-Mail gibt es noch kein Konto.',
   weak_password: 'Dein Passwort braucht mindestens 10 Zeichen.',
   invalid_email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
   email_taken: 'Mit dieser E-Mail gibt es schon ein Konto.',

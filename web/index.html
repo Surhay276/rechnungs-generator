@@ -172,10 +172,10 @@
                 <label class="field"><span class="field-label">Ort</span><input class="input" data-field="customer.city"></label>
                 <label class="field span-2"><span class="field-label">Land</span><select class="input" data-field="customer.country" id="customer-country"></select></label>
                 <label class="field span-2"><span class="field-label">E-Mail <span class="optional">optional</span></span><input class="input" data-field="customer.email" type="email" inputmode="email"></label>
-                <label class="field span-2"><span class="field-label">Telefon <span class="optional">optional</span></span><input class="input" data-field="customer.phone" type="tel" inputmode="tel" autocomplete="off"></label>
               </div>
               <details class="more" id="customer-more">
                 <summary>Weitere Angaben</summary>
+                <label class="field"><span class="field-label">Telefon <span class="optional">optional</span></span><input class="input" data-field="customer.phone" type="tel" inputmode="tel" autocomplete="off"></label>
                 <label class="field"><span class="field-label">USt-IdNr. des Kunden <span class="optional">optional</span></span><input class="input" data-field="customer.vatId" placeholder="z. B. ATU12345678" autocapitalize="characters" spellcheck="false"></label>
                 <label class="field"><span class="field-label">Leitweg-ID oder Referenz <span class="optional">optional</span></span><input class="input" data-field="customer.reference" placeholder="z. B. 04011000-1234512345-06"></label>
                 <label class="switch">
@@ -228,7 +228,7 @@
                 <span class="field-hint" id="due-hint"></span>
               </fieldset>
               <fieldset class="field">
-                <legend class="field-label">Leistungsdatum <button type="button" class="info-btn" aria-label="Info: Leistungsdatum" data-tip="Pflichtangabe: wann geliefert oder geleistet wurde."><svg class="icon"><use href="#i-info"/></svg></button></legend>
+                <legend class="field-label">Leistungsdatum</legend>
                 <div class="chips" id="service-chips" role="radiogroup" aria-label="Leistungsdatum">
                   <button type="button" class="chip" role="radio" data-service="same">Wie Rechnungsdatum</button>
                   <button type="button" class="chip" role="radio" data-service="date">Anderer Tag</button>
@@ -245,7 +245,7 @@
                   <label class="field"><span class="field-label">Währung</span><select class="input" data-field="currency" id="currency-select"></select></label>
                   <label class="field" id="fx-field" hidden><span class="field-label" id="fx-label">Kurs in EUR</span><input class="input mono" data-field="fxRate" inputmode="decimal" readonly></label>
                 </div>
-                <p class="field-hint hint-row" id="fx-row" hidden><span id="fx-status"></span><button type="button" class="link-btn" id="fx-reload">Neu laden</button><button type="button" class="info-btn" aria-label="Info: Wechselkurs" data-tip="EZB‑Kurs zum Rechnungsdatum, automatisch geladen."><svg class="icon"><use href="#i-info"/></svg></button></p>
+                <p class="field-hint hint-row" id="fx-row" hidden><span id="fx-status"></span><button type="button" class="link-btn" id="fx-reload">Neu laden</button></p>
               </details>
             </div>
           </div>
@@ -267,8 +267,9 @@
               <div class="field"><span class="field-label" id="exemption-label">Grund der Steuerbefreiung <button type="button" class="info-btn" aria-label="Info: Steuerbefreiung" data-tip="Muss auf der Rechnung stehen."><svg class="icon"><use href="#i-info"/></svg></button></span><textarea class="input" data-field="exemptionReason" rows="2" aria-labelledby="exemption-label" placeholder="z. B. Steuerfreie Heilbehandlung nach § 4 Nr. 14 UStG"></textarea></div>
             </div>
 
-            <h2 class="panel-title">Rabatt auf Gesamtbetrag <button type="button" class="info-btn" aria-label="Info: Gesamtrabatt" data-tip="Wird anteilig auf die Steuersätze verteilt."><svg class="icon"><use href="#i-info"/></svg></button></h2>
-            <div class="card">
+            <!-- Selten gebraucht: eingeklappt, öffnet sich bei einem eingetragenen Rabatt von selbst (app.js fillForm) -->
+            <details class="more" id="discount-more">
+              <summary>Rabatt auf Gesamtbetrag</summary>
               <div class="input-group">
                 <input class="input mono" data-field="discount.value" inputmode="decimal" placeholder="0,00" aria-label="Rabatt auf den Gesamtbetrag">
                 <select class="input" data-field="discount.type" aria-label="Rabatt als Betrag oder Prozent">
@@ -276,7 +277,7 @@
                   <option value="percent">%</option>
                 </select>
               </div>
-            </div>
+            </details>
           </div>
 
           <!-- Schritt 3 -->
@@ -292,7 +293,7 @@
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="skonto.enabled">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span><strong>Skonto anbieten</strong><small>Nachlass bei schneller Zahlung.</small></span>
+                <span><strong>Skonto anbieten</strong></span>
               </label>
               <div class="grid-2" id="skonto-fields">
                 <label class="field"><span class="field-label">Skonto in %</span><input class="input mono" data-field="skonto.percent" inputmode="decimal"></label>
@@ -327,11 +328,11 @@
             <div class="card export mobile-only" data-keep>
               <button type="button" class="export-option" id="export-pdf">
                 <span class="export-icon"><svg class="icon"><use href="#i-download"/></svg></span>
-                <span><strong>PDF exportieren</strong><small>Zum Versenden und Ausdrucken.</small></span>
+                <span><strong>PDF exportieren</strong></span>
               </button>
               <button type="button" class="export-option" id="export-xml">
                 <span class="export-icon"><svg class="icon"><use href="#i-code"/></svg></span>
-                <span><strong>E-Rechnung (XML)</strong><small>Für Behörden und Rechnungsportale.</small></span>
+                <span><strong>E-Rechnung (XML)</strong></span>
               </button>
             </div>
           </div>

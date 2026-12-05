@@ -7,26 +7,16 @@
 /* .r-titel: Baustein .k-kartentitel in konto.css */
 .r-zahl { text-align: right !important; font-variant-numeric: tabular-nums; }
 
-/* ---------- Kopf mit Summen ---------- */
+/* ---------- Kopf: Titel und Hauptaktion (Summen stehen auf der Übersicht) ---------- */
 /* „Neue Rechnung“ steht schon in der Navigation (Seitenleiste ab 900 px, darunter der runde Knopf): hier nicht doppelt */
 .k-seite--nav .r-neu { display: none; }
 .r-kopfzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .r-neu { flex: none; }
-.r-summen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .r-summe { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface-2); }
 .r-summe dt { font-size: 13px; font-weight: 500; color: var(--text-3); }
 .r-summe dd { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
-.r-summen.hat-ueberfaellige .r-summe--ueberfaellig dd { color: var(--error-text); }
-.r-summen:not(.hat-ueberfaellige) .r-summe--ueberfaellig dd { color: var(--text-3); }
-
-/* Rechnungen-Kopf: Titel und zwei kleine Kennzahlen in einer Zeile (keine Kacheln).
-   .r-summe/.r-filter selbst nutzt auch export.html als Kachel bzw. Segmente: darum hier nur eingeschränkt. */
+/* .r-summe/.r-filter selbst nutzt auch export.html als Kachel bzw. Segmente */
 .r-kopf { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 0; }
-.r-kopf .r-summen { display: flex; flex-wrap: wrap; gap: 8px 28px; }
-.r-kopf .r-summe { flex-direction: column; gap: 0; padding: 0; border-radius: 0; background: none; }
-.r-kopf .r-summe dt { font-size: 13px; font-weight: 500; color: var(--text-3); }
-.r-kopf .r-summe dd { font-size: 20px; font-weight: 650; letter-spacing: -.015em; }
-.r-kopf .r-summe + .r-summe { padding-left: 28px; border-left: 1px solid var(--border); }
 
 /* ---------- Filter und Suche ---------- */
 .r-werkzeuge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -76,6 +66,8 @@
 /* Die Liste richtet sich nach ihrer eigenen Breite (nicht nach dem Fenster): mit der Seitenleiste ab 900 px
    ist sie deutlich schmaler als das Fenster. Darum Container-Abfragen statt Media-Abfragen. */
 .r-liste-karte { container: r-liste / inline-size; }
+/* Untitled UI: Radius 12, kaum Schatten (wie die Karten der Übersicht) */
+.k-karte.r-liste-karte { border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); }
 .r-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
 .r-tabelle th { padding: 0 10px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
 .r-tabelle td { padding: 12px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
@@ -102,7 +94,6 @@
 .r-nummer { color: var(--text-3); font-variant-numeric: tabular-nums; }
 .r-meta-faellig { display: none; white-space: nowrap; }
 tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .r-faellig { color: var(--error-text); }
-.r-zusatz { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); }
 .r-faellig { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .r-betrag-zelle { white-space: nowrap; }
 .r-betrag-haupt { display: block; color: var(--text); font-size: 15px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
@@ -138,7 +129,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 8px 10px; border: 0; border-radius: var(--radius-sm);
   background: none; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.r-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); stroke-width: 2; }
+.r-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); }
 .r-menue-punkt:hover, .r-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; outline: none; }
 .r-menue-punkt:hover .k-ikon, .r-menue-punkt:focus-visible .k-ikon { color: var(--text-2); }
 .r-menue-trenner { height: 1px; margin: 4px 2px; background: var(--border); }
@@ -240,7 +231,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 .r-dialog-fuss { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px; }
 .r-dialog-fuss .k-knopf { flex: 0 1 auto; }
 .r-dialog-fehler { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--error-text); }
-.r-dialog-fehler::before { /* Lucide circle-alert aus konto.css (--k-maske-fehler), 20 px wie alle Meldungen */
+.r-dialog-fehler::before { /* Lucide alert aus konto.css (--k-maske-fehler), 20 px wie alle Meldungen */
   content: ""; flex: none; width: 20px; height: 20px; background: var(--error);
   -webkit-mask: var(--k-maske-fehler) center / 20px no-repeat; mask: var(--k-maske-fehler) center / 20px no-repeat;
 }
@@ -382,9 +373,6 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   .r-werkzeuge .r-filter label > span { width: auto; padding: 0 14px; }
   .r-suche { flex: none; }
   .r-summe dd { font-size: 19px; }
-  .r-kopf .r-summe dd { font-size: 18px; }
-  .r-kopf .r-summen { gap: 8px 20px; }
-  .r-kopf .r-summe + .r-summe { padding-left: 20px; }
   .r-er-felder { grid-template-columns: 1fr; gap: 14px; }
 
   /* Dialoge: als Blatt von unten, Knöpfe fest unten und gleich breit */
@@ -413,13 +401,11 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 
 /* Galaxy Fold zugeklappt (280 px): alles untereinander */
 @media (max-width: 360px) {
-  .r-summen { grid-template-columns: 1fr; gap: 8px; }
   .r-summe { padding: 10px 12px; flex-direction: row; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
   .r-summe dd { font-size: 17px; }
   .r-neu { width: 100%; }
   .r-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .r-werkzeuge .r-filter { display: flex; }
-  .r-kopf .r-summe + .r-summe { padding-left: 0; border-left: 0; }
   /* Menü über die ganze Zeilenbreite, damit es nicht links aus dem Bild ragt */
   .r-tabelle tr { position: relative; }
   .r-menue-huelle, .r-aktionen-zelle { position: static; }
@@ -504,18 +490,5 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 }
 
 @media print {
-  .r-aktionen-zelle, .r-werkzeuge, #erinnerungen-karte, .r-meldung { display: none; }
+  .r-aktionen-zelle, .r-werkzeuge, .r-meldung { display: none; }
 }
-
-/* Erinnerungen und Mahnungen: nur der Stand, eingestellt wird unter Einstellungen */
-.r-auto-karte { padding-top: 14px; padding-bottom: 14px; }
-.r-auto-zeile { display: flex; align-items: center; gap: 12px; }
-.r-auto-zeile .r-schalter-text { flex: 1 1 auto; cursor: default; }
-.r-auto-zeile .r-schalter-titel { margin: 0; }
-.r-auto-zeichen {
-  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
-  background: var(--surface-2); color: var(--text-2);
-}
-.r-auto-zeichen .k-ikon { width: 20px; height: 20px; }
-.r-auto-link { flex: none; gap: 2px; padding-right: 6px; }
-.r-auto-link .k-ikon { width: 16px; height: 16px; stroke-width: 2; }

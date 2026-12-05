@@ -5,12 +5,11 @@
 import { api } from './api.js';
 import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import {
-  PFADE, mapZahlstatus, mapEinstellungen, pausierenKoerper,
+  PFADE, mapZahlstatus, pausierenKoerper,
   filtere, zaehle, FILTER, statusText, badgeText, faelligText, zeilenHinweis, hauptAktion, hatOffenes, geld, datumText,
-  summenText, anzahlText, fehlerArt, fehlerText, upgradeUrl, nurLesen,
+  anzahlText, fehlerArt, fehlerText, upgradeUrl, nurLesen,
 } from './rechnungen-logik.js';
-import { kannMahnen, stufeText, PFADE as M_PFADE, mapEinstellungen as mapMahnEinstellungen } from './mahnung-logik.js';
-import { kurzText } from './erinnerungen-logik.js';
+import { kannMahnen, stufeText } from './mahnung-logik.js';
 import * as mahnung from './rechnungen-mahnung.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import * as dialoge from './rechnungen-dialoge.js';
@@ -182,16 +181,18 @@ function aktionsZelle(r, index) {
 }
 
 // ---------- Liste ----------
-// Zeile wie in Qonto: links Kunde, darunter Nummer · Fälligkeit (und höchstens ein kleiner Zusatz),
-// rechts Betrag und darunter das Status-Badge. Die ganze Zeile öffnet das Detail (Verlauf).
+// Zeile nach Untitled UI: links Kunde, darunter grau Nummer (schmal: und Fälligkeit), rechts Betrag und
+// Status als Pille. Keine dritte Zeile: Mahnstufe steht in der Pille, Hinweise wie „Nicht versendet“ oder
+// der offene Rest im Tooltip der Pille und für Screenreader. Die ganze Zeile öffnet das Detail (Verlauf).
 function zeile(r, index) {
   const name = r.nummer || 'Rechnung';
   const faellig = faelligText(r);
+  const mahnung = hatOffenes(r) && r.mahnstufe ? stufeText(r.mahnstufe) : '';
   const zusatz = [
     zeilenHinweis(r),
-    r.mahnstufe ? stufeText(r.mahnstufe) : '',
     r.status === 'teilweise' || (r.bezahltCent > 0 && r.offenCent > 0) ? `offen ${geld(r.offenCent, r.waehrung)}` : '',
   ].filter(Boolean).join(' · ');
+  const pillenTitel = [statusText(r), mahnung, zusatz].filter(Boolean).join(' · ');
   const detail = el('button', { type: 'button', klasse: 'r-zeile-knopf' }, [
     el('span', { klasse: 'r-kunde', text: r.kunde || 'Ohne Kunde' }),
     el('span', { klasse: 'k-nur-sr', text: `, ${name}: Verlauf öffnen` }),
@@ -206,11 +207,13 @@ function zeile(r, index) {
         // Auf schmalen Listen steht die Fälligkeit hier statt in einer eigenen Spalte
         faellig ? el('span', { klasse: 'r-meta-faellig', text: faellig }) : null,
       ]),
-      zusatz ? el('span', { klasse: 'r-zusatz', text: zusatz }) : null,
     ]),
     el('td', { klasse: 'r-faellig', text: r.faellig ? datumText(r.faellig) : '' }),
     el('td', { klasse: 'r-zahl r-betrag-zelle' }, [el('span', { klasse: 'r-betrag-haupt', text: geld(r.bruttoCent, r.waehrung) })]),
-    el('td', { klasse: 'r-status' }, [el('span', { klasse: `k-chip k-chip--${r.status}`, text: badgeText(r), title: statusText(r) })]),
+    el('td', { klasse: 'r-status' }, [
+      el('span', { klasse: `k-chip k-chip--${r.status}`, text: mahnung || badgeText(r), title: pillenTitel }),
+      zusatz ? el('span', { klasse: 'k-nur-sr', text: `, ${zusatz}` }) : null,
+    ]),
     aktionsZelle(r, index),
   ]);
   // Tippen irgendwo in der Zeile (außer auf Knöpfe und Menü) wirkt wie der Detail-Knopf
@@ -247,12 +250,6 @@ $('filter-zuruecksetzen').addEventListener('click', () => {
   $('suche').focus();
 });
 
-function zeigeSummen(summen) {
-  $('summe-offen').textContent = summenText(summen.offen);
-  $('summe-ueberfaellig').textContent = summenText(summen.ueberfaellig);
-  $('summen').classList.toggle('hat-ueberfaellige', summen.ueberfaellig.length > 0);
-}
-
 function uebernimm(roh, { ruhig = false } = {}) {
   const daten = mapZahlstatus(roh);
   zustand.rechnungen = daten.rechnungen;
@@ -260,7 +257,6 @@ function uebernimm(roh, { ruhig = false } = {}) {
   $('liste-plan').hidden = true;
   const ersteMal = !zustand.geladen;
   zustand.geladen = true;
-  zeigeSummen(daten.summen);
   zeigeListe();
   // Beim ersten Laden gestaffelt einblenden, danach (Filter, Suche, Stand aus dem Zwischenspeicher) ohne Bewegung
   if (ersteMal && !ruhig) einblendenFolge($('liste'));
@@ -295,8 +291,6 @@ async function ladeListe() {
     const art = fehlerArt(err);
     if (art === 'abgemeldet') { zurAnmeldung(); return; }
     $('liste-laden').hidden = true;
-    $('summe-offen').textContent = '·';
-    $('summe-ueberfaellig').textContent = '·';
     if (art === 'plan') {
       $('liste-plan-link').href = upgradeUrl(err.daten);
       $('liste-plan').hidden = false;
@@ -335,14 +329,6 @@ $('suche').addEventListener('input', () => {
   sucheZeit = setTimeout(() => { zustand.suche = $('suche').value; zeigeListe(); }, 120);
 });
 
-// ---------- Erinnerungen und Mahnungen: nur der Stand, eingestellt wird unter Einstellungen ----------
-async function ladeAutoStand() {
-  const [er, me] = await Promise.allSettled([api('GET', PFADE.einstellungen), api('GET', M_PFADE.einstellungen)]);
-  const erinnerungen = er.status === 'fulfilled' ? mapEinstellungen(er.value) : null;
-  const mahnungen = me.status === 'fulfilled' ? mapMahnEinstellungen(me.value) : null;
-  $('er-kurz').textContent = kurzText(erinnerungen?.funktionen.erinnerungen ? erinnerungen : null, mahnungen);
-}
-
 // ---------- Start ----------
 // Andere Firma oder anderes Konto als im Zwischenspeicher (z. B. Wechsel in einem anderen Tab): neu laden
 kontoGewechselt(() => location.reload());
@@ -372,14 +358,8 @@ async function start() {
   try { ablage = sessionStorage; } catch { /* ohne Hinweis */ }
   const hinweis = nimmHinweis(ablage);
   if (hinweis) melde(hinweis);
-  // Ruhiger Aufbau von oben nach unten: die Erinnerungs-Karte unter der Liste erscheint erst, wenn
-  // Liste und Einstellungen da sind. So schiebt die nachladende Liste nichts Sichtbares nach unten.
-  const karte = $('erinnerungen-karte');
-  karte.hidden = true;
-  const stand = ladeAutoStand();
+  // Erinnerungen und Mahnungen stellt man unter Einstellungen ein, hier keine eigene Karte dafür
   await ladeListe();
-  await stand;
-  karte.hidden = false;
   $('inhalt').removeAttribute('aria-busy');
 }
 
