@@ -40,9 +40,9 @@ export const TEXTE = Object.freeze({
   steuer: 'Steuernummer oder USt-IdNr.',
   ustId: 'Deine USt-IdNr.',
   hinweis: Object.freeze({
-    rechnung: 'Pflichtangaben auf jeder Rechnung (§ 14 Abs. 4 UStG). Wir speichern sie in deinen Firmendaten.',
+    rechnung: 'Pflichtangaben auf jeder Rechnung (§\u00a014 Abs.\u00a04 UStG). Wir speichern sie in deinen Firmendaten.',
     erechnung: 'Die XRechnung verlangt Kontaktdaten und Bankverbindung des Rechnungsstellers. Wir speichern sie in deinen Firmendaten.',
-    beides: 'Pflichtangaben auf jeder Rechnung (§ 14 Abs. 4 UStG), für die XRechnung dazu Kontakt und Bankverbindung. Wir speichern sie in deinen Firmendaten.',
+    beides: 'Pflichtangaben auf jeder Rechnung (§\u00a014 Abs.\u00a04 UStG), für die XRechnung dazu Kontakt und Bankverbindung. Wir speichern sie in deinen Firmendaten.',
   }),
 });
 
