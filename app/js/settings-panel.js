@@ -3,12 +3,12 @@
  */
 import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
-} from './invoice.js?v=28';
-import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from './color.js?v=28';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog } from './ui.js?v=28';
-import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=28';
-import { applyDesign } from './preview.js?v=28';
-import { exportBackup, importBackup } from './export.js?v=28';
+} from '../shared/invoice.js?v=29';
+import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../shared/color.js?v=29';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog } from './ui.js?v=29';
+import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=29';
+import { applyDesign } from './preview.js?v=29';
+import { exportBackup, importBackup } from './export.js?v=29';
 
 /**
  * @param app  Rückrufe in die Hauptansicht: update, renderItems, renderBankSummary, renderFieldErrors, touch,
@@ -211,8 +211,8 @@ export function initSettingsPanel(app) {
     { key: 'city', label: 'Ort', half: true, check: (v) => (v.trim() ? cityError(v) : 'Bitte den Ort angeben.') },
     { key: 'country', label: 'Land', select: true },
     { key: 'email', label: 'E-Mail', type: 'email', check: (v) => (v.trim() && !isValidEmail(v) ? 'Diese E-Mail-Adresse ist ungültig.' : null) },
-    { key: 'vatId', label: 'USt-IdNr.', mono: true, check: (v) => (v.trim() ? vatIdError(v) : null) },
-    { key: 'reference', label: 'Käuferreferenz / Leitweg-ID', mono: true, check: (v, c) => ((c.isPublic || /^\d{2,12}-/.test(v.trim())) && v.trim() ? leitwegIdError(v) : null) },
+    { key: 'vatId', label: 'USt-IdNr.', check: (v) => (v.trim() ? vatIdError(v) : null) },
+    { key: 'reference', label: 'Käuferreferenz / Leitweg-ID', check: (v, c) => ((c.isPublic || /^\d{2,12}-/.test(v.trim())) && v.trim() ? leitwegIdError(v) : null) },
   ];
 
   /** Kunde ändern und in alle offenen Entwürfe dieses Kunden übernehmen (abgeschlossene Rechnungen bleiben, wie sie sind). */
@@ -229,7 +229,7 @@ export function initSettingsPanel(app) {
     for (const f of CUSTOMER_FIELDS) {
       const input = f.select
         ? el('select', { className: 'input' })
-        : el('input', { className: `input${f.mono ? ' mono' : ''}`, type: f.type ?? 'text', value: c[f.key] ?? '' });
+        : el('input', { className: 'input', type: f.type ?? 'text', value: c[f.key] ?? '' });
       if (f.select) {
         fillSelect(input, countries.map((g) => ({ label: g.label, options: g.options.map((o) => ({ value: o.code, text: o.name })) })));
         input.value = c.country || 'DE';
