@@ -201,13 +201,17 @@ function kontoZeile(id) {
 
 function baueLeiste(aktiv, slot) {
   const neu = el('a', { klasse: 'k-knopf k-knopf--block k-nav-neu', href: '/?neu=rechnung', 'data-schreibt': true }, [ikon('plus'), el('span', { text: 'Neue Rechnung' })]);
-  // Arbeitsbereiche, Ablage und Konto-Punkte je nach einer Linie, direkt darunter Tarif-Karte und Nutzerzeile (kein Leerraum)
+  // Untitled UI: Kopf (Neue Rechnung) und Fuß (Tarif-Karte, Nutzerzeile) stehen fest, nur die Mitte scrollt bei Bedarf
   return el('div', { klasse: 'k-nav-leiste' }, [
     neu,
-    liste(BEREICHE, aktiv, 'k-nav-punkt'),
-    trenner(),
-    liste(ABLAGE, aktiv, 'k-nav-punkt'),
-    el('div', { klasse: 'k-nav-unten' }, [liste(KONTO, aktiv, 'k-nav-punkt'), slot, kontoZeile('k-nav-abmelden')]),
+    el('div', { klasse: 'k-nav-mitte' }, [
+      liste(BEREICHE, aktiv, 'k-nav-punkt'),
+      trenner(),
+      liste(ABLAGE, aktiv, 'k-nav-punkt'),
+      trenner(),
+      liste(KONTO, aktiv, 'k-nav-punkt'),
+    ]),
+    el('div', { klasse: 'k-nav-unten' }, [slot, kontoZeile('k-nav-abmelden')]),
   ]);
 }
 
