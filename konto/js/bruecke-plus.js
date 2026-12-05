@@ -15,6 +15,7 @@ import {
   entferneAngebot, raeumeAngeboteAuf, merkeHochgeladen, liegtInCloud, serienVorschlag,
   NEU_KEY, SERIE_KEY, leseNeuHinweis, neuesAngebotAusEntwurf,
 } from './angebote-editor.js';
+import { setzeAngebotModus, ladeAngebotPdf } from './angebot-modus.js';
 
 const AMPEL_PAUSE_MS = 1500;
 const BLICK_MS = 700;
@@ -584,8 +585,28 @@ async function springeZuFeld(ziel) {
 
 // ---------- Angebot im Editor ----------
 let modusLeiste = null;
+let pdfLaeuft = false;
+async function angebotAlsPdf(id) {
+  if (pdfLaeuft) return;
+  pdfLaeuft = true;
+  zeigeMeldung('Angebot als PDF wird erstellt …', null, 20000);
+  try {
+    const ok = await ladeAngebotPdf({
+      id,
+      url: ROUTEN.angebotPdf(id),
+      // Erst den aktuellen Stand hochladen: das PDF entsteht auf dem Server
+      speichern: async () => { const { store } = leseStoreFn(); return Boolean(store) && (await angeboteHochladen(store, api)) === true; },
+      meldung: (text) => zeigeMeldung(text),
+    });
+    if (ok) meldungEl?.classList.remove('ist-sichtbar'); // die App meldet „gespeichert“ selbst
+  } finally {
+    pdfLaeuft = false;
+  }
+}
+
 function zeigeAngebotModus(id, inv) {
   document.documentElement.classList.toggle('sw-angebot-offen', Boolean(id));
+  setzeAngebotModus(id || null, { pdf: () => angebotAlsPdf(id) });
   if (menueAngebot) menueAngebot.hidden = Boolean(id);
   if (menueSerie) menueSerie.hidden = Boolean(id);
   if (!id) { if (modusLeiste) modusLeiste.hidden = true; return; }
