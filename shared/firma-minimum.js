@@ -8,7 +8,7 @@
  *
  * Die Prüfung nutzt dieselbe Logik wie der Export (checkInvoice), damit es keine zweite Wahrheit gibt.
  */
-import { checkInvoice, isError } from './validate.js?v=30';
+import { checkInvoice, isError } from './validate.js?v=31';
 
 /** Felder in der Reihenfolge, in der das Onboarding sie zeigt. */
 export const MINDESTFELDER = Object.freeze([

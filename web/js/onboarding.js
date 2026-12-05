@@ -11,8 +11,8 @@
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initGuestOnboarding.
  */
-import { fehlendeMindestangaben, mindestangabenVollstaendig } from '../../shared/firma-minimum.js?v=30';
-import { isLocked } from '../../shared/lock.js?v=30';
+import { fehlendeMindestangaben, mindestangabenVollstaendig } from '../../shared/firma-minimum.js?v=31';
+import { isLocked } from '../../shared/lock.js?v=31';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({
@@ -39,6 +39,10 @@ export const TEXTE = Object.freeze({
   spaeter: 'Später',
   titelFertig: 'Fertig.',
   fertig: 'Deine Firmendaten stehen jetzt auf jeder Rechnung.',
+  // Einmal nach dem ersten Export
+  ersterExport: 'Deine erste Rechnung ist fertig.',
+  kontoSichern: 'Kostenlos sichern mit Konto',
+  sicherungHinweis: 'Sichere deine Daten ab und zu: Einstellungen, Sicherung.',
 });
 
 export const FLAG_KEY = 'saldwell:onboarding:v1';
@@ -111,13 +115,47 @@ export function leseFlag(storage = globalThis.localStorage) {
   }
 }
 
-/** Merker für den Gast ergänzen (gesehen/erledigt als ISO-Zeit). Fehler beim Speichern werden ignoriert. */
+/** Merker für den Gast ergänzen (gesehen/erledigt/ersterExport als ISO-Zeit). Fehler beim Speichern werden ignoriert. */
 export function schreibeGastFlag(patch, storage = globalThis.localStorage) {
   const data = leseFlag(storage) ?? {};
   data.gast = { gesehen: null, erledigt: null, ...data.gast, ...patch };
   try { storage.setItem(FLAG_KEY, JSON.stringify(data)); } catch { /* privater Modus oder Speicher voll */ }
   return data;
 }
+
+/** true, solange in diesem Browser noch kein Export geklappt hat. */
+export const ersterExportOffen = (storage = globalThis.localStorage) => !leseFlag(storage)?.gast?.ersterExport;
+
+/**
+ * Merkt den ersten erfolgreichen Export. Liefert true nur beim allerersten Mal (dann die Erfolgskarte zeigen).
+ * @param {string} [jetzt] ISO-Zeit
+ */
+export function merkeErstenExport(storage = globalThis.localStorage, jetzt = new Date().toISOString()) {
+  if (!ersterExportOffen(storage)) return false;
+  schreibeGastFlag({ ersterExport: jetzt }, storage);
+  return true;
+}
+
+/** true, wenn in diesem Browser schon ein Konto angemeldet war (Merker der Cloud-Brücke). */
+export function kontoBekannt(storage = globalThis.localStorage) {
+  try { return storage?.getItem('saldwell:cloud:v1') != null; } catch { return false; }
+}
+
+/**
+ * Zweite Zeile der Erfolgskarte.
+ * Mit Cloud-Brücke (Auslieferung über den Server) und ohne bekanntes Konto: Link zur Registrierung.
+ * Mit Brücke und Konto: nichts, die Daten liegen schon in der Cloud. Ohne Brücke (statische App): Hinweis auf die Sicherung.
+ * @param {{ bruecke: boolean, konto: boolean }} lage
+ * @returns {{ art: 'konto', text: string, href: string } | { art: 'sicherung', text: string } | null}
+ */
+export function erfolgsZusatz({ bruecke, konto }) {
+  if (bruecke) return konto ? null : { art: 'konto', text: TEXTE.kontoSichern, href: '/konto/registrieren.html' };
+  return { art: 'sicherung', text: TEXTE.sicherungHinweis };
+}
+
+/** Läuft die App mit Cloud-Brücke (Server), nicht als statische Kopie unter /app/? */
+export const mitBruecke = (doc = globalThis.document, pfad = globalThis.location?.pathname ?? '') =>
+  !pfad.startsWith('/app/') && Boolean(doc?.querySelector('script[src*="cloud-bruecke"]'));
 
 // ---------- Oberfläche ----------
 
@@ -136,11 +174,6 @@ const ERFOLG_MS = 1200;
  * @param {{ settings: () => object, setPath: Function, update: () => void, renderItems?: () => void }} deps
  * @returns {{ oeffnen: () => void }}
  */
-/** true, wenn in diesem Browser schon ein Konto angemeldet war (Merker der Cloud-Brücke). */
-function kontoBekannt(storage = globalThis.localStorage) {
-  try { return storage?.getItem('saldwell:cloud:v1') != null; } catch { return false; }
-}
-
 export function initGuestOnboarding({ settings, setPath, update, renderItems = () => {} }) {
   const ersterBesuch = document.documentElement.classList.contains('first-run');
   const dialog = document.getElementById('willkommen');
@@ -262,4 +295,54 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
     oeffnen();
   }
   return { oeffnen };
+}
+
+// ---------- Erfolgskarte nach dem ersten Export ----------
+
+const ERFOLG_SICHTBAR_MS = 8000;
+
+/**
+ * Zeigt einmal pro Browser die Karte „Deine erste Rechnung ist fertig.“ (#erste-rechnung).
+ * Aufrufen nach jedem erfolgreichen Export; ab dem zweiten Mal passiert nichts.
+ * @returns {{ nachExport: () => void }}
+ */
+export function initErfolgsKarte() {
+  const karte = document.getElementById('erste-rechnung');
+  if (!karte) return { nachExport: () => {} };
+  const $ = (id) => document.getElementById(id);
+  let timer;
+
+  const schliessen = () => {
+    clearTimeout(timer);
+    karte.classList.remove('is-offen');
+    // Nach dem Ausblenden wirklich verstecken (ohne Animation sofort)
+    setTimeout(() => { if (!karte.classList.contains('is-offen')) karte.hidden = true; }, 250);
+  };
+  // Nicht wegblenden, solange jemand mit der Karte arbeitet oder das PDF im anderen Tab ansieht
+  const starteTimer = () => {
+    clearTimeout(timer);
+    if (document.hidden || karte.matches(':hover, :focus-within')) return;
+    timer = setTimeout(schliessen, ERFOLG_SICHTBAR_MS);
+  };
+  $('erfolg-zu').addEventListener('click', schliessen);
+  karte.addEventListener('mouseenter', () => clearTimeout(timer));
+  karte.addEventListener('mouseleave', starteTimer);
+  karte.addEventListener('focusout', starteTimer);
+  document.addEventListener('visibilitychange', () => { if (!karte.hidden && karte.classList.contains('is-offen')) starteTimer(); });
+
+  function zeigen() {
+    $('erfolg-titel').textContent = TEXTE.ersterExport;
+    const zusatz = erfolgsZusatz({ bruecke: mitBruecke(), konto: kontoBekannt() });
+    const link = $('erfolg-link');
+    const hinweis = $('erfolg-hinweis');
+    link.hidden = zusatz?.art !== 'konto';
+    hinweis.hidden = zusatz?.art !== 'sicherung';
+    if (zusatz?.art === 'konto') { link.textContent = zusatz.text; link.href = zusatz.href; }
+    if (zusatz?.art === 'sicherung') hinweis.textContent = zusatz.text;
+    karte.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => karte.classList.add('is-offen')));
+    starteTimer();
+  }
+
+  return { nachExport: () => { if (merkeErstenExport()) zeigen(); } };
 }
