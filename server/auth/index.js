@@ -99,6 +99,9 @@ function pruefeValidierung(request) {
 const ZUSTIMMUNG_FEHLER = () => anfragefehler(400, 'consent_required',
   'Bitte akzeptiere die AGB.');
 const VERGEBEN_FEHLER = () => anfragefehler(409, 'email_taken', 'Mit dieser E-Mail gibt es schon ein Konto.');
+// Konto existiert, ist aber noch nicht bestätigt: Der Bestätigungslink wurde neu verschickt.
+const AUSSTEHEND_FEHLER = () => anfragefehler(409, 'email_pending',
+  'Mit dieser E-Mail gibt es schon ein Konto. Wir haben dir den Bestätigungslink noch einmal geschickt.');
 const LOGIN_FEHLER = () => anfragefehler(401, 'login_failed', 'E-Mail oder Passwort ist falsch.');
 // Nur nach richtigem Passwort: verrät also nichts, was der Absender nicht schon weiß
 const UNBESTAETIGT_FEHLER = () => anfragefehler(403, 'email_unverified',
@@ -240,9 +243,12 @@ export async function kontoPlugin(app, opts = {}) {
   async function neuerEmailToken(db, userId, purpose, dauerMs) {
     const token = neuerToken();
     const jetzt = new Date();
-    // Ältere offene Token desselben Zwecks entwerten
-    await db.query('UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose = ? AND used_at IS NULL',
-      [jetzt, userId, purpose]);
+    // Ältere offene Token desselben Zwecks entwerten. Ausnahme Bestätigung: Wer auf eine langsame Mail hin
+    // „erneut senden“ drückt und dann den Link aus der ersten Mail öffnet, soll trotzdem bestätigt werden.
+    if (purpose !== 'verify') {
+      await db.query('UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose = ? AND used_at IS NULL',
+        [jetzt, userId, purpose]);
+    }
     await db.query('INSERT INTO email_tokens (token_hash, user_id, purpose, created_at, expires_at) VALUES (?, ?, ?, ?, ?)',
       [sha256(token), userId, purpose, jetzt, new Date(jetzt.getTime() + dauerMs)]);
     return token;
@@ -285,8 +291,18 @@ export async function kontoPlugin(app, opts = {}) {
     const hash = await hashPasswort(request.body.passwort);
 
     const ergebnis = await inTransaktion(async (conn) => {
-      const [vorhanden] = await conn.query('SELECT id, locale, deleted_at FROM users WHERE email = ?', [email]);
-      if (vorhanden[0]) return { vorhanden: vorhanden[0] };
+      const [vorhanden] = await conn.query(
+        'SELECT id, locale, deleted_at, email_verified_at FROM users WHERE email = ? FOR UPDATE', [email]);
+      if (vorhanden[0]) {
+        const v = vorhanden[0];
+        // Noch nicht bestätigt: neuen Link schicken statt nur „melde dich an“ (die Anmeldung ginge ja nicht)
+        if (!v.deleted_at && !v.email_verified_at) {
+          const token = await neuerEmailToken(conn, v.id, 'verify', BESTAETIGUNG_DAUER_MS);
+          await protokoll(conn, { action: 'konto.bestaetigung_angefordert', userId: v.id });
+          return { vorhanden: v, erneut: token };
+        }
+        return { vorhanden: v };
+      }
       const userId = ulid();
       const companyId = ulid();
       try {
@@ -307,6 +323,14 @@ export async function kontoPlugin(app, opts = {}) {
 
     // Konto existiert schon: 409, kein neues Konto. Die Seite leitet zur Anmeldung, der Inhaber bekommt einen
     // kurzen Hinweis (gedrosselt über 'registrieren' je E-Mail, siehe oben).
+    if (ergebnis.erneut) {
+      const ziel = weiter ? `&weiter=${encodeURIComponent(weiter)}` : '';
+      const link = `${linkBasis(request)}/konto/bestaetigen.html#token=${ergebnis.erneut}${ziel}`;
+      sendeImHintergrund(request.log, {
+        to: email, ...bestaetigungsMail({ locale: ergebnis.vorhanden.locale || locale, link }),
+      }, 'bestaetigung');
+      throw AUSSTEHEND_FEHLER();
+    }
     if (!ergebnis.token && !ergebnis.vorhanden.deleted_at) {
       sendeImHintergrund(request.log, {
         to: email,
@@ -327,6 +351,12 @@ export async function kontoPlugin(app, opts = {}) {
     pruefeValidierung(request);
     brauchtDb();
     const user = await inTransaktion(async (conn) => {
+      // Schon bestätigt (zweiter Klick, Vorschau eines Mailprogramms, Link nach „erneut senden“):
+      // kein Fehler, sondern weiter zur Anmeldung.
+      const [frueher] = await conn.query(
+        `SELECT u.email, u.email_verified_at FROM email_tokens t JOIN users u ON u.id = t.user_id
+          WHERE t.token_hash = ? AND t.purpose = 'verify' AND u.deleted_at IS NULL`, [sha256(request.body.token)]);
+      if (frueher[0]?.email_verified_at) return { email: frueher[0].email };
       const z = await loeseTokenEin(conn, request.body.token, 'verify');
       const jetzt = new Date();
       if (!z.email_verified_at) {

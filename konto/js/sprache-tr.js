@@ -818,6 +818,7 @@ export const WOERTER = {
   'Rolle ändern': 'Rolü değiştir',
   'Saldwell Konto': 'Saldwell hesabı',
   'Saldwell legt diese Rechnung regelmäßig neu an, mit neuer Nummer und neuem Datum.': 'Saldwell bu faturayı düzenli olarak yeni numara ve yeni tarihle yeniden oluşturur.',
+  'Du hast dich mit dieser Adresse schon registriert. Wir haben dir den Link noch einmal geschickt.': 'Bu adresle zaten kayıt oldun. Bağlantıyı sana tekrar gönderdik.',
   'Schau auch im Spam-Ordner nach.': 'Spam klasörüne de bak.',
   'Schau in dein Postfach': 'Gelen kutuna bak',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Faturayı düzenleyicide kesinleştir, sonra gönderebilirsin.',

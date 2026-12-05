@@ -817,6 +817,7 @@ export const WOERTER = {
   'Rolle ändern': 'Change role',
   'Saldwell Konto': 'Saldwell account',
   'Saldwell legt diese Rechnung regelmäßig neu an, mit neuer Nummer und neuem Datum.': 'Saldwell creates this invoice again regularly, with a new number and a new date.',
+  'Du hast dich mit dieser Adresse schon registriert. Wir haben dir den Link noch einmal geschickt.': 'You already signed up with this address. We sent you the link again.',
   'Schau auch im Spam-Ordner nach.': 'Also check your spam folder.',
   'Schau in dein Postfach': 'Check your inbox',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Finalise the invoice in the editor, then you can send it.',

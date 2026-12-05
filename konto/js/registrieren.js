@@ -37,6 +37,8 @@ function gastVorbelegen() {
 }
 
 /** Hinweis „Mit dieser E-Mail gibt es schon ein Konto.“ direkt am Feld, mit Weg zur Anmeldung. */
+const TEXT_SCHON_REGISTRIERT = 'Du hast dich mit dieser Adresse schon registriert. Wir haben dir den Link noch einmal geschickt.';
+
 function zeigeVorhanden(mail) {
   document.getElementById('vorhanden-anmelden').href = anmeldeAdresse({ email: mail, weiter });
   document.getElementById('vorhanden-vergessen').href = anmeldeAdresse({ email: mail, seite: '/konto/passwort-vergessen.html' });
@@ -69,7 +71,7 @@ erneutSendenKnopf(document.getElementById('erfolg-erneut'), document.getElementB
  * Postfach-Ansicht nach der Registrierung: Knopf zum passenden Mail-Anbieter (Gmail, Outlook, GMX …).
  * Ohne bekannten Anbieter ist „Zur Anmeldung“ der Hauptknopf, sonst ein ruhiger Textlink ganz unten.
  */
-function zeigePostfach(mail) {
+function zeigePostfach(mail, { schonRegistriert = false } = {}) {
   const anbieter = mailAnbieter(mail);
   const knopf = document.getElementById('erfolg-anbieter');
   const anmelden = anmeldeAdresse({ email: mail, weiter });
@@ -85,7 +87,7 @@ function zeigePostfach(mail) {
   knopf.hidden = !anbieter;
   document.getElementById('erfolg-anmelden').hidden = Boolean(anbieter);
   document.getElementById('erfolg-zurueck').hidden = !anbieter;
-  document.getElementById('erfolg-status').textContent = '';
+  document.getElementById('erfolg-status').textContent = schonRegistriert ? TEXT_SCHON_REGISTRIERT : '';
   document.getElementById('links-unten').hidden = true;
   zeigeAnsicht(document.getElementById('ansicht-formular'), document.getElementById('ansicht-erfolg'));
 }
@@ -136,12 +138,18 @@ beimAbsenden(form, meldung, {
     } catch (e) {
       // Konto gibt es schon: keine Fehlerbox, sondern freundlich zur Anmeldung leiten
       if (e && e.code === 'email_taken') { zeigeVorhanden(mail); return; }
+      // Konto da, aber noch nicht bestätigt: Der Server hat den Link neu geschickt
+      if (e && e.code === 'email_pending') { nachRegistrierung(mail, { schonRegistriert: true }); return; }
       throw e;
     }
-    registriertMail = mail;
-    passwort.value = '';
-    passwort2.value = '';
-    staerke();
-    zeigePostfach(mail);
+    nachRegistrierung(mail);
   },
 });
+
+function nachRegistrierung(mail, opts) {
+  registriertMail = mail;
+  passwort.value = '';
+  passwort2.value = '';
+  staerke();
+  zeigePostfach(mail, opts);
+}

@@ -86,7 +86,7 @@ export async function buildApp(opts = {}) {
     const status = Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode < 600
       ? err.statusCode : 500;
     if (status >= 500) request.log.error({ err }, 'Unerwarteter Fehler');
-    else request.log.info({ err }, 'Anfragefehler');
+    else request.log.info({ code: err.code, status: err.statusCode, pfad: request.routeOptions?.url }, 'Anfragefehler');
     const meldung = status >= 500 ? 'Interner Serverfehler' : (err.message || 'Fehlerhafte Anfrage');
     const antwort = { error: meldung, status };
     // Eigene Codes (siehe server/lib/fehler.js), keine internen Fastify-Codes (FST_…)
