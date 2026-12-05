@@ -258,34 +258,78 @@ export function zeigeAnsicht(alt, neu) {
 }
 
 export const TEXT_MAIL_UNTERWEGS = 'Neue Mail ist unterwegs. Schau auch im Spam-Ordner nach.';
+export const TEXT_ERNEUT_FREI = 'Du kannst die Mail jetzt erneut senden.';
 export const SPERRE_ERNEUT_MS = 60 * 1000;
+
+/** Restzeit als „m:ss“ (aufgerundet auf ganze Sekunden), z. B. 59000 → „0:59“. */
+export function restZeit(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
 
 /**
  * Knopf „Mail erneut senden“: ruft anfordern() auf, zeigt danach eine ruhige Zeile im Status-Element
  * und sperrt den Knopf eine Weile (gegen Doppelklicks und unnötige Mails).
+ *
+ * Mit countdown zählt der Knopf die Sperre sichtbar herunter („Erneut senden in 0:59“). Er bleibt dabei
+ * fokussierbar (aria-disabled statt disabled, der Fokus springt nicht weg). Screenreader hören nur Start
+ * (Statuszeile) und Ende (ansage), nicht jede Sekunde: der Knopf selbst ist kein Live-Bereich.
  * @param {HTMLButtonElement} knopf
  * @param {HTMLElement} status
  * @param {() => Promise<void>} anfordern
+ * @param {{ sperreMs?: number, statusText?: string, countdown?: (zeit: string) => string, ansage?: HTMLElement }} [optionen]
  */
-export function erneutSendenKnopf(knopf, status, anfordern, { sperreMs = SPERRE_ERNEUT_MS } = {}) {
+export function erneutSendenKnopf(knopf, status, anfordern, {
+  sperreMs = SPERRE_ERNEUT_MS, statusText = TEXT_MAIL_UNTERWEGS, countdown = null, ansage = null,
+} = {}) {
   let uhr = 0;
+  let gesperrt = false;
+  let original = knopf.textContent;
+  const sperre = (an) => {
+    gesperrt = an;
+    if (countdown) {
+      if (an) knopf.setAttribute('aria-disabled', 'true');
+      else knopf.removeAttribute('aria-disabled');
+    } else {
+      knopf.disabled = an;
+    }
+  };
+  const frei = () => {
+    clearInterval(uhr);
+    clearTimeout(uhr);
+    sperre(false);
+    if (!countdown) return;
+    knopf.textContent = original;
+    if (ansage) ansage.textContent = TEXT_ERNEUT_FREI;
+  };
   knopf.addEventListener('click', async () => {
-    if (knopf.disabled) return;
-    knopf.disabled = true;
+    if (gesperrt || knopf.disabled) return;
+    original = knopf.textContent;
+    sperre(true);
+    if (ansage) ansage.textContent = '';
     knopf.setAttribute('aria-busy', 'true');
     let ok = false;
     try {
       await anfordern();
       ok = true;
-      status.textContent = TEXT_MAIL_UNTERWEGS;
+      status.textContent = statusText;
     } catch (fehler) {
       status.textContent = fehlerText(fehler);
     } finally {
       knopf.removeAttribute('aria-busy');
     }
     einblenden(status);
-    if (!ok) { knopf.disabled = false; return; }
+    if (!ok) { sperre(false); return; }
+    clearInterval(uhr);
     clearTimeout(uhr);
-    uhr = setTimeout(() => { knopf.disabled = false; }, sperreMs);
+    if (!countdown) { uhr = setTimeout(frei, sperreMs); return; }
+    const ende = Date.now() + sperreMs;
+    const ticken = () => {
+      const rest = ende - Date.now();
+      if (rest <= 0) { frei(); return; }
+      knopf.textContent = countdown(restZeit(rest));
+    };
+    ticken();
+    uhr = setInterval(ticken, Math.min(1000, sperreMs));
   });
 }
