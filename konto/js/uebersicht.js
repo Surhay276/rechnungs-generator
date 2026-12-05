@@ -119,6 +119,10 @@ function zeigeKennzahlen(d) {
 function zeigeSchritte(d, optionen) {
   const schritte = naechsteSchritte(d, optionen);
   const liste = $('schritte');
+  // Ganz neu (noch keine Rechnung) oder unbestätigt: Einrichtung bzw. Bestätigungskasten sagen schon,
+  // was zu tun ist. Keine dritte Karte mit demselben Hinweis.
+  const neu = !(Array.isArray(d?.letzte) && d.letzte.length);
+  $('schritte-karte').hidden = !optionen.emailBestaetigt || (neu && !schritte.length);
   if (!schritte.length) {
     liste.replaceChildren(el('li', { klasse: 'd-schritt d-schritt--fertig' }, [
       el('span', { klasse: 'd-schritt-ikon' }, [ikon(IKONEN.fertig)]),

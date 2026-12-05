@@ -155,3 +155,6 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 @media (min-width: 900px) {
   .k-seite--nav .d-kopf-knoepfe > .k-knopf[data-schreibt] { display: none; }
 }
+
+/* Nur eine Karte sichtbar (z. B. ganz neues Konto): volle Breite */
+.d-spalten:has(> .k-karte[hidden]) { grid-template-columns: minmax(0, 1fr); }
