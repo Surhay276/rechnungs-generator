@@ -14,6 +14,7 @@ import { istVorgabe, vorschauFarben, normalizeHex } from './farbrad-logik.js';
 import {
   BEREICHE, FIRMA_TEXTFELDER, RECHNUNG_TEXTFELDER, LEGAL_FORMS, PRESET_COLORS, DEFAULT_COLOR,
   formularWerte, uebernimm, pruefeFirma, pruefeRechnung, nummerBeispiel, rechtsformFelder, zielAusAdresse, geaendert, lies,
+  steuerfeldTexte,
 } from './einstellungen-firma-logik.js';
 
 const TEXTE = Object.freeze({
@@ -115,7 +116,7 @@ function fuelle(name) {
   const werte = gespeichert(name);
   for (const f of felder) eingabe(form, f).value = werte[f] ?? '';
   for (const s of sch) schalter(form, s).checked = Boolean(werte[s]);
-  if (name === 'firma') zeigeRechtsform();
+  if (name === 'firma') { zeigeRechtsform(); zeigeSteuer(); }
   if (name === 'rechnung') {
     entwurf.logo = werte['company.logo'];
     entwurf.farbe = werte['design.color'];
@@ -167,7 +168,7 @@ for (const name of Object.keys(formulare)) {
     aktualisiereKnoepfe(name);
   });
   form.addEventListener('change', () => {
-    if (name === 'firma') zeigeRechtsform();
+    if (name === 'firma') { zeigeRechtsform(); zeigeSteuer(); }
     aktualisiereKnoepfe(name);
   });
   // Nach dem Verlassen eines Feldes nur dessen Fehler aktualisieren (nicht beim ersten Tippen schimpfen)
@@ -228,6 +229,15 @@ function zeigeRechtsform() {
   const vertretung = formulare.firma.form.querySelector('.e-vertretung');
   vertretung.hidden = !officers;
   vertretung.querySelector('.k-label').textContent = officersLabel;
+}
+
+// Steuer: Kleinunternehmer brauchen nur die Steuernummer, die USt-IdNr. ist dann optional.
+// Pflicht bleibt eins von beiden (Fehlermeldung kommt aus shared/validate.js, ebenfalls nach Steuerstatus).
+function zeigeSteuer() {
+  const klein = schalter(formulare.firma.form, 'kleinunternehmer').checked;
+  const texte = steuerfeldTexte(klein);
+  $('f-steuer-unter').textContent = texte.hinweis;
+  $('f-company-vatId-optional').hidden = !klein;
 }
 
 // ---------- Rechnung: Logo (Upload-Zone, Prüfung und Verkleinern in logo-feld.js) ----------

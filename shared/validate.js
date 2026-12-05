@@ -56,7 +56,8 @@ export function checkInvoice(inv, settings = {}, context = {}) {
     if (problem) warn('company.contact', 'Bitte einen echten Namen angeben.');
   }
   if (filled(c.phone) && !isValidPhone(c.phone)) error('company.phone', 'Bitte eine gültige Telefonnummer angeben (mindestens 6 Ziffern).');
-  if (!filled(c.taxId) && !filled(c.vatId)) error('company.taxId', 'Bitte Steuernummer oder USt-IdNr. angeben.');
+  // Kleinunternehmer haben in aller Regel nur die Steuernummer (Texte wie steuerfeldTexte in firma-minimum.js)
+  if (!filled(c.taxId) && !filled(c.vatId)) error('company.taxId', ku ? 'Bitte deine Steuernummer angeben.' : 'Bitte Steuernummer oder USt-IdNr. angeben.');
   if (filled(c.taxId) && !isValidTaxNumber(c.taxId)) error('company.taxId', 'Die Steuernummer hat 10, 11 oder 13 Ziffern, z. B. 12/345/67890.');
   if (filled(c.vatId)) {
     const problem = vatIdError(c.vatId);

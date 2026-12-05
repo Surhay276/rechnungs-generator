@@ -12,7 +12,7 @@
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initFehlendeAngaben.
  */
 import { checkInvoice, validateXRechnungFields, isError } from '../../shared/validate.js?v=50';
-import { angezeigteSteuerkennung, firmaAusEingaben, teileSteuerkennung, EINGABE_SCHLUESSEL } from '../../shared/firma-minimum.js?v=50';
+import { angezeigteSteuerkennung, firmaAusEingaben, teileSteuerkennung, steuerfeldTexte, EINGABE_SCHLUESSEL } from '../../shared/firma-minimum.js?v=50';
 import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=50';
 
 /**
@@ -206,7 +206,8 @@ export function initFehlendeAngaben({ settings, invoice, context, setPath, updat
     $('fa-text').textContent = lage.rest ? TEXTE.leadRest : TEXTE.lead;
     $('fa-hinweis').textContent = hinweisFuer(lage.felder);
     $('fa-icon').setAttribute('href', lage.art === 'erechnung' ? '#i-code' : '#i-receipt');
-    $('fa-steuer-label').textContent = TEXTE[lage.steuerName];
+    // Ein gemeinsames Feld heißt bei Kleinunternehmern nur „Steuernummer“ (shared/firma-minimum.js, steuerfeldTexte)
+    $('fa-steuer-label').textContent = lage.steuerName === 'steuer' ? steuerfeldTexte(Boolean(settings().kleinunternehmer)).label : TEXTE[lage.steuerName];
     const start = startWerte(settings().company, lage);
     for (const { key } of FELDER) {
       const zeigen = lage.felder.includes(key);
