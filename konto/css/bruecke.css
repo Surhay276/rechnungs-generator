@@ -18,16 +18,8 @@
 .sw-konto[data-zustand="konflikt"] .sw-konto-punkt,
 .sw-konto[data-zustand="bestaetigen"] .sw-konto-punkt { background: #F79009; }
 .sw-konto[data-zustand="konflikt"] { color: var(--warning-text, #B54708); }
-.sw-konto-text { display: none; }
 @media (prefers-reduced-motion: no-preference) { .sw-konto { animation: sw-auf .2s cubic-bezier(.2, .8, .2, 1); } }
 
-/* Breit: „Anmelden“ als ruhiger Knopf mit Text */
-@media (min-width: 1101px) {
-  .sw-konto--anmelden { width: auto; display: inline-flex; gap: 8px; padding: 0 12px 0 10px; color: var(--text-2, #344054); font: 600 14px/1 var(--font, system-ui, sans-serif); white-space: nowrap; }
-  .sw-konto--anmelden .icon { width: 18px; height: 18px; }
-  .sw-konto--anmelden .sw-konto-text { display: inline; }
-  .sw-konto--anmelden:hover { color: var(--primary, #107569); }
-}
 /* Handy: angemeldet steht der Cloud-Stand im Menü „Mehr“; der eigene Knopf nur, wenn er etwas Wichtiges zeigt */
 @media (max-width: 640px) {
   .topbar-actions:has(#sw-mehr) .sw-konto:not([data-zustand="konflikt"]):not([data-zustand="bestaetigen"]) { display: none; }

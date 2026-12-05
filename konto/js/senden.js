@@ -3,6 +3,7 @@
 // nur, wenn Pflichtangaben fehlen. Nach dem Senden geht es zurück, die Zielseite zeigt „Gesendet an …“.
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: rechnungen-logik.js.
 import { api } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import {
   PFADE, mapZahlstatus, mapAmpel, ampelAusFehler, mapVorlage, versandKoerper, fehlerArt, fehlerText, upgradeUrl,
   geld, datumText, nurLesen,
@@ -30,7 +31,7 @@ const adresse = leseAdresse(location.search);
 const zustand = { r: null, ampel: null, nurLesen: false, sendet: false };
 
 const sitzung = () => { try { return globalThis.sessionStorage ?? null; } catch { return null; } };
-const zurAnmeldung = () => location.replace(`/konto/anmelden.html?weiter=${encodeURIComponent(location.pathname + location.search)}`);
+const zurAnmeldung = () => geheZurAnmeldung();
 
 for (const id of ['zurueck', 'abbrechen', 'nicht-da-link']) $(id).href = adresse.zurueck;
 

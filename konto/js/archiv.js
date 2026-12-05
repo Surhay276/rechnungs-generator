@@ -2,6 +2,7 @@
 // abgeschlossene Rechnungen als einzeilige Liste mit ⋮-Menü für die Downloads, Lücken im Nummernkreis und Änderungsprotokoll.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import { centZuText } from './sync-logik.js';
 import { einblendenFolge, bestaetige } from './bewegung.js';
 import { ikon } from './ikonen.js';
@@ -48,9 +49,8 @@ function alsListe(daten, ...schluessel) {
   return [];
 }
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/archiv.html');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 function zeigeFehler(text) {
   zeigeFehlerBox($('fehler'), { text, nochmal: () => location.reload() });

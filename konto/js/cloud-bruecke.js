@@ -22,6 +22,7 @@ import {
   leseStore as leseStoreAus, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
 } from './cloud-upload.js';
 import { rechnungFuerKunde } from './kunden-logik.js';
+import { zurAnmeldung as zurAnmeldungWeg } from './anmelde-weg.js';
 // Tarife mit ihrer Monatsgrenze (eine Quelle, wie server/daten/grenze.js) für die Hinweise
 import { TARIFE, NAECHSTER } from './tarife.js';
 
@@ -36,6 +37,8 @@ let gemerkt = null;
 let letzterText = null;
 let laeuft = false;
 let gestoppt = false;
+// Warum der Abgleich steht: 'abgemeldet' (401), 'nurLesen' (403 read_only) oder 'gesperrt' (andere 403)
+let stopGrund = null;
 let konflikt = false;
 let pauseBis = 0;
 
@@ -107,9 +110,11 @@ const TEXTE = {
   offline: 'Cloud: offline',
   konflikt: 'Cloud: neuere Fassung da',
   bestaetigen: 'Cloud: E-Mail bestätigen',
+  lokal: 'Cloud: nur im Browser',
+  nurLesen: 'Cloud: nur lesen',
   wartet: 'Cloud: speichert gleich',
 };
-const ANSAGEN = new Set(['offline', 'konflikt', 'bestaetigen']);
+const ANSAGEN = new Set(['offline', 'konflikt', 'bestaetigen', 'lokal', 'nurLesen']);
 
 let letzterZustand = null;
 let menueText = null;
@@ -123,8 +128,9 @@ function zeigeAbzeichen(zustand) {
     knopf = el('button', { type: 'button', klasse: 'icon-btn sw-konto', id: 'sw-konto', 'aria-label': `${text}. Neu laden`, title: `${text}. Tippen zum Neuladen` }, [ikon(IKON.neu)]);
     knopf.addEventListener('click', () => location.reload());
   } else {
-    const ziel = zustand === 'bestaetigen' ? '/konto/bestaetigen.html' : '/konto/';
-    knopf = el('a', { klasse: 'icon-btn sw-konto', id: 'sw-konto', href: ziel, 'aria-label': `${text}. Zur Konto-Übersicht`, title: `${text}. Zur Konto-Übersicht` }, [ikon(IKON.wolke)]);
+    // Auch „E-Mail bestätigen“ führt zur Übersicht: dort gibt es „erneut senden“ (bestaetigen.html braucht ein Token)
+    const zusatz = zustand === 'nurLesen' ? 'Als Steuerberater kannst du hier nur lesen' : 'Zur Konto-Übersicht';
+    knopf = el('a', { klasse: 'icon-btn sw-konto', id: 'sw-konto', href: '/konto/', 'aria-label': `${text}. ${zusatz}`, title: `${text}. ${zusatz}` }, [ikon(IKON.wolke)]);
   }
   knopf.dataset.zustand = zustand;
   knopf.append(el('span', { klasse: 'sw-konto-punkt', 'aria-hidden': 'true' }));
@@ -133,13 +139,32 @@ function zeigeAbzeichen(zustand) {
 }
 
 /**
- * Sitzung fehlt oder ist abgelaufen: zur Anmeldung und danach zurück an dieselbe Stelle (Pfad und Parameter).
+ * Sitzung fehlt oder ist abgelaufen: zur Anmeldung und danach zurück an dieselbe Stelle (Pfad, Parameter, Anker).
  * Der Stand bleibt im Browser und wird nach der Anmeldung abgeglichen.
  */
 function zurAnmeldung() {
   gestoppt = true;
-  const weiter = `${location.pathname}${location.search}`;
-  location.replace(`/konto/anmelden.html?weiter=${encodeURIComponent(weiter)}`);
+  zurAnmeldungWeg(location);
+}
+
+/**
+ * Prüft, ob ein Fehler den Abgleich stoppt (abgemeldet, nur lesen, gesperrt), und merkt den Grund.
+ * @returns {boolean} true = gestoppt, der Aufrufer gibt false zurück
+ */
+function stopptAbgleich(err) {
+  const art = fehlerArt(err);
+  if (art !== 'abgemeldet' && art !== 'nurLesen' && art !== 'gesperrt') return false;
+  gestoppt = true;
+  // abgemeldet hat Vorrang: dann hilft nur die Anmeldung
+  if (stopGrund !== 'abgemeldet') stopGrund = art;
+  return true;
+}
+
+/** Abzeichen, wenn der Abgleich steht: Anmeldung, „nur lesen“ oder „nur im Browser“. */
+function zeigeStopp() {
+  if (stopGrund === 'abgemeldet') zurAnmeldung();
+  else if (stopGrund === 'nurLesen') zeigeAbzeichen('nurLesen');
+  else zeigeAbzeichen('lokal');
 }
 
 /** Im Menü „Mehr“ (bruecke-plus) oben: Cloud-Stand und Weg zur Konto-Übersicht. Auf dem Handy der einzige Ort. */
@@ -414,7 +439,7 @@ async function ladeRechnungHoch(r, zweiterVersuch = false) {
       }
       return true;
     }
-    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
+    if (stopptAbgleich(err)) return false;
     if (voruebergehend(err)) return false;
     // Sonstige Ablehnung (z. B. ungültige Daten): nicht im Takt wiederholen
     gemerkt.rechnungen[r.id] = { ...alt, h: r.hash };
@@ -437,7 +462,7 @@ async function ladeKundeHoch(k, zweiterVersuch = false) {
       }
       if (version != null) return ladeKundeHoch({ ...k, version }, true);
     }
-    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
+    if (stopptAbgleich(err)) return false;
     if (voruebergehend(err)) return false;
     gemerkt.kunden[k.id] = { v: gemerkt.kunden[k.id]?.v ?? null, h: k.hash };
     return true;
@@ -451,7 +476,7 @@ async function loesche(art, id) {
   } catch (err) {
     if (!(err instanceof ApiFehler)) throw err;
     if (err.status === 409 && art === 'rechnungen') { bereich[id] = { ...bereich[id], status: 'erstellt' }; return true; }
-    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
+    if (stopptAbgleich(err)) return false;
     if (voruebergehend(err)) return false;
     // 404 und andere: nicht weiter nachverfolgen
   }
@@ -470,7 +495,7 @@ async function ladeEinstellungenHoch(e, zweiterVersuch = false) {
       if (version == null) version = (await api('GET', '/api/firma').catch(() => null))?.settingsVersion;
       if (version != null) return ladeEinstellungenHoch({ ...e, version }, true);
     }
-    if (fehlerArt(err) === 'abgemeldet') { gestoppt = true; return false; }
+    if (stopptAbgleich(err)) return false;
     if (voruebergehend(err)) return false;
     gemerkt.einstellungen = { v: gemerkt.einstellungen?.v ?? null, h: e.hash };
     return true;
@@ -499,7 +524,7 @@ async function abgleich() {
       ...a.loeschen.rechnungen.map((id) => () => loesche('rechnungen', id)),
       ...(angebote ? [async () => {
         const r = await angeboteHochladen(store, api);
-        if (r === 'gestoppt') { gestoppt = true; return false; }
+        if (r === 'gestoppt') { gestoppt = true; stopGrund ??= 'gesperrt'; return false; }
         return r;
       }] : []),
     ];
@@ -509,7 +534,7 @@ async function abgleich() {
     }
     merke();
     if (alles) letzterText = text;
-    if (gestoppt) zurAnmeldung();
+    if (gestoppt) zeigeStopp();
     else if (konflikt) zeigeAbzeichen('konflikt');
     else if (pausiert()) zeigeAbzeichen('wartet');
     else zeigeAbzeichen(alles ? 'gespeichert' : 'offline');

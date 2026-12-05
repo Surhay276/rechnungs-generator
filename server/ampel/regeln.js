@@ -5,7 +5,7 @@
 // rot  = Pflichtangabe nach § 14 UStG fehlt oder die E-Rechnung wäre ungültig (Versand gesperrt)
 // gelb = Hinweis (Tippfehler, Fälligkeit vorbei, XRechnung nicht möglich bei privatem Auftraggeber …)
 // gruen = alles gut
-import { checkInvoice, validateXRechnungFields, isError } from '../../shared/validate.js';
+import { checkInvoice, validateXRechnungFields, validateEInvoiceFields, isError } from '../../shared/validate.js';
 import { toCII } from '../../shared/einvoice.js';
 import { invoiceTotals } from '../../shared/calc.js';
 import { dueDate, isValidIsoDate } from '../../shared/dates.js';
@@ -206,10 +206,13 @@ export function ampel(data, settings, { sprache = 'de', heute, andere = [] } = {
 
   let issues;
   let xrLuecken;
+  let eLuecken;
   try {
     issues = checkInvoice(data, s, context);
     xrLuecken = validateXRechnungFields(data, s, context)
       .filter((e) => !issues.some((x) => x.field === e.field && isError(x)));
+    // Die E-Rechnung (EN 16931) verlangt mehr als die PDF-Rechnung, z. B. bei Kleinbetragsrechnungen (§ 33 UStDV)
+    eLuecken = validateEInvoiceFields(data, s, context);
   } catch {
     punkte.push(hinweis(t, 'nichtPruefbar', 'rot', null));
     return ergebnis();
@@ -227,8 +230,8 @@ export function ampel(data, settings, { sprache = 'de', heute, andere = [] } = {
   const kind = kindOf(data);
   const ohneFehler = !punkte.some((p) => p.stufe === 'rot');
 
-  // 3. E-Rechnung erzeugen und Summenregeln nachrechnen (nur wenn die Angaben vollständig sind)
-  if (ohneFehler) {
+  // 3. E-Rechnung erzeugen und Summenregeln nachrechnen (nur wenn die Angaben für eine E-Rechnung vollständig sind)
+  if (ohneFehler && !eLuecken.length) {
     const profil = xrLuecken.length ? 'en16931' : 'xrechnung';
     let xml = null;
     try {

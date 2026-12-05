@@ -159,14 +159,13 @@ dbTest('Ablauf: Erinnerungen, Stufe 1, nicht doppelt, Stufe 2, bezahlt, dann kei
   let n = await f.notices(r.id);
   assert.equal(n.length, 1);
   assert.equal(Number(n[0].level), 1);
-  // 21.11. bis 07.12. = 17 Tage × 10,52 %: 11900 × 17 × 1052 / 3650000 = 58,31 → 58
+  // Zahlungsziel nur auf der Rechnung: erst diese Mahnung begründet den Verzug (§ 286 Abs. 1 und 3 BGB),
+  // also noch keine Zinsen und keine Pauschale
   assert.equal(Number(n[0].open_cents), 11900);
-  assert.equal(Number(n[0].interest_cents), 58);
-  assert.equal(Number(n[0].interest_rate_bp), 1052);
-  assert.equal(String(n[0].interest_from), '2026-11-21');
-  assert.equal(String(n[0].interest_to), '2026-12-07');
-  assert.equal(Number(n[0].flat_fee_cents), 4000);
-  assert.equal(Number(n[0].total_cents), 15958);
+  assert.equal(Number(n[0].interest_cents), 0);
+  assert.equal(n[0].interest_from, null);
+  assert.equal(Number(n[0].flat_fee_cents), 0);
+  assert.equal(Number(n[0].total_cents), 11900);
   assert.equal(String(n[0].pay_until), '2026-12-14');
   assert.equal(Number(n[0].automatic), 1);
   let z = await f.zeile(r.id);
@@ -180,7 +179,7 @@ dbTest('Ablauf: Erinnerungen, Stufe 1, nicht doppelt, Stufe 2, bezahlt, dann kei
   assert.equal(m1[0].attachments.length, 2);
   for (const a of m1[0].attachments) assert.equal(a.content.subarray(0, 4).toString(), '%PDF');
   assert.match(m1[0].attachments[0].filename, /^Mahnung-1-/);
-  assert.match(m1[0].text, /159,58/);
+  assert.match(m1[0].text, /119,00/);
   const ms = await f.mails(r.id, 'mahnung');
   assert.equal(ms.length, 1);
   assert.equal(ms[0].status, 'gesendet');
@@ -203,8 +202,10 @@ dbTest('Ablauf: Erinnerungen, Stufe 1, nicht doppelt, Stufe 2, bezahlt, dann kei
   n = await f.notices(r.id);
   assert.equal(n.length, 2);
   assert.equal(Number(n[1].level), 2);
-  // 21.11. bis 21.12. = 31 Tage: 11900 × 31 × 1052 / 3650000 = 106,32 → 106
-  assert.equal(Number(n[1].interest_cents), 106);
+  // Verzug ab 08.12. (Tag nach der ersten Mahnung) bis 21.12. = 14 Tage: 11900 × 14 × 1052 / 3650000 = 48,02 → 48
+  assert.equal(Number(n[1].interest_cents), 48);
+  assert.equal(String(n[1].interest_from), '2026-12-08');
+  assert.equal(Number(n[1].flat_fee_cents), 4000);
   assert.equal(mahnMails(r.nummer).at(-1).subject, `2. Mahnung zur Rechnung ${r.nummer}`);
 
   // Detail und PDFs

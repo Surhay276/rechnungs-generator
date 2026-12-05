@@ -310,7 +310,7 @@ test('Cloud-Brücke: Konto-Knopf in der Kopfzeile der App, kein schwebendes Abze
   assert.match(js, /querySelector\('\.topbar-actions'\)/);
   // Ohne Sitzung kein Gastzustand mehr: weiter zur Anmeldung, danach zurück an dieselbe Stelle
   assert.doesNotMatch(js, /sw-konto--anmelden|zeigeAnmelden/);
-  assert.match(js, /location\.replace\(`\/konto\/anmelden\.html\?weiter=\$\{encodeURIComponent\(weiter\)\}`\)/);
+  assert.match(js, /import \{ zurAnmeldung as zurAnmeldungWeg \} from '\.\/anmelde-weg\.js'/);
   assert.match(js, /menueKonto\(\)/, 'angemeldet: Cloud-Stand im Menü „Mehr“');
   const css = lies(join(KONTO, 'css', 'bruecke.css'));
   assert.doesNotMatch(css, /\.sw-cloud \{/, 'altes schwebendes Abzeichen');

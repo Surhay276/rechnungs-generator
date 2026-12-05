@@ -19,6 +19,7 @@ import { ladeIchMitCache, ladeMitCache } from './zwischenspeicher.js';
 import { ikon } from './ikonen.js';
 // Ruhige Tarif-Karte mit Upgrade-Link (nur Free und Plus) und einheitliche Sperr-Kästen: upgrade-ui.js
 import { tarifKarteElement, tarifZeileElement, karteGezeigt, starteUpgradeHinweise } from './upgrade-ui.js';
+import { raeumeLokalAuf } from './anmelde-weg.js';
 
 const BREIT = '(min-width: 900px)';
 const STB = 'accountant';
@@ -94,11 +95,7 @@ export function ich() {
 export async function abmelden(knopf) {
   knopf?.setAttribute('aria-busy', 'true');
   try { await api('POST', '/api/konto/abmelden'); } catch { /* trotzdem weiter */ }
-  try {
-    localStorage.removeItem('saldwell:cloud:v1');
-    localStorage.removeItem('saldwell-archiv-hochgeladen');
-    localStorage.removeItem('saldwell:einrichtung:aus');
-  } catch { /* egal */ }
+  raeumeLokalAuf();
   location.replace('/konto/anmelden.html');
 }
 

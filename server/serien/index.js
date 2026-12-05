@@ -12,8 +12,8 @@ import { grenzeErreicht, konflikt, nichtGefunden, ungueltig } from '../daten/rec
 import { heuteBerlin } from '../archiv/index.js';
 import { isValidIsoDate } from '../../shared/dates.js';
 import { emailPruefen } from '../angebote/email.js';
-import { INTERVALLE, META } from './termine.js';
-import { serieLesen, rechnungFuerTermin, nachVersand, empfaengerVon } from './lauf.js';
+import { INTERVALLE, META, naechsterTermin } from './termine.js';
+import { serieLesen, rechnungFuerTermin, nachVersand, empfaengerVon, entwurfText } from './lauf.js';
 
 export { serienLauf, MAX_NACHHOLEN } from './lauf.js';
 export { naechsterTermin, plusMonate, rechnungAusVorlage } from './termine.js';
@@ -34,10 +34,32 @@ function idAus(request) {
   return id;
 }
 
-/** Vorlage aus Rechnungsdaten: ohne ID, Nummer, Abschluss und eingefrorene Firmendaten. */
+/** Vorlage aus Rechnungsdaten: ohne ID, Nummer, Abschluss, eingefrorene Firmendaten und Bezüge auf ein Angebot oder Storno. */
 export function vorlageAus(data, wunschtag) {
-  const { id, number, status, snapshot, lockedAt, [META]: _alt, ...rest } = structuredClone(data);
+  const { id, number, status, snapshot, lockedAt, offerReference, reference, taxBasis, [META]: _alt, ...rest } = structuredClone(data);
+  // Der Satz „Zu unserem Angebot …“ aus der Umwandlung gehört nur in die erste Rechnung
+  if (offerReference && typeof rest.intro === 'string') {
+    rest.intro = rest.intro.replace(/^Zu unserem Angebot[^\n]*(\n\n)?/, '');
+  }
+  if (rest.kind === 'storno') rest.kind = 'invoice';
   return { ...rest, status: 'entwurf', [META]: { tag: wunschtag } };
+}
+
+const tageImMonat = (iso) => {
+  const [j, m] = iso.split('-').map(Number);
+  return new Date(Date.UTC(j, m, 0)).getUTCDate();
+};
+/** Wunschtag aus dem Starttermin: der letzte Tag eines Monats bleibt immer der letzte (31). */
+export function wunschtagAus(iso) {
+  const t = Number(iso.slice(8, 10));
+  return t === tageImMonat(iso) ? 31 : t;
+}
+
+/** Erster Termin ab heute (verpasste Termine überspringen). */
+export function ersterTerminAb(datum, heute, { intervall, anzahl, wunschtag }) {
+  let d = datum;
+  for (let i = 0; i < 1200 && d < heute; i++) d = naechsterTermin(d, { intervall, anzahl, wunschtag });
+  return d;
 }
 
 /** Eingaben prüfen. teilweise = PUT (nur gesetzte Felder). */
@@ -182,15 +204,16 @@ export async function serienPlugin(app, { pool, versenden = null, schreibDrossel
     const e = eingabe(body);
     if (e.endDatum && e.endDatum < e.naechstesDatum) throw ungueltig('Das Enddatum liegt vor der ersten Rechnung.');
     const companyId = firmaId(request);
-    const wunschtag = Number(e.naechstesDatum.slice(8, 10));
+    const wunschtag = wunschtagAus(e.naechstesDatum);
     let quelle = e.data;
     if (body.vonRechnung !== undefined) {
       if (typeof body.vonRechnung !== 'string' || !CLIENT_ID_MUSTER.test(body.vonRechnung)) {
         throw anfragefehler(400, 'invalid_id', 'Die ID der Rechnung ist ungültig.');
       }
       const r = await repo.rechnungLesen(pool, companyId, body.vonRechnung);
-      if (!r || r.deleted_at) throw anfragefehler(404, 'not_found', 'Die Rechnung gibt es nicht.');
+      if (!r || r.deleted_at) throw anfragefehler(404, 'not_found', 'Diese Rechnung gibt es nicht mehr. Wähl bitte eine andere.');
       quelle = repo.jsonLesen(r.data);
+      if (quelle?.kind === 'storno') throw ungueltig('Eine Stornorechnung eignet sich nicht als Vorlage. Wähl bitte eine normale Rechnung.');
     }
     if (!istObjekt(quelle)) throw ungueltig('Gib eine Rechnung als Vorlage an.');
     const vorlage = vorlageAus(quelle, wunschtag);
@@ -228,18 +251,29 @@ export async function serienPlugin(app, { pool, versenden = null, schreibDrossel
       if (!z || z.deleted_at) throw nichtGefunden();
       if (z.version !== version) throw konflikt({ serie: serieAntwort(z), version: z.version });
       const alt = repo.jsonLesen(z.data) ?? {};
-      const wunschtag = e.naechstesDatum ? Number(e.naechstesDatum.slice(8, 10)) : alt[META]?.tag ?? Number(tag(z.next_date).slice(8, 10));
+      const bisher = tag(z.next_date);
+      // Wunschtag nur ändern, wenn sich der Termin wirklich ändert (Pausieren oder Umbenennen schicken ihn unverändert mit)
+      const neuerTermin = e.naechstesDatum && e.naechstesDatum !== bisher;
+      const wunschtag = neuerTermin ? wunschtagAus(e.naechstesDatum) : alt[META]?.tag ?? wunschtagAus(bisher);
       const vorlage = vorlageAus(e.data ?? alt, wunschtag);
       const neu = {
         name: e.name ?? z.name,
         intervall: e.intervall ?? z.interval_unit,
         anzahl: e.anzahl ?? z.interval_count,
-        naechstesDatum: e.naechstesDatum ?? tag(z.next_date),
+        naechstesDatum: e.naechstesDatum ?? bisher,
         endDatum: e.endDatum !== undefined ? e.endDatum : tag(z.end_date),
         modus: e.modus ?? z.mode,
         empfaenger: e.empfaenger !== undefined ? e.empfaenger : z.recipient,
         aktiv: e.aktiv ?? Boolean(z.active),
       };
+      // Fortsetzen nach einer Pause: verpasste Termine überspringen, sonst entstünden rückdatierte Rechnungen
+      const heute = heuteBerlin();
+      if (!z.active && neu.aktiv && neu.naechstesDatum < heute) {
+        neu.naechstesDatum = ersterTerminAb(neu.naechstesDatum, heute, { intervall: neu.intervall, anzahl: neu.anzahl, wunschtag });
+        if (neu.endDatum && neu.endDatum < neu.naechstesDatum) {
+          throw anfragefehler(400, 'series_ended', 'Diese Serie ist schon beendet. Setz ein späteres Enddatum, um sie fortzusetzen.');
+        }
+      }
       if (neu.endDatum && neu.endDatum < neu.naechstesDatum && (e.endDatum !== undefined || e.naechstesDatum)) {
         throw ungueltig('Das Enddatum liegt vor der nächsten Rechnung.');
       }
@@ -275,7 +309,7 @@ export async function serienPlugin(app, { pool, versenden = null, schreibDrossel
     const companyId = firmaId(request);
     const jetzt = new Date();
     const heute = heuteBerlin(jetzt);
-    const { serie, clientId } = await repo.inTransaktion(pool, async (conn) => {
+    const { serie, clientId, entwurfGrund, naechstes } = await repo.inTransaktion(pool, async (conn) => {
       const firma = await repo.firmaLesen(conn, companyId, { sperren: true });
       const s = await serieLesen(conn, companyId, id, { sperren: true });
       if (!firma || !s || s.deleted_at) throw nichtGefunden();
@@ -290,21 +324,34 @@ export async function serienPlugin(app, { pool, versenden = null, schreibDrossel
         }
         throw err;
       }
-      const neu = await rechnungFuerTermin(conn, { serie: s, termin: heute, firma, jetzt });
-      await conn.query('UPDATE recurring_runs SET invoice_client_id = ? WHERE recurring_id = ? AND run_date = ?', [neu, id, heute]);
+      const { clientId: neu, entwurfGrund: grund } = await rechnungFuerTermin(conn, { serie: s, termin: heute, firma, jetzt });
+      const hinweis = grund ? entwurfText(heute, grund).slice(0, 500) : null;
+      await conn.query('UPDATE recurring_runs SET invoice_client_id = ?, error = ? WHERE recurring_id = ? AND run_date = ?',
+        [neu, hinweis, id, heute]);
+      // „Jetzt erstellen“ ersetzt den nächsten geplanten Termin, wenn er innerhalb eines Intervalls liegt,
+      // sonst bekäme der Kunde für denselben Zeitraum zwei Rechnungen
+      const wunschtag = repo.jsonLesen(s.data)?.[META]?.tag;
+      const plan = { intervall: s.interval_unit, anzahl: s.interval_count, wunschtag };
+      let next = tag(s.next_date);
+      if (next >= heute && next <= naechsterTermin(heute, plan)) next = naechsterTermin(next, plan);
+      const ende = tag(s.end_date);
+      const aktiv = s.active && !(ende && next > ende) ? 1 : 0;
       await conn.query(
-        'UPDATE recurring_invoices SET run_count = run_count + 1, last_run_at = ?, last_error = NULL WHERE id = ?', [jetzt, id],
+        'UPDATE recurring_invoices SET run_count = run_count + 1, last_run_at = ?, last_error = ?, next_date = ?, active = ? WHERE id = ?',
+        [jetzt, hinweis, next, aktiv, id],
       );
-      return { serie: s, clientId: neu };
+      return { serie: s, clientId: neu, entwurfGrund: grund, naechstes: next };
     });
     let versandFehler = null;
-    if (serie.mode === 'senden') {
+    if (serie.mode === 'senden' && !entwurfGrund) {
       versandFehler = await nachVersand(pool, { serie, termin: heute, clientId, versenden, log: request.log });
     }
     return {
       invoiceClientId: clientId,
-      status: serie.mode === 'entwurf' ? 'entwurf' : 'erstellt',
-      versendet: serie.mode === 'senden' && !versandFehler,
+      status: serie.mode === 'entwurf' || entwurfGrund ? 'entwurf' : 'erstellt',
+      fehlt: entwurfGrund ?? null,
+      naechstesDatum: naechstes,
+      versendet: serie.mode === 'senden' && !entwurfGrund && !versandFehler,
       empfaenger: serie.mode === 'senden' ? empfaengerVon(serie) : null,
       versandFehler,
     };

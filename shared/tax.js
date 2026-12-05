@@ -12,6 +12,7 @@ export const RETENTION_NOTICE = 'Sie sind gesetzlich verpflichtet, diese Rechnun
 /**
  * category: Steuerkategorie der E-Rechnung · rate: Satz in % · note: Pflichthinweis auf der Rechnung
  * code: Befreiungsgrund (VATEX) · requires: Angaben, ohne die die Steuerart nicht zulässig ist
+ * (shared/validate.js lockert fürs PDF, was nur die E-Rechnung verlangt: USt-IdNr. bei Reverse-Charge im Inland und bei Ausfuhr)
  */
 export const TAX_TYPES = Object.freeze({
   S19: { key: 'S19', category: 'S', rate: 19, label: '19 %', short: '19 %' },

@@ -75,22 +75,56 @@ test('Stufe 2 und 3 nach Abstand, höchstens 3 Stufen, eine je Tag', () => {
 
 test('Beträge: Geschäftskunde mit Zinsen, Pauschale, Gebühr angerechnet', () => {
   const e = mahnungenLesen({ mahnungen: { stufen: [{ gebuehrCents: 0 }, { gebuehrCents: 500 }, { gebuehrCents: 500 }] } });
-  // 119,00 €, fällig 20.11.2026, Stichtag 21.12.2026: 21.11. bis 21.12. = 31 Tage × 10,52 %
-  // 11900 × 31 × 1052 / 3650000 = 106,32 → 106
-  const b = mahnBetraege({ stufe: 2, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-21', geschaeftskunde: true, einstellungen: e });
-  assert.equal(b.zinsen, 106);
-  assert.equal(b.zinsenVon, '2026-11-21');
+  // 119,00 €, fällig 20.11.2026, erste Mahnung 07.12.2026 (Verzug ab 08.12.), Stichtag 21.12.2026:
+  // 08.12. bis 21.12. = 14 Tage × 10,52 %: 11900 × 14 × 1052 / 3650000 = 48,02 → 48
+  const basis = { stufe: 2, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-21', geschaeftskunde: true, ersteMahnungTag: '2026-12-07' };
+  const b = mahnBetraege({ ...basis, einstellungen: e });
+  assert.equal(b.zinsen, 48);
+  assert.equal(b.zinsenVon, '2026-12-08');
   assert.equal(b.satzBp, 1052);
   assert.equal(b.pauschale, 4000);
   assert.equal(b.gebuehr, 0); // 5,00 € gehen in der Pauschale auf (§ 288 Abs. 5 Satz 3 BGB)
-  assert.equal(b.summe, 11900 + 106 + 4000);
+  assert.equal(b.summe, 11900 + 48 + 4000);
   assert.equal(b.zahlbarBis, '2026-12-28');
-  // ohne Pauschale: Gebühren der Stufen 1 und 2
-  const ohne = mahnBetraege({ stufe: 2, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-21', geschaeftskunde: true, einstellungen: { ...e, pauschale: false } });
+  // ohne Pauschale: nur die Gebühr der Stufe 2 (Stufe 1 hat den Verzug erst begründet)
+  const ohne = mahnBetraege({ ...basis, einstellungen: { ...e, pauschale: false } });
   assert.equal(ohne.gebuehr, 500);
-  assert.equal(ohne.summe, 11900 + 106 + 500);
+  assert.equal(ohne.summe, 11900 + 48 + 500);
   // Zinsen aus
-  assert.equal(mahnBetraege({ stufe: 2, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-21', geschaeftskunde: true, einstellungen: { ...e, zinsen: false } }).zinsen, 0);
+  assert.equal(mahnBetraege({ ...basis, einstellungen: { ...e, zinsen: false } }).zinsen, 0);
+});
+
+test('Beträge: Geschäftskunde, Stufe 1 vor Ablauf von 30 Tagen begründet erst den Verzug', () => {
+  const e = mahnungenLesen({ mahnungen: { stufen: [{ gebuehrCents: 500 }, { gebuehrCents: 500 }, { gebuehrCents: 500 }] } });
+  // Fällig 20.11., Mahnung 07.12.: noch kein Verzug, also keine Zinsen, keine Pauschale, keine Gebühr
+  const eins = mahnBetraege({ stufe: 1, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-07', geschaeftskunde: true, einstellungen: { ...e, pauschale: true } });
+  assert.equal(eins.zinsen, 0);
+  assert.equal(eins.zinsenVon, null);
+  assert.equal(eins.pauschale, 0);
+  assert.equal(eins.gebuehr, 0);
+  assert.equal(eins.summe, 11900);
+  // Erste Mahnung erst nach 30 Tagen (Verzug seit 21.12. nach § 286 Abs. 3): Zinsen ab 21.12., Pauschale, Gebühr zählt
+  const spaet = mahnBetraege({ stufe: 1, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-28', geschaeftskunde: true, einstellungen: { ...e, pauschale: false } });
+  assert.equal(spaet.zinsenVon, '2026-12-21');
+  assert.equal(spaet.gebuehr, 500);
+  const spaetP = mahnBetraege({ stufe: 1, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-28', geschaeftskunde: true, einstellungen: e });
+  assert.equal(spaetP.pauschale, 4000);
+  assert.equal(spaetP.gebuehr, 0);
+  // Stufe 2 nach später erster Mahnung: Gebühren beider Stufen
+  const zwei = mahnBetraege({ stufe: 2, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2027-01-05', geschaeftskunde: true, ersteMahnungTag: '2026-12-28', einstellungen: { ...e, pauschale: false } });
+  assert.equal(zwei.zinsenVon, '2026-12-21');
+  assert.equal(zwei.gebuehr, 1000);
+});
+
+test('Beträge: Verbraucher zahlen die Gebühr der ersten Mahnung nicht', () => {
+  const e = mahnungenLesen({ mahnungen: { stufen: [{ gebuehrCents: 500 }, { gebuehrCents: 300 }, { gebuehrCents: 300 }] } });
+  const eins = mahnBetraege({ stufe: 1, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-07', geschaeftskunde: false, einstellungen: e });
+  assert.equal(eins.gebuehr, 0);
+  assert.equal(eins.summe, 11900);
+  const zwei = mahnBetraege({ stufe: 2, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2026-12-21', geschaeftskunde: false, ersteMahnungTag: '2026-12-07', einstellungen: { ...e, zinsen: false } });
+  assert.equal(zwei.gebuehr, 300);
+  const drei = mahnBetraege({ stufe: 3, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2027-01-04', geschaeftskunde: false, ersteMahnungTag: '2026-12-07', einstellungen: { ...e, zinsen: false } });
+  assert.equal(drei.gebuehr, 600);
 });
 
 test('Beträge: Verbraucher erst nach der ersten Mahnung verzinst, keine Pauschale, Teilzahlung', () => {
@@ -112,7 +146,7 @@ test('Beträge: Verbraucher erst nach der ersten Mahnung verzinst, keine Pauscha
 });
 
 test('Vorlagen: drei Sprachen, Sie-Ton, keine Gedankenstriche', () => {
-  const b = mahnBetraege({ stufe: 3, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2027-01-04', geschaeftskunde: true, einstellungen: E });
+  const b = mahnBetraege({ stufe: 3, betragCent: 11900, dueDate: '2026-11-20', stichtag: '2027-01-04', geschaeftskunde: true, ersteMahnungTag: '2026-12-07', einstellungen: E });
   for (const sprache of ['de', 'en', 'tr']) {
     for (const stufe of [1, 2, 3]) {
       const m = mahnungsMail({
@@ -150,7 +184,7 @@ test('Vorlagen: drei Sprachen, Sie-Ton, keine Gedankenstriche', () => {
   for (const t of Object.values(TEXTE)) assert.equal(t.titel.length, 3);
   const zeilen = betragsZeilen(b, 'EUR', 'de');
   assert.equal(zeilen.at(-1).fett, true);
-  assert.match(zeilen.find((z) => z.label.startsWith('Verzugszinsen')).label, /10,52 % p\. a\. vom 21\.11\.2026 bis 31\.12\.2026/);
+  assert.match(zeilen.find((z) => z.label.startsWith('Verzugszinsen')).label, /10,52 % p\. a\. vom 08\.12\.2026 bis 31\.12\.2026/);
 });
 
 test('PDF: beginnt mit %PDF, deterministisch, Dateiname', async () => {

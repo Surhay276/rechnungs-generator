@@ -154,8 +154,10 @@ function karte(stand, beimAusblenden) {
  */
 export async function zeigeEinrichtung(container, konto = null) {
   if (!container) return false;
-  // Steuerberater richten nichts ein; unbestätigte Konten sehen erst den Hinweis zur E-Mail
-  if (konto && (konto.company?.role === 'accountant' || konto.user?.emailVerified === false)) {
+  // Steuerberater und Mitarbeiter richten nichts ein (Firmendaten ändert nur der Inhaber);
+  // unbestätigte Konten sehen erst den Hinweis zur E-Mail
+  const keinInhaber = Boolean(konto?.company?.role) && konto.company.role !== 'owner';
+  if (konto && (keinInhaber || konto.user?.emailVerified === false)) {
     if (konto.company?.role === 'accountant') merkeAus(true);
     container.hidden = true;
     container.replaceChildren();

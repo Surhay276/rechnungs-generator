@@ -84,7 +84,7 @@ test('archiv.html: alle API-Pfade und Export-Links da', () => {
   for (const pfad of ["'/api/archiv'", "'/api/archiv/pruefung'", "'/api/archiv/luecken'", '/api/archiv/protokoll?vor=', "'/api/konto/ich'", '/dateien/${art}']) {
     assert.ok(js.includes(pfad), pfad);
   }
-  assert.match(js, /anmelden\.html\?weiter=\/konto\/archiv\.html/);
+  assert.match(js, /import \{ zurAnmeldung as geheZurAnmeldung \} from '\.\/anmelde-weg\.js'/, 'Rücksprung mit Query über anmelde-weg.js');
   assert.match(js, /timeZone: 'Europe\/Berlin'/);
 });
 

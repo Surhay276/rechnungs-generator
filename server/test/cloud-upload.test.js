@@ -46,7 +46,9 @@ test('gemerkter Stand: gehört genau einer Person, Fehler beim Speicher abgefang
 test('fehlerArt: Drosselung, abgemeldet, vorübergehend, schon vorhanden, Grenze, Ablehnung', () => {
   assert.equal(fehlerArt(fehler(429, 'rate_limited')), 'drossel');
   assert.equal(fehlerArt(fehler(401, 'unauthorized')), 'abgemeldet');
-  assert.equal(fehlerArt(fehler(403, 'forbidden')), 'abgemeldet');
+  assert.equal(fehlerArt(fehler(403, 'read_only')), 'nurLesen', 'Steuerberater: nur lesen, nicht abgemeldet');
+  assert.equal(fehlerArt(fehler(403, 'email_unverified')), 'gesperrt');
+  assert.equal(fehlerArt(fehler(403, 'csrf')), 'gesperrt');
   assert.equal(fehlerArt(fehler(0, 'network')), 'voruebergehend');
   assert.equal(fehlerArt(fehler(503, 'down')), 'voruebergehend');
   assert.equal(fehlerArt(new Error('ohne Status')), 'voruebergehend');

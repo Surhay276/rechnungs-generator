@@ -337,9 +337,9 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
           });
         });
         await p2.goto('/?editor');
-        await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
+        await p2.waitForSelector('#sw-konto', { state: 'attached' });
         await pause(1500);
-        await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
+        await p2.waitForSelector('#sw-konto', { state: 'attached' });
         const funde = await p2.evaluate(() => ({ w: Boolean(sessionStorage.getItem('e2e:gast-willkommen')), h: Boolean(sessionStorage.getItem('e2e:gast-hinweis')) }));
         erwarte(!funde.w, 'Gast-Willkommen blitzt auf');
         erwarte(!funde.h, '„Deine Rechnungen liegen nur in diesem Browser“ erscheint trotz Konto');

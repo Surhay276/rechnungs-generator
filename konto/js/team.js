@@ -2,6 +2,7 @@
 // Nur der Inhaber verwaltet; alle anderen sehen die Liste lesend und können die Firma verlassen.
 // Ausgabe ins DOM nur über textContent (strenge CSP). API-Pfade und Feldnamen: team-logik.js.
 import { api } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import {
   PFADE, mapTeam, meineRolle, rechte, rollenName, datumText, grenzenZeile, vollText, hatPlatz,
   mitgliedAktionen, einladungKoerper, rolleKoerper, siehtAusWieEmail, fehlerArt, fehlerText, upgradeUrl,
@@ -28,9 +29,8 @@ function el(tag, eigenschaften = {}, kinder = []) {
 // ---------- Zustand ----------
 const zustand = { ich: null, rolle: 'member', team: null, ziel: null, frage: null };
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/team.html');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 let meldungZeit;
 function melde(textInhalt) {
