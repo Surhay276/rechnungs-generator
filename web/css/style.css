@@ -25,10 +25,14 @@
   --error-text: #B42318;
   --error-soft: #FEF3F2;
   --error-border: #FDA29B;
+  --error-ring: #FEE4E2;
+  --error-feldtext: #D92D20;
   --success-text: #067647;
   --success-soft: #ECFDF3;
   --warning-text: #B54708;
   --warning-soft: #FFFAEB;
+  --warning-border: #FEC84B;
+  --warning-ring: #FEF0C7;
   --preview-bg: #EEF0F3;
   --ink: #1D2939; /* Akzent auf der Rechnung (Tabellenkopf), unabhängig vom App-Design */
 
@@ -66,10 +70,14 @@
   --error-text: #FDA29B;
   --error-soft: rgb(240 68 56 / .1);
   --error-border: rgb(249 112 102 / .55);
+  --error-ring: rgb(240 68 56 / .24);
+  --error-feldtext: #FDA29B;
   --success-text: #75E0A7;
   --success-soft: rgb(18 183 106 / .12);
   --warning-text: #FEC84B;
   --warning-soft: rgb(247 144 9 / .12);
+  --warning-border: rgb(253 176 34 / .55);
+  --warning-ring: rgb(247 144 9 / .24);
   --preview-bg: #08090A;
   --shadow-xs: 0 1px 2px rgb(0 0 0 / .4);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / .5);
@@ -205,6 +213,7 @@ dialog.modal[open] { animation: pop-in .18s var(--ease); }
 .input:focus-visible { border-color: var(--primary); box-shadow: var(--shadow-xs), var(--ring); }
 .input::placeholder { color: var(--text-3); opacity: .8; }
 .input:disabled { background: var(--surface-2); color: var(--text-3); }
+.input[readonly] { background: var(--surface-2); } /* nur lesen: grau, bleibt fokussierbar */
 textarea.input { resize: vertical; line-height: 1.45; }
 select.input {
   appearance: none; -webkit-appearance: none;
@@ -215,13 +224,17 @@ select.input {
 [data-theme="dark"] select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 select.input:disabled { cursor: not-allowed; opacity: .7; }
 select.input::-ms-expand { display: none; }
-.input[aria-invalid="true"] { border-color: var(--error-border); background: var(--error-soft); }
-.input[aria-invalid="true"]:focus-visible { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
-.field-error { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--error-text); }
-.field-error::before {
-  content: "!"; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%;
-  font-size: 11px; font-weight: 700; color: #fff; background: var(--error);
+/* Fehler nach Untitled UI wie im Konto: roter Rand (error-300) ohne Füllung, Fokus mit rotem Ring, Kreis-Symbol rechts im Feld.
+   Auswahl (Pfeil), Datum (Kalender), Textfeld und Haken bekommen kein Symbol, nur den Rand. */
+.input[aria-invalid="true"] { border-color: var(--error-border); }
+.input.has-warning { border-color: var(--warning-border); }
+input.input:is([aria-invalid="true"], .has-warning):not([type="date"], [type="checkbox"], [type="radio"]) {
+  padding-right: 40px; background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
 }
+input.input[aria-invalid="true"]:not([type="date"], [type="checkbox"], [type="radio"]) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F04438' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E"); }
+input.input.has-warning:not([aria-invalid="true"], [type="date"], [type="checkbox"], [type="radio"]) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F79009' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E"); }
+/* Fehler- und Warntext direkt unter dem Feld: 14 px, ohne Abzeichen (mit p, damit .modal-body p die Farbe nicht überschreibt) */
+p.field-error { margin: 0; font-size: 14px; line-height: 1.4; color: var(--error-feldtext); }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .span-2 { grid-column: 1 / -1; }
 .input-group { display: flex; }
@@ -803,12 +816,7 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 }
 
 /* ---------- Ergänzungen: Warnungen, Preisart, Abschläge, Leistungsdatum ---------- */
-.field-warning { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--warning-text); }
-.field-warning::before {
-  content: "!"; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%;
-  font-size: 11px; font-weight: 700; color: #fff; background: var(--warning-text);
-}
-.input.has-warning { border-color: color-mix(in srgb, var(--warning-text) 55%, transparent); }
+p.field-warning { margin: 0; font-size: 14px; line-height: 1.4; color: var(--warning-text); }
 .price-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
 .price-basis { font-weight: 400; color: var(--text-3); }
 #service-chips, #price-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -990,7 +998,8 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
 /* Fokusring mit 3 : 1 zum Hintergrund (1.4.11), wie im Konto: Lücke in Flächenfarbe, dann Primärfarbe.
    Vorher 4 px #CCFBEF auf Weiß (1,1 : 1) bzw. 25 % Teal auf Schwarz. */
 :root:root { --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
-.input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--error); }
+.input[aria-invalid="true"]:focus-visible { border-color: var(--error); box-shadow: 0 0 0 1px var(--error), 0 0 0 4px var(--error-ring); }
+.input.has-warning:not([aria-invalid="true"]):focus-visible { border-color: var(--warning-text); box-shadow: 0 0 0 1px var(--warning-text), 0 0 0 4px var(--warning-ring); }
 /* Knöpfe: .btn-primary/.btn-secondary setzen einen eigenen Schatten und überschrieben damit den Fokusring */
 .btn:focus-visible, .tab:focus-visible, label.btn:has(input:focus-visible) { box-shadow: var(--ring); }
 /* Programmatischer Fokus auf Überschriften (Schrittwechsel, Sprunglink): kein Ring um den ganzen Text */
