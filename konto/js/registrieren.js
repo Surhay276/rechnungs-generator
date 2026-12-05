@@ -4,6 +4,7 @@ import {
   beimAbsenden, allePasswortUmschalter, markiere, siehtAusWieEmail, passwortHinweis, zeigeAnsicht,
   PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
+import { zaehleGastDaten, gastEinstellungen } from './einrichtung-logik.js';
 
 const form = document.getElementById('formular');
 const meldung = document.getElementById('meldung');
@@ -12,6 +13,16 @@ const passwort = document.getElementById('passwort');
 const firma = document.getElementById('firma');
 const zustimmung = document.getElementById('zustimmung');
 
+// Gastdaten der Gratis-App in diesem Browser: Firmenname vorbelegen (nur wenn leer) und ruhiger Hinweis
+function gastVorbelegen() {
+  let gast;
+  try { gast = zaehleGastDaten(localStorage); } catch { return; }
+  const name = String(gastEinstellungen(localStorage)?.company?.name ?? '').trim();
+  if (name && !firma.value.trim()) firma.value = name.slice(0, 200);
+  document.getElementById('gast-hinweis').hidden = !(gast.rechnungen || gast.kunden);
+}
+
+gastVorbelegen();
 allePasswortUmschalter();
 passwortHinweis(passwort, document.getElementById('passwort-hinweis'));
 email.addEventListener('input', () => markiere(email, false));
