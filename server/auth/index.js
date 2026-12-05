@@ -156,7 +156,10 @@ export async function kontoPlugin(app, opts = {}) {
   app.addHook('onRequest', async (request, reply) => {
     if (!pool) return;
     const appStart = request.method === 'GET' && /^\/(index\.html)?(\?|$)/.test(request.url);
-    if (!appStart && !request.url.startsWith('/api/') && !/^\/konto(\/|$|\?)/.test(request.url)) return;
+    // Konto-Seiten selbst (HTML) ja, ihre Dateien unter /konto/js|css|img nicht: die brauchen keine Sitzung,
+    // und sonst kostete jede Datei eines Seitenwechsels zwei Datenbankabfragen.
+    const kontoSeite = /^\/konto(\/(?:[a-z0-9-]+\.html)?)?(\?|$)/i.test(request.url);
+    if (!appStart && !request.url.startsWith('/api/') && !kontoSeite) return;
     const token = leseCookies(request.headers.cookie)[COOKIE];
     if (!token) return;
     const sitzung = await ladeSitzung(pool, token);
