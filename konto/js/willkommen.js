@@ -1,5 +1,6 @@
 // Einrichtung nach der Registrierung (konto/willkommen.html): höchstens drei kurze Schritte.
 //   1. Daten aus diesem Browser übernehmen? (nur wenn die Gratis-App hier Daten hat)
+//      "Übernehmen" lädt sofort hoch (gast-uebernahme.js), nicht erst beim nächsten Öffnen des Editors.
 //   2. Deine Firma: nur die Pflichtangaben nach § 14 UStG und Kleinunternehmer ja/nein
 //   3. Bezahlt werden (optional): IBAN und Zahlungsziel
 // Danach ein kurzer Erfolgsmoment und der Weg aufs Dashboard, nicht in den Editor.
@@ -10,8 +11,9 @@ import { fehlerText, zeigeMeldung, leereMeldung, markiere } from './formular.js'
 import {
   ablauf, schrittAusHash, schrittText, fundText, zaehleGastDaten, uebernahmeFragen, gespeicherteWahl, merkeWahl,
   gastEinstellungen, einstellungenInGast, vollstaendig, mitFirma, firmaFelder, mitBezahlung, ibanKompakt, ibanLesbar,
-  teileSteuerkennung, ZAHLUNGSZIELE,
+  teileSteuerkennung, ZAHLUNGSZIELE, uebernahmeText, uebernahmeHinweis, hatAbgelegt, holeAbgelegtZurueck,
 } from './einrichtung-logik.js';
+import { uebernimmGastDaten, merkeEinstellungen } from './gast-uebernahme.js';
 import { fehlendeMindestangaben } from '/shared/firma-minimum.js';
 import { isValidIBAN } from '/shared/checks.js';
 
@@ -22,6 +24,10 @@ const TEXTE = Object.freeze({
   ibanFalsch: 'Diese IBAN stimmt nicht. Prüf sie bitte noch einmal.',
   pruefen: 'Bitte prüf die markierten Felder.',
   speichert: 'Speichert …',
+  uebernimmt: 'Wird übernommen …',
+  uebernimmtZahl: (fertig, gesamt) => `Wird übernommen … ${fertig} von ${gesamt}`,
+  uebernahmeSpaeter: 'Die Übernahme hat gerade nicht geklappt. Deine Daten bleiben in diesem Browser und kommen beim nächsten Öffnen des Editors in dein Konto.',
+  zurueckNichtLeer: 'In diesem Browser liegen inzwischen neue Daten. Die alten bleiben deshalb beiseitegelegt.',
   fertigMitBank: 'Deine Rechnungen haben jetzt alle Pflichtangaben und deine Bankverbindung.',
   fertigOhneBank: 'Deine Rechnungen haben jetzt alle Pflichtangaben.',
 });
@@ -94,7 +100,24 @@ function zeigeFertig() {
   $('fortschritt').hidden = true;
   const mitBank = Boolean(zustand.settings?.company?.iban);
   $('fertig-text').textContent = mitBank ? TEXTE.fertigMitBank : TEXTE.fertigOhneBank;
+  // Nach "Neu starten" noch einmal umentscheiden können (kleiner Textknopf)
+  $('zurueckholen').hidden = !(gespeicherteWahl(localStorage) === 'nein' && hatAbgelegt(localStorage));
   zeige('schritt-fertig');
+}
+
+async function holeAlteDatenZurueck() {
+  const knopf = $('alte-daten');
+  const hinweis = $('zurueck-hinweis');
+  hinweis.textContent = '';
+  if (!holeAbgelegtZurueck(localStorage)) { hinweis.textContent = TEXTE.zurueckNichtLeer; return; }
+  api('PUT', '/api/konto/einrichtung', { uebernahme: 'ja' }).catch(() => {});
+  const ergebnis = await uebernimmJetzt(knopf);
+  const ok = etwasUebernommen(ergebnis) || (ergebnis && !ergebnis.unterbrochen);
+  knopf.hidden = true;
+  $('zurueck-zeile').hidden = !ok;
+  if (ok) $('zurueck-text').textContent = uebernahmeText(ergebnis);
+  hinweis.textContent = ok ? (uebernahmeHinweis(ergebnis)?.text ?? '') : TEXTE.uebernahmeSpaeter;
+  $('zum-dashboard').focus();
 }
 
 function zeigeFehler(text) {
@@ -119,7 +142,10 @@ async function speichere(aendern) {
       zustand.settings = settings;
       zustand.version = res?.settingsVersion ?? version + 1;
       // Gratis-App in diesem Browser auf denselben Stand bringen (sonst schriebe die Brücke Altes zurück)
-      if (gespeicherteWahl(localStorage) !== 'nein') einstellungenInGast(localStorage, settings);
+      // und merken, dass beide gleich sind (sonst lüde die Brücke dieselben Einstellungen noch einmal hoch)
+      if (gespeicherteWahl(localStorage) !== 'nein' && einstellungenInGast(localStorage, settings)) {
+        merkeEinstellungen(localStorage, zustand.nutzer, settings, zustand.version);
+      }
       return;
     } catch (err) {
       if (!(err instanceof ApiFehler) || err.status !== 409 || versuch > 0) throw err;
@@ -149,15 +175,86 @@ function sperreKnoepfe(form, an) {
 
 // ---------- Schritt: Daten aus diesem Browser ----------
 
+/** Knopf mit Ladekreis und Text "Wird übernommen …" (bei vielen Daten mit Zähler). */
+function zeigeLaedt(knopf, an) {
+  if (an) {
+    knopf.dataset.text ??= knopf.textContent;
+    knopf.textContent = TEXTE.uebernimmt;
+    knopf.setAttribute('aria-busy', 'true');
+    knopf.disabled = true;
+  } else {
+    knopf.removeAttribute('aria-busy');
+    knopf.disabled = false;
+    if (knopf.dataset.text) knopf.textContent = knopf.dataset.text;
+  }
+}
+
+/**
+ * Lädt die Gastdaten jetzt ins Konto und bringt danach Firmendaten und Version auf den neuen Stand.
+ * Wirft nicht: bei einem unerwarteten Fehler bleibt alles im Browser (die Brücke holt es später nach).
+ * @returns {Promise<object|null>} Ergebnis von uebernimmGastDaten oder null
+ */
+async function uebernimmJetzt(knopf) {
+  zeigeLaedt(knopf, true);
+  let ergebnis = null;
+  try {
+    ergebnis = await uebernimmGastDaten({
+      api,
+      storage: localStorage,
+      nutzer: zustand.nutzer,
+      cloudFirma: { settings: zustand.cloudSettings, settingsVersion: zustand.version },
+      fortschritt: (fertig, gesamt) => { if (gesamt > 10) knopf.textContent = TEXTE.uebernimmtZahl(fertig, gesamt); },
+    });
+    const firma = await api('GET', '/api/firma').catch(() => null);
+    if (firma) {
+      zustand.cloudSettings = firma.settings ?? null;
+      zustand.version = firma.settingsVersion ?? zustand.version;
+      const gast = gastEinstellungen(localStorage);
+      zustand.settings = vollstaendig(hatCloudFirma() || !gast ? zustand.cloudSettings : gast);
+    }
+  } catch {
+    ergebnis = null;
+  }
+  zeigeLaedt(knopf, false);
+  return ergebnis;
+}
+
+const etwasUebernommen = (e) => Boolean(e && (e.rechnungen || e.kunden || e.einstellungen || e.schonDa));
+
+/** Ergebniszeile mit Haken und ggf. ruhigem Hinweis (Grenze erreicht, Rest folgt später). */
+function zeigeErgebnis(ergebnis) {
+  const meldung = $('meldung-uebernahme');
+  $('wahl').hidden = true;
+  $('uebernahme-hinweis').hidden = true;
+  $('uebernahme-ergebnis').hidden = false;
+  const ok = etwasUebernommen(ergebnis) || (ergebnis && !ergebnis.unterbrochen);
+  $('ergebnis-zeile').hidden = !ok;
+  if (ok) $('ergebnis-text').textContent = uebernahmeText(ergebnis);
+  else zeigeMeldung(meldung, TEXTE.uebernahmeSpaeter);
+  const hinweis = ok ? uebernahmeHinweis(ergebnis) : null;
+  $('ergebnis-hinweis').hidden = !hinweis;
+  $('ergebnis-hinweis-text').textContent = hinweis?.text ?? '';
+  const link = $('ergebnis-link');
+  link.hidden = !hinweis?.link;
+  if (hinweis?.link) { link.href = hinweis.link.href; link.textContent = hinweis.link.text; }
+  $('uebernahme-weiter').focus();
+}
+
 async function waehle(wahl) {
   const meldung = $('meldung-uebernahme');
   leereMeldung(meldung);
   if (!merkeWahl(localStorage, wahl)) { zeigeMeldung(meldung, TEXTE.speicherVoll); return; }
   // Auf dem Server nur zur Information (Einrichtungs-Karte); die Brücke richtet sich nach dem Browser
   api('PUT', '/api/konto/einrichtung', { uebernahme: wahl }).catch(() => {});
-  // Bei "Neu starten" nicht mit den Gastdaten vorbelegen
-  if (wahl === 'nein' && !hatCloudFirma()) zustand.settings = vollstaendig(zustand.cloudSettings);
   zustand.vorbelegt = false;
+  if (wahl === 'ja') {
+    $('neu-starten').disabled = true;
+    const ergebnis = await uebernimmJetzt($('uebernehmen'));
+    zeigeErgebnis(ergebnis);
+    return;
+  }
+  // Bei "Neu starten" nicht mit den Gastdaten vorbelegen
+  if (!hatCloudFirma()) zustand.settings = vollstaendig(zustand.cloudSettings);
   weiter();
 }
 
@@ -177,6 +274,7 @@ function richteUebernahmeEin() {
     $('neu-starten').focus();
   });
   $('neu-ja').addEventListener('click', () => waehle('nein'));
+  $('uebernahme-weiter').addEventListener('click', () => weiter());
 }
 
 // ---------- Schritt: Deine Firma ----------
@@ -354,6 +452,7 @@ async function start() {
       localStorage.setItem('saldwell:onboarding:v1', JSON.stringify({ gast: { gesehen: new Date().toISOString(), erledigt: null } }));
     }
   } catch { /* privater Modus */ }
+  zustand.nutzer = ich.user.id;
   zustand.cloudSettings = firma?.settings ?? null;
   zustand.version = firma?.settingsVersion ?? 0;
   // Vorbelegen: Cloud, sonst die Firmendaten aus der Gratis-App in diesem Browser (außer nach "Neu starten")
@@ -364,6 +463,7 @@ async function start() {
   if (zustand.schritte.includes('uebernahme')) richteUebernahmeEin();
   richteFirmaEin();
   richteBezahlungEin();
+  $('alte-daten').addEventListener('click', holeAlteDatenZurueck);
   for (const k of document.querySelectorAll('[data-zurueck]')) k.addEventListener('click', zurueck);
 
   const ziel = schrittAusHash(location.hash, zustand.schritte);
