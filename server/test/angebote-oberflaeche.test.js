@@ -41,22 +41,24 @@ for (const [datei, [titel, skript]] of Object.entries(SEITEN)) {
     assert.equal(cspMeta(lies(join(KONTO, 'archiv.html'))), soll);
   });
 
-  test(`${datei}: Grundgerüst, ein Modul-Skript, keine Inline-Skripte, -Handler oder -Styles`, () => {
+  test(`${datei}: Grundgerüst, Modul-Skripte, keine Inline-Skripte, -Handler oder -Styles`, () => {
     assert.match(HTML, /<html lang="de">/);
     assert.match(HTML, /<meta name="robots" content="noindex">/);
     assert.ok(HTML.includes(`<title>${titel} · Saldwell</title>`));
     const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-    // Seiten-Skript plus Firmenwahl im Kopf (Phase G)
-    assert.equal(skripte.length, 2);
+    // Seiten-Skript, Firmenwahl im Kopf (Phase G) und gemeinsame Navigation
+    assert.equal(skripte.length, 3);
     assert.ok(skripte[0][1].includes(`type="module" src="/konto/js/${skript}"`));
     assert.ok(skripte[1][1].includes('type="module" src="/konto/js/firmenwahl.js"'));
+    assert.ok(skripte[2][1].includes('type="module" src="/konto/js/navigation.js"'));
     for (const s of skripte) assert.equal(s[2].trim(), '');
     assert.equal(HTML.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
     assert.doesNotMatch(HTML, /javascript:/i);
     assert.doesNotMatch(HTML, /\sstyle="/i);
-    // Kopf wie im Archiv
+    // Kopf wie im Archiv, Rückweg zur Übersicht über die gemeinsame Navigation
     assert.match(HTML, /class="k-kopf"/);
-    assert.match(HTML, /href="\/konto\/">Übersicht<\/a>/);
+    assert.match(HTML, /<nav class="k-nav" id="k-nav" aria-label="Bereiche"><\/nav>/);
+    assert.doesNotMatch(HTML, /href="\/konto\/">Übersicht<\/a>/);
   });
 
   test(`${datei}: Verweise existieren`, () => {

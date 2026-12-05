@@ -14,10 +14,12 @@
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/rechnungen.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
 </head>
-<body class="k-seite">
+<body class="k-seite k-seite--nav">
   <header class="k-kopf">
     <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
       <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
@@ -25,9 +27,9 @@
     </a>
     <div class="k-kopf-aktionen">
       <span class="r-email" id="email"></span>
-      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
     </div>
   </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
     <p class="k-laden" id="laden">Rechnungen werden geladen …</p>

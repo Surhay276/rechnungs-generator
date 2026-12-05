@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+/**
+ * Vorschau der Konto-Seiten ohne Datenbank (Hilfe für die Entwicklung, nicht für den Betrieb).
+ *
+ * Liefert das Repository so aus wie der echte Server: web/ unter /, shared/ unter /shared/,
+ * konto/ unter /konto/ (/konto/ = konto/index.html). Alle /api/*-Aufrufe bekommen feste
+ * Beispielantworten (angemeldet als test@example.com, Firma „Muster GmbH“, Inhaber).
+ *
+ * Aufruf:
+ *   node scripts/konto-vorschau.mjs [stubs.json] [--port 4173]
+ *
+ * stubs.json (optional) überschreibt oder ergänzt Antworten. Schlüssel sind „METHODE /pfad“
+ * oder nur „/pfad“ (gilt dann für GET), Pfade ohne Query. Wert ist der JSON-Körper; mit
+ * { "$status": 401, "$body": {...} } lässt sich auch ein Fehlerstatus vorgeben. Beispiel:
+ *   { "/api/konto/ich": { "user": { "email": "stb@kanzlei.de" }, "company": { "id": 1, "name": "Muster GmbH", "role": "accountant" } } }
+ *
+ * Als Modul: import { starteVorschau } from './konto-vorschau.mjs';
+ *   const { url, schliessen } = await starteVorschau({ port: 0, stubs: {...} });
+ */
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { join, extname, normalize, sep, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const TYPEN = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8',
+};
+
+const heute = new Date();
+const tag = (versatz) => new Date(heute.getTime() + versatz * 864e5).toISOString().slice(0, 10);
+
+/** Beispielantworten; Formen wie in konto/js/*-logik.js erwartet. */
+export const STANDARD_STUBS = {
+  'GET /api/konto/ich': {
+    user: { email: 'test@example.com', emailVerified: true },
+    company: { id: 1, name: 'Muster GmbH', plan: 'free', role: 'owner' },
+    firmen: [],
+    rechte: { schreiben: true, teamVerwalten: true, exportieren: true },
+  },
+  'POST /api/konto/abmelden': { ok: true },
+  'GET /api/nutzung': { plan: 'free', monat: tag(0).slice(0, 7), genutzt: 3, grenze: 10, anzahl: 3 },
+  'GET /api/rechnungen': { rechnungen: [] },
+  'GET /api/zahlstatus': {
+    rechnungen: [
+      { clientId: 'r1', number: 'RE-2026-014', customerName: 'Bäckerei Sonnenschein', issueDate: tag(-40), dueDate: tag(-26), totalGrossCents: 119000, paidCents: 0, currency: 'EUR', zahlstatus: 'ueberfaellig', tageUeberfaellig: 26, sentAt: `${tag(-40)}T09:00:00Z`, erinnerungen: { anzahl: 1, letzte: tag(-10) } },
+      { clientId: 'r2', number: 'RE-2026-015', customerName: 'Kanzlei Weber & Partner', issueDate: tag(-12), dueDate: tag(2), totalGrossCents: 249900, paidCents: 100000, currency: 'EUR', zahlstatus: 'teilweise', sentAt: `${tag(-12)}T09:00:00Z` },
+      { clientId: 'r3', number: 'RE-2026-016', customerName: 'Studio Nord', issueDate: tag(-5), dueDate: tag(9), totalGrossCents: 59500, paidCents: 0, currency: 'EUR', zahlstatus: 'offen' },
+      { clientId: 'r4', number: 'RE-2026-013', customerName: 'Gärtnerei Lindenhof', issueDate: tag(-60), dueDate: tag(-46), totalGrossCents: 35700, paidCents: 35700, currency: 'EUR', zahlstatus: 'bezahlt' },
+    ],
+    summen: { offen: { EUR: 403500 }, ueberfaellig: { EUR: 119000 } },
+  },
+  'GET /api/erinnerungen/einstellungen': {
+    erinnerungen: { aktiv: false, tageNachFaelligkeit: 3, abstandTage: 7, maxAnzahl: 2, kopieAnMich: false },
+    funktionen: { versand: true, zahlstatus: true, erinnerungen: true },
+  },
+  'GET /api/mahnungen/einstellungen': { einstellungen: {}, funktionen: {} },
+  'GET /api/angebote': { angebote: [] },
+  'GET /api/serien': { serien: [] },
+  'GET /api/archiv': { eintraege: [], rechnungen: [], anzahl: 0 },
+  'GET /api/archiv/luecken': { luecken: [] },
+  'GET /api/archiv/protokoll': { eintraege: [], mehr: false },
+  'GET /api/archiv/pruefung': { ok: true, punkte: [] },
+  'GET /api/team': { mitglieder: [{ userId: 'u1', email: 'test@example.com', role: 'owner', seit: '2026-01-01T10:00:00Z', ich: true }], einladungen: [] },
+  'GET /api/datev/einstellungen': { datev: {}, einstellungen: {} },
+  'GET /api/datev/exporte': { exporte: [] },
+  'GET /api/firmen': { firmen: [] },
+};
+
+function stubFuer(stubs, methode, pfad) {
+  return Object.hasOwn(stubs, `${methode} ${pfad}`) ? stubs[`${methode} ${pfad}`] : undefined;
+}
+
+/** Datei für eine Adresse wie beim echten Server; null, wenn außerhalb. */
+function dateiFuer(pfad) {
+  let basis;
+  let rest;
+  if (pfad === '/konto' || pfad.startsWith('/konto/')) { basis = join(ROOT, 'konto'); rest = pfad.slice('/konto'.length); }
+  else if (pfad.startsWith('/shared/')) { basis = join(ROOT, 'shared'); rest = pfad.slice('/shared'.length); }
+  else { basis = join(ROOT, 'web'); rest = pfad; }
+  if (rest === '' || rest.endsWith('/')) rest += 'index.html';
+  const ziel = normalize(join(basis, decodeURIComponent(rest)));
+  return ziel.startsWith(basis + sep) ? ziel : null;
+}
+
+export async function starteVorschau({ port = 4173, host = '127.0.0.1', stubs = {} } = {}) {
+  // „/pfad“ ohne Methode gilt für GET und ersetzt den Standard
+  const eigene = Object.fromEntries(Object.entries(stubs).map(([k, v]) => [k.startsWith('/') ? `GET ${k}` : k, v]));
+  const alle = { ...STANDARD_STUBS, ...eigene };
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const pfad = url.pathname;
+    if (pfad.startsWith('/api/')) {
+      // Körper lesen und verwerfen
+      for await (const _ of req) { /* nichts */ }
+      const s = stubFuer(alle, req.method, pfad);
+      let status = 200;
+      let body = s;
+      if (s && typeof s === 'object' && '$status' in s) { status = s.$status; body = s.$body ?? null; }
+      if (body === undefined) body = req.method === 'GET' ? {} : { ok: true };
+      res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(body));
+      return;
+    }
+    const datei = dateiFuer(pfad);
+    try {
+      if (!datei || !(await stat(datei)).isFile()) throw new Error('fehlt');
+      res.writeHead(200, { 'content-type': TYPEN[extname(datei)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
+      res.end(await readFile(datei));
+    } catch {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('Nicht gefunden');
+    }
+  });
+  await new Promise((ok) => server.listen(port, host, ok));
+  const adresse = server.address();
+  return {
+    url: `http://${host}:${adresse.port}`,
+    schliessen: () => new Promise((ok) => server.close(ok)),
+  };
+}
+
+// Direkt aufgerufen: Server starten
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  let port = 4173;
+  let stubs = {};
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--port') port = Number(args[++i]);
+    else stubs = JSON.parse(await readFile(resolve(args[i]), 'utf8'));
+  }
+  const { url } = await starteVorschau({ port, stubs });
+  console.log(`Konto-Vorschau läuft: ${url}/konto/rechnungen.html (Strg+C beendet)`);
+}
