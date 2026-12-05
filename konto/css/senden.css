@@ -1,0 +1,70 @@
+/* Seite „Rechnung senden“ (konto/senden.html): zentrierte Spalte auf dem Desktop, volle Breite am Handy.
+   Ampel, Weitere Optionen, Plan-Hinweis und Fehlerzeile kommen aus rechnungen.css (früher im Dialog).
+   Nutzt die Tokens aus konto.css, Hell und Dunkel kommen von dort. */
+
+.s-haupt { max-width: calc(680px + 2 * var(--rand)); padding-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+/* Kopf: runder Zurück-Knopf links, daneben Titel und Nummer · Kunde · Betrag */
+.s-kopf { display: flex; align-items: flex-start; gap: 12px; }
+.s-zurueck {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; margin: -6px 0 0 -10px;
+  border-radius: 99px; color: var(--text-2); text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.s-zurueck:hover { background: var(--surface-2); color: var(--text); }
+.s-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
+.s-zurueck .k-ikon, .s-zurueck .k-ikon-platz { width: 22px; height: 22px; }
+.s-titel { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.s-unter { margin: 0; font-size: 15px; color: var(--text-3); overflow-wrap: anywhere; }
+.s-unter:empty { display: none; }
+
+.s-form { display: flex; flex-direction: column; gap: 16px; }
+.s-form[hidden] { display: none; }
+.s-karte { display: flex; flex-direction: column; gap: 16px; }
+.s-karte[hidden] { display: none; }
+.s-karte + .r-plan, .s-form > .k-karte + * { margin-top: 0; }
+.s-nachricht { min-height: 200px; }
+.s-vorlagen:empty { display: none; }
+
+/* Anhang: kleine Datei-Chips, ändern unter „Weitere Optionen“ */
+.s-anhang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.s-anhang-label { font-size: 14px; font-weight: 500; color: var(--text-2); }
+.s-anhang-liste { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.s-datei {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; min-height: 30px; padding: 0 10px;
+  border-radius: 99px; background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 500;
+}
+.s-datei .k-ikon { width: 15px; height: 15px; flex: none; color: var(--text-3); }
+.s-datei-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.s-form .r-weitere { margin-top: -4px; }
+.s-form > .r-dialog-fehler[hidden], .s-form > .r-plan[hidden] { display: none; }
+
+/* Aktionen: auf dem Desktop rechts unter dem Formular */
+.s-leiste { display: flex; justify-content: flex-end; gap: 10px; }
+.s-senden { min-width: 140px; gap: 8px; }
+.s-senden[hidden] { display: none; }
+.s-leer { margin-top: 24px; }
+
+/* Handy und Tablet mit Tab-Leiste: Senden fest unten über der Tab-Leiste, volle Breite */
+@media (max-width: 899.98px) {
+  .s-haupt { padding-top: 12px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .s-leiste {
+    position: fixed; z-index: 30; left: 0; right: 0;
+    bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom));
+    padding: 12px var(--rand); background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .s-abbrechen { display: none; }
+  .s-form.ist-gesperrt .s-abbrechen { display: inline-flex; flex: 1 1 auto; min-height: 48px; font-size: 16px; }
+  .s-senden { flex: 1 1 auto; min-height: 48px; font-size: 16px; }
+  .s-form .k-eingabe { font-size: 16px; } /* iOS zoomt sonst beim Antippen */
+  .r-weitere-kopf { min-height: 48px; }
+}
+
+@media (max-width: 640px) {
+  .s-kopf { gap: 8px; }
+  .s-zurueck { margin-left: -8px; }
+  .s-titel .k-titel { font-size: 22px; }
+  .s-karte { padding: 16px; }
+  .s-nachricht { min-height: 180px; }
+}

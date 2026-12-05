@@ -318,7 +318,7 @@ test('Cloud-Brücke: Konto-Knopf in der Kopfzeile der App, kein schwebendes Abze
 });
 
 // ---------- Runde 2: Kopf, Navigation, Fuß, Seitengerüst ----------
-const NACH_LOGIN = ['index.html', 'rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'einstellungen.html', 'willkommen.html'];
+const NACH_LOGIN = ['index.html', 'rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'einstellungen.html', 'willkommen.html', 'senden.html'];
 const MIT_NAV = NACH_LOGIN.filter((n) => !['einstellungen.html', 'willkommen.html'].includes(n));
 
 test('Nach dem Login: Modus-Knopf (Mond/Sonne) im Kopf, schon im HTML (kein Springen)', () => {

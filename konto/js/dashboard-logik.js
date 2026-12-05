@@ -4,6 +4,7 @@
 import { centZuText } from './sync-logik.js';
 // Tarife mit ihrer Monatsgrenze (eine Quelle: tarife.js) für Namen und Upgrade-Hinweis
 import { TARIFE, NAECHSTER } from './tarife.js';
+import { sendenUrl } from './senden-logik.js';
 
 export { TARIFE, NAECHSTER };
 
@@ -102,6 +103,13 @@ export function zeilenZiel(r) {
   return { href: '/konto/rechnungen.html', schreibt: false };
 }
 
+/** Die nicht versendete Rechnung aus den letzten Rechnungen (abgeschlossen, offen, ohne sentAt), sonst null. */
+export function ungesendeteRechnung(d) {
+  const offen = ['offen', 'teilweise', 'ueberfaellig'];
+  const r = (Array.isArray(d?.letzte) ? d.letzte : []).find((x) => x?.status === 'erstellt' && offen.includes(x?.zahlstatus) && !x?.sentAt && x?.clientId);
+  return r ?? null;
+}
+
 /**
  * Nächste Schritte, höchstens drei, das Dringendste zuerst.
  * Jeder Schritt: { key, text, link, href, schreibt } (schreibt = für Steuerberater ausblenden).
@@ -118,7 +126,10 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
       : { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} überfällig`, link: 'Erinnern', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: true });
   }
   if (s.ungesendet > 0) {
-    liste.push({ key: 'ungesendet', text: `${rechnungenText(s.ungesendet)} nicht versendet`, link: 'Senden', href: '/konto/rechnungen.html?filter=offen', schreibt: true });
+    // Genau eine: gleich auf die Sende-Seite (zurück zur Übersicht); mehrere: Liste, dort hat jede Zeile ihren Sende-Knopf
+    const eine = s.ungesendet === 1 ? ungesendeteRechnung(d) : null;
+    const href = eine ? sendenUrl(eine.clientId, '/konto/') : '/konto/rechnungen.html?filter=offen';
+    liste.push({ key: 'ungesendet', text: `${rechnungenText(s.ungesendet)} nicht versendet`, link: 'Senden', href, schreibt: true });
   }
   if (s.entwuerfe > 0) {
     liste.push({ key: 'entwuerfe', text: `${zahl(s.entwuerfe)} ${s.entwuerfe === 1 ? 'Entwurf' : 'Entwürfe'} offen`, link: 'Weiter', href: '/', schreibt: true });
