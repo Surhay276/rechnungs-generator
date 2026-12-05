@@ -221,7 +221,7 @@ test('cloud-bruecke.js: Angebote aus dem Abgleich der Rechnungen heraus, Registe
   // ?angebot= wird wie ?rechnung= aus der Adresse entfernt
   assert.match(js, /searchParams\.delete\('angebot'\)/);
   // Neue Stilversion, weil bruecke.css lange gecacht wird
-  assert.match(js, /bruecke\.css\?v=2/);
+  assert.match(js, /bruecke\.css\?v=3/);
 });
 
 test('bruecke-plus.js: nur vorhandene Elemente der App, keine Änderung an web/', () => {

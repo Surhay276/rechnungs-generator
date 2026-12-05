@@ -42,7 +42,7 @@ for (const [seite, skripte] of Object.entries(SEITEN)) {
     assert.match(H, /<html lang="de">/);
     assert.match(H, /<meta name="robots" content="noindex">/);
     assert.match(H, /<title>[^<]+ · Saldwell<\/title>/);
-    const tags = [...H.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    const tags = [...H.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
     assert.deepEqual(tags.map((m) => m[1].match(/src="\/konto\/js\/([^"]+)"/)?.[1]), skripte);
     for (const m of tags) {
       assert.match(m[1], /type="module"/);

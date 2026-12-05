@@ -1,11 +1,12 @@
 // Helfer für die Konto-Formulare: sperren während des Sendens, Meldungen (nur textContent),
 // Fehlercodes in verständliche Texte, Passwort anzeigen, Token aus dem Adress-Fragment.
+import { einblenden } from './bewegung.js';
 
 /** Texte zu den Fehlercodes der API (Du-Form, kurz, ohne Gedankenstriche). */
 export const FEHLERTEXTE = Object.freeze({
   auth_required: 'Bitte melde dich an.',
   email_unverified: 'Bitte bestätige zuerst deine E-Mail-Adresse. Den Link findest du in deinem Postfach.',
-  login_failed: 'E-Mail oder Passwort stimmt nicht.',
+  login_failed: 'E-Mail oder Passwort stimmt nicht. Prüf die Schreibweise oder nutze „Passwort vergessen?“.',
   weak_password: 'Dein Passwort braucht mindestens 10 Zeichen.',
   invalid_email: 'Bitte gib eine gültige E-Mail-Adresse ein.',
   invalid_token: 'Der Link ist ungültig oder abgelaufen. Fordere bitte einen neuen an.',
@@ -42,6 +43,8 @@ export function zeigeMeldung(el, text, art = 'fehler') {
   el.classList.add(`k-${art}`);
   el.setAttribute('role', art === 'fehler' ? 'alert' : 'status');
   el.textContent = text;
+  // Auch bei gleicher Meldung kurz neu einblenden, damit man sieht: das ist die Antwort auf den Klick
+  einblenden(el);
 }
 
 /** Leert die Meldung wieder. */

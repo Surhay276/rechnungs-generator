@@ -45,7 +45,7 @@ for (const [datei, [titel, skript]] of Object.entries(SEITEN)) {
     assert.match(HTML, /<html lang="de">/);
     assert.match(HTML, /<meta name="robots" content="noindex">/);
     assert.ok(HTML.includes(`<title>${titel} · Saldwell</title>`));
-    const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
     // Seiten-Skript plus Firmenwahl im Kopf (Phase G)
     assert.equal(skripte.length, 2);
     assert.ok(skripte[0][1].includes(`type="module" src="/konto/js/${skript}"`));
