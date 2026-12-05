@@ -143,7 +143,8 @@ dbTest('Übersicht führt neue Konten einmal in die Einrichtung, danach nicht me
   assert.equal((await u.anfrage('GET', '/konto/')).statusCode, 200);
   const stb = await neuePerson({ role: 'accountant', firmaVon: p.companyId });
   assert.equal((await stb.anfrage('GET', '/konto/')).statusCode, 200);
-  // Einmal geöffnet: Übersicht bleibt Übersicht, auch wenn die Firma noch fehlt
+  // Nur einmal: schon die Umleitung merkt sich das, „Später einrichten“ führt nicht im Kreis
+  assert.equal((await p.anfrage('GET', '/konto/')).statusCode, 200);
   r = await p.anfrage('PUT', '/api/konto/einrichtung', { gestartet: true });
   assert.equal(r.statusCode, 200, r.body);
   assert.equal(r.json().gestartet, true);

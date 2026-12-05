@@ -190,6 +190,8 @@ async function speichere(aendern) {
 function sperreKnoepfe(form, an) {
   for (const k of form.querySelectorAll('button')) k.disabled = an;
   const absenden = form.querySelector('button[type="submit"]');
+  // Fokus nach dem Entsperren zurück auf den Knopf (beim Sperren fällt er sonst auf die Seite)
+  if (!an && document.activeElement === document.body && !form.closest('[hidden]')) queueMicrotask(() => absenden.focus());
   if (an) {
     absenden.setAttribute('aria-busy', 'true');
     absenden.dataset.text = absenden.textContent;
@@ -328,6 +330,7 @@ const gewaehlt = () => formSteuer().querySelector('input[name="ust"]:checked')?.
 function fuelleSteuer() {
   const wahl = gewaehlt() ?? steuerWahl(zustand.settings);
   for (const r of formSteuer().querySelectorAll('input[name="ust"]')) r.checked = r.value === wahl;
+  zustand.klein = wahl === 'klein';
 }
 
 function richteSteuerEin() {
@@ -338,8 +341,8 @@ function richteSteuerEin() {
   };
   $('klein-info-knopf').addEventListener('click', () => zeigeTipp($('klein-info').hidden));
   // Escape schließt die Erklärung wieder, der Fokus bleibt am Knopf
-  $('klein-info-knopf').addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && !$('klein-info').hidden) { ev.preventDefault(); zeigeTipp(false); }
+  f.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !$('klein-info').hidden) { ev.preventDefault(); zeigeTipp(false); $('klein-info-knopf').focus(); }
   });
   f.addEventListener('change', () => {
     $('f-ust-hinweis').textContent = '';
@@ -358,7 +361,8 @@ function richteSteuerEin() {
     }
     zustand.klein = wahl === 'klein';
     // Gleich speichern: wer danach „Später einrichten“ wählt, hat den Steuerstatus trotzdem im Konto
-    if (zustand.klein === (zustand.settings?.kleinunternehmer === true) && hatFirmenname(zustand.settings)) { weiter(); return; }
+    // Nur überspringen, wenn genau dieser Stand schon in der Cloud liegt (nicht nur im Browser vorbelegt)
+    if (hatCloudFirma() && zustand.klein === (zustand.cloudSettings?.kleinunternehmer === true)) { weiter(); return; }
     sperreKnoepfe(f, true);
     try {
       await speichere((basis) => mitSteuerWahl(basis, wahl));
@@ -591,8 +595,9 @@ async function start() {
 
   // Erledigte Schritte überspringen (maßgeblich ist, was schon im Konto liegt);
   // ein ausdrücklich angesprungener Schritt (#schritt=firma aus den Einstellungen) bleibt
-  const ziel = schrittAusHash(location.hash, SCHRITTE);
+  let ziel = schrittAusHash(location.hash, SCHRITTE);
   zustand.schritte = ablauf({ mitUebernahme, settings: zustand.cloudSettings, ziel });
+  if (!zustand.schritte.includes(ziel)) ziel = null;
   zustand.klein = zustand.settings.kleinunternehmer === true;
   // Willkommensseite nur beim regulären Einstieg mit offener Firma, nicht beim Sprung aus den Einstellungen
   zustand.mitStart = !ziel && zustand.schritte.includes('firma');

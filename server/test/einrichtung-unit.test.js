@@ -258,6 +258,8 @@ test('sollZurEinrichtung: nur einmal und nur mit fehlenden Mindestangaben', () =
   assert.equal(sollZurEinrichtung({}), true, 'neues Konto');
   assert.equal(sollZurEinrichtung({ gespeichert: { gestartet: true } }), false, 'schon geöffnet');
   assert.equal(sollZurEinrichtung({ settings: FIRMA }), false, 'Firma vollständig (z. B. aus der Gratis-App)');
+  assert.equal(sollZurEinrichtung({ gespeichert: { ausgeblendet: true } }), false, 'Karte schon ausgeblendet');
+  assert.equal(sollZurEinrichtung({ gespeichert: { erledigt: [] } }), false, 'schon ein Stand gespeichert');
   assert.equal(sollZurEinrichtung({ gespeichert: 'kaputt', settings: null }), true);
 });
 

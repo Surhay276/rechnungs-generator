@@ -5,7 +5,7 @@
 // und nur, solange die Einrichtung nie geöffnet wurde und die Mindestangaben fehlen (sollZurEinrichtung).
 // Fehler beim Lesen: keine Umleitung, die Übersicht zeigt dann ihre Einrichtungs-Karte.
 import { jsonLesen } from '../daten/repo.js';
-import { sollZurEinrichtung } from './schritte.js';
+import { aendere, sollZurEinrichtung } from './schritte.js';
 
 export const EINRICHTUNG = '/konto/willkommen.html';
 
@@ -32,10 +32,16 @@ export function einrichtungUmleitung(pool) {
     try {
       const [[nutzer]] = await pool.query('SELECT onboarding FROM users WHERE id = ?', [request.konto.user.id]);
       const gespeichert = jsonLesen(nutzer?.onboarding ?? null);
-      // Schon einmal geöffnet: ohne zweite Abfrage weiter zur Übersicht
-      if (gespeichert?.gestartet === true) return;
+      // Schon ein Stand gespeichert (geöffnet, ausgeblendet, gewählt): ohne zweite Abfrage weiter zur Übersicht
+      if (gespeichert !== null && typeof gespeichert === 'object') return;
       const [[firma]] = await pool.query('SELECT settings FROM companies WHERE id = ?', [request.konto.company.id]);
       ziel = sollZurEinrichtung({ gespeichert, settings: jsonLesen(firma?.settings ?? null) });
+      // Nur einmal: schon beim Umleiten merken, damit „Später einrichten“ (oder ein Fehler auf der Seite)
+      // nie im Kreis führt. Nur setzen, solange noch nichts gespeichert ist.
+      if (ziel) {
+        await pool.query('UPDATE users SET onboarding = ? WHERE id = ? AND onboarding IS NULL',
+          [JSON.stringify(aendere(null, { gestartet: true })), request.konto.user.id]);
+      }
     } catch (err) {
       request.log.warn({ err }, 'einrichtung: Umleitung übersprungen');
       return;

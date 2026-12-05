@@ -88,7 +88,8 @@ export function berechneSchritte({ settings = null, hatErstellte = false, gespei
  * Wer sie einmal gesehen (und z. B. „Später“ gewählt) hat, landet wieder auf der Übersicht.
  */
 export function sollZurEinrichtung({ gespeichert = null, settings = null } = {}) {
-  if (leseGespeichert(gespeichert).gestartet) return false;
+  // Schon einmal etwas gespeichert (Karte ausgeblendet, Wahl getroffen, Schritt erledigt): kein Neuling mehr
+  if (istObjekt(gespeichert)) return false;
   return !mindestangabenVollstaendig(istObjekt(settings) ? settings : {});
 }
 
