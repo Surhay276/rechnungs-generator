@@ -13,30 +13,28 @@
 .t-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .t-liste:empty { display: none; }
 .t-eintrag {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px;
-  min-height: 64px; padding: 12px 0; border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto 40px; grid-template-areas: "avatar info marken aktion";
+  align-items: center; gap: 4px 16px; min-height: 64px; padding: 12px 0; border-top: 1px solid var(--border);
 }
 .t-eintrag:has(.r-menue:not([hidden])) { position: relative; z-index: 5; } /* offenes Menü über den Folgezeilen */
 .t-eintrag:first-child { border-top: 0; padding-top: 0; }
 .t-eintrag:last-child { padding-bottom: 0; }
 .t-avatar {
+  grid-area: avatar;
   display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
   background: var(--surface-2); color: var(--text-2); font-size: 14px; font-weight: 650; letter-spacing: .02em;
 }
 .t-avatar--owner { background: var(--primary-soft); color: var(--primary); }
 .t-avatar--offen { background: none; border: 1px dashed var(--border-strong); color: var(--text-3); }
-.t-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.t-email { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; color: var(--text); font-weight: 550; font-size: 15px; }
-.t-email > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.t-du {
-  display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 99px;
-  background: var(--surface-2); color: var(--text-3); font-size: 12px; font-weight: 600;
-}
-.t-rechts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
-.t-rechts .r-menue-huelle { margin-left: 6px; }
-/* Menü-Knopf mit fester Größe; ohne Menü (Inhaber) bleibt sein Platz frei, damit die Rollen untereinander stehen */
-.t-rechts .r-mehr { width: 40px; height: 40px; }
-.t-rechts:not(:has(.r-menue-huelle)) { padding-right: 46px; }
+.t-info { grid-area: info; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* Adresse vollständig: bricht an „@“ und Punkten um statt abgeschnitten zu werden */
+.t-email { min-width: 0; color: var(--text); font-weight: 550; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+/* Etiketten-Gruppe: alle Chips in einer Linie, gleich hoch */
+.t-marken { grid-area: marken; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+.t-du { color: var(--text-3); }
+/* Menü-Knopf mit fester Spalte; ohne Menü (Inhaber) bleibt sein Platz frei, damit die Etiketten untereinander stehen */
+.t-aktion { grid-area: aktion; display: flex; justify-content: flex-end; }
+.t-aktion .r-mehr { width: 40px; height: 40px; }
 .t-knoepfe { flex-wrap: wrap; gap: 6px; }
 
 /* Rollen-Chip: Baustein .k-chip--ohne-punkt (+ --marke für Inhaber, --rahmen für Steuerberater) in konto.css */
@@ -86,23 +84,21 @@
 @media (max-width: 640px) {
   .t-seite { gap: 16px; }
   .t-seitenkopf { align-items: flex-start; }
-  /* Eine Zeile wie in der Liste am Rechner: Avatar, Adresse, Rolle, Menü; die Adresse bricht notfalls um */
-  .t-eintrag { gap: 4px 12px; }
-  .t-email { font-size: 15px; }
-  .t-rechts { gap: 2px; }
-  .t-rechts .r-menue-huelle { margin-left: 0; }
-  .t-rechts .r-mehr { width: 44px; height: 44px; }
-  .t-rechts:not(:has(.r-menue-huelle)) { padding-right: 46px; }
-  /* Lange Adressen einzeilig mit Auslassung statt Umbruch mitten im Wort */
-  .t-email { flex-wrap: nowrap; }
-  .t-email > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
-  .t-du { flex: none; }
+  /* Handy: Adresse über die volle Breite, Etiketten als eigene Zeile darunter, Menü rechts */
+  .t-eintrag {
+    grid-template-columns: auto minmax(0, 1fr) 44px; grid-template-areas: "avatar info aktion" "avatar marken aktion";
+    align-items: start; gap: 8px 12px;
+  }
+  .t-avatar { align-self: start; }
+  .t-marken { justify-content: flex-start; }
+  .t-aktion { align-self: start; margin-top: -2px; }
+  .t-aktion .r-mehr { width: 44px; height: 44px; }
 }
 @media (max-width: 360px) {
   .t-seitenkopf { flex-wrap: wrap; }
   .t-einladen { width: 100%; }
   /* Sehr schmal (Fold zugeklappt): ohne Avatar, damit die E-Mail-Adresse Platz hat */
-  .t-eintrag { grid-template-columns: minmax(0, 1fr) auto; }
+  .t-eintrag { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "info aktion" "marken aktion"; }
   .t-avatar { display: none; }
   .t-verlassen > .k-knopf { width: 100%; }
 }
