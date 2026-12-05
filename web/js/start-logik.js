@@ -5,7 +5,7 @@
  * Wichtig: Lokal gibt es keinen Status „bezahlt“. Die Startseite zeigt daher nur, was sicher feststeht:
  * erstellte Rechnungen je Monat und Jahr und die Zahl der Entwürfe. Nichts über Fälligkeit oder Verzug.
  */
-import { isLocked, settingsFor, invoiceTotals, kindOf } from '../../shared/invoice.js?v=44';
+import { isLocked, settingsFor, invoiceTotals, kindOf } from '../../shared/invoice.js?v=45';
 
 const WAEHRUNG = 'EUR';
 

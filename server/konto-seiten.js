@@ -7,8 +7,9 @@ import { REPO_ROOT } from './config.js';
 
 export const BRUECKE_ZEILE = '<script type="module" src="/konto/js/cloud-bruecke.js"></script>';
 
-// Hinweis für die App, dass ein Sitzungs-Cookie mitkam (nur ein Hinweis, keine Prüfung der Sitzung).
-// Die App blendet damit Gast-Willkommen und Gast-Hinweise aus, bevor die Brücke /api/konto/ich kennt.
+// Hinweis für die App, dass eine Sitzung mitkam. Mit Datenbank nur bei gültiger Sitzung, ohne Datenbank
+// schon beim Cookie (dann nur ein Hinweis). Die App blendet damit Gast-Willkommen und Gast-Hinweise aus,
+// bevor die Brücke /api/konto/ich kennt, und der Zurück-Knopf im Editor führt in die Übersicht (start.js).
 // Läuft die Sitzung ab, zeigt die Brücke „Anmelden“ und die App fällt auf den Gast-Zustand zurück.
 export const SITZUNG_ZEILE = '<meta name="saldwell-sitzung" content="1">';
 
@@ -45,14 +46,37 @@ function istAppStart(request) {
   return pfad === '/' || pfad === '/index.html';
 }
 
+export const UEBERSICHT = '/konto/';
+
+/**
+ * Soll diese Anfrage direkt in die Übersicht (/konto/) umgeleitet werden?
+ * Ja nur, wenn alles zutrifft:
+ *  - GET auf genau / oder /index.html, ohne Query. Mit Query (/?neu=rechnung, /?rechnung=…, /?angebot=…,
+ *    /?kunde=…, /?editor nach einem Neuladen der Cloud-Brücke) öffnet die App den Editor wie bisher.
+ *  - gültige Sitzung (request.konto aus server/auth/index.js, also echt aufgelöst, nicht nur ein Cookie).
+ *    Abgelaufene oder unbekannte Sitzung: keine Umleitung, die Gratis-App startet als Gast.
+ *  - Einstieg von außen: Adresse getippt, Lesezeichen oder Link von einer anderen Seite
+ *    (Sec-Fetch-Site none oder cross-site, ältere Browser ohne den Kopf ebenso). Ein Link innerhalb von
+ *    Saldwell auf / (Sec-Fetch-Site same-origin, z. B. „Weiter“ bei offenen Entwürfen) öffnet den Editor.
+ */
+export function sollZurUebersicht(request) {
+  if (request.method !== 'GET' || request.url.includes('?') || !istAppStart(request)) return false;
+  if (!request.konto?.user?.id) return false;
+  return String(request.headers['sec-fetch-site'] ?? '').toLowerCase() !== 'same-origin';
+}
+
 /**
  * @param {import('fastify').FastifyInstance} app
  * @param {object} [opts]
  * @param {string} [opts.kontoRoot] Standard: <repo>/konto
  * @param {string} [opts.webRoot]   Standard: <repo>/web (nur zur Dokumentation: Quelle der Gratis-App)
+ * @param {object|null} [opts.pool] Mit Datenbank prüft das Konto-Plugin die Sitzung am Einstieg echt:
+ *   Angemeldete landen in der Übersicht, der Sitzungs-Hinweis kommt nur bei gültiger Sitzung.
+ *   Ohne Datenbank bleibt es beim Hinweis nach dem Cookie und es gibt keine Umleitung.
  */
 export async function kontoSeitenPlugin(app, opts = {}) {
   const kontoRoot = opts.kontoRoot ?? join(REPO_ROOT, 'konto');
+  const sitzungGeprueft = Boolean(opts.pool);
 
   // Gleiche Cache-Regeln wie server/app.js: HTML immer prüfen, Dateien mit ?v= lange
   const setHeaders = (reply, pfad) => {
@@ -73,6 +97,18 @@ export async function kontoSeitenPlugin(app, opts = {}) {
   // /konto ohne Schrägstrich → /konto/ (der Wildcard von web/ würde sonst 404 liefern)
   app.get('/konto', (request, reply) => reply.redirect('/konto/', 301));
 
+  // Angemeldete, die die App-Adresse von außen öffnen: gleich in die Übersicht (die Gast-Startseite
+  // braucht es mit Konto nicht). Läuft nach dem Sitzungs-Hook von server/auth/index.js (früher registriert).
+  if (sitzungGeprueft) {
+    app.addHook('onRequest', async (request, reply) => {
+      if (!sollZurUebersicht(request)) return;
+      reply.header('Cache-Control', 'no-store');
+      reply.header('Vary', 'Cookie');
+      await reply.redirect(UEBERSICHT, 302);
+      return reply;
+    });
+  }
+
   // Cloud-Brücke in die ausgelieferte Gratis-App einfügen (nur GET, nur HTML, nur / und /index.html)
   app.addHook('onSend', async (request, reply, payload) => {
     if (request.method !== 'GET' || !istAppStart(request) || reply.statusCode !== 200) return payload;
@@ -86,7 +122,9 @@ export async function kontoSeitenPlugin(app, opts = {}) {
     reply.removeHeader('last-modified');
     // Die Antwort hängt vom Sitzungs-Cookie ab
     reply.header('Vary', 'Cookie');
-    return fuegeBrueckeEin(html, { sitzung: hatSitzungsCookie(request.headers.cookie) });
+    // Mit Datenbank zählt die echte Sitzung (abgelaufen: Gast), ohne nur das Cookie
+    const sitzung = sitzungGeprueft ? Boolean(request.konto?.user?.id) : hatSitzungsCookie(request.headers.cookie);
+    return fuegeBrueckeEin(html, { sitzung });
   });
 }
 

@@ -161,3 +161,14 @@ test('Startseite im HTML: Startkarte für den ersten Besuch vorbefüllt, Kennzah
   // Nur Icons aus dem Sprite, keine Inline-Handler oder Stile
   assert.doesNotMatch(start, /\son[a-z]+=|\sstyle=/);
 });
+
+test('Angemeldet am Server: Zurück führt in die Übersicht /konto/, Gäste behalten die Startseite', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const quelle = await readFile(new URL('../web/js/start.js', import.meta.url), 'utf8');
+  // nur mit Brücke (Server) und Sitzung, sonst Startseite wie bisher (statischer Build hat keine Brücke)
+  assert.match(quelle, /const mitUebersicht = \(\) => mitServer\(\) && angemeldet\(\);/);
+  assert.match(quelle, /function zeigeStart\(\) \{\s*\/\/[^\n]*\n\s*if \(mitUebersicht\(\)\) \{ location\.assign\(UEBERSICHT\); return; \}/);
+  assert.match(quelle, /const UEBERSICHT = '\/konto\/';/);
+  // beim Laden kein Sprung ins Konto: Angemeldete bleiben im Editor
+  assert.match(quelle, /else if \(mitUebersicht\(\)\) zeigeEditor\(\);\s*else zeigeStart\(\);/);
+});
