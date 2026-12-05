@@ -151,6 +151,12 @@ const ERFOLG_MS = 1200;
  * @param {{ settings: () => object, setPath: Function, update: () => void, renderItems?: () => void }} deps
  * @returns {{ oeffnen: () => void }}
  */
+/** true, wenn die Adresse einen direkten Auftrag trägt (neue Rechnung, Angebot, Serie, Kunde). */
+export function direktAuftrag(suche = '') {
+  const p = new URLSearchParams(suche);
+  return p.has('neu') || p.has('kunde');
+}
+
 export function initGuestOnboarding({ settings, setPath, update, renderItems = () => {} }) {
   const ersterBesuch = document.documentElement.classList.contains('first-run');
   const dialog = document.getElementById('willkommen');
@@ -257,7 +263,8 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   dialog.addEventListener('close', () => { clearTimeout(schliessTimer); zeigeSchritt('start'); });
 
   // Wer hier schon einmal mit Konto angemeldet war (Cloud-Brücke), braucht kein Gast-Willkommen.
-  if (ersterBesuch && !leseFlag()?.gast && !kontoBekannt()) {
+  // Kommt jemand mit einem klaren Auftrag (z. B. /?neu=rechnung aus dem Konto), stört das Willkommen nicht.
+  if (ersterBesuch && !leseFlag()?.gast && !kontoBekannt() && !direktAuftrag(location.search)) {
     schreibeGastFlag({ gesehen: new Date().toISOString() });
     oeffnen();
   }

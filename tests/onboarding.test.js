@@ -111,3 +111,11 @@ test('mitBruecke: Skript der Brücke und nicht unter /app/', () => {
 test('Texte ohne Gedankenstriche', () => {
   for (const t of [TEXTE.ersterExport, TEXTE.kontoSichern, TEXTE.sicherungHinweis]) assert.doesNotMatch(t, /[\u2013\u2014]/);
 });
+
+test('direktAuftrag erkennt Aufträge aus der Adresse', async () => {
+  const { direktAuftrag } = await import('../web/js/onboarding.js');
+  assert.equal(direktAuftrag('?neu=rechnung'), true);
+  assert.equal(direktAuftrag('?kunde=abc'), true);
+  assert.equal(direktAuftrag(''), false);
+  assert.equal(direktAuftrag('?x=1'), false);
+});
