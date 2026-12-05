@@ -22,6 +22,7 @@ import { stripeAnfrage, pruefeSignatur, istNichtGefunden, stripeId } from './str
 import { PREISE, PLAENE, INTERVALLE, lookupKey, preisCent } from './preise.js';
 import { verarbeiteEvent, LAUFEND } from './webhook.js';
 import { vertragPlugin } from './vertrag.js';
+import { portalKonfiguration } from './katalog.js';
 import { euroText } from './vorlagen.js';
 
 const MINUTE = 60 * 1000;
@@ -341,8 +342,12 @@ export async function aboPlugin(app, opts = {}) {
     drossle(user.id);
     const z = await aboZeile(user.id);
     if (!z?.stripe_customer_id) throw anfragefehler(409, 'no_subscription', 'Du hast noch kein Abo.');
+    // Eigene Portal-Konfiguration je Preisgruppe, damit der Tarifwechsel beim Gründerpreis bleibt (katalog.js)
+    let configuration;
+    try { configuration = (await portalKonfiguration(stripe, Boolean(z.founder))) ?? undefined; } catch { configuration = undefined; }
     const sitzung = await stripe('POST', '/v1/billing_portal/sessions', {
       customer: z.stripe_customer_id,
+      configuration,
       return_url: `${basis(request)}/konto/abo.html`,
       locale: sprache(user.locale),
     });

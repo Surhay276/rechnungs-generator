@@ -1,5 +1,5 @@
 // Stripe-Katalog: Produkte „Saldwell Plus“ und „Saldwell Pro“ mit allen 8 Preisen (EUR, inkl. USt.,
-// lookup_keys aus preise.js). Idempotent: legt nur an, was fehlt oder nicht passt. Genutzt vom Server beim
+// lookup_keys aus preise.js) und zwei Kundenportal-Konfigurationen (normal, Gründer). Idempotent: legt nur an, was fehlt oder nicht passt. Genutzt vom Server beim
 // Start (sobald STRIPE_SECRET_KEY gesetzt ist, abschaltbar mit STRIPE_KATALOG_AUTO=0) und von
 // scripts/stripe-einrichten.mjs.
 //
@@ -74,5 +74,68 @@ export async function katalogEinrichten(stripe, { nurPruefen = false, log = () =
       }
     }
   }
+  // Kundenportal: zwei Konfigurationen, damit niemand im Portal auf einen Preis der anderen Gruppe wechselt
+  // (Gründerpreis nur für Gründer-Abos). index.js wählt je Abo die passende (portalKonfiguration).
+  const preisIds = new Map();
+  const neuGelesen = await stripe('GET', '/v1/prices', { lookup_keys: [...ALLE_KEYS], active: true, limit: 20 });
+  for (const p of neuGelesen?.data ?? []) preisIds.set(p.lookup_key, p.id);
+  const konfigs = await stripe('GET', '/v1/billing_portal/configurations', { active: true, limit: 100 });
+  for (const gruppe of PORTAL_GRUPPEN) {
+    const da = (konfigs?.data ?? []).find((k) => k?.metadata?.saldwell_portal === gruppe);
+    if (da) { log(`Kundenportal vorhanden: ${gruppe} (${da.id})`); continue; }
+    if (nurPruefen) { fehlt.push(`portal_${gruppe}`); log(`FEHLT: Kundenportal ${gruppe}`); continue; }
+    const params = portalParameter(gruppe, preisIds);
+    if (!params) { log(`Kundenportal ${gruppe} übersprungen: Preise fehlen`); continue; }
+    const neu = await stripe('POST', '/v1/billing_portal/configurations', params, `saldwell-portal-${gruppe}-v1`);
+    angelegt.push(`portal_${gruppe}`);
+    log(`Kundenportal angelegt: ${gruppe} (${neu?.id ?? '?'})`);
+  }
   return { angelegt, fehlt };
+}
+
+/** Portal-Gruppen: normale Preise und Gründerpreise. */
+export const PORTAL_GRUPPEN = Object.freeze(['normal', 'gruender']);
+export const AGB_URL = 'https://saldwell.com/nutzungsbedingungen.html';
+export const DATENSCHUTZ_URL = 'https://saldwell.com/datenschutz.html';
+
+/**
+ * Parameter für POST /v1/billing_portal/configurations einer Gruppe. Zahlungsart und Rechnungsadresse ändern,
+ * Kündigung zum Laufzeitende, Wechsel nur zwischen den 4 Preisen der Gruppe, kein Rechnungsverlauf (Saldwell
+ * zeigt die eigenen E-Rechnungen). null, wenn ein Preis noch fehlt.
+ * @param {'normal'|'gruender'} gruppe
+ * @param {Map<string, string>} preisIds lookup_key → price_…
+ */
+export function portalParameter(gruppe, preisIds) {
+  const g = gruppe === 'gruender';
+  const produkte = [];
+  for (const plan of PLAENE) {
+    const prices = INTERVALLE.map((i) => preisIds.get(lookupKey(plan, i, g)));
+    if (prices.some((id) => !id)) return null;
+    produkte.push({ product: PRODUKTE[plan].id, prices });
+  }
+  return {
+    business_profile: { privacy_policy_url: DATENSCHUTZ_URL, terms_of_service_url: AGB_URL },
+    features: {
+      customer_update: { enabled: true, allowed_updates: ['name', 'address', 'tax_id'] },
+      invoice_history: { enabled: false },
+      payment_method_update: { enabled: true },
+      subscription_cancel: { enabled: true, mode: 'at_period_end' },
+      subscription_update: {
+        enabled: true, default_allowed_updates: ['price'], proration_behavior: 'create_prorations', products: produkte,
+      },
+    },
+    metadata: { saldwell_portal: gruppe },
+  };
+}
+
+/**
+ * ID der Portal-Konfiguration für ein Abo (Gründer oder nicht). Ohne passende Konfiguration null:
+ * dann nutzt Stripe die Standard-Konfiguration aus dem Dashboard.
+ * @param {(methode: string, pfad: string, params?: object) => Promise<any>} stripe
+ * @param {boolean} gruender
+ */
+export async function portalKonfiguration(stripe, gruender) {
+  const konfigs = await stripe('GET', '/v1/billing_portal/configurations', { active: true, limit: 100 });
+  const gruppe = gruender ? 'gruender' : 'normal';
+  return (konfigs?.data ?? []).find((k) => k?.metadata?.saldwell_portal === gruppe)?.id ?? null;
 }
