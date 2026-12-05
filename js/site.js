@@ -154,13 +154,23 @@ if (form) {
   const status = form.querySelector('[data-status]');
   const t = JSON.parse(form.dataset.msgs || '{}');
   let hideTimer;
-  const show = (txt, ok, brief) => {
+  // Fehler beim Senden: E-Mail-Programm mit Betreff und eingegebenem Text öffnen (nichts geht verloren)
+  const mailLink = () => {
+    const a = document.createElement('a');
+    const val = (n) => String(form.elements.namedItem(n)?.value || '').trim();
+    const subject = (t.subject || 'Saldwell') + (val('name') ? ': ' + val('name').slice(0, 60) : '');
+    a.href = 'mailto:kontakt@saldwell.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(val('message').slice(0, 1500));
+    a.textContent = t.mailto || 'kontakt@saldwell.com';
+    return a;
+  };
+  const show = (txt, ok, brief, mail) => {
     clearTimeout(hideTimer);
     status.textContent = txt; status.className = 'form-status ' + (ok ? 'ok' : 'err');
+    if (mail) status.append(' ', mailLink());
     if (brief) hideTimer = setTimeout(() => { status.textContent = ''; status.className = 'form-status'; }, 6000);
   };
   const q = new URLSearchParams(location.search).get('kontakt');
-  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok');
+  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok', false, q !== 'ok');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     let firstBad = null;
@@ -177,11 +187,26 @@ if (form) {
     try {
       const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       const j = await r.json().catch(() => ({}));
-      if (j.ok) { form.reset(); show(t.ok, true); } else { show(j.code === 'rate' ? t.rate : t.err, false); }
-    } catch { show(t.err, false); }
+      if (j.ok) { form.reset(); show(t.ok, true); } else if (j.code === 'rate') { show(t.rate, false); } else { show(t.err, false, false, true); }
+    } catch { show(t.err, false, false, true); }
     btn.disabled = false;
   });
 }
+
+// Links in die Konto-App: Sprache der Seite mitgeben, falls sie im HTML fehlt (Vertrag mit der App: ?lang=de|en|tr).
+// Die Generatoren setzen lang schon statisch, das hier ist nur das Sicherheitsnetz.
+(() => {
+  const lang = (root.lang || 'de').slice(0, 2);
+  if (!['de', 'en', 'tr'].includes(lang)) return;
+  document.querySelectorAll('a[href^="https://app.saldwell.com/konto/"]').forEach((a) => {
+    try {
+      const u = new URL(a.href);
+      if (u.searchParams.has('lang')) return;
+      u.searchParams.set('lang', lang);
+      a.href = u.toString();
+    } catch (e) { /* egal */ }
+  });
+})();
 
 // Nach oben: erscheint nach etwa zwei Bildschirmhöhen, Beschriftung nach Seitensprache
 (() => {

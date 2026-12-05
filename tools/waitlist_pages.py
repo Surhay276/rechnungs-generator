@@ -8,6 +8,8 @@ from html import escape
 from pathlib import Path
 import json
 
+from applinks import with_lang  # Links in die Konto-App bekommen ?lang= der Seite
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://saldwell.com"
 DE_SITE = "https://saldwell.de"  # deutsche Seiten laufen unter saldwell.de, ohne /de davor
@@ -535,7 +537,7 @@ def main():
         for p, html in pages.items():
             out = ROOT / PATHS[lang][p].strip("/") / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(html, encoding="utf-8")
+            out.write_text(with_lang(html, lang), encoding="utf-8")
             print(out.relative_to(ROOT))
 
 

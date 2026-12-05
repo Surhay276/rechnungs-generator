@@ -11,12 +11,25 @@
       .observe(heroCta);
   }
 
-  // Wartelisten-Links übernehmen die gewählte Zahlweise
+  // Wartelisten-Links übernehmen die gewählte Zahlweise. Die Wahl merkt sich der Browser
+  // (localStorage "saldwell-billing", gemeinsam mit der Preisseite) und stellt sie beim nächsten Aufruf wieder her.
+  const KEY = 'saldwell-billing';
   const links = document.querySelectorAll('#preise a[data-base]');
-  document.querySelectorAll('[data-billing]').forEach((btn) => btn.addEventListener('click', () => {
+  const billingBtns = document.querySelectorAll('[data-billing]');
+  const setLinks = (mode) => links.forEach((a) => { a.href = `${a.dataset.base}&billing=${mode}`; });
+  billingBtns.forEach((btn) => btn.addEventListener('click', () => {
     const mode = btn.dataset.billing === 'monthly' ? 'monthly' : 'yearly';
-    links.forEach((a) => { a.href = `${a.dataset.base}&billing=${mode}`; });
+    setLinks(mode);
+    try { localStorage.setItem(KEY, mode); } catch (e) { /* egal */ }
   }));
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* egal */ }
+  if (saved === 'monthly' && billingBtns.length) {
+    // Ohne Animation umstellen (wie ein Klick auf "Monatlich", nur sofort)
+    billingBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.billing === 'monthly')));
+    document.querySelectorAll('[data-monthly][data-yearly]').forEach((el) => { el.textContent = el.dataset.monthly; });
+    setLinks('monthly');
+  }
 
   // "heute" im Zeitstrahl aus dem Datum: 2025 = 0 %, 2027 = 50 %, 2028 = 75 %, Ende 2028 = 100 %
   const ruler = document.querySelector('[data-ruler]');

@@ -22,7 +22,8 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
     assert.ok(html.includes('/css/pages/wechseln.css?v='));
     assert.ok(html.includes(`href="${p.pricing}"`));
-    assert.ok(html.includes('href="https://app.saldwell.com/konto/registrieren.html"'));
+    assert.ok(html.includes(`href="https://app.saldwell.com/konto/registrieren.html?lang=${lang}"`), 'Registrierung mit Sprache der Seite');
+    assert.ok(html.includes(`href="https://app.saldwell.com/konto/anmelden.html?lang=${lang}"`), 'Anmelden-Link für bestehende Konten');
   });
   test(`${lang}: CSP-tauglich (keine Inline-Styles, keine Inline-Skripte, nichts von außen)`, () => {
     assert.doesNotMatch(html, /style=|<style|\son[a-z]+=/i);

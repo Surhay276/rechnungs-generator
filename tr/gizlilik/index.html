@@ -22,9 +22,9 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
+  <link rel="stylesheet" href="/css/site.css?v=33">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
+  <script src="/js/site.js?v=23" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">İçeriğe geç</a>
@@ -42,8 +42,9 @@
           <li><a href="/tr/rehber/">Rehber</a></li>
           <li><a href="/tr/gecis/">Geçiş</a></li>
           <li><a href="/tr/#kontakt">İletişim</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=tr">Giriş yap</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/tr/bekleme-listesi/">Bekleme listesi</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Ücretsiz fatura oluşturun</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=tr">Ücretsiz fatura oluşturun</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -59,7 +60,8 @@
           <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
           <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Ücretsiz başlayın</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=tr">Giriş yap</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=tr">Ücretsiz başlayın</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menüyü açın">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
         </button>
@@ -87,7 +89,7 @@
       <p>Web sitesi ve uygulama yalnızca şifreli bir bağlantı (TLS/HTTPS) üzerinden sunulur. Parolaları asla düz metin olarak değil, yalnızca karma değer (scrypt) olarak saklarız.</p>
 
       <h2>4. Çerezler ve tarayıcıda saklama</h2>
-      <p><strong>Web sitesi:</strong> Web sitesinin herkese açık sayfalarında çerez kullanmayız; analiz veya pazarlama araçları ve sosyal medya eklentileri de kullanmayız. Yazı tipleri, görseller ve betikler kendi sunucumuzdan yüklenir. Tasarımı açık veya koyu olarak değiştirirseniz bu seçimi tarayıcınızın yerel depolamasında (Local Storage, anahtar “saldwell-theme”) saklarız. Bize gönderilmez.</p>
+      <p><strong>Web sitesi:</strong> Web sitesinin herkese açık sayfalarında çerez kullanmayız; analiz veya pazarlama araçları ve sosyal medya eklentileri de kullanmayız. Yazı tipleri, görseller ve betikler kendi sunucumuzdan yüklenir. Tasarımı açık veya koyu olarak değiştirirseniz ya da fiyatlarda aylık veya yıllık ödemeyi seçerseniz bu seçimi tarayıcınızın yerel depolamasında (Local Storage, anahtarlar “saldwell-theme” ve “saldwell-billing”) saklarız. Bize gönderilmez.</p>
       <p><strong>Uygulama ve hesap:</strong> Giriş yaptıktan sonra sunucu, oturumunuzu açık tutan, teknik olarak zorunlu tek bir oturum çerezi (“__Host-sw_sitzung”) yerleştirir. Yalnızca rastgele bir kimlik içerir, son ziyaretinizden 30 gün sonra sona erer ve çıkış yaptığınızda silinir. Uygulamanın tarayıcınızda ayrıca neleri sakladığı <a href="#browser">bölüm 12</a>’de açıklanmıştır.</p>
       <p><strong>Dahili alan:</strong> Yalnızca işletmecinin kullandığı, parolayla korunan /intern/ alanında sunucu girişte bir oturum çerezi (sw_admin) yerleştirir. Tarayıcı kapatıldığında silinir.</p>
       <p>Bu saklamalar, istediğiniz işlev için kesinlikle gereklidir (TDDDG § 25 (2) no. 2). Bu yüzden çerez bildirimi (cookie banner) yoktur. Çerezleri ve site verilerini istediğiniz zaman tarayıcı ayarlarından silebilirsiniz; ardından oturumunuz kapanır.</p>
@@ -202,7 +204,8 @@
       <nav class="footer-col" aria-label="Ürün">
         <p class="footer-h">Ürün</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Ücretsiz başlayın</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=tr">Ücretsiz başlayın</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=tr">Giriş yap</a></li>
           <li><a href="/tr/fiyatlar/">Fiyatlar</a></li>
           <li><a href="/tr/e-fatura-goruntule/">E-fatura kontrol</a></li>
           <li><a href="/tr/gecis/">Geçiş</a></li>

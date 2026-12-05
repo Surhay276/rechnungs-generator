@@ -15,6 +15,10 @@ import html
 import json
 import re
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from applinks import with_lang  # noqa: E402  Links in die Konto-App bekommen ?lang= der Seite
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = Path(__file__).resolve().parent / 'content'
@@ -450,6 +454,7 @@ def main() -> None:
       raise SystemExit(f'{m["file"]}: Gedankenstrich gefunden: {bad[:3]}')
     target = ROOT / m['path'].strip('/') / 'index.html'
     target.parent.mkdir(parents=True, exist_ok=True)
+    out = with_lang(out, lang)
     target.write_text(out, encoding='utf-8')
     written.append((m['path'], len(out)))
   for p, n in written:

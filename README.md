@@ -11,7 +11,7 @@ Statische Landingpage für **Saldwell** (saldwell.com). Dieser Branch enthält n
 | --- | --- |
 | `index.html` | One-Pager: Hero, Vertrauensleiste, Vorteile, So geht's, E-Rechnung, Preise, Wechseln, FAQ, Abschluss |
 | `impressum.html`, `datenschutz.html` | Rechtsseiten (noindex) |
-| `404.html` | Fehlerseite |
+| `404.php`, `404.html`, `de/404.html`, `tr/404.html` | Fehlerseite je Sprache: `404.php` (ErrorDocument) liefert Englisch, auf saldwell.de und unter /de/ Deutsch, unter /tr/ Türkisch |
 | `css/tokens.css` | Design-Tokens (Farben hell/dunkel, Typo, Raum, Form, Bewegung) |
 | `css/site.css` | Komponenten und Layout, nutzt nur Tokens |
 | `js/theme.js` | setzt Hell/Dunkel vor dem ersten Zeichnen |
@@ -54,6 +54,7 @@ App aktualisieren: in `main` `npm run build:static` ausführen und `dist/` nach 
 
 ## Unterseiten pflegen
 - Navigation, Footer und Cache-Versionen aller Unterseiten gleicht `python3 tools/subpages.py` an (liest die Versionen aus `de/index.html`). Nach `tools/ratgeber/build.py` und `tools/waitlist_pages.py` immer ausführen.
+- Links in die Konto-App (`https://app.saldwell.com/konto/...`) tragen immer `?lang=de|en|tr` (Sprache der Seite), auf der Preisseite zusätzlich `&plan=free`. Das setzen die Generatoren über `tools/applinks.py`; `subpages.py` ergänzt außerdem den Link „Anmelden“ im Kopf, im Handy-Menü und im Footer. `js/site.js` ergänzt `lang` nur, falls es im HTML fehlt.
 - Tests: `node --test tools/tests/*.test.mjs` und `php tools/tests/waitlist.test.php`.
 
 ## Warteliste in Betrieb nehmen

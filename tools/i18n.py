@@ -1,6 +1,7 @@
 """Erzeugt die englische (/index.html) und türkische (/tr/index.html) Startseite aus der deutschen Vorlage /de/index.html.
 Aufruf im Website-Ordner: python3 tools/i18n.py"""
 import json, re
+from applinks import with_lang  # Links in die Konto-App bekommen ?lang= der Seite
 
 SRC = 'de/index.html'
 T = {
@@ -151,7 +152,10 @@ T = {
  'Ich habe die <a href="/datenschutz.html#kontakt">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verarbeitet werden.': 'I have read the <a href="/privacy/#kontakt">privacy policy</a> and agree that my details are processed to answer my request.',
  'Nachricht senden': 'Send message',
  'Danke! Deine Nachricht ist angekommen. Wir melden uns bald.': 'Thank you! Your message has arrived. We’ll be in touch soon.',
- 'Das hat leider nicht geklappt. Schreiben Sie uns bitte direkt an kontakt@saldwell.com.': 'Sorry, that didn’t work. Please email us at kontakt@saldwell.com.',
+ 'Das hat leider nicht geklappt. Senden Sie Ihre Nachricht bitte per E-Mail an kontakt@saldwell.com:': 'Sorry, that didn’t work. Please send your message by email to kontakt@saldwell.com:',
+ 'E-Mail mit Ihrer Nachricht öffnen': 'Open an email with your message',
+ '>Anmelden</a>': '>Log in</a>',
+ '"subject": "Nachricht über saldwell.com"': '"subject": "Message via saldwell.com"',
  'Bitte füllen Sie Name, E-Mail und Nachricht aus.': 'Please fill in your name, email and message.',
  'Bitte bestätigen Sie noch die Datenschutzerklärung.': 'Please confirm the privacy policy.',
  'Wird gesendet …': 'Sending …',
@@ -392,7 +396,10 @@ T = {
  'Ich habe die <a href="/datenschutz.html#kontakt">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verarbeitet werden.': '<a href="/tr/gizlilik/#kontakt">Gizlilik politikasını</a> okudum ve bilgilerimin talebimi yanıtlamak için işlenmesini kabul ediyorum.',
  'Nachricht senden': 'Mesajı gönderin',
  'Danke! Deine Nachricht ist angekommen. Wir melden uns bald.': 'Teşekkürler! Mesajınız ulaştı. Yakında dönüş yapacağız.',
- 'Das hat leider nicht geklappt. Schreiben Sie uns bitte direkt an kontakt@saldwell.com.': 'Maalesef olmadı. Lütfen doğrudan kontakt@saldwell.com adresine yazın.',
+ 'Das hat leider nicht geklappt. Senden Sie Ihre Nachricht bitte per E-Mail an kontakt@saldwell.com:': 'Maalesef olmadı. Lütfen mesajınızı e-postayla kontakt@saldwell.com adresine gönderin:',
+ 'E-Mail mit Ihrer Nachricht öffnen': 'Mesajınızla bir e-posta açın',
+ '>Anmelden</a>': '>Giriş yap</a>',
+ '"subject": "Nachricht über saldwell.com"': '"subject": "saldwell.com üzerinden mesaj"',
  'Bitte füllen Sie Name, E-Mail und Nachricht aus.': 'Lütfen ad, e-posta ve mesajı doldurun.',
  'Bitte bestätigen Sie noch die Datenschutzerklärung.': 'Lütfen gizlilik politikasını onaylayın.',
  'Wird gesendet …': 'Gönderiliyor …',
@@ -523,6 +530,7 @@ for lang, table in T.items():
     s = s.replace('href="/de/index.md"', 'href="%s"' % ('/index.md' if lang == 'en' else '/tr/index.md'))
     out = 'index.html' if lang == 'en' else 'tr/index.html'
     import os; os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+    s = with_lang(s, lang)
     open(out, 'w', encoding='utf-8').write(s)
     left = [x for x in re.findall(r'>([^<>]*[äöüßÄÖÜ][^<>]*)<', s)]
     print(lang, out, 'verbleibend mit Umlaut:', left[:12])

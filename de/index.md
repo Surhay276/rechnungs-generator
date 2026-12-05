@@ -7,7 +7,7 @@ Language: de · Canonical: https://saldwell.de/ · App: https://app.saldwell.com
 ## In 5 Minuten zur fertigen E‑Rechnung.
 
 Geprüft vor dem Versand, damit sie beim ersten Mal stimmt. Für Selbstständige und kleine Firmen.
-[Kostenlos Rechnung schreiben](https://app.saldwell.com/konto/registrieren.html)
+[Kostenlos Rechnung schreiben](https://app.saldwell.com/konto/registrieren.html?lang=de)
 - Kostenloses Konto
 - Unbegrenzt kostenlos
 - Made in Germany
@@ -61,7 +61,7 @@ Abgeschlossene Rechnungen sperrt Saldwell. Korrigieren geht per Storno oder neue
 ### Ihre Daten gehören Ihnen
 
 Ihr Konto liegt auf Servern in Deutschland. Keine Werbung, Sicherung als Datei jederzeit.
-[Kostenlos Rechnung schreiben](https://app.saldwell.com/konto/registrieren.html)
+[Kostenlos Rechnung schreiben](https://app.saldwell.com/konto/registrieren.html?lang=de)
 Kostenloses Konto. Unbegrenzt Rechnungen.
 
 ## Ihr Preis bleibt fest. Sie bleiben frei.
@@ -101,7 +101,7 @@ Plus und Pro kommen bald. Alle Preise inkl. USt.
 Rechnungen schreiben und selbst versenden.
 0 €
 Für immer. Mit kostenlosem Konto.
-[Kostenlos starten](https://app.saldwell.com/konto/registrieren.html)
+[Kostenlos starten](https://app.saldwell.com/konto/registrieren.html?lang=de&plan=free)
 - Unbegrenzt Rechnungen
 - E-Rechnung mit einem Klick
 - Vor dem Versand geprüft
@@ -175,7 +175,7 @@ Dann gehen Sie einfach. Free kostet nichts und hat keine Laufzeit. Ihre Daten ne
 Wir antworten persönlich, meist am nächsten Werktag.
 Lieber direkt? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Rechnung raus. Kopf frei.
-[Kostenlos starten](https://app.saldwell.com/konto/registrieren.html) [Preise ansehen](https://saldwell.de/preise/)
+[Kostenlos starten](https://app.saldwell.com/konto/registrieren.html?lang=de) [Preise ansehen](https://saldwell.de/preise/)
 Make it easy, not hard.
 
 ---
