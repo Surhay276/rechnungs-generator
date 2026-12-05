@@ -158,7 +158,8 @@ function aktionsZelle(r, index) {
 
   // Die naheliegende Aktion direkt als Knopf
   let schnell = null;
-  if (!r.versendetAm) {
+  // Storniert: kein Senden als Hauptknopf (bleibt im Menü, falls der Kunde sie doch braucht)
+  if (!r.versendetAm && r.status !== 'storniert') {
     schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `${name} senden`, 'data-schreibt': true }, [ikon(IKON_SENDEN), el('span', { text: 'Senden' })]);
     schnell.addEventListener('click', () => dialoge.oeffneSenden(r));
   } else if (hatOffenes(r)) {
