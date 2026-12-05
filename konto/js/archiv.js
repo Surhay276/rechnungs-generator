@@ -1,5 +1,5 @@
 // Konto-Archiv (konto/archiv.html): Seitenkopf mit Export, Prüfstatus (nur bei Abweichungen sichtbar),
-// abgeschlossene Rechnungen als ruhige Liste mit Download, Lücken im Nummernkreis und Änderungsprotokoll.
+// abgeschlossene Rechnungen als einzeilige Liste mit ⋮-Menü für die Downloads, Lücken im Nummernkreis und Änderungsprotokoll.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { centZuText } from './sync-logik.js';
@@ -113,7 +113,7 @@ function schliesseMenue({ fokus = false } = {}) {
   if (fokus) knopf.focus();
 }
 
-/** Sichtbare Menüpunkte (am Handy stehen im Export-Menü andere als am großen Bildschirm). */
+/** Sichtbare Menüpunkte eines Menüs. */
 const menuePunkte = (menue) => [...menue.querySelectorAll('[role="menuitem"]')].filter((p) => p.offsetParent !== null);
 
 function oeffneMenue(knopf, menue) {
@@ -164,37 +164,60 @@ function feld(r, ...namen) {
 let menueZaehler = 0;
 
 /**
- * Downloads einer Zeile: ein Symbolknopf für das erste Format (PDF, sonst XML),
- * weitere Formate im Überlaufmenü. Leere Plätze halten die Spalten bündig.
+ * Eine Zeile wie in Qonto: links das Dateisymbol (Tipp lädt das PDF, sonst das XML),
+ * daneben Nummer und Kunde, rechts Betrag und Datum, ganz rechts das ⋮-Menü mit allen Downloads.
+ * Keine zweite Aktionszeile.
  */
-function dateiAktionen(r, nummer) {
+function rechnungsZeile(r) {
+  const nummer = String(feld(r, 'nummer', 'finalNumber', 'number') ?? 'ohne Nummer');
+  const cent = feld(r, 'bruttoCents', 'totalGrossCents', 'brutto');
+  const betrag = cent == null ? '' : centZuText(cent, feld(r, 'waehrung', 'currency') || 'EUR');
+  const tag = feld(r, 'datum', 'issueDate');
+  const kunde = feld(r, 'kunde', 'customerName') || 'Kein Kunde';
   const id = feld(r, 'clientId', 'id');
   const doks = alsListe(feld(r, 'dokumente', 'documents'));
   const arten = new Set(doks.map((d) => feld(d, 'art', 'kind')));
   const vorhanden = ['pdf', 'xml'].filter((art) => arten.has(art));
   const href = (art) => `/api/archiv/${encodeURIComponent(id)}/dateien/${art}`;
-  const platz = () => el('span', { klasse: 'a-platz', 'aria-hidden': 'true' });
-  if (!vorhanden.length) {
-    // Ruhig: nur leere Plätze, Screenreader hören den Grund
-    return [el('span', { klasse: 'k-nur-sr', text: 'Keine Dateien' }), platz(), platz()];
+
+  // Dateisymbol: mit Datei ein Download-Link, sonst ruhig und ohne Aktion
+  const erste = vorhanden[0];
+  const symbol = erste
+    ? el('a', {
+      klasse: 'a-symbol', href: href(erste), download: '', title: `${DATEI_NAMEN[erste]} herunterladen`,
+      'aria-label': `${DATEI_NAMEN[erste]} herunterladen: ${nummer}`,
+    }, [ikon('file-text')])
+    : el('span', { klasse: 'a-symbol a-symbol--leer', 'aria-hidden': 'true' }, [ikon('file-text')]);
+
+  // Links Nummer und Kunde (volle Breite für den Namen), rechts Betrag und darunter das Datum
+  const text = el('div', { klasse: 'a-zeile-text' }, [
+    el('span', { klasse: 'a-nummer', text: nummer }),
+    el('span', { klasse: 'a-kunde', text: kunde }),
+  ]);
+  const rechts = el('div', { klasse: 'a-rechts' }, [
+    el('span', { klasse: 'a-zahl', text: betrag }),
+    tag ? el('time', { klasse: 'a-datum', datetime: String(tag).slice(0, 10), text: datum(tag) }) : null,
+  ]);
+
+  let aktion;
+  if (vorhanden.length) {
+    const menueId = `datei-menue-${++menueZaehler}`;
+    const knopf = el('button', {
+      type: 'button', klasse: 'a-mehr', title: 'Herunterladen', 'aria-label': `Herunterladen: ${nummer}`,
+      'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
+    }, [ikon('more-vertical')]);
+    const menue = el('div', { klasse: 'a-menue', id: menueId, role: 'menu', 'aria-label': `Dateien von ${nummer}`, hidden: '' },
+      vorhanden.map((art) => el('a', {
+        klasse: 'a-menue-punkt', role: 'menuitem', tabindex: '-1', href: href(art), download: '',
+      }, [ikon('download'), el('span', { text: `${DATEI_NAMEN[art]} herunterladen` })])));
+    menueVerbinden(knopf, menue);
+    aktion = el('div', { klasse: 'a-menue-huelle a-zeile-aktion' }, [knopf, menue]);
+  } else {
+    // Ruhig: leerer Platz hält die Beträge bündig, Screenreader hören den Grund
+    aktion = el('span', { klasse: 'a-zeile-aktion a-platz' }, [el('span', { klasse: 'k-nur-sr', text: 'Keine Dateien' })]);
   }
-  const [erste, ...weitere] = vorhanden;
-  const titel = `${DATEI_NAMEN[erste]} herunterladen`;
-  const haupt = el('a', {
-    klasse: 'a-datei', href: href(erste), download: '', title: titel, 'aria-label': `${titel}: ${nummer}`,
-  }, [ikon('download')]);
-  if (!weitere.length) return [haupt, platz()];
-  const menueId = `datei-menue-${++menueZaehler}`;
-  const knopf = el('button', {
-    type: 'button', klasse: 'a-mehr', title: 'Weitere Formate', 'aria-label': `Weitere Formate: ${nummer}`,
-    'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
-  }, [ikon('more-vertical')]);
-  const menue = el('div', { klasse: 'a-menue', id: menueId, role: 'menu', 'aria-label': `Dateien von ${nummer}`, hidden: '' },
-    vorhanden.map((art) => el('a', {
-      klasse: 'a-menue-punkt', role: 'menuitem', tabindex: '-1', href: href(art), download: '',
-    }, [ikon('download'), el('span', { text: `${DATEI_NAMEN[art]} herunterladen` })])));
-  menueVerbinden(knopf, menue);
-  return [haupt, el('div', { klasse: 'a-menue-huelle' }, [knopf, menue])];
+
+  return el('li', { klasse: 'a-zeile' }, [symbol, text, rechts, aktion]);
 }
 
 function zeigeRechnungen(liste) {
@@ -207,23 +230,7 @@ function zeigeRechnungen(liste) {
   versteckeFehler($('rechnungen-fehler'));
   $('rechnungen-leer').hidden = zeilen.length > 0;
   $('rechnungen-liste').hidden = zeilen.length === 0;
-  $('rechnungen-liste').replaceChildren(...zeilen.map((r) => {
-    const nummer = String(feld(r, 'nummer', 'finalNumber', 'number') ?? 'ohne Nummer');
-    const cent = feld(r, 'bruttoCents', 'totalGrossCents', 'brutto');
-    const betrag = cent == null ? '' : centZuText(cent, feld(r, 'waehrung', 'currency') || 'EUR');
-    const tag = feld(r, 'datum', 'issueDate');
-    return el('li', { klasse: 'a-zeile' }, [
-      el('div', { klasse: 'a-zeile-text' }, [
-        el('p', { klasse: 'a-zeile-titel' }, [
-          el('span', { klasse: 'a-nummer', text: nummer }),
-          el('span', { klasse: 'a-kunde', text: feld(r, 'kunde', 'customerName') || 'Kein Kunde' }),
-        ]),
-        el('time', { klasse: 'a-datum', datetime: tag ? String(tag).slice(0, 10) : null, text: datum(tag) }),
-      ]),
-      el('span', { klasse: 'a-zahl', text: betrag }),
-      el('div', { klasse: 'a-zeile-aktionen' }, dateiAktionen(r, nummer)),
-    ]);
-  }));
+  $('rechnungen-liste').replaceChildren(...zeilen.map(rechnungsZeile));
   einblendenFolge($('rechnungen-liste'));
 }
 
@@ -388,7 +395,6 @@ $('protokoll-mehr').addEventListener('click', () => ladeProtokoll());
   const kurz = String(navigator.language || 'de').slice(0, 2).toLowerCase();
   const lang = ['de', 'en', 'tr'].includes(kurz) ? kurz : 'de';
   $('export-zip').href = `/api/archiv/export.zip?lang=${lang}`;
-  $('export-zip-handy').href = `/api/archiv/export.zip?lang=${lang}`;
   $('export-doku').href = `/api/archiv/verfahrensdokumentation?lang=${lang}`;
 }
 

@@ -179,18 +179,22 @@
             </div>
           </div>
         </div>
-          <div class="e-fuss">
-            <span class="e-status" id="status-firma" aria-live="polite"></span>
-            <button type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</button>
-            <button type="submit" class="k-knopf" data-speichern disabled>Speichern</button>
-          </div>
         </form>
+        <div class="e-fuss" role="group" aria-label="Änderungen speichern">
+          <span class="e-status" id="status-firma" aria-live="polite"></span>
+          <span class="e-fuss-hinweis">Änderungen nicht gespeichert</span>
+          <button type="button" class="k-knopf k-knopf--zweit" form="form-firma" data-verwerfen hidden>Verwerfen</button>
+          <button type="submit" class="k-knopf" form="form-firma" data-speichern disabled>Speichern</button>
+        </div>
       </section>
 
       <section class="e-bereich" id="bereich-rechnung" role="tabpanel" aria-labelledby="tab-rechnung" data-schreibt hidden>
-        <form class="k-karte e-formular" id="form-rechnung" novalidate>
+        <form class="k-karte e-formular fr-formular" id="form-rechnung" novalidate>
+        <!-- Feste Reihenfolge: Logo, Farbe, Tabellenkopf, Vorschau. Ab 660 px Kartenbreite steht die Vorschau
+             als mitlaufende Spalte rechts daneben (farbrad.css), am Handy direkt unter dem Tabellenkopf. -->
+        <div class="fr-raster">
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name">Logo</h2></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Logo</h2><p class="e-unter">Steht oben rechts auf jeder Rechnung.</p></div>
           <div class="e-felder">
             <div class="lf e-voll" id="logo-feld">
               <label for="logo-datei" class="k-nur-sr">Logodatei auswählen</label>
@@ -212,41 +216,42 @@
           </div>
         </div>
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name">Design</h2></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name" id="farbe-titel">Farbe</h2><p class="e-unter">Für Titel, Tabellenkopf und Summe.</p></div>
           <div class="e-felder">
-            <div class="e-voll fr-design">
-              <div class="fr-regler">
-                <fieldset class="e-gruppe-feld">
-                  <legend class="k-label">Farbe</legend>
-                  <div class="e-farben fr-farben" id="farben"></div>
-                  <div class="fr-hex">
-                    <label class="k-nur-sr" for="hex-eingabe">Farbcode</label>
-                    <span class="fr-hex-punkt" id="hex-punkt" aria-hidden="true"></span>
-                    <input class="k-eingabe fr-hex-eingabe" id="hex-eingabe" type="text" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="#1D2939">
-                  </div>
-                  <div class="fr-platz" id="farbrad-platz"></div>
-                </fieldset>
-                <fieldset class="e-gruppe-feld">
-                  <legend class="k-label">Tabellenkopf</legend>
-                  <div class="fr-segment">
-                    <label class="fr-segment-teil"><input type="radio" name="kopf" value="filled" data-kopf class="k-nur-sr">Gefüllt</label>
-                    <label class="fr-segment-teil"><input type="radio" name="kopf" value="light" data-kopf class="k-nur-sr">Hell</label>
-                  </div>
-                </fieldset>
+            <div class="e-voll fr-farbe">
+              <div class="e-farben fr-farben" id="farben" role="group" aria-labelledby="farbe-titel"></div>
+              <div class="fr-platz" id="farbrad-platz"></div>
+              <div class="fr-hex">
+                <label class="k-label fr-hex-label" for="hex-eingabe"><span class="k-nur-sr">Farbcode</span><span aria-hidden="true">Hex</span></label>
+                <span class="fr-hex-feld">
+                  <span class="fr-hex-punkt" id="hex-punkt" aria-hidden="true"></span>
+                  <input class="k-eingabe fr-hex-eingabe" id="hex-eingabe" type="text" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="#1D2939">
+                </span>
               </div>
-              <figure class="fr-vorschau" aria-hidden="true">
-                <div class="fr-blatt" id="design-vorschau">
-                  <div class="fr-blatt-kopf"><span class="fr-blatt-titel">Rechnung</span><span class="fr-blatt-logo" id="design-vorschau-logo"></span></div>
-                  <span class="fr-blatt-adresse"><i></i><i></i></span>
-                  <span class="fr-blatt-zeile fr-blatt-tabkopf"><span>Leistung</span><span>Betrag</span></span>
-                  <span class="fr-blatt-zeile fr-blatt-posten"><i></i><i></i></span>
-                  <span class="fr-blatt-zeile fr-blatt-posten"><i></i><i></i></span>
-                  <span class="fr-blatt-zeile fr-blatt-gesamt"><span>Gesamt</span><span>1.190,00 €</span></span>
-                </div>
-                <figcaption class="fr-vorschau-text">Vorschau</figcaption>
-              </figure>
             </div>
           </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name" id="kopf-titel">Tabellenkopf</h2><p class="e-unter">Gefüllt in deiner Farbe oder hell mit farbiger Linie.</p></div>
+          <div class="e-felder">
+            <div class="fr-segment" role="radiogroup" aria-labelledby="kopf-titel">
+              <label class="fr-segment-teil"><input type="radio" name="kopf" value="filled" data-kopf class="k-nur-sr">Gefüllt</label>
+              <label class="fr-segment-teil"><input type="radio" name="kopf" value="light" data-kopf class="k-nur-sr">Hell</label>
+            </div>
+          </div>
+        </div>
+        <figure class="fr-vorschau" aria-hidden="true">
+          <figcaption class="fr-vorschau-text">Vorschau</figcaption>
+          <div class="fr-blatt" id="design-vorschau">
+            <div class="fr-blatt-kopf"><span class="fr-blatt-titel">Rechnung</span><span class="fr-blatt-logo" id="design-vorschau-logo"></span></div>
+            <span class="fr-blatt-adresse"><i></i><i></i></span>
+            <span class="fr-blatt-zeile fr-blatt-tabkopf"><span>Leistung</span><span>Betrag</span></span>
+            <span class="fr-blatt-zeile fr-blatt-posten"><i></i><i></i></span>
+            <span class="fr-blatt-zeile fr-blatt-posten"><i></i><i></i></span>
+            <span class="fr-blatt-zeile fr-blatt-gesamt"><span>Gesamt</span><span>1.190,00 €</span></span>
+            <span class="fr-blatt-fuss"><i></i><i></i><i></i></span>
+          </div>
+        </figure>
         </div>
         <div class="e-abschnitt">
           <div class="e-abschnitt-kopf"><h2 class="e-name">Rechnungsnummern</h2></div>
@@ -283,12 +288,13 @@
             </div>
           </div>
         </div>
-          <div class="e-fuss">
-            <span class="e-status" id="status-rechnung" aria-live="polite"></span>
-            <button type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</button>
-            <button type="submit" class="k-knopf" data-speichern disabled>Speichern</button>
-          </div>
         </form>
+        <div class="e-fuss" role="group" aria-label="Änderungen speichern">
+          <span class="e-status" id="status-rechnung" aria-live="polite"></span>
+          <span class="e-fuss-hinweis">Änderungen nicht gespeichert</span>
+          <button type="button" class="k-knopf k-knopf--zweit" form="form-rechnung" data-verwerfen hidden>Verwerfen</button>
+          <button type="submit" class="k-knopf" form="form-rechnung" data-speichern disabled>Speichern</button>
+        </div>
       </section>
 
       <section class="e-bereich" id="bereich-erinnerungen" role="tabpanel" aria-labelledby="tab-erinnerungen" data-schreibt hidden>
@@ -383,13 +389,13 @@
               </details>
             </div>
           </div>
-
-          <div class="e-fuss">
-            <span class="e-status" id="status-erinnerungen" aria-live="polite"></span>
-            <button type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</button>
-            <button type="submit" class="k-knopf" data-speichern disabled>Speichern</button>
-          </div>
         </form>
+        <div class="e-fuss" role="group" aria-label="Änderungen speichern">
+          <span class="e-status" id="status-erinnerungen" aria-live="polite"></span>
+          <span class="e-fuss-hinweis">Änderungen nicht gespeichert</span>
+          <button type="button" class="k-knopf k-knopf--zweit" form="form-erinnerungen" data-verwerfen hidden>Verwerfen</button>
+          <button type="submit" class="k-knopf" form="form-erinnerungen" data-speichern disabled>Speichern</button>
+        </div>
       </section>
 
       <section class="e-bereich" id="bereich-konto" role="tabpanel" aria-labelledby="tab-konto" hidden>

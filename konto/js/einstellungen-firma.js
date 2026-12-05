@@ -129,11 +129,15 @@ function fuelle(name) {
   aktualisiereKnoepfe(name);
 }
 
+// Die Leiste Verwerfen/Speichern steht hinter dem Formular (Knöpfe mit form="…"), damit sie am Handy
+// fest über der Tab-Leiste liegen kann: im Formular hielte die Container-Abfrage sie in der Karte fest.
+function fussVon(form) { return form.nextElementSibling; }
+
 function aktualisiereKnoepfe(name) {
   const { form } = formulare[name];
   const anders = zustand.geladen && geaendert(leseFormular(name), gespeichert(name));
-  form.querySelector('[data-speichern]').disabled = !anders;
-  form.querySelector('[data-verwerfen]').hidden = !anders;
+  fussVon(form).querySelector('[data-speichern]').disabled = !anders;
+  fussVon(form).querySelector('[data-verwerfen]').hidden = !anders;
   form.classList.toggle('ist-geaendert', anders);
   if (name === 'rechnung') zeigeVorschau(); // Logo, Farbe und Kopf in der Mini-Vorschau
 }
@@ -177,7 +181,7 @@ for (const name of Object.keys(formulare)) {
     e.target.setAttribute('aria-invalid', String(Boolean(text)));
     box.querySelector('.k-feld-hinweis').textContent = text;
   });
-  form.querySelector('[data-verwerfen]').addEventListener('click', () => fuelle(name));
+  fussVon(form).querySelector('[data-verwerfen]').addEventListener('click', () => fuelle(name));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     speichere(name);
@@ -191,7 +195,7 @@ async function speichere(name) {
   markiere(name, fehler, { fokus: true });
   const status = $(`status-${name}`);
   if (fehler.length) { status.textContent = TEXTE.pruefen; return; }
-  const knopf = form.querySelector('[data-speichern]');
+  const knopf = fussVon(form).querySelector('[data-speichern]');
   knopf.disabled = true;
   knopf.setAttribute('aria-busy', 'true');
   status.textContent = TEXTE.speichert;
@@ -238,8 +242,9 @@ function zeigeLogo() {
 }
 
 // ---------- Rechnung: Farbe und Tabellenkopf ----------
-// Acht Vorgaben, als letzter Kreis „Eigene Farbe“ mit Farbrad (farbrad.js), daneben das Hex-Feld.
-// Die Mini-Vorschau rechts (am Handy darunter) zeigt Farbe, Tabellenkopf und Logo sofort.
+// Acht Vorgaben in einer Reihe, als letzter Kreis „Eigene Farbe“: klappt das Farbrad (farbrad.js) mit
+// Helligkeit und Hex-Feld auf. Jede Änderung wirkt sofort, „Verwerfen“ im Formular macht sie rückgängig.
+// Die Mini-Vorschau (Desktop rechts mitlaufend, am Handy unter dem Tabellenkopf) zeigt Farbe, Kopf und Logo.
 const farben = $('farben');
 const hexEingabe = $('hex-eingabe');
 
@@ -276,6 +281,7 @@ eigen.setAttribute('aria-controls', 'farbrad');
 farben.append(eigen);
 
 const farbrad = erstelleFarbrad({
+  zusatz: document.querySelector('#form-rechnung .fr-hex'),
   aendern: (hex) => setzeFarbe(hex, { vonRad: true }),
   fertig: ({ still }) => {
     eigen.setAttribute('aria-expanded', 'false');

@@ -9,7 +9,7 @@ import { REPO_ROOT } from '../config.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
-const SEITEN = ['rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'senden.html', 'datev.html'];
+const SEITEN = ['rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'senden.html', 'datev.html', 'cloud.html'];
 const NAV_JS = lies(join(KONTO, 'js', 'navigation.js'));
 const NAV_CSS = lies(join(KONTO, 'css', 'navigation.css'));
 const STIL = '<link rel="stylesheet" href="/konto/css/navigation.css">';
@@ -139,13 +139,13 @@ test('navigation.js: Blatt „Mehr“ als gruppierte Liste mit Pfeil, Abmelden u
 });
 
 test('navigation.js: Cloud-Backup im Blatt „Mehr“ mit Stand aus zeigeBackupMini, ohne eigene Anfrage', () => {
-  assert.match(NAV_JS, /\{ id: 'backup', text: 'Cloud-Backup', href: '\/konto\/#nutzung-karte', stb: true \}/);
+  assert.match(NAV_JS, /\{ id: 'backup', text: 'Cloud-Backup', href: '\/konto\/cloud\.html', stb: true \}/);
   assert.match(NAV_JS, /\n {2}backup: 'cloud',/);
   assert.match(NAV_JS, /blattGruppe\(\[\.\.\.imBlatt\(ABLAGE\), BACKUP\], aktiv, 'Ablage'/);
   // nicht in der Seitenleiste (dort steht die kleine Karte)
   assert.doesNotMatch(NAV_JS.slice(NAV_JS.indexOf('function baueLeiste('), NAV_JS.indexOf('function baueTabs(')), /BACKUP/);
-  // Ziel gibt es auf der Übersicht
-  assert.match(lies(join(KONTO, 'index.html')), /id="nutzung-karte"/);
+  // eigene Seite: konto/cloud.html
+  assert.ok(lies(join(KONTO, 'cloud.html')).includes('id="k-nav"'));
   // Stand nur aus vorhandenen Zahlen: genau eine Anfrage an /api/nutzung (wie bisher für die Seitenleiste)
   assert.equal(anzahl(NAV_JS, "'/api/nutzung'"), 1);
   assert.match(NAV_JS, /z\.textContent = `\$\{zahl\(e\)\} von \$\{zahl\(g\)\}`/);

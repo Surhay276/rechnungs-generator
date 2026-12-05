@@ -48,11 +48,12 @@ test('Knöpfe: Standard und Zweit gleich hoch (44 px, ab 1024 px mit Maus 40 px)
   assert.match(app, /\.btn-sm \{ min-height: var\(--knopf-klein\); font-size: 14px; \}/);
 });
 
-test('Archiv: Export-Knöpfe in Standardgröße, Datei-Links in Teal', () => {
+test('Archiv: beschrifteter Export-Knopf in Standardgröße, Datei-Symbol in Teal', () => {
   const h = lies(join(KONTO, 'archiv.html'));
-  assert.match(h, /<a class="k-knopf" id="export-zip"/);
-  assert.doesNotMatch(h.slice(h.indexOf('id="export-zip"'), h.indexOf('id="export-doku"') + 20), /k-knopf--klein/);
-  assert.match(lies(join(KONTO, 'css', 'archiv.css')), /\.a-datei \{[^}]*color: var\(--primary\);/);
+  assert.match(h, /<button type="button" class="k-knopf k-knopf--zweit a-export-knopf" id="export-mehr"/);
+  assert.match(h, /<span>Exportieren<\/span>/);
+  assert.match(h, /id="export-zip" role="menuitem"/);
+  assert.match(lies(join(KONTO, 'css', 'archiv.css')), /color: var\(--primary\);/);
 });
 
 test('ein Status-Chip .k-chip mit Varianten, alte Chip-Klassen sind weg', () => {

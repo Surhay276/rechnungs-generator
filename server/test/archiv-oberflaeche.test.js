@@ -249,22 +249,33 @@ test('kaputter Merker, leere Datenbank und Lesefehler sind kein Fehler', async (
 
 test('archiv.html: Seitenkopf mit Export rechts, Liste statt Tabelle, Symbole aus ikonen.js', () => {
   // Kein Kopf-Karte mit Text: Titel direkt als Seitenkopf, Export daneben, keine Export-Karte unten
-  assert.match(HTML, /<div class="a-seitenkopf">[\s\S]*?<h1 class="k-titel" id="titel">Archiv<\/h1>[\s\S]*?<div class="a-export"/);
+  assert.match(HTML, /<div class="a-seitenkopf">[\s\S]*?<h1 class="k-titel" id="titel">Archiv<\/h1>[\s\S]*?<div class="a-export\b/);
   assert.doesNotMatch(HTML, /id="export-titel"/);
   assert.doesNotMatch(HTML, /<table\b/);
   assert.match(HTML, /<ul class="a-liste" id="rechnungen-liste"/);
-  // Weitere Exporte im Menü, am Handy auch „Alles als ZIP“
-  assert.match(HTML, /id="export-mehr"[^>]*aria-haspopup="menu"[^>]*aria-controls="export-menue"/);
+  // Ein beschrifteter Export-Knopf („Exportieren“ mit Download-Symbol) öffnet das Menü mit allen Exporten
+  assert.match(HTML, /id="export-mehr"[^>]*aria-haspopup="menu"[^>]*aria-controls="export-menue"[^>]*>\s*<span class="k-ikon-platz" data-ikon="download"><\/span><span>Exportieren<\/span>/);
   assert.match(HTML, /<div class="a-menue" id="export-menue" role="menu"/);
-  assert.match(HTML, /id="export-zip-handy" role="menuitem"/);
+  const exportMenue = HTML.slice(HTML.indexOf('id="export-menue"'), HTML.indexOf('</div>', HTML.indexOf('id="export-menue"')));
+  for (const id of ['export-zip', 'export-doku']) assert.match(exportMenue, new RegExp(`id="${id}" role="menuitem"`));
+  assert.match(exportMenue, /rechnungen\.csv/);
+  assert.match(exportMenue, /protokoll\.csv/);
+  assert.doesNotMatch(HTML, /export-zip-handy|a-nur-handy|a-nur-gross/, 'kein unbeschrifteter Handy-Knopf mehr');
   // Prüfung nur bei Abweichungen sichtbar
   assert.match(HTML, /id="pruefung"[^>]*hidden/);
   const js = lies(join(KONTO, 'js', 'archiv.js'));
   assert.match(js, /\$\('pruefung'\)\.hidden = ok;/);
   assert.match(js, /from '\.\/ikonen\.js'/);
   assert.doesNotMatch(js, /createElementNS/, 'keine eigenen SVG-Pfade mehr');
-  // Zeile: ein Download-Symbolknopf, weitere Formate im Überlaufmenü
+  // Zeile in einer Zeile: Dateisymbol (lädt PDF), Nummer und Kunde, Betrag und Datum, ⋮-Menü mit den Downloads
+  assert.match(js, /ikon\('file-text'\)/);
   assert.match(js, /ikon\('download'\)/);
   assert.match(js, /ikon\('more-vertical'\)/);
   assert.match(js, /'aria-haspopup': 'menu'/);
+  assert.match(js, /\[symbol, text, rechts, aktion\]/);
+  assert.doesNotMatch(js, /a-zeile-aktionen|a-datei/, 'keine zweite Aktionszeile');
+  const css = lies(join(KONTO, 'css', 'archiv.css'));
+  // Auch schmal bleibt die Zeile einzeilig: keine Regel schiebt Aktionen in eine zweite Grid-Zeile
+  assert.doesNotMatch(css, /grid-row: 2; justify-content: flex-end/);
+  assert.match(css, /@media \(max-width: 760px\), \(pointer: coarse\) \{[\s\S]*?\.a-mehr, \.a-platz \{ width: 44px; height: 44px; \}/);
 });

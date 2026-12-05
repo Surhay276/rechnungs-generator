@@ -12,16 +12,27 @@ const KONTO = join(REPO_ROOT, 'konto');
 const H = readFileSync(join(KONTO, 'einstellungen.html'), 'utf8');
 const lies = (...teile) => readFileSync(join(KONTO, ...teile), 'utf8');
 
-test('einstellungen.html: Design mit Farbkreisen, Hex-Feld, Farbrad-Platz, Segment und Vorschau', () => {
+test('einstellungen.html: feste Reihenfolge Logo, Farbe, Tabellenkopf, Vorschau, Rechnungsnummern', () => {
   assert.match(H, /href="\/konto\/css\/farbrad\.css"/);
   for (const id of ['farben', 'hex-eingabe', 'hex-punkt', 'farbrad-platz', 'design-vorschau', 'design-vorschau-logo']) {
     assert.match(H, new RegExp(`id="${id}"`), id);
   }
+  const rechnung = H.slice(H.indexOf('id="bereich-rechnung"'), H.indexOf('id="bereich-erinnerungen"'));
+  const stelle = (muster) => { const i = rechnung.search(muster); assert.ok(i >= 0, String(muster)); return i; };
+  const reihe = [/class="e-name">Logo</, /class="e-name" id="farbe-titel">Farbe</, /class="e-name" id="kopf-titel">Tabellenkopf</,
+    /<figure class="fr-vorschau"/, /class="e-name">Rechnungsnummern</];
+  const lagen = reihe.map(stelle);
+  assert.deepEqual([...lagen].sort((a, b) => a - b), lagen, 'Reihenfolge');
+  // Logo, Farbe, Tabellenkopf und Vorschau teilen sich das Raster (Desktop: Vorschau rechts mitlaufend)
+  const raster = rechnung.slice(rechnung.indexOf('class="fr-raster"'), lagen[4]);
+  for (const m of reihe.slice(0, 4)) assert.match(raster, m);
+  assert.doesNotMatch(rechnung, />Design</);
   // Tabellenkopf: echte Radio-Knöpfe (Tastatur und Screenreader), nur optisch als Segment
-  assert.match(H, /class="fr-segment"/);
+  assert.match(H, /class="fr-segment" role="radiogroup" aria-labelledby="kopf-titel"/);
   assert.equal([...H.matchAll(/type="radio" name="kopf" value="(filled|light)" data-kopf/g)].length, 2);
+  assert.match(H, /id="farben" role="group" aria-labelledby="farbe-titel"/);
   // Hex-Feld hat einen zugänglichen Namen, die Vorschau ist nur Deko
-  assert.match(H, /<label class="k-nur-sr" for="hex-eingabe">Farbcode<\/label>/);
+  assert.match(H, /<label class="k-label fr-hex-label" for="hex-eingabe"><span class="k-nur-sr">Farbcode<\/span>/);
   assert.match(H, /<figure class="fr-vorschau" aria-hidden="true">/);
 });
 
@@ -36,6 +47,10 @@ test('farbrad.js und einstellungen-firma.js: strenge CSP, Slider per Tastatur, k
   assert.match(rad, /aria-valuetext/);
   assert.match(rad, /'keydown'/);
   assert.match(rad, /'Escape'/);
+  // Ohne Abbrechen/Übernehmen: Änderungen wirken sofort, Verwerfen im Formular macht sie rückgängig
+  assert.doesNotMatch(rad, /'Abbrechen'|'Übernehmen'/);
+  assert.match(rad, /feld\.inert = true/);
+  assert.match(firma, /zusatz: document\.querySelector\('#form-rechnung \.fr-hex'\)/);
   assert.match(firma, /erstelleFarbrad\(/);
   assert.match(firma, /aria-controls', 'farbrad'/);
   // Speichern weiter über design.color und design.head
@@ -43,10 +58,14 @@ test('farbrad.js und einstellungen-firma.js: strenge CSP, Slider per Tastatur, k
   assert.match(firma, /werte\['design\.head'\] = entwurf\.kopf/);
 });
 
-test('farbrad.css: 44 px Tippflächen, verborgenes Farbrad braucht keinen Platz', () => {
+test('farbrad.css: Kreise in einer Reihe mit 44 px hoher Tippfläche, Rad klappt weich auf, Vorschau sticky', () => {
   const css = lies('css', 'farbrad.css');
-  assert.match(css, /\.fr-farben \.e-farbe \{[^}]*width: 44px; height: 44px;/);
-  assert.match(css, /\.fr-feld\[hidden\] \{ display: none; \}/);
+  assert.match(css, /\.fr-farben \{[^}]*grid-template-columns: repeat\(9, minmax\(0, 44px\)\)/);
+  assert.match(css, /\.fr-farben \.e-farbe \{[^}]*height: 44px;/);
+  assert.match(css, /\.fr-feld \{[^}]*grid-template-rows: 0fr; visibility: hidden;/);
+  assert.match(css, /\.fr-feld\.ist-offen \{[^}]*grid-template-rows: 1fr; visibility: visible;/);
+  assert.match(css, /position: sticky; top: calc\(var\(--k-kopf-hoehe/);
+  assert.match(css, /\.fr-blatt \{[^}]*max-height: 172px;/);
   assert.match(css, /prefers-reduced-motion/);
 });
 

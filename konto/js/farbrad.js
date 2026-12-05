@@ -1,6 +1,7 @@
 // Farbrad für eine eigene Rechnungsfarbe (Reiter „Rechnung“ in konto/einstellungen.html).
-// Reine DOM-Komponente: Farbton rundherum, Sättigung zur Mitte, Helligkeit als Regler,
-// darunter das Ergebnis und Abbrechen/Übernehmen. Gleiche Bedienung wie das Farbrad der Gratis-App.
+// Reine DOM-Komponente: Farbton rundherum, Sättigung zur Mitte, Helligkeit als Regler, daneben
+// optional ein Zusatz (im Reiter Rechnung das Hex-Feld). Klappt ruhig auf (ohne Kasten, ohne
+// Abbrechen/Übernehmen): jede Änderung wirkt sofort, Rückgängig macht „Verwerfen“ im Formular.
 // Logik (Winkel, Tastatur, Texte): farbrad-logik.js. DOM nur über createElement/textContent (strenge CSP).
 import { hsvToHex, hexToHsv, punktImRad, griffLage, tasteImRad, helligkeitNachTipp, radText } from './farbrad-logik.js';
 
@@ -16,14 +17,17 @@ const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * Baut das Farbrad. `aendern(hex)` läuft bei jeder Bewegung (Live-Vorschau),
  * `fertig({ uebernommen, still })` beim Schließen (still: ohne Fokuswechsel, z. B. weil ein Farbkreis gewählt wurde).
+ * `zusatz`: Element, das unter dem Helligkeitsregler steht (z. B. das Hex-Feld).
+ * Zu ist das Rad nicht sichtbar und nicht erreichbar (Klasse statt hidden, damit es weich aufklappt).
  * @returns {{ element: HTMLElement, oeffnen(hex: string): void, schliessen(zurueck?: boolean, optionen?: { still?: boolean }): void, setze(hex: string): void, offen(): boolean }}
  */
-export function erstelleFarbrad({ id = 'farbrad', aendern = () => {}, fertig = () => {} } = {}) {
+export function erstelleFarbrad({ id = 'farbrad', aendern = () => {}, fertig = () => {}, zusatz = null } = {}) {
   const feld = neu('div', 'fr-feld');
   feld.id = id;
-  feld.hidden = true;
+  feld.inert = true;
   feld.setAttribute('role', 'group');
   feld.setAttribute('aria-label', 'Eigene Farbe');
+  const innen = neu('div', 'fr-innen');
 
   const rad = neu('div', 'fr-rad');
   const griff = neu('span', 'fr-griff');
@@ -44,21 +48,10 @@ export function erstelleFarbrad({ id = 'farbrad', aendern = () => {}, fertig = (
   hell.step = '1';
   hellFeld.append(neu('span', 'k-label', 'Helligkeit'), hell);
 
-  const ergebnis = neu('div', 'fr-ergebnis');
-  const muster = neu('span', 'fr-muster');
-  muster.setAttribute('aria-hidden', 'true');
-  const wert = neu('span', 'fr-wert');
-  ergebnis.append(muster, wert);
-
-  const aktionen = neu('div', 'fr-aktionen');
-  const abbrechen = neu('button', 'k-knopf k-knopf--zweit k-knopf--klein', 'Abbrechen');
-  abbrechen.type = 'button';
-  const uebernehmen = neu('button', 'k-knopf k-knopf--klein', 'Übernehmen');
-  uebernehmen.type = 'button';
-  aktionen.append(abbrechen, uebernehmen);
-
-  seite.append(hellFeld, ergebnis, aktionen);
-  feld.append(rad, seite);
+  seite.append(hellFeld);
+  if (zusatz) seite.append(zusatz);
+  innen.append(rad, seite);
+  feld.append(innen);
 
   let stand = null; // { h, s, v, vorher }
 
@@ -75,8 +68,6 @@ export function erstelleFarbrad({ id = 'farbrad', aendern = () => {}, fertig = (
     hell.value = String(Math.round(v * 100));
     hell.style.setProperty('--fr-hell-bis', hsvToHex(h, s, 1));
     hell.setAttribute('aria-valuetext', `${hell.value} %`);
-    muster.style.setProperty('--fr-farbe', hex);
-    wert.textContent = hex;
   }
 
   function setzeStand(teil) {
@@ -112,27 +103,29 @@ export function erstelleFarbrad({ id = 'farbrad', aendern = () => {}, fertig = (
     if (!stand) return;
     const vorher = stand.vorher;
     stand = null;
-    feld.hidden = true;
+    feld.classList.remove('ist-offen');
+    feld.inert = true;
     if (zurueck) aendern(vorher);
     fertig({ uebernommen: !zurueck, still });
   }
-  abbrechen.addEventListener('click', () => schliessen(true));
-  uebernehmen.addEventListener('click', () => schliessen(false));
+  // Escape klappt nur zu; die gewählte Farbe bleibt (sie wirkt ja schon sofort)
   feld.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     e.stopPropagation();
-    schliessen(true);
+    schliessen(false);
   });
 
   return {
     element: feld,
     oeffnen(hex) {
       stand = { ...hexToHsv(hex), vorher: hex };
-      feld.hidden = false;
+      feld.inert = false;
+      feld.classList.add('ist-offen');
       zeige();
-      feld.scrollIntoView({ block: 'nearest', behavior: ruhig() ? 'auto' : 'smooth' });
       griff.focus({ preventScroll: true });
+      // Erst nach dem Aufklappen (Übergang in farbrad.css) sanft in Sicht holen, falls nötig
+      setTimeout(() => feld.scrollIntoView({ block: 'nearest', behavior: ruhig() ? 'auto' : 'smooth' }), ruhig() ? 0 : 230);
     },
     schliessen,
     /** Von außen (Hex-Feld) gesetzte Farbe übernehmen, ohne `aendern` auszulösen. */
