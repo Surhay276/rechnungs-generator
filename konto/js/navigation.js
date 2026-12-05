@@ -28,10 +28,10 @@ const STB = 'accountant';
 
 // Symbole aus dem gemeinsamen Lucide-Satz (konto/js/ikonen.js), je Bereich eins
 const SYMBOL = {
-  uebersicht: 'home',
+  uebersicht: 'house',
   rechnungen: 'file-text',
   kunden: 'users',
-  angebote: 'file-check',
+  angebote: 'file-pen-line',
   serien: 'repeat',
   archiv: 'archive',
   export: 'download',
@@ -224,7 +224,7 @@ function baueTabs(aktiv) {
   const mehr = el('button', {
     type: 'button', klasse: `k-nav-tab k-nav-mehr${imBlatt ? ' ist-aktiv' : ''}`, id: 'k-nav-mehr',
     'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'k-nav-blatt',
-  }, [ikon('more-horizontal'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
+  }, [ikon('ellipsis'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
   tabs.push(el('li', {}, [mehr]));
   const leiste = el('div', { klasse: 'k-nav-tabs' }, [el('ul', { klasse: 'k-nav-tab-liste', role: 'list' }, tabs)]);
   // Runder Knopf nur dort, wo man arbeitet; auf Ablage- und Konto-Seiten (Archiv, Export, Team, Einstellungen) läge er nur im Weg

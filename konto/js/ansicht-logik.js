@@ -7,9 +7,9 @@
 
 /** Gleiche Reihenfolge wie server/einrichtung/ansicht.js (ANSICHT_BEREICHE). */
 export const BEREICHE = Object.freeze([
-  { key: 'kacheln', titel: 'Kennzahlen', ikon: 'banknote' },
-  { key: 'schritte', titel: 'Als Nächstes', ikon: 'list' },
-  { key: 'einrichtung', titel: 'Einrichtung', ikon: 'check-circle' },
+  { key: 'kacheln', titel: 'Kennzahlen', ikon: 'chart-column' },
+  { key: 'schritte', titel: 'Als Nächstes', ikon: 'list-todo' },
+  { key: 'einrichtung', titel: 'Einrichtung', ikon: 'circle-check' },
   { key: 'rechnungen', titel: 'Letzte Rechnungen', ikon: 'file-text' },
 ]);
 export const SCHLUESSEL = Object.freeze(BEREICHE.map((b) => b.key));

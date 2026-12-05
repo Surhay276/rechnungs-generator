@@ -92,7 +92,7 @@
 a.d-schritt:hover { background: var(--surface-2); }
 a.d-schritt:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
 .d-schritt .d-ikon { width: 32px; height: 32px; }
-.d-schritt .d-ikon .k-ikon { width: 16px; height: 16px; }
+.d-schritt .d-ikon .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .d-schritt-text { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .d-schritt-aktion { flex: none; font-size: 14px; font-weight: 600; color: var(--primary); white-space: nowrap; }
 a.d-schritt:hover .d-schritt-aktion { text-decoration: underline; text-underline-offset: 2px; }
@@ -162,7 +162,7 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 /* ---------- Bewegung: Rand und Fläche 150 ms, Pfeil blendet ein, Balken füllt sich 400 ms ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .d-kachel { transition: border-color 150ms var(--kurve-standard), background-color 150ms var(--kurve-standard); }
-  .d-kachel-pfeil { transition: opacity 150ms var(--kurve-standard), transform 200ms var(--kurve-raus); transform: translate(-2px, 2px); }
+  .d-kachel-pfeil { transition: opacity 150ms var(--kurve-standard), transform 200ms var(--kurve-raus); transform: translate(-2px, 0); }
   .d-kachel:hover .d-kachel-pfeil, .d-kachel:focus-visible .d-kachel-pfeil { transform: none; }
   a.d-schritt, a.d-zeile { transition: background-color 150ms var(--kurve-standard); }
 }
@@ -236,7 +236,7 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 }
 .d-ansicht-zeile { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--border); }
 .d-ansicht-zeile .d-ikon { width: 32px; height: 32px; }
-.d-ansicht-zeile .d-ikon .k-ikon { width: 16px; height: 16px; }
+.d-ansicht-zeile .d-ikon .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .d-ansicht-titel { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); cursor: pointer; }
 .d-ansicht-meldung:empty { display: none; }
 .d-ansicht-meldung { color: var(--error-text, var(--error)); }

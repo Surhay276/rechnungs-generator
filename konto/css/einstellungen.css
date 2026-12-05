@@ -213,7 +213,7 @@
   color: var(--text-2); font-size: 14px; line-height: 1.45;
 }
 .ek-ausstehend[hidden] { display: none; }
-.ek-ausstehend-ikon { width: 16px; height: 16px; flex: none; color: var(--warning-text); }
+.ek-ausstehend-ikon { width: 16px; height: 16px; flex: none; color: var(--warning-text); stroke-width: 2; }
 .ek-textknopf {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; margin: 0 -4px;
   border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
@@ -307,7 +307,7 @@
 @media (max-width: 480px) {
   /* Eine Zeile bleibt eine Zeile: Symbol klein, Name kürzt, Aktionen rechts */
   .ef-zeile { gap: 10px; }
-  .ef-zeile > .k-featured { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; }
+  .ef-zeile > .k-featured { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; --kf-strich: 2; }
   .ef-aktionen .k-knopf { padding-inline: 12px; }
 }
 

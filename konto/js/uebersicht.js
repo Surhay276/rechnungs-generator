@@ -38,8 +38,8 @@ const SCHRITT_IKONEN = {
   email: 'mail',
   ueberfaellig: 'clock',
   ungesendet: 'send',
-  entwuerfe: 'pencil',
-  angebote: 'file-check', // Angebot wie in der Navigation
+  entwuerfe: 'file-pen',
+  angebote: 'file-pen-line', // Angebot wie in der Navigation
   backup: 'cloud',
   serien: 'repeat',
   erinnerungen: 'bell',
@@ -117,7 +117,7 @@ function zeigeSchritte(d, optionen, ruhig = false) {
     // Leer: kein Kasten, Häkchen im Kreis, Titel und eine Zeile
     const leer = leereSchritte(d, optionen);
     liste.replaceChildren(el('li', { klasse: 'd-schritte-leer' }, [
-      el('span', { klasse: `d-ikon d-ikon--${leer.ton}`, 'aria-hidden': 'true' }, [ikon(leer.ton === 'warnung' ? 'alert' : 'check')]),
+      el('span', { klasse: `d-ikon d-ikon--${leer.ton}`, 'aria-hidden': 'true' }, [ikon(leer.ton === 'warnung' ? 'triangle-alert' : 'check')]),
       el('span', { klasse: 'd-schritte-leer-titel', text: leer.titel }),
       leer.text ? el('span', { klasse: 'd-schritte-leer-text', text: leer.text }) : null,
     ]));
