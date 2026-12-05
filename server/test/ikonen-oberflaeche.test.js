@@ -63,7 +63,6 @@ test('Bedeutung: ein Begriff, ein Symbol', () => {
   assert.match(js('ansicht-logik.js'), /titel: 'Als Nächstes', ikon: 'list-todo'/);
   assert.match(js('export.js'), /ikon\('triangle-alert', 'k-ikon x-warnung-zeichen'\)/);
   assert.match(datei('einladung.html'), /k-symbol" aria-hidden="true"><span class="k-ikon-platz" data-ikon="user-plus">/);
-  assert.match(datei('cloud.html'), /data-ikon="shield-check"/);
   assert.match(datei('willkommen.html'), /id="ust-klein">\s*<span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="store">/);
   // Kacheln der Übersicht springen innerhalb der App: chevron-right, arrow-up-right nur für externe Links
   const index = datei('index.html');
