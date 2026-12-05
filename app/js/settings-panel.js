@@ -3,19 +3,32 @@
  */
 import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
-} from '../shared/invoice.js?v=29';
-import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../shared/color.js?v=29';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog } from './ui.js?v=29';
-import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=29';
-import { applyDesign } from './preview.js?v=29';
-import { exportBackup, importBackup } from './export.js?v=29';
+} from '../shared/invoice.js?v=40';
+import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../shared/color.js?v=40';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=40';
+import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=40';
+import { applyDesign } from './preview.js?v=40';
+import { exportBackup, importBackup } from './export.js?v=40';
 
 /**
  * @param app  Rückrufe in die Hauptansicht: update, renderItems, renderBankSummary, renderFieldErrors, touch,
  *             requestGeo, revokeGeo, openDrawer, resetEditor, companyMissing
  */
+// Impressum und Datenschutz der Website, passend zur Sprache der App (<html lang>); Standard Deutsch
+const LEGAL_LINKS = {
+  de: { imprint: 'https://saldwell.com/impressum.html', privacy: 'https://saldwell.com/datenschutz.html' },
+  en: { imprint: 'https://saldwell.com/imprint/', privacy: 'https://saldwell.com/privacy/' },
+  tr: { imprint: 'https://saldwell.com/tr/kunye/', privacy: 'https://saldwell.com/tr/gizlilik/' },
+};
+function renderLegalLinks() {
+  const lang = (document.documentElement.lang || 'de').slice(0, 2).toLowerCase();
+  const links = LEGAL_LINKS[lang] || LEGAL_LINKS.de;
+  for (const a of $$('[data-legal-link]')) if (links[a.dataset.legalLink]) a.href = links[a.dataset.legalLink];
+}
+
 export function initSettingsPanel(app) {
   const form = $('#settings-form');
+  renderLegalLinks();
 
   // ---------- Rechtsform ----------
   fillSelect($('#legal-form'), [{ value: '', text: 'Bitte wählen …' }, ...Object.entries(LEGAL_FORMS).map(([value, f]) => ({ value, text: f.label }))]);
@@ -122,7 +135,7 @@ export function initSettingsPanel(app) {
     wheelPanel.hidden = false;
     customSwatch.setAttribute('aria-expanded', 'true');
     renderWheel();
-    wheelPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    wheelPanel.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); // Barrierefreiheit: ruhige Bewegung
   }
   function closeWheel(restore = false) {
     if (!wheelState) return;

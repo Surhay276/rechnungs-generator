@@ -4,11 +4,10 @@
  */
 import {
   nextInvoiceNumber, DEFAULT_NUMBER_FORMAT, todayIso, isLocked, finalizeInvoice, settingsFor, invoiceTotals, serviceModeOf, taxKeyOf,
-} from '../shared/invoice.js?v=29';
-import { DEFAULT_COLOR, normalizeHex } from '../shared/color.js?v=29';
-import { sampleSettings, sampleInvoice } from '../shared/samples.mjs?v=29';
-
-export const STORAGE_KEY = 'rechnungen:v3';
+} from '../shared/invoice.js?v=40';
+import { DEFAULT_COLOR, normalizeHex } from '../shared/color.js?v=40';
+import { sampleSettings, sampleInvoice } from '../shared/samples.mjs?v=40';
+import { STORE_KEY } from '../shared/speicher-schluessel.js?v=40';
 
 /** Der gesamte Speicherstand: als Objekt, damit andere Module ihn austauschen können (Rückgängig, Import). */
 export const state = { store: null };
@@ -139,7 +138,7 @@ export function normalize(s) {
 
 export function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
     if (saved?.settings && Array.isArray(saved.invoices)) return normalize(saved);
   } catch { /* beschädigt oder nicht verfügbar → neu anfangen */ }
   return normalize(seed());
@@ -148,7 +147,7 @@ export function load() {
 /** Sofort speichern. Liefert false, wenn der Speicher voll ist. */
 export function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.store));
+    localStorage.setItem(STORE_KEY, JSON.stringify(state.store));
     return true;
   } catch {
     return false;
