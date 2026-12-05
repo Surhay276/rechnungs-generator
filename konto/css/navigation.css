@@ -1,6 +1,7 @@
 /* ==========================================================================
    Gemeinsame Navigation der angemeldeten Konto-Seiten (konto/js/navigation.js füllt nav#k-nav).
-   Nutzt die Tokens aus konto.css. Ruhig: keine farbigen Balken, aktiver Punkt nur leicht getönt.
+   Nutzt die Tokens aus konto.css. Ruhig wie Qonto und Untitled UI: keine farbigen Balken, aktiver Punkt
+   grau hinterlegt, Text kräftiger. Symbole aus konto/js/ikonen.js (Lucide), überall gleiche Strichstärke.
    Ab 900 px: feste Seitenleiste (232 px) links unter dem Kopf.
    Darunter: Tab-Leiste unten, Blatt „Mehr“ von unten, runder Knopf „Neue Rechnung“.
    Der Platz wird schon vor dem Skript über body.k-seite--nav reserviert (kein Springen).
@@ -15,6 +16,10 @@
   --k-nav-kurve: var(--kurve-raus, cubic-bezier(.2, .8, .2, 1));
 }
 
+/* Gleiche Strichstärke in Leiste, Tabs und Blatt, egal wie groß das Symbol gezeichnet wird */
+.k-nav .k-ikon { stroke-width: 1.75; }
+.k-nav .k-ikon > * { vector-effect: non-scaling-stroke; }
+
 .k-nav-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .k-nav-liste > li[hidden], .k-nav-tab-liste > li[hidden] { display: none; }
 
@@ -26,6 +31,7 @@
 .k-nav-punkt {
   display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 12px;
   border-radius: var(--radius-md); color: var(--text-2); font-size: 15px; font-weight: 500; text-decoration: none;
+  position: relative;
   transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), color var(--k-nav-dauer-kurz) var(--k-nav-kurve);
   -webkit-tap-highlight-color: transparent;
 }
@@ -33,12 +39,14 @@
 .k-nav-punkt:hover { background: var(--surface-2); color: var(--text); }
 .k-nav-punkt:hover .k-ikon { color: var(--text-2); }
 .k-nav-punkt:active { background: var(--surface-3); }
-.k-nav-punkt[aria-current="page"] { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-.k-nav-punkt[aria-current="page"] .k-ikon { color: var(--primary); }
+.k-nav-punkt[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.k-nav-punkt[aria-current="page"] .k-ikon { color: var(--text); }
 .k-nav-punkt:focus-visible { outline: none; box-shadow: var(--ring); }
-.k-nav-punkt-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-nav-punkt-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .k-nav-gruppe { margin: 16px 12px 6px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--text-3); }
+/* Pfeil rechts im Blatt „Mehr“ */
+.k-nav-pfeil { width: 18px; height: 18px; color: var(--text-3); margin-left: auto; }
 
 /* ---------- Konto unten: E-Mail und Abmelden ---------- */
 .k-nav-konto { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
@@ -125,14 +133,14 @@
   }
   /* Symbol in einer kleinen Pille: aktiv leicht getönt */
   .k-nav-tab .k-ikon {
-    width: 22px; height: 22px; padding: 3px 14px; box-sizing: content-box; border-radius: 99px;
+    width: 22px; height: 22px; padding: 4px 16px; box-sizing: content-box; border-radius: 99px;
     transition: background-color var(--k-nav-dauer-mittel) var(--k-nav-kurve), scale var(--k-nav-dauer-kurz) var(--k-nav-kurve);
   }
   .k-nav-tab-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .k-nav-tab:hover { color: var(--text); }
   .k-nav-tab:active .k-ikon { scale: .92; }
-  .k-nav-tab[aria-current="page"], .k-nav-tab.ist-aktiv, .k-nav-mehr[aria-expanded="true"] { color: var(--primary); font-weight: 600; }
-  .k-nav-tab[aria-current="page"] .k-ikon, .k-nav-tab.ist-aktiv .k-ikon, .k-nav-mehr[aria-expanded="true"] .k-ikon { background: var(--primary-soft); }
+  .k-nav-tab[aria-current="page"], .k-nav-tab.ist-aktiv, .k-nav-mehr[aria-expanded="true"] { color: var(--text); font-weight: 600; }
+  .k-nav-tab[aria-current="page"] .k-ikon, .k-nav-tab.ist-aktiv .k-ikon, .k-nav-mehr[aria-expanded="true"] .k-ikon { background: var(--surface-2); }
   .k-nav-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
 
   /* Runder Knopf „Neue Rechnung“ über der Tab-Leiste */
@@ -151,6 +159,8 @@
   /* Seiten mit eigenem Knopf „Neue Rechnung“ (Übersicht, Rechnungen) brauchen den runden Knopf nicht:
      er läge sonst über Beträgen und Links am rechten Rand */
   .k-seite--nav:has(.k-haupt a[href="/?neu=rechnung"]) .k-nav-fab { display: none; }
+  /* Seiten mit eigener Hauptaktion (z. B. „Neuer Kunde“) markieren sie mit data-hauptaktion: eine Hauptaktion je Bildschirm */
+  .k-seite--nav:has(.k-haupt [data-hauptaktion]:not([hidden])) .k-nav-fab { display: none; }
   .k-nav-fab .k-ikon { width: 24px; height: 24px; }
   .k-nav-fab:hover { background: var(--primary-hover); }
   .k-nav-fab:active { transform: scale(.94); }
@@ -180,8 +190,15 @@
 }
 .k-nav-zu:hover { background: var(--surface-2); color: var(--text); }
 .k-nav-zu:focus-visible { outline: none; box-shadow: var(--ring); }
-.k-nav-blatt-slot:empty, .k-nav-blatt-slot:has(> [hidden]:only-child) { display: none; }
-.k-nav-blatt .k-nav-punkt, .k-nav-blatt .k-nav-abmelden { min-height: 48px; }
+/* Gruppen als ruhige Listen mit Trennlinien: Symbol links, Text, Pfeil rechts */
+.k-nav-blatt-gruppe .k-nav-gruppe { margin: 4px 12px 6px; }
+.k-nav-blatt-liste { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.k-nav-blatt-liste > li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--border); }
+.k-nav-blatt .k-nav-blatt-liste .k-nav-punkt { border-radius: 0; padding: 10px 12px 10px 14px; }
+.k-nav-blatt .k-nav-punkt, .k-nav-blatt .k-nav-abmelden { min-height: 52px; }
+.k-nav-blatt .k-nav-punkt .k-ikon:first-child { color: var(--text-2); }
+.k-nav-blatt .k-nav-konto { border-top: 0; padding-top: 4px; }
+.k-nav-blatt .k-nav-abmelden { border: 1px solid var(--border); border-radius: var(--radius-lg); padding-left: 14px; }
 
 @keyframes k-nav-hoch { from { translate: 0 100%; } }
 @keyframes k-nav-runter { to { translate: 0 100%; } }

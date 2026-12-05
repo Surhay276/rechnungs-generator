@@ -5,7 +5,7 @@
 import { api } from './api.js';
 import {
   PFADE, mapZahlstatus, mapEinstellungen, pausierenKoerper,
-  filtere, zaehle, FILTER, statusText, zeilenHinweis, hauptAktion, hatOffenes, geld, datumText,
+  filtere, zaehle, FILTER, statusText, badgeText, faelligText, zeilenHinweis, hauptAktion, hatOffenes, geld, datumText,
   summenText, anzahlText, fehlerArt, fehlerText, upgradeUrl, nurLesen,
 } from './rechnungen-logik.js';
 import { kannMahnen, stufeText, PFADE as M_PFADE, mapEinstellungen as mapMahnEinstellungen } from './mahnung-logik.js';
@@ -14,38 +14,22 @@ import * as mahnung from './rechnungen-mahnung.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import * as dialoge from './rechnungen-dialoge.js';
 import { einblendenFolge } from './bewegung.js';
+import { ikon } from './ikonen.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(eigenschaften)) {
     if (v == null || v === false) continue;
     if (k === 'text') e.textContent = v;
     else if (k === 'klasse') e.className = v;
+    else if (k === 'ikon') e.append(ikon(v));
     else e.setAttribute(k, v === true ? '' : v);
   }
   for (const kind of kinder) if (kind != null) e.append(kind);
   return e;
 }
-
-function ikon(pfade) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'k-ikon');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
-}
-const IKON_SENDEN = ['M22 2 11 13', 'M22 2 15 22l-4-9-9-4Z'];
-const IKON_EURO = ['M17 6.5A6.5 6.5 0 1 0 17 17.5', 'M4 10.5h9', 'M4 13.5h9'];
-const IKON_MEHR = ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'];
 
 // ---------- Zustand ----------
 const zustand = { rechnungen: [], filter: 'alle', suche: '', einstellungen: null, nurLesen: false };
@@ -108,21 +92,31 @@ function menueTasten(e) {
   else if (e.key === 'Tab') schliesseMenue();
 }
 
-/** Was im Menü steht: alles außer der Hauptaktion (die steht als Knopf in der Zeile). */
+/**
+ * Was im Überlaufmenü steht: alle Nebenaktionen. Nur „Senden“ steht als kleiner Knopf in der Zeile,
+ * solange die Rechnung noch nicht versendet ist; das Antippen der Zeile öffnet den Verlauf (Detail).
+ */
 function aktionen(r) {
   const offen = hatOffenes(r);
   const haupt = hauptAktion(r);
   const liste = [];
-  if (haupt !== 'senden') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r), schreibt: true });
   if (offen) {
     // „Als bezahlt markieren“ steckt in „Zahlung erfassen“: der Betrag ist mit dem offenen Rest vorbelegt
-    if (haupt !== 'zahlung') liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true });
-    if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true });
-    if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true });
+    liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true, ikon: 'banknote' });
+  }
+  if (haupt !== 'senden') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r), schreibt: true, ikon: 'send' });
+  if (offen) {
+    if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true, ikon: 'bell' });
+    if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, ikon: 'alert-triangle' });
+  }
+  liste.push({ text: 'Verlauf', los: () => oeffneDetail(r), ikon: 'clock', trenner: liste.length > 0 });
+  liste.push({ text: 'Rechnung öffnen', href: PFADE.editor(r.clientId), ikon: 'file-text' });
+  if (offen) {
     liste.push({
       text: r.erinnerungen.pausiert ? 'Erinnerungen fortsetzen' : 'Erinnerungen pausieren',
       los: () => pausiere(r, !r.erinnerungen.pausiert),
       schreibt: true,
+      ikon: r.erinnerungen.pausiert ? 'play' : 'pause',
       trenner: true,
     });
     if (kannMahnen(r) || r.mahnstufe > 0) {
@@ -130,11 +124,17 @@ function aktionen(r) {
         text: r.mahnungPausiert ? 'Mahnungen fortsetzen' : 'Mahnungen pausieren',
         los: () => mahnung.pausiereMahnungen(r, !r.mahnungPausiert),
         schreibt: true,
+        ikon: r.mahnungPausiert ? 'play' : 'pause',
       });
     }
   }
-  liste.push({ text: 'Verlauf', los: () => { dialoge.oeffneVerlauf(r); mahnung.ladeMahnVerlauf(r); }, trenner: liste.length > 0 });
   return liste;
+}
+
+/** Detail einer Rechnung: Verlauf mit Zahlungen, Mahnungen und E-Mails. */
+function oeffneDetail(r) {
+  dialoge.oeffneVerlauf(r);
+  mahnung.ladeMahnVerlauf(r);
 }
 
 function aktionsZelle(r, index) {
@@ -142,13 +142,15 @@ function aktionsZelle(r, index) {
   const name = r.nummer || 'Rechnung';
   const mehr = el('button', {
     type: 'button', klasse: 'r-mehr', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
-    'aria-label': `Aktionen für ${name}`,
-  }, [ikon(IKON_MEHR)]);
+    'aria-label': `Weitere Aktionen für ${name}`, title: 'Weitere Aktionen', ikon: 'more-vertical',
+  });
   const menue = el('div', { klasse: 'r-menue', id: menueId, role: 'menu', 'aria-label': `Aktionen für ${name}`, hidden: true });
   for (const a of aktionen(r)) {
     if (a.trenner) menue.append(el('div', { klasse: 'r-menue-trenner', role: 'separator' }));
-    const punkt = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', text: a.text, 'data-schreibt': a.schreibt });
-    punkt.addEventListener('click', () => { schliesseMenue(); a.los(); });
+    const punkt = a.href
+      ? el('a', { href: a.href, role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', ikon: a.ikon }, [el('span', { text: a.text })])
+      : el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', 'data-schreibt': a.schreibt, ikon: a.ikon }, [el('span', { text: a.text })]);
+    if (a.los) punkt.addEventListener('click', () => { schliesseMenue(); a.los(); });
     menue.append(punkt);
   }
   menue.addEventListener('keydown', menueTasten);
@@ -157,48 +159,54 @@ function aktionsZelle(r, index) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (offenesMenue?.menue !== menue) oeffneMenue(mehr, menue); }
   });
 
-  // Die eine Hauptaktion direkt als Knopf (Steuerberater: per data-schreibt ausgeblendet)
+  // Noch nicht versendet: „Senden“ als kleiner Symbol-Knopf (Steuerberater: per data-schreibt ausgeblendet)
   let schnell = null;
-  const haupt = hauptAktion(r);
-  if (haupt === 'senden') {
-    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `${name} senden`, 'data-schreibt': true }, [ikon(IKON_SENDEN), el('span', { text: 'Senden' })]);
+  if (hauptAktion(r) === 'senden') {
+    schnell = el('button', { type: 'button', klasse: 'r-schnell', 'aria-label': `${name} senden`, title: 'Senden', ikon: 'send', 'data-schreibt': true });
     schnell.addEventListener('click', () => dialoge.oeffneSenden(r));
-  } else if (haupt === 'zahlung') {
-    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `Zahlung für ${name} erfassen`, 'data-schreibt': true }, [ikon(IKON_EURO), el('span', { text: 'Zahlung erfassen' })]);
-    schnell.addEventListener('click', () => dialoge.oeffneZahlung(r));
   }
   return el('td', { klasse: 'r-aktionen-zelle' }, [el('div', { klasse: 'r-aktionen' }, [schnell, el('div', { klasse: 'r-menue-huelle' }, [mehr, menue])])]);
 }
 
 // ---------- Liste ----------
-// Ruhige Zeile: Kunde und Betrag, darunter Nummer und Fälligkeit, ein Status-Chip mit höchstens
-// einem kurzen Hinweis. Versand- und Erinnerungsdetails stehen im Verlauf.
+// Zeile wie in Qonto: links Kunde, darunter Nummer · Fälligkeit (und höchstens ein kleiner Zusatz),
+// rechts Betrag und darunter das Status-Badge. Die ganze Zeile öffnet das Detail (Verlauf).
 function zeile(r, index) {
-  const chip = el('span', { klasse: `k-chip k-chip--${r.status}`, text: statusText(r) });
-  const hinweis = zeilenHinweis(r);
-  const faellig = r.faellig ? datumText(r.faellig) : '';
-  const betrag = [el('span', { klasse: 'r-betrag-haupt', text: geld(r.bruttoCent, r.waehrung) })];
-  if (r.status === 'teilweise' || (r.bezahltCent > 0 && r.offenCent > 0)) {
-    betrag.push(el('span', { klasse: 'r-betrag-rest', text: `offen ${geld(r.offenCent, r.waehrung)}` }));
-  }
-  return el('tr', { 'data-status': r.status }, [
+  const name = r.nummer || 'Rechnung';
+  const faellig = faelligText(r);
+  const zusatz = [
+    zeilenHinweis(r),
+    r.mahnstufe ? stufeText(r.mahnstufe) : '',
+    r.status === 'teilweise' || (r.bezahltCent > 0 && r.offenCent > 0) ? `offen ${geld(r.offenCent, r.waehrung)}` : '',
+  ].filter(Boolean).join(' · ');
+  const detail = el('button', { type: 'button', klasse: 'r-zeile-knopf' }, [
+    el('span', { klasse: 'r-kunde', text: r.kunde || 'Ohne Kunde' }),
+    el('span', { klasse: 'k-nur-sr', text: `, ${name}: Verlauf öffnen` }),
+  ]);
+  detail.addEventListener('click', () => oeffneDetail(r));
+  const tr = el('tr', { 'data-status': r.status }, [
     el('td', { klasse: 'r-rechnung' }, [
-      el('span', { klasse: 'r-kunde', text: r.kunde || 'Ohne Kunde' }),
+      detail,
       el('span', { klasse: 'r-meta' }, [
-        el('span', { klasse: 'r-nummer', text: r.nummer || 'ohne Nummer' }),
-        // Auf schmalen Bildschirmen steht die Fälligkeit hier statt in einer eigenen Spalte
-        faellig ? el('span', { klasse: 'r-meta-faellig', text: `fällig ${faellig}` }) : null,
+        el('span', { klasse: 'r-nummer', text: name }),
+        ' ',
+        // Auf schmalen Listen steht die Fälligkeit hier statt in einer eigenen Spalte
+        faellig ? el('span', { klasse: 'r-meta-faellig', text: faellig }) : null,
       ]),
+      zusatz ? el('span', { klasse: 'r-zusatz', text: zusatz }) : null,
     ]),
-    el('td', { klasse: 'r-faellig', text: faellig }),
-    el('td', { klasse: 'r-zahl r-betrag-zelle' }, betrag),
-    el('td', { klasse: 'r-status' }, [
-      chip,
-      r.mahnstufe ? el('span', { klasse: 'r-etikett', text: stufeText(r.mahnstufe) }) : null,
-      hinweis ? el('span', { klasse: 'r-zusatz', text: hinweis }) : null,
-    ]),
+    el('td', { klasse: 'r-faellig', text: r.faellig ? datumText(r.faellig) : '' }),
+    el('td', { klasse: 'r-zahl r-betrag-zelle' }, [el('span', { klasse: 'r-betrag-haupt', text: geld(r.bruttoCent, r.waehrung) })]),
+    el('td', { klasse: 'r-status' }, [el('span', { klasse: `k-chip k-chip--${r.status}`, text: badgeText(r), title: statusText(r) })]),
     aktionsZelle(r, index),
   ]);
+  // Tippen irgendwo in der Zeile (außer auf Knöpfe und Menü) wirkt wie der Detail-Knopf
+  tr.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, .r-menue')) return;
+    if (getSelection()?.toString()) return;
+    detail.click();
+  });
+  return tr;
 }
 
 function zeigeListe() {

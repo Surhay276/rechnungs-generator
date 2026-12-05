@@ -146,7 +146,8 @@ export function ohneSchritteText(d, { nurLesen = false } = {}) {
 
 /**
  * Texte der Backup-Karte: kurz, ruhig, ohne Druck. Gespeicherte Rechnungen bleiben immer erhalten.
- * Rückgabe: { titel, hinweis, prozent, voll, genutzt, grenze, upgrade: {name,grenze}|null }
+ * Rückgabe: { titel, kurz, hinweis, prozent, voll, genutzt, grenze, upgrade: {name,grenze}|null }
+ * kurz ist der Text der Backup-Zeile auf der Übersicht (ohne „gesichert“, das sagt das Symbol).
  */
 export function backupTexte(b, naechsterReset) {
   const plan = TARIFE[b?.plan] ? b.plan : 'free';
@@ -155,6 +156,7 @@ export function backupTexte(b, naechsterReset) {
   const genutzt = Math.min(erstellt, grenze);
   const voll = erstellt >= grenze;
   const reset = datumText(naechsterReset);
+  const kurz = `${zahl(erstellt)} von ${zahl(grenze)} diesen Monat`;
   const titel = `${zahl(erstellt)} von ${zahl(grenze)} diesen Monat gesichert`;
   let hinweis;
   if (voll) {
@@ -165,5 +167,5 @@ export function backupTexte(b, naechsterReset) {
   }
   const prozent = Math.round((genutzt * 100) / Math.max(grenze, 1));
   const n = TARIFE[NAECHSTER[plan]];
-  return { titel, hinweis, prozent, voll, genutzt, grenze, upgrade: n ? { name: n.name, grenze: n.grenze } : null };
+  return { titel, kurz, hinweis, prozent, voll, genutzt, grenze, upgrade: n ? { name: n.name, grenze: n.grenze } : null };
 }

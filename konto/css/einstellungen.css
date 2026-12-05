@@ -58,9 +58,12 @@
 }
 .e-reiter::-webkit-scrollbar { display: none; }
 .e-reiter-knopf {
-  position: relative; flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer;
-  color: var(--text-3); font: inherit; font-size: 15px; font-weight: 600;
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+  border: 0; background: none; cursor: pointer; color: var(--text-3); font: inherit; font-size: 15px; font-weight: 600;
 }
+.e-reiter-knopf .k-ikon, .e-reiter-ikon { width: 18px; height: 18px; }
+/* Schmal: nur die Wörter, damit alle vier Reiter ohne Wischen passen */
+@media (max-width: 520px) { .e-reiter-knopf .k-ikon, .e-reiter-ikon { display: none; } }
 .e-reiter-knopf:hover { color: var(--text-2); }
 .e-reiter-knopf[aria-selected="true"] { color: var(--primary); }
 .e-reiter-knopf[aria-selected="true"]::after {

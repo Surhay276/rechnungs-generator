@@ -8,7 +8,7 @@ import {
 } from './angebote-felder.js';
 import {
   $, el, ikon, IKON, datum, zeit, istAbgemeldet, zurAnmeldung, menue, frage, meldung, zeigeFehlerMeldung, planBlock,
-  oeffneDialog, mitLadekreis, infoKnopf,
+  oeffneDialog, mitLadekreis, infoKnopf, metaTeile,
 } from './angebote-ui.js';
 import { einblendenFolge } from './bewegung.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
@@ -17,11 +17,6 @@ const SEITE = ROUTEN.seiteSerien;
 let serien = [];
 
 // ---------- Liste ----------
-function beschreibung(s) {
-  // Teile einzeln, damit „nächste am“ und das Datum auf dem Handy zusammen umbrechen
-  return serieZeile(s, datum).flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
-}
-
 function verlauf(s) {
   if (!s.laeufe.length && !s.anzahlLaeufe) return null;
   const zusammen = s.anzahlLaeufe === 1 ? '1 Rechnung erstellt' : `${s.anzahlLaeufe} Rechnungen erstellt`;
@@ -38,33 +33,34 @@ function verlauf(s) {
 }
 
 function eintrag(s) {
-  // Ein klarer Knopf je Serie (läuft: Bearbeiten, pausiert: Fortsetzen), der Rest im Menü
-  const bearbeiten = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} bearbeiten`, 'data-schreibt': '' }, [ikon(IKON.editor), el('span', { text: 'Bearbeiten' })]);
-  bearbeiten.addEventListener('click', () => oeffneBearbeiten(s));
-  const fortsetzen = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `${s.name} fortsetzen`, 'data-schreibt': '' }, [ikon(IKON.weiter), el('span', { text: 'Fortsetzen' })]);
-  fortsetzen.addEventListener('click', () => umschalten(s, fortsetzen));
-  const haupt = s.aktiv ? bearbeiten : fortsetzen;
-  const mehr = menue(`Mehr zu ${s.name}`, [
-    { text: 'Jetzt erstellen', ikon: IKON.jetzt, aktion: () => jetztErstellen(s, haupt), schreibt: true },
+  // Alle Aktionen im Menü „…“; während einer Anfrage dreht der Menü-Knopf
+  let menueKnopf = null;
+  const mehr = menue(`Aktionen für ${s.name || 'diese Serie'}`, [
+    { text: 'Bearbeiten', ikon: IKON.editor, aktion: () => oeffneBearbeiten(s), schreibt: true },
+    { text: 'Jetzt erstellen', ikon: IKON.jetzt, aktion: () => jetztErstellen(s, menueKnopf), schreibt: true },
     s.aktiv
-      ? { text: 'Pausieren', ikon: IKON.pause, aktion: () => umschalten(s, haupt), schreibt: true }
-      : { text: 'Bearbeiten', ikon: IKON.editor, aktion: () => oeffneBearbeiten(s), schreibt: true },
+      ? { text: 'Pausieren', ikon: IKON.pause, aktion: () => umschalten(s, menueKnopf), schreibt: true }
+      : { text: 'Fortsetzen', ikon: IKON.weiter, aktion: () => umschalten(s, menueKnopf), schreibt: true },
     { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(s), schreibt: true },
   ]);
+  menueKnopf = mehr.querySelector('.an-menue-knopf');
   mehr.setAttribute('data-schreibt', ''); // nur schreibende Punkte darin
 
-  return el('li', { klasse: `an-eintrag an-eintrag--zeile${s.aktiv ? '' : ' ist-pausiert'}`, 'data-id': s.id }, [
-    el('div', { klasse: 'an-eintrag-info' }, [
-      el('div', { klasse: 'an-eintrag-kopf' }, [
-        el('span', { klasse: 'an-name', text: s.name || 'Ohne Namen' }),
-        el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
-      ]),
-      s.kunde ? el('p', { klasse: 'an-kunde', text: s.kunde }) : null,
-      el('p', { klasse: 'k-klein an-meta' }, beschreibung(s)),
+  // Kurz: Kunde, wie oft, nächster Termin (der Modus steht im Bearbeiten-Dialog)
+  const unter = [s.kunde, ...serieZeile(s, datum).slice(0, -1)].filter(Boolean);
+  return el('li', { klasse: `an-eintrag an-zeile an-zeile--symbol${s.aktiv ? '' : ' ist-pausiert'}`, 'data-id': s.id }, [
+    el('span', { klasse: 'an-zeile-symbol', 'aria-hidden': 'true' }, [ikon(s.aktiv ? IKON.serie : IKON.pause)]),
+    el('div', { klasse: 'an-zeile-links' }, [
+      el('span', { klasse: 'an-name', text: s.name || 'Ohne Namen' }),
+      // Teile einzeln, damit „nächste am“ und das Datum auf dem Handy zusammen umbrechen
+      el('p', { klasse: 'k-klein an-meta' }, metaTeile(unter)),
       verlauf(s),
       s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Letztes Mal nicht geklappt: ${s.letzterFehler}` })]) : null,
     ]),
-    el('div', { klasse: 'an-eintrag-aktionen' }, [haupt, mehr]),
+    el('div', { klasse: 'an-zeile-rechts' }, [
+      el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : 'Pausiert' }),
+    ]),
+    mehr,
   ]);
 }
 

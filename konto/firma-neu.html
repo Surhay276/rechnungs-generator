@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Neue Firma · Saldwell</title>
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <link rel="stylesheet" href="/konto/css/firma-neu.css">
+  <script type="module" src="/konto/js/ikonen.js"></script>
+  <script type="module" src="/konto/js/firma-neu.js"></script>
+</head>
+<body class="k-seite fn-seite">
+  <!-- Vollbild-Formular: oben Zurück und Schließen, keine Navigation -->
+  <header class="k-kopf fn-kopf">
+    <a class="fn-rund" id="zurueck" href="/konto/" aria-label="Zurück"><span class="k-ikon-platz" data-ikon="arrow-left"></span></a>
+    <a class="k-marke fn-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
+    </a>
+    <a class="fn-rund" id="schliessen" href="/konto/" aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></a>
+  </header>
+
+  <main class="fn-haupt" id="inhalt">
+    <form class="fn-form" id="form" novalidate>
+      <div class="fn-inhalt">
+        <span class="fn-symbol" aria-hidden="true"><span class="k-ikon-platz" data-ikon="building"></span></span>
+        <h1 class="fn-titel" id="titel">Neue Firma</h1>
+        <p class="fn-unter">Mit eigenen Rechnungen, Kunden und Einstellungen.</p>
+
+        <div class="k-feld">
+          <label class="k-label" for="name">Name der Firma</label>
+          <input class="k-eingabe" id="name" name="name" type="text" maxlength="200" autocomplete="organization" required placeholder="z. B. Muster GmbH" aria-describedby="name-fehler">
+          <p class="k-feld-hinweis ist-fehler fn-fehler" id="name-fehler" role="alert" hidden></p>
+        </div>
+
+        <div class="fn-plan" id="plan" role="status" hidden>
+          <span class="k-ikon-platz fn-plan-symbol" data-ikon="info"></span>
+          <p class="fn-plan-text"><span id="plan-text">Mehrere Firmen gibt es mit Saldwell Pro.</span> <a class="k-link" id="plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Pro ansehen</a></p>
+        </div>
+      </div>
+
+      <div class="fn-leiste">
+        <button type="submit" class="k-knopf fn-knopf" id="anlegen">Firma anlegen</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="k-fuss fn-fuss">
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

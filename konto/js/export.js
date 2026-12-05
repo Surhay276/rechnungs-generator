@@ -11,6 +11,7 @@ import {
 import { tippsAktivieren } from './rechnungen-tipp.js';
 
 import { zaehleHoch, einblendenFolge } from './bewegung.js';
+import { ikon } from './ikonen.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
@@ -124,7 +125,7 @@ async function ladeVorschau() {
     // Beträge zählen weich auf den neuen Wert (bei reduzierter Bewegung sofort)
     zaehleHoch($('v-brutto'), v.brutto, geld);
     $('warnungen').replaceChildren(...v.warnungen.map((w) => el('li', { klasse: 'x-warnung' }, [
-      el('span', { klasse: 'x-warnung-punkt', 'aria-hidden': 'true' }),
+      ikon('info', 'k-ikon x-warnung-zeichen'),
       el('span', { text: w }),
     ])));
     $('warnungen').hidden = v.warnungen.length === 0;
@@ -303,7 +304,8 @@ async function ladeExporte() {
         el('span', { klasse: 'r-verlauf-was', text: x.von && x.bis ? `${datumText(x.von)} bis ${datumText(x.bis)}` : 'Export' }),
         el('span', { klasse: 'k-klein', text: [`${x.anzahl} ${x.anzahl === 1 ? 'Rechnung' : 'Rechnungen'}`, zeitText(x.zeit) ? `am ${zeitText(x.zeit).slice(0, 10)}` : '', x.wer].filter(Boolean).join(' · ') }),
       ]),
-      x.von && x.bis ? el('a', { klasse: 'r-mini-knopf r-mini-link', href: PFADE.export(x.von, x.bis), download: true, text: 'Erneut laden', 'aria-label': `Export ${datumText(x.von)} bis ${datumText(x.bis)} erneut laden` }) : null,
+      // Erneut laden als ruhiger Symbol-Knopf (Beschriftung für Screenreader und als Tooltip)
+      x.von && x.bis ? el('a', { klasse: 'x-erneut', href: PFADE.export(x.von, x.bis), download: true, title: 'Erneut laden', 'aria-label': `Export ${datumText(x.von)} bis ${datumText(x.bis)} erneut laden` }, [ikon('download')]) : null,
     ])));
     einblendenFolge($('exporte'));
   } catch (err) {

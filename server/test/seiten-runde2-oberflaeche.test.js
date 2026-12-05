@@ -28,7 +28,7 @@ test('Konto-Seiten der Runde 2: Skelett statt Ladetext, Fehlerbereich als Contai
 test('Leerzustände von Übersicht und Kunden nach dem Muster .k-leer', () => {
   for (const [s, id, titel] of [['index', 'rechnungen-leer', 'Noch keine Rechnung'], ['kunden', 'leer', 'Noch kein Kunde']]) {
     const h = lies('konto', `${s}.html`);
-    assert.match(h, new RegExp(`<div class="k-leer[^"]*" id="${id}" hidden>\\s*<span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon"`), s);
+    assert.match(h, new RegExp(`<div class="k-leer[^"]*" id="${id}" hidden>\\s*<span class="k-leer-zeichen" aria-hidden="true"><(svg class="k-ikon"|span class="k-ikon-platz" data-ikon="[a-z-]+")`), s);
     assert.match(h, new RegExp(`class="k-leer-titel">${titel}<`), s);
   }
 });

@@ -9,7 +9,7 @@ import {
 } from './angebote-felder.js';
 import {
   $, el, ikon, IKON, datum, istAbgemeldet, zurAnmeldung, menue, frage, meldung, zeigeFehlerMeldung, planBlock,
-  oeffneDialog, mitLadekreis,
+  oeffneDialog, mitLadekreis, metaTeile,
 } from './angebote-ui.js';
 import { einblendenFolge } from './bewegung.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
@@ -23,54 +23,48 @@ let angebote = [];
 // ---------- Liste ----------
 function chip(a) {
   const { schluessel, text } = angebotAnzeige(a, heuteBerlin());
-  return el('span', { klasse: `k-chip k-chip--${schluessel}`, text });
+  // In der Zeile kurz, damit der Chip neben dem Betrag Platz hat; der volle Text steht im title
+  const kurz = schluessel === 'umgewandelt' ? 'Abgerechnet' : text;
+  return el('span', { klasse: `k-chip k-chip--${schluessel}`, text: kurz, title: kurz === text ? null : text });
 }
 
 function eintrag(a) {
   const ak = angebotAktionen(a, heuteBerlin());
   const nummer = a.nummer || 'Ohne Nummer';
   const betrag = a.bruttoCent == null ? '' : centZuText(a.bruttoCent, a.waehrung);
-  // Teile einzeln, damit „gültig bis“ und das Datum auf dem Handy zusammen umbrechen
-  const metaTeile = [nummer, a.datum ? `vom ${datum(a.datum)}` : '', a.gueltigBis ? `gültig bis ${datum(a.gueltigBis)}` : ''].filter(Boolean);
-  const meta = metaTeile.flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
+  // Unterzeile kurz: Nummer und ein Datum (offen: gültig bis, sonst vom)
+  const offen = a.gueltigBis && ['entwurf', 'gesendet', 'angenommen'].includes(a.status);
+  const wann = offen ? `gültig bis ${datum(a.gueltigBis)}` : (a.datum ? `vom ${datum(a.datum)}` : '');
+  const meta = metaTeile([nummer, wann]);
 
-  const knopf = {
-    rechnungOeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorRechnung(a.rechnungId), 'data-schreibt': true }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung öffnen' })]),
-    oeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorAngebot(a.id), 'aria-label': `${nummer} bearbeiten`, 'data-schreibt': true }, [ikon(IKON.editor), el('span', { text: 'Bearbeiten' })]),
-    senden: (haupt) => {
-      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} senden`, 'data-schreibt': true }, [ikon(IKON.senden), el('span', { text: 'Senden' })]);
-      k.addEventListener('click', () => oeffneVersand(a));
-      return k;
-    },
-    umwandeln: (haupt) => {
-      const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} zur Rechnung machen`, 'data-schreibt': true }, [ikon(IKON.pfeil), el('span', { text: 'Zur Rechnung machen' })]);
-      k.addEventListener('click', () => umwandeln(a, k));
-      return k;
-    },
+  // Alle Aktionen im Menü „…“, der nächste Schritt steht oben
+  const punkt = {
+    rechnungOeffnen: () => ({ text: 'Rechnung öffnen', ikon: IKON.rechnung, href: ROUTEN.editorRechnung(a.rechnungId) }),
+    oeffnen: () => ({ text: 'Bearbeiten', ikon: IKON.editor, href: ROUTEN.editorAngebot(a.id), schreibt: true }),
+    senden: () => ({ text: 'Senden', ikon: IKON.senden, aktion: () => oeffneVersand(a), schreibt: true }),
+    umwandeln: () => ({ text: 'Zur Rechnung machen', ikon: IKON.pfeil, aktion: () => umwandeln(a, null), schreibt: true }),
   };
-  // Ein Knopf je Zeile: der nächste Schritt (Senden, zur Rechnung machen), sonst Bearbeiten; der Rest im Menü.
-  // Farbig nur, wenn der Schritt klar ist (angenommen: zur Rechnung machen).
   const naechster = ak.sichtbar.find((name) => name !== 'oeffnen') ?? ak.sichtbar[0];
-  const knoepfe = naechster ? [knopf[naechster](a.status === 'angenommen' && naechster === 'umwandeln')] : [];
-  const imMenue = (name) => ak[name] && name !== naechster;
-  const mehr = menue(`Mehr zu ${nummer}`, [
-    imMenue('oeffnen') ? { text: 'Bearbeiten', ikon: IKON.editor, href: ROUTEN.editorAngebot(a.id), schreibt: true } : null,
-    imMenue('senden') ? { text: 'Senden', ikon: IKON.senden, aktion: () => oeffneVersand(a), schreibt: true } : null,
-    imMenue('umwandeln') ? { text: 'Zur Rechnung machen', ikon: IKON.pfeil, aktion: () => umwandeln(a, null), schreibt: true } : null,
+  const reihenfolge = [naechster, 'oeffnen', 'senden', 'umwandeln'].filter((name, i, alle) => name && alle.indexOf(name) === i);
+  const mehr = menue(`Aktionen für ${nummer}`, [
+    ...reihenfolge.filter((name) => ak[name]).map((name) => punkt[name]()),
     { text: 'PDF herunterladen', ikon: IKON.pdf, href: ROUTEN.angebotPdf(a.id), download: true },
     ak.angenommen ? { text: 'Als angenommen markieren', ikon: IKON.haken, aktion: () => setzeStatus(a, 'angenommen'), schreibt: true } : null,
     ak.abgelehnt ? { text: 'Als abgelehnt markieren', ikon: IKON.x, aktion: () => setzeStatus(a, 'abgelehnt'), schreibt: true } : null,
     ak.loeschen ? { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(a), schreibt: true } : null,
   ]);
 
-  return el('li', { klasse: 'an-eintrag an-eintrag--zeile', 'data-id': a.id }, [
-    el('div', { klasse: 'an-eintrag-info' }, [
-      // Wie bei Rechnungen: Kunde als Titel, darunter Nummer und Daten, dann der Status
-      el('div', { klasse: 'an-eintrag-kopf' }, [el('span', { klasse: 'an-name', text: a.kunde || 'Noch kein Kunde' }), chip(a)]),
+  // Wie bei Rechnungen: links Kunde mit Nummer, rechts Betrag mit Status, dann das Menü
+  return el('li', { klasse: 'an-eintrag an-zeile', 'data-id': a.id }, [
+    el('div', { klasse: 'an-zeile-links' }, [
+      el('span', { klasse: 'an-name', text: a.kunde || 'Noch kein Kunde' }),
       meta.length ? el('p', { klasse: 'k-klein an-meta' }, meta) : null,
     ]),
-    el('span', { klasse: 'an-betrag', text: betrag }),
-    el('div', { klasse: 'an-eintrag-aktionen' }, [...knoepfe, mehr]),
+    el('div', { klasse: 'an-zeile-rechts' }, [
+      el('span', { klasse: 'an-betrag', text: betrag }),
+      chip(a),
+    ]),
+    mehr,
   ]);
 }
 
@@ -83,7 +77,7 @@ function zeige() {
   $('liste').replaceChildren(...angebote.map(eintrag));
   const zus = angebotZusammenfassung(angebote, heuteBerlin());
   // Teile einzeln, damit „1 abgelaufen“ auf dem Handy nicht auseinanderbricht
-  if (zus) $('zusammenfassung').replaceChildren(...zus.split(' · ').flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean));
+  if (zus) $('zusammenfassung').replaceChildren(...metaTeile(zus.split(' · ')));
 }
 
 async function lade() {

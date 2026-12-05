@@ -10,8 +10,7 @@
 /* ---------- Kopf mit Summen ---------- */
 /* „Neue Rechnung“ steht schon in der Navigation (Seitenleiste ab 900 px, darunter der runde Knopf): hier nicht doppelt */
 .k-seite--nav .r-neu { display: none; }
-.r-kopf-karte { gap: 24px; }
-.r-kopfzeile { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
+.r-kopfzeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .r-neu { flex: none; }
 .r-summen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .r-summe { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface-2); }
@@ -19,6 +18,15 @@
 .r-summe dd { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); overflow-wrap: anywhere; }
 .r-summen.hat-ueberfaellige .r-summe--ueberfaellig dd { color: var(--error-text); }
 .r-summen:not(.hat-ueberfaellige) .r-summe--ueberfaellig dd { color: var(--text-3); }
+
+/* Rechnungen-Kopf: Titel und zwei kleine Kennzahlen in einer Zeile (keine Kacheln).
+   .r-summe/.r-filter selbst nutzt auch export.html als Kachel bzw. Segmente: darum hier nur eingeschränkt. */
+.r-kopf { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 0; }
+.r-kopf .r-summen { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.r-kopf .r-summe { flex-direction: column; gap: 0; padding: 0; border-radius: 0; background: none; }
+.r-kopf .r-summe dt { font-size: 13px; font-weight: 500; color: var(--text-3); }
+.r-kopf .r-summe dd { font-size: 20px; font-weight: 650; letter-spacing: -.015em; }
+.r-kopf .r-summe + .r-summe { padding-left: 28px; border-left: 1px solid var(--border); }
 
 /* ---------- Filter und Suche ---------- */
 .r-werkzeuge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -39,59 +47,86 @@
 .r-filter-zahl { font-size: 12px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .r-filter-zahl:empty { display: none; }
 
-.r-suche { position: relative; flex: 0 1 260px; min-width: 0; }
-.r-suche .k-ikon { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
-.r-suche .k-eingabe { min-height: 38px; padding: 6px 12px 6px 34px; font-size: 15px; }
-.r-suche .k-eingabe::-webkit-search-cancel-button { cursor: pointer; }
+/* Rechnungsliste: Chip-Leiste (Pillen) statt Segmentfeld, eine Zeile, am Handy seitlich scrollbar */
+.r-werkzeuge .r-filter {
+  order: -1; display: flex; flex-wrap: nowrap; gap: 8px; padding: 0; border-radius: 0; background: none; min-inline-size: 0; max-width: 100%;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 4px;
+}
+.r-werkzeuge .r-filter::-webkit-scrollbar { display: none; }
+.r-werkzeuge .r-filter label { flex: none; }
+.r-werkzeuge .r-filter label > span {
+  min-height: 36px; padding: 0 14px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text-2); background: var(--surface);
+}
+.r-werkzeuge .r-filter label:hover > span { background: var(--surface-2); }
+.r-werkzeuge .r-filter input:checked + span { background: var(--text); color: var(--surface); box-shadow: none; }
+.r-werkzeuge .r-filter input:checked + span .r-filter-zahl { color: inherit; opacity: .7; }
+.r-werkzeuge .r-filter input:focus-visible + span { box-shadow: var(--ring); }
 
+.r-suche { position: relative; flex: 0 1 280px; min-width: 0; }
+.r-suche .k-ikon, .r-suche .k-ikon-platz { position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--text-3); pointer-events: none; }
+.r-suche .k-eingabe { min-height: 38px; padding: 6px 12px 6px 38px; font-size: 15px; }
+.r-suche .k-eingabe::-webkit-search-cancel-button { cursor: pointer; }
 
 /* Ruhiger Plan-Hinweis: nur Text und Link */
 .r-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; color: var(--text-2); }
 .r-plan p { margin: 0; }
 
-/* ---------- Tabelle ---------- */
+/* ---------- Liste ---------- */
 /* Die Liste richtet sich nach ihrer eigenen Breite (nicht nach dem Fenster): mit der Seitenleiste ab 900 px
    ist sie deutlich schmaler als das Fenster. Darum Container-Abfragen statt Media-Abfragen. */
 .r-liste-karte { container: r-liste / inline-size; }
 .r-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
 .r-tabelle th { padding: 0 10px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
-.r-tabelle td { padding: 14px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: top; }
+.r-tabelle td { padding: 12px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
 .r-tabelle th:first-child, .r-tabelle td:first-child { padding-left: 0; }
 .r-tabelle th:last-child, .r-tabelle td:last-child { padding-right: 0; }
-.r-tabelle tbody tr:last-child td { border-bottom: 0; padding-bottom: 4px; }
+.r-tabelle tbody tr:last-child td { border-bottom: 0; }
+/* Die ganze Zeile ist Tipp-Bereich (öffnet den Verlauf); Knöpfe und Menü darin behalten ihre eigene Aktion */
+.r-tabelle tbody tr { cursor: pointer; transition: background-color .15s; }
+@media (hover: hover) {
+  .r-tabelle tbody tr:hover { background: var(--surface-2); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .r-tabelle tbody tr { animation: k-einblenden .22s var(--ease) both; }
 }
 
-.r-rechnung { display: table-cell; min-width: 0; }
-.r-kunde { display: block; color: var(--text); font-weight: 550; overflow-wrap: break-word; }
-.r-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 13px; color: var(--text-3); }
-.r-nummer { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.r-meta-faellig { display: none; font-variant-numeric: tabular-nums; }
+.r-rechnung { min-width: 0; }
+.r-zeile-knopf {
+  display: block; max-width: 100%; padding: 0; margin: 0; border: 0; border-radius: 4px; background: none;
+  font: inherit; text-align: left; color: inherit; cursor: pointer;
+}
+.r-zeile-knopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.r-kunde { display: block; color: var(--text); font-size: 15px; font-weight: 550; overflow-wrap: anywhere; }
+.r-meta { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.r-nummer { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.r-meta-faellig { display: none; white-space: nowrap; }
+tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .r-faellig { color: var(--error-text); }
+.r-zusatz { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); }
 .r-faellig { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .r-betrag-zelle { white-space: nowrap; }
-.r-betrag-haupt { display: block; color: var(--text); font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.r-betrag-rest { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.r-status { min-width: 150px; }
-.r-zusatz { display: block; margin-top: 4px; font-size: 13px; color: var(--text-3); }
+.r-betrag-haupt { display: block; color: var(--text); font-size: 15px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.r-status { white-space: nowrap; }
+.r-status .k-chip { font-size: 12px; min-height: 22px; }
 
 /* Status-Chip: Baustein .k-chip in konto.css */
 
 /* ---------- Aktionen ---------- */
-.r-aktionen-zelle { width: 1%; white-space: nowrap; }
-.r-aktionen { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
-.r-schnell .k-ikon { width: 15px; height: 15px; }
+.r-aktionen-zelle { width: 1%; white-space: nowrap; cursor: default; }
+.r-aktionen { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .r-menue-huelle { position: relative; }
-.r-mehr {
-  display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
-  border: 1px solid transparent; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
-  transition: background-color .15s, color .15s, border-color .15s;
+.r-mehr, .r-schnell {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
+  transition: background-color .15s, color .15s;
 }
-.r-mehr .k-ikon { width: 20px; height: 20px; stroke-width: 3; }
-.r-mehr:hover, .r-mehr[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
+.r-mehr .k-ikon, .r-schnell .k-ikon { width: 18px; height: 18px; }
+.r-mehr:hover, .r-mehr[aria-expanded="true"], .r-schnell:hover { background: var(--surface-3, var(--border)); color: var(--text); }
+.r-schnell { color: var(--primary); }
+.r-mehr:focus-visible, .r-schnell:focus-visible { outline: none; box-shadow: var(--ring); }
 .r-menue {
-  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px; padding: 6px;
-  display: flex; flex-direction: column;
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 228px; padding: 6px;
+  display: flex; flex-direction: column; cursor: default;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
 }
 .r-menue.nach-oben { top: auto; bottom: calc(100% + 6px); }
@@ -100,10 +135,12 @@
 }
 @keyframes r-menue-auf { from { opacity: 0; scale: .97; } }
 .r-menue-punkt {
-  display: block; width: 100%; min-height: 38px; padding: 8px 10px; border: 0; border-radius: var(--radius-sm);
-  background: none; color: var(--text-2); font-size: 14px; text-align: left; cursor: pointer; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 8px 10px; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.r-menue-punkt:hover, .r-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; }
+.r-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); }
+.r-menue-punkt:hover, .r-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); box-shadow: none; outline: none; }
+.r-menue-punkt:hover .k-ikon, .r-menue-punkt:focus-visible .k-ikon { color: var(--text-2); }
 .r-menue-trenner { height: 1px; margin: 4px 2px; background: var(--border); }
 
 /* ---------- Info-Knopf und Sprechblase (wie in der App) ---------- */
@@ -304,8 +341,7 @@
   /* Info-Knopf: Feld 44 × 44 px, sichtbar bleibt das kleine i; negative Ränder halten die Zeile ruhig */
   .r-info { width: 44px; height: 44px; margin: -12px -12px -12px -8px; }
   .r-info::after { display: none; }
-  .r-schnell { min-height: 44px; }
-  .r-mehr { width: 44px; height: 44px; border-color: var(--border-strong); }
+  .r-mehr, .r-schnell { width: 44px; height: 44px; }
   .r-filter label > span { min-height: 44px; }
   .r-suche .k-eingabe { min-height: 44px; font-size: 16px; }
   .r-menue-punkt { min-height: 44px; font-size: 15px; }
@@ -318,48 +354,40 @@
   .r-schalter:checked::after { translate: 20px 0; }
 }
 
-/* ---------- Mittlere Breite der Liste ---------- */
-@container r-liste (max-width: 799px) {
-  .r-schnell span { display: none; }
-  .r-schnell { width: max(34px, var(--tap)); padding: 0; }
-  .r-status { min-width: 0; }
-}
-
-/* ---------- Schmale Liste: Rechnungen als Karten (fünf Spalten brauchen etwa 720 px Innenbreite;
-   mit Seitenleiste also bis etwa 1040 px Fensterbreite, ohne Seitenleiste bis etwa 830 px) ---------- */
+/* ---------- Schmale Liste (bis etwa 720 px Innenbreite): Zeile wie in Qonto ----------
+   links Kunde, darunter Nummer · Fälligkeit | rechts Betrag, darunter Status | ganz rechts Senden und Menü */
 @container r-liste (max-width: 719px) {
   .r-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .r-tabelle, .r-tabelle tbody { display: block; width: 100%; }
   .r-tabelle tr {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px;
-    padding: 16px 0; border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 8px; row-gap: 4px;
+    margin: 0 -8px; padding: 12px 8px; border-bottom: 1px solid var(--border); border-radius: var(--radius-md);
   }
-  .r-tabelle tbody tr:first-child { padding-top: 4px; }
-  .r-tabelle tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  .r-tabelle tbody tr:last-child { border-bottom: 0; }
   .r-tabelle td, .r-tabelle td:first-child, .r-tabelle td:last-child, .r-tabelle tbody tr:last-child td { display: block; padding: 0; border: 0; }
-  /* Oben Kunde, Nummer und Fälligkeit | Betrag, darunter der Status, unten rechts Hauptaktion und Menü */
-  .r-rechnung { grid-column: 1; grid-row: 1; }
-  .r-betrag-zelle { grid-column: 2; grid-row: 1; }
+  .r-rechnung { grid-column: 1; grid-row: 1 / span 2; }
+  .r-betrag-zelle { grid-column: 2; grid-row: 1; align-self: end; }
+  .r-status { grid-column: 2; grid-row: 2; align-self: start; text-align: right; }
+  .r-aktionen-zelle { grid-column: 3; grid-row: 1 / span 2; width: auto; margin-right: -8px; }
+  .r-aktionen { gap: 0; }
   .r-meta-faellig { display: inline; }
+  /* Trenner hängt an der Nummer: bricht die Zeile um, steht der Punkt nie vorn */
+  .r-nummer:has(+ .r-meta-faellig)::after { content: "\00a0·"; }
   .r-faellig { display: none !important; }
-  .r-status { grid-column: 1 / -1; grid-row: 2; align-self: center; display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
-  .r-status .r-etikett { margin-left: 0; }
-  .r-status .r-zusatz { display: inline; margin: 0; }
-  .r-aktionen-zelle { grid-column: 1 / -1; grid-row: 3; width: auto; }
-  /* Ohne Hauptaktion (bezahlt, storniert, Steuerberater) steht nur das Menü rechts neben dem Status */
-  .r-tabelle tr:not(:has(.r-schnell)) .r-status, [data-rolle="accountant"] .r-tabelle tr .r-status { grid-column: 1; }
-  .r-tabelle tr:not(:has(.r-schnell)) .r-aktionen-zelle, [data-rolle="accountant"] .r-tabelle tr .r-aktionen-zelle { grid-column: 2; grid-row: 2; }
-  .r-schnell span { display: inline; }
-  .r-schnell { width: auto; padding: 4px 14px; }
 }
 
 @media (max-width: 640px) {
   .r-email { display: none; }
-  .r-werkzeuge { flex-direction: column; align-items: stretch; }
+  .r-werkzeuge { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .r-filter { display: grid; grid-template-columns: repeat(4, auto); justify-content: stretch; }
   .r-filter label > span { justify-content: center; width: 100%; padding: 0 6px; }
+  .r-werkzeuge .r-filter { display: flex; max-width: none; margin: 0 -20px; padding: 0 20px; }
+  .r-werkzeuge .r-filter label > span { width: auto; padding: 0 14px; }
   .r-suche { flex: none; }
   .r-summe dd { font-size: 19px; }
+  .r-kopf .r-summe dd { font-size: 18px; }
+  .r-kopf .r-summen { gap: 8px 20px; }
+  .r-kopf .r-summe + .r-summe { padding-left: 20px; }
   .r-er-felder { grid-template-columns: 1fr; gap: 14px; }
 
   /* Dialoge: als Blatt von unten, Knöpfe fest unten und gleich breit */
@@ -393,14 +421,11 @@
   .r-summe dd { font-size: 17px; }
   .r-neu { width: 100%; }
   .r-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .r-tabelle tr { grid-template-columns: minmax(0, 1fr); }
-  .r-rechnung, .r-betrag-zelle, .r-status, .r-faellig, .r-aktionen-zelle { grid-column: 1 !important; grid-row: auto !important; }
-  .r-betrag-zelle { text-align: left !important; }
-  .r-betrag-haupt, .r-betrag-rest { display: inline; margin-right: 8px; }
-  .r-aktionen { justify-content: flex-start; }
-  /* Menü über die ganze Kartenbreite, damit es nicht links aus dem Bild ragt */
-  .r-aktionen-zelle { position: relative; }
-  .r-menue-huelle { position: static; }
+  .r-werkzeuge .r-filter { display: flex; }
+  .r-kopf .r-summe + .r-summe { padding-left: 0; border-left: 0; }
+  /* Menü über die ganze Zeilenbreite, damit es nicht links aus dem Bild ragt */
+  .r-tabelle tr { position: relative; }
+  .r-menue-huelle, .r-aktionen-zelle { position: static; }
   .r-menue { left: 0; right: 0; min-width: 0; }
   .r-menue-punkt { white-space: normal; }
   .r-zahl-eingabe { flex-wrap: wrap; }
@@ -486,6 +511,14 @@
 }
 
 /* Erinnerungen und Mahnungen: nur der Stand, eingestellt wird unter Einstellungen */
-.r-auto-karte { padding-top: 16px; padding-bottom: 16px; }
-.r-auto-zeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.r-auto-karte { padding-top: 14px; padding-bottom: 14px; }
+.r-auto-zeile { display: flex; align-items: center; gap: 12px; }
+.r-auto-zeile .r-schalter-text { flex: 1 1 auto; cursor: default; }
 .r-auto-zeile .r-schalter-titel { margin: 0; }
+.r-auto-zeichen {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--surface-2); color: var(--text-2);
+}
+.r-auto-zeichen .k-ikon { width: 18px; height: 18px; }
+.r-auto-link { flex: none; gap: 2px; padding-right: 6px; }
+.r-auto-link .k-ikon { width: 16px; height: 16px; }

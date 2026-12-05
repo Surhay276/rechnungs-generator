@@ -3,7 +3,8 @@
 // Tastatur: beim Fokussieren, Esc schließt. Der Text steht im Attribut data-tip des Knopfs.
 // Ausgabe nur über textContent.
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { ikon } from './ikonen.js';
+
 const DAUER = 8000;
 const mitPopover = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
 let blase = null;
@@ -22,16 +23,7 @@ export function infoKnopf(thema, tipp) {
 }
 
 export function infoSymbol() {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'k-ikon');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const kreis = document.createElementNS(SVG_NS, 'circle');
-  kreis.setAttribute('cx', '12'); kreis.setAttribute('cy', '12'); kreis.setAttribute('r', '10');
-  const pfad = document.createElementNS(SVG_NS, 'path');
-  pfad.setAttribute('d', 'M12 16v-4M12 8h.01');
-  svg.append(kreis, pfad);
-  return svg;
+  return ikon('info');
 }
 
 function element() {

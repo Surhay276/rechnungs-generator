@@ -1,15 +1,17 @@
 // Firmenwahl im Kopf jeder angemeldeten Konto-Seite: hängt sich selbst in .k-kopf-aktionen ein.
 // Zeigt die aktive Firma, bei Bedarf ein Menü zum Wechseln (PUT /api/firmen/aktiv, danach neu laden)
-// und „Firma anlegen“ (POST /api/firmen). Setzt <html data-rolle="owner|member|accountant">:
+// und einen Link „Firma anlegen“ auf die Vollbild-Seite /konto/firma-neu.html (POST /api/firmen dort).
+// Setzt <html data-rolle="owner|member|accountant">:
 // konto.css blendet für accountant alle Elemente mit data-schreibt aus.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
+import { ikon } from './ikonen.js';
 import {
-  PFADE, mapFirmen, rollenName, firmaKoerper, firmaWechselKoerper, firmaFehlerText, fehlerArt, fehlerText, upgradeUrl,
+  PFADE, mapFirmen, rollenName, firmaWechselKoerper, fehlerArt, fehlerText,
 } from './team-logik.js';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const CSS = '/konto/css/firmenwahl.css';
+const NEU_SEITE = '/konto/firma-neu.html';
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -22,23 +24,6 @@ function el(tag, eigenschaften = {}, kinder = []) {
   for (const kind of kinder) if (kind != null) e.append(kind);
   return e;
 }
-
-function ikon(pfade, klasse = 'k-ikon') {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', klasse);
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
-}
-const IKON_FIRMA = ['M3 21h18', 'M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16', 'M16 9h3a2 2 0 0 1 2 2v10', 'M9 7h3M9 11h3M9 15h3'];
-const IKON_PFEIL = ['m6 9 6 6 6-6'];
-const IKON_HAKEN = ['M20 6 9 17l-5-5'];
-const IKON_PLUS = ['M12 5v14M5 12h14'];
 
 /** Lädt firmenwahl.css einmal nach (wartet höchstens kurz, damit der Kopf nicht ungestylt aufblitzt). */
 function ladeStil() {
@@ -107,76 +92,9 @@ async function wechsle(firma, punkt) {
   }
 }
 
-// ---------- Dialog „Firma anlegen“ ----------
-let dialog = null;
-
-function baueDialog() {
-  const eingabe = el('input', { klasse: 'k-eingabe', id: 'fw-name', type: 'text', maxlength: '200', autocomplete: 'organization', required: true });
-  const fehler = el('p', { klasse: 'k-fw-fehler', id: 'fw-fehler', role: 'alert', hidden: true });
-  const planLink = el('a', { klasse: 'k-link', href: 'https://saldwell.de/preise/', target: '_blank', rel: 'noopener', text: 'Pro ansehen' });
-  const plan = el('p', { klasse: 'k-fw-plan', hidden: true }, [el('span', { text: 'Mehrere Firmen gibt es mit Saldwell Pro.' }), ' ', planLink]);
-  const abbrechen = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit', text: 'Abbrechen' });
-  const anlegen = el('button', { type: 'submit', klasse: 'k-knopf', text: 'Anlegen' });
-  const form = el('form', { klasse: 'k-fw-form', novalidate: true }, [
-    el('div', { klasse: 'k-kartenkopf' }, [
-      el('h2', { klasse: 'k-fw-titel', id: 'fw-titel', text: 'Firma anlegen' }),
-      el('p', { klasse: 'k-klein', text: 'Mit eigenen Rechnungen und Kunden.' }),
-    ]),
-    el('div', { klasse: 'k-feld' }, [el('label', { klasse: 'k-label', for: 'fw-name', text: 'Name der Firma' }), eingabe]),
-    plan,
-    fehler,
-    el('div', { klasse: 'k-fw-fuss' }, [abbrechen, anlegen]),
-  ]);
-  const dlg = el('dialog', { klasse: 'k-fw-dialog', 'aria-labelledby': 'fw-titel' }, [form]);
-  abbrechen.addEventListener('click', () => dlg.close());
-  eingabe.addEventListener('input', () => { eingabe.removeAttribute('aria-invalid'); fehler.hidden = true; });
-  let aussen = false;
-  dlg.addEventListener('pointerdown', (e) => { aussen = e.target === dlg; });
-  dlg.addEventListener('click', (e) => { if (aussen && e.target === dlg) dlg.close(); aussen = false; });
-  dlg.addEventListener('close', () => teile?.knopf.focus());
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const name = eingabe.value.trim();
-    fehler.hidden = true;
-    plan.hidden = true;
-    if (!name) {
-      eingabe.setAttribute('aria-invalid', 'true');
-      fehler.textContent = 'Bitte gib einen Namen ein.';
-      fehler.hidden = false;
-      eingabe.focus();
-      return;
-    }
-    anlegen.disabled = true;
-    anlegen.setAttribute('aria-busy', 'true');
-    try {
-      await api('POST', PFADE.firmen, firmaKoerper(name));
-      location.reload();
-      return;
-    } catch (err) {
-      if (fehlerArt(err) === 'plan') {
-        planLink.href = upgradeUrl(err.daten);
-        plan.hidden = false;
-      } else {
-        fehler.textContent = firmaFehlerText(err);
-        fehler.hidden = false;
-      }
-    }
-    anlegen.disabled = false;
-    anlegen.removeAttribute('aria-busy');
-  });
-  document.body.append(dlg);
-  return { dlg, form, eingabe, fehler, plan };
-}
-
-function oeffneAnlegen() {
-  schliesse();
-  dialog ??= baueDialog();
-  dialog.form.reset();
-  dialog.fehler.hidden = true;
-  dialog.plan.hidden = true;
-  dialog.eingabe.removeAttribute('aria-invalid');
-  dialog.dlg.showModal();
-  dialog.eingabe.focus();
+/** Adresse der Vollbild-Seite „Neue Firma“ mit Rücksprung auf die aktuelle Seite. */
+function neuAdresse() {
+  return `${NEU_SEITE}?zurueck=${encodeURIComponent(location.pathname + location.search)}`;
 }
 
 // ---------- Aufbau ----------
@@ -187,10 +105,10 @@ function baue(wurzel, { aktiv, firmen }) {
     type: 'button', klasse: 'k-fw-knopf', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
     'aria-label': aktiv ? `Firma: ${name}${aktiv.rolle === 'accountant' ? ', nur lesen' : ''}. Firma wechseln oder anlegen` : 'Firma wählen oder anlegen',
   }, [
-    ikon(IKON_FIRMA, 'k-ikon k-fw-symbol'),
+    ikon('building', 'k-ikon k-fw-symbol'),
     el('span', { klasse: 'k-fw-name', text: name }),
     aktiv?.rolle === 'accountant' ? el('span', { klasse: 'k-fw-lesen', text: 'Nur lesen' }) : null,
-    ikon(IKON_PFEIL, 'k-ikon k-fw-pfeil'),
+    ikon('chevron-down', 'k-ikon k-fw-pfeil'),
   ]);
   knopf.title = name;
 
@@ -207,16 +125,16 @@ function baue(wurzel, { aktiv, firmen }) {
         el('span', { klasse: 'k-fw-punkt-name', text: f.name }),
         el('span', { klasse: 'k-fw-punkt-rolle', text: rollenName(f.rolle) }),
       ]),
-      ist ? ikon(IKON_HAKEN, 'k-ikon k-fw-haken') : null,
+      ist ? ikon('check', 'k-ikon k-fw-haken') : null,
     ]);
     punkt.addEventListener('click', () => { if (ist) schliesse({ fokus: true }); else wechsle(f, punkt); });
     menue.append(punkt);
   }
   if (firmen.length) menue.append(el('div', { klasse: 'k-fw-trenner', role: 'separator' }));
-  const anlegen = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: 'k-fw-punkt k-fw-punkt--neu' }, [
-    ikon(IKON_PLUS), el('span', { text: 'Firma anlegen' }),
+  // „Firma anlegen“ öffnet die Vollbild-Seite (kein Pop-up), danach geht es hierher zurück
+  const anlegen = el('a', { role: 'menuitem', tabindex: '-1', klasse: 'k-fw-punkt k-fw-punkt--neu', href: neuAdresse() }, [
+    ikon('plus'), el('span', { text: 'Firma anlegen' }),
   ]);
-  anlegen.addEventListener('click', oeffneAnlegen);
   menue.append(anlegen);
   const status = el('p', { klasse: 'k-fw-status', role: 'status', 'aria-live': 'polite' });
   menue.append(status);

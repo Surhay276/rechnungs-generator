@@ -1,13 +1,13 @@
-// Konto-Archiv (konto/archiv.html): Prüfstatus, abgeschlossene Rechnungen mit Originalen,
-// Lücken im Nummernkreis, Änderungsprotokoll und Export.
+// Konto-Archiv (konto/archiv.html): Seitenkopf mit Export, Prüfstatus (nur bei Abweichungen sichtbar),
+// abgeschlossene Rechnungen als ruhige Liste mit Download, Lücken im Nummernkreis und Änderungsprotokoll.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { centZuText } from './sync-logik.js';
 import { einblendenFolge, bestaetige } from './bewegung.js';
+import { ikon } from './ikonen.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
-const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -20,22 +20,6 @@ function el(tag, eigenschaften = {}, kinder = []) {
   for (const kind of kinder) if (kind != null) e.append(kind);
   return e;
 }
-
-/** Kleines Symbol aus Pfaden (gleicher Stil wie die Symbole in konto/index.html). */
-function ikon(pfade) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'k-ikon');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
-}
-const IKON_HAKEN = ['M20 6 9 17l-5-5'];
-const IKON_LADEN = ['M12 4v12', 'm7 11 5 5 5-5', 'M5 20h14'];
 
 const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
 const datumFormat = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -95,7 +79,7 @@ function zeigePruefung(p) {
   $('pruefung').hidden = ok;
   const geprueft = zeit(p?.geprueftAm ?? p?.zeit ?? new Date());
   zeile.dataset.zustand = ok ? 'ok' : 'fehler';
-  zeile.querySelector('.a-pruef-zeichen').replaceChildren(ikon(ok ? IKON_HAKEN : ['M12 8v5', 'M12 16.5v.5']));
+  zeile.querySelector('.a-pruef-zeichen').replaceChildren(ikon(ok ? 'check' : 'alert'));
   $('pruef-text').textContent = ok
     ? `Alles unverändert. Zuletzt geprüft: ${geprueft}`
     : `${zahl(alle.length)} ${alle.length === 1 ? 'Abweichung' : 'Abweichungen'} gefunden. Geprüft: ${geprueft}`;
@@ -117,6 +101,58 @@ async function ladePruefung() {
   }
 }
 
+// ---------- Überlaufmenüs (Zeilen und Export im Kopf) ----------
+let offenesMenue = null;
+
+function schliesseMenue({ fokus = false } = {}) {
+  if (!offenesMenue) return;
+  const { knopf, menue } = offenesMenue;
+  menue.hidden = true;
+  knopf.setAttribute('aria-expanded', 'false');
+  offenesMenue = null;
+  if (fokus) knopf.focus();
+}
+
+/** Sichtbare Menüpunkte (am Handy stehen im Export-Menü andere als am großen Bildschirm). */
+const menuePunkte = (menue) => [...menue.querySelectorAll('[role="menuitem"]')].filter((p) => p.offsetParent !== null);
+
+function oeffneMenue(knopf, menue) {
+  if (offenesMenue?.menue === menue) { schliesseMenue(); return; }
+  schliesseMenue();
+  menue.hidden = false;
+  knopf.setAttribute('aria-expanded', 'true');
+  offenesMenue = { knopf, menue };
+  // Nach oben aufklappen, wenn unten kein Platz ist
+  const r = knopf.getBoundingClientRect();
+  menue.classList.toggle('nach-oben', window.innerHeight - r.bottom < menue.offsetHeight + 16 && r.top > menue.offsetHeight + 16);
+  menuePunkte(menue)[0]?.focus();
+}
+
+document.addEventListener('click', (e) => {
+  if (offenesMenue && !offenesMenue.menue.contains(e.target) && !offenesMenue.knopf.contains(e.target)) schliesseMenue();
+});
+
+function menueTasten(e) {
+  const punkte = menuePunkte(e.currentTarget);
+  const i = punkte.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); punkte[(i + 1) % punkte.length]?.focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); punkte[(i - 1 + punkte.length) % punkte.length]?.focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); punkte[0]?.focus(); }
+  else if (e.key === 'End') { e.preventDefault(); punkte[punkte.length - 1]?.focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); schliesseMenue({ fokus: true }); }
+  else if (e.key === 'Tab') schliesseMenue();
+}
+
+/** Knopf und Menü verbinden: Klick, Pfeiltasten, Escape; ein gewählter Punkt schließt das Menü. */
+function menueVerbinden(knopf, menue) {
+  menue.addEventListener('keydown', menueTasten);
+  menue.addEventListener('click', (e) => { if (e.target.closest('[role="menuitem"]')) schliesseMenue(); });
+  knopf.addEventListener('click', () => oeffneMenue(knopf, menue));
+  knopf.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (offenesMenue?.menue !== menue) oeffneMenue(knopf, menue); }
+  });
+}
+
 // ---------- Rechnungen ----------
 const DATEI_NAMEN = { json: 'JSON', pdf: 'PDF', xml: 'XML' };
 
@@ -125,41 +161,67 @@ function feld(r, ...namen) {
   return null;
 }
 
-function dateiLinks(r, nummer) {
+let menueZaehler = 0;
+
+/**
+ * Downloads einer Zeile: ein Symbolknopf für das erste Format (PDF, sonst XML),
+ * weitere Formate im Überlaufmenü. Leere Plätze halten die Spalten bündig.
+ */
+function dateiAktionen(r, nummer) {
   const id = feld(r, 'clientId', 'id');
   const doks = alsListe(feld(r, 'dokumente', 'documents'));
-  const arten = new Map(doks.map((d) => [feld(d, 'art', 'kind'), d]));
-  const links = ['pdf', 'xml'].filter((art) => arten.has(art)).map((art) => {
-    const d = arten.get(art);
-    const a = el('a', {
-      klasse: 'a-datei',
-      href: `/api/archiv/${encodeURIComponent(id)}/dateien/${art}`,
-      download: '',
-      'aria-label': `${DATEI_NAMEN[art]} von ${nummer} herunterladen`,
-    }, [ikon(IKON_LADEN), el('span', { text: DATEI_NAMEN[art] })]);
-    return a;
-  });
-  return links.length ? el('span', { klasse: 'a-dateien' }, links) : el('span', { klasse: 'k-klein', text: 'keine' });
+  const arten = new Set(doks.map((d) => feld(d, 'art', 'kind')));
+  const vorhanden = ['pdf', 'xml'].filter((art) => arten.has(art));
+  const href = (art) => `/api/archiv/${encodeURIComponent(id)}/dateien/${art}`;
+  const platz = () => el('span', { klasse: 'a-platz', 'aria-hidden': 'true' });
+  if (!vorhanden.length) {
+    // Ruhig: nur leere Plätze, Screenreader hören den Grund
+    return [el('span', { klasse: 'k-nur-sr', text: 'Keine Dateien' }), platz(), platz()];
+  }
+  const [erste, ...weitere] = vorhanden;
+  const titel = `${DATEI_NAMEN[erste]} herunterladen`;
+  const haupt = el('a', {
+    klasse: 'a-datei', href: href(erste), download: '', title: titel, 'aria-label': `${titel}: ${nummer}`,
+  }, [ikon('download')]);
+  if (!weitere.length) return [haupt, platz()];
+  const menueId = `datei-menue-${++menueZaehler}`;
+  const knopf = el('button', {
+    type: 'button', klasse: 'a-mehr', title: 'Weitere Formate', 'aria-label': `Weitere Formate: ${nummer}`,
+    'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
+  }, [ikon('more-vertical')]);
+  const menue = el('div', { klasse: 'a-menue', id: menueId, role: 'menu', 'aria-label': `Dateien von ${nummer}`, hidden: '' },
+    vorhanden.map((art) => el('a', {
+      klasse: 'a-menue-punkt', role: 'menuitem', tabindex: '-1', href: href(art), download: '',
+    }, [ikon('download'), el('span', { text: `${DATEI_NAMEN[art]} herunterladen` })])));
+  menueVerbinden(knopf, menue);
+  return [haupt, el('div', { klasse: 'a-menue-huelle' }, [knopf, menue])];
 }
 
 function zeigeRechnungen(liste) {
   const zeilen = [...liste].sort((a, b) => String(feld(b, 'datum', 'issueDate') ?? '').localeCompare(String(feld(a, 'datum', 'issueDate') ?? ''))
     || String(feld(b, 'nummer', 'finalNumber', 'number') ?? '').localeCompare(String(feld(a, 'nummer', 'finalNumber', 'number') ?? ''), 'de', { numeric: true }));
-  $('rechnungen-anzahl').textContent = zeilen.length ? `${zahl(zeilen.length)} ${zeilen.length === 1 ? 'Rechnung' : 'Rechnungen'}` : '';
+  $('rechnungen-anzahl').textContent = zeilen.length
+    ? `${zahl(zeilen.length)} abgeschlossene ${zeilen.length === 1 ? 'Rechnung' : 'Rechnungen'}`
+    : '';
   $('rechnungen-laden').hidden = true;
   versteckeFehler($('rechnungen-fehler'));
   $('rechnungen-leer').hidden = zeilen.length > 0;
-  $('rechnungen-tabelle').hidden = zeilen.length === 0;
+  $('rechnungen-liste').hidden = zeilen.length === 0;
   $('rechnungen-liste').replaceChildren(...zeilen.map((r) => {
     const nummer = String(feld(r, 'nummer', 'finalNumber', 'number') ?? 'ohne Nummer');
     const cent = feld(r, 'bruttoCents', 'totalGrossCents', 'brutto');
     const betrag = cent == null ? '' : centZuText(cent, feld(r, 'waehrung', 'currency') || 'EUR');
-    return el('tr', {}, [
-      el('td', { klasse: 'a-nummer', 'data-label': 'Nummer', text: nummer }),
-      el('td', { klasse: 'a-datum', 'data-label': 'Datum', text: datum(feld(r, 'datum', 'issueDate')) }),
-      el('td', { klasse: 'a-kunde', 'data-label': 'Kunde', text: feld(r, 'kunde', 'customerName') || 'Kein Kunde' }),
-      el('td', { klasse: 'a-zahl', 'data-label': 'Betrag', text: betrag }),
-      el('td', { klasse: 'a-dateien-zelle', 'data-label': 'Dateien' }, [dateiLinks(r, nummer)]),
+    const tag = feld(r, 'datum', 'issueDate');
+    return el('li', { klasse: 'a-zeile' }, [
+      el('div', { klasse: 'a-zeile-text' }, [
+        el('p', { klasse: 'a-zeile-titel' }, [
+          el('span', { klasse: 'a-nummer', text: nummer }),
+          el('span', { klasse: 'a-kunde', text: feld(r, 'kunde', 'customerName') || 'Kein Kunde' }),
+        ]),
+        el('time', { klasse: 'a-datum', datetime: tag ? String(tag).slice(0, 10) : null, text: datum(tag) }),
+      ]),
+      el('span', { klasse: 'a-zahl', text: betrag }),
+      el('div', { klasse: 'a-zeile-aktionen' }, dateiAktionen(r, nummer)),
     ]);
   }));
   einblendenFolge($('rechnungen-liste'));
@@ -326,8 +388,11 @@ $('protokoll-mehr').addEventListener('click', () => ladeProtokoll());
   const kurz = String(navigator.language || 'de').slice(0, 2).toLowerCase();
   const lang = ['de', 'en', 'tr'].includes(kurz) ? kurz : 'de';
   $('export-zip').href = `/api/archiv/export.zip?lang=${lang}`;
+  $('export-zip-handy').href = `/api/archiv/export.zip?lang=${lang}`;
   $('export-doku').href = `/api/archiv/verfahrensdokumentation?lang=${lang}`;
 }
+
+menueVerbinden($('export-mehr'), $('export-menue'));
 
 // ---------- Start ----------
 async function start() {

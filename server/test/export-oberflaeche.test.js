@@ -93,7 +93,7 @@ test('export.html: Zeitraum, Vorschau, Export-Knopf, DATEV-Daten im Dialog, letz
   assert.match(HTML, /id="exporte"/);
   assert.match(HTML, /id="vorschau"[^>]*aria-live="polite"/);
   // Info-Knopf: gleiches Symbol wie in der App
-  assert.match(HTML, /class="r-info" aria-label="Info: Kontenrahmen" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/><path d="M12 16v-4M12 8h\.01"\/><\/svg>/);
+  assert.match(HTML, /class="r-info" aria-label="Info: Kontenrahmen" data-tip="[^"]+"><span class="k-ikon-platz" data-ikon="info"><\/span>/);
 });
 
 test('Rolle accountant: Einstellungen nur lesen, Export bleibt', () => {

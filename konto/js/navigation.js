@@ -10,28 +10,22 @@
 //   backupSlot()   liefert <div id="nav-backup" hidden> (Seitenleiste am Desktop, oben im Blatt „Mehr“ auf dem Handy)
 //   abmelden()     meldet ab und springt zur Anmeldung
 import { api } from './api.js';
+import { ikon } from './ikonen.js';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const BREIT = '(min-width: 900px)';
 const STB = 'accountant';
 
-// Symbole: Zeichenketten sind Pfade, Arrays [cx, cy, r] sind Kreise (gleiche Formen wie auf konto/index.html)
-const IKON = {
-  uebersicht: ['M3 10.5 12 3l9 7.5', 'M5 9.5V21h14V9.5', 'M10 21v-6h4v6'],
-  rechnungen: ['M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z', 'M8 8h8M8 12h8'],
-  kunden: ['M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z', [9, 10, 2.5], 'M5.5 17a3.5 3.5 0 0 1 7 0', 'M15 9h3M15 13h3'],
-  angebote: ['M14 3H6v18h12V7Z', 'M14 3v4h4', 'M9 13h6M9 17h4'],
-  serien: ['M21 12a9 9 0 1 1-3-6.7', 'M21 4v5h-5'],
-  archiv: ['M3 4h18v4H3z', 'M5 8v12h14V8', 'M10 12h4'],
-  export: ['M12 3v12', 'm7 10 5 5 5-5', 'M5 21h14'],
-  team: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', [9, 7, 4], 'M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'],
-  plus: ['M12 5v14M5 12h14'],
-  mehr: [[5, 12, 1], [12, 12, 1], [19, 12, 1]],
-  abmelden: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
-  schliessen: ['M18 6 6 18', 'M6 6l12 12'],
-  mond: ['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z'],
-  sonne: [[12, 12, 4], 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
-  einstellungen: [[12, 12, 3], 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z'],
+// Symbole aus dem gemeinsamen Lucide-Satz (konto/js/ikonen.js), je Bereich eins
+const SYMBOL = {
+  uebersicht: 'home',
+  rechnungen: 'file-text',
+  kunden: 'users',
+  angebote: 'file-check',
+  serien: 'repeat',
+  archiv: 'archive',
+  export: 'download',
+  team: 'user-plus',
+  einstellungen: 'settings',
 };
 
 // stb: auch für Steuerberater sichtbar
@@ -45,11 +39,13 @@ const BEREICHE = [
 const ABLAGE = [
   { id: 'archiv', text: 'Archiv', href: '/konto/archiv.html', stb: true },
   { id: 'export', text: 'Export', href: '/konto/export.html', stb: true },
+];
+const KONTO = [
   { id: 'team', text: 'Team', href: '/konto/team.html', stb: false },
   // Ein Ort für alles, was man selten braucht: Darstellung, Daten mitbringen, Daten herunterladen, Konto löschen
   { id: 'einstellungen', text: 'Einstellungen', href: '/konto/einstellungen.html', stb: true },
 ];
-const ALLE = [...BEREICHE, ...ABLAGE];
+const ALLE = [...BEREICHE, ...ABLAGE, ...KONTO];
 // Tabs unten auf dem Handy; der Rest steckt im Blatt „Mehr“ (Angebote dort zuerst)
 const TABS = ['uebersicht', 'rechnungen', 'kunden'];
 const TABS_STB = ['uebersicht', 'rechnungen', 'archiv'];
@@ -66,27 +62,6 @@ function el(tag, eigenschaften = {}, kinder = []) {
   }
   for (const kind of kinder) if (kind != null) e.append(kind);
   return e;
-}
-
-function ikon(name, klasse = 'k-ikon') {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', klasse);
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const teil of IKON[name]) {
-    if (Array.isArray(teil)) {
-      const c = document.createElementNS(SVG_NS, 'circle');
-      c.setAttribute('cx', teil[0]);
-      c.setAttribute('cy', teil[1]);
-      c.setAttribute('r', teil[2]);
-      svg.append(c);
-    } else {
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', teil);
-      svg.append(p);
-    }
-  }
-  return svg;
 }
 
 // ---------- Konto einmal laden ----------
@@ -123,20 +98,29 @@ export function aktiverBereich(pfad = location.pathname) {
 // ---------- Aufbau ----------
 let teile = null;
 
-function punkt(b, aktiv, klasse) {
+function punkt(b, aktiv, klasse, pfeil = false) {
   const ist = b.id === aktiv;
   return el('a', {
     klasse, href: b.href, 'aria-current': ist ? 'page' : null, 'data-bereich': b.id, 'data-ohne-stb': b.stb ? null : true,
-  }, [ikon(b.id), el('span', { klasse: `${klasse}-text`, text: b.text })]);
+  }, [
+    ikon(SYMBOL[b.id]),
+    el('span', { klasse: `${klasse}-text`, text: b.text }),
+    // Im Blatt „Mehr“ zeigt ein Pfeil rechts, dass die Zeile weiterführt (wie in Qonto und iOS-Listen)
+    pfeil ? ikon('chevron-right', 'k-ikon k-nav-pfeil') : null,
+  ]);
 }
 
 function liste(bereiche, aktiv, klasse) {
   return el('ul', { klasse: 'k-nav-liste', role: 'list' }, bereiche.map((b) => el('li', {}, [punkt(b, aktiv, klasse)])));
 }
 
+function gruppe(text, id) {
+  return el('p', { klasse: 'k-nav-gruppe', id, 'aria-hidden': 'true', text });
+}
+
 function kontoZeile(id) {
   const email = el('p', { klasse: 'k-nav-email', 'data-nav-email': true, text: '' });
-  const knopf = el('button', { type: 'button', klasse: 'k-nav-abmelden', id }, [ikon('abmelden'), el('span', { text: 'Abmelden' })]);
+  const knopf = el('button', { type: 'button', klasse: 'k-nav-abmelden', id }, [ikon('log-out'), el('span', { text: 'Abmelden' })]);
   knopf.addEventListener('click', () => abmelden(knopf));
   return el('div', { klasse: 'k-nav-konto' }, [email, knopf]);
 }
@@ -146,8 +130,10 @@ function baueLeiste(aktiv, slot) {
   return el('div', { klasse: 'k-nav-leiste' }, [
     neu,
     liste(BEREICHE, aktiv, 'k-nav-punkt'),
-    el('p', { klasse: 'k-nav-gruppe', id: 'k-nav-ablage', 'aria-hidden': 'true', text: 'Ablage' }),
+    gruppe('Ablage', 'k-nav-ablage'),
     liste(ABLAGE, aktiv, 'k-nav-punkt'),
+    gruppe('Konto', 'k-nav-konto-titel'),
+    liste(KONTO, aktiv, 'k-nav-punkt'),
     el('div', { klasse: 'k-nav-unten' }, [slot, kontoZeile('k-nav-abmelden')]),
   ]);
 }
@@ -165,31 +151,37 @@ function baueTabs(aktiv) {
   const mehr = el('button', {
     type: 'button', klasse: `k-nav-tab k-nav-mehr${imBlatt ? ' ist-aktiv' : ''}`, id: 'k-nav-mehr',
     'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'k-nav-blatt',
-  }, [ikon('mehr'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
+  }, [ikon('more-horizontal'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
   tabs.push(el('li', {}, [mehr]));
   const leiste = el('div', { klasse: 'k-nav-tabs' }, [el('ul', { klasse: 'k-nav-tab-liste', role: 'list' }, tabs)]);
-  // Runder Knopf nur dort, wo man arbeitet; auf Ablage-Seiten (Archiv, Export, Team, Einstellungen) läge er nur im Weg
+  // Runder Knopf nur dort, wo man arbeitet; auf Ablage- und Konto-Seiten (Archiv, Export, Team, Einstellungen) läge er nur im Weg
   const fab = el('a', {
     klasse: 'k-nav-fab', href: '/?neu=rechnung', 'aria-label': 'Neue Rechnung', title: 'Neue Rechnung', 'data-schreibt': true,
-    hidden: ABLAGE.some((b) => b.id === aktiv),
+    hidden: [...ABLAGE, ...KONTO].some((b) => b.id === aktiv),
   }, [ikon('plus')]);
   return { leiste, mehr, fab };
 }
 
+function blattGruppe(bereiche, aktiv, titel, id) {
+  const ul = el('ul', { klasse: 'k-nav-liste k-nav-blatt-liste', role: 'list', 'aria-labelledby': titel ? id : null }, bereiche.map((b) => {
+    const a = punkt(b, aktiv, 'k-nav-punkt', true);
+    // Archiv hat bei Steuerberatern einen eigenen Tab, Kunden bei allen anderen
+    if (TABS_STB.includes(b.id)) a.setAttribute('data-ohne-stb', '');
+    if (TABS.includes(b.id)) a.setAttribute('data-nur-stb', '');
+    return el('li', {}, [a]);
+  }));
+  return el('div', { klasse: 'k-nav-blatt-gruppe' }, [titel ? el('p', { klasse: 'k-nav-gruppe', id, text: titel }) : null, ul]);
+}
+
 function baueBlatt(aktiv) {
-  // Alles, was nicht für beide Rollen ein Tab ist
-  const weitere = ALLE.filter((b) => !(TABS.includes(b.id) && TABS_STB.includes(b.id)));
-  const zu = el('button', { type: 'button', klasse: 'k-nav-zu', 'aria-label': 'Schließen' }, [ikon('schliessen')]);
+  // Alles, was nicht für beide Rollen ein Tab ist, gruppiert wie in der Seitenleiste; Abmelden ganz unten
+  const imBlatt = (liste) => liste.filter((b) => !(TABS.includes(b.id) && TABS_STB.includes(b.id)));
+  const zu = el('button', { type: 'button', klasse: 'k-nav-zu', 'aria-label': 'Schließen' }, [ikon('x')]);
   const innen = el('div', { klasse: 'k-nav-blatt-innen' }, [
     el('div', { klasse: 'k-nav-blatt-kopf' }, [el('h2', { klasse: 'k-nav-blatt-titel', id: 'k-nav-blatt-titel', text: 'Mehr' }), zu]),
-    el('div', { klasse: 'k-nav-blatt-slot' }),
-    el('ul', { klasse: 'k-nav-liste', role: 'list' }, weitere.map((b) => {
-      const a = punkt(b, aktiv, 'k-nav-punkt');
-      // Archiv hat bei Steuerberatern einen eigenen Tab, Kunden bei allen anderen
-      if (TABS_STB.includes(b.id)) a.setAttribute('data-ohne-stb', '');
-      if (TABS.includes(b.id)) a.setAttribute('data-nur-stb', '');
-      return el('li', {}, [a]);
-    })),
+    blattGruppe(imBlatt(BEREICHE), aktiv, null, null),
+    blattGruppe(imBlatt(ABLAGE), aktiv, 'Ablage', 'k-nav-blatt-ablage'),
+    blattGruppe(imBlatt(KONTO), aktiv, 'Konto', 'k-nav-blatt-konto'),
     kontoZeile('k-nav-abmelden-blatt'),
   ]);
   const dlg = el('dialog', { klasse: 'k-nav-blatt', id: 'k-nav-blatt', 'aria-labelledby': 'k-nav-blatt-titel' }, [innen]);
@@ -257,7 +249,7 @@ function rolleAnwenden(rolle) {
   // „Mehr“ leuchtet, wenn die aktuelle Seite für diese Rolle im Blatt steckt
   const aktiv = aktiverBereich();
   teile.mehr.classList.toggle('ist-aktiv', aktiv != null && !(stb ? TABS_STB : TABS).includes(aktiv));
-  // Ablage-Überschrift bleibt (Archiv und Export sind auch für Steuerberater da)
+  // Überschriften bleiben (Archiv, Export und Einstellungen sind auch für Steuerberater da)
 }
 
 function zeigeEmail(email) {

@@ -1,6 +1,12 @@
 /* Konto-Seiten „Team“ und „Einladung“: ergänzt konto.css und rechnungen.css (Dialoge, Menü, Info-Knopf). */
 
 .t-einladen { flex: none; }
+
+/* ---------- Seitenkopf: Titel links, „Einladen“ rechts ---------- */
+.t-seite { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.t-seitenkopf { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.t-seitenkopf-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.t-karte { gap: 16px; }
 .t-grenzen { margin: 0; padding-top: 14px; border-top: 1px solid var(--border); color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- Liste der Personen und Einladungen ---------- */
@@ -8,13 +14,14 @@
 .t-liste:empty { display: none; }
 .t-eintrag {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 14px;
-  padding: 14px 0; border-top: 1px solid var(--border);
+  min-height: 64px; padding: 12px 0; border-top: 1px solid var(--border);
 }
-.t-eintrag:first-child { border-top: 0; padding-top: 2px; }
+.t-eintrag:has(.r-menue:not([hidden])) { position: relative; z-index: 5; } /* offenes Menü über den Folgezeilen */
+.t-eintrag:first-child { border-top: 0; padding-top: 0; }
 .t-eintrag:last-child { padding-bottom: 0; }
 .t-avatar {
-  display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%;
-  background: var(--surface-2); color: var(--text-2); font-size: 15px; font-weight: 650;
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
+  background: var(--surface-2); color: var(--text-2); font-size: 14px; font-weight: 650; letter-spacing: .02em;
 }
 .t-avatar--owner { background: var(--primary-soft); color: var(--primary); }
 .t-avatar--offen { background: none; border: 1px dashed var(--border-strong); color: var(--text-3); }
@@ -27,6 +34,9 @@
 }
 .t-rechts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 .t-rechts .r-menue-huelle { margin-left: 6px; }
+/* Menü-Knopf mit fester Größe; ohne Menü (Inhaber) bleibt sein Platz frei, damit die Rollen untereinander stehen */
+.t-rechts .r-mehr { width: 40px; height: 40px; }
+.t-rechts:not(:has(.r-menue-huelle)) { padding-right: 46px; }
 .t-knoepfe { flex-wrap: wrap; gap: 6px; }
 
 /* Rollen-Chip: Baustein .k-chip--ohne-punkt (+ --marke für Inhaber, --rahmen für Steuerberater) in konto.css */
@@ -74,18 +84,25 @@
 
 /* ---------- Kleine Bildschirme ---------- */
 @media (max-width: 640px) {
-  .t-eintrag { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-  .t-avatar { margin-top: 2px; }
-  .t-rechts { grid-column: 2; justify-content: flex-start; }
-  .t-rechts .r-menue-huelle { margin-left: auto; }
+  .t-seite { gap: 16px; }
+  .t-seitenkopf { align-items: flex-start; }
+  /* Eine Zeile wie in der Liste am Rechner: Avatar, Adresse, Rolle, Menü; die Adresse bricht notfalls um */
+  .t-eintrag { gap: 4px 12px; }
+  .t-email { font-size: 15px; }
+  .t-rechts { gap: 2px; }
+  .t-rechts .r-menue-huelle { margin-left: 0; }
+  .t-rechts .r-mehr { width: 44px; height: 44px; }
+  .t-rechts:not(:has(.r-menue-huelle)) { padding-right: 46px; }
+  /* Lange Adressen einzeilig mit Auslassung statt Umbruch mitten im Wort */
+  .t-email { flex-wrap: nowrap; }
+  .t-email > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+  .t-du { flex: none; }
 }
 @media (max-width: 360px) {
+  .t-seitenkopf { flex-wrap: wrap; }
   .t-einladen { width: 100%; }
-  .t-eintrag { gap: 6px 10px; }
   /* Sehr schmal (Fold zugeklappt): ohne Avatar, damit die E-Mail-Adresse Platz hat */
-  .t-eintrag { grid-template-columns: minmax(0, 1fr); }
+  .t-eintrag { grid-template-columns: minmax(0, 1fr) auto; }
   .t-avatar { display: none; }
-  .t-rechts { grid-column: 1; }
-  .t-knoepfe > .k-knopf { flex: 1 1 auto; }
   .t-verlassen > .k-knopf { width: 100%; }
 }

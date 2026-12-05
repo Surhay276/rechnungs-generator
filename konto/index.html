@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/konto/css/dashboard.css">
   <link rel="stylesheet" href="/konto/css/navigation.css">
   <link rel="stylesheet" href="/konto/css/willkommen.css">
+  <script type="module" src="/konto/js/ikonen.js"></script>
   <script type="module" src="/konto/js/uebersicht.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
@@ -33,8 +34,8 @@
     <div class="k-kopf-aktionen">
       <span class="u-email" id="email"></span>
       <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
-        <svg class="k-ikon k-thema-mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-        <svg class="k-ikon k-thema-sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span class="k-ikon-platz k-thema-mond" data-ikon="moon" aria-hidden="true"></span>
+        <span class="k-ikon-platz k-thema-sonne" data-ikon="sun" aria-hidden="true"></span>
       </button>
     </div>
   </header>
@@ -50,11 +51,11 @@
         </div>
         <div class="k-aktionen d-kopf-knoepfe">
           <a class="k-knopf k-knopf--zweit" id="export-link" href="/konto/export.html" hidden>
-            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span class="k-ikon-platz" data-ikon="download" aria-hidden="true"></span>
             Export
           </a>
-          <a class="k-knopf" href="/?neu=rechnung" data-schreibt>
-            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <a class="k-knopf" href="/?neu=rechnung" data-schreibt data-hauptaktion>
+            <span class="k-ikon-platz" data-ikon="plus" aria-hidden="true"></span>
             Neue Rechnung
           </a>
         </div>
@@ -81,14 +82,15 @@
           </div>
           <div class="ei-balken"><span class="ei-balken-fuellung"></span></div>
           <ol class="ei-liste">
-            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Deine Firmendaten</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
-            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Bankverbindung</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
-            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Erste Rechnung schreiben</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
+            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Deine Firmendaten</span><span class="k-ikon-platz ei-pfeil" data-ikon="chevron-right"></span></span></li>
+            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Bankverbindung</span><span class="k-ikon-platz ei-pfeil" data-ikon="chevron-right"></span></span></li>
+            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Erste Rechnung schreiben</span><span class="k-ikon-platz ei-pfeil" data-ikon="chevron-right"></span></span></li>
           </ol>
         </div>
       </section>
       <script src="/konto/js/einrichtung-platz.js"></script>
 
+      <!-- Kennzahlen: ruhige Zeile aus drei kleinen Karten -->
       <section class="d-kacheln" id="kacheln" aria-label="Kennzahlen">
         <a class="d-kachel" id="kachel-offen" href="/konto/rechnungen.html?filter=offen">
           <span class="d-kachel-titel">Offen</span>
@@ -101,51 +103,56 @@
           <span class="d-kachel-unter" id="ueberfaellig-anzahl">&nbsp;</span>
         </a>
         <a class="d-kachel" id="kachel-bezahlt" href="/konto/rechnungen.html?filter=bezahlt">
-          <span class="d-kachel-titel" id="bezahlt-titel">Bezahlt diesen Monat</span>
+          <span class="d-kachel-titel" id="bezahlt-titel">Bezahlt im Monat</span>
           <span class="d-kachel-betrag" id="bezahlt-betrag"><span class="skelett-zeile d-skelett--zahl" aria-hidden="true"></span></span>
           <span class="d-kachel-unter" id="bezahlt-anzahl">&nbsp;</span>
         </a>
       </section>
 
-      <div class="d-spalten">
-        <section class="k-karte d-karte" id="schritte-karte" aria-labelledby="schritte-titel">
-          <h2 class="u-titel" id="schritte-titel">Als Nächstes</h2>
-          <ul class="d-schritte" id="schritte">
-            <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
-            <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
-          </ul>
-        </section>
-
-        <section class="k-karte d-karte" id="nutzung-karte" aria-labelledby="nutzung-titel">
-          <div class="u-kopfzeile">
-            <h2 class="u-titel" id="nutzung-titel">Cloud-Backup</h2>
-            <a class="k-link d-klein-link" href="/konto/archiv.html">Alle ansehen</a>
-          </div>
-          <p class="u-nutzung" id="nutzung-text"><span class="skelett-zeile d-skelett--text" aria-hidden="true"></span></p>
-          <div class="u-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-text" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
-            <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
-          </div>
-          <p class="k-klein" id="nutzung-hinweis"></p>
-          <div class="u-upgrade" id="upgrade" hidden></div>
-        </section>
-      </div>
-
-      <section class="k-karte d-karte" id="rechnungen-karte" aria-labelledby="rechnungen-titel">
-        <div class="u-kopfzeile">
-          <h2 class="u-titel" id="rechnungen-titel">Letzte Rechnungen</h2>
-          <a class="k-link d-klein-link" href="/konto/rechnungen.html">Alle Rechnungen</a>
+      <!-- Als Nächstes: kompakte Liste, Titel über dem Kasten (wie Qonto) -->
+      <section class="d-bereich" id="schritte-karte" aria-labelledby="schritte-titel">
+        <div class="d-bereich-kopf">
+          <h2 class="d-bereich-titel" id="schritte-titel">Als Nächstes</h2>
         </div>
-        <ul class="d-liste" id="rechnungen-liste">
+        <ul class="d-kasten d-schritte" id="schritte">
+          <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
+          <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
+        </ul>
+      </section>
+
+      <section class="d-bereich" id="rechnungen-karte" aria-labelledby="rechnungen-titel">
+        <div class="d-bereich-kopf">
+          <h2 class="d-bereich-titel" id="rechnungen-titel">Letzte Rechnungen</h2>
+          <a class="k-link d-klein-link" href="/konto/rechnungen.html">Alle ansehen</a>
+        </div>
+        <ul class="d-kasten d-liste" id="rechnungen-liste">
           <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
           <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
           <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
         </ul>
-        <div class="k-leer" id="rechnungen-leer" hidden>
-          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <div class="k-leer d-kasten" id="rechnungen-leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="receipt"></span></span>
           <p class="k-leer-titel">Noch keine Rechnung</p>
           <p class="k-leer-text" id="rechnungen-leer-text">Hier siehst du deine Rechnungen.</p>
           <a class="k-knopf k-knopf--klein" href="/?neu=rechnung" data-schreibt>Neue Rechnung</a>
         </div>
+      </section>
+
+      <!-- Cloud-Backup: eine ruhige Zeile, nicht prominent -->
+      <section class="d-backup" id="nutzung-karte" aria-labelledby="nutzung-titel">
+        <a class="d-backup-zeile" href="/konto/archiv.html">
+          <span class="d-backup-ikon k-ikon-platz" data-ikon="cloud" aria-hidden="true"></span>
+          <span class="d-backup-text">
+            <span class="d-backup-titel" id="nutzung-titel">Cloud-Backup</span>
+            <span class="d-backup-wert" id="nutzung-text"><span class="skelett-zeile d-skelett--kurz" aria-hidden="true"></span></span>
+          </span>
+          <span class="u-balken d-backup-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-titel nutzung-text" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+            <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
+          </span>
+          <span class="k-ikon-platz d-pfeil" data-ikon="chevron-right" aria-hidden="true"></span>
+        </a>
+        <p class="k-klein d-backup-hinweis" id="nutzung-hinweis" hidden></p>
+        <div class="u-upgrade" id="upgrade" hidden></div>
       </section>
 
     </div>

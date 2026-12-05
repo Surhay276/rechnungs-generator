@@ -15,29 +15,45 @@
 .an-leer-inhalt .k-text { margin: 0; }
 .an-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-top: 20px; border-top: 1px solid var(--border); }
 
-/* ---------- Liste ---------- */
-.an-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+/* ---------- Seitenkopf: Titel links, eine Hauptaktion rechts (wie Qonto) ---------- */
+.an-seite { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.an-seitenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.an-seitenkopf-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; min-width: 0; }
+.an-seitenkopf .an-neu { flex: none; }
+.an-seitenkopf .an-meta-teil { white-space: normal; }
+.an-seite > .an-karte { padding-top: 8px; padding-bottom: 8px; gap: 0; }
+.an-seite > .an-karte > .k-leer { margin: 16px 0; }
+.an-seite > .an-karte > #liste-fehler:not([hidden]), .an-seite > .an-karte > #plan:not([hidden]) { margin: 16px 0; }
+
+/* ---------- Liste: eine Zeile je Eintrag ---------- */
+.an-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .an-liste:empty { display: none; }
-.an-eintrag {
-  display: flex; flex-direction: column; gap: 4px; padding: 18px 0; border-bottom: 1px solid var(--border);
-  transition: background-color .6s var(--ease);
+.an-eintrag { border-bottom: 1px solid var(--border); transition: background-color .6s var(--ease); }
+.an-eintrag:last-child { border-bottom: 0; }
+/* Offenes Menü liegt über den folgenden Zeilen (die Einblende-Animation legt je Zeile eine eigene Ebene an) */
+.an-eintrag:has(.an-menue-liste:not([hidden])) { position: relative; z-index: 5; }
+.an-zeile {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 16px;
+  min-height: 72px; padding: 12px 0;
 }
-.an-eintrag:last-child { border-bottom: 0; padding-bottom: 0; }
-.an-eintrag-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
-.an-nummer { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
-.an-name { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
-.an-betrag { margin-left: auto; font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.an-kunde { font-size: 15px; font-weight: 500; color: var(--text-2); overflow-wrap: anywhere; }
-.an-meta { overflow-wrap: anywhere; }
+.an-zeile--symbol { grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: start; }
+.an-zeile--symbol > .an-menue { margin-top: -6px; }
+.an-zeile-symbol {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; align-self: start; margin-top: 2px;
+  border-radius: 50%; background: var(--surface-2); color: var(--text-2);
+}
+.an-zeile-symbol .k-ikon { width: 18px; height: 18px; }
+.an-zeile-links { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.an-zeile-rechts { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; }
+.an-nummer { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-name { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+.an-betrag { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-betrag:empty { display: none; }
+.an-meta { overflow-wrap: anywhere; color: var(--text-3); }
 .an-meta-teil { white-space: nowrap; }
-.an-eintrag-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-.an-eintrag-aktionen .k-knopf .k-ikon { width: 16px; height: 16px; }
-/* Angebot: links Angaben, rechts Betrag und Aktionen */
-.an-eintrag--zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "info betrag" "info aktionen"; gap: 4px 24px; align-items: start; }
-.an-eintrag--zeile .an-eintrag-info { grid-area: info; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.an-eintrag--zeile .an-betrag { grid-area: betrag; justify-self: end; margin-left: 0; }
-.an-eintrag--zeile .an-eintrag-aktionen { grid-area: aktionen; justify-content: flex-end; align-self: end; margin-top: 8px; }
-.an-eintrag.ist-pausiert .an-name, .an-eintrag.ist-pausiert .an-kunde { color: var(--text-3); }
+.an-zeile .an-verlauf, .an-zeile .an-ruhig-fehler { margin-top: 4px; }
+.an-eintrag.ist-pausiert .an-name { color: var(--text-3); }
+.an-eintrag.ist-pausiert .an-zeile-symbol { color: var(--text-3); }
 .k-knopf.ist-fertig { background: var(--success-soft); color: var(--success-text); border-color: var(--success-border); opacity: 1; }
 
 /* Nach einer Änderung: kurz sanft hinterlegt */
@@ -90,11 +106,12 @@
 /* ---------- Menü (drei Punkte) ---------- */
 .an-menue { position: relative; }
 .an-menue-knopf {
-  display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent;
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid transparent;
   border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer; transition: background-color .15s, color .15s;
 }
 .an-menue-knopf:hover, .an-menue-knopf[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
-.an-menue-knopf .k-ikon { width: 18px; height: 18px; fill: currentColor; }
+.an-menue-knopf .k-ikon { width: 20px; height: 20px; }
+.an-menue-knopf[aria-busy="true"] { opacity: .5; cursor: progress; }
 .an-menue-liste {
   position: absolute; z-index: 40; right: 0; top: calc(100% + 6px); min-width: 230px; max-width: calc(100vw - 2 * var(--rand));
   display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-lg);
@@ -172,11 +189,6 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 :root[data-theme="dark"] .an-meldung a { color: var(--teal-700); }
 
 /* ---------- Kleine Bildschirme ---------- */
-/* Bis 900 px Knöpfe unter die Angaben, sonst bleiben für Name und Kunde nur ein paar Wörter je Zeile */
-@media (max-width: 900px) {
-  .an-eintrag--zeile { grid-template-areas: "info betrag" "aktionen aktionen"; gap: 4px 16px; }
-  .an-eintrag--zeile .an-eintrag-aktionen { justify-content: flex-start; }
-}
 @media (max-width: 640px) {
   .an-email { display: none; }
   .an-neu { width: 100%; }
@@ -194,15 +206,14 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 @media (max-width: 640px) {
   .an-karte { padding: 22px 16px; gap: 20px; }
   .an-kopfzeile { gap: 16px; }
-  /* Ein Eintrag: Angaben, Betrag, dann die Knöpfe; nichts quetscht sich nebeneinander */
-  .an-eintrag--zeile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "betrag" "aktionen"; gap: 6px; }
-  .an-eintrag--zeile .an-betrag { justify-self: start; font-size: 16px; margin-top: 2px; }
-  .an-eintrag--zeile .an-eintrag-aktionen { justify-content: flex-start; align-self: stretch; margin-top: 10px; }
-  .an-eintrag { padding: 20px 0; }
-  .an-eintrag-aktionen { gap: 8px; }
-  .an-eintrag-aktionen > .k-knopf { flex: 1 1 auto; }
-  .an-eintrag-aktionen > .an-menue { flex: none; margin-left: auto; }
-  .an-eintrag-aktionen .an-menue-knopf { border-color: var(--border-strong); }
+  /* Seitenkopf: Titel und Knopf bleiben nebeneinander, der Knopf wird nur so breit wie nötig */
+  .an-seite { gap: 16px; }
+  .an-seitenkopf { flex-wrap: nowrap; align-items: flex-start; }
+  .an-seitenkopf-text { flex: 1 1 auto; }
+  .an-seitenkopf .an-neu { width: auto; padding-left: 14px; padding-right: 16px; }
+  .an-seite > .an-karte { padding: 4px 16px; }
+  .an-zeile { gap: 2px 12px; min-height: 68px; }
+  .an-zeile-symbol { width: 36px; height: 36px; }
   .an-menue-liste { min-width: 0; width: min(280px, calc(100vw - 2 * var(--rand))); }
   .an-menue-punkt { white-space: normal; }
 
@@ -222,6 +233,11 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 /* Galaxy Fold zugeklappt (280 px) */
 @media (max-width: 360px) {
   .an-karte { padding: 20px 14px; }
+  .an-seite > .an-karte { padding: 4px 14px; }
+  .an-seitenkopf { flex-wrap: wrap; }
+  .an-seitenkopf .an-neu { width: 100%; }
+  .an-zeile--symbol { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .an-zeile-symbol { display: none; }
   .an-leer { align-items: flex-start; }
   .an-leer-zeichen { width: 36px; height: 36px; }
   .an-plan .k-knopf { width: 100%; }
@@ -230,5 +246,5 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 }
 
 @media print {
-  .an-eintrag-aktionen, .an-menue, .an-info { display: none; }
+  .an-menue, .an-info { display: none; }
 }
