@@ -2,7 +2,7 @@
  * Reine Logik für das Fenster nach dem PDF (fertig.js): Text der E-Mail und mailto-Adresse.
  * Ohne DOM, mit node --test prüfbar. Die E-Mail an den Kunden ist im Sie-Ton wie im Konto.
  */
-import { isValidEmail } from '../../shared/checks.js?v=50';
+import { isValidEmail } from '../../shared/checks.js?v=51';
 
 /** Betreff und Text der E-Mail an den Kunden. */
 export function mailText({ nummer, betrag, faellig, firma, storno = false }) {

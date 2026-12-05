@@ -40,31 +40,9 @@ const ANALYSE = await readFile(join(HIER, 'analyse.js'), 'utf8');
 
 // ---------- Seiten ----------
 const klick = (sel) => async (p) => { await p.locator(sel).first().click({ timeout: 4000 }); };
-// Gratis-App startet mit der Willkommensseite (#willkommen): ohne Datenschutz-Zustimmung immer, am Server mit
-// Zustimmung einmal pro Sitzung (willkommenZeigen in web/js/onboarding.js). Zustimmung per Klick setzen.
-const zustimmen = async (p) => {
-  const haken = p.locator('#wk-datenschutz');
-  if (!(await haken.isVisible().catch(() => false)) || await haken.isChecked()) return;
-  await haken.check({ timeout: 2000 }).catch(() => p.locator('label.wk-haekchen').click({ position: { x: 8, y: 8 }, timeout: 2000 }));
-};
-// Willkommensseite wegklicken, falls sie erscheint: Zustimmung, „Ohne Konto weiter“ (bzw. „Los geht’s“),
-// danach den Firmendaten-Schritt mit „Später“. Sie öffnet sich erst nach dem Laden.
-const dialogZu = async (p) => {
-  const los = p.locator('#wk-los');
-  try { await los.waitFor({ state: 'visible', timeout: 2500 }); } catch { return; }
-  await zustimmen(p);
-  // Angemeldet lädt die Cloud-Brücke die Seite einmal neu: dann ist die Seite schon wieder weg
-  await los.click({ timeout: 2000 }).catch(() => {});
-  const spaeter = p.locator('#wk-spaeter');
-  if (await spaeter.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) await spaeter.click({ timeout: 2000 }).catch(() => {});
-  await p.waitForLoadState('load').catch(() => {});
-  await p.locator('#willkommen').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
-};
-// Von der Startseite in den Editor („Neue Rechnung“)
+// Die App läuft nur mit Konto und öffnet direkt im Editor (ohne Sitzung leitet der Server zur Anmeldung)
 const zumEditor = async (p) => {
-  await dialogZu(p);
-  const neu = p.locator('#start-neu');
-  if (await neu.isVisible()) await neu.click({ timeout: 4000 });
+  await p.waitForLoadState('load').catch(() => {});
   await p.locator('#inhalt .step-panel').first().waitFor({ state: 'visible', timeout: 4000 });
 };
 const schritt = (n) => async (p) => {
@@ -78,31 +56,13 @@ const vorschau = async (p) => {
   if (await tab.isVisible()) await tab.click({ timeout: 4000 });
 };
 const imEditorKlick = (sel) => async (p) => { await zumEditor(p); await klick(sel)(p); };
-const onboardingFirma = async (p) => {
-  await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 });
-  await zustimmen(p);
-  await p.locator('#wk-los').click({ timeout: 4000 });
-  await p.locator('#wk-form').waitFor({ state: 'visible', timeout: 3000 });
-};
-// Willkommensseite ohne Haken: „Ohne Konto weiter“ zeigt die Fehlermeldung zur Zustimmung
-const onboardingOhneZustimmung = async (p) => {
-  await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 });
-  await p.locator('#wk-los').click({ timeout: 4000 });
-  await p.locator('#wk-datenschutz-fehler').waitFor({ state: 'visible', timeout: 3000 });
-};
 /** id, Pfad, Art (app|konto), Anmeldung nötig, Vorbereitung, erwartete Fehler (Regex über URL/Text) */
 const SEITEN = [
-  { id: 'app-gast-onboarding', pfad: '/', art: 'app', vor: async (p) => { await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 }); } },
-  { id: 'app-gast-zustimmung', pfad: '/', art: 'app', vor: onboardingOhneZustimmung },
-  { id: 'app-gast-firma', pfad: '/', art: 'app', vor: onboardingFirma },
-  { id: 'app-start', pfad: '/', art: 'app', vor: dialogZu },
-  { id: 'app-schritt1', pfad: '/', art: 'app', vor: schritt(1) },
-  { id: 'app-schritt2', pfad: '/', art: 'app', vor: schritt(2) },
-  { id: 'app-schritt3', pfad: '/', art: 'app', vor: schritt(3) },
-  { id: 'app-vorschau', pfad: '/', art: 'app', vor: vorschau },
-  { id: 'app-einstellungen', pfad: '/', art: 'app', vor: imEditorKlick('#open-settings') },
-  { id: 'app-archiv', pfad: '/', art: 'app', vor: imEditorKlick('#open-archive') },
-  { id: 'app-angemeldet', pfad: '/', art: 'app', auth: true, vor: dialogZu },
+  { id: 'app-schritt1', pfad: '/', art: 'app', auth: true, vor: schritt(1) },
+  { id: 'app-schritt2', pfad: '/', art: 'app', auth: true, vor: schritt(2) },
+  { id: 'app-schritt3', pfad: '/', art: 'app', auth: true, vor: schritt(3) },
+  { id: 'app-vorschau', pfad: '/', art: 'app', auth: true, vor: vorschau },
+  { id: 'app-archiv', pfad: '/', art: 'app', auth: true, vor: imEditorKlick('#open-archive') },
   { id: 'anmelden', pfad: '/konto/anmelden.html', art: 'konto' },
   { id: 'registrieren', pfad: '/konto/registrieren.html', art: 'konto' },
   { id: 'passwort-vergessen', pfad: '/konto/passwort-vergessen.html', art: 'konto' },

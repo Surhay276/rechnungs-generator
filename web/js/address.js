@@ -258,7 +258,8 @@ function fill(input, value) {
  * Hängt die Vorschläge an drei Felder.
  * @param enabled  () => boolean: aus, wenn der Nutzer es abgeschaltet hat oder die Felder gesperrt sind
  * @param getBias  async () => { lat, lon, near } | null: Bezugspunkt für „Treffer in der Nähe zuerst“
- * @param nearby   { offer: () => boolean, request: () => Promise<boolean> }: Standort per Einwilligung anbieten
+ * @param nearby   { offer: () => boolean, request: () => Promise<boolean>, revoke: () => void }: Standort per Einwilligung
+ *                 anbieten und, solange er genutzt wird, an derselben Stelle wieder abschalten
  */
 export function attachAddressLookup({ street, zip, city, enabled = () => true, getBias = async () => null, nearby = null }) {
   const footer = document.createElement('div');
@@ -269,9 +270,11 @@ export function attachAddressLookup({ street, zip, city, enabled = () => true, g
   const near = document.createElement('button');
   near.type = 'button';
   near.className = 'ac-near';
-  near.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Treffer in meiner Nähe zuerst';
+  near.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span></span>';
+  let nahGenutzt = false; // Standort fließt gerade in die Sortierung ein
   near.addEventListener('click', async () => {
     streetMenu.close();
+    if (nahGenutzt) { nearby.revoke(); street.focus(); search(); return; }
     if (await nearby.request()) { street.focus(); search(); }
   });
   footer.append(note, near);
@@ -293,7 +296,9 @@ export function attachAddressLookup({ street, zip, city, enabled = () => true, g
         const bias = await getBias(signal).catch(() => null);
         const results = await searchStreets(q, { bias, zip: /^\d{5}$/.test(zip.value.trim()) ? zip.value.trim() : '', signal });
         if (document.activeElement !== street || street.value.trim() !== q) return;
-        near.hidden = !(nearby?.offer() && !bias?.near);
+        nahGenutzt = Boolean(bias?.near);
+        near.hidden = !(nearby && (nahGenutzt || nearby.offer()));
+        near.lastChild.textContent = nahGenutzt ? 'Standort nicht mehr nutzen' : 'Treffer in meiner Nähe zuerst';
         streetMenu.open(results.map((r) => ({ ...r, label: r.street, sub: `${r.zip} ${r.city}${r.district ? ` · ${r.district}` : ''}` })), (r) => {
           fill(street, r.street);
           fill(zip, r.zip);

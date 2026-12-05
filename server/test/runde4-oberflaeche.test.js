@@ -16,16 +16,11 @@ const navJs = lies('konto', 'js', 'navigation.js');
 const team = lies('konto', 'css', 'team.css');
 const archiv = lies('konto', 'css', 'archiv.css');
 
-test('App: Startseite bleibt bis zum ersten Zeichnen unsichtbar, mit Rückfall ohne Skript', () => {
-  assert.match(boot, /classList\.add\('view-start', 'start-laedt'\)/);
-  assert.match(start, /root\.classList\.remove\('start-laedt'\)/);
-  assert.match(start, /root\.classList\.remove\('view-start', 'start-laedt'\)/);
-  assert.match(stil, /html\.start-laedt #start, html\.start-laedt \.footer \{ visibility: hidden; animation: start-zeigen 0s 1\.5s forwards; \}/);
-  assert.match(stil, /@keyframes start-zeigen \{ to \{ visibility: visible; \} \}/);
-});
-
-test('App: Aktionen der Kopfzeile in der Restspalte, damit eingefügte Knöpfe nichts verschieben', () => {
-  assert.match(stil, /html\.view-start \.topbar \{ grid-template-columns: minmax\(0, auto\) 1fr; \}/);
+test('App: nur mit Konto, ohne Gast-Startseite; Aktionen der Kopfzeile rechtsbündig', () => {
+  // Der Editor öffnet direkt, die Übersicht ist /konto/: keine Startseite, die erst gezeichnet werden müsste
+  assert.doesNotMatch(boot, /view-start|start-laedt/);
+  assert.doesNotMatch(start, /view-start|start-laedt/);
+  assert.doesNotMatch(stil, /view-start|start-laedt|start-zeigen/);
   assert.match(stil, /\.topbar \{ position: static; grid-template-columns: minmax\(0, auto\) 1fr;/);
   assert.match(stil, /\.topbar-actions \{ display: flex; justify-content: flex-end;/);
 });

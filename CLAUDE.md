@@ -10,7 +10,7 @@ und den **Server** (Fastify + MySQL) für Konten. Node 22, `"type": "module"`.
 
 | Ordner | Inhalt |
 |---|---|
-| `web/` | Oberfläche der Gratis-App: `index.html`, `404.html`, `version.json`, `css/`, `fonts/`, `docs/` (Bilder), `js/` mit DOM-/UI-Modulen (app, boot, ui, preview, export, settings-panel, archive-panel, address, store, originals) |
+| `web/` | Oberfläche der Gratis-App: `index.html`, `404.html`, `version.json`, `css/`, `fonts/`, `docs/` (Bilder), `js/` mit DOM-/UI-Modulen (app, boot, ui, preview, export, konto-wege, archive-panel, address, store, originals) |
 | `shared/` | Reine Logik ohne DOM, läuft im Browser und in Node: money, tax, calc, invoice, einvoice, pdf, invoice-pdf, view, validate, checks, girocode, dates, numbering, color, fx, lock, samples, firma-minimum (Mindestangaben fürs Onboarding), speicher-schluessel (localStorage-Schlüssel), `vendor/` (QR), `assets/`, `fonts/` |
 | `server/` | Fastify-App (`index.js` Einstieg, `app.js`, `config.js` liest nur Umgebungsvariablen), Tests in `server/test/` |
 | `server/auth/`, `server/mail/`, `server/daten/`, `server/import/` | Phase D: Konto (Sitzungen, scrypt, CSRF), E-Mail (nodemailer, Vorlagen DE/EN/TR), Cloud-Daten mit Free-Grenze, Umzug (Sicherung, Kunden-CSV aus sevdesk/Lexware). `server/lib/` mit IDs und Fehlern |

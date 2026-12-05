@@ -1,7 +1,7 @@
 // Cloud-Brücke: läuft im Editor der Gratis-App, aber nur, wenn der Server sie ausliefert
 // (server/konto-seiten.js fügt die Skriptzeile in die Antwort ein, web/ bleibt unverändert).
 // Angemeldet: gleicht den Speicherstand der App (localStorage 'rechnungen:v3') mit der Cloud ab.
-// Nicht angemeldet: Knopf "Anmelden" in der Kopfzeile der App (neben Ordner, Zahnrad und Mond).
+// Nicht (mehr) angemeldet: weiter zur Anmeldung, danach zurück an dieselbe Stelle. Ohne Konto gibt es die App nicht.
 // Phase F (bruecke-plus.js): Prüf-Ampel, „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und
 // Angebote im Editor (?angebot=<id>); Angebote gehen an /api/angebote, nie an /api/rechnungen.
 // Kundenseite: ?kunde=<id> legt eine neue Rechnung für diesen Kunden an (oder füllt einen leeren Entwurf).
@@ -62,7 +62,6 @@ function ladeStil() {
 // damit er nie Formular oder Betragsleiste überdeckt. Nur ohne Kopfzeile schwebt er unten rechts.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const IKON = {
-  person: ['M20 21a8 8 0 0 0-16 0', 'M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z'],
   wolke: ['M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'],
   neu: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
 };
@@ -108,10 +107,9 @@ const TEXTE = {
   offline: 'Cloud: offline',
   konflikt: 'Cloud: neuere Fassung da',
   bestaetigen: 'Cloud: E-Mail bestätigen',
-  lokal: 'Cloud: nur im Browser',
   wartet: 'Cloud: speichert gleich',
 };
-const ANSAGEN = new Set(['offline', 'konflikt', 'bestaetigen', 'lokal']);
+const ANSAGEN = new Set(['offline', 'konflikt', 'bestaetigen']);
 
 let letzterZustand = null;
 let menueText = null;
@@ -134,12 +132,14 @@ function zeigeAbzeichen(zustand) {
   if (ANSAGEN.has(zustand)) sageAn(text);
 }
 
-function zeigeAnmelden() {
-  const knopf = el('a', {
-    klasse: 'icon-btn sw-konto sw-konto--anmelden', id: 'sw-konto', href: '/konto/anmelden.html?weiter=/',
-    'aria-label': 'Anmelden: Rechnungen auf Handy und PC', title: 'Anmelden: Rechnungen auf Handy und PC',
-  }, [ikon(IKON.person), el('span', { klasse: 'sw-konto-text', 'aria-hidden': 'true', text: 'Anmelden' })]);
-  setzeInKopf(knopf);
+/**
+ * Sitzung fehlt oder ist abgelaufen: zur Anmeldung und danach zurück an dieselbe Stelle (Pfad und Parameter).
+ * Der Stand bleibt im Browser und wird nach der Anmeldung abgeglichen.
+ */
+function zurAnmeldung() {
+  gestoppt = true;
+  const weiter = `${location.pathname}${location.search}`;
+  location.replace(`/konto/anmelden.html?weiter=${encodeURIComponent(weiter)}`);
 }
 
 /** Im Menü „Mehr“ (bruecke-plus) oben: Cloud-Stand und Weg zur Konto-Übersicht. Auf dem Handy der einzige Ort. */
@@ -509,7 +509,7 @@ async function abgleich() {
     }
     merke();
     if (alles) letzterText = text;
-    if (gestoppt) zeigeAbzeichen('lokal');
+    if (gestoppt) zurAnmeldung();
     else if (konflikt) zeigeAbzeichen('konflikt');
     else if (pausiert()) zeigeAbzeichen('wartet');
     else zeigeAbzeichen(alles ? 'gespeichert' : 'offline');
@@ -547,10 +547,10 @@ async function start() {
   try {
     ich = await api('GET', '/api/konto/ich');
   } catch (err) {
-    if (err instanceof ApiFehler && err.status === 401) zeigeAnmelden();
-    return; // Server ohne Konten oder offline: die Gratis-App läuft wie immer
+    if (err instanceof ApiFehler && err.status === 401) zurAnmeldung();
+    return; // offline: die App läuft mit dem Stand im Browser weiter
   }
-  if (!ich?.user?.id) { zeigeAnmelden(); return; }
+  if (!ich?.user?.id) { zurAnmeldung(); return; }
   markiereEditor();
   if (!ich.user.emailVerified) { zeigeAbzeichen('bestaetigen'); return; }
   zeigeAbzeichen('laedt');
@@ -565,7 +565,7 @@ async function start() {
   try {
     if (await ladeAusCloud(ich.user.id)) return; // Seite lädt neu
   } catch (err) {
-    if (err instanceof ApiFehler && fehlerArt(err) === 'abgemeldet') { zeigeAbzeichen('lokal'); return; }
+    if (err instanceof ApiFehler && fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     zeigeAbzeichen('offline');
   }
   startePlus({ api, leseStore, gemerkt: () => gemerkt });

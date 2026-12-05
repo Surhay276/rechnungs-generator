@@ -8,5 +8,5 @@
 export const STORE_KEY = 'rechnungen:v3';
 /** Gemerkter Stand der Cloud-Brücke (konto/js/sync-logik.js). Vorhanden = hier war schon ein Konto angemeldet. */
 export const CLOUD_KEY = 'saldwell:cloud:v1';
-/** Merker des Onboardings (web/js/onboarding.js), bewusst getrennt vom Speicherstand. */
+/** Merker für Einrichtung und ersten Export (konto/js/willkommen.js, web/js/erste-rechnung.js), bewusst getrennt vom Speicherstand. */
 export const ONBOARDING_KEY = 'saldwell:onboarding:v1';
