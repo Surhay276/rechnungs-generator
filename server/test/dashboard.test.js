@@ -71,6 +71,25 @@ test('Storno zählt nie als offen, nicht als ungesendet und nicht als Zahlung', 
   assert.equal(status.get(s.id).e.dueDate, null);
 });
 
+test('stornierte Rechnung (abgeschlossenes Storno verweist auf sie) zählt nicht als offen, überfällig oder ungesendet', () => {
+  const original = zeile({ number: 'RE-77', final_number: 'RE-77', due_date: '2026-11-15', sent_at: null });
+  const andere = zeile({ due_date: '2026-11-15' });
+  const zeilen = [original, andere];
+  const status = zahlstatusJeRechnung(zeilen, new Map(), FIRMA, kontext(FIRMA, JETZT, new Set(['RE-77'])));
+  const { kennzahlen, schritte } = kennzahlenBerechnen(status, new Map(), monatsDaten(JETZT).monat);
+  const e = status.get(original.id).e;
+  assert.equal(e.zahlstatus, 'storniert');
+  assert.equal(e.offenCents, 0);
+  assert.equal(e.erinnerungen.naechste, null);
+  assert.deepEqual(kennzahlen.offen, { anzahl: 1, summen: { EUR: 11900 } });
+  assert.deepEqual(kennzahlen.ueberfaellig, { anzahl: 1, summen: { EUR: 11900 } });
+  assert.deepEqual(schritte, { ungesendet: 0, ueberfaellig: 1 });
+  assert.equal(letzterEintrag(original, status.get(original.id)).zahlstatus, 'storniert');
+  // ohne Storno wäre sie überfällig und ungesendet
+  const ohne = auswerten([zeile({ due_date: '2026-11-15', sent_at: null })]);
+  assert.deepEqual(ohne.schritte, { ungesendet: 1, ueberfaellig: 1 });
+});
+
 test('als bezahlt markiert ohne Zahlungszeilen zählt im Monat von paid_at', () => {
   const dez = zeile({ total_gross_cents: '5000', paid_cents: '5000', payment_status: 'bezahlt', paid_at: '2026-12-01' });
   const nov = zeile({ total_gross_cents: '7000', paid_cents: '7000', payment_status: 'bezahlt', paid_at: '2026-11-30' });

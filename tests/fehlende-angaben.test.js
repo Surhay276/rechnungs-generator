@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fehlendeAngaben, angabenFehler, startWerte, hinweisFuer, FELDER, TEXTE } from '../web/js/fehlende-angaben.js';
+import { fehlendeAngaben, angabenFehler, startWerte, hinweisFuer, firmaFuerLage, FELDER, TEXTE } from '../web/js/fehlende-angaben.js';
 import { checkInvoice, validateXRechnungFields, isError } from '../shared/validate.js';
 import { sampleSettings, sampleInvoice } from '../shared/samples.mjs';
 
@@ -17,7 +17,7 @@ const mitFirma = (patch) => { const s = sampleSettings(); s.company = { ...s.com
 const lage = (mode, s) => fehlendeAngaben(exportFehler(mode, s), { mode, company: s.company });
 
 test('Felder in fester Reihenfolge, PLZ und Ort nebeneinander', () => {
-  assert.deepEqual(FELDER.map((f) => f.key), ['name', 'street', 'zip', 'city', 'steuer', 'email', 'phone', 'iban']);
+  assert.deepEqual(FELDER.map((f) => f.key), ['name', 'street', 'zip', 'city', 'steuer', 'ustid', 'email', 'phone', 'iban']);
 });
 
 test('PDF, nur die Steuernummer fehlt: genau ein Feld, Titel Rechnung', () => {
@@ -88,6 +88,7 @@ test('Steuernummer da, USt-IdNr. fehlt für die Steuerart: nur die USt-IdNr. abf
   assert.deepEqual(l.felder, ['steuer']);
   assert.equal(l.nurUstId, true);
   assert.equal(l.steuerAls, 'vatId');
+  assert.equal(TEXTE[l.steuerName], 'Deine USt-IdNr.');
   assert.deepEqual(startWerte(company, l), { steuer: '' });
 });
 
@@ -96,4 +97,61 @@ test('startWerte: vorbelegt aus den Firmendaten, Steuerfeld zeigt die vorhandene
   const l = fehlendeAngaben([{ field: 'company.city', message: 'x' }, { field: 'company.vatId', message: 'x' }], { company });
   assert.equal(l.steuerAls, 'vatId');
   assert.deepEqual(startWerte(company, l), { zip: '10115', city: '', steuer: 'DE136695976' });
+});
+
+test('Steuernummer falsch, USt-IdNr. gültig: ein Feld, es heißt „Deine Steuernummer“', () => {
+  const s = mitFirma({ taxId: '123', vatId: 'DE136695976' });
+  const l = lage('pdf', s);
+  assert.deepEqual(l.felder, ['steuer']);
+  assert.equal(l.zweiSteuerfelder, false);
+  assert.equal(l.steuerAls, 'taxId');
+  assert.equal(TEXTE[l.steuerName], 'Deine Steuernummer');
+  assert.deepEqual(startWerte(s.company, l), { steuer: '123' });
+  assert.equal(angabenFehler(inv, s, ctx, { ...l, werte: { steuer: '12/345/67890' } }).size, 0);
+});
+
+test('Steuernummer und USt-IdNr. beide falsch: zwei Felder, jedes mit eigenem Namen und eigenem Fehler', () => {
+  const s = mitFirma({ taxId: '123', vatId: 'DE123' });
+  const l = lage('pdf', s);
+  assert.deepEqual(l.felder, ['steuer', 'ustid']);
+  assert.equal(l.zweiSteuerfelder, true);
+  assert.equal(l.nurUstId, false);
+  assert.equal(TEXTE[l.steuerName], 'Deine Steuernummer');
+  assert.deepEqual(startWerte(s.company, l), { steuer: '123', ustid: 'DE123' });
+  // Zuerst beide falsch, dann nur die USt-IdNr. repariert: der Fehler bleibt bei der Steuernummer
+  const beide = angabenFehler(inv, s, ctx, { ...l, werte: { steuer: '123', ustid: 'DE123' } });
+  assert.match(beide.get('steuer'), /Steuernummer hat 10, 11 oder 13 Ziffern/);
+  assert.ok(beide.get('ustid'));
+  const halb = angabenFehler(inv, s, ctx, { ...l, werte: { steuer: '123', ustid: 'de 136 695 976' } });
+  assert.deepEqual([...halb.keys()], ['steuer']);
+  // Beide korrigiert, oder die falsche Steuernummer geleert: alles gut
+  assert.equal(angabenFehler(inv, s, ctx, { ...l, werte: { steuer: '12/345/67890', ustid: 'DE136695976' } }).size, 0);
+  assert.equal(angabenFehler(inv, s, ctx, { ...l, werte: { steuer: '', ustid: 'DE136695976' } }).size, 0);
+  // Beide leer: eine von beiden muss bleiben, die Meldung steht an der Steuernummer
+  assert.equal(angabenFehler(inv, s, ctx, { ...l, werte: { steuer: '', ustid: '' } }).get('steuer'), 'Bitte Steuernummer oder USt-IdNr. angeben.');
+});
+
+test('firmaFuerLage: bei zwei Steuerfeldern schreibt jedes Feld seine Kennung', () => {
+  const company = { name: 'A', taxId: '123', vatId: 'DE123' };
+  const zwei = { steuerAls: 'taxId', zweiSteuerfelder: true };
+  assert.deepEqual(firmaFuerLage(company, { steuer: ' 12/345/67890 ', ustid: 'de 136.695.976' }, zwei),
+    { name: 'A', taxId: '12/345/67890', vatId: 'DE136695976' });
+  assert.deepEqual(firmaFuerLage(company, { steuer: '', ustid: 'DE136695976' }, zwei), { name: 'A', taxId: '', vatId: 'DE136695976' });
+  assert.deepEqual(company, { name: 'A', taxId: '123', vatId: 'DE123' }, 'Eingabe bleibt unverändert');
+  // Ein Feld wie bisher: Eingabe ersetzt die angezeigte Kennung
+  assert.deepEqual(firmaFuerLage({ taxId: '123', vatId: '' }, { steuer: 'DE136695976' }, { steuerAls: 'taxId' }), { taxId: '', vatId: 'DE136695976' });
+});
+
+test('Steuernummer falsch und eigene USt-IdNr. fehlt für die Steuerart: zwei Felder', () => {
+  const company = { taxId: '123', vatId: '' };
+  const l = fehlendeAngaben([{ field: 'company.taxId', message: 'x' }, { field: 'company.vatId', message: 'y' }], { company });
+  assert.deepEqual(l.felder, ['steuer', 'ustid']);
+  assert.deepEqual(startWerte(company, l), { steuer: '123', ustid: '' });
+});
+
+test('USt-IdNr. allein gespeichert und falsch: ein Feld wie bisher', () => {
+  const l = lage('pdf', mitFirma({ taxId: '', vatId: 'DE123' }));
+  assert.deepEqual(l.felder, ['steuer']);
+  assert.equal(l.steuerAls, 'vatId');
+  assert.equal(TEXTE[l.steuerName], 'Steuernummer oder USt-IdNr.');
 });

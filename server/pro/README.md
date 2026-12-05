@@ -113,6 +113,8 @@ Tests bauen sich ihre eigene Fastify-Instanz (wie `server/test/zahlung-db.test.j
 - `PUT /api/mahnungen/:clientId/pause` `{ pausiert }`, `GET|PUT /api/mahnungen/einstellungen`.
 - Job `mahnungenLauf`: wie `erinnerungenLauf`, höchstens eine Mahnung je Rechnung und Tag, nur über Saldwell
   versendete Rechnungen, idempotent. `GET /api/zahlstatus` bekommt je Rechnung `mahnstufe`.
+- Stornierte Rechnungen (Zahlstatus `storniert`, siehe `server/plus/README.md`) stehen nicht in `GET /api/mahnungen`,
+  der Job überspringt sie, `POST /api/mahnungen/:clientId` und die Vorschau antworten 409 `invoice_cancelled`.
 
 ### 5 und 6 Oberfläche
 

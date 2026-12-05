@@ -7,6 +7,7 @@ import {
 } from '../zahlung/faelligkeit.js';
 import { erinnerungsMail, betragText } from '../zahlung/vorlagen.js';
 import { absenderName, firmenDaten } from '../zahlung/erinnerung.js';
+import { inStornierten, istStorniert, rechnungsNummer, stornierteNummern } from '../zahlung/storno.js';
 import { dueDate } from '../../shared/dates.js';
 
 const basis = { date: '2026-11-20', items: [{ description: 'Beratung', quantity: '1', unitPrice: '100,00', taxType: 'S19' }] };
@@ -140,4 +141,45 @@ test('Absender und Firmendaten', () => {
     { snapshot: { company: { name: 'Alt GmbH', iban: 'DE89370400440532013000', email: 'alt@alt.test' } } });
   assert.deepEqual(f, { name: 'Neu GmbH', email: 'kasse@neu.test', bankverbindung: { bank: null, iban: 'DE89370400440532013000', bic: null } });
   assert.equal(firmenDaten({ name: 'Konto', settings: {} }, null).name, 'Konto');
+});
+
+test('Storniert: Zahlstatus storniert, nichts offen, nie überfällig; Storno selbst bleibt keiner', () => {
+  const basis = { kind: 'invoice', betragCent: 11900, bezahltCent: 0, dueDate: '2026-11-01', heute: '2026-12-01' };
+  assert.equal(zahlstatusBerechnen(basis).zahlstatus, 'ueberfaellig');
+  assert.deepEqual(zahlstatusBerechnen({ ...basis, storniert: true }), { zahlstatus: 'storniert', offenCents: 0, tageUeberfaellig: 0 });
+  assert.deepEqual(zahlstatusBerechnen({ ...basis, bezahltCent: 5000, storniert: true }), { zahlstatus: 'storniert', offenCents: 0, tageUeberfaellig: 0 });
+  assert.equal(zahlstatusBerechnen({ ...basis, kind: 'storno', betragCent: -11900, storniert: true }).zahlstatus, 'keiner');
+});
+
+test('Storniert: Nummer final_number vor number, Menge, Storno nie storniert', () => {
+  assert.equal(rechnungsNummer({ number: 'E-1', final_number: 'RE-1' }), 'RE-1');
+  assert.equal(rechnungsNummer({ number: 'RE-2', final_number: null }), 'RE-2');
+  assert.equal(rechnungsNummer({}), null);
+  const menge = new Set(['RE-1']);
+  assert.ok(inStornierten(menge, { number: 'E-1', final_number: 'RE-1', kind: 'invoice' }));
+  assert.ok(!inStornierten(menge, { number: 'RE-1', final_number: 'RE-1', kind: 'storno' }));
+  assert.ok(!inStornierten(menge, { number: 'RE-2', kind: 'invoice' }));
+  assert.ok(!inStornierten(undefined, { number: 'RE-1', kind: 'invoice' }));
+});
+
+test('Storniert: Abfragen sind auf die Firma beschränkt und nehmen nur abgeschlossene, nicht gelöschte Stornos', async () => {
+  const anfragen = [];
+  const conn = {
+    async query(sql, werte) {
+      anfragen.push({ sql, werte });
+      if (/DISTINCT/.test(sql)) return [[{ nummer: 'RE-1' }, { nummer: null }, { nummer: '' }, { nummer: 'RE-2' }]];
+      return [[werte[1] === 'RE-1' ? { ja: 1 } : undefined]];
+    },
+  };
+  assert.deepEqual([...await stornierteNummern(conn, 'F1')], ['RE-1', 'RE-2']);
+  assert.equal(await istStorniert(conn, 'F1', { number: 'RE-1', kind: 'invoice' }), true);
+  assert.equal(await istStorniert(conn, 'F1', { number: 'RE-9', kind: 'invoice' }), false);
+  assert.equal(await istStorniert(conn, 'F1', { number: 'RE-1', kind: 'storno' }), false);
+  assert.equal(anfragen.length, 3);
+  for (const { sql, werte } of anfragen) {
+    assert.match(sql, /company_id = \?/);
+    assert.match(sql, /kind = 'storno' AND status = 'erstellt' AND deleted_at IS NULL/);
+    assert.match(sql, /JSON_UNQUOTE\(JSON_EXTRACT\(data, '\$\.reference\.number'\)\)/);
+    assert.equal(werte[0], 'F1');
+  }
 });

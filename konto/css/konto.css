@@ -197,7 +197,7 @@
   --shadow-lg: 0 12px 16px -4px rgb(0 0 0 / .5);
   color-scheme: dark;
 }
-@media (pointer: coarse), (max-width: 640px) { :root { --tap: 44px; } }
+@media (pointer: coarse), (max-width: 899.98px) { :root { --tap: 44px; } }
 @media (min-width: 1024px) and (pointer: fine) { :root { --knopf-hoehe: 40px; } }
 
 /* ---------- Basis ---------- */
@@ -514,8 +514,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   html:has(.k-seite--nav) { scroll-padding-top: calc(var(--k-kopf-hoehe, 61px) + 16px); }
 }
 
-/* ---------- Touch und Handy: Trefferflächen mindestens 44 px ---------- */
-@media (pointer: coarse), (max-width: 640px) {
+/* ---------- Touch, Handy und Tablet: Trefferflächen mindestens 44 px ---------- */
+@media (pointer: coarse), (max-width: 899.98px) {
   .k-knopf--klein { min-height: 44px; }
   .k-passwort .k-eingabe { padding-right: 52px; }
   .k-auge { right: 0; width: 44px; height: 44px; }
@@ -525,10 +525,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-label-zeile .k-link { display: inline-flex; align-items: center; min-height: 44px; }
   .k-thema-knopf { width: 44px; }
   .k-label-zeile { align-items: center; }
-  .k-fuss a { min-height: 44px; min-width: 44px; padding: 0 4px; }
+  .k-fuss a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 4px; }
+  .k-marke { min-height: 44px; min-width: 44px; }
+  /* Kontrollkästchen: Feld selbst 44 × 44 px, sichtbar bleibt das 20-px-Kästchen (::before).
+     Negative Ränder halten Lage und Abstand zum Text wie vorher. */
+  .k-haken input { position: relative; width: 44px; height: 44px; margin: -11px -12px -12px; border: 0; border-radius: 0; background: none; }
+  .k-haken input::before {
+    content: ""; position: absolute; inset: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface); transition: background-color .15s, border-color .15s;
+  }
+  .k-haken input::after { position: relative; }
+  .k-haken input:checked { background: none; }
+  .k-haken input:checked::before { background: var(--primary); border-color: var(--primary); }
+  .k-haken input[aria-invalid="true"] { box-shadow: none; }
+  .k-haken input[aria-invalid="true"]::before { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
+  .k-haken input:focus-visible { box-shadow: none; }
+  .k-haken input:focus-visible::before { box-shadow: var(--ring); }
+  .k-haken input:disabled::before { opacity: .6; }
   .k-fuss a, .k-label-zeile .k-link, .u-kopfzeile .k-link { --k-ziel: 44px; }
-  /* Marke im Kopf: 44 px zum Antippen, das Zeichen bleibt 32 px */
-  .k-marke { min-height: 44px; min-width: 44px; justify-content: center; }
+  .k-marke { justify-content: center; }
 }
 
 /* ---------- Kleine Bildschirme ---------- */

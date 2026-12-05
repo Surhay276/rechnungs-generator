@@ -8,6 +8,8 @@
 .r-zahl { text-align: right !important; font-variant-numeric: tabular-nums; }
 
 /* ---------- Kopf mit Summen ---------- */
+/* „Neue Rechnung“ steht schon in der Navigation (Seitenleiste ab 900 px, darunter der runde Knopf): hier nicht doppelt */
+.k-seite--nav .r-neu { display: none; }
 .r-kopf-karte { gap: 24px; }
 .r-kopfzeile { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
 .r-neu { flex: none; }
@@ -48,6 +50,9 @@
 .r-plan p { margin: 0; }
 
 /* ---------- Tabelle ---------- */
+/* Die Liste richtet sich nach ihrer eigenen Breite (nicht nach dem Fenster): mit der Seitenleiste ab 900 px
+   ist sie deutlich schmaler als das Fenster. Darum Container-Abfragen statt Media-Abfragen. */
+.r-liste-karte { container: r-liste / inline-size; }
 .r-tabelle { width: 100%; border-collapse: collapse; font-size: 14px; }
 .r-tabelle th { padding: 0 10px 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 12px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
 .r-tabelle td { padding: 14px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: top; }
@@ -59,7 +64,7 @@
 }
 
 .r-rechnung { display: table-cell; min-width: 0; }
-.r-kunde { display: block; color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
+.r-kunde { display: block; color: var(--text); font-weight: 550; overflow-wrap: break-word; }
 .r-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 13px; color: var(--text-3); }
 .r-nummer { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .r-datum { font-variant-numeric: tabular-nums; }
@@ -286,8 +291,11 @@
 .r-mini-knopf:disabled { opacity: .6; cursor: progress; }
 #verlauf-status:empty { display: none; }
 
-/* ---------- Touch und Handy: Trefferflächen mindestens 44 px ---------- */
-@media (pointer: coarse), (max-width: 640px) {
+/* ---------- Touch, Handy und Tablet: Trefferflächen mindestens 44 px ---------- */
+@media (pointer: coarse), (max-width: 899.98px) {
+  /* Info-Knopf: Feld 44 × 44 px, sichtbar bleibt das kleine i; negative Ränder halten die Zeile ruhig */
+  .r-info { width: 44px; height: 44px; margin: -12px -12px -12px -8px; }
+  .r-info::after { display: none; }
   .r-schnell { min-height: 44px; }
   .r-mehr { width: 44px; height: 44px; border-color: var(--border-strong); }
   .r-filter label > span { min-height: 44px; }
@@ -302,15 +310,16 @@
   .r-schalter:checked::after { translate: 20px 0; }
 }
 
-/* ---------- Mittlere Breite ---------- */
-@media (max-width: 860px) {
+/* ---------- Mittlere Breite der Liste ---------- */
+@container r-liste (max-width: 799px) {
   .r-schnell span { display: none; }
   .r-schnell { width: max(34px, var(--tap)); padding: 0; }
   .r-status { min-width: 0; }
 }
 
-/* ---------- Handy: Rechnungen als Karten (bis 760 px, fünf Spalten werden darunter zu eng) ---------- */
-@media (max-width: 760px) {
+/* ---------- Schmale Liste: Rechnungen als Karten (fünf Spalten brauchen etwa 720 px Innenbreite;
+   mit Seitenleiste also bis etwa 1040 px Fensterbreite, ohne Seitenleiste bis etwa 830 px) ---------- */
+@container r-liste (max-width: 719px) {
   .r-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .r-tabelle, .r-tabelle tbody { display: block; width: 100%; }
   .r-tabelle tr {

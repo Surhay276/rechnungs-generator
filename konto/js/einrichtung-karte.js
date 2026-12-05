@@ -28,9 +28,10 @@ const ZIELE = Object.freeze({
 
 const CSS = '/konto/css/willkommen.css';
 const SVG_NS = 'http://www.w3.org/2000/svg';
-// Merker je Gerät: Platzhalter nur, wenn die Karte hier zuletzt sichtbar war. Unbekannt (neues Gerät, neue
-// Sitzung) heißt kein Platzhalter: die meisten Konten sind fertig eingerichtet, sonst springt die Seite bei jedem Laden.
+// Merker im Browser: Karte war zuletzt aus, dann kein Platzhalter (sonst springt die Seite kurz).
+// localStorage statt sessionStorage, damit auch der erste Aufruf einer neuen Sitzung ruhig bleibt.
 const AUS_KEY = 'saldwell:einrichtung:aus';
+const STANDARD_SCHRITTE = Object.freeze(['uebernahme', 'firma', 'bezahlung', 'erste-rechnung']);
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -63,17 +64,19 @@ function ladeStil() {
 }
 
 const merkeAus = (aus) => { try { localStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
-const warSichtbar = () => { try { return localStorage.getItem(AUS_KEY) === '0'; } catch { return false; } };
+const warAus = () => { try { return localStorage.getItem(AUS_KEY) === '1'; } catch { return false; } };
 
-// Platzhalter beim Laden: .skelett aus bewegung.css in einer Karte mit fester Höhe (kein Springen)
+/**
+ * Platzhalter in echter Größe: dieselbe Karte mit allen Punkten offen, Inhalte nur angedeutet
+ * (willkommen.css, .ei-laedt). So springt beim Austausch gegen die echte Karte nichts.
+ */
 function skelett() {
-  // Nur Platzhalter fürs Auge: Screenreader bekommen die fertige Karte, keine leeren Zeilen
-  return el('div', { klasse: 'k-karte ei-karte ei-skelett', 'aria-hidden': 'true' }, [
-    el('div', { klasse: 'skelett', 'aria-hidden': 'true' }, [
-      el('div', { klasse: 'skelett-zeile skelett-zeile--gross' }), el('div', { klasse: 'skelett-zeile' }),
-      el('div', { klasse: 'skelett-zeile' }), el('div', { klasse: 'skelett-zeile' }), el('div', { klasse: 'skelett-zeile' }),
-    ]),
-  ]);
+  const k = karte({ schritte: STANDARD_SCHRITTE.map((key) => ({ key, erledigt: false, optional: false })) }, null);
+  k.classList.add('ei-laedt');
+  k.setAttribute('aria-busy', 'true');
+  k.setAttribute('aria-label', TEXTE.laden);
+  k.inert = true;
+  return k;
 }
 
 function punkt({ key, erledigt, optional }) {
@@ -104,8 +107,8 @@ function karte(stand, beimAusblenden) {
     'aria-valuetext': TEXTE.fortschritt(erledigt, gesamt),
   }, [fuellung]);
   const knopf = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden', text: TEXTE.ausblenden });
-  knopf.addEventListener('click', () => beimAusblenden(knopf));
-  const wurzel = el('div', { klasse: 'k-karte ei-karte einblenden' }, [
+  if (beimAusblenden) knopf.addEventListener('click', () => beimAusblenden(knopf));
+  const wurzel = el('div', { klasse: 'k-karte ei-karte' }, [
     el('div', { klasse: 'ei-kopf' }, [
       el('h2', { klasse: 'ei-titel', id: titelId, text: TEXTE.titel }),
       el('span', { klasse: 'ei-zahl', text: TEXTE.zahl(erledigt, gesamt) }),
@@ -131,11 +134,13 @@ export async function zeigeEinrichtung(container, konto = null) {
   if (!container) return false;
   // Steuerberater richten nichts ein; unbestätigte Konten sehen erst den Hinweis zur E-Mail
   if (konto && (konto.company?.role === 'accountant' || konto.user?.emailVerified === false)) {
+    if (konto.company?.role === 'accountant') merkeAus(true);
     container.hidden = true;
+    container.replaceChildren();
     return false;
   }
   ladeStil();
-  if (warSichtbar()) {
+  if (!warAus() && !container.querySelector('.ei-laedt')) {
     container.replaceChildren(skelett());
     container.hidden = false;
   }

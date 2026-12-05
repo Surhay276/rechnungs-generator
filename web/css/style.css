@@ -336,6 +336,11 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs);
 }
 
+/* Tab-Fokus und Sprungziele nicht unter der festen Kopfzeile oder der Aktionsleiste verstecken */
+html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bottom: 96px; }
+/* Überschriften, die nur per Skript den Fokus bekommen (Ansichtswechsel), brauchen keinen Rahmen */
+#doc-title:focus, #start-titel:focus { outline: none; }
+
 /* Aktionsleiste unten im Formular (wie Qonto) */
 .actionbar {
   position: sticky; bottom: 0; z-index: 10;
@@ -616,6 +621,9 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { display: flex; flex-direction: column; height: 100dvh; }
   .scroller { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+  /* Hier scrollt nur .scroller: oben klebt die Ansichtswahl (ca. 61px), die Summenleiste liegt außerhalb */
+  html { scroll-padding: 0; }
+  .scroller { scroll-padding-top: 72px; scroll-padding-bottom: 16px; }
 
   .topbar { position: static; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title actions" "steps steps"; padding: 10px 16px 8px; gap: 8px 12px; }
   .topbar-title { grid-area: title; }
@@ -680,6 +688,10 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
 @media (max-width: 400px) {
   .topbar .brand-mark { display: none; }
   .topbar-actions { gap: 0; }
+  /* Editor: die Rechnungsnummer soll lesbar bleiben, auch mit den zusätzlichen Knöpfen der Cloud-Brücke */
+  html:not(.view-start) .topbar { column-gap: 8px; }
+  html:not(.view-start) .topbar h1 { font-size: 16px; }
+  html:not(.view-start) .topbar-actions .icon-btn, html:not(.view-start) .topbar-actions .start-btn { width: 36px; }
   /* Galaxy Fold (zugeklappt) & sehr schmale Handys */
   .locked-note { padding: 14px; }
   .modal-body { padding: 20px 16px; }
@@ -720,6 +732,13 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   .sumbar .btn { padding: 0 12px; }
   .sumbar .btn .icon { display: none; }
   .input-group > select.input { min-width: 72px; }
+  html:not(.view-start) .topbar h1 { font-size: 14px; }
+  /* Sehr schmal mit Cloud-Brücke (bis zu zwei Knöpfe mehr): Nummer in eine eigene Zeile, Knöpfe darunter.
+     Schon vor dem Einfügen der Knöpfe, damit die Kopfzeile nicht nachträglich springt */
+  html:not(.view-start):has(script[src*="cloud-bruecke"]) .topbar,
+  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(5)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; row-gap: 4px; }
+  html:not(.view-start):has(script[src*="cloud-bruecke"]) .topbar-actions,
+  html:not(.view-start) .topbar:has(.topbar-actions > :nth-child(5)) .topbar-actions { justify-content: flex-end; }
 }
 
 /* ==========================================================================
@@ -1043,6 +1062,8 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px 12px; }
 #start-schritte h2 { padding: 8px 8px 4px 12px; }
 .start-karte-kopf .link-btn { white-space: nowrap; align-self: center; }
+/* Ohne Rechnungen unsichtbar, behält aber seine Höhe: die Karte springt nicht, wenn der Link erscheint */
+.start-karte-kopf .link-btn[hidden] { display: inline-flex !important; visibility: hidden; }
 .start-liste, .start-schritte-liste { list-style: none; margin: 0; padding: 0; }
 .start-liste li + li { border-top: 1px solid var(--border); }
 .start-zeile {

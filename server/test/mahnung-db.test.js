@@ -334,3 +334,48 @@ dbTest('Einstellungen: nur $.mahnungen, Prüfung, Steuerberater nur lesen, Liste
   assert.equal(e.geschaeftskunde, true);
   assert.equal((await f.anfrage('GET', `/api/mahnungen/${randomUUID()}`)).statusCode, 404);
 });
+
+/** Stornorechnung per SQL, die auf die Nummer verweist (reference.number wie shared/lock.js createStorno). */
+async function stornoZu(companyId, nummer, { status = 'erstellt' } = {}) {
+  const clientId = randomUUID();
+  const data = { id: clientId, number: `ST-${nummer}`, kind: 'storno', status, date: '2026-11-25', currency: 'EUR', reference: { number: nummer, date: '2026-11-06' } };
+  await pool.query(
+    `INSERT INTO invoices (id, company_id, client_id, number, status, kind, issue_date, customer_name, total_gross_cents, data, finalized_at)
+     VALUES (?, ?, ?, ?, ?, 'storno', '2026-11-25', 'Kunde AG', -11900, ?, ?)`,
+    [ulid(), companyId, clientId, `ST-${nummer}`, status, JSON.stringify(data), status === 'erstellt' ? new Date() : null]);
+}
+
+dbTest('Storno: stornierte Rechnung wird nie gemahnt, Storno-Entwurf und Storno anderer Firma ändern nichts', async () => {
+  const f = await neueFirma({ erinnerungen: null });
+  const andere = await neueFirma({ erinnerungen: null });
+  const storniert = await f.rechnung();
+  await stornoZu(f.companyId, storniert.nummer);
+  const entwurf = await f.rechnung();
+  await stornoZu(f.companyId, entwurf.nummer, { status: 'entwurf' });
+  const fremd = await f.rechnung();
+  await stornoZu(andere.companyId, fremd.nummer);
+
+  uhrZeit = new Date('2026-11-27T10:00:00Z');
+  const liste = (await f.anfrage('GET', '/api/mahnungen')).json().rechnungen.map((x) => x.clientId);
+  assert.ok(!liste.includes(storniert.clientId));
+  assert.ok(liste.includes(entwurf.clientId));
+  assert.ok(liste.includes(fremd.clientId));
+
+  const d = (await f.anfrage('GET', `/api/mahnungen/${storniert.clientId}`)).json();
+  assert.equal(d.zahlstatus, 'storniert');
+  assert.equal(d.offenCents, 0);
+  assert.equal(d.naechste, null);
+  const p = await f.anfrage('POST', `/api/mahnungen/${storniert.clientId}`, {});
+  assert.equal(p.statusCode, 409);
+  assert.equal(p.json().code, 'invoice_cancelled');
+  const v = await f.anfrage('GET', `/api/mahnungen/${storniert.clientId}/vorschau.pdf`);
+  assert.equal(v.statusCode, 409);
+  assert.equal(v.json().code, 'invoice_cancelled');
+
+  await lauf('2026-11-27T10:00:00Z');
+  assert.equal((await f.notices(storniert.id)).length, 0);
+  assert.equal(mahnMails(storniert.nummer).length, 0);
+  assert.equal(Number((await f.zeile(storniert.id)).dunning_level), 0);
+  assert.equal((await f.notices(entwurf.id)).length, 1);
+  assert.equal((await f.notices(fremd.id)).length, 1);
+});

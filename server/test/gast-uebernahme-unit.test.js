@@ -172,6 +172,8 @@ test('uebernahmeText und uebernahmeHinweis', () => {
   assert.equal(uebernahmeText({ rechnungen: 1, kunden: 1 }), '1 Rechnung und 1 Kunde übernommen');
   assert.equal(uebernahmeText({ kunden: 2 }), '2 Kunden übernommen');
   assert.equal(uebernahmeText({ einstellungen: true }), 'Deine Firmendaten übernommen');
+  assert.equal(uebernahmeText({ rechnungen: 3, kunden: 2, einstellungen: true }), '3 Rechnungen, 2 Kunden und deine Firmendaten übernommen');
+  assert.equal(uebernahmeText({ rechnungen: 1, einstellungen: true }), '1 Rechnung und deine Firmendaten übernommen');
   assert.equal(uebernahmeText({ schonDa: 2 }), 'Deine Daten sind schon in deinem Konto');
   assert.equal(uebernahmeHinweis({ imBrowser: { rechnungen: 0, kunden: 0 } }), null);
   assert.equal(uebernahmeHinweis({ imBrowser: { rechnungen: 1, kunden: 0 }, grenze: { code: 'draft_limit', grenze: 20 } }).text,

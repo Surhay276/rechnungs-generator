@@ -208,25 +208,34 @@ test('Cloud-Brücke: Grenzen je Tarif, Entwürfe und Drosselung', () => {
   assert.match(js, /err\.status === 429/);
   assert.match(js, /pausiert\(\)/);
   assert.doesNotMatch(js, /err\.status === 0 \|\| err\.status >= 500\) return false/, 'Netzfehler ohne 429-Behandlung');
-  // Neue Grenzen: Free 3, Plus 200, Pro 800; kein "unbegrenzt" mehr
-  assert.match(js, /free: \{ name: 'Free', grenze: 3 \}/);
-  assert.match(js, /plus: \{ name: 'Plus', grenze: 200 \}/);
-  assert.match(js, /pro: \{ name: 'Pro', grenze: 800 \}/);
+  // Grenzen kommen aus tarife.js (Free 3, Plus 200, Pro 800); kein "unbegrenzt" mehr
+  assert.match(js, /import \{ TARIFE, NAECHSTER \} from '\.\/tarife\.js'/);
   assert.match(js, /kontakt@saldwell\.com/);
   assert.doesNotMatch(js, /unbegrenzt/);
 });
 
-test('Übersicht: Tarifnamen Free, Plus, Pro und Grenzen wie auf dem Server', async () => {
-  const js = lies(join(KONTO, 'js', 'dashboard-logik.js'));
+test('Tarife: eine Quelle (tarife.js) mit Grenzen wie auf dem Server', async () => {
   const { GRENZEN } = await import('../daten/grenze.js');
-  for (const datei of ['dashboard-logik.js', 'cloud-bruecke.js']) {
-    const text = lies(join(KONTO, 'js', datei));
-    for (const [plan, g] of Object.entries(GRENZEN)) {
-      const m = new RegExp(`${plan}: \\{ name: '[A-Za-z]+', grenze: (\\d+) \\}`).exec(text);
-      assert.ok(m, `${datei}: Tarif ${plan} fehlt`);
-      assert.equal(Number(m[1]), g.rechnungenMonat, `${datei}: Grenze ${plan} weicht vom Server ab`);
-    }
+  const quelle = lies(join(KONTO, 'js', 'tarife.js'));
+  const { TARIFE, NAECHSTER } = await import('../../konto/js/tarife.js');
+  for (const [plan, g] of Object.entries(GRENZEN)) {
+    const m = new RegExp(`${plan}: Object\\.freeze\\(\\{ name: '[A-Za-z]+', grenze: (\\d+) \\}\\)`).exec(quelle);
+    assert.ok(m, `tarife.js: Tarif ${plan} fehlt`);
+    assert.equal(Number(m[1]), g.rechnungenMonat, `tarife.js: Grenze ${plan} weicht vom Server ab`);
+    assert.equal(TARIFE[plan].grenze, g.rechnungenMonat);
   }
+  assert.deepEqual(Object.keys(TARIFE).sort(), Object.keys(GRENZEN).sort());
+  assert.deepEqual({ ...NAECHSTER }, { free: 'plus', plus: 'pro' });
+  assert.deepEqual(TARIFE.free.name + TARIFE.plus.name + TARIFE.pro.name, 'FreePlusPro');
+  // Die drei Module holen die Tarife aus tarife.js und haben keine eigenen Grenzen mehr
+  for (const datei of ['dashboard-logik.js', 'einrichtung-logik.js', 'cloud-bruecke.js']) {
+    const text = lies(join(KONTO, 'js', datei));
+    assert.match(text, /import \{ TARIFE, NAECHSTER \} from '\.\/tarife\.js'/, `${datei}: Import aus tarife.js fehlt`);
+    assert.doesNotMatch(text, /grenze: \d+/, `${datei}: eigene Tarifgrenze`);
+    assert.doesNotMatch(text, /name: '(Free|Plus|Pro)'/, `${datei}: eigener Tarifname`);
+  }
+  const js = lies(join(KONTO, 'js', 'dashboard-logik.js'));
+  assert.match(js, /export \{ TARIFE, NAECHSTER \}/);
   assert.match(js, /Rechnungen diesen Monat/);
   assert.doesNotMatch(js, /unbegrenzt/);
   assert.doesNotMatch(js, /'Free' : \(/, 'alte Planlogik free/Plus');

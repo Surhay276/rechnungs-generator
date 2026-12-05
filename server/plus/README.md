@@ -54,6 +54,10 @@ Routen: `GET /api/ampel/rechnung/:clientId` (gespeicherte Rechnung), `POST /api/
   `POST /api/zahlstatus/:clientId/erinnerung` (jetzt eine schicken), `GET|PUT /api/erinnerungen/einstellungen`.
 - Job `erinnerungenLauf`: schickt für überfällige, offene, versendete Rechnungen eine freundliche Erinnerung nach den
   Firmeneinstellungen; höchstens eine je Rechnung und Tag; protokolliert in `mail_sends` (automatic = 1).
+- Storniert: Gibt es in der Firma eine abgeschlossene, nicht gelöschte Stornorechnung mit `reference.number` = Nummer
+  der Rechnung (`server/zahlung/storno.js`), hat die Rechnung `zahlstatus: 'storniert'`, `offenCents` 0, keine nächste
+  Erinnerung und zählt nicht in `summen`. Erinnerungen und neue Zahlungen dazu: 409 `invoice_cancelled`.
+  Eine Stornorechnung im Entwurf storniert noch nicht.
 
 ### Angebote (`server/angebote/`)
 - Routen: `GET /api/angebote`, `GET|PUT|DELETE /api/angebote/:clientId`, `POST /api/angebote/:clientId/status`,

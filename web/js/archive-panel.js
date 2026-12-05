@@ -2,9 +2,10 @@
  * Seitenfenster „Rechnungen“: Liste aller Rechnungen mit Status, Download der Originale,
  * Duplizieren, Stornieren und Löschen von Entwürfen.
  */
-import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../../shared/invoice.js?v=36';
-import { $, el, icon, toast } from './ui.js?v=36';
-import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=36';
+import { isLocked, copyAsDraft, createStorno, formatMoney, formatDate, kindOf, todayIso } from '../../shared/invoice.js?v=37';
+import { $, el, icon, toast } from './ui.js?v=37';
+import { leererEntwurf } from './start-logik.js?v=37';
+import { state, newInvoice, nextNumber, newId, totalsOf } from './store.js?v=37';
 
 /** @param app  { openInvoice(id), resetEditor(), openDrawer(dialog), downloadPdf(inv), downloadXml(inv) } */
 export function initArchivePanel(app) {
@@ -72,11 +73,34 @@ export function initArchivePanel(app) {
   }
 
   $('#open-archive').addEventListener('click', () => { render(); app.openDrawer($('#archive')); });
-  $('#new-invoice').addEventListener('click', () => {
+  /**
+   * Ein leerer offener Entwurf reicht als neue Rechnung: kein zweiter leerer Entwurf pro Klick.
+   * Stammt er von einem anderen Tag, bekommt er das heutige Datum und die dazu passende nächste Nummer.
+   */
+  function leerenEntwurfNehmen() {
+    const offen = state.store.invoices.find((i) => i.id === state.store.currentId);
+    if (!leererEntwurf(offen)) return false;
+    const heute = todayIso();
+    if (offen.date !== heute) {
+      offen.date = heute;
+      offen.number = nextNumber({ ...state.store, invoices: state.store.invoices.filter((i) => i !== offen) }, heute);
+    }
+    offen.updatedAt = Date.now();
+    open(offen.id);
+    return true;
+  }
+
+  /** Neue Rechnung öffnen, einen leeren offenen Entwurf weiterverwenden. leise: ohne Toast (z. B. bei /?neu=rechnung). */
+  function neueRechnung({ leise = false } = {}) {
+    if (leerenEntwurfNehmen()) return;
     const inv = newInvoice();
-    add(inv, `${inv.number} angelegt`);
+    if (leise) { state.store.invoices.push(inv); open(inv.id); } else add(inv, `${inv.number} angelegt`);
+  }
+
+  $('#new-invoice').addEventListener('click', () => {
+    neueRechnung();
     $('[data-field="customer.name"]').focus();
   });
 
-  return { render, open, duplicate, storno };
+  return { render, open, duplicate, storno, neueRechnung };
 }

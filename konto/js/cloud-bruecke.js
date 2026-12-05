@@ -14,22 +14,22 @@ import { api, ApiFehler } from './api.js';
 import { originaleHochladen } from './originale-upload.js';
 import {
   ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus, nimmNeuHinweis,
+  raeumeAngeboteNach, behalteAngeboteFuer,
 } from './bruecke-plus.js';
-import { angebotAenderungen } from './angebote-editor.js';
+import { angebotAenderungen, angebotIds } from './angebote-editor.js';
 import { STORE_KEY, brauchtDetails, mischeCloud, ermittleAenderungen, istLeererEntwurf } from './sync-logik.js';
 import {
   leseStore as leseStoreAus, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
 } from './cloud-upload.js';
 import { rechnungFuerKunde } from './kunden-logik.js';
+// Tarife mit ihrer Monatsgrenze (eine Quelle, wie server/daten/grenze.js) für die Hinweise
+import { TARIFE, NAECHSTER } from './tarife.js';
 
 const NEU_GELADEN_KEY = 'saldwell:cloud:neu-geladen';
 const PREISE_URL = 'https://saldwell.de/preise/';
 const TAKT_MS = 3000;
 // Nach 429 (zu viele Schreibzugriffe) so lange nichts senden
 const DROSSEL_PAUSE_MS = 30000;
-// Tarife mit ihrer Monatsgrenze (wie server/daten/grenze.js) für die Hinweise
-const TARIFE = { free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } };
-const NAECHSTER = { free: 'plus', plus: 'pro' };
 const KONTAKT = 'kontakt@saldwell.com';
 
 let gemerkt = null;
@@ -53,7 +53,7 @@ function el(tag, eigenschaften = {}, kinder = []) {
 
 function ladeStil() {
   if (document.querySelector('link[data-saldwell-bruecke]')) return;
-  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=3', 'data-saldwell-bruecke': '' });
+  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=4', 'data-saldwell-bruecke': '' });
   document.head.append(link);
 }
 
@@ -232,17 +232,27 @@ async function warteAufStore() {
   return Boolean(leseStore().store);
 }
 
-/** Schutz gegen Neuladen in einer Schleife: höchstens zweimal in 30 Sekunden. */
-function darfNeuLaden() {
+/** Steht noch ein Auftrag aus der Adresse (?rechnung=, ?angebot=, ?kunde=, ?neu=) in der URL? */
+const auftragInAdresse = () => ['rechnung', 'angebot', 'kunde', 'neu'].some((p) => new URL(location.href).searchParams.has(p));
+
+/**
+ * Schutz gegen Neuladen in einer Schleife: höchstens zweimal in 30 Sekunden.
+ * Ausnahme: ein ausdrücklicher Auftrag aus der Adresse (z. B. ?kunde= kurz nach ?neu=angebot im selben Tab).
+ * Der Parameter ist dann schon aus der URL entfernt, das Neuladen kommt also genau einmal und kann keine
+ * Schleife bilden. Ohne diese Ausnahme ginge der Auftrag still verloren.
+ * @param {{ auftrag?: boolean }} [opts] auftrag: die Änderung stammt aus der Adresse
+ */
+function darfNeuLaden({ auftrag = false } = {}) {
+  const einmalig = auftrag && !auftragInAdresse();
   try {
     const jetzt = Date.now();
     const liste = (JSON.parse(sessionStorage.getItem(NEU_GELADEN_KEY)) ?? []).filter((t) => jetzt - t < 30000);
-    if (liste.length >= 2) return false;
+    if (liste.length >= 2 && !einmalig) return false;
     liste.push(jetzt);
     sessionStorage.setItem(NEU_GELADEN_KEY, JSON.stringify(liste));
     return true;
   } catch {
-    return false;
+    return einmalig;
   }
 }
 
@@ -277,11 +287,13 @@ async function ladeAusCloud(nutzer) {
   let { geaendert } = ergebnis;
   let neu = ergebnis.store;
 
+  const registerVorher = structuredClone(aktuellesRegister());
   // ?angebot=<id>: Angebot zum Bearbeiten in den Editor legen; nicht mehr offene Angebote aufräumen
   // /?neu=angebot (web/js/start.js hat schon einen frischen Entwurf angelegt): daraus wird das neue Angebot
+  const angebotWunsch = new URL(location.href).searchParams.get('angebot');
+  const neuesAngebot = nimmNeuHinweis('angebot');
   const plus = await angeboteVorbereiten(neu, {
-    api, nutzer, angebot: new URL(location.href).searchParams.get('angebot'),
-    neu: nimmNeuHinweis('angebot'), bekannt: (id) => Boolean(gemerkt?.rechnungen?.[id]),
+    api, nutzer, angebot: angebotWunsch, neu: neuesAngebot, bekannt: (id) => Boolean(gemerkt?.rechnungen?.[id]),
   });
   if (plus.geaendert) { neu = plus.store; geaendert = true; }
 
@@ -291,22 +303,33 @@ async function ladeAusCloud(nutzer) {
     if (neu.invoices.some((i) => i.id === gewuenscht) && neu.currentId !== gewuenscht) {
       neu.currentId = gewuenscht;
       geaendert = true;
+      const auf = raeumeAngeboteNach(neu); // ein eben noch offenes Angebot gleich mit aufräumen
+      if (auf.geaendert) neu = auf.store;
     }
   }
   // ?kunde=<id> (Kundenseite „Rechnung schreiben“): neue Rechnung für diesen Kunden anlegen
   const kundeId = new URL(location.href).searchParams.get('kunde');
   if (kundeId && !gewuenscht) {
     const mitKunde = await rechnungFuerKundeAnlegen(neu, kundeId);
-    if (mitKunde) { neu = mitKunde; geaendert = true; }
+    if (mitKunde) {
+      neu = mitKunde;
+      geaendert = true;
+      // Ein eben noch offenes Angebot (z. B. von ?neu=angebot) ist jetzt nicht mehr offen: gleich aufräumen
+      const auf = raeumeAngeboteNach(neu);
+      if (auf.geaendert) neu = auf.store;
+    }
   }
+  // Ein Auftrag aus der Adresse darf auch kurz nach einem anderen Neuladen noch neu laden (darfNeuLaden)
+  const auftrag = Boolean(angebotWunsch || neuesAngebot || gewuenscht || kundeId);
   entferneParameter();
   merke();
 
-  if (geaendert && darfNeuLaden()) {
+  if (geaendert && darfNeuLaden({ auftrag })) {
     const text = JSON.stringify(neu);
     try {
       localStorage.setItem(STORE_KEY, text);
     } catch {
+      behalteAngeboteFuer(store, registerVorher);
       return false; // Speicher voll: lieber nichts ändern
     }
     // Falls die App beim Verlassen noch speichert, gewinnt der gemischte Stand
@@ -314,6 +337,8 @@ async function ladeAusCloud(nutzer) {
     location.reload();
     return true;
   }
+  // Nicht neu geladen: die App läuft mit dem alten Stand weiter, dessen Angebote bleiben Angebote
+  if (geaendert) behalteAngeboteFuer(store, registerVorher);
   return false;
 }
 
@@ -326,7 +351,10 @@ async function rechnungFuerKundeAnlegen(store, kundeId) {
   if (!version || !/^\d+$/.test(version)) return null;
   try {
     const { newInvoice, emptyCustomer } = await import(`/js/store.js?v=${version}`);
-    return rechnungFuerKunde(store, kundeId, { neueRechnung: newInvoice, leererKunde: emptyCustomer, istLeer: istLeererEntwurf });
+    // Angebote (auch ein frisch angelegtes, noch leeres) bleiben Angebote
+    return rechnungFuerKunde(store, kundeId, {
+      neueRechnung: newInvoice, leererKunde: emptyCustomer, istLeer: istLeererEntwurf, angebote: angebotIds(aktuellesRegister()),
+    });
   } catch {
     return null; // Editor ohne passenden Store: einfach normal öffnen
   }

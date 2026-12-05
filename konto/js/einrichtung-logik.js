@@ -4,6 +4,7 @@
 import { STORE_KEY, istLeererEntwurf } from './sync-logik.js';
 import { leseStore, leseGemerkt } from './cloud-upload.js';
 import { angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
+import { TARIFE, NAECHSTER } from './tarife.js';
 
 // Steuernummer oder USt-IdNr. in einem Feld: gleiche Regeln wie im Gast-Onboarding der App
 export { teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
@@ -206,20 +207,21 @@ export function fundText({ rechnungen, kunden, firma }) {
 const anzahlText = (n, eins, viele) => (n === 1 ? `1 ${eins}` : `${n} ${viele}`);
 const aufzaehlung = (teile) => (teile.length === 1 ? teile[0] : `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}`);
 
-/** "3 Rechnungen und 2 Kunden übernommen" (Ergebnis von uebernimmGastDaten). */
+/**
+ * "3 Rechnungen, 2 Kunden und deine Firmendaten übernommen" (Ergebnis von uebernimmGastDaten).
+ * Die Firmendaten stehen nur dabei, wenn sie wirklich ins Konto gegangen sind.
+ */
 export function uebernahmeText({ rechnungen = 0, kunden = 0, einstellungen = false, schonDa = 0 } = {}) {
   const teile = [];
   if (rechnungen) teile.push(anzahlText(rechnungen, 'Rechnung', 'Rechnungen'));
   if (kunden) teile.push(anzahlText(kunden, 'Kunde', 'Kunden'));
+  if (teile.length && einstellungen) teile.push('deine Firmendaten');
   if (teile.length) return `${aufzaehlung(teile)} übernommen`;
   if (einstellungen) return 'Deine Firmendaten übernommen';
   if (schonDa) return 'Deine Daten sind schon in deinem Konto';
   return 'Nichts Neues zu übernehmen';
 }
 
-// Monatsgrenzen je Tarif wie server/daten/grenze.js (für den Hinweis, wie in cloud-bruecke.js)
-const TARIFE = Object.freeze({ free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } });
-const NAECHSTER_TARIF = Object.freeze({ free: 'plus', plus: 'pro' });
 const PREISE_URL = 'https://saldwell.de/preise/';
 
 /**
@@ -238,7 +240,7 @@ export function uebernahmeHinweis({ imBrowser = { rechnungen: 0, kunden: 0 }, gr
   if (grenze && (grenze.code === 'free_limit' || grenze.code === 'plan_limit') && r) {
     const plan = TARIFE[grenze.plan] ? grenze.plan : 'free';
     const zahl = Number.isInteger(grenze.grenze) ? grenze.grenze : TARIFE[plan].grenze;
-    const naechster = NAECHSTER_TARIF[plan];
+    const naechster = NAECHSTER[plan];
     const anfang = `Du hast diesen Monat ${zahl} Rechnungen in der Cloud erstellt. ${rest} ${bleibt} sicher in deinem Browser.`;
     if (!naechster) return { text: `${anfang} Wenn du mehr brauchst, schreib uns an kontakt@saldwell.com.`, link: null };
     const n = TARIFE[naechster];

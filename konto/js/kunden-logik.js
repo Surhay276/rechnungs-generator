@@ -182,17 +182,20 @@ export function fehlerText(err, standard = 'Das hat nicht geklappt. Bitte versuc
 /**
  * ?kunde=<id> im Editor: neue Rechnung für diesen Kunden, wie „Neue Rechnung“ und die Kundenauswahl der App.
  * Ein leerer Entwurf (ohne Kunde und Positionen) wird wiederverwendet, damit keine leeren Entwürfe entstehen.
+ * Angebote im Editor (Angebots-Register der Cloud-Brücke) sind nie ein freier Entwurf, auch wenn sie leer sind:
+ * sonst würde aus einem frisch angelegten Angebot still die Rechnung für den Kunden.
  * @param {object} store Speicherstand der App (wird nicht verändert)
  * @param {string} kundeId
- * @param {{ neueRechnung: (store: object) => object, leererKunde?: () => object, istLeer?: (inv: object) => boolean }} hilfen
+ * @param {{ neueRechnung: (store: object) => object, leererKunde?: () => object, istLeer?: (inv: object) => boolean,
+ *   angebote?: Set<string> }} hilfen angebote: ids der Angebote im Speicherstand (angebotIds aus angebote-editor.js)
  * @returns {object|null} neuer Speicherstand oder null (Kunde unbekannt)
  */
-export function rechnungFuerKunde(store, kundeId, { neueRechnung, leererKunde: leer = leererKunde, istLeer = () => false }) {
+export function rechnungFuerKunde(store, kundeId, { neueRechnung, leererKunde: leer = leererKunde, istLeer = () => false, angebote = new Set() }) {
   if (!store || !Array.isArray(store.invoices) || !ID_MUSTER.test(String(kundeId ?? ''))) return null;
   const kunde = (store.customers ?? []).find((c) => c?.id === kundeId);
   if (!kunde) return null;
   const s = { ...store, invoices: [...store.invoices] };
-  const frei = s.invoices.findIndex((i) => (i?.kind ?? 'invoice') === 'invoice' && istLeer(i));
+  const frei = s.invoices.findIndex((i) => (i?.kind ?? 'invoice') === 'invoice' && !angebote.has(i?.id) && istLeer(i));
   const basis = frei >= 0 ? s.invoices[frei] : neueRechnung(s);
   const inv = { ...basis, customer: { ...leer(), ...kunde } };
   if (frei >= 0) s.invoices[frei] = inv; else s.invoices.push(inv);

@@ -2,10 +2,10 @@
 // aus der Antwort von GET /api/dashboard (Vertrag: server/dashboard/README.md).
 // Läuft im Browser (uebersicht.js) und in Node (server/test/dashboard-logik.test.js).
 import { centZuText } from './sync-logik.js';
+// Tarife mit ihrer Monatsgrenze (eine Quelle: tarife.js) für Namen und Upgrade-Hinweis
+import { TARIFE, NAECHSTER } from './tarife.js';
 
-// Tarife mit ihrer Monatsgrenze (wie server/daten/grenze.js) für Namen und Upgrade-Hinweis
-export const TARIFE = { free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } };
-export const NAECHSTER = { free: 'plus', plus: 'pro' };
+export { TARIFE, NAECHSTER };
 
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
@@ -59,16 +59,24 @@ export function rechnungenText(anzahl) {
   return `${zahl(n)} ${n === 1 ? 'Rechnung' : 'Rechnungen'}`;
 }
 
-/** Ein ruhiger Satz unter dem Gruß: was gerade wichtig ist. */
-export function statusSatz(d) {
+/**
+ * Ein ruhiger Satz unter dem Gruß: was gerade wichtig ist.
+ * nurLesen (Steuerberatung): nur Tatsachen, keine Aufforderung zu etwas, das die Rolle nicht darf.
+ */
+export function statusSatz(d, { nurLesen = false } = {}) {
   const k = d?.kennzahlen ?? {};
   const offen = Number(k.offen?.anzahl) || 0;
   const ueber = Number(k.ueberfaellig?.anzahl) || 0;
   const letzte = Array.isArray(d?.letzte) ? d.letzte.length : 0;
-  if (!letzte && !offen) return 'Schön, dass du da bist. Deine erste Rechnung ist in 5 Minuten fertig.';
-  if (ueber) return `${rechnungenText(ueber)} ${ueber === 1 ? 'ist' : 'sind'} überfällig. Eine freundliche Erinnerung hilft meistens.`;
+  if (!letzte && !offen && !ueber) {
+    return nurLesen ? 'In dieser Firma gibt es noch keine Rechnungen.' : 'Schön, dass du da bist. Deine erste Rechnung ist in 5 Minuten fertig.';
+  }
+  if (ueber) {
+    const satz = `${rechnungenText(ueber)} ${ueber === 1 ? 'ist' : 'sind'} überfällig.`;
+    return nurLesen ? satz : `${satz} Eine freundliche Erinnerung hilft meistens.`;
+  }
   if (offen) return `${rechnungenText(offen)} ${offen === 1 ? 'wartet' : 'warten'} noch auf Zahlung. Nichts ist überfällig.`;
-  return 'Alles bezahlt. Gut gemacht.';
+  return nurLesen ? 'Alles bezahlt. Nichts ist überfällig.' : 'Alles bezahlt. Gut gemacht.';
 }
 
 /**
@@ -86,6 +94,7 @@ export function zeilenStatus(r) {
     case 'teilweise': return { text: 'Teilweise bezahlt', art: 'teilweise' };
     case 'bezahlt': return { text: 'Bezahlt', art: 'bezahlt' };
     case 'offen': return { text: r.sentAt ? 'Offen' : 'Nicht versendet', art: 'offen' };
+    case 'storniert': return { text: 'Storniert', art: 'neutral' };
     default: return { text: 'Erstellt', art: 'neutral' };
   }
 }
@@ -106,7 +115,10 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
   const liste = [];
   if (!emailBestaetigt) liste.push({ key: 'email', text: 'E-Mail-Adresse bestätigen, damit die Cloud speichert', link: 'Mail ansehen', href: '#bestaetigen', schreibt: false });
   if (s.ueberfaellig > 0) {
-    liste.push({ key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} überfällig: Erinnerung senden`, link: 'Ansehen', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: true });
+    // Steuerberatung darf nicht erinnern: nur lesend ansehen
+    liste.push(nurLesen
+      ? { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} ${s.ueberfaellig === 1 ? 'ist' : 'sind'} überfällig`, link: 'Überfällige ansehen', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: false }
+      : { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} überfällig: Erinnerung senden`, link: 'Ansehen', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: true });
   }
   if (s.ungesendet > 0) {
     liste.push({ key: 'ungesendet', text: `${rechnungenText(s.ungesendet)} noch nicht versendet`, link: 'Senden', href: '/konto/rechnungen.html?filter=offen', schreibt: true });
@@ -118,10 +130,21 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
     liste.push({ key: 'angebote', text: `${zahl(s.angeboteOffen)} ${s.angeboteOffen === 1 ? 'Angebot ist' : 'Angebote sind'} offen`, link: 'Ansehen', href: '/konto/angebote.html', schreibt: true });
   }
   const grenze = Number(b.grenze) || 0;
-  if (grenze && Number(b.erstellt) >= grenze && NAECHSTER[b.plan]) {
+  // Kein Tarif-Hinweis für die Steuerberatung (sie bucht keinen Tarif)
+  if (!nurLesen && grenze && Number(b.erstellt) >= grenze && NAECHSTER[b.plan]) {
     liste.push({ key: 'backup', text: 'Cloud-Backup für diesen Monat voll. Neue Rechnungen bleiben im Browser.', link: 'Mehr Platz', href: 'https://saldwell.de/preise/', schreibt: false });
   }
   return liste.filter((x) => !(nurLesen && x.schreibt)).slice(0, 3);
+}
+
+/**
+ * Text, wenn keine Schritte anstehen. Nie "Alles erledigt", solange etwas überfällig ist.
+ * Leer, wenn doch etwas überfällig ist (dann zeigt naechsteSchritte den Punkt).
+ */
+export function ohneSchritteText(d, { nurLesen = false } = {}) {
+  const ueber = Number(d?.kennzahlen?.ueberfaellig?.anzahl) || Number(d?.schritte?.ueberfaellig) || 0;
+  if (ueber) return `${rechnungenText(ueber)} ${ueber === 1 ? 'ist' : 'sind'} überfällig.`;
+  return nurLesen ? 'Nichts ist überfällig.' : 'Alles erledigt. Nichts wartet auf dich.';
 }
 
 /**

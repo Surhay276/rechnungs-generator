@@ -130,6 +130,8 @@
 .ei-titel { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
 .ei-zahl { font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .ei-ausblenden { margin-left: auto; }
+.ei-ausblenden:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; box-shadow: var(--ring); }
+.ei-link:focus-visible { outline: none; box-shadow: var(--ring); }
 .ei-liste { list-style: none; padding: 0; display: flex; flex-direction: column; }
 .ei-punkt { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border); }
 .ei-punkt:first-child { border-top: 0; }
@@ -151,8 +153,13 @@
 .ei-link .ei-pfeil { width: 18px; height: 18px; color: var(--text-3); }
 .ei-link:hover .ei-pfeil { color: var(--primary); }
 
-/* Platzhalter beim Laden: .skelett aus bewegung.css in fester Höhe, damit nichts springt */
-.ei-skelett { min-height: 268px; } /* etwa die Höhe mit drei Punkten */
+/* Platzhalter beim Laden: dieselbe Karte in echter Größe, Inhalte nur als ruhige Flächen (kein Springen) */
+.ei-laedt .ei-zahl, .ei-laedt .ei-ausblenden, .ei-laedt .ei-text, .ei-laedt .ei-kreis, .ei-laedt .ei-pfeil {
+  color: transparent !important; border-color: transparent; background: var(--surface-2); border-radius: 6px; box-shadow: none;
+}
+.ei-laedt .ei-text { flex: 0 1 60%; text-decoration: none; }
+.ei-laedt .ei-kreis { border-radius: 50%; }
+.ei-laedt .ei-link { pointer-events: none; }
 .wk-laden { min-height: 320px; }
 .ei-weg { opacity: 0; transform: translateY(-4px); }
 
