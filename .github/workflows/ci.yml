@@ -1,42 +1,24 @@
 name: CI
 
+# Seit das Repo privat ist, zählen Actions-Minuten (GitHub Pro: 3000 je Monat).
+# Darum nur Pull Requests prüfen (main bekommt nur geprüfte Merges), ältere Läufe
+# desselben PR abbrechen und alles in einem Job laufen lassen (jeder Job wird auf
+# volle Minuten aufgerundet).
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 # Minimale Rechte: der Workflow liest nur den Code
 permissions:
   contents: read
 
 jobs:
-  test:
-    name: Unit-Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm test
-
-  server:
-    name: Server-Tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run test:server
-
-  datenbank:
-    name: Datenbank (MySQL 8)
+  pruefen:
+    name: Prüfungen
     runs-on: ubuntu-latest
     # Nur Testwerte für den Wegwerf-Container dieses Jobs, keine echten Zugangsdaten
     env:
@@ -47,6 +29,10 @@ jobs:
       DB_NAME: saldwell_ci
       # DB-Tests laufen sonst nur, wenn DB_NAME "test" enthält
       DB_TEST_ALLOW: "1"
+      VALIDATOR_URL: https://github.com/itplr-kosit/validator/releases/download/v1.5.0/validator-1.5.0-distribution.zip
+      VALIDATOR_SHA256: ac78fb3e89d6daa81770049b004bd1408cad81100b885dd1d8da2cd169bd679f
+      CONFIG_URL: https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/release-2024-06-20/validator-configuration-xrechnung_3.0.2_2024-06-20.zip
+      CONFIG_SHA256: 128e59bd2a6ccd0d8796313cfd794480035da6f87998dcb157b8e6af5a1e4069
     services:
       mysql:
         image: mysql:8.0.40
@@ -69,7 +55,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
       - run: npm ci
+
+      - name: Unit-Tests
+        run: npm test
+      - name: Server-Tests
+        run: npm run test:server
+
       # MySQL mit Binärlog: ohne diese Einstellung dürfen nur SUPER-Nutzer Trigger anlegen (GoBD-Schutz, server/archiv/schutz.js)
       - name: Trigger für den Testnutzer erlauben
         run: mysql -h 127.0.0.1 -u root -pci-root-nur-fuer-test -e "SET GLOBAL log_bin_trust_function_creators = 1"
@@ -77,22 +73,12 @@ jobs:
         run: npm run db:migrate
       - name: Migrationen erneut ausführen (muss idempotent sein)
         run: npm run db:migrate
-      - run: npm run test:db
-      - name: Server-Tests mit Datenbank
-        run: npm run test:server
+      - name: Datenbank-Tests (MySQL 8)
+        run: npm run test:db
 
-  statisch:
-    name: Statischer Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm run build:static
-      - name: Ergebnis prüfen
+      - name: Statischer Build
+        run: npm run build:static
+      - name: Ergebnis des statischen Builds prüfen
         run: |
           test -f dist/index.html
           test -d dist/shared
@@ -100,39 +86,8 @@ jobs:
             echo "dist/js enthält noch ../../shared/" >&2
             exit 1
           fi
-
-  gratis-app:
-    name: Gratis-App unverändert
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run check:app
-
-  e-rechnung:
-    name: E-Rechnung prüfen (KoSIT-Validator, XRechnung 3.0 / EN 16931)
-    runs-on: ubuntu-latest
-    env:
-      VALIDATOR_URL: https://github.com/itplr-kosit/validator/releases/download/v1.5.0/validator-1.5.0-distribution.zip
-      VALIDATOR_SHA256: ac78fb3e89d6daa81770049b004bd1408cad81100b885dd1d8da2cd169bd679f
-      CONFIG_URL: https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/release-2024-06-20/validator-configuration-xrechnung_3.0.2_2024-06-20.zip
-      CONFIG_SHA256: 128e59bd2a6ccd0d8796313cfd794480035da6f87998dcb157b8e6af5a1e4069
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+      - name: Gratis-App unverändert
+        run: npm run check:app
 
       - name: Offiziellen Validator der KoSIT und XRechnung-Regeln laden (mit Prüfsumme)
         run: |
@@ -167,17 +122,6 @@ jobs:
             xrechnung-out/
             reports/
           retention-days: 14
-
-  zugferd:
-    name: ZUGFeRD-PDFs prüfen (veraPDF, PDF/A-3b)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
 
       - name: ZUGFeRD-PDFs erzeugen
         run: |
