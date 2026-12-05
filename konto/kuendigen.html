@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Verträge kündigen · Saldwell</title>
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
+  <script type="module" src="/konto/js/sprache.js"></script>
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <link rel="stylesheet" href="/konto/css/abo.css">
+  <script type="module" src="/konto/js/ikonen.js"></script>
+  <script type="module" src="/konto/js/kuendigen.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
+        <span class="k-ikon-platz k-thema-mond" data-ikon="moon"></span>
+        <span class="k-ikon-platz k-thema-sonne" data-ikon="sun"></span>
+      </button>
+      <a class="k-knopf k-knopf--geist k-knopf--klein" href="https://saldwell.com/">Zur Website</a>
+    </div>
+  </header>
+
+    <main class="k-haupt">
+    <section class="k-karte" id="ansicht-formular" aria-labelledby="titel">
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel">Verträge hier kündigen</h1>
+        <p class="k-unter">Kündige dein Abo bei Saldwell. Du bekommst sofort eine Bestätigung per E-Mail.</p>
+      </div>
+      <form class="k-formular ab-vertrag-form" id="formular" novalidate>
+        <fieldset>
+          <legend class="k-label">Art der Kündigung</legend>
+          <div class="r-optionen">
+            <label class="r-option"><input type="radio" name="art" value="ordentlich" checked><span>Ordentlich</span></label>
+            <label class="r-option"><input type="radio" name="art" value="ausserordentlich"><span>Außerordentlich</span></label>
+          </div>
+        </fieldset>
+        <div class="k-feld" id="grund-feld" hidden>
+          <label class="k-label" for="grund">Grund</label>
+          <textarea class="k-eingabe" id="grund" name="grund" maxlength="2000" rows="3"></textarea>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="name">Name</label>
+          <input class="k-eingabe" id="name" name="name" type="text" autocomplete="name" required maxlength="200">
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="email">E-Mail</label>
+          <input class="k-eingabe" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="vertrag">Vertrag oder Kundennummer <span class="k-optional">optional</span></label>
+          <input class="k-eingabe" id="vertrag" name="vertrag" type="text" autocomplete="off" maxlength="200" placeholder="z. B. Saldwell Plus">
+        </div>
+        <fieldset>
+          <legend class="k-label">Zeitpunkt</legend>
+          <div class="r-optionen">
+            <label class="r-option"><input type="radio" name="zeitpunkt" value="naechstmoeglich" checked><span>Nächstmöglich</span></label>
+            <label class="r-option"><input type="radio" name="zeitpunkt" value="datum"><span>Zum Datum</span></label>
+          </div>
+        </fieldset>
+        <div class="k-feld" id="datum-feld" hidden>
+          <label class="k-label" for="datum">Datum</label>
+          <input class="k-eingabe" id="datum" name="datum" type="date">
+        </div>
+        <p class="k-meldung" id="meldung" aria-live="polite"></p>
+        <button type="submit" class="k-knopf k-knopf--block" id="knopf">jetzt kündigen</button>
+      </form>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
+      <span class="k-symbol" aria-hidden="true"><span class="k-ikon-platz" data-ikon="check"></span></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-erfolg">Kündigung eingegangen</h1>
+        <p class="ab-eingang" id="eingang"></p>
+        <p class="k-text">Die Bestätigung ist per E-Mail an <strong id="erfolg-email"></strong> unterwegs.</p>
+      </div>
+      <dl class="ab-uebersicht ab-vertrag-zeilen" id="zeilen"></dl>
+    </section>
+
+    <p class="k-links"><a class="k-link" href="/konto/">Zum Konto</a></p>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
+    <a href="/konto/kuendigen.html">Verträge hier kündigen</a>
+    <a href="/konto/widerrufen.html">Vertrag widerrufen</a>
+    <span class="k-fuss-slogan" lang="en">Make it easy, not hard.</span>
+  </footer>
+</body>
+</html>

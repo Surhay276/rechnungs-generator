@@ -98,7 +98,7 @@ test('navigation.css: Tokens, Breakpoint 900 px, ruhige Bewegung, Druck', () => 
 
 test('navigation.js: Kunden nach Rechnungen, Tabs Übersicht, Rechnungen, Kunden, Mehr; Angebote zuerst im Blatt', () => {
   const ids = [...NAV_JS.matchAll(/\{ id: '([a-z]+)', text: '[^']+', href:/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['uebersicht', 'rechnungen', 'kunden', 'angebote', 'serien', 'archiv', 'export', 'backup', 'team', 'einstellungen']);
+  assert.deepEqual(ids, ['uebersicht', 'rechnungen', 'kunden', 'angebote', 'serien', 'archiv', 'export', 'backup', 'team', 'abo', 'einstellungen']);
   assert.match(NAV_JS, /\{ id: 'kunden', text: 'Kunden', href: '\/konto\/kunden\.html', stb: true \}/);
   assert.match(NAV_JS, /const TABS = \['uebersicht', 'rechnungen', 'kunden'\];/);
   assert.match(NAV_JS, /const TABS_STB = \['uebersicht', 'rechnungen', 'archiv'\];/);

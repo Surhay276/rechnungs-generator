@@ -374,3 +374,20 @@
 }
 /* Steuerberater haben keinen Knopf „Neue Rechnung“ */
 [data-rolle="accountant"] .k-nav:empty::after { display: none; }
+
+/* ---------- Hinweis zum Ende der Testphase (abo-banner.js über navigation.js, Regeln in abo-logik.js) ---------- */
+.ab-banner {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 8px 8px 8px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-2); font-size: 14px;
+}
+.ab-banner[hidden] { display: none; }
+.ab-banner > .k-ikon { flex: none; color: var(--text-3); }
+.ab-banner-text { flex: 1; min-width: 0; margin: 0; }
+.ab-banner-text .k-link { margin-left: 4px; font-weight: 600; }
+.ab-banner-zu {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 99px;
+  background: none; color: var(--text-3); cursor: pointer;
+}
+.ab-banner-zu:hover { background: var(--surface-2); color: var(--text); }
+.ab-banner-zu:focus-visible { outline: none; box-shadow: var(--ring); }
+@media (pointer: coarse) { .ab-banner-zu { width: 44px; height: 44px; } }

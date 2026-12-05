@@ -1,0 +1,118 @@
+/* Seite „Tarif und Abo“ (konto/abo.html). Ergänzt konto.css und rechnungen.css (r-optionen, r-meldung).
+   Aufbau: Titel, Karte mit dem aktuellen Tarif, Umschalter Monat/Jahr, drei Tarifkarten (Free, Plus in der
+   Mitte, Pro), eigene Rechnungen. Bestellübersicht als eigene Ansicht mit Zurück wie datev.html.
+   Ruhig nach Untitled UI: keine farbigen Balken, Hervorhebung nur über Rahmen und Chip. */
+
+.ab-seite, .ab-bestellen { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ab-seite[hidden], .ab-bestellen[hidden] { display: none; }
+.ab-seite > .k-titel { margin: 0; }
+.ab-fehler { margin: 0; }
+.ab-fehler[hidden] { display: none; }
+
+/* ---------- Aktueller Tarif ---------- */
+.ab-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.ab-status { flex-direction: row; }
+.ab-status-text { display: flex; flex: 1 1 240px; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; text-align: left; }
+.ab-status-kopf, .ab-status-plan { margin: 0; }
+.ab-status-plan { color: var(--text); font-size: 20px; font-weight: 700; line-height: 1.3; }
+.ab-status-zeilen { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--text-3); font-size: 14px; line-height: 1.45; }
+.ab-status-warnung { color: var(--error-text); }
+.ab-status-aktion { display: flex; }
+.ab-status-aktion[hidden] { display: none; }
+.ab-status > .ab-fehler { flex-basis: 100%; }
+
+/* ---------- Monat oder Jahr ---------- */
+.ab-wahl { display: flex; justify-content: center; }
+.ab-segment {
+  display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2);
+}
+.ab-segment-teil {
+  display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 20px; border-radius: 6px;
+  font-size: 14px; font-weight: 600; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s, color .15s, box-shadow .15s;
+}
+.ab-segment-teil:hover { color: var(--text); }
+.ab-segment-teil:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.ab-segment-teil:has(input:focus-visible) { box-shadow: var(--ring); }
+
+/* ---------- Tarifkarten ---------- */
+.ab-karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.ab-karte { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; }
+.ab-karten > .k-karte + .k-karte { margin-top: 0; }
+.ab-karte--beliebt { box-shadow: inset 0 0 0 1px var(--primary), var(--shadow-sm); border-color: var(--primary); }
+.ab-karte.ist-gewaehlt { box-shadow: var(--ring); }
+.ab-karte-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; }
+.ab-karte-name { margin: 0 auto 0 0; color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.4; }
+.ab-karte-unter { margin: -8px 0 0; }
+.ab-preis { display: flex; flex-direction: column; gap: 2px; }
+.ab-preis p { margin: 0; }
+.ab-preis-zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ab-preis-haupt { color: var(--text); font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ab-preis-anker { color: var(--text-3); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ab-preis-zeitraum { color: var(--text-3); font-size: 14px; }
+.ab-preis-gruender { color: var(--primary); font-size: 13px; font-weight: 600; }
+.ab-karte-aktion { display: flex; flex-direction: column; gap: 6px; }
+.ab-bald { margin: 0; text-align: center; }
+.ab-funktionen { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 0; padding: 12px 0 0; list-style: none; border-top: 1px solid var(--border); }
+.ab-funktionen li { display: flex; align-items: flex-start; gap: 8px; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.ab-funktionen .k-ikon { flex: none; margin-top: 2px; color: var(--primary); }
+
+/* ---------- Eigene Rechnungen ---------- */
+.ab-rechnungen { display: flex; flex-direction: column; gap: 8px; }
+.ab-rechnungen .k-kartentitel { margin: 0; }
+.ab-rechnungen-liste { margin: 0; padding: 0; list-style: none; }
+.ab-rechnung { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 0; }
+.ab-rechnung + .ab-rechnung { border-top: 1px solid var(--border); }
+.ab-rechnung-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ab-rechnung-nummer { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.ab-rechnung-betrag { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ab-rechnung-dateien { display: flex; gap: 4px; }
+
+.ab-vertrag { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 0; }
+
+/* ---------- Bestellübersicht ---------- */
+.ab-bestellen { max-width: 560px; width: 100%; margin: 0 auto; }
+.ab-kopf { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ab-kopf .k-titel { margin: 0; }
+.ab-kopf .k-titel:focus { outline: none; }
+.ab-zurueck {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px; padding: 0;
+  border: 0; border-radius: 99px; background: none; color: var(--text-2); cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.ab-zurueck:hover { background: var(--surface-2); color: var(--text); }
+.ab-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
+.ab-bestellen-karte { display: flex; flex-direction: column; gap: 20px; }
+.ab-kaeufer { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ab-kaeufer .k-label { padding: 0; margin-bottom: 8px; }
+.ab-haken { display: flex; flex-direction: column; gap: 12px; }
+.ab-haken .k-haken[hidden] { display: none; }
+.ab-uebersicht { margin: 0; padding: 4px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-2); }
+.ab-uebersicht-zeile { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 12px; padding: 10px 0; font-size: 14px; line-height: 1.45; }
+.ab-uebersicht-zeile + .ab-uebersicht-zeile { border-top: 1px solid var(--border); }
+.ab-uebersicht dt { color: var(--text-3); }
+.ab-uebersicht dd { margin: 0; color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
+
+@media (max-width: 899.98px) {
+  .ab-karten { grid-template-columns: minmax(0, 1fr); }
+  .ab-rechnung { grid-template-columns: minmax(0, 1fr) auto; }
+  .ab-rechnung-dateien { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .ab-status-aktion, .ab-status-aktion .k-knopf { width: 100%; }
+  .ab-wahl, .ab-segment { width: 100%; }
+  .ab-segment-teil { padding: 0 8px; }
+  .ab-uebersicht { padding: 4px 12px; }
+  .ab-uebersicht-zeile { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ab-preis-haupt { font-size: 30px; }
+}
+@media (pointer: coarse) { .ab-segment-teil { min-height: 44px; } }
+
+/* ---------- Kündigen und Widerrufen (kuendigen.html, widerrufen.html) ---------- */
+.ab-vertrag-form .k-feld textarea.k-eingabe { min-height: 96px; resize: vertical; }
+.ab-vertrag-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ab-vertrag-form fieldset .k-label { padding: 0; margin-bottom: 8px; }
+.ab-vertrag-form .k-feld[hidden] { display: none; }
+.ab-eingang { margin: 0; color: var(--text); font-weight: 600; }
+.ab-vertrag-zeilen { width: 100%; text-align: left; }
