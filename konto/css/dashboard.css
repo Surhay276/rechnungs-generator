@@ -141,3 +141,7 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 .d-spalten:has(> .k-karte[hidden]) { grid-template-columns: minmax(0, 1fr); }
 /* Beide Karten aus (z. B. E-Mail noch nicht bestätigt): keine leere Rasterzeile mit Abstand */
 .d-spalten:not(:has(> .k-karte:not([hidden]))) { display: none; }
+
+/* Firmenname steht schon oben in der Firmenwahl: unter dem Gruß nur der Tarif bzw. „Nur lesen“ */
+.d-firma #firma { display: none; }
+.d-firma:has(#plan[hidden]) { display: none; }

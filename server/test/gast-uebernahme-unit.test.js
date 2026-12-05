@@ -2,9 +2,10 @@
 // (einrichtung-logik.js): mit einer kleinen Nachbildung der Cloud-Routen, ohne Datenbank.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { uebernimmGastDaten, merkeEinstellungen } from '../../konto/js/gast-uebernahme.js';
+import { uebernimmGastDaten, merkeEinstellungen, uebernimmGastFirma, gastFirmaOffen } from '../../konto/js/gast-uebernahme.js';
+import { berechneSchritte } from '../einrichtung/schritte.js';
 import {
-  uebernahmeText, uebernahmeHinweis, hatAbgelegt, holeAbgelegtZurueck, merkeWahl, gespeicherteWahl,
+  ablauf, uebernahmeText, uebernahmeHinweis, hatAbgelegt, holeAbgelegtZurueck, merkeWahl, gespeicherteWahl,
   ABGELEGT_KEY, UEBERNAHME_KEY,
 } from '../../konto/js/einrichtung-logik.js';
 import { STORE_KEY, CLOUD_KEY, ladeZustand, ermittleAenderungen, inhaltsHash } from '../../konto/js/sync-logik.js';
@@ -201,4 +202,46 @@ test('holeAbgelegtZurueck: nach "Neu starten" zurück, aber nie über neue Daten
   assert.equal(holeAbgelegtZurueck(s2), false);
   assert.equal(s2.getItem(UEBERNAHME_KEY), 'nein');
   assert.ok(s2.getItem(ABGELEGT_KEY));
+});
+
+// ---------- Firmendaten aus der Gratis-App nicht noch einmal abfragen ----------
+// Weg: Gast gibt Name, Anschrift und Steuernummer ein, registriert sich, landet auf Einrichtung bzw. Übersicht.
+// Die Firmendaten gehen vorab ins Konto; danach fragt weder die Einrichtung noch die Karte sie noch einmal.
+
+const VOLL = { company: { name: 'Gast GmbH', street: 'Hauptstr. 1', zip: '10115', city: 'Berlin', country: 'DE', taxId: '12/345/67890' } };
+
+test('Gast-Firmendaten: vollständig vorab ins Konto, Einrichtung und Karte überspringen sie', async () => {
+  const s = speicher({ [STORE_KEY]: gast({ settings: VOLL }) });
+  const c = cloud();
+  assert.equal(gastFirmaOffen(s, 'u1'), true);
+  // Vorher: Karte rechnet mit leerem Konto, Firmendaten wären offen
+  assert.equal(berechneSchritte({ settings: c.settings }).schritte.find((x) => x.key === 'firma').erledigt, false);
+  const neu = await uebernimmGastFirma({ api: c.api, storage: s, nutzer: 'u1', cloudFirma: { settings: null, settingsVersion: 0 } });
+  assert.equal(neu.settingsVersion, 1);
+  assert.equal(c.settings.company.taxId, '12/345/67890');
+  assert.equal(c.aufrufe, 1, 'nur die Einstellungen, keine Rechnungen oder Kunden');
+  // Danach: Karte zeigt die Firma als erledigt, die Einrichtung fragt nur noch die Bankverbindung
+  assert.equal(berechneSchritte({ settings: c.settings }).schritte.find((x) => x.key === 'firma').erledigt, true);
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: c.settings }), ['bezahlung']);
+  // Gemerkt: kein zweites Hochladen, die Brücke sieht keinen Unterschied
+  assert.equal(gastFirmaOffen(s, 'u1'), false);
+  assert.equal(ermittleAenderungen(JSON.parse(s.getItem(STORE_KEY)), ladeZustand(s.getItem(CLOUD_KEY), 'u1')).einstellungen, null);
+  assert.equal(await uebernimmGastFirma({ api: c.api, storage: s, nutzer: 'u1', cloudFirma: { settings: null, settingsVersion: 1 } }), null);
+  assert.equal(c.aufrufe, 1);
+});
+
+test('Gast-Firmendaten: nicht bei „Neu starten“, unvollständig, vorhandener Konto-Firma oder offline', async () => {
+  const c = cloud();
+  const nein = speicher({ [STORE_KEY]: gast({ settings: VOLL }), [UEBERNAHME_KEY]: 'nein' });
+  assert.equal(gastFirmaOffen(nein, 'u1'), false);
+  assert.equal(await uebernimmGastFirma({ api: c.api, storage: nein, nutzer: 'u1' }), null);
+  const halb = speicher({ [STORE_KEY]: gast() }); // nur der Name
+  assert.equal(gastFirmaOffen(halb, 'u1'), false);
+  const voll = speicher({ [STORE_KEY]: gast({ settings: VOLL }) });
+  const eigene = { settings: { company: { name: 'Konto GmbH' } }, settingsVersion: 3 };
+  assert.equal(await uebernimmGastFirma({ api: c.api, storage: voll, nutzer: 'u1', cloudFirma: eigene }), null);
+  assert.equal(c.aufrufe, 0);
+  const weg = cloud({ offline: true });
+  assert.equal(await uebernimmGastFirma({ api: weg.api, storage: voll, nutzer: 'u1' }), null, 'wirft nicht');
+  assert.equal(gastFirmaOffen(voll, 'u1'), true, 'beim nächsten Mal neuer Versuch');
 });

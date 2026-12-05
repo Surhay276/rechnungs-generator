@@ -22,6 +22,7 @@
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/export.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
+  <script type="module" src="/konto/js/dialog-fokus.js"></script>
 </head>
 <body class="k-seite k-seite--nav">
   <header class="k-kopf">
@@ -50,7 +51,7 @@
       <section class="k-karte" aria-labelledby="titel">
         <div class="k-kartenkopf">
           <h1 class="k-titel" id="titel">Export für den Steuerberater</h1>
-          <p class="k-unter">Deine Rechnungen als DATEV-Buchungsstapel, fertig zum Einlesen.</p>
+          <p class="k-unter">Zeitraum wählen und für DATEV herunterladen.</p>
         </div>
 
         <fieldset class="x-zeitraum" id="zeitraum">
@@ -95,9 +96,7 @@
           <h2 class="k-nur-sr" id="vorschau-titel">Vorschau</h2>
           <dl class="x-zahlen">
             <div class="r-summe"><dt>Rechnungen</dt><dd id="v-anzahl">…</dd></div>
-            <div class="r-summe"><dt>Netto</dt><dd id="v-netto">…</dd></div>
-            <div class="r-summe"><dt>Steuer</dt><dd id="v-steuer">…</dd></div>
-            <div class="r-summe"><dt>Brutto</dt><dd id="v-brutto">…</dd></div>
+            <div class="r-summe"><dt>Summe brutto</dt><dd id="v-brutto">…</dd></div>
           </dl>
           <ul class="x-warnungen" id="warnungen" hidden></ul>
           <div id="vorschau-fehler" hidden></div>
@@ -115,65 +114,17 @@
           </a>
           <p class="k-klein x-status" id="export-status" aria-live="polite"></p>
         </div>
-        <p class="k-klein x-archiv">Alle Belege als PDF und XML gibt es als ZIP im <a class="k-link" href="/konto/archiv.html">Archiv</a>.</p>
-      </section>
 
-      <section class="k-karte" id="einstellungen-karte" aria-labelledby="ein-titel">
-        <div class="k-kartenkopf">
-          <h2 class="r-titel" id="ein-titel">DATEV-Einstellungen
-            <button type="button" class="r-info" aria-label="Info: DATEV-Einstellungen" data-tip="Damit dein Steuerberater den Export ohne Nacharbeit einlesen kann. Frag ihn einmal nach den Werten."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-          </h2>
-          <p class="k-klein" id="ein-lesen" hidden>Nur lesen</p>
+        <div class="x-daten" id="einstellungen-karte">
+          <div class="x-daten-text">
+            <span class="x-daten-titel">DATEV-Daten</span>
+            <span class="k-klein" id="ein-kurz" aria-live="polite"></span>
+            <div class="skelett" id="ein-laden" aria-hidden="true"><div class="skelett-zeile"></div></div>
+          </div>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-oeffnen" aria-haspopup="dialog">Ändern</button>
         </div>
-        <div class="skelett skelett--liste" id="ein-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
-        <form class="x-form" id="ein-form" novalidate hidden>
-          <div class="x-zwei">
-            <div class="k-feld">
-              <label class="k-label x-label" for="beraternummer">Beraternummer
-                <button type="button" class="r-info" aria-label="Info: Beraternummer" data-tip="Die Nummern bekommst du von deinem Steuerberater. Die Beraternummer hat 4 bis 7 Ziffern."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-              </label>
-              <input class="k-eingabe x-nummer" id="beraternummer" type="text" inputmode="numeric" autocomplete="off" maxlength="7" spellcheck="false">
-            </div>
-            <div class="k-feld">
-              <label class="k-label x-label" for="mandantennummer">Mandantennummer
-                <button type="button" class="r-info" aria-label="Info: Mandantennummer" data-tip="Deine Nummer in der Kanzlei, 1 bis 5 Ziffern. Auch die bekommst du von deinem Steuerberater."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-              </label>
-              <input class="k-eingabe x-nummer" id="mandantennummer" type="text" inputmode="numeric" autocomplete="off" maxlength="5" spellcheck="false">
-            </div>
-          </div>
-
-          <fieldset class="r-anhang">
-            <legend class="k-label">Kontenrahmen
-              <button type="button" class="r-info" aria-label="Info: Kontenrahmen" data-tip="SKR03 nutzen die meisten kleinen Firmen und Selbstständige, SKR04 eher Kapitalgesellschaften. Im Zweifel fragst du deinen Steuerberater."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-            </legend>
-            <div class="r-optionen">
-              <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR03" checked><span>SKR03</span></label>
-              <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR04"><span>SKR04</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="r-anhang">
-            <legend class="k-label">Debitoren
-              <button type="button" class="r-info" aria-label="Info: Debitoren" data-tip="Sammelkonto: alle Kunden auf einem Konto, einfach und üblich bei vielen kleinen Kunden. Je Kunde: jeder Kunde bekommt ein eigenes Konto ab 10000, gut für offene Posten."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-            </legend>
-            <div class="r-optionen">
-              <label class="r-option"><input type="radio" name="debitoren" value="sammelkonto" checked><span>Sammelkonto</span></label>
-              <label class="r-option"><input type="radio" name="debitoren" value="jeKunde"><span>Je Kunde</span></label>
-            </div>
-          </fieldset>
-
-          <div class="x-haken-zeile">
-            <label class="k-haken"><input id="zahlungen" type="checkbox"><span>Zahlungseingänge mitnehmen</span></label>
-            <button type="button" class="r-info" aria-label="Info: Zahlungseingänge" data-tip="Erfasste Zahlungen kommen als Buchung Bank an Debitor mit in den Export. Lass das aus, wenn dein Steuerberater die Bank selbst bucht."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-          </div>
-
-          <p class="r-dialog-fehler" id="ein-fehler" role="alert" hidden></p>
-          <div class="x-form-fuss">
-            <button type="submit" class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-knopf" data-schreibt>Speichern</button>
-            <p class="k-klein" id="ein-status" role="status" aria-live="polite"></p>
-          </div>
-        </form>
         <div id="ein-fehler-laden" hidden></div>
+        <p class="k-klein x-archiv">Alle Rechnungen als PDF findest du im <a class="k-link" href="/konto/archiv.html">Archiv</a>.</p>
       </section>
 
       <section class="k-karte" aria-labelledby="exporte-titel">
@@ -182,7 +133,7 @@
         <div class="k-leer" id="exporte-leer" hidden>
           <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
           <p class="k-leer-titel">Noch kein Export</p>
-          <p class="k-leer-text">Wähl oben den Zeitraum und lade den Export. Danach findest du ihn hier wieder.</p>
+          <p class="k-leer-text">Deine Exporte findest du danach hier.</p>
         </div>
         <div id="exporte-fehler" hidden></div>
         <ul class="r-verlauf-liste x-exporte" id="exporte"></ul>
@@ -199,5 +150,66 @@
   </footer>
 
   <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+  <!-- DATEV-Daten: Nummern vom Steuerberater, selten Geändertes unter „Weitere Optionen“ -->
+  <dialog class="r-dialog" id="dlg-datev" aria-labelledby="ein-titel">
+    <form class="r-dialog-form x-form" id="ein-form" novalidate>
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="ein-titel">DATEV-Daten</h2>
+          <p class="k-klein" id="ein-unter">Die Nummern bekommst du von deinem Steuerberater.</p>
+          <p class="k-klein" id="ein-lesen" hidden>Nur lesen</p>
+        </div>
+        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="r-dialog-inhalt">
+        <div class="x-zwei">
+          <div class="k-feld">
+            <label class="k-label" for="beraternummer">Beraternummer</label>
+            <input class="k-eingabe x-nummer" id="beraternummer" type="text" inputmode="numeric" autocomplete="off" maxlength="7" spellcheck="false" placeholder="4 bis 7 Ziffern">
+          </div>
+          <div class="k-feld">
+            <label class="k-label" for="mandantennummer">Mandantennummer</label>
+            <input class="k-eingabe x-nummer" id="mandantennummer" type="text" inputmode="numeric" autocomplete="off" maxlength="5" spellcheck="false" placeholder="1 bis 5 Ziffern">
+          </div>
+        </div>
+
+        <details class="x-mehr">
+          <summary class="x-mehr-kopf">Weitere Optionen</summary>
+          <div class="x-mehr-inhalt">
+            <fieldset class="r-anhang">
+              <legend class="k-label">Kontenrahmen
+                <button type="button" class="r-info" aria-label="Info: Kontenrahmen" data-tip="SKR03 nutzen die meisten kleinen Firmen und Selbstständige, SKR04 eher Kapitalgesellschaften. Im Zweifel fragst du deinen Steuerberater."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+              </legend>
+              <div class="r-optionen">
+                <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR03" checked><span>SKR03</span></label>
+                <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR04"><span>SKR04</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="r-anhang">
+              <legend class="k-label">Kundenkonten
+                <button type="button" class="r-info" aria-label="Info: Kundenkonten" data-tip="Ein Konto für alle: einfach und üblich bei vielen kleinen Kunden. Je Kunde: jeder Kunde bekommt ein eigenes Konto ab 10000."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+              </legend>
+              <div class="r-optionen">
+                <label class="r-option"><input type="radio" name="debitoren" value="sammelkonto" checked><span>Ein Konto für alle</span></label>
+                <label class="r-option"><input type="radio" name="debitoren" value="jeKunde"><span>Je Kunde</span></label>
+              </div>
+            </fieldset>
+
+            <div class="x-haken-zeile">
+              <label class="k-haken"><input id="zahlungen" type="checkbox"><span>Zahlungseingänge mitnehmen</span></label>
+              <button type="button" class="r-info" aria-label="Info: Zahlungseingänge" data-tip="Erfasste Zahlungen kommen mit in den Export. Lass das aus, wenn dein Steuerberater die Bank selbst bucht."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+            </div>
+          </div>
+        </details>
+        <p class="r-dialog-fehler" id="ein-fehler" role="alert" hidden></p>
+      </div>
+      <div class="r-dialog-fuss">
+        <p class="k-klein x-ein-status" id="ein-status" role="status" aria-live="polite"></p>
+        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
+        <button type="submit" class="k-knopf" id="ein-knopf" data-schreibt>Speichern</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

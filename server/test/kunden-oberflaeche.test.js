@@ -110,9 +110,10 @@ test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dia
   assert.match(JS, /const ok = await frage\(\{\s*titel: 'Kunden löschen\?'/);
 });
 
-test('kunden.html: leerer Zustand mit CSV-Import, Löschen erklärt GoBD', () => {
-  assert.match(HTML, /href="\/konto\/einstellungen\.html#umzug-karte">Kunden als CSV importieren<\/a>/);
-  assert.match(JS, /behalten ihre Adresse unverändert \(Aufbewahrungspflicht nach GoBD\)/);
+// Texte gekürzt (weniger Text): Import-Link ohne „als CSV“, Löschen nur noch mit einem kurzen Satz zur Adresse
+test('kunden.html: leerer Zustand mit Import, Löschen sagt, dass Rechnungen ihre Adresse behalten', () => {
+  assert.match(HTML, /href="\/konto\/einstellungen\.html#umzug-karte">Kunden importieren<\/a>/);
+  assert.match(JS, /Geschriebene Rechnungen behalten ihre Adresse\./);
   assert.match(lies(join(KONTO, 'js', 'umzug.js')), /location\.hash === '#umzug-karte'[\s\S]{0,80}karte\.open = true/);
   assert.match(lies(join(KONTO, 'einstellungen.html')), /id="umzug-karte"/);
 });

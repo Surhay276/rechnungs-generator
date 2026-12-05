@@ -155,7 +155,7 @@ export function einstellungenKoerper(e) {
 
 // ---------- Mapping: Prüf-Ampel ----------
 const STUFEN = ['gruen', 'gelb', 'rot'];
-const AMPEL_TITEL = { gruen: 'Alles bereit zum Senden', gelb: 'Bereit, mit Hinweisen', rot: 'So kann die Rechnung nicht raus' };
+const AMPEL_TITEL = { gruen: 'Alles bereit zum Senden', gelb: 'Bereit, mit Hinweisen', rot: 'Senden geht noch nicht' };
 
 /** GET /api/ampel/rechnung/:clientId (oder das Ampel-Ergebnis aus einem 422). */
 export function mapAmpel(antwort) {
@@ -426,6 +426,24 @@ export function erinnerungText(r) {
 
 /** Kann man für diese Rechnung noch Zahlungen und Erinnerungen erfassen? */
 export const hatOffenes = (r) => r.offenCent > 0 && ['offen', 'teilweise', 'ueberfaellig'].includes(r.status);
+
+/**
+ * Die eine Hauptaktion je Zeile (Rest steht im Menü): noch nicht versendet → 'senden',
+ * versendet und offen → 'zahlung', sonst (bezahlt, storniert, nichts zu zahlen) keine.
+ */
+export function hauptAktion(r) {
+  if (!hatOffenes(r)) return null;
+  return r.versendetAm ? 'zahlung' : 'senden';
+}
+
+/** Höchstens ein kurzer Hinweis unter dem Status-Chip, leer wenn alles normal läuft. */
+export function zeilenHinweis(r) {
+  if (!hatOffenes(r)) return '';
+  if (!r.versendetAm) return 'Nicht versendet';
+  if (r.erinnerungen?.pausiert) return 'Erinnerungen pausiert';
+  if (r.mahnungPausiert) return 'Mahnungen pausiert';
+  return '';
+}
 
 /** „1 Rechnung“, „3 Rechnungen“. */
 export const anzahlText = (n) => `${n} ${n === 1 ? 'Rechnung' : 'Rechnungen'}`;

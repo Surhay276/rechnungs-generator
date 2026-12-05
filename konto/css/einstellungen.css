@@ -1,53 +1,52 @@
-/* Konto-Seite „Einstellungen“: Daten herunterladen und Konto löschen.
-   Ergänzt konto.css, rechnungen.css (Dialog) und bewegung.css (Einblenden, Haken, Skelett). */
+/* Konto-Seite „Einstellungen“: Gruppen als ruhige Karten mit Zeilen (Name und eine Unterzeile links,
+   Wert oder Knopf rechts), am Handy untereinander. Ergänzt konto.css, rechnungen.css (Dialog) und bewegung.css. */
 
 .e-bereiche { display: flex; flex-direction: column; gap: 16px; }
 .e-bereiche > .k-karte + .k-karte { margin-top: 0; }
+.e-seitenkopf { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+.e-seitenkopf .k-titel, .e-seitenkopf .k-unter { margin: 0; }
 
-.e-zeilen { margin: 0; display: grid; gap: 10px; }
-.e-zeile { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: baseline; }
-.e-zeile dt { color: var(--text-3); font-size: 14px; }
-.e-zeile dd { margin: 0; color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
-
-.e-kopf { display: flex; gap: 14px; align-items: flex-start; }
-.e-kopf .r-titel { margin: 0 0 4px; }
-.e-kopf .k-text { margin: 0; }
-.e-symbol {
-  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-lg);
-  background: var(--primary-soft); color: var(--primary);
+.e-gruppe { padding-top: 8px; padding-bottom: 8px; }
+.e-zeilen { margin: 0; display: flex; flex-direction: column; }
+.e-zeile {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center;
+  padding: 14px 0; min-height: 44px;
 }
-.e-symbol .k-ikon { width: 20px; height: 20px; }
-.e-symbol--gefahr { background: var(--error-soft); color: var(--error-text); }
+.e-zeilen .e-zeile + .e-zeile { border-top: 1px solid var(--border); }
+.e-zeile dt, .e-zeile > div:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.e-zeile dd { margin: 0; color: var(--text); font-weight: 550; overflow-wrap: anywhere; text-align: right; }
+.e-name { margin: 0; color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.e-unter { margin: 0; color: var(--text-3); font-size: 14px; line-height: 1.45; }
+.e-aktion { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
 
 .e-gefahr { border-color: var(--error-border); }
+.e-gefahr .e-name { color: var(--error-text); }
 
 #export-status { display: inline-flex; align-items: center; min-height: 24px; }
+#export-status:empty { display: none; }
 
 /* Was beim Löschen passiert */
-.e-plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+#plan-huelle:has(.e-plan:empty) { display: none; }
+.e-plan { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .e-plan:empty { display: none; }
 .e-punkt {
-  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius-md);
-  background: var(--surface-2); border-left: 3px solid var(--border-strong);
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-md);
+  background: var(--surface-2);
 }
-.e-punkt--loeschen { border-left-color: var(--error); }
-.e-punkt--aufbewahren { border-left-color: var(--warning-text); }
-.e-punkt--verlassen { border-left-color: var(--primary); }
-.e-punkt--blockiert { border-left-color: var(--warning-text); }
 .e-punkt-firma { color: var(--text); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .e-punkt-text { color: var(--text-2); font-size: 14px; line-height: 1.45; }
+#plan-blockiert { margin: 0 0 12px; }
 
 .e-archiv { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.e-archiv .k-warnung { margin: 0; }
+.e-archiv .k-klein { margin: 0; }
 
 @media (max-width: 480px) {
-  .e-zeile { grid-template-columns: 1fr; gap: 2px; }
-  .e-kopf { gap: 12px; }
-  .e-symbol { width: 36px; height: 36px; }
+  .e-zeile { grid-template-columns: minmax(0, 1fr); }
+  .e-zeile dd { text-align: left; }
+  .e-aktion { justify-content: flex-start; flex-wrap: wrap; }
 }
 
 /* Darstellung: ein Knopf, Text passend zum aktuellen Modus (thema.js schaltet um) */
-.e-zeile dd .e-thema { margin-top: -6px; }
 .e-thema-hell { display: none; }
 :root[data-theme="dark"] .e-thema-dunkel { display: none; }
 :root[data-theme="dark"] .e-thema-hell { display: inline; }

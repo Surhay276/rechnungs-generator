@@ -77,7 +77,7 @@ test('Logik: Plan in Sätzen je Firma', () => {
   assert.equal(r.blockiert, false);
   assert.deepEqual(r.punkte.map((p) => p.art), ['aufbewahren', 'verlassen', 'loeschen']);
   assert.match(r.punkte[0].text, /3 abgeschlossene Rechnungen bleiben gesperrt im Archiv bis 31\.12\.2036/);
-  assert.match(r.punkte[1].text, /Inhaber/);
+  assert.match(r.punkte[1].text, /verlässt/);
   const b = L.planPunkte({ blockiert: true, firmen: [{ name: 'X', modus: 'blockiert', mitglieder: 1 }] });
   assert.equal(b.blockiert, true);
   assert.match(b.punkte[0].text, /1 andere Person\./);

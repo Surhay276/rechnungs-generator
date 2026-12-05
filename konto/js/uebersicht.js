@@ -10,6 +10,7 @@ import {
 import { einblendenFolge, zaehleHoch } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } from './zustaende.js';
 import { zeigeEinrichtung } from './einrichtung-karte.js';
+import { gastFirmaOffen, uebernimmGastFirma } from './gast-uebernahme.js';
 
 const $ = (id) => document.getElementById(id);
 const PREISE_URL = 'https://saldwell.de/preise/';
@@ -76,11 +77,11 @@ $('erneut-senden').addEventListener('click', async () => {
   knopf.disabled = true;
   try {
     await api('POST', '/api/konto/bestaetigung-erneut');
-    meldung.textContent = 'Wir haben dir eine neue Bestätigungsmail geschickt. Schau auch im Spam-Ordner nach.';
+    meldung.textContent = 'Neue Mail ist unterwegs. Schau auch im Spam-Ordner nach.';
   } catch (err) {
     meldung.textContent = err instanceof ApiFehler && err.status === 429
-      ? 'Du hast gerade erst eine Mail angefordert. Bitte warte ein paar Minuten.'
-      : 'Das hat nicht geklappt. Bitte versuch es gleich noch einmal.';
+      ? 'Bitte warte ein paar Minuten.'
+      : 'Das hat nicht geklappt. Versuch es gleich noch einmal.';
     knopf.disabled = false;
   } finally {
     knopf.removeAttribute('aria-busy');
@@ -158,8 +159,6 @@ function zeigeBackup(d, nurLesen) {
   // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
   requestAnimationFrame(() => { $('nutzung-fuellung').style.width = `${t.prozent}%`; });
   $('nutzung-hinweis').textContent = t.hinweis;
-  $('nutzung-gesichert').textContent = t.gesichert;
-  $('nutzung-gesichert').hidden = !t.gesichert;
 
   // Upgrade nur ab 80 % und nie für Steuerberater; nachrangig zu "Neue Rechnung"
   const box = $('upgrade');
@@ -233,7 +232,7 @@ async function ladeDashboard() {
 /** Ohne bestätigte E-Mail gibt es keine Cloud-Zahlen: ruhiger Zustand statt Skeletten. */
 function zeigeUnbestaetigt() {
   $('bestaetigen').hidden = false;
-  $('d-satz').textContent = 'Fast geschafft. Bestätige deine E-Mail-Adresse, dann sichert die Cloud deine Rechnungen.';
+  $('d-satz').textContent = 'Bestätige noch deine E-Mail-Adresse.';
   for (const name of ['offen', 'ueberfaellig', 'bezahlt']) {
     $(`${name}-betrag`).textContent = summenText({});
     $(`${name}-anzahl`).textContent = rechnungenText(0);
@@ -243,9 +242,24 @@ function zeigeUnbestaetigt() {
   zeigeLetzte([]);
 }
 
+/**
+ * Firmendaten aus der Gratis-App (Gast) zuerst ins Konto, dann rechnet die Karte: sonst stünde
+ * „Deine Firmendaten“ kurz als offen da, obwohl sie schon eingegeben sind.
+ */
+async function gastFirmaZuerst(konto) {
+  const nutzer = konto.user?.id;
+  if (!konto.user?.emailVerified || konto.company?.role === 'accountant' || !gastFirmaOffen(localStorage, nutzer)) return;
+  const firma = await api('GET', '/api/firma').catch(() => null);
+  if (!firma) return;
+  const neu = await uebernimmGastFirma({ api, storage: localStorage, nutzer, cloudFirma: firma });
+  const name = String(neu?.settings?.company?.name ?? '').trim();
+  if (name) $('firma').textContent = name;
+}
+
 /** Einrichtungs-Karte des Onboardings (konto/js/einrichtung-karte.js). */
 async function zeigeEinrichtungKarte(konto) {
   try {
+    await gastFirmaZuerst(konto);
     await zeigeEinrichtung($('einrichtung'), konto);
   } catch { /* Karte ist optional */ }
 }
@@ -266,9 +280,10 @@ async function start() {
   $('email').textContent = konto.user?.email ?? '';
   $('titel').textContent = gruss(new Date().getHours());
   $('firma').textContent = konto.company?.name || 'Deine Firma';
-  $('plan').textContent = planName(konto.company?.plan);
-  $('plan').hidden = !planName(konto.company?.plan);
   const nurLesen = konto.company?.role === 'accountant';
+  // Steuerberatung: statt des Tarifs kurz die Rolle
+  $('plan').textContent = nurLesen ? 'Nur lesen' : planName(konto.company?.plan);
+  $('plan').hidden = !$('plan').textContent;
   // Steuerberater: Export ist der Hauptweg (schreibende Knöpfe blendet konto.css über data-schreibt aus)
   $('export-link').hidden = !nurLesen;
   optionen = { emailBestaetigt: Boolean(konto.user?.emailVerified), nurLesen };

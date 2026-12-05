@@ -67,15 +67,13 @@
 .r-kunde { display: block; color: var(--text); font-weight: 550; overflow-wrap: break-word; }
 .r-meta { display: flex; flex-wrap: wrap; gap: 0 10px; margin-top: 2px; font-size: 13px; color: var(--text-3); }
 .r-nummer { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.r-datum { font-variant-numeric: tabular-nums; }
+.r-meta-faellig { display: none; font-variant-numeric: tabular-nums; }
 .r-faellig { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.r-faellig-label { display: none; }
 .r-betrag-zelle { white-space: nowrap; }
 .r-betrag-haupt { display: block; color: var(--text); font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .r-betrag-rest { display: block; margin-top: 2px; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.r-status { min-width: 170px; }
+.r-status { min-width: 150px; }
 .r-zusatz { display: block; margin-top: 4px; font-size: 13px; color: var(--text-3); }
-.r-zusatz--pausiert { font-style: italic; }
 
 /* Status-Chip: Baustein .k-chip in konto.css */
 
@@ -156,9 +154,6 @@
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
   padding-top: 20px; border-top: 1px solid var(--border); transition: opacity .2s;
 }
-/* Ausgeschaltet: kein Abdunkeln per Deckkraft (fiel unter 3 : 1), sondern gedämpfte Textfarbe mit voller Lesbarkeit (WCAG AA) */
-.r-er-felder.ist-aus .k-label, .r-er-felder.ist-aus .k-haken { color: var(--text-3); }
-.r-er-felder.ist-aus .k-haken { cursor: not-allowed; }
 .r-zahl-feld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .r-zahl-eingabe { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .r-zahl-eingabe .k-eingabe { width: 76px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
@@ -171,6 +166,7 @@
   background: var(--surface-2); color: var(--text-3); font-size: 12px; font-weight: 600;
 }
 .r-er-status:empty { display: none; }
+.r-er-fuss:has(.r-er-status:empty) { display: none; }
 
 /* ---------- Kurze Meldung unten ---------- */
 .r-meldung {
@@ -265,6 +261,18 @@
 .r-option input:checked + span { background: var(--primary-soft); border-color: var(--primary-soft-2); color: var(--primary); }
 .r-option input:focus-visible + span { box-shadow: var(--ring); }
 
+/* Senden: Anhang und Kopie eingeklappt unter „Weitere Optionen“ (Standard: PDF) */
+.r-weitere { border-top: 1px solid var(--border); }
+.r-weitere-kopf {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer;
+  list-style: none; font-size: 14px; font-weight: 600; color: var(--text-2); border-radius: var(--radius-md);
+}
+.r-weitere-kopf::-webkit-details-marker { display: none; }
+.r-weitere-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.r-weitere-kopf .k-ikon { width: 18px; height: 18px; color: var(--text-3); transition: rotate .2s var(--ease); }
+.r-weitere[open] .r-weitere-kopf .k-ikon { rotate: 180deg; }
+.r-weitere-inhalt { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 4px; }
+
 /* Betrag mit Währung */
 .r-betrag { position: relative; display: flex; }
 .r-betrag .k-eingabe { padding-right: 36px; text-align: right; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
@@ -329,13 +337,18 @@
   .r-tabelle tbody tr:first-child { padding-top: 4px; }
   .r-tabelle tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
   .r-tabelle td, .r-tabelle td:first-child, .r-tabelle td:last-child, .r-tabelle tbody tr:last-child td { display: block; padding: 0; border: 0; }
+  /* Oben Kunde, Nummer und Fälligkeit | Betrag, darunter der Status, unten rechts Hauptaktion und Menü */
   .r-rechnung { grid-column: 1; grid-row: 1; }
   .r-betrag-zelle { grid-column: 2; grid-row: 1; }
-  .r-status { grid-column: 1 / -1; grid-row: 2; display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .r-meta-faellig { display: inline; }
+  .r-faellig { display: none !important; }
+  .r-status { grid-column: 1 / -1; grid-row: 2; align-self: center; display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+  .r-status .r-etikett { margin-left: 0; }
   .r-status .r-zusatz { display: inline; margin: 0; }
-  .r-faellig { grid-column: 1; grid-row: 3; align-self: center; font-size: 13px; color: var(--text-3); }
-  .r-faellig-label { display: inline; }
-  .r-aktionen-zelle { grid-column: 2; grid-row: 3; width: auto; }
+  .r-aktionen-zelle { grid-column: 1 / -1; grid-row: 3; width: auto; }
+  /* Ohne Hauptaktion (bezahlt, storniert, Steuerberater) steht nur das Menü rechts neben dem Status */
+  .r-tabelle tr:not(:has(.r-schnell)) .r-status, [data-rolle="accountant"] .r-tabelle tr .r-status { grid-column: 1; }
+  .r-tabelle tr:not(:has(.r-schnell)) .r-aktionen-zelle, [data-rolle="accountant"] .r-tabelle tr .r-aktionen-zelle { grid-column: 2; grid-row: 2; }
   .r-schnell span { display: inline; }
   .r-schnell { width: auto; padding: 4px 14px; }
 }

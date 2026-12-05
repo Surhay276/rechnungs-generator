@@ -3,10 +3,9 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP). API-Pfade und Feldnamen: team-logik.js.
 import { api } from './api.js';
 import {
-  PFADE, mapTeam, meineRolle, rechte, rollenName, ROLLEN_TIPP, datumText, grenzeText, vollText, hatPlatz,
+  PFADE, mapTeam, meineRolle, rechte, rollenName, datumText, grenzenZeile, vollText, hatPlatz,
   mitgliedAktionen, einladungKoerper, rolleKoerper, siehtAusWieEmail, fehlerArt, fehlerText, upgradeUrl,
 } from './team-logik.js';
-import { tippsAktivieren, infoKnopf } from './rechnungen-tipp.js';
 
 import { einblendenFolge } from './bewegung.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
@@ -112,18 +111,14 @@ function menueTasten(e) {
   else if (e.key === 'Tab') schliesseMenue();
 }
 
-function menueFuer(m, index) {
-  const ak = mitgliedAktionen(m, zustand.rolle);
-  const liste = [];
-  if (ak.rolleAendern) liste.push({ text: 'Rolle ändern', los: () => oeffneRolle(m) });
-  if (ak.entfernen) liste.push({ text: 'Entfernen', los: () => frageEntfernen(m), gefahr: true });
+/** Menü „…“ mit Einträgen { text, los, gefahr? }; ohne Einträge kein Menü. */
+function menueMit(liste, menueId, beschriftung) {
   if (!liste.length) return null;
-  const menueId = `menue-${index}`;
   const mehr = el('button', {
     type: 'button', klasse: 'r-mehr', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
-    'aria-label': `Aktionen für ${m.email}`,
+    'aria-label': beschriftung,
   }, [ikon(IKON_MEHR)]);
-  const menue = el('div', { klasse: 'r-menue', id: menueId, role: 'menu', 'aria-label': `Aktionen für ${m.email}`, hidden: true });
+  const menue = el('div', { klasse: 'r-menue', id: menueId, role: 'menu', 'aria-label': beschriftung, hidden: true });
   for (const a of liste) {
     const punkt = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: `r-menue-punkt${a.gefahr ? ' t-gefahr' : ''}`, text: a.text });
     punkt.addEventListener('click', () => { schliesseMenue(); a.los(); });
@@ -135,6 +130,14 @@ function menueFuer(m, index) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (offenesMenue?.menue !== menue) oeffneMenue(mehr, menue); }
   });
   return el('div', { klasse: 'r-menue-huelle' }, [mehr, menue]);
+}
+
+function menueFuer(m, index) {
+  const ak = mitgliedAktionen(m, zustand.rolle);
+  const liste = [];
+  if (ak.rolleAendern) liste.push({ text: 'Rolle ändern', los: () => oeffneRolle(m) });
+  if (ak.entfernen) liste.push({ text: 'Entfernen', los: () => frageEntfernen(m), gefahr: true });
+  return menueMit(liste, `menue-${index}`, `Aktionen für ${m.email}`);
 }
 
 // ---------- Anzeige ----------
@@ -164,25 +167,28 @@ function mitgliedZeile(m, index) {
     ]),
     el('div', { klasse: 't-rechts' }, [
       rollenChip(m.rolle),
-      infoKnopf(rollenName(m.rolle), ROLLEN_TIPP[m.rolle]),
       menueFuer(m, index),
     ]),
   ]);
 }
 
-function einladungZeile(e) {
+// Offene Einladungen stehen in derselben Liste wie das Team, mit Chip „Eingeladen“ und Menü
+function einladungZeile(e, index) {
   const ab = datumText(e.laeuftAb);
-  const erneut = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein', 'aria-label': `Einladung an ${e.email} erneut senden`, text: 'Erneut senden' });
-  erneut.addEventListener('click', () => sendeErneut(e, erneut));
-  const zurueck = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein', 'aria-label': `Einladung an ${e.email} zurückziehen`, text: 'Zurückziehen' });
-  zurueck.addEventListener('click', () => frageZurueckziehen(e));
+  const menue = menueMit([
+    { text: 'Erneut senden', los: () => sendeErneut(e) },
+    { text: 'Zurückziehen', los: () => frageZurueckziehen(e), gefahr: true },
+  ], `einladung-menue-${index}`, `Einladung an ${e.email}`);
   return el('li', { klasse: 't-eintrag t-eintrag--einladung' }, [
     el('span', { klasse: 't-avatar t-avatar--offen', 'aria-hidden': 'true', text: initiale(e.email) }),
     el('div', { klasse: 't-info' }, [
       el('span', { klasse: 't-email' }, [el('span', { text: e.email })]),
-      el('span', { klasse: 'k-klein', text: `Als ${rollenName(e.rolle)}${ab ? `, gilt bis ${ab}` : ''}` }),
+      el('span', { klasse: 'k-klein', text: `${rollenName(e.rolle)}${ab ? `, Link gilt bis ${ab}` : ''}` }),
     ]),
-    el('div', { klasse: 't-rechts t-knoepfe' }, [erneut, zurueck]),
+    el('div', { klasse: 't-rechts' }, [
+      el('span', { klasse: 'k-chip k-chip--ohne-punkt k-chip--rahmen t-chip-offen' }, [el('span', { text: 'Eingeladen' })]),
+      zustand.rolle === 'owner' ? menue : null,
+    ]),
   ]);
 }
 
@@ -193,22 +199,16 @@ function zeigeTeam() {
   $('personen-laden').hidden = true;
   $('plan').hidden = true;
   versteckeFehler($('personen-fehler'));
-  $('grenzen').hidden = false;
-  // Die Einheit steht schon im Titel darüber („Personen“, „Steuerberater“): hier nur die Zahl
-  const zahl = (g) => `${g.belegt} von ${g.max}`;
-  $('grenze-nutzer').textContent = zahl(t.grenzen.nutzer);
-  $('grenze-nutzer').setAttribute('aria-label', grenzeText(t.grenzen.nutzer, 'nutzer'));
-  $('grenze-steuerberater').textContent = zahl(t.grenzen.steuerberater);
-  $('grenze-steuerberater').setAttribute('aria-label', grenzeText(t.grenzen.steuerberater, 'steuerberater'));
+  // Grenzen nur für den Inhaber, als eine ruhige Zeile unter der Liste
+  $('grenzen').textContent = grenzenZeile(t.grenzen);
+  $('grenzen').hidden = !r.verwalten;
   const ersteMal = !$('mitglieder').children.length;
-  $('mitglieder').replaceChildren(...t.mitglieder.map(mitgliedZeile));
+  const einladungen = r.verwalten ? t.einladungen : [];
+  $('mitglieder').replaceChildren(...t.mitglieder.map(mitgliedZeile), ...einladungen.map(einladungZeile));
   if (ersteMal) einblendenFolge($('mitglieder'));
   $('einladen').hidden = !r.verwalten;
   // Allein in der Firma: Leerzustand mit einem klaren nächsten Schritt
-  const allein = t.mitglieder.length <= 1 && t.einladungen.length === 0;
-  $('einladungen-karte').hidden = !r.verwalten || (t.einladungen.length === 0 && !allein);
-  $('einladungen-leer').hidden = !allein;
-  $('einladungen').replaceChildren(...t.einladungen.map(einladungZeile));
+  $('einladungen-leer').hidden = !(r.verwalten && t.mitglieder.length <= 1 && t.einladungen.length === 0);
   $('verlassen-zeile').hidden = !(r.verlassen && t.mitglieder.some((m) => m.ich));
 }
 
@@ -293,8 +293,7 @@ $('einladen-form').addEventListener('submit', async (e) => {
   }
 });
 
-async function sendeErneut(e, knopf) {
-  beschaeftigt(knopf, true);
+async function sendeErneut(e) {
   try {
     await api('POST', PFADE.erneut(e.id));
     melde(`Neuer Link an ${e.email} ist unterwegs.`);
@@ -302,8 +301,6 @@ async function sendeErneut(e, knopf) {
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     melde(fehlerText(err));
-  } finally {
-    beschaeftigt(knopf, false);
   }
 }
 
@@ -424,7 +421,6 @@ for (const dlg of document.querySelectorAll('dialog.r-dialog')) {
 
 // ---------- Start ----------
 async function start() {
-  tippsAktivieren();
   let ich;
   try {
     ich = await api('GET', PFADE.ich);

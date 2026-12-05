@@ -272,6 +272,16 @@ dbTest('manuell: Verbraucher, Stufe 1 ohne Zinsen, Stufe 2 mit Zinsen ab dem Tag
   assert.equal(a.json().code, 'read_only');
   assert.equal((await f.anfrage('GET', `/api/mahnungen/${r.clientId}`, undefined, 'accountant')).statusCode, 200);
 
+  // Vorlage für den Dialog (füllt das Nachrichtenfeld vor); Steuerberater darf sie lesen
+  const v = await f.anfrage('GET', `/api/mahnungen/${r.clientId}/vorlage?sprache=de`, undefined, 'accountant');
+  assert.equal(v.statusCode, 200, v.body);
+  assert.equal(v.json().an, '');
+  assert.equal(v.json().sprache, 'de');
+  assert.equal(v.json().stufe, 1);
+  assert.match(v.json().betreff, /^1\. Mahnung zur Rechnung /);
+  assert.match(v.json().nachricht, /^Sehr geehrte Damen und Herren,\n\n[\s\S]*Mit freundlichen Grüßen\n/);
+  assert.equal((await f.anfrage('GET', `/api/mahnungen/${r.clientId}/vorlage?sprache=xx`)).statusCode, 400);
+
   a = await f.anfrage('POST', `/api/mahnungen/${r.clientId}`, { an: 'erika@kunde.test', nachricht: 'Bitte melden Sie sich.', sprache: 'de' });
   assert.equal(a.statusCode, 200, a.body);
   assert.equal(a.json().stufe, 1);

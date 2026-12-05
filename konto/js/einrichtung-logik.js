@@ -3,7 +3,7 @@
 // Speicher (localStorage) wird als Parameter übergeben, damit die Tests ihn ersetzen können.
 import { STORE_KEY, istLeererEntwurf } from './sync-logik.js';
 import { leseStore, leseGemerkt } from './cloud-upload.js';
-import { angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
+import { angezeigteSteuerkennung, wendeSteuerkennungAn, mindestangabenVollstaendig } from '../../shared/firma-minimum.js';
 import { TARIFE, NAECHSTER } from './tarife.js';
 
 // Steuernummer oder USt-IdNr. in einem Feld: gleiche Regeln wie im Gast-Onboarding der App
@@ -176,9 +176,22 @@ export function einstellungenInGast(storage, settings) {
 
 // ---------- Ablauf ----------
 
-/** Schritte der Seite in ihrer Reihenfolge (die Übernahme nur, wenn es etwas zu übernehmen gibt). */
-export function ablauf({ mitUebernahme }) {
-  return [...(mitUebernahme ? ['uebernahme'] : []), 'firma', 'bezahlung'];
+/**
+ * Schritte der Seite in ihrer Reihenfolge. Die Übernahme nur, wenn es etwas zu übernehmen gibt.
+ * Mit settings fallen erledigte Schritte weg: vollständige Firmendaten (wie in der Gratis-App eingegeben)
+ * fragen wir nicht noch einmal, eine eingetragene IBAN auch nicht. Ein ausdrücklich angesprungener
+ * Schritt (ziel, z. B. #schritt=firma aus den Einstellungen) bleibt immer.
+ * @param {{ mitUebernahme: boolean, settings?: object|null, ziel?: string|null }} p
+ */
+export function ablauf({ mitUebernahme, settings, ziel = null }) {
+  const pruefen = settings !== undefined;
+  const firmaFertig = pruefen && mindestangabenVollstaendig(vollstaendig(settings));
+  const bankFertig = pruefen && text(settings?.company?.iban) !== '';
+  return [
+    ...(mitUebernahme ? ['uebernahme'] : []),
+    ...(!firmaFertig || ziel === 'firma' ? ['firma'] : []),
+    ...(!bankFertig || ziel === 'bezahlung' ? ['bezahlung'] : []),
+  ];
 }
 
 /** Schritt aus dem Fragment (#schritt=firma). Nur bekannte Schritte, sonst null. */

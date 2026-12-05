@@ -40,13 +40,23 @@ const ANALYSE = await readFile(join(HIER, 'analyse.js'), 'utf8');
 
 // ---------- Seiten ----------
 const klick = (sel) => async (p) => { await p.locator(sel).first().click({ timeout: 4000 }); };
-// Gratis-App startet seit dem Gast-Onboarding mit Startseite und Willkommen-Dialog (nur beim ersten Besuch).
-// Dialog schließen („Erst mal umsehen“), falls er erscheint; er öffnet sich erst nach dem Laden.
+// Gratis-App startet mit der Willkommensseite (#willkommen): ohne Datenschutz-Zustimmung immer, am Server mit
+// Zustimmung einmal pro Sitzung (willkommenZeigen in web/js/onboarding.js). Zustimmung per Klick setzen.
+const zustimmen = async (p) => {
+  const haken = p.locator('#wk-datenschutz');
+  if (!(await haken.isVisible().catch(() => false)) || await haken.isChecked()) return;
+  await haken.check({ timeout: 2000 }).catch(() => p.locator('label.wk-haekchen').click({ position: { x: 8, y: 8 }, timeout: 2000 }));
+};
+// Willkommensseite wegklicken, falls sie erscheint: Zustimmung, „Ohne Konto weiter“ (bzw. „Los geht’s“),
+// danach den Firmendaten-Schritt mit „Später“. Sie öffnet sich erst nach dem Laden.
 const dialogZu = async (p) => {
-  const umsehen = p.locator('#wk-umsehen');
-  try { await umsehen.waitFor({ state: 'visible', timeout: 2500 }); } catch { return; }
-  // Angemeldet lädt die Cloud-Brücke die Seite einmal neu: dann ist der Dialog schon wieder weg
-  await umsehen.click({ timeout: 2000 }).catch(() => {});
+  const los = p.locator('#wk-los');
+  try { await los.waitFor({ state: 'visible', timeout: 2500 }); } catch { return; }
+  await zustimmen(p);
+  // Angemeldet lädt die Cloud-Brücke die Seite einmal neu: dann ist die Seite schon wieder weg
+  await los.click({ timeout: 2000 }).catch(() => {});
+  const spaeter = p.locator('#wk-spaeter');
+  if (await spaeter.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) await spaeter.click({ timeout: 2000 }).catch(() => {});
   await p.waitForLoadState('load').catch(() => {});
   await p.locator('#willkommen').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
 };
@@ -70,12 +80,20 @@ const vorschau = async (p) => {
 const imEditorKlick = (sel) => async (p) => { await zumEditor(p); await klick(sel)(p); };
 const onboardingFirma = async (p) => {
   await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 });
+  await zustimmen(p);
   await p.locator('#wk-los').click({ timeout: 4000 });
   await p.locator('#wk-form').waitFor({ state: 'visible', timeout: 3000 });
+};
+// Willkommensseite ohne Haken: „Ohne Konto weiter“ zeigt die Fehlermeldung zur Zustimmung
+const onboardingOhneZustimmung = async (p) => {
+  await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 });
+  await p.locator('#wk-los').click({ timeout: 4000 });
+  await p.locator('#wk-datenschutz-fehler').waitFor({ state: 'visible', timeout: 3000 });
 };
 /** id, Pfad, Art (app|konto), Anmeldung nötig, Vorbereitung, erwartete Fehler (Regex über URL/Text) */
 const SEITEN = [
   { id: 'app-gast-onboarding', pfad: '/', art: 'app', vor: async (p) => { await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 }); } },
+  { id: 'app-gast-zustimmung', pfad: '/', art: 'app', vor: onboardingOhneZustimmung },
   { id: 'app-gast-firma', pfad: '/', art: 'app', vor: onboardingFirma },
   { id: 'app-start', pfad: '/', art: 'app', vor: dialogZu },
   { id: 'app-schritt1', pfad: '/', art: 'app', vor: schritt(1) },

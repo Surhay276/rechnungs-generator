@@ -162,20 +162,27 @@ test('Vorlage: Empfänger, Betreff und Text im Sie-Ton', () => {
   assert.equal(v.an, 'buchhaltung@beispiel-baeckerei.de');
   assert.equal(v.sprache, 'de');
   assert.equal(v.betreff, 'Rechnung RE-2026-0001 von Max Mustermann Webdesign');
-  assert.match(v.text, /anbei erhalten Sie unsere Rechnung RE-2026-0001 vom 27\.11\.2026 über 1\.495,99\s€\./);
+  // Kurzer Text ohne Technik: ein Satz zur Rechnung, ein Satz zur Zahlung, Gruß
+  assert.match(v.text, /unsere Rechnung RE-2026-0001 vom 27\.11\.2026 über 1\.495,99\s€ finden Sie im Anhang\./);
   assert.match(v.text, /bis zum 11\.12\.2026/);
   assert.match(v.text, /Mit freundlichen Grüßen\nMax Mustermann Webdesign/);
   assert.doesNotMatch(v.text + v.html + v.betreff, /[–—]/, 'keine Gedankenstriche');
+  assert.doesNotMatch(v.text + v.html, /ZUGFeRD|XRechnung|XML|E-Rechnung/, 'keine Fachbegriffe in der Kunden-Mail');
 });
 
 test('Vorlage: Nachricht ist vorbefüllt, Senden mit unverändertem Text ergibt dieselbe Mail ohne Doppelung', () => {
   const v = vorlage(abgeschlossen(), sampleSettings());
-  assert.match(v.nachricht, /^Guten Tag,\n\nanbei erhalten Sie/);
+  assert.match(v.nachricht, /^Guten Tag,\n\nunsere Rechnung/);
   assert.match(v.nachricht, /Mit freundlichen Grüßen\nMax Mustermann Webdesign$/);
   assert.doesNotMatch(v.nachricht, /ZUGFeRD|Saldwell\./);
   const m = rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), nachricht: v.nachricht, anhang: 'pdf' });
   assert.equal(m.text.match(/Mit freundlichen Grüßen/g).length, 1);
   assert.equal(m.text.match(/Guten Tag/g).length, 1);
+  // Der Text nennt keine Formate, deshalb ist die unveränderte Vorlage für jede Anhang-Wahl gleich der Standard-Mail
+  for (const anhang of ['beide', 'pdf', 'xml']) {
+    assert.equal(rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), nachricht: v.nachricht, anhang }).text,
+      rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), anhang }).text);
+  }
 });
 
 test('E-Mail: eigene Nachricht wird escaped, Sprachen en und tr', () => {
@@ -184,10 +191,10 @@ test('E-Mail: eigene Nachricht wird escaped, Sprachen en und tr', () => {
   assert.match(m.html, /Danke &lt;b&gt;sehr&lt;\/b&gt; &amp; bis bald<br>Zeile 2/);
   assert.doesNotMatch(m.html, /<b>sehr/);
   // Eigener Text ersetzt die Vorlage: keine zweite Anrede, kein zweiter Gruß
-  assert.doesNotMatch(m.text, /anbei erhalten Sie|Mit freundlichen Grüßen/);
+  assert.doesNotMatch(m.text, /finden Sie im Anhang|Mit freundlichen Grüßen/);
   assert.match(m.text, /Versendet mit Saldwell\./);
   const ohne = rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), anhang: 'pdf' });
-  assert.match(ohne.text, /als PDF mit eingebetteter E-Rechnung \(ZUGFeRD\)\./);
+  assert.match(ohne.text, /finden Sie im Anhang\./);
 
   const en = rechnungsMail({ data: abgeschlossen(), settings: sampleSettings(), sprache: 'en' });
   assert.equal(en.subject, 'Invoice RE-2026-0001 from Max Mustermann Webdesign');

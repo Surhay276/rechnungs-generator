@@ -34,7 +34,7 @@ test('export.html: CSP identisch zu web/index.html, Grundgerüst, nur Modul-Skri
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Export · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
-  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/export.js', '/konto/js/navigation.js']);
+  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/export.js', '/konto/js/navigation.js', '/konto/js/dialog-fokus.js']);
   for (const m of skripte) {
     assert.match(m[1], /type="module"/);
     assert.equal(m[2].trim(), '');
@@ -74,7 +74,7 @@ test('export.html: alle IDs aus export.js vorhanden und eindeutig, jedes Feld mi
   }
 });
 
-test('export.html: Zeitraum, Vorschau, Export-Knopf, Einstellungen, letzte Exporte, Archiv-Hinweis', () => {
+test('export.html: Zeitraum, Vorschau, Export-Knopf, DATEV-Daten im Dialog, letzte Exporte, Archiv-Hinweis', () => {
   for (const a of ['monat', 'quartal', 'jahr', 'frei']) assert.match(HTML, new RegExp(`name="art" value="${a}"`));
   assert.match(HTML, /name="art" value="monat" checked/, 'Vorbelegung Monat');
   assert.match(HTML, /id="von" type="date"/);
@@ -84,7 +84,11 @@ test('export.html: Zeitraum, Vorschau, Export-Knopf, Einstellungen, letzte Expor
   for (const v of ['SKR03', 'SKR04']) assert.match(HTML, new RegExp(`name="kontenrahmen" value="${v}"`));
   for (const v of ['sammelkonto', 'jeKunde']) assert.match(HTML, new RegExp(`name="debitoren" value="${v}"`));
   assert.match(HTML, /id="zahlungen" type="checkbox"/);
-  assert.match(HTML, /aria-label="Info: Beraternummer" data-tip="Die Nummern bekommst du von deinem Steuerberater\./);
+  // Vereinfacht: DATEV-Daten als eine Zeile mit Knopf, das Formular im Dialog, Seltenes unter „Weitere Optionen“
+  assert.match(HTML, /<dialog class="r-dialog" id="dlg-datev"/);
+  assert.match(HTML, /id="ein-unter">Die Nummern bekommst du von deinem Steuerberater\.</);
+  assert.match(HTML, /<details class="x-mehr">\s*<summary class="x-mehr-kopf">Weitere Optionen<\/summary>/);
+  assert.ok(HTML.indexOf('name="kontenrahmen"') > HTML.indexOf('class="x-mehr"'), 'Kontenrahmen unter Weitere Optionen');
   assert.match(HTML, /href="\/konto\/archiv\.html"/);
   assert.match(HTML, /id="exporte"/);
   assert.match(HTML, /id="vorschau"[^>]*aria-live="polite"/);
@@ -198,6 +202,12 @@ test('mapEinstellungen und einstellungenKoerper: eigene Felder setzen, fremde be
   assert.ok(X.pruefeNummern({ beraternummer: '12345678' }).beraternummer);
   assert.ok(X.pruefeNummern({ mandantennummer: '123456' }).mandantennummer);
   assert.ok(X.pruefeNummern({ mandantennummer: '0' }).mandantennummer);
+});
+
+test('datenKurz: eine Zeile zu den DATEV-Daten', () => {
+  assert.equal(X.datenKurz(X.mapEinstellungen({})), 'Berater- und Mandantennummer fehlen noch.');
+  assert.equal(X.datenKurz(null), 'Berater- und Mandantennummer fehlen noch.');
+  assert.equal(X.datenKurz(X.mapEinstellungen({ beraternummer: 12345, mandantennummer: 7 })), 'Beraternummer 12345 · Mandantennummer 7');
 });
 
 test('mapVorschau, mapExporte, Dateiname und Fehler', () => {

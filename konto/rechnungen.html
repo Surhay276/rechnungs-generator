@@ -51,7 +51,6 @@
         <div class="r-kopfzeile">
           <div class="k-kartenkopf">
             <h1 class="k-titel" id="titel">Rechnungen</h1>
-            <p class="k-unter">Versenden, Zahlungen erfassen und sehen, was noch offen ist.</p>
           </div>
           <a class="k-knopf k-knopf--zweit k-knopf--klein r-neu" href="/?neu=rechnung" data-schreibt>
             <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -91,7 +90,7 @@
         <div class="k-leer" id="liste-leer" hidden>
           <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
           <p class="k-leer-titel">Noch keine Rechnung</p>
-          <p class="k-leer-text">Sobald du eine Rechnung abschließt, kannst du sie hier versenden und ihren Zahlstatus verfolgen.</p>
+          <p class="k-leer-text">Abgeschlossene Rechnungen erscheinen hier.</p>
           <a class="k-knopf k-knopf--klein" href="/?neu=rechnung" data-schreibt>Neue Rechnung schreiben</a>
         </div>
         <div class="k-leer" id="liste-keine" hidden>
@@ -122,9 +121,8 @@
       <section class="k-karte" id="erinnerungen-karte" aria-labelledby="er-titel">
         <div class="k-kartenkopf">
           <h2 class="r-titel" id="er-titel">Automatische Erinnerungen
-            <button type="button" class="r-info" aria-label="Info: Automatische Erinnerungen" data-tip="Saldwell schickt deinen Kunden eine freundliche Erinnerung, wenn eine versendete Rechnung überfällig ist. Ohne Gebühren und ohne Zinsen. Je Rechnung kannst du die Erinnerungen pausieren."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+            <button type="button" class="r-info" aria-label="Info: Automatische Erinnerungen" data-tip="Saldwell erinnert deine Kunden freundlich, wenn eine versendete Rechnung überfällig ist. Ohne Gebühren. Je Rechnung kannst du die Erinnerungen im Menü pausieren."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
           </h2>
-          <p class="k-text">Freundlich und ohne Gebühren. Du musst nicht mehr selbst nachhaken.</p>
         </div>
 
         <div class="skelett skelett--liste" id="er-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
@@ -137,13 +135,13 @@
         <form class="r-er-form" id="er-form" novalidate hidden>
           <div class="r-schalter-zeile">
             <label class="r-schalter-text" for="er-aktiv">
-              <span class="r-schalter-titel">Erinnerungen automatisch schicken</span>
-              <span class="k-klein">Nur für versendete Rechnungen, die überfällig sind.</span>
+              <span class="r-schalter-titel">Automatisch erinnern</span>
+              <span class="k-klein">Bei überfälligen Rechnungen</span>
             </label>
             <input class="r-schalter" id="er-aktiv" type="checkbox" role="switch">
           </div>
 
-          <div class="r-er-felder" id="er-felder">
+          <div class="r-er-felder" id="er-felder" hidden>
             <div class="r-zahl-feld">
               <label class="k-label" for="er-erste">Erste Erinnerung</label>
               <div class="r-zahl-eingabe">
@@ -176,7 +174,7 @@
         <div class="r-mahn-zeile" id="mahn-zeile">
           <div class="r-mahn-text">
             <span class="r-schalter-titel">Mahnungen
-              <button type="button" class="r-info" aria-label="Info: Mahnungen" data-tip="Wenn nach den Erinnerungen nichts kommt, folgen bis zu drei Mahnstufen mit Verzugszinsen. Du kannst jede Mahnung auch selbst senden."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+              <button type="button" class="r-info" aria-label="Info: Mahnungen" data-tip="Kommt nach den Erinnerungen nichts, folgen bis zu drei Mahnungen mit Verzugszinsen, im Sie-Ton und mit PDF. Du kannst jede Mahnung auch selbst senden."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
             </span>
             <span class="k-klein" id="mahn-kurz">Mit Saldwell Pro</span>
           </div>
@@ -196,7 +194,7 @@
 
   <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>
 
-  <!-- Senden: zuerst die Prüf-Ampel, dann die E-Mail -->
+  <!-- Senden: E-Mail mit Vorlage. Die Prüfung erscheint nur, wenn Pflichtangaben fehlen. -->
   <dialog class="r-dialog r-dialog--breit" id="dlg-senden" aria-labelledby="senden-titel">
     <form class="r-dialog-form" id="senden-form" novalidate>
       <div class="r-dialog-kopf">
@@ -216,7 +214,7 @@
             </div>
           </div>
           <ul class="r-ampel-punkte" id="ampel-punkte" hidden></ul>
-          <p class="r-ampel-sperre" id="ampel-sperre" hidden>Senden geht erst, wenn die Pflichtangaben stimmen. Eine abgeschlossene Rechnung änderst du nicht mehr: Storniere sie und schreib eine neue.</p>
+          <p class="r-ampel-sperre" id="ampel-sperre" hidden>Storniere die Rechnung und schreib eine neue.</p>
         </section>
 
         <div class="r-felder" id="senden-felder">
@@ -230,19 +228,27 @@
           </div>
           <div class="k-feld">
             <label class="k-label" for="senden-nachricht">Nachricht</label>
-            <textarea class="k-eingabe r-textfeld" id="senden-nachricht" rows="9"></textarea>
+            <textarea class="k-eingabe r-textfeld" id="senden-nachricht" rows="7"></textarea>
           </div>
-          <fieldset class="r-anhang">
-            <legend class="k-label">Anhang
-              <button type="button" class="r-info" aria-label="Info: Anhang" data-tip="Empfohlen: ein PDF mit eingebetteter E-Rechnung (ZUGFeRD). Jeder kann es öffnen, und Buchhaltungsprogramme lesen die Daten direkt aus. Nur XML (XRechnung) brauchen vor allem Behörden."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-            </legend>
-            <div class="r-optionen">
-              <label class="r-option"><input type="radio" name="anhang" value="pdf" id="anhang-pdf" checked><span>PDF mit E-Rechnung</span></label>
-              <label class="r-option"><input type="radio" name="anhang" value="xml" id="anhang-xml"><span>Nur XML</span></label>
-              <label class="r-option"><input type="radio" name="anhang" value="beide" id="anhang-beide"><span>Beides</span></label>
+          <details class="r-weitere" id="senden-mehr">
+            <summary class="r-weitere-kopf">
+              <span>Weitere Optionen</span>
+              <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="r-weitere-inhalt">
+              <fieldset class="r-anhang">
+                <legend class="k-label">Anhang
+                  <button type="button" class="r-info" aria-label="Info: Anhang" data-tip="Das PDF passt fast immer: Es enthält die E-Rechnung, Buchhaltungsprogramme lesen sie direkt aus. Nur XML brauchen vor allem Behörden."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
+                </legend>
+                <div class="r-optionen">
+                  <label class="r-option"><input type="radio" name="anhang" value="pdf" id="anhang-pdf" checked><span>PDF</span></label>
+                  <label class="r-option"><input type="radio" name="anhang" value="xml" id="anhang-xml"><span>Nur XML</span></label>
+                  <label class="r-option"><input type="radio" name="anhang" value="beide" id="anhang-beide"><span>PDF und XML</span></label>
+                </div>
+              </fieldset>
+              <label class="k-haken"><input id="senden-kopie" type="checkbox"><span>Kopie an mich</span></label>
             </div>
-          </fieldset>
-          <label class="k-haken"><input id="senden-kopie" type="checkbox"><span>Kopie an mich</span></label>
+          </details>
         </div>
 
         <div class="r-plan" id="senden-plan" hidden>
@@ -278,7 +284,7 @@
           <p class="k-feld-hinweis" id="zahlung-hinweis"></p>
         </div>
         <div class="k-feld">
-          <label class="k-label" for="zahlung-datum">Eingegangen am</label>
+          <label class="k-label" for="zahlung-datum">Datum</label>
           <input class="k-eingabe" id="zahlung-datum" type="date" aria-describedby="zahlung-fehler">
         </div>
         <div class="k-feld">
@@ -366,7 +372,7 @@
       </div>
       <div class="r-dialog-inhalt">
         <p class="k-laden" id="mahnung-laden">Wird berechnet …</p>
-        <p class="k-text" id="mahnung-ende" hidden>Alle drei Mahnstufen sind verschickt. Weiter geht es nur noch mit einem Inkassobüro oder dem gerichtlichen Mahnverfahren.</p>
+        <p class="k-text" id="mahnung-ende" hidden>Alle drei Mahnungen sind raus. Weiter geht es mit Inkasso oder dem gerichtlichen Mahnverfahren.</p>
         <dl class="r-aufstellung" id="mahnung-aufstellung" hidden>
           <div class="r-posten">
             <dt>Offener Betrag</dt>
@@ -406,8 +412,8 @@
             <input class="k-eingabe" id="mahnung-an" type="email" autocomplete="off" spellcheck="false" placeholder="Adresse aus der Rechnung">
           </div>
           <div class="k-feld">
-            <label class="k-label" for="mahnung-nachricht">Nachricht <span class="k-optional">(optional)</span></label>
-            <textarea class="k-eingabe r-textfeld" id="mahnung-nachricht" rows="5" placeholder="Leer lassen für den Standardtext"></textarea>
+            <label class="k-label" for="mahnung-nachricht">Nachricht</label>
+            <textarea class="k-eingabe r-textfeld" id="mahnung-nachricht" rows="9"></textarea>
           </div>
           <a class="k-link r-pdf-link" id="mahnung-vorschau" href="#" target="_blank" rel="noopener">Vorschau als PDF</a>
         </div>
@@ -431,7 +437,6 @@
       <div class="r-dialog-kopf">
         <div class="r-dialog-titel">
           <h2 id="me-titel">Mahnungen</h2>
-          <p class="k-klein">Sie-Ton, mit Rechnung und Mahnung als PDF.</p>
         </div>
         <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
@@ -440,8 +445,8 @@
         <div class="r-me-felder" id="me-felder" hidden>
           <div class="r-schalter-zeile">
             <label class="r-schalter-text" for="me-aktiv">
-              <span class="r-schalter-titel">Mahnungen automatisch schicken</span>
-              <span class="k-klein">Erst nach den Zahlungserinnerungen.</span>
+              <span class="r-schalter-titel">Automatisch mahnen</span>
+              <span class="k-klein">Nach den Erinnerungen</span>
             </label>
             <input class="r-schalter" id="me-aktiv" type="checkbox" role="switch">
           </div>

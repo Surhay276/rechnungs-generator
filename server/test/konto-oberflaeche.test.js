@@ -236,7 +236,8 @@ test('Tarife: eine Quelle (tarife.js) mit Grenzen wie auf dem Server', async () 
   }
   const js = lies(join(KONTO, 'js', 'dashboard-logik.js'));
   assert.match(js, /export \{ TARIFE, NAECHSTER \}/);
-  assert.match(js, /Rechnungen diesen Monat/);
+  // Backup-Karte gekürzt (weniger Text): „2 von 3 diesen Monat gesichert“
+  assert.match(js, /diesen Monat gesichert/);
   assert.doesNotMatch(js, /unbegrenzt/);
   assert.doesNotMatch(js, /'Free' : \(/, 'alte Planlogik free/Plus');
 });

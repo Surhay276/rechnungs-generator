@@ -105,6 +105,16 @@ function klick(ereignis) {
   if (pdf && pdfLaden) pdfLaden();
 }
 
+/** Kopf %PDF- vorhanden? Schützt davor, eine Fehler- oder Anmeldeseite als .pdf zu speichern. */
+export const istPdfKopf = (bytes) => bytes?.length >= 5 && String.fromCharCode(...bytes.subarray(0, 5)) === '%PDF-';
+
+/** Hinweis, wenn der Server kein PDF liefert: abgemeldet, Tarif oder sonst ein kurzer Satz. */
+export function pdfFehlerText(status, daten = null) {
+  if (status === 401) return 'Du bist abgemeldet. Melde dich neu an und versuch es noch einmal.';
+  if (status >= 400 && status < 500 && typeof daten?.error === 'string' && daten.error) return daten.error;
+  return 'Das PDF konnte gerade nicht erstellt werden. Bitte versuch es gleich noch einmal.';
+}
+
 /**
  * Lädt das Angebots-PDF vom Server und gibt es aus wie die App (neuer Tab am Desktop, Teilen am Handy).
  * @returns {Promise<boolean>} true, wenn das PDF ausgegeben wurde
@@ -116,15 +126,21 @@ export async function ladeAngebotPdf({ id, speichern, meldung, url }) {
     app?.store?.persist?.(); // letzten Tastendruck sofort in den Speicherstand
     if (!(await speichern())) { tab?.close(); meldung('Das Angebot ist noch nicht gespeichert. Prüf deine Verbindung und versuch es gleich noch einmal.'); return false; }
     const res = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/pdf' } });
-    if (!res.ok) throw new Error(String(res.status));
+    if (!res.ok) {
+      const daten = await res.json().catch(() => null);
+      tab?.close();
+      meldung(pdfFehlerText(res.status, daten));
+      return false;
+    }
     const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? `Angebot-${id}.pdf`;
     const bytes = new Uint8Array(await res.arrayBuffer());
+    if (!istPdfKopf(bytes)) throw new Error('kein PDF');
     if (app?.exporte?.deliverPdf) app.exporte.deliverPdf(bytes, name, tab);
     else { tab?.close(); location.assign(url); }
     return true;
   } catch {
     tab?.close();
-    meldung('Das PDF konnte gerade nicht erstellt werden. Bitte versuch es gleich noch einmal.');
+    meldung(pdfFehlerText(0));
     return false;
   }
 }

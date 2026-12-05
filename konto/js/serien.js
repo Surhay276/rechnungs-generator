@@ -4,7 +4,7 @@
 import { api, ApiFehler } from './api.js';
 import {
   ROUTEN, INTERVALLE, MODI, PLATZHALTER_TIPP, mapSerienListe, serieZuBody, pruefeSerie, platzhalterVorschau,
-  laufText, rechnungIdAus, heuteBerlin, fehlerText,
+  laufText, rechnungIdAus, heuteBerlin, fehlerText, serieZeile,
 } from './angebote-felder.js';
 import {
   $, el, ikon, IKON, datum, zeit, istAbgemeldet, zurAnmeldung, menue, frage, meldung, zeigeFehlerMeldung, planBlock,
@@ -18,16 +18,8 @@ let serien = [];
 
 // ---------- Liste ----------
 function beschreibung(s) {
-  const teile = [INTERVALLE[s.intervall]];
-  if (s.aktiv && s.naechstesDatum) teile.push(`nächste am ${datum(s.naechstesDatum)}`);
-  if (s.endDatum) teile.push(`endet am ${datum(s.endDatum)}`);
   // Teile einzeln, damit „nächste am“ und das Datum auf dem Handy zusammen umbrechen
-  return teile.flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
-}
-
-function modusZeile(s) {
-  const text = s.modus === 'senden' && s.empfaenger ? `${MODI.senden.text} an ${s.empfaenger}` : MODI[s.modus].text;
-  return el('p', { klasse: 'k-klein an-meta an-modus-zeile' }, [el('span', { text }), infoKnopf(MODI[s.modus].text, MODI[s.modus].tipp)]);
+  return serieZeile(s, datum).flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
 }
 
 function verlauf(s) {
@@ -69,9 +61,8 @@ function eintrag(s) {
       ]),
       s.kunde ? el('p', { klasse: 'an-kunde', text: s.kunde }) : null,
       el('p', { klasse: 'k-klein an-meta' }, beschreibung(s)),
-      modusZeile(s),
       verlauf(s),
-      s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Beim letzten Mal hat es nicht geklappt: ${s.letzterFehler}` })]) : null,
+      s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Letztes Mal nicht geklappt: ${s.letzterFehler}` })]) : null,
     ]),
     el('div', { klasse: 'an-eintrag-aktionen' }, [haupt, mehr]),
   ]);
@@ -82,6 +73,7 @@ function zeige() {
   const leer = serien.length === 0;
   $('leer').hidden = !leer;
   $('liste').hidden = leer;
+  $('neu').hidden = leer; // leer: nur der Knopf im Leerzustand
   $('liste').replaceChildren(...serien.map(eintrag));
   const aktiv = serien.filter((s) => s.aktiv).length;
   if (serien.length) {
@@ -137,7 +129,7 @@ async function umschalten(s, knopf) {
       await api('PUT', ROUTEN.serie(s.id), serieZuBody(s, { aktiv: !s.aktiv, version: s.version }));
       await lade();
       hebeHervor(s.id);
-      meldung(s.aktiv ? 'Pausiert. Bis du fortsetzt, entsteht keine Rechnung.' : 'Läuft wieder.');
+      meldung(s.aktiv ? 'Pausiert.' : 'Läuft wieder.');
     } catch (err) {
       if (!istAbgemeldet(err, SEITE)) zeigeFehlerMeldung(err);
     }
@@ -165,13 +157,13 @@ async function loeschen(s) {
 // ---------- Bearbeiten ----------
 let aktuelle = null;
 
-// Modus-Auswahl mit „i“ je Modus (einmal aufbauen)
-$('serie-modi').append(...Object.entries(MODI).map(([wert, m]) => el('div', { klasse: 'an-modus' }, [
-  el('label', { klasse: 'an-modus-wahl' }, [
-    el('input', { type: 'radio', name: 'modus', value: wert }),
-    el('span', { text: m.text }),
+// Modus-Auswahl als Karten mit einem kurzen Satz (einmal aufbauen)
+$('serie-modi').append(...Object.entries(MODI).map(([wert, m]) => el('label', { klasse: 'an-wahl-karte' }, [
+  el('input', { type: 'radio', name: 'modus', value: wert }),
+  el('span', { klasse: 'an-wahl-text' }, [
+    el('span', { klasse: 'an-wahl-name', text: m.text }),
+    el('span', { klasse: 'an-wahl-was', text: m.tipp }),
   ]),
-  infoKnopf(m.text, m.tipp),
 ])));
 $('serie-platzhalter').prepend(infoKnopf('Platzhalter', PLATZHALTER_TIPP));
 
@@ -187,7 +179,7 @@ const werte = () => ({
 function aktualisiereFormular() {
   const w = werte();
   $('serie-empfaenger-feld').hidden = w.modus !== 'senden';
-  $('serie-platzhalter-text').textContent = platzhalterVorschau(w.naechstesDatum, w.intervall) || 'Platzhalter in Positionstexten: {monat}, {jahr}, {zeitraum}.';
+  $('serie-platzhalter-text').textContent = platzhalterVorschau(w.naechstesDatum, w.intervall) || 'Platzhalter: {monat}, {jahr}, {zeitraum}.';
 }
 for (const id of ['serie-intervall', 'serie-naechstes']) $(id).addEventListener('input', aktualisiereFormular);
 $('serie-modi').addEventListener('change', aktualisiereFormular);

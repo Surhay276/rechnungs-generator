@@ -19,10 +19,13 @@
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/einstellungen.css">
   <link rel="stylesheet" href="/konto/css/umzug.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
   <script type="module" src="/konto/js/einstellungen.js"></script>
   <script type="module" src="/konto/js/dialog-fokus.js"></script>
+  <script type="module" src="/konto/js/firmenwahl.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
 </head>
-<body class="k-seite">
+<body class="k-seite k-seite--nav">
   <header class="k-kopf">
     <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
       <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
@@ -30,13 +33,13 @@
     </a>
     <div class="k-kopf-aktionen">
       <span class="r-email" id="email"></span>
-      <a class="k-knopf k-knopf--geist k-knopf--klein" href="/konto/">Übersicht</a>
       <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
         <svg class="k-ikon k-thema-mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         <svg class="k-ikon k-thema-sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
     </div>
   </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
   <main class="k-haupt" id="inhalt" aria-busy="true">
     <div class="k-seiten-skelett" id="laden">
@@ -47,25 +50,27 @@
     </div>
 
     <div class="e-bereiche" id="bereiche" hidden>
-      <section class="k-karte" aria-labelledby="titel">
-        <div class="k-kartenkopf">
-          <h1 class="k-titel" id="titel">Einstellungen</h1>
-          <p class="k-unter">Alles an einem Ort.</p>
-        </div>
+      <div class="e-seitenkopf">
+        <h1 class="k-titel" id="titel">Einstellungen</h1>
+        <p class="k-unter">Konto, Firma und deine Daten.</p>
+      </div>
+
+      <section class="k-karte e-gruppe" aria-labelledby="allgemein-titel">
+        <h2 class="k-nur-sr" id="allgemein-titel">Allgemein</h2>
         <dl class="e-zeilen">
           <div class="e-zeile">
-            <dt>E-Mail</dt>
+            <dt><span class="e-name">Konto</span><span class="e-unter">Deine Anmeldung</span></dt>
             <dd id="konto-email">…</dd>
           </div>
           <div class="e-zeile">
-            <dt>Firma</dt>
-            <dd><a class="k-link" href="/konto/willkommen.html#schritt=firma">Firmendaten bearbeiten</a></dd>
+            <dt><span class="e-name">Firma</span><span class="e-unter">Steht auf jeder Rechnung</span></dt>
+            <dd><a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/willkommen.html#schritt=firma" data-schreibt>Firmendaten bearbeiten</a></dd>
           </div>
           <div class="e-zeile">
-            <dt>Darstellung</dt>
+            <dt><span class="e-name">Darstellung</span><span class="e-unter">Hell oder dunkel</span></dt>
             <dd>
               <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein e-thema" data-thema-knopf>
-                <span class="e-thema-dunkel">Dunkel einschalten</span><span class="e-thema-hell">Hell einschalten</span>
+                <span class="e-thema-dunkel">Dunkles Design einschalten</span><span class="e-thema-hell">Helles Design einschalten</span>
               </button>
             </dd>
           </div>
@@ -76,14 +81,14 @@
         <summary class="d-umzug-kopf">
           <span>
             <span class="u-titel" id="umzug-titel">Daten mitbringen</span>
-            <span class="k-klein d-umzug-unter">Aus der Gratis-App oder als Kundenliste aus sevdesk, Lexware und anderen Programmen.</span>
+            <span class="k-klein d-umzug-unter">Sicherung der Gratis-App oder Kundenliste als CSV.</span>
           </span>
           <svg class="k-ikon d-umzug-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="u-umzug">
           <div class="u-schritt">
             <h3 class="u-untertitel">Sicherung der Gratis-App</h3>
-            <p class="k-klein">Die JSON-Datei aus „Einstellungen“ → „Sicherung herunterladen“. Vorhandenes bleibt unverändert.</p>
+            <p class="k-klein">Die Datei aus „Sicherung herunterladen“. Vorhandenes bleibt.</p>
             <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
               <input type="file" id="sicherung-datei" accept=".json,application/json" class="k-nur-sr">
               Sicherung wählen
@@ -92,7 +97,7 @@
           </div>
           <div class="u-schritt">
             <h3 class="u-untertitel">Kunden als CSV</h3>
-            <p class="k-klein">Export aus sevdesk, Lexware oder eine eigene Tabelle mit Kopfzeile.</p>
+            <p class="k-klein">Zum Beispiel aus sevdesk oder Lexware.</p>
             <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
               <input type="file" id="csv-datei" accept=".csv,text/csv,text/plain" class="k-nur-sr">
               CSV wählen
@@ -102,34 +107,31 @@
         </div>
       </details>
 
-      <section class="k-karte" aria-labelledby="export-titel">
-        <div class="e-kopf">
-          <span class="e-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span>
+      <section class="k-karte e-gruppe" aria-labelledby="export-titel">
+        <div class="e-zeile e-zeile--allein">
           <div>
-            <h2 class="r-titel" id="export-titel">Meine Daten herunterladen</h2>
-            <p class="k-text">Eine Datei mit allem, was Saldwell zu deinem Konto speichert: Konto, Firmen, Kunden, Rechnungen, Angebote und Protokoll. Du kannst sie in andere Programme übernehmen.</p>
+            <h2 class="e-name" id="export-titel">Daten herunterladen</h2>
+            <p class="e-unter">Alles aus deinem Konto in einer Datei. PDF und XML findest du im <a class="k-link" href="/konto/archiv.html">Archiv</a>.</p>
+          </div>
+          <div class="e-aktion">
+            <a class="k-knopf k-knopf--zweit k-knopf--klein" id="export-knopf" href="/api/konto/datenexport" download>Herunterladen</a>
+            <span id="export-status" aria-live="polite"></span>
           </div>
         </div>
-        <div class="k-aktionen">
-          <a class="k-knopf k-knopf--zweit" id="export-knopf" href="/api/konto/datenexport" download>Daten herunterladen (JSON)</a>
-          <span id="export-status" aria-live="polite"></span>
-        </div>
-        <p class="k-klein">Die Originale deiner Rechnungen (PDF und XML) bekommst du im <a class="k-link" href="/konto/archiv.html">Archiv</a> als ZIP.</p>
       </section>
 
-      <section class="k-karte e-gefahr" aria-labelledby="loeschen-titel">
-        <div class="e-kopf">
-          <span class="e-symbol e-symbol--gefahr" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+      <section class="k-karte e-gruppe e-gefahr" aria-labelledby="loeschen-titel">
+        <div class="e-zeile e-zeile--allein">
           <div>
-            <h2 class="r-titel" id="loeschen-titel">Konto löschen</h2>
-            <p class="k-text">Das kannst du nicht rückgängig machen. Lade vorher deine Daten herunter.</p>
+            <h2 class="e-name" id="loeschen-titel">Konto löschen</h2>
+            <p class="e-unter">Lässt sich nicht rückgängig machen.</p>
+          </div>
+          <div class="e-aktion">
+            <button type="button" class="k-knopf k-knopf--gefahr k-knopf--klein" id="loeschen-knopf" disabled>Konto löschen …</button>
           </div>
         </div>
         <div id="plan-huelle"><ul class="e-plan" id="plan" aria-label="Was mit deinen Firmen passiert"></ul></div>
-        <p class="k-warnung" id="plan-blockiert" hidden>Du kannst dein Konto erst löschen, wenn keine anderen Personen mehr in deiner Firma arbeiten. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
-        <div class="k-aktionen">
-          <button type="button" class="k-knopf k-knopf--gefahr" id="loeschen-knopf" disabled>Konto löschen …</button>
-        </div>
+        <p class="k-warnung" id="plan-blockiert" hidden>Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
       </section>
     </div>
 
@@ -165,7 +167,7 @@
       </div>
       <div class="r-dialog-inhalt">
         <div class="e-archiv" id="dlg-archiv" hidden>
-          <p class="k-warnung">Du musst abgeschlossene Rechnungen viele Jahre aufbewahren (§ 147 AO, § 14b UStG). Nach dem Löschen kommst du nicht mehr an dein Archiv. Lade es deshalb jetzt herunter und bewahre es sicher auf.</p>
+          <p class="k-klein">Abgeschlossene Rechnungen musst du 10 Jahre aufbewahren. Lade dein Archiv vorher herunter.</p>
           <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/archiv.html" target="_blank" rel="noopener">Archiv öffnen</a>
           <label class="k-haken">
             <input type="checkbox" id="archiv-exportiert">

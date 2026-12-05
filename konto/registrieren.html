@@ -37,7 +37,7 @@
     <section class="k-karte" id="ansicht-formular" aria-labelledby="titel">
       <div class="k-kartenkopf">
         <h1 class="k-titel" id="titel">Konto anlegen</h1>
-        <p class="k-unter">Kostenlos. Deine Rechnungen liegen dann sicher in der Cloud und du arbeitest am Handy und am PC weiter.</p>
+        <p class="k-unter">Kostenlos. Deine Rechnungen auf Handy und PC.</p>
       </div>
       <p class="k-meldung" id="meldung" aria-live="polite"></p>
       <form class="k-formular" id="formular" novalidate>
@@ -56,26 +56,22 @@
           </div>
           <p class="k-feld-hinweis" id="passwort-hinweis" aria-live="polite">Mindestens 10 Zeichen.</p>
         </div>
-        <div class="k-feld">
-          <label class="k-label" for="firma">Firmenname <span class="k-optional">optional</span></label>
-          <input class="k-eingabe" id="firma" name="firma" type="text" autocomplete="organization" maxlength="200">
-        </div>
         <label class="k-haken">
           <input type="checkbox" id="zustimmung" name="zustimmung" required>
           <span>Ich akzeptiere die <a href="https://saldwell.com/nutzungsbedingungen.html" target="_blank" rel="noopener">AGB</a> und stimme der <a href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> zu.</span>
         </label>
         <button type="submit" class="k-knopf k-knopf--block">Konto anlegen</button>
       </form>
-      <p class="k-klein" id="gast-hinweis" hidden>Deine Rechnungen aus diesem Browser kannst du gleich danach übernehmen.</p>
+      <p class="k-klein" id="gast-hinweis" hidden>Deine Rechnungen aus diesem Browser nimmst du mit.</p>
     </section>
 
     <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
       <span class="k-symbol" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
       <div class="k-kartenkopf">
         <h1 class="k-titel" id="titel-erfolg">Schau in dein Postfach</h1>
-        <p class="k-text">Wir haben dir eine E-Mail an <strong id="erfolg-email"></strong> geschickt. Klick auf den Link darin, um dein Konto zu bestätigen.</p>
+        <p class="k-text">Klick auf den Link in der Mail an <strong id="erfolg-email"></strong>.</p>
       </div>
-      <p class="k-klein">Keine E-Mail da? Schau im Spam-Ordner nach. Der Link gilt 48 Stunden.</p>
+      <p class="k-klein">Keine Mail da? Schau im Spam-Ordner nach.</p>
       <div class="k-aktionen">
         <a class="k-knopf k-knopf--zweit" href="/konto/anmelden.html">Zur Anmeldung</a>
       </div>

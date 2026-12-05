@@ -200,10 +200,10 @@ export const gebuehrAlsEingabe = (cent) => (cent > 0 ? centAlsEingabe(cent) : ''
 
 /** Kurzer Stand für die Karte: „Aus“ oder „An: nach 14, 28 und 42 Tagen“. */
 export function einstellungenKurz(e) {
-  if (!e?.aktiv) return 'Automatische Mahnungen sind aus.';
+  if (!e?.aktiv) return 'Aus';
   const t = e.stufen.map((s) => s.tage);
   // tage zählen ab der letzten Erinnerung bzw. der Mahnung davor (server/mahnung/README.md)
-  return `Automatisch, im Abstand von ${t.slice(0, -1).join(', ')} und ${t[t.length - 1]} Tagen.`;
+  return `An: nach ${t.slice(0, -1).join(', ')} und ${t[t.length - 1]} Tagen`;
 }
 
 /** Darf diese Rechnung gemahnt werden? Versendet, etwas offen, überfällig. */

@@ -255,6 +255,9 @@ select.input::-ms-expand { display: none; }
 #payment-chips .chip { padding: 0 6px; }
 #payment-chips [data-days="custom"] { grid-column: span 2; }
 .chip.is-active { background: var(--text); border-color: var(--text); color: var(--bg); }
+/* Darstellung (Einstellungen): Hell / Dunkel mit Symbol */
+#theme-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+#theme-chips .chip .icon { width: 16px; height: 16px; }
 
 .more summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--primary); list-style: none; padding: 4px 0; }
 .more summary::-webkit-details-marker { display: none; }
@@ -787,12 +790,8 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
   .topbar { column-gap: 4px; }
   .topbar-actions .icon-btn { width: var(--tap); }
 }
-/* Fold zugeklappt (280 px): fünf Symbolknöpfe lassen dem Titel („RE-2026-0002“) nur 40 px.
-   Im Editor darum Titel oben, Knöpfe in einer eigenen Zeile darunter (Startseite bleibt einzeilig) */
-@media (max-width: 320px) {
-  html:not(.view-start) .topbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; }
-  html:not(.view-start) .topbar-actions { justify-content: space-between; }
-}
+/* Fold zugeklappt (280 px): Start, Rechnungen und Einstellungen lassen dem Titel („RE-2026-0002“) genug Platz.
+   Mit den Knöpfen der Cloud-Brücke greift die zweizeilige Kopfzeile aus dem Block „max-width: 360px“ */
 /* Touch: Trefferflächen 44 px auch für Zoom und Toast */
 @media (pointer: coarse) {
   .zoom-btn, .zoom-level { height: 44px; }
@@ -1158,9 +1157,14 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
   .start-pill { grid-area: pill; }
 }
 @media (max-width: 400px) {
-  .start-kacheln { grid-template-columns: minmax(0, 1fr); }
-  .start-kachel { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; }
-  .start-kachel-info { flex-basis: 100%; }
+  /* Handy: die drei Zahlen als eine ruhige Karte mit Zeilen (Bezeichnung links, Wert rechts) statt drei hoher Kacheln */
+  .start-kacheln {
+    grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs);
+  }
+  .start-kachel { flex-direction: row; align-items: baseline; justify-content: space-between; column-gap: 12px; padding: 10px 16px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  .start-kachel + .start-kachel { border-top: 1px solid var(--border); }
+  .start-kachel-info { display: none; }
   .start-btn .start-btn-text { display: none; }
   .start-btn { width: var(--tap); padding: 0; }
 }

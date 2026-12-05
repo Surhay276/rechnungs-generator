@@ -168,7 +168,11 @@ function baueTabs(aktiv) {
   }, [ikon('mehr'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
   tabs.push(el('li', {}, [mehr]));
   const leiste = el('div', { klasse: 'k-nav-tabs' }, [el('ul', { klasse: 'k-nav-tab-liste', role: 'list' }, tabs)]);
-  const fab = el('a', { klasse: 'k-nav-fab', href: '/?neu=rechnung', 'aria-label': 'Neue Rechnung', title: 'Neue Rechnung', 'data-schreibt': true }, [ikon('plus')]);
+  // Runder Knopf nur dort, wo man arbeitet; auf Ablage-Seiten (Archiv, Export, Team, Einstellungen) läge er nur im Weg
+  const fab = el('a', {
+    klasse: 'k-nav-fab', href: '/?neu=rechnung', 'aria-label': 'Neue Rechnung', title: 'Neue Rechnung', 'data-schreibt': true,
+    hidden: ABLAGE.some((b) => b.id === aktiv),
+  }, [ikon('plus')]);
   return { leiste, mehr, fab };
 }
 

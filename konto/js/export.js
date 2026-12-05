@@ -1,16 +1,16 @@
 // Konto-Seite „Export für den Steuerberater“ (konto/export.html): Zeitraum wählen, Vorschau,
-// DATEV-Export laden, DATEV-Einstellungen und letzte Exporte (TP21).
+// DATEV-Export laden, DATEV-Daten (Dialog) und letzte Exporte (TP21).
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in export-logik.js.
 // Rolle accountant: Vorschau und Export ja, Einstellungen nur lesen (schreibende Knöpfe mit data-schreibt).
 import { api, ApiFehler } from './api.js';
 import { geld, fehlerArt, fehlerText, upgradeUrl, heuteBerlin, nurLesen } from './rechnungen-logik.js';
 import {
   PFADE, MONATE, zeitraumAus, zeitraumText, letzterMonat, quartalVon, jahreFuer, mapVorschau,
-  mapEinstellungen, einstellungenKoerper, pruefeNummern, nurZiffern, mapExporte, dateiname, exportFehlerArt, datumText,
+  mapEinstellungen, einstellungenKoerper, pruefeNummern, nurZiffern, mapExporte, dateiname, exportFehlerArt, datumText, datenKurz,
 } from './export-logik.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 
-import { zaehleHoch, einblendenFolge, bestaetige, wenigBewegung } from './bewegung.js';
+import { zaehleHoch, einblendenFolge } from './bewegung.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
@@ -106,7 +106,7 @@ function zeitraumGeaendert({ sofort = false } = {}) {
 
 // ---------- Vorschau ----------
 function zeigeVorschauLeer(zeichen = '·') {
-  for (const id of ['v-anzahl', 'v-netto', 'v-steuer', 'v-brutto']) { $(id).textContent = zeichen; delete $(id).dataset.cent; }
+  for (const id of ['v-anzahl', 'v-brutto']) { $(id).textContent = zeichen; delete $(id).dataset.cent; }
   $('warnungen').hidden = true;
 }
 
@@ -122,8 +122,6 @@ async function ladeVorschau() {
     $('plan').hidden = true;
     $('v-anzahl').textContent = String(v.anzahl);
     // Beträge zählen weich auf den neuen Wert (bei reduzierter Bewegung sofort)
-    zaehleHoch($('v-netto'), v.netto, geld);
-    zaehleHoch($('v-steuer'), v.steuer, geld);
     zaehleHoch($('v-brutto'), v.brutto, geld);
     $('warnungen').replaceChildren(...v.warnungen.map((w) => el('li', { klasse: 'x-warnung' }, [
       el('span', { klasse: 'x-warnung-punkt', 'aria-hidden': 'true' }),
@@ -143,16 +141,17 @@ async function ladeVorschau() {
 }
 
 // ---------- Export laden ----------
-/** Fehlen Berater- oder Mandantennummer: sanft zu den Einstellungen. */
+/** Fehlen Berater- oder Mandantennummer: gleich den Dialog öffnen, das leere Feld im Fokus. */
 function zuDenEinstellungen() {
   $('export-status').textContent = zustand.nurLesen
-    ? 'Für den Export fehlen noch Berater- und Mandantennummer. Gib sie deinem Mandanten, er trägt sie hier ein.'
+    ? 'Es fehlen Berater- und Mandantennummer. Dein Mandant trägt sie ein.'
     : 'Trag zuerst Berater- und Mandantennummer ein.';
-  $('einstellungen-karte').scrollIntoView({ behavior: wenigBewegung() ? 'auto' : 'smooth', block: 'start' }); // ruhige Bewegung
+  if (zustand.nurLesen) return;
+  oeffneDaten();
   const leer = ['beraternummer', 'mandantennummer'].find((id) => !$(id).value.trim());
-  if (!zustand.nurLesen && leer) {
+  if (leer) {
     $(leer).setAttribute('aria-invalid', 'true');
-    setTimeout(() => $(leer).focus({ preventScroll: true }), 300);
+    $(leer).focus();
   }
 }
 
@@ -194,19 +193,36 @@ async function ladeExport(e) {
   }
 }
 
-// ---------- Einstellungen ----------
-function zeigeEinstellungen(e) {
-  zustand.einstellungen = e;
-  $('ein-laden').hidden = true;
-  $('ein-form').hidden = false;
+// ---------- DATEV-Daten (Dialog) ----------
+function fuelleFormular(e) {
   $('beraternummer').value = e.beraternummer;
   $('mandantennummer').value = e.mandantennummer;
   for (const r of document.querySelectorAll('input[name="kontenrahmen"]')) r.checked = r.value === e.kontenrahmen;
   for (const r of document.querySelectorAll('input[name="debitoren"]')) r.checked = r.value === e.debitoren;
   $('zahlungen').checked = e.zahlungen;
+}
+
+function zeigeEinstellungen(e) {
+  zustand.einstellungen = e;
+  $('ein-laden').hidden = true;
+  $('ein-kurz').textContent = datenKurz(e);
+  fuelleFormular(e);
   const nurL = zustand.nurLesen;
   for (const f of $('ein-form').querySelectorAll('input')) f.disabled = nurL;
   $('ein-lesen').hidden = !nurL;
+  $('ein-oeffnen').disabled = false;
+  $('ein-oeffnen').textContent = nurL ? 'Ansehen' : e.vollstaendig ? 'Ändern' : 'Eintragen';
+}
+
+function oeffneDaten() {
+  if (zustand.einstellungen) fuelleFormular(zustand.einstellungen);
+  $('ein-fehler').hidden = true;
+  $('ein-status').textContent = '';
+  for (const id of ['beraternummer', 'mandantennummer']) $(id).removeAttribute('aria-invalid');
+  // Weitere Optionen nur offen, wenn dort schon etwas anders als üblich steht
+  const e = zustand.einstellungen;
+  $('ein-form').querySelector('.x-mehr').open = Boolean(e && (e.kontenrahmen !== 'SKR03' || e.debitoren !== 'sammelkonto' || e.zahlungen));
+  if (!$('dlg-datev').open) $('dlg-datev').showModal();
 }
 
 async function ladeEinstellungen() {
@@ -217,7 +233,11 @@ async function ladeEinstellungen() {
     if (a === 'abgemeldet') { zurAnmeldung(); return; }
     $('ein-laden').hidden = true;
     if (a === 'plan') { zeigePlan(err); $('einstellungen-karte').hidden = true; return; }
-    zeigeFehler($('ein-fehler-laden'), { text: freundlicherFehler(err, 'Die Einstellungen konnten gerade nicht geladen werden.'), nochmal: ladeEinstellungen });
+    $('einstellungen-karte').hidden = true;
+    zeigeFehler($('ein-fehler-laden'), {
+      text: freundlicherFehler(err, 'Die DATEV-Daten konnten gerade nicht geladen werden.'),
+      nochmal: () => { versteckeFehler($('ein-fehler-laden')); $('einstellungen-karte').hidden = false; $('ein-laden').hidden = false; ladeEinstellungen(); },
+    });
   }
 }
 
@@ -250,7 +270,8 @@ async function speichereEinstellungen(e) {
     const antwort = await api('PUT', PFADE.einstellungen, einstellungenKoerper(zustand.einstellungen?.roh, werte));
     const neu = antwort ? mapEinstellungen(antwort) : mapEinstellungen(einstellungenKoerper(zustand.einstellungen?.roh, werte));
     zeigeEinstellungen(neu);
-    bestaetige($('ein-status'));
+    $('dlg-datev').close();
+    melde('Gespeichert.');
     if (neu.vollstaendig) $('export-status').textContent = '';
   } catch (err) {
     const a = fehlerArt(err);
@@ -280,7 +301,7 @@ async function ladeExporte() {
     $('exporte').replaceChildren(...liste.slice(0, 10).map((x) => el('li', { klasse: 'r-verlauf-eintrag' }, [
       el('span', { klasse: 'r-verlauf-haupt' }, [
         el('span', { klasse: 'r-verlauf-was', text: x.von && x.bis ? `${datumText(x.von)} bis ${datumText(x.bis)}` : 'Export' }),
-        el('span', { klasse: 'k-klein', text: [zeitText(x.zeit), `${x.anzahl} ${x.anzahl === 1 ? 'Rechnung' : 'Rechnungen'}`, x.wer].filter(Boolean).join(' · ') }),
+        el('span', { klasse: 'k-klein', text: [`${x.anzahl} ${x.anzahl === 1 ? 'Rechnung' : 'Rechnungen'}`, zeitText(x.zeit) ? `am ${zeitText(x.zeit).slice(0, 10)}` : '', x.wer].filter(Boolean).join(' · ') }),
       ]),
       x.von && x.bis ? el('a', { klasse: 'r-mini-knopf r-mini-link', href: PFADE.export(x.von, x.bis), download: true, text: 'Erneut laden', 'aria-label': `Export ${datumText(x.von)} bis ${datumText(x.bis)} erneut laden` }) : null,
     ])));
@@ -303,6 +324,14 @@ for (const r of document.querySelectorAll('input[name="art"]')) r.addEventListen
 for (const id of ['monat', 'quartal', 'jahr', 'von', 'bis']) $(id).addEventListener('change', () => zeitraumGeaendert());
 $('export-laden').addEventListener('click', ladeExport);
 $('ein-form').addEventListener('submit', speichereEinstellungen);
+$('ein-oeffnen').addEventListener('click', oeffneDaten);
+for (const knopf of document.querySelectorAll('#dlg-datev [data-schliessen]')) knopf.addEventListener('click', () => $('dlg-datev').close());
+{
+  // Klick auf den Hintergrund schließt (nur wenn er auch dort begann)
+  let aussen = false;
+  $('dlg-datev').addEventListener('pointerdown', (e) => { aussen = e.target === $('dlg-datev'); });
+  $('dlg-datev').addEventListener('click', (e) => { if (aussen && e.target === $('dlg-datev')) $('dlg-datev').close(); aussen = false; });
+}
 for (const id of ['beraternummer', 'mandantennummer']) {
   $(id).addEventListener('input', () => {
     const sauber = nurZiffern($(id).value).replace(/\D/g, '');
@@ -315,6 +344,7 @@ for (const id of ['beraternummer', 'mandantennummer']) {
 async function start() {
   tippsAktivieren();
   fuelleAuswahl();
+  $('ein-oeffnen').disabled = true;
   let ich;
   try {
     ich = await api('GET', PFADE.ich);

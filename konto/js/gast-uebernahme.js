@@ -14,7 +14,8 @@
 // Was schon in der Cloud liegt (409), überlassen wir der Brücke: Sie mischt beim nächsten Öffnen
 // nach ihren Regeln (sync-logik.js mischeCloud).
 import { STORE_KEY, ermittleAenderungen, inhaltsHash } from './sync-logik.js';
-import { hatFirmenname } from '../../shared/firma-minimum.js';
+import { hatFirmenname, mindestangabenVollstaendig } from '../../shared/firma-minimum.js';
+import { UEBERNAHME_KEY } from './einrichtung-logik.js';
 import {
   leseStore, schreibeJson, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
 } from './cloud-upload.js';
@@ -172,6 +173,48 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
       ergebnis.imBrowser.rechnungen += rechnungen.filter((x) => !gemerkt.rechnungen[x.id]).length;
     }
     return ergebnis;
+  }
+}
+
+/**
+ * Liegen in diesem Browser vollständige Firmendaten der Gratis-App, die noch nicht im Konto sind?
+ * Nur lokale Prüfung, ohne Anfrage (die Übersicht fragt die Cloud erst, wenn das stimmt).
+ */
+export function gastFirmaOffen(storage, nutzer) {
+  try {
+    if (!nutzer || storage.getItem(UEBERNAHME_KEY) === 'nein') return false;
+    const { store } = leseStore(storage);
+    if (!store || !mindestangabenVollstaendig(store.settings)) return false;
+    return leseGemerkt(storage, nutzer).einstellungen?.h == null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Nur die Firmendaten aus der Gratis-App sofort ins Konto (ein Aufruf, schnell), damit Einrichtung und
+ * Karte "Einrichtung" sie nicht noch einmal abfragen. Rechnungen und Kunden holt später die Brücke
+ * bzw. die Übernahme in der Einrichtung. Nur wenn:
+ *   - die Person nicht "Neu starten" gewählt hat (UEBERNAHME_KEY 'nein'),
+ *   - die Gratis-App vollständige Mindestangaben hat (shared/firma-minimum.js),
+ *   - das Konto noch keine eigenen Firmendaten hat (dann gelten die, wie in uebernimmGastDaten),
+ *   - die Einstellungen noch nicht abgeglichen sind.
+ * Wirft nicht.
+ * @returns {Promise<{ settings: object, settingsVersion: number }|null>} neuer Stand der Cloud oder null
+ */
+export async function uebernimmGastFirma({ api, storage, nutzer, cloudFirma = null }) {
+  try {
+    if (!gastFirmaOffen(storage, nutzer) || hatFirmenname(cloudFirma?.settings)) return null;
+    const { store } = leseStore(storage);
+    const gemerkt = leseGemerkt(storage, nutzer);
+    const e = ermittleAenderungen(store, gemerkt).einstellungen;
+    if (!e) return null;
+    const version = Number.isSafeInteger(cloudFirma?.settingsVersion) ? cloudFirma.settingsVersion : 0;
+    const v = await sendeEinstellungen(api, gemerkt, { ...e, version });
+    schreibeGemerkt(storage, gemerkt);
+    return { settings: structuredClone(store.settings), settingsVersion: v };
+  } catch {
+    return null;
   }
 }
 

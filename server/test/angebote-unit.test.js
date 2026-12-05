@@ -48,7 +48,8 @@ test('E-Mail-Vorlagen: Sie-Ton, escaped, drei Sprachen, keine Gedankenstriche', 
   const v = { firma: 'Muster <GmbH>', nummer: 'AN-1', datum: '01.12.2026', gueltigBis: '31.12.2026', betrag: '119,00 €' };
   const de = angebotMail(v);
   assert.equal(de.subject, 'Angebot AN-1 von Muster <GmbH>');
-  assert.match(de.text, /erhalten Sie unser Angebot AN-1 vom 01\.12\.2026 über 119,00 €/);
+  // Kurzer Satz ohne Technik (Texte vereinfacht)
+  assert.match(de.text, /unser Angebot AN-1 vom 01\.12\.2026 über 119,00 € finden Sie im Anhang\. Es gilt bis zum 31\.12\.2026\./);
   assert.ok(de.html.includes('Muster &lt;GmbH&gt;'));
   assert.ok(!de.html.includes('<GmbH>'));
   for (const sprache of ['de', 'en', 'tr']) {

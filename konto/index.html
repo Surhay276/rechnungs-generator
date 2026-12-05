@@ -51,7 +51,7 @@
         <div class="k-aktionen d-kopf-knoepfe">
           <a class="k-knopf k-knopf--zweit" id="export-link" href="/konto/export.html" hidden>
             <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-            Export für die Steuerberatung
+            Export
           </a>
           <a class="k-knopf" href="/?neu=rechnung" data-schreibt>
             <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -63,7 +63,7 @@
       <div id="fehler" hidden></div>
 
       <section class="k-warnung u-bestaetigen" id="bestaetigen" role="status" hidden>
-        <p><strong>Bitte bestätige deine E-Mail-Adresse.</strong> Danach speichern wir deine Rechnungen in der Cloud. Den Link findest du in deinem Postfach.</p>
+        <p><strong>Bestätige deine E-Mail-Adresse.</strong> Den Link findest du in deinem Postfach.</p>
         <div class="k-aktionen">
           <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="erneut-senden">Mail erneut senden</button>
         </div>
@@ -76,12 +76,11 @@
         <div class="k-karte ei-karte ei-laedt" aria-hidden="true" inert>
           <div class="ei-kopf">
             <p class="ei-titel">Einrichtung</p>
-            <span class="ei-zahl">0 von 4</span>
+            <span class="ei-zahl">0 von 3</span>
             <span class="k-knopf k-knopf--geist k-knopf--klein ei-ausblenden">Ausblenden</span>
           </div>
           <div class="ei-balken"><span class="ei-balken-fuellung"></span></div>
           <ol class="ei-liste">
-            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Daten aus dem Browser übernommen</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
             <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Deine Firmendaten</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
             <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Bankverbindung</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
             <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Erste Rechnung schreiben</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
@@ -127,7 +126,6 @@
             <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
           </div>
           <p class="k-klein" id="nutzung-hinweis"></p>
-          <p class="k-klein d-gesichert" id="nutzung-gesichert"></p>
           <div class="u-upgrade" id="upgrade" hidden></div>
         </section>
       </div>
@@ -145,7 +143,7 @@
         <div class="k-leer" id="rechnungen-leer" hidden>
           <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
           <p class="k-leer-titel">Noch keine Rechnung</p>
-          <p class="k-leer-text" id="rechnungen-leer-text">Hier erscheinen deine Rechnungen, sobald du die erste geschrieben hast.</p>
+          <p class="k-leer-text" id="rechnungen-leer-text">Hier siehst du deine Rechnungen.</p>
           <a class="k-knopf k-knopf--klein" href="/?neu=rechnung" data-schreibt>Neue Rechnung</a>
         </div>
       </section>

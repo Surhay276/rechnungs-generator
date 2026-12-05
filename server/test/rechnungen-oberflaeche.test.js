@@ -361,7 +361,8 @@ test('Rolle accountant: schreibende Knöpfe tragen data-schreibt (statisch und d
   // Menüpunkte und Schnellknöpfe
   assert.match(haupt, /'data-schreibt': a\.schreibt/);
   assert.equal((haupt.match(/r-schnell', 'aria-label': .*'data-schreibt': true \}/g) ?? []).length, 2);
-  for (const t of ['Zahlung erfassen', 'Als bezahlt markieren', 'Erinnerung senden', 'Mahnung senden']) {
+  // „Als bezahlt markieren“ ist im Menü entfallen: „Zahlung erfassen“ ist mit dem offenen Rest vorbelegt
+  for (const t of ['Zahlung erfassen', 'Erinnerung senden', 'Mahnung senden']) {
     assert.match(haupt, new RegExp(`text: '${t}', los: [^}]*schreibt: true`), t);
   }
   assert.match(jsText('rechnungen-dialoge.js'), /'r-mini-knopf', 'data-schreibt': true/, 'Zahlung löschen');
@@ -470,8 +471,9 @@ test('Mahnung: Einstellungen lesen, prüfen und schreiben (Gebühr in Cent, ohne
   assert.equal(fall([{ tage: '14' }, { tage: '28' }, { tage: '42' }], '0').feld, 'ziel');
   assert.equal(M.gebuehrAlsEingabe(0), '');
   assert.equal(M.gebuehrAlsEingabe(250), '2,50');
-  assert.equal(M.einstellungenKurz(leer), 'Automatische Mahnungen sind aus.');
-  assert.equal(M.einstellungenKurz({ ...leer, aktiv: true }), 'Automatisch, im Abstand von 7, 14 und 14 Tagen.');
+  // Kurzer Stand unter „Mahnungen“ (weniger Text)
+  assert.equal(M.einstellungenKurz(leer), 'Aus');
+  assert.equal(M.einstellungenKurz({ ...leer, aktiv: true }), 'An: nach 7, 14 und 14 Tagen');
 });
 
 test('kannMahnen: nur versendete, überfällige Rechnungen mit offenem Betrag', () => {
@@ -480,4 +482,30 @@ test('kannMahnen: nur versendete, überfällige Rechnungen mit offenem Betrag', 
   assert.ok(!M.kannMahnen({ ...basis, versendetAm: '' }));
   assert.ok(!M.kannMahnen({ ...basis, status: 'offen' }));
   assert.ok(!M.kannMahnen({ ...basis, offenCent: 0 }));
+});
+
+test('Liste: eine Hauptaktion je Zeile und höchstens ein kurzer Hinweis', () => {
+  const basis = L.mapRechnung({ clientId: 'a', number: 'RE-1', totalGrossCents: 1000, paidCents: 0, zahlstatus: 'offen' });
+  assert.equal(L.hauptAktion(basis), 'senden', 'noch nicht versendet');
+  assert.equal(L.zeilenHinweis(basis), 'Nicht versendet');
+  const versendet = { ...basis, versendetAm: '2026-12-01T09:00:00Z' };
+  assert.equal(L.hauptAktion(versendet), 'zahlung');
+  assert.equal(L.zeilenHinweis(versendet), '');
+  assert.equal(L.zeilenHinweis({ ...versendet, erinnerungen: { ...versendet.erinnerungen, pausiert: true } }), 'Erinnerungen pausiert');
+  assert.equal(L.zeilenHinweis({ ...versendet, mahnungPausiert: true }), 'Mahnungen pausiert');
+  const bezahlt = { ...versendet, status: 'bezahlt', offenCent: 0 };
+  assert.equal(L.hauptAktion(bezahlt), null);
+  assert.equal(L.zeilenHinweis(bezahlt), '');
+  assert.equal(L.hauptAktion({ ...basis, status: 'storniert' }), null);
+  assert.equal(L.hauptAktion({ ...basis, status: 'bezahlt', offenCent: 0 }), null, 'bezahlt, aber nie versendet: kein Senden als Hauptknopf');
+  // Die Hauptaktion steht nicht noch einmal im Menü
+  const haupt = jsText('rechnungen.js');
+  assert.match(haupt, /if \(haupt !== 'senden'\) liste\.push/);
+  assert.match(haupt, /if \(haupt !== 'zahlung'\) liste\.push/);
+});
+
+test('Senden: Anhang und Kopie eingeklappt unter „Weitere Optionen“, Standard PDF', () => {
+  assert.match(HTML, /<details class="r-weitere" id="senden-mehr">[\s\S]*?name="anhang" value="pdf" id="anhang-pdf" checked[\s\S]*?id="senden-kopie"[\s\S]*?<\/details>/);
+  assert.match(jsText('rechnungen-dialoge.js'), /\$\('senden-mehr'\)\.open = false;/);
+  assert.equal(L.mapAmpel({ stufe: 'rot' }).titel, 'Senden geht noch nicht');
 });

@@ -1,9 +1,7 @@
 /* Konto-Seiten „Team“ und „Einladung“: ergänzt konto.css und rechnungen.css (Dialoge, Menü, Info-Knopf). */
 
-.r-summe dt { display: flex; align-items: center; }
-.r-summe dd { overflow-wrap: normal; }
-#einladungen:not(:empty) + .k-leer { display: none; }
 .t-einladen { flex: none; }
+.t-grenzen { margin: 0; padding-top: 14px; border-top: 1px solid var(--border); color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- Liste der Personen und Einladungen ---------- */
 .t-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -32,7 +30,7 @@
 .t-knoepfe { flex-wrap: wrap; gap: 6px; }
 
 /* Rollen-Chip: Baustein .k-chip--ohne-punkt (+ --marke für Inhaber, --rahmen für Steuerberater) in konto.css */
-.t-rechts .r-info { margin-left: 2px; }
+.t-chip-offen { color: var(--text-3); }
 
 .r-menue-punkt.t-gefahr { color: var(--error-text); }
 
@@ -41,13 +39,21 @@
   padding-top: 16px; border-top: 1px solid var(--border);
 }
 
-/* ---------- Rollenwahl im Dialog (runde Auswahl, Erklärung per i-Knopf) ---------- */
-.t-rollen { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+/* ---------- Rollenwahl im Dialog: Auswahlkarten mit Name und einem Satz ---------- */
+.t-rollen { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .t-rollen legend { padding: 0; margin-bottom: 8px; }
-.t-rolle { display: flex; align-items: center; gap: 2px; }
-.t-rolle-wahl { align-items: center; font-size: 15px; color: var(--text); }
-.t-rolle-wahl input { border-radius: 50%; margin: 0; }
-.t-rolle-wahl input::after { width: 8px; height: 8px; margin: 0; border: 0; border-radius: 50%; background: var(--on-primary); rotate: none; }
+.t-rolle-karte {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface);
+  transition: border-color .15s, background-color .15s;
+}
+.t-rolle-karte:hover { background: var(--surface-2); }
+.t-rolle-karte:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+.t-rolle-karte:has(input:focus-visible) { box-shadow: var(--ring); }
+.t-rolle-karte input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--primary); cursor: pointer; }
+.t-rolle-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.t-rolle-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.t-rolle-was { font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
 #einladen-grenze:empty { display: none; }
 /* Eingeladene Adresse steht fest */
 #reg-email { background: var(--surface-2); color: var(--text-2); text-overflow: ellipsis; }

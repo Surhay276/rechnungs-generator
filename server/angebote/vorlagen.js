@@ -8,9 +8,9 @@ const TEXTE = {
   de: {
     betreff: (v) => `Angebot ${v.nummer} von ${v.firma}`,
     anrede: 'Guten Tag,',
-    text: (v) => `anbei erhalten Sie unser Angebot ${v.nummer}${v.datum ? ` vom ${v.datum}` : ''}${v.betrag ? ` über ${v.betrag}` : ''}.`
-      + `${v.gueltigBis ? ` Es ist gültig bis zum ${v.gueltigBis}.` : ''}`,
-    frage: 'Bei Fragen antworten Sie einfach auf diese E-Mail. Wir freuen uns auf Ihre Zusage.',
+    text: (v) => `unser Angebot ${v.nummer}${v.datum ? ` vom ${v.datum}` : ''}${v.betrag ? ` über ${v.betrag}` : ''} finden Sie im Anhang.`
+      + `${v.gueltigBis ? ` Es gilt bis zum ${v.gueltigBis}.` : ''}`,
+    frage: 'Bei Fragen antworten Sie einfach auf diese E-Mail.',
     gruss: 'Mit freundlichen Grüßen',
   },
   en: {
@@ -18,7 +18,7 @@ const TEXTE = {
     anrede: 'Hello,',
     text: (v) => `please find attached our quote ${v.nummer}${v.datum ? ` dated ${v.datum}` : ''}${v.betrag ? ` for ${v.betrag}` : ''}.`
       + `${v.gueltigBis ? ` It is valid until ${v.gueltigBis}.` : ''}`,
-    frage: 'If you have any questions, simply reply to this email. We look forward to hearing from you.',
+    frage: 'If you have any questions, simply reply to this email.',
     gruss: 'Kind regards',
   },
   tr: {
@@ -26,7 +26,7 @@ const TEXTE = {
     anrede: 'Merhaba,',
     text: (v) => `${v.datum ? `${v.datum} tarihli ` : ''}${v.nummer} numaralı teklifimizi${v.betrag ? ` (${v.betrag})` : ''} ekte bulabilirsiniz.`
       + `${v.gueltigBis ? ` Teklif ${v.gueltigBis} tarihine kadar geçerlidir.` : ''}`,
-    frage: 'Sorularınız için bu e-postayı yanıtlamanız yeterli. Olumlu dönüşünüzü bekliyoruz.',
+    frage: 'Sorularınız için bu e-postayı yanıtlamanız yeterli.',
     gruss: 'Saygılarımızla',
   },
 };
@@ -34,11 +34,6 @@ const TEXTE = {
 /** Zeilenumbrüche entfernen (Betreff ist eine Kopfzeile). */
 const einzeilig = (s) => String(s ?? '').replace(/[\r\n]+/g, ' ').trim();
 
-/**
- * @param {{ sprache?: string, firma: string, nummer: string, datum?: string, gueltigBis?: string, betrag?: string,
- *           betreff?: string, nachricht?: string }} v  Datumsangaben schon formatiert (TT.MM.JJJJ)
- * @returns {{ subject: string, text: string, html: string }}
- */
 const standardAbsaetze = (t, werte, firma) => [t.anrede, t.text(werte), t.frage, `${t.gruss}\n${firma}`];
 
 /** Text zum Bearbeiten im Versand-Dialog: genau das, was ohne eigene Nachricht in der Mail stünde. */
@@ -48,6 +43,11 @@ export function angebotVorlageText(v) {
   return standardAbsaetze(t, { ...v, firma, nummer: einzeilig(v.nummer) || '-' }, firma).join('\n\n');
 }
 
+/**
+ * @param {{ sprache?: string, firma: string, nummer: string, datum?: string, gueltigBis?: string, betrag?: string,
+ *           betreff?: string, nachricht?: string }} v  Datumsangaben schon formatiert (TT.MM.JJJJ)
+ * @returns {{ subject: string, text: string, html: string }}
+ */
 export function angebotMail(v) {
   const t = TEXTE[SPRACHEN.includes(v.sprache) ? v.sprache : 'de'];
   const firma = einzeilig(v.firma) || 'Saldwell';

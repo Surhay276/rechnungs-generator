@@ -27,7 +27,7 @@ export function planPunkte(plan) {
   const punkte = (plan?.firmen ?? []).map((f) => {
     const firma = String(f.name ?? 'Firma');
     if (f.modus === 'verlassen') {
-      return { firma, art: 'verlassen', text: 'Du verlässt diese Firma. Ihre Daten bleiben beim Inhaber.' };
+      return { firma, art: 'verlassen', text: 'Du verlässt diese Firma. Ihre Daten bleiben.' };
     }
     if (f.modus === 'blockiert') {
       return {
@@ -41,10 +41,10 @@ export function planPunkte(plan) {
       return {
         firma, art: 'aufbewahren',
         text: `${anzahl(n, 'abgeschlossene Rechnung bleibt', 'abgeschlossene Rechnungen bleiben')} gesperrt im Archiv`
-          + `${bis ? ` bis ${bis}` : ''}, weil das Steuerrecht die Aufbewahrung verlangt. Kunden, Angebote, Serien und Entwürfe werden gelöscht.`,
+          + `${bis ? ` bis ${bis}` : ''} (Pflicht zur Aufbewahrung). Alles andere wird gelöscht.`,
       };
     }
-    return { firma, art: 'loeschen', text: 'Alles wird endgültig gelöscht: Firma, Kunden, Rechnungen und Einstellungen.' };
+    return { firma, art: 'loeschen', text: 'Alles wird endgültig gelöscht.' };
   });
   return { punkte, blockiert: Boolean(plan?.blockiert), archiv: Boolean(plan?.archiv) };
 }

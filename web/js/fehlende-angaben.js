@@ -11,9 +11,9 @@
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initFehlendeAngaben.
  */
-import { checkInvoice, validateXRechnungFields, isError } from '../../shared/validate.js?v=40';
-import { angezeigteSteuerkennung, firmaAusEingaben, teileSteuerkennung, EINGABE_SCHLUESSEL } from '../../shared/firma-minimum.js?v=40';
-import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=40';
+import { checkInvoice, validateXRechnungFields, isError } from '../../shared/validate.js?v=41';
+import { angezeigteSteuerkennung, firmaAusEingaben, teileSteuerkennung, EINGABE_SCHLUESSEL } from '../../shared/firma-minimum.js?v=41';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=41';
 
 /**
  * Eingabefelder des Fensters in Anzeigereihenfolge.
@@ -39,14 +39,14 @@ const feldZu = (key) => FELDER.find((f) => f.key === key);
 export const TEXTE = Object.freeze({
   titel: Object.freeze({ rechnung: 'Für die Rechnung fehlt noch', erechnung: 'Für die E-Rechnung fehlt noch' }),
   lead: 'Einmal eintragen, dann bist du fertig.',
-  leadRest: 'Einmal eintragen. Den Rest ergänzt du danach in den Einstellungen.',
+  leadRest: 'Einmal eintragen. Den Rest ergänzt du in den Einstellungen.',
   steuer: 'Steuernummer oder USt-IdNr.',
   steuernummer: 'Deine Steuernummer',
   ustId: 'Deine USt-IdNr.',
   hinweis: Object.freeze({
-    rechnung: 'Pflichtangaben auf jeder Rechnung (§\u00a014 Abs.\u00a04 UStG). Wir speichern sie in deinen Firmendaten.',
-    erechnung: 'Die XRechnung verlangt Kontaktdaten und Bankverbindung des Rechnungsstellers. Wir speichern sie in deinen Firmendaten.',
-    beides: 'Pflichtangaben auf jeder Rechnung (§\u00a014 Abs.\u00a04 UStG), für die XRechnung dazu Kontakt und Bankverbindung. Wir speichern sie in deinen Firmendaten.',
+    rechnung: 'Pflicht auf jeder Rechnung. Wird in deinen Firmendaten gespeichert.',
+    erechnung: 'Pflicht für die E-Rechnung. Wird in deinen Firmendaten gespeichert.',
+    beides: 'Pflicht für Rechnung und E-Rechnung. Wird in deinen Firmendaten gespeichert.',
   }),
 });
 

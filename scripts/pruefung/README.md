@@ -25,7 +25,7 @@ node scripts/pruefung/rundgang.mjs --basis http://127.0.0.1:3199 --aus /mnt/proj
 ```
 
 Ohne `--aus` schreibt der Rundgang nach `/mnt/project-files/saldwell/design-recht/pruefung/<zeitstempel>/`.
-Laufzeit mit 6 parallelen Seiten etwa 3 Minuten für 312 Ansichten (26 Seiten x 6 Breiten x 2 Modi).
+Laufzeit mit 6 parallelen Seiten etwa 2 bis 3 Minuten für 324 Ansichten (27 Seiten x 6 Breiten x 2 Modi).
 
 Optionen:
 
@@ -59,8 +59,9 @@ benutzt (das Skript bricht dort ab).
 
 ## Seiten
 
-App (ohne Anmeldung, frischer Speicher): `app-gast-onboarding` (Willkommen-Dialog beim ersten Besuch), `app-gast-firma`
-(zweiter Schritt „Firmendaten“), `app-start` (Startseite, Dialog mit „Erst mal umsehen“ geschlossen), dann über
+App (ohne Anmeldung, frischer Speicher): `app-gast-onboarding` (Willkommensseite beim ersten Besuch), `app-gast-zustimmung`
+(„Ohne Konto weiter“ ohne Haken: Fehlermeldung zur Datenschutz-Zustimmung), `app-gast-firma` (Zustimmung per Klick,
+dann Schritt „Firmendaten“), `app-start` (Startseite: Zustimmung, „Ohne Konto weiter“, Firmendaten „Später“), dann über
 „Neue Rechnung“ in den Editor: `app-schritt1`, `app-schritt2`, `app-schritt3`, `app-vorschau`, `app-einstellungen`,
 `app-archiv`; dazu `app-angemeldet` (Startseite mit Cloud-Brücke). Vor der Prüfung wartet der Rundgang, bis kurze
 Meldungen (Toast „RE-… angelegt“) verschwunden sind. Konto ohne Anmeldung: `anmelden`,
