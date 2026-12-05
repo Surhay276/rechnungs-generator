@@ -1,11 +1,11 @@
-// Konto-Übersicht (Dashboard), ruhig wie Qonto: Gruß mit Hauptaktion, drei kleine Kennzahlen,
-// „Als Nächstes“ als kompakte Liste, letzte Rechnungen, Cloud-Backup als eine Zeile. Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
+// Konto-Übersicht (Dashboard), gleiche Bausteine wie die Gast-Startseite: Gruß mit Hauptaktion, drei Kennzahlen
+// mit rundem Symbol, darunter 2 : 1 „Als Nächstes“ und Einrichtung bzw. Cloud-Backup, letzte Rechnungen. Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { ich, zeigeBackupMini } from './navigation.js';
 import {
   planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
-  zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText, ohneSchritteText,
+  zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText, leereSchritte,
 } from './dashboard-logik.js';
 import { einblendenFolge, zaehleHoch } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } from './zustaende.js';
@@ -36,8 +36,8 @@ const SCHRITT_IKONEN = {
   angebote: 'file-text',
   backup: 'cloud',
 };
-
-const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
+// Ton des runden Symbols: Uhr warm, Senden und Entwürfe neutral, sonst Markenton
+const SCHRITT_TON = { ueberfaellig: 'warnung', ungesendet: 'neutral', entwuerfe: 'neutral', angebote: 'neutral' };
 
 function zurAnmeldung() {
   location.replace('/konto/anmelden.html?weiter=/konto/');
@@ -108,26 +108,24 @@ function zeigeKennzahlen(d) {
 function zeigeSchritte(d, optionen) {
   const schritte = naechsteSchritte(d, optionen);
   const liste = $('schritte');
-  // Ganz neu (noch keine Rechnung) oder unbestätigt: Einrichtung bzw. Bestätigungskasten sagen schon,
-  // was zu tun ist. Keine dritte Karte mit demselben Hinweis.
-  const neu = !(Array.isArray(d?.letzte) && d.letzte.length);
-  $('schritte-karte').hidden = !optionen.emailBestaetigt || (neu && !schritte.length);
   if (!schritte.length) {
-    const ueber = (Number(d?.kennzahlen?.ueberfaellig?.anzahl) || 0) > 0;
-    liste.replaceChildren(el('li', { klasse: ueber ? 'd-schritt' : 'd-schritt d-schritt--fertig' }, [
-      el('span', { klasse: ueber ? 'd-schritt-ikon d-schritt-ikon--ueberfaellig' : 'd-schritt-ikon' }, [ikon(ueber ? 'alert' : 'check')]),
-      el('span', { klasse: 'd-schritt-text', text: ohneSchritteText(d, optionen) }),
+    // Leer: kein Kasten, Häkchen im Kreis, Titel und eine Zeile (Platz für drei Zeilen bleibt reserviert)
+    const leer = leereSchritte(d, optionen);
+    liste.replaceChildren(el('li', { klasse: 'd-schritte-leer' }, [
+      el('span', { klasse: `d-ikon d-ikon--${leer.ton}`, 'aria-hidden': 'true' }, [ikon(leer.ton === 'warnung' ? 'alert' : 'check')]),
+      el('span', { klasse: 'd-schritte-leer-titel', text: leer.titel }),
+      leer.text ? el('span', { klasse: 'd-schritte-leer-text', text: leer.text }) : null,
     ]));
+    einblendenFolge(liste);
     return;
   }
-  // Eine Zeile je Hinweis: Symbol, Satz, Pfeil. Die ganze Zeile ist der Link; das Verb (z. B. „Senden“)
-  // steht nur für Screenreader dabei, sichtbar bleibt es ruhig.
+  // Eine Zeile je Hinweis: rundes Symbol, kurzer Satz, rechts das Verb als Link. Die ganze Zeile ist der Link.
   liste.replaceChildren(...schritte.map((s) => {
+    const ton = SCHRITT_TON[s.key];
     const link = el('a', { klasse: 'd-schritt', href: s.href }, [
-      el('span', { klasse: `d-schritt-ikon d-schritt-ikon--${s.key}` }, [ikon(SCHRITT_IKONEN[s.key] ?? 'info')]),
+      el('span', { klasse: ton ? `d-ikon d-ikon--${ton}` : 'd-ikon', 'aria-hidden': 'true' }, [ikon(SCHRITT_IKONEN[s.key] ?? 'info')]),
       el('span', { klasse: 'd-schritt-text', text: s.text }),
-      el('span', { klasse: 'k-nur-sr', text: `: ${s.link}` }),
-      ikon('chevron-right', 'k-ikon d-pfeil'),
+      el('span', { klasse: 'd-schritt-aktion', text: s.link }),
     ]);
     if (/^https:/.test(s.href)) { link.target = '_blank'; link.rel = 'noopener'; }
     if (s.schreibt) link.setAttribute('data-schreibt', '');
@@ -139,28 +137,29 @@ function zeigeSchritte(d, optionen) {
 // ---------- Backup ----------
 function zeigeBackup(d, nurLesen) {
   const t = backupTexte(d.backup, d.naechsterReset);
-  $('nutzung-text').textContent = t.kurz;
+  $('nutzung-text').textContent = t.zahl;
+  $('nutzung-hinweis').textContent = t.zeile;
   const balken = $('nutzung-balken');
   balken.setAttribute('aria-valuemax', String(t.grenze));
   balken.setAttribute('aria-valuenow', String(t.genutzt));
+  balken.setAttribute('aria-valuetext', `${t.kurz} gesichert`);
   balken.classList.toggle('ist-voll', t.voll);
+  balken.title = t.hinweis;
   // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
   requestAnimationFrame(() => { $('nutzung-fuellung').style.width = `${t.prozent}%`; });
-  // Hinweis nur, wenn der Monat voll ist; sonst steht alles Nötige in der Zeile
-  $('nutzung-hinweis').textContent = t.voll ? t.hinweis : '';
-  $('nutzung-hinweis').hidden = !t.voll;
-  $('nutzung-balken').title = t.hinweis;
 
-  // Upgrade nur ab 80 % und nie für Steuerberater; nachrangig zu "Neue Rechnung"
-  const box = $('upgrade');
-  if (t.upgrade && t.prozent >= 80 && !nurLesen) {
-    box.replaceChildren(
-      el('p', { text: `Mit ${t.upgrade.name} sicherst du bis zu ${zahl(t.upgrade.grenze)} Rechnungen im Monat.` }),
-      el('a', { klasse: 'k-knopf k-knopf--zweit k-knopf--klein', href: PREISE_URL, rel: 'noopener', target: '_blank', text: `${t.upgrade.name} ansehen` }),
-    );
-    box.hidden = false;
+  // Rechts oben ein Link: „Plan ansehen“, wenn es einen größeren Tarif gibt (nie für Steuerberater), sonst das Archiv
+  const link = $('nutzung-link');
+  if (t.upgrade && !nurLesen) {
+    link.textContent = 'Plan ansehen';
+    link.href = PREISE_URL;
+    link.target = '_blank';
+    link.rel = 'noopener';
   } else {
-    box.hidden = true;
+    link.textContent = 'Archiv';
+    link.href = '/konto/archiv.html';
+    link.removeAttribute('target');
+    link.removeAttribute('rel');
   }
 
   // Kleine Anzeige unten in der Navigation (am Handy oben im Mehr-Blatt)
@@ -182,15 +181,13 @@ function zeigeLetzte(liste) {
     const status = zeilenStatus(r);
     const ziel = zeilenZiel(r);
     const datum = r.status === 'erstellt' && r.dueDate ? `fällig ${datumText(r.dueDate)}` : datumText(r.issueDate);
+    // Raster: Kunde und Nummer links, Datum, Betrag, Status (am Handy zweizeilig, Datum entfällt)
     const a = el('a', { klasse: 'd-zeile', href: ziel.href }, [
-      el('span', { klasse: 'd-zeile-links' }, [
-        el('span', { klasse: 'd-zeile-kunde', text: r.customerName || 'Kein Kunde' }),
-        el('span', { klasse: 'd-zeile-unter', text: [r.number || 'ohne Nummer', datum].filter(Boolean).join(' · ') }),
-      ]),
-      el('span', { klasse: 'd-zeile-rechts' }, [
-        el('span', { klasse: 'd-zeile-betrag', text: r.totalGrossCents == null ? '' : summenText({ [r.currency || 'EUR']: r.totalGrossCents }) }),
-        el('span', { klasse: `k-chip k-chip--${status.art}`, text: status.text }),
-      ]),
+      el('span', { klasse: 'd-zeile-kunde', text: r.customerName || 'Kein Kunde' }),
+      el('span', { klasse: 'd-zeile-nummer', text: r.number || 'ohne Nummer' }),
+      el('span', { klasse: 'd-zeile-datum', text: datum }),
+      el('span', { klasse: 'd-zeile-betrag', text: r.totalGrossCents == null ? '' : summenText({ [r.currency || 'EUR']: r.totalGrossCents }) }),
+      el('span', { klasse: 'd-zeile-status' }, [el('span', { klasse: `k-chip k-chip--${status.art}`, text: status.text })]),
     ]);
     // Kein aria-label: der Name kommt aus dem sichtbaren Text (Kunde, Nummer, Datum, Betrag, Status), WCAG 2.5.3
     if (ziel.schreibt) a.setAttribute('data-schreibt', '');
@@ -228,7 +225,8 @@ function zeigeUnbestaetigt() {
     $(`${name}-betrag`).textContent = summenText({});
     $(`${name}-anzahl`).textContent = rechnungenText(0);
   }
-  zeigeSchritte({}, { ...optionen, emailBestaetigt: false });
+  // Der Bestätigungskasten sagt schon, was zu tun ist: keine zweite Karte mit demselben Hinweis
+  $('schritte-karte').hidden = true;
   $('nutzung-karte').hidden = true;
   zeigeLetzte([]);
 }

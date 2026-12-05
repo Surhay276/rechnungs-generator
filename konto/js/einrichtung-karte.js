@@ -10,8 +10,9 @@ import { ikon } from './ikonen.js';
 const TEXTE = Object.freeze({
   titel: 'Einrichtung',
   laden: 'Einrichtung wird geladen',
-  zahl: (erledigt, gesamt) => `${erledigt} von ${gesamt}`,
-  ausblenden: 'Ausblenden',
+  zahl: (erledigt, gesamt) => `${erledigt}/${gesamt}`,
+  ausblenden: 'Einrichtung ausblenden',
+  erledigt: (n) => `${n} erledigt`,
   optional: 'optional',
   fortschritt: (erledigt, gesamt) => `${erledigt} von ${gesamt} erledigt`,
   schritte: Object.freeze({
@@ -68,47 +69,79 @@ function skelett() {
   return k;
 }
 
-function punkt({ key, erledigt, optional }) {
-  const kreis = el('span', { klasse: 'ei-kreis', 'aria-hidden': 'true' }, [ikon('check')]);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const RING_R = 13;
+const RING_U = 2 * Math.PI * RING_R;
+
+/** Kleiner Fortschrittsring (32 px) statt breitem Balken; der Bogen wächst per stroke-dashoffset. */
+function ring() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'ei-ring');
+  svg.setAttribute('viewBox', '0 0 32 32');
+  svg.setAttribute('aria-hidden', 'true');
+  const kreis = (klasse) => {
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('class', klasse);
+    c.setAttribute('cx', '16');
+    c.setAttribute('cy', '16');
+    c.setAttribute('r', String(RING_R));
+    return c;
+  };
+  const bogen = kreis('ei-ring-bogen');
+  bogen.setAttribute('stroke-dasharray', RING_U.toFixed(2));
+  bogen.setAttribute('stroke-dashoffset', RING_U.toFixed(2));
+  svg.append(kreis('ei-ring-spur'), bogen);
+  return { svg, bogen };
+}
+
+/** Offener Punkt: ganze Zeile ist der Link (Kreis, Text, Pfeil). */
+function punkt({ key, optional }) {
+  const kreis = el('span', { klasse: 'ei-kreis', 'aria-hidden': 'true' });
   const text = el('span', { klasse: 'ei-text', text: TEXTE.schritte[key] ?? key }, [
-    optional && !erledigt ? el('span', { klasse: 'ei-optional', text: TEXTE.optional }) : null,
+    optional ? el('span', { klasse: 'ei-optional', text: TEXTE.optional }) : null,
   ]);
   const ziel = ZIELE[key];
-  let inhalt;
-  if (erledigt || !ziel) {
-    inhalt = [kreis, text];
-  } else {
-    inhalt = [kreis, el('a', { klasse: 'ei-link', href: ziel }, [text, ikon('chevron-right', 'k-ikon ei-pfeil')])];
-  }
-  const li = el('li', { klasse: `ei-punkt${erledigt ? ' ist-erledigt' : ''}` }, inhalt);
-  if (erledigt) li.append(el('span', { klasse: 'k-nur-sr', text: 'erledigt' }));
-  return li;
+  const inhalt = ziel
+    ? [el('a', { klasse: 'ei-link', href: ziel }, [kreis, text, ikon('chevron-right', 'k-ikon ei-pfeil')])]
+    : [el('span', { klasse: 'ei-link' }, [kreis, text])];
+  return el('li', { klasse: 'ei-punkt' }, inhalt);
+}
+
+/** Erledigte Punkte als eine ruhige Zeile „2 erledigt“ (kein Durchstreichen). */
+function erledigtZeile(n) {
+  return el('li', { klasse: 'ei-punkt ei-punkt--erledigt' }, [
+    el('span', { klasse: 'ei-erledigt' }, [ikon('check', 'k-ikon ei-haken'), el('span', { text: TEXTE.erledigt(n) })]),
+  ]);
 }
 
 function karte(stand, beimAusblenden) {
   const gesamt = stand.schritte.length;
   const erledigt = stand.schritte.filter((s) => s.erledigt).length;
   const titelId = 'ei-titel';
-  const fuellung = el('span', { klasse: 'ei-balken-fuellung' });
-  const balken = el('div', {
-    klasse: 'ei-balken', role: 'progressbar', 'aria-labelledby': titelId,
+  const { svg, bogen } = ring();
+  const fortschritt = el('span', {
+    klasse: 'ei-fortschritt', role: 'progressbar', 'aria-labelledby': titelId,
     'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(erledigt),
     'aria-valuetext': TEXTE.fortschritt(erledigt, gesamt),
-  }, [fuellung]);
-  const knopf = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden', text: TEXTE.ausblenden });
+  }, [svg, el('span', { klasse: 'ei-zahl', 'aria-hidden': 'true', text: TEXTE.zahl(erledigt, gesamt) })]);
+  const knopf = el('button', {
+    type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden',
+    'aria-label': TEXTE.ausblenden, title: TEXTE.ausblenden,
+  }, [ikon('x')]);
   if (beimAusblenden) knopf.addEventListener('click', () => beimAusblenden(knopf));
+  const offen = stand.schritte.filter((s) => !s.erledigt);
   const wurzel = el('div', { klasse: 'k-karte ei-karte' }, [
     el('div', { klasse: 'ei-kopf' }, [
       el('h2', { klasse: 'ei-titel', id: titelId, text: TEXTE.titel }),
-      el('span', { klasse: 'ei-zahl', text: TEXTE.zahl(erledigt, gesamt) }),
+      fortschritt,
       knopf,
     ]),
-    balken,
-    el('ol', { klasse: 'ei-liste' }, stand.schritte.map(punkt)),
+    el('ol', { klasse: 'ei-liste' }, [...offen.map(punkt), erledigt ? erledigtZeile(erledigt) : null]),
   ]);
-  // Balken wächst nach dem Einfügen weich auf den neuen Wert (transform per CSS)
+  // Ring füllt sich nach dem Einfügen weich auf den neuen Wert (Übergang nur ohne reduzierte Bewegung, willkommen.css)
+  const ziel = RING_U * (1 - (gesamt ? erledigt / gesamt : 0));
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    fuellung.style.transform = `scaleX(${gesamt ? erledigt / gesamt : 0})`;
+    bogen.setAttribute('stroke-dashoffset', ziel.toFixed(2));
   }));
   return wurzel;
 }

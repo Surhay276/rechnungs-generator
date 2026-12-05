@@ -17,8 +17,8 @@
 
 .wk-fortschritt { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .wk-zaehler { font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.wk-balken, .ei-balken { position: relative; height: 4px; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
-.wk-balken-fuellung, .ei-balken-fuellung {
+.wk-balken { position: relative; height: 4px; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
+.wk-balken-fuellung {
   position: absolute; inset: 0; border-radius: inherit; background: var(--primary);
   transform-origin: left center; transform: scaleX(0);
 }
@@ -125,39 +125,45 @@
 .wk-fertig { padding-top: 40px; padding-bottom: 40px; }
 
 /* ---------- Karte "Einrichtung" auf dem Dashboard ---------- */
-.ei-karte { gap: 14px; }
-.ei-kopf { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-.ei-titel { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-.ei-zahl { font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.ei-ausblenden { margin-left: auto; }
-.ei-ausblenden:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; box-shadow: var(--ring); }
-.ei-link:focus-visible { outline: none; box-shadow: var(--ring); }
-.ei-liste { list-style: none; padding: 0; display: flex; flex-direction: column; }
-.ei-punkt { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border); }
-.ei-punkt:first-child { border-top: 0; }
-.ei-kreis {
-  display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%;
-  border: 1.5px solid var(--border-strong); color: var(--on-primary);
-}
-.ei-kreis .k-ikon { width: 14px; height: 14px; stroke-width: 3; opacity: 0; transform: scale(.8); }
-.ei-punkt.ist-erledigt .ei-kreis { background: var(--success-text); border-color: var(--success-text); color: var(--surface); }
-.ei-punkt.ist-erledigt .ei-kreis .k-ikon { opacity: 1; transform: scale(1); }
-.ei-text { flex: 1; min-width: 0; font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
-.ei-punkt.ist-erledigt .ei-text { color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--border-strong); }
-.ei-optional { margin-left: 6px; font-size: 13px; color: var(--text-3); display: inline-block; white-space: nowrap; } /* „optional“ nie mitten im Wort umbrechen */
+/* Ruhig wie die Gast-Startseite: Titel, kleiner Ring mit „1/3“, offene Punkte als Zeilen (48 px),
+   erledigte Punkte zu einer Zeile „2 erledigt“ zusammengefasst. */
+.ei-karte { gap: 12px; }
+.ei-kopf { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.ei-titel { flex: 1; min-width: 0; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+.ei-fortschritt { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.ei-ring { width: 32px; height: 32px; flex: none; transform: rotate(-90deg); }
+.ei-ring circle { fill: none; stroke-width: 3.5; }
+.ei-ring-spur { stroke: var(--surface-3); }
+.ei-ring-bogen { stroke: var(--primary); stroke-linecap: round; }
+.ei-zahl { font-size: 14px; font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ei-ausblenden { flex: none; width: 36px; padding: 0; margin-right: -8px; }
+.ei-ausblenden .k-ikon { width: 18px; height: 18px; }
+.ei-ausblenden:focus-visible { outline: none; box-shadow: var(--wk-ring); }
+@media (pointer: coarse), (max-width: 899.98px) { .ei-ausblenden { width: 44px; min-height: 44px; margin-right: -10px; } }
+.ei-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ei-punkt { display: flex; align-items: center; min-height: 48px; }
+.ei-punkt + .ei-punkt--erledigt { border-top: 1px solid var(--border); }
+.ei-kreis { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: var(--surface); }
+.ei-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.ei-optional { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--text-3); display: inline-block; white-space: nowrap; } /* „optional“ nie mitten im Wort umbrechen */
 .ei-link {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; min-width: 0; min-height: 44px;
-  color: var(--text); text-decoration: none; border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 48px;
+  margin: 0 -8px; padding: 0 8px; border-radius: var(--radius-md);
+  color: var(--text); text-decoration: none;
 }
-.ei-link:hover .ei-text { color: var(--primary); }
-.ei-link .ei-pfeil { width: 18px; height: 18px; color: var(--text-3); }
-.ei-link:hover .ei-pfeil { color: var(--primary); }
+a.ei-link:hover { background: var(--surface-2); }
+a.ei-link:hover .ei-kreis { border-color: var(--primary); }
+a.ei-link:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--primary); }
+.ei-pfeil { flex: none; width: 18px; height: 18px; color: var(--text-3); }
+.ei-erledigt { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-3); }
+.ei-haken { width: 20px; height: 20px; padding: 1px; color: var(--success-text); }
 
 /* Platzhalter beim Laden: dieselbe Karte in echter Größe, Inhalte nur als ruhige Flächen (kein Springen) */
 .ei-laedt .ei-zahl, .ei-laedt .ei-ausblenden, .ei-laedt .ei-text, .ei-laedt .ei-kreis, .ei-laedt .ei-pfeil {
   color: transparent !important; border-color: transparent; background: var(--surface-2); border-radius: 6px; box-shadow: none;
 }
-.ei-laedt .ei-text { flex: 0 1 60%; text-decoration: none; }
+.ei-laedt .ei-ausblenden .k-ikon { visibility: hidden; }
+.ei-laedt .ei-text { flex: 0 1 60%; }
 .ei-laedt .ei-kreis { border-radius: 50%; }
 .ei-laedt .ei-link { pointer-events: none; }
 .wk-laden { min-height: 320px; }
@@ -167,7 +173,7 @@
 @keyframes wk-von-rechts { from { opacity: 0; transform: translateX(16px); } }
 @keyframes wk-von-links { from { opacity: 0; transform: translateX(-16px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .wk-balken-fuellung, .ei-balken-fuellung { transition: transform var(--dauer-lang) var(--kurve-raus); }
+  .wk-balken-fuellung { transition: transform var(--dauer-lang) var(--kurve-raus); }
   .wk-schritt[data-richtung="vor"] { animation: wk-von-rechts var(--dauer-mittel) var(--kurve-raus); }
   .wk-schritt[data-richtung="zurueck"] { animation: wk-von-links var(--dauer-mittel) var(--kurve-raus); }
   .wk-ok { transition: opacity var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
@@ -180,7 +186,7 @@
   }
   .wk-ergebnis:not([hidden]) { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus); }
   .wk-tipp:not([hidden]) { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus); }
-  .ei-kreis, .ei-kreis .k-ikon { transition: opacity var(--dauer-kurz), transform var(--dauer-mittel) var(--kurve-raus), background-color var(--dauer-kurz), border-color var(--dauer-kurz); }
+  .ei-kreis, a.ei-link { transition: background-color 150ms var(--kurve-standard), border-color 150ms var(--kurve-standard); }
   .ei-karte { transition: opacity var(--dauer-mittel) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus); }
 }
 
@@ -192,7 +198,6 @@
   .wk-navi > .k-knopf[type="submit"] { flex: 1 1 100%; order: -1; }
   .wk-spaeter { margin-left: auto; }
   .wk-schalter { font-size: 14px; gap: 10px; }
-  .ei-ausblenden { margin-left: 0; }
 }
 
 /* Ladekreis am Textknopf dreht auch bei reduzierter Bewegung langsam weiter (wie in konto.css) */
