@@ -20,9 +20,7 @@
   --k-nav-kurve: var(--kurve-raus, cubic-bezier(.2, .8, .2, 1));
 }
 
-/* Gleiche Strichstärke in Leiste, Tabs und Blatt, egal wie groß das Symbol gezeichnet wird */
-.k-nav .k-ikon { stroke-width: 1.75; }
-.k-nav .k-ikon > * { vector-effect: non-scaling-stroke; }
+/* Symbole in Leiste, Tabs und Blatt: 20 px, Strich 2 wie überall (.k-ikon in konto.css) */
 
 .k-nav-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .k-nav-liste > li[hidden], .k-nav-tab-liste > li[hidden] { display: none; }
@@ -138,7 +136,7 @@
   }
   /* Symbol in einer kleinen Pille: aktiv leicht getönt */
   .k-nav-tab .k-ikon {
-    width: 22px; height: 22px; padding: 4px 16px; box-sizing: content-box; border-radius: 99px;
+    width: 20px; height: 20px; padding: 5px 16px; box-sizing: content-box; border-radius: 99px;
     transition: background-color var(--k-nav-dauer-mittel) var(--k-nav-kurve), scale var(--k-nav-dauer-kurz) var(--k-nav-kurve);
   }
   .k-nav-tab-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -244,7 +242,7 @@
 /* ---------- Sehr schmal (Galaxy Fold zugeklappt, 280 px) ---------- */
 @media (max-width: 360px) {
   .k-nav-tab { font-size: 11px; padding-inline: 0; }
-  .k-nav-tab .k-ikon { padding: 3px 10px; }
+  .k-nav-tab .k-ikon { padding: 4px 10px; }
   .k-nav-fab { right: 12px; width: 52px; height: 52px; }
 }
 

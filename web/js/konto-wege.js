@@ -2,7 +2,7 @@
  * Wege aus dem Editor ins Konto: Einstellungen und Kunden pflegt nur das Konto (ein Menü für alles).
  * Vorher sichern, damit die Cloud-Brücke den aktuellen Stand kennt.
  */
-import { persist } from './store.js?v=51';
+import { persist } from './store.js?v=52';
 
 export const KONTO_EINSTELLUNGEN = '/konto/einstellungen.html';
 export const KONTO_KUNDEN = '/konto/kunden.html';

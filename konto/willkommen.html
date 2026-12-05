@@ -21,13 +21,14 @@
   <script type="module" src="/konto/js/ikonen.js"></script>
   <script type="module" src="/konto/js/willkommen.js"></script>
 </head>
-<body class="k-seite">
+<body class="k-seite wk-seite">
   <header class="k-kopf">
     <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
       <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
       <span class="k-marke-name">Saldwell</span>
     </a>
     <div class="k-kopf-aktionen">
+      <a class="wk-kopf-link" href="/konto/" id="kopf-spaeter" hidden>Später einrichten</a>
       <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
         <span class="k-ikon-platz k-thema-mond" data-ikon="moon"></span>
         <span class="k-ikon-platz k-thema-sonne" data-ikon="sun"></span>
@@ -36,11 +37,10 @@
   </header>
 
   <main class="k-haupt wk-haupt" id="inhalt" aria-busy="true">
+    <div class="wk-spalte">
     <div class="wk-fortschritt" id="fortschritt" hidden>
+      <div class="wk-segmente" id="balken" role="progressbar" aria-labelledby="zaehler" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"></div>
       <p class="wk-zaehler" id="zaehler" aria-live="polite">Schritt 1 von 3</p>
-      <div class="wk-balken" id="balken" role="progressbar" aria-labelledby="zaehler" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
-        <span class="wk-balken-fuellung" id="balken-fuellung"></span>
-      </div>
     </div>
 
     <section class="k-karte wk-laden" id="ansicht-laden" aria-label="Einrichtung wird geladen">
@@ -48,9 +48,26 @@
       <div class="skelett" aria-hidden="true"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
     </section>
 
-    <section class="k-karte wk-schritt" id="schritt-uebernahme" aria-labelledby="titel-uebernahme" hidden>
+    <section class="wk-ansicht wk-start" id="schritt-start" aria-labelledby="titel-start" hidden>
+      <span class="k-featured k-featured--xl" aria-hidden="true"><span class="k-ikon-platz" data-ikon="sparkles"></span></span>
       <div class="k-kartenkopf">
-        <h1 class="k-titel" id="titel-uebernahme">Deine Daten aus diesem Browser</h1>
+        <h1 class="k-titel wk-titel" id="titel-start">Willkommen bei Saldwell</h1>
+        <p class="k-unter">Drei kurze Schritte, dann schreibst du deine erste Rechnung.</p>
+      </div>
+      <ol class="wk-weg" id="weg">
+        <li class="wk-weg-punkt"><span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="percent"></span></span><span class="wk-weg-text"><strong>Steuer</strong><span>Mit oder ohne Umsatzsteuer</span></span></li>
+        <li class="wk-weg-punkt"><span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="building"></span></span><span class="wk-weg-text"><strong>Deine Firma</strong><span>Name, Anschrift, Steuernummer</span></span></li>
+        <li class="wk-weg-punkt"><span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="landmark"></span></span><span class="wk-weg-text"><strong>Bezahlt werden</strong><span>Bankverbindung, wenn du magst</span></span></li>
+      </ol>
+      <div class="wk-start-aktionen">
+        <button type="button" class="k-knopf k-knopf--block" id="los">Los geht’s</button>
+        <a class="wk-textknopf" href="/konto/" id="start-spaeter">Später einrichten</a>
+      </div>
+    </section>
+
+    <section class="wk-ansicht wk-schritt" id="schritt-uebernahme" aria-labelledby="titel-uebernahme" hidden>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel wk-titel" id="titel-uebernahme">Deine Daten aus diesem Browser</h1>
         <p class="k-unter" id="fund-text"></p>
       </div>
       <p class="k-meldung" id="meldung-uebernahme" aria-live="polite"></p>
@@ -76,9 +93,45 @@
       <p class="k-klein" id="uebernahme-hinweis">Details in der <a class="k-link" href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>
     </section>
 
-    <section class="k-karte wk-schritt" id="schritt-firma" aria-labelledby="titel-firma" hidden>
+    <section class="wk-ansicht wk-schritt" id="schritt-steuer" aria-labelledby="titel-steuer" hidden>
       <div class="k-kartenkopf">
-        <h1 class="k-titel" id="titel-firma">Deine Firma</h1>
+        <h1 class="k-titel wk-titel" id="titel-steuer">Wie rechnest du ab?</h1>
+        <p class="k-unter">Das bestimmt, was auf deinen Rechnungen steht.</p>
+      </div>
+      <p class="k-meldung" id="meldung-steuer" aria-live="polite"></p>
+      <form class="k-formular" id="form-steuer" novalidate>
+        <fieldset class="wk-karten" aria-describedby="f-ust-hinweis">
+          <legend class="k-nur-sr">Umsatzsteuer auf deinen Rechnungen</legend>
+          <label class="wk-wahlkarte">
+            <input type="radio" name="ust" value="klein" id="ust-klein">
+            <span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="user"></span></span>
+            <span class="wk-wahl-text"><strong>Kleinunternehmer</strong><span>Ohne Umsatzsteuer auf der Rechnung.</span></span>
+            <span class="wk-radio" aria-hidden="true"></span>
+          </label>
+          <label class="wk-wahlkarte">
+            <input type="radio" name="ust" value="mit" id="ust-mit">
+            <span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="percent"></span></span>
+            <span class="wk-wahl-text"><strong>Mit Umsatzsteuer</strong><span>Rechnungen mit 19 % oder 7 %.</span></span>
+            <span class="wk-radio" aria-hidden="true"></span>
+          </label>
+        </fieldset>
+        <p class="k-feld-hinweis ist-fehler" id="f-ust-hinweis" aria-live="polite"></p>
+        <div class="wk-info-zeile">
+          <button type="button" class="wk-textknopf wk-info-knopf" id="klein-info-knopf" aria-expanded="false" aria-controls="klein-info">
+            <span class="k-ikon-platz k-ikon--sm" data-ikon="info"></span>Bin ich Kleinunternehmer?
+          </button>
+        </div>
+        <p class="wk-tipp" id="klein-info" hidden>Kleinunternehmer nach § 19 UStG bist du, wenn dein Umsatz im Vorjahr höchstens 25.000 € betrug und im laufenden Jahr 100.000 € nicht übersteigt. Dann weist du keine Umsatzsteuer aus. Auf deinen Rechnungen steht stattdessen der Hinweis auf § 19 UStG.</p>
+        <div class="wk-navi">
+          <button type="button" class="k-knopf k-knopf--geist" data-zurueck><span class="k-ikon-platz" data-ikon="arrow-left"></span>Zurück</button>
+          <button type="submit" class="k-knopf">Weiter</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="wk-ansicht wk-schritt" id="schritt-firma" aria-labelledby="titel-firma" hidden>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel wk-titel" id="titel-firma">Deine Firma</h1>
         <p class="k-unter">Das steht auf jeder Rechnung.</p>
       </div>
       <p class="k-meldung" id="meldung-firma" aria-live="polite"></p>
@@ -118,7 +171,7 @@
         <p class="k-feld-hinweis ist-fehler wk-zeilen-hinweis" id="f-zip-hinweis" aria-live="polite"></p>
         <p class="k-feld-hinweis ist-fehler wk-zeilen-hinweis" id="f-city-hinweis" aria-live="polite"></p>
         <div class="k-feld" data-feld="steuer">
-          <label class="k-label" for="f-steuer">Steuernummer oder USt-IdNr.</label>
+          <label class="k-label" for="f-steuer" id="f-steuer-label">Steuernummer oder USt-IdNr.</label>
           <div class="wk-huelle">
             <input class="k-eingabe" id="f-steuer" name="steuer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="12/345/67890" aria-describedby="f-steuer-info f-steuer-hinweis">
             <span class="k-ikon-platz wk-ok" data-ikon="check"></span>
@@ -126,28 +179,16 @@
           <p class="k-feld-hinweis" id="f-steuer-info">Eine von beiden reicht.</p>
           <p class="k-feld-hinweis ist-fehler" id="f-steuer-hinweis" aria-live="polite"></p>
         </div>
-        <div class="wk-schalter-zeile">
-          <label class="wk-schalter">
-            <input type="checkbox" role="switch" id="f-klein" name="kleinunternehmer" aria-describedby="klein-info">
-            <span class="wk-schalter-bahn" aria-hidden="true"></span>
-            <span class="wk-schalter-text">Ich bin Kleinunternehmer</span>
-          </label>
-          <button type="button" class="wk-info" id="klein-info-knopf" aria-expanded="false" aria-controls="klein-info" aria-label="Was heißt Kleinunternehmer?">
-            <span class="k-ikon-platz" data-ikon="info"></span>
-          </button>
-        </div>
-        <p class="wk-tipp" id="klein-info" hidden>Kleinunternehmer nach § 19 UStG bist du, wenn dein Umsatz im Vorjahr höchstens 25.000 € betrug und im laufenden Jahr 100.000 € nicht übersteigt. Dann weist du keine Umsatzsteuer aus. Auf deinen Rechnungen steht stattdessen der Hinweis auf § 19 UStG.</p>
         <div class="wk-navi">
-          <button type="button" class="k-knopf k-knopf--geist" data-zurueck>Zurück</button>
-          <button type="button" class="wk-spaeter" id="firma-spaeter">Später erledigen</button>
+          <button type="button" class="k-knopf k-knopf--geist" data-zurueck><span class="k-ikon-platz" data-ikon="arrow-left"></span>Zurück</button>
           <button type="submit" class="k-knopf">Weiter</button>
         </div>
       </form>
     </section>
 
-    <section class="k-karte wk-schritt" id="schritt-bezahlung" aria-labelledby="titel-bezahlung" hidden>
+    <section class="wk-ansicht wk-schritt" id="schritt-bezahlung" aria-labelledby="titel-bezahlung" hidden>
       <div class="k-kartenkopf">
-        <h1 class="k-titel" id="titel-bezahlung">Bezahlt werden</h1>
+        <h1 class="k-titel wk-titel" id="titel-bezahlung">Wie wirst du bezahlt?</h1>
         <p class="k-unter">Damit deine Kunden schnell zahlen.</p>
       </div>
       <p class="k-meldung" id="meldung-bezahlung" aria-live="polite"></p>
@@ -169,21 +210,22 @@
           </div>
         </fieldset>
         <div class="wk-navi">
-          <button type="button" class="k-knopf k-knopf--geist" data-zurueck>Zurück</button>
-          <button type="button" class="wk-spaeter" id="bezahlung-spaeter">Später erledigen</button>
+          <button type="button" class="k-knopf k-knopf--geist" data-zurueck><span class="k-ikon-platz" data-ikon="arrow-left"></span>Zurück</button>
+          <button type="button" class="wk-spaeter" id="bezahlung-spaeter">Überspringen</button>
           <button type="submit" class="k-knopf">Weiter</button>
         </div>
       </form>
     </section>
 
-    <section class="k-karte k-karte--erfolg wk-fertig" id="schritt-fertig" aria-labelledby="titel-fertig" hidden>
-      <span class="k-symbol k-symbol--erfolg wk-haken" aria-hidden="true"><span class="k-ikon-platz" data-ikon="check"></span></span>
+    <section class="wk-ansicht wk-fertig" id="schritt-fertig" aria-labelledby="titel-fertig" hidden>
+      <span class="k-featured k-featured--xl k-featured--erfolg wk-haken" aria-hidden="true"><span class="k-ikon-platz" data-ikon="check"></span></span>
       <div class="k-kartenkopf">
-        <h1 class="k-titel" id="titel-fertig">Alles bereit.</h1>
-        <p class="k-text" id="fertig-text">Deine Firmendaten sind gespeichert.</p>
+        <h1 class="k-titel wk-titel" id="titel-fertig">Alles bereit.</h1>
+        <p class="k-text" id="fertig-text">Deine Angaben stehen ab jetzt auf jeder Rechnung.</p>
       </div>
-      <div class="k-aktionen">
-        <a class="k-knopf" href="/konto/" id="zum-dashboard">Zur Übersicht</a>
+      <div class="wk-start-aktionen">
+        <a class="k-knopf k-knopf--block" href="/?neu=rechnung" id="erste-rechnung"><span class="k-ikon-platz" data-ikon="file-plus"></span>Erste Rechnung schreiben</a>
+        <a class="k-knopf k-knopf--zweit k-knopf--block" href="/konto/" id="zum-dashboard">Zur Übersicht</a>
       </div>
       <div class="wk-zurueckholen" id="zurueckholen" hidden>
         <button type="button" class="wk-textknopf" id="alte-daten">Alte Browser-Daten doch übernehmen</button>
@@ -206,6 +248,26 @@
         <a class="k-knopf k-knopf--zweit" href="/konto/">Zur Übersicht</a>
       </div>
     </section>
+    </div>
+
+    <aside class="wk-vorschau" id="vorschau" aria-label="So sieht dein Rechnungskopf aus" hidden>
+      <div class="wk-blatt" aria-hidden="true">
+        <div class="wk-blatt-kopf">
+          <span class="wk-blatt-logo" id="v-initial">S</span>
+          <span class="wk-blatt-art">Rechnung</span>
+        </div>
+        <div class="wk-blatt-absender">
+          <p class="wk-v-name" id="v-name">Deine Firma</p>
+          <p class="wk-v-zeile" id="v-strasse">Straße und Hausnummer</p>
+          <p class="wk-v-zeile" id="v-ort">PLZ Ort</p>
+          <p class="wk-v-zeile" id="v-steuer">Steuernummer</p>
+        </div>
+        <div class="wk-blatt-zeilen"><span></span><span></span><span></span></div>
+        <div class="wk-blatt-summe"><span id="v-ust">zzgl. 19 % USt.</span><span class="wk-blatt-betrag"></span></div>
+        <p class="wk-v-zeile wk-v-bank" id="v-bank">IBAN</p>
+      </div>
+      <p class="wk-vorschau-text">Vorschau</p>
+    </aside>
   </main>
 
   <footer class="k-fuss">

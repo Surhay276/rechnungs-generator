@@ -36,7 +36,7 @@ const SCHRITT_IKONEN = {
   ueberfaellig: 'clock',
   ungesendet: 'send',
   entwuerfe: 'pencil',
-  angebote: 'file-text',
+  angebote: 'file-check', // Angebot wie in der Navigation
   backup: 'cloud',
 };
 // Ton des runden Symbols: Uhr warm, Senden und Entwürfe neutral, sonst Markenton

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fehlendeMindestangaben, mindestangabenVollstaendig, MINDESTFELDER, hatFirmenname,
-  teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn, firmaAusEingaben,
+  teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn, firmaAusEingaben, steuerfeldTexte,
 } from '../shared/firma-minimum.js';
 
 const gueltig = { company: { name: 'Max Muster', street: 'Hauptstraße 5', zip: '10115', city: 'Berlin', country: 'DE', taxId: '12/345/67890' } };
@@ -79,4 +79,29 @@ test('firmaAusEingaben ersetzt nur das angezeigte Steuerfeld', () => {
 test('firmaAusEingaben: Kontaktdaten und IBAN getrimmt, fehlende Schlüssel bleiben', () => {
   const neu = firmaAusEingaben({ name: 'A', email: 'alt@a.de' }, { email: ' neu@a.de ', iban: ' DE89370400440532013000 ' });
   assert.deepEqual(neu, { name: 'A', email: 'neu@a.de', iban: 'DE89370400440532013000' });
+});
+
+test('steuerfeldTexte: Kleinunternehmer nur Steuernummer, sonst eine von beiden', () => {
+  assert.deepEqual({ ...steuerfeldTexte(true) }, {
+    label: 'Steuernummer', platzhalter: '12/345/67890', hinweis: 'Steht auf dem Brief vom Finanzamt.', fehlt: 'Bitte deine Steuernummer angeben.',
+  });
+  assert.deepEqual({ ...steuerfeldTexte(false) }, {
+    label: 'Steuernummer oder USt-IdNr.', platzhalter: '12/345/67890', hinweis: 'Eine von beiden reicht.', fehlt: 'Bitte Steuernummer oder USt-IdNr. angeben.',
+  });
+  assert.ok(Object.isFrozen(steuerfeldTexte(true)) && Object.isFrozen(steuerfeldTexte(false)));
+  // Keine Gedankenstriche in Nutzertexten
+  for (const t of [steuerfeldTexte(true), steuerfeldTexte(false)]) for (const v of Object.values(t)) assert.doesNotMatch(v, /[\u2013\u2014]/);
+});
+
+test('fehlende Steuerkennung: Meldung passt zum Steuerstatus und zu steuerfeldTexte', () => {
+  const ohne = { company: { ...gueltig.company, taxId: '' } };
+  const meldung = (s) => fehlendeMindestangaben(s).find((f) => f.field === 'company.taxId')?.message;
+  assert.equal(meldung(ohne), steuerfeldTexte(false).fehlt);
+  assert.equal(meldung({ ...ohne, kleinunternehmer: true }), steuerfeldTexte(true).fehlt);
+});
+
+test('Kleinunternehmer mit USt-IdNr. statt Steuernummer: weiter gültig', () => {
+  const s = { kleinunternehmer: true, company: { ...gueltig.company, taxId: '', vatId: 'DE123456789' } };
+  assert.equal(teileSteuerkennung('DE 123 456 789').feld, 'vatId');
+  assert.ok(!fehlendeMindestangaben(s).some((f) => f.field === 'company.taxId'));
 });

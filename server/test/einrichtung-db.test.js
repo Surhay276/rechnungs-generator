@@ -12,6 +12,7 @@ import { erstelleSitzung } from '../auth/sitzungen.js';
 import { datenPlugin } from '../daten/index.js';
 import { rollenPlugin } from '../firmen/index.js';
 import { einrichtungPlugin } from '../einrichtung/index.js';
+import { einrichtungUmleitung, EINRICHTUNG } from '../einrichtung/umleitung.js';
 import { archivAufraeumen } from './archiv-aufraeumen.js';
 
 const env = process.env;
@@ -36,6 +37,9 @@ before(async () => {
   await app.register(rollenPlugin);
   await app.register(datenPlugin, { pool });
   await app.register(einrichtungPlugin, { pool });
+  // Wie server/konto-seiten.js: Umleitung vor dem Ausliefern der Übersicht (hier ein einfacher Ersatz)
+  app.addHook('onRequest', einrichtungUmleitung(pool));
+  app.get('/konto/', async () => 'uebersicht');
   await app.ready();
 });
 
@@ -126,6 +130,30 @@ dbTest('ohne Anmeldung 401, unbestätigt 403, ohne Origin 403 (CSRF)', async () 
   const csrf = await p.anfrage('PUT', '/api/konto/einrichtung', { ausgeblendet: true }, { origin: 'https://boese.example' });
   assert.equal(csrf.statusCode, 403);
   assert.equal(csrf.json().code, 'csrf');
+});
+
+dbTest('Übersicht führt neue Konten einmal in die Einrichtung, danach nicht mehr', async () => {
+  const p = await neuePerson();
+  let r = await p.anfrage('GET', '/konto/');
+  assert.equal(r.statusCode, 302);
+  assert.equal(r.headers.location, EINRICHTUNG);
+  assert.equal(r.headers['cache-control'], 'no-store');
+  // Unbestätigt und Steuerberater: keine Umleitung
+  const u = await neuePerson({ bestaetigt: false });
+  assert.equal((await u.anfrage('GET', '/konto/')).statusCode, 200);
+  const stb = await neuePerson({ role: 'accountant', firmaVon: p.companyId });
+  assert.equal((await stb.anfrage('GET', '/konto/')).statusCode, 200);
+  // Nur einmal: schon die Umleitung merkt sich das, „Später einrichten“ führt nicht im Kreis
+  assert.equal((await p.anfrage('GET', '/konto/')).statusCode, 200);
+  r = await p.anfrage('PUT', '/api/konto/einrichtung', { gestartet: true });
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(r.json().gestartet, true);
+  assert.equal((await p.anfrage('GET', '/konto/')).statusCode, 200);
+  assert.equal((await p.anfrage('PUT', '/api/konto/einrichtung', { gestartet: false })).statusCode, 400);
+  // Vollständige Firma (z. B. aus der Gratis-App): keine Umleitung
+  const voll = await neuePerson();
+  await firmaSpeichern(voll, FIRMA);
+  assert.equal((await voll.anfrage('GET', '/konto/')).statusCode, 200);
 });
 
 dbTest('PUT lehnt unbekannte Felder, falsche Werte und große Körper ab', async () => {

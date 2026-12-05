@@ -64,7 +64,7 @@
 .r-werkzeuge .r-filter input:focus-visible + span { box-shadow: var(--ring); }
 
 .r-suche { position: relative; flex: 0 1 280px; min-width: 0; }
-.r-suche .k-ikon, .r-suche .k-ikon-platz { position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; color: var(--text-3); pointer-events: none; }
+.r-suche .k-ikon, .r-suche .k-ikon-platz { position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; color: var(--text-3); pointer-events: none; }
 .r-suche .k-eingabe { min-height: 38px; padding: 6px 12px 6px 38px; font-size: 15px; }
 .r-suche .k-eingabe::-webkit-search-cancel-button { cursor: pointer; }
 
@@ -120,7 +120,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
   transition: background-color .15s, color .15s;
 }
-.r-mehr .k-ikon, .r-schnell .k-ikon { width: 18px; height: 18px; }
+.r-mehr .k-ikon, .r-schnell .k-ikon { width: 20px; height: 20px; }
 .r-mehr:hover, .r-mehr[aria-expanded="true"], .r-schnell:hover { background: var(--surface-3, var(--border)); color: var(--text); }
 .r-schnell { color: var(--primary); }
 .r-mehr:focus-visible, .r-schnell:focus-visible { outline: none; box-shadow: var(--ring); }
@@ -148,7 +148,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   position: relative; flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0;
   margin: 0 0 0 4px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
 }
-.r-info .k-ikon { width: 18px; height: 18px; stroke-width: 2; }
+.r-info .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .r-info:hover, .r-info[aria-describedby] { color: var(--primary); }
 .r-info:focus-visible { outline: none; box-shadow: var(--ring); }
 .r-info::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
@@ -245,14 +245,14 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
 }
 .r-schliessen:hover { background: var(--surface-2); color: var(--text); }
-.r-schliessen .k-ikon { width: 18px; height: 18px; }
+.r-schliessen .k-ikon { width: 20px; height: 20px; }
 .r-dialog-inhalt { display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 8px; overflow-y: auto; overscroll-behavior: contain; }
 .r-dialog-fuss { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 10px; padding: 16px 24px 24px; }
 .r-dialog-fuss .k-knopf { flex: 0 1 auto; }
 .r-dialog-fehler { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--error-text); }
-.r-dialog-fehler::before {
-  content: "!"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px;
-  border-radius: 50%; background: var(--error); color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
+.r-dialog-fehler::before { /* Lucide alert aus konto.css (--k-maske-fehler), 20 px wie alle Meldungen */
+  content: ""; flex: none; width: 20px; height: 20px; background: var(--error);
+  -webkit-mask: var(--k-maske-fehler) center / 20px no-repeat; mask: var(--k-maske-fehler) center / 20px no-repeat;
 }
 .r-textfeld { min-height: 132px; resize: vertical; line-height: 1.5; }
 
@@ -309,7 +309,7 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 }
 .r-weitere-kopf::-webkit-details-marker { display: none; }
 .r-weitere-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
-.r-weitere-kopf .k-ikon { width: 18px; height: 18px; color: var(--text-3); transition: rotate .2s var(--ease); }
+.r-weitere-kopf .k-ikon { width: 20px; height: 20px; color: var(--text-3); transition: rotate .2s var(--ease); }
 .r-weitere[open] .r-weitere-kopf .k-ikon { rotate: 180deg; }
 .r-weitere-inhalt { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 4px; }
 
@@ -524,6 +524,6 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
   background: var(--surface-2); color: var(--text-2);
 }
-.r-auto-zeichen .k-ikon { width: 18px; height: 18px; }
+.r-auto-zeichen .k-ikon { width: 20px; height: 20px; }
 .r-auto-link { flex: none; gap: 2px; padding-right: 6px; }
 .r-auto-link .k-ikon { width: 16px; height: 16px; }

@@ -42,7 +42,7 @@
   display: grid; place-items: center; width: 40px; height: 40px; flex: none; align-self: start; margin-top: 2px;
   border-radius: 50%; background: var(--surface-2); color: var(--text-2);
 }
-.an-zeile-symbol .k-ikon { width: 18px; height: 18px; }
+.an-zeile-symbol .k-ikon { width: 20px; height: 20px; }
 .an-zeile-links { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .an-zeile-rechts { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; }
 .an-nummer { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -65,7 +65,7 @@
 
 /* ---------- Ruhiger Fehler (kein Balken) ---------- */
 .an-ruhig-fehler { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
-.an-ruhig-fehler .k-ikon { width: 15px; height: 15px; margin-top: 2px; color: var(--warning-text); }
+.an-ruhig-fehler .k-ikon { width: 16px; height: 16px; margin-top: 2px; color: var(--warning-text); }
 
 /* ---------- Verlauf einer Serie ---------- */
 .an-verlauf { font-size: 13px; color: var(--text-3); }
@@ -86,7 +86,7 @@
   position: relative; flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0;
   margin: 0 0 0 4px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
 }
-.an-info .k-ikon { width: 17px; height: 17px; }
+.an-info .k-ikon { width: 16px; height: 16px; }
 .an-info:hover, .an-info[aria-describedby] { color: var(--primary); }
 .an-info::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
 .an-tipp {

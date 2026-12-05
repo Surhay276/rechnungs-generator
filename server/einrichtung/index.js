@@ -1,6 +1,6 @@
 // Einrichtung nach der Registrierung (Konto-Onboarding):
 //   GET /api/konto/einrichtung  → { schritte: [{ key, erledigt, optional }], ausgeblendet, fertig }
-//   PUT /api/konto/einrichtung  Body { erledigt?: [keys], ausgeblendet?: bool, uebernahme?: 'ja'|'nein' }
+//   PUT /api/konto/einrichtung  Body { erledigt?: [keys], ausgeblendet?: bool, gestartet?: true, uebernahme?: 'ja'|'nein' }
 // Beide nur angemeldet mit bestätigter E-Mail (requireKonto). CSRF prüft das Konto-Plugin für alle
 // schreibenden /api/-Anfragen. Der Stand gehört der Person (users.onboarding), die abgeleiteten
 // Schritte der aktiven Firma. Logik: schritte.js.
@@ -15,10 +15,11 @@ const PUT_SCHEMA = {
   body: {
     type: 'object',
     additionalProperties: false,
-    propertyNames: { enum: ['erledigt', 'ausgeblendet', 'uebernahme'] },
+    propertyNames: { enum: ['erledigt', 'ausgeblendet', 'gestartet', 'uebernahme'] },
     properties: {
       erledigt: { type: 'array', maxItems: SCHLUESSEL.length, items: { type: 'string', enum: [...SCHLUESSEL] } },
       ausgeblendet: { type: 'boolean' },
+      gestartet: { type: 'boolean', const: true },
       uebernahme: { type: 'string', enum: [...UEBERNAHME_WERTE] },
     },
   },
