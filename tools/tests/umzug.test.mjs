@@ -36,12 +36,13 @@ test('sofort.js: gleiche Sprachregel und Weiterleitung mit ?lang=..&von=altapp',
     const ls = new Map([['rechnungen:v3', JSON.stringify({ settings: {}, invoices: [] })]]);
     if (e.gemerkt) ls.set('saldwell:app-lang', e.gemerkt);
     const html = { lang: '', classList: { add() {} } };
+    // sofort.js liest Ort, Browser und Speicher über window (Stand aus rechnungs-generator/umzug)
+    const location = { search: e.suche || '', hostname: e.host, replace: (u) => { ziel = u; } };
+    const navigator = { language: e.browser || '' };
     const ctx = {
-      URL, URLSearchParams,
-      location: { search: e.suche || '', hostname: e.host, replace: (u) => { ziel = u; } },
-      navigator: { language: e.browser || '' },
+      URL, URLSearchParams, location, navigator,
       document: { documentElement: html, querySelector: () => ({ content: 'https://app.saldwell.com' }) },
-      window: { localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null) } },
+      window: { location, navigator, localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null) } },
     };
     vm.runInNewContext(code, ctx);
     assert.equal(html.lang, soll, JSON.stringify(e));

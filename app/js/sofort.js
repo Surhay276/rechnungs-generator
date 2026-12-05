@@ -66,10 +66,16 @@
     return 'de';
   }
 
+  var ort = window.location || {};
+  var nav = window.navigator || {};
   var gemerkt = null;
   try { gemerkt = window.localStorage.getItem('saldwell:app-lang'); } catch (e) { gemerkt = null; }
-  var sprache = waehleSprache(location.search, gemerkt, location.hostname, navigator.language);
+  var sprache = waehleSprache(ort.search, gemerkt, ort.hostname, nav.language);
   document.documentElement.lang = sprache;
+
+  // Vom Konto zum Übergeben geöffnet (?an=konto): immer stehen bleiben, umzug.js übernimmt
+  var suche = ort.search || '';
+  if (/[?&]an=konto(?:&|$)/.test(suche)) return;
 
   var meta = document.querySelector('meta[name="saldwell-app-url"]');
   var ziel = registrierenUrl(meta && meta.content);
@@ -79,5 +85,5 @@
   try { roh = window.localStorage.getItem(STORE_KEY); } catch (e) { return; }
 
   document.documentElement.classList.add('u-pruefen');
-  if (!hatDaten(roh)) location.replace(ziel + '?lang=' + sprache + '&von=altapp');
+  if (!hatDaten(roh)) ort.replace(ziel + '?lang=' + sprache + '&von=altapp');
 })();

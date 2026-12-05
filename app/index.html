@@ -32,6 +32,18 @@
       </div>
     </section>
 
+    <!-- Vom Konto geöffnet (?an=konto): Daten direkt an das Konto übergeben, ohne Datei -->
+    <section id="an-konto" class="u-karte" aria-labelledby="titel-an-konto" hidden>
+      <h1 id="titel-an-konto" data-t="kTitel">Daten an Ihr Konto übergeben</h1>
+      <p id="an-konto-gefunden" class="u-gefunden"></p>
+      <p data-t="kText">Ihr Konto zeigt Ihnen danach, was dazukommt. Erst dort entscheiden Sie, ob es übernommen wird.</p>
+      <div class="u-aktionen">
+        <button type="button" id="uebergeben" class="u-knopf" data-t="kKnopf" disabled>An mein Konto übergeben</button>
+      </div>
+      <p id="an-konto-status" class="u-status" role="status" aria-live="polite" data-t="kVerbinden">Verbindung zu Ihrem Konto wird aufgebaut …</p>
+      <p class="u-klein" data-t="kKlein">PDF-Originale bleiben in diesem Browser. Zum Aufbewahren laden Sie sie mit der Sicherung herunter.</p>
+    </section>
+
     <section id="mit-daten" class="u-karte" aria-labelledby="titel-mit" hidden>
       <h1 id="titel-mit" data-t="mitTitel">Ihre Rechnungen sichern</h1>
       <p data-t="mitText">Saldwell gibt es jetzt mit kostenlosem Konto. Ihre bisherigen Daten liegen nur hier in diesem Browser. Sichern Sie sie in eine Datei und bringen Sie sie in Ihr Konto mit.</p>
@@ -54,7 +66,7 @@
         </li>
         <li class="u-schritt">
           <h2 data-t="s3Titel">Daten mitbringen</h2>
-          <p data-t="s3Text">Im Konto unter Einstellungen, Daten mitbringen, wählen Sie die Sicherung aus. Was schon da ist, wird nicht überschrieben.</p>
+          <p data-t="s3Text">Im Konto unter Einstellungen, Daten mitbringen, holen Sie Ihre Daten direkt aus diesem Browser oder wählen die Sicherung aus. Was schon da ist, wird nicht überschrieben.</p>
         </li>
       </ol>
 
