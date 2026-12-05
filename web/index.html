@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="app-version" content="32">
+  <meta name="app-version" content="35">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF">
   <title>Saldwell · Kostenlos Rechnung schreiben</title>
@@ -29,40 +29,42 @@
   <link rel="image_src" href="https://saldwell.com/app/docs/preview.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230F6E63'/><rect x='8' y='11' width='16' height='3.5' rx='1.75' fill='%23fff'/><rect x='8' y='17.5' width='16' height='3.5' rx='1.75' fill='%23fff' opacity='.72'/></svg>">
   <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=32">
-  <script src="js/boot.js?v=32"></script>
+  <link rel="stylesheet" href="css/style.css?v=35">
+  <script src="js/boot.js?v=35"></script>
   <!-- Module vorab laden: sonst lädt der Browser sie Ebene für Ebene nacheinander -->
-  <link rel="modulepreload" href="js/app.js?v=32">
-  <link rel="modulepreload" href="../shared/money.js?v=32">
-  <link rel="modulepreload" href="../shared/tax.js?v=32">
-  <link rel="modulepreload" href="../shared/dates.js?v=32">
-  <link rel="modulepreload" href="../shared/calc.js?v=32">
-  <link rel="modulepreload" href="../shared/numbering.js?v=32">
-  <link rel="modulepreload" href="../shared/checks.js?v=32">
-  <link rel="modulepreload" href="../shared/validate.js?v=32">
-  <link rel="modulepreload" href="../shared/einvoice.js?v=32">
-  <link rel="modulepreload" href="../shared/girocode.js?v=32">
-  <link rel="modulepreload" href="../shared/lock.js?v=32">
-  <link rel="modulepreload" href="../shared/invoice.js?v=32">
-  <link rel="modulepreload" href="js/ui.js?v=32">
-  <link rel="modulepreload" href="../shared/color.js?v=32">
-  <link rel="modulepreload" href="../shared/samples.mjs?v=32">
-  <link rel="modulepreload" href="js/store.js?v=32">
+  <link rel="modulepreload" href="js/app.js?v=35">
+  <link rel="modulepreload" href="../shared/money.js?v=35">
+  <link rel="modulepreload" href="../shared/tax.js?v=35">
+  <link rel="modulepreload" href="../shared/dates.js?v=35">
+  <link rel="modulepreload" href="../shared/calc.js?v=35">
+  <link rel="modulepreload" href="../shared/numbering.js?v=35">
+  <link rel="modulepreload" href="../shared/checks.js?v=35">
+  <link rel="modulepreload" href="../shared/validate.js?v=35">
+  <link rel="modulepreload" href="../shared/einvoice.js?v=35">
+  <link rel="modulepreload" href="../shared/girocode.js?v=35">
+  <link rel="modulepreload" href="../shared/lock.js?v=35">
+  <link rel="modulepreload" href="../shared/invoice.js?v=35">
+  <link rel="modulepreload" href="js/ui.js?v=35">
+  <link rel="modulepreload" href="../shared/color.js?v=35">
+  <link rel="modulepreload" href="../shared/samples.mjs?v=35">
+  <link rel="modulepreload" href="js/store.js?v=35">
   <link rel="modulepreload" href="../shared/vendor/qrcode.mjs">
   <link rel="modulepreload" href="../shared/vendor/qrcode_UTF8.mjs">
-  <link rel="modulepreload" href="../shared/view.js?v=32">
-  <link rel="modulepreload" href="js/preview.js?v=32">
-  <link rel="modulepreload" href="js/originals.js?v=32">
-  <link rel="modulepreload" href="js/export.js?v=32">
-  <link rel="modulepreload" href="js/settings-panel.js?v=32">
-  <link rel="modulepreload" href="js/archive-panel.js?v=32">
-  <link rel="modulepreload" href="js/address.js?v=32">
-  <link rel="modulepreload" href="../shared/fx.js?v=32">
-  <link rel="modulepreload" href="../shared/firma-minimum.js?v=32">
-  <link rel="modulepreload" href="js/onboarding.js?v=32">
-  <link rel="modulepreload" href="js/start-logik.js?v=32">
-  <link rel="modulepreload" href="js/start.js?v=32">
-  <link rel="modulepreload" href="js/barrierefrei.js?v=32">
+  <link rel="modulepreload" href="../shared/view.js?v=35">
+  <link rel="modulepreload" href="js/preview.js?v=35">
+  <link rel="modulepreload" href="js/originals.js?v=35">
+  <link rel="modulepreload" href="js/export.js?v=35">
+  <link rel="modulepreload" href="js/settings-panel.js?v=35">
+  <link rel="modulepreload" href="js/archive-panel.js?v=35">
+  <link rel="modulepreload" href="js/address.js?v=35">
+  <link rel="modulepreload" href="../shared/fx.js?v=35">
+  <link rel="modulepreload" href="../shared/firma-minimum.js?v=35">
+  <link rel="modulepreload" href="js/feld-meldung.js?v=35">
+  <link rel="modulepreload" href="js/onboarding.js?v=35">
+  <link rel="modulepreload" href="js/fehlende-angaben.js?v=35">
+  <link rel="modulepreload" href="js/start-logik.js?v=35">
+  <link rel="modulepreload" href="js/start.js?v=35">
+  <link rel="modulepreload" href="js/barrierefrei.js?v=35">
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -467,7 +469,7 @@
       </div>
     </div>
 
-    <form class="modal-body wk-schritt" data-wk-schritt="firma" id="wk-form" novalidate autocomplete="on" hidden>
+    <form class="modal-body wk-schritt" data-wk-schritt="firma" id="wk-form" aria-labelledby="wk-firma-titel" novalidate autocomplete="on" hidden>
       <h2 id="wk-firma-titel" data-wk-text="titelFirma"></h2>
       <div class="wk-felder">
         <div class="field wk-feld wk-voll">
@@ -512,37 +514,62 @@
 
     <div class="modal-body wk-schritt wk-fertig" data-wk-schritt="fertig" role="status" hidden>
       <span class="modal-icon wk-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-      <h2 id="wk-fertig-titel" tabindex="-1" data-wk-text="titelFertig"></h2>
-      <p data-wk-text="fertig"></p>
+      <h2 id="wk-fertig-titel" tabindex="-1" aria-describedby="wk-fertig-text" data-wk-text="titelFertig"></h2>
+      <p id="wk-fertig-text" data-wk-text="fertig"></p>
     </div>
   </dialog>
 
-  <!-- E-Rechnung: nur die fehlenden Angaben des Verkäufers (web/js/erechnung-angaben.js) -->
-  <dialog id="e-angaben" class="modal wk" aria-labelledby="ef-titel" aria-describedby="ef-text">
-    <form class="modal-body" id="ef-form" novalidate autocomplete="on">
-      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-code"/></svg></span>
-      <h2 id="ef-titel">Für die E-Rechnung fehlt noch</h2>
-      <p id="ef-text" class="wk-lead">Einmal eintragen, dann bist du fertig.</p>
+  <!-- Export: nur die fehlenden Angaben zur eigenen Firma (web/js/fehlende-angaben.js), Texte setzt das Modul -->
+  <dialog id="fehlende-angaben" class="modal wk" aria-labelledby="fa-titel" aria-describedby="fa-text">
+    <form class="modal-body" id="fa-form" novalidate autocomplete="on">
+      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use id="fa-icon" href="#i-receipt"/></svg></span>
+      <h2 id="fa-titel">Für die Rechnung fehlt noch</h2>
+      <p id="fa-text" class="wk-lead">Einmal eintragen, dann bist du fertig.</p>
       <div class="wk-felder">
-        <div class="field wk-feld wk-voll">
-          <label class="field-label" for="ef-email">Deine E-Mail-Adresse</label>
-          <div class="wk-eingabe"><input class="input" id="ef-email" type="email" inputmode="email" autocomplete="email" placeholder="name@firma.de" aria-describedby="ef-email-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
-          <p class="field-error" id="ef-email-fehler" hidden></p>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-name">Name oder Firma</label>
+          <div class="wk-eingabe"><input class="input" id="fa-name" autocomplete="organization" aria-describedby="fa-name-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-name-fehler" hidden></p>
         </div>
-        <div class="field wk-feld wk-voll">
-          <label class="field-label" for="ef-phone">Deine Telefonnummer</label>
-          <div class="wk-eingabe"><input class="input" id="ef-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 030 1234567" aria-describedby="ef-phone-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
-          <p class="field-error" id="ef-phone-fehler" hidden></p>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-street">Straße und Hausnummer</label>
+          <div class="wk-eingabe"><input class="input" id="fa-street" autocomplete="address-line1" aria-describedby="fa-street-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-street-fehler" hidden></p>
         </div>
-        <div class="field wk-feld wk-voll">
-          <label class="field-label" for="ef-iban">IBAN für die Zahlung</label>
-          <div class="wk-eingabe"><input class="input" id="ef-iban" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="DE00 0000 0000 0000 0000 00" aria-describedby="ef-iban-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
-          <p class="field-error" id="ef-iban-fehler" hidden></p>
+        <div class="field wk-feld" hidden>
+          <label class="field-label" for="fa-zip">PLZ</label>
+          <div class="wk-eingabe"><input class="input" id="fa-zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" aria-describedby="fa-zip-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-zip-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld" hidden>
+          <label class="field-label" for="fa-city">Ort</label>
+          <div class="wk-eingabe"><input class="input" id="fa-city" autocomplete="address-level2" aria-describedby="fa-city-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-city-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-steuer" id="fa-steuer-label">Steuernummer oder USt-IdNr.</label>
+          <div class="wk-eingabe"><input class="input" id="fa-steuer" placeholder="z. B. 12/345/67890" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="fa-steuer-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-steuer-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-email">Deine E-Mail-Adresse</label>
+          <div class="wk-eingabe"><input class="input" id="fa-email" type="email" inputmode="email" autocomplete="email" placeholder="name@firma.de" aria-describedby="fa-email-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-email-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-phone">Deine Telefonnummer</label>
+          <div class="wk-eingabe"><input class="input" id="fa-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 030 1234567" aria-describedby="fa-phone-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-phone-fehler" hidden></p>
+        </div>
+        <div class="field wk-feld wk-voll" hidden>
+          <label class="field-label" for="fa-iban">IBAN für die Zahlung</label>
+          <div class="wk-eingabe"><input class="input" id="fa-iban" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="DE00 0000 0000 0000 0000 00" aria-describedby="fa-iban-fehler"><svg class="icon wk-ok" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <p class="field-error" id="fa-iban-fehler" hidden></p>
         </div>
       </div>
-      <p class="modal-legal">Die XRechnung verlangt Kontaktdaten und Bankverbindung des Rechnungsstellers. Wir speichern sie in deinen Firmendaten.</p>
+      <p class="modal-legal" id="fa-hinweis"></p>
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" id="ef-abbrechen">Abbrechen</button>
+        <button type="button" class="btn btn-secondary" id="fa-abbrechen">Abbrechen</button>
         <button type="submit" class="btn btn-primary">Speichern und weiter</button>
       </div>
     </form>
@@ -785,6 +812,6 @@
     </article>
   </template>
 
-  <script type="module" src="js/app.js?v=32"></script>
+  <script type="module" src="js/app.js?v=35"></script>
 </body>
 </html>

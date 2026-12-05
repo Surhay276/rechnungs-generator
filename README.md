@@ -153,6 +153,36 @@ rechnungs-generator/
 └── tests/                          # Unit-Tests
 ```
 
+## Onboarding
+
+Zwei Wege, beide fragen nur die Pflichtangaben nach § 14 Abs. 4 UStG (Name, Anschrift, Steuernummer oder USt-IdNr.) und Kleinunternehmer ja/nein (§ 19 UStG). Geprüft wird mit derselben Logik wie beim Export (`shared/firma-minimum.js` nutzt `checkInvoice`).
+
+| Weg | Ablauf | Module |
+|---|---|---|
+| Gast (ohne Konto) | Willkommensfenster beim allerersten Besuch: Begrüßung, Firmendaten, kurzer Erfolgsmoment. Wer es überspringt, wird erst beim Export gefragt: Fehlen Angaben zur eigenen Firma, fragt ein kleines Fenster genau diese ab (Pflichtangaben wie im Willkommensfenster, bei der E-Rechnung dazu E-Mail, Telefon, IBAN) und macht danach mit dem Export weiter. Rechtsform und Registerangaben (GmbH, UG …) ergänzt man danach in den Einstellungen. Nach dem ersten Export einmal die Karte „Deine erste Rechnung ist fertig“ | `web/js/onboarding.js`, `web/js/fehlende-angaben.js`, `web/js/feld-meldung.js` |
+| Konto (nach der Registrierung) | `konto/willkommen.html`: 1. Daten aus diesem Browser übernehmen (nur wenn die Gratis-App hier Daten hat), 2. Deine Firma, 3. Bezahlt werden (IBAN, Zahlungsziel, optional). Danach aufs Dashboard, dort die Karte „Einrichtung“ mit dem offenen Rest | `konto/js/willkommen.js`, `einrichtung-logik.js` (ohne DOM), `gast-uebernahme.js`, `einrichtung-karte.js` |
+
+Gemeinsam genutzt: Steuernummer oder USt-IdNr. in einem Feld (`teileSteuerkennung`, `wendeSteuerkennungAn` in `shared/firma-minimum.js`) und die Bausteine zum Hochladen (`konto/js/cloud-upload.js`), die auch die Cloud-Brücke verwendet. Die Übernahme lädt über dieselben Routen wie die Brücke (`PUT /api/rechnungen/:id`, `/api/kunden/:id`, `/api/firma/einstellungen`), mit denselben Grenzen und demselben gemerkten Stand. So entsteht nichts doppelt.
+
+Speicher im Browser (nur technisch notwendig, § 25 Abs. 2 Nr. 2 TDDDG):
+
+| Schlüssel | Inhalt |
+|---|---|
+| `rechnungen:v3` | Speicherstand der Gratis-App |
+| `saldwell:cloud:v1` | gemerkter Stand der Cloud-Brücke, je Person |
+| `saldwell:onboarding:v1` | Merker des Gast-Onboardings (gesehen, erledigt, erster Export) |
+| `saldwell:cloud:uebernahme`, `saldwell:gast:abgelegt` | Wahl „Übernehmen“ oder „Neu starten“, bei „Neu starten“ der beiseitegelegte Gaststand |
+
+Die ersten drei stehen in `shared/speicher-schluessel.js`, die beiden letzten in `konto/js/einrichtung-logik.js`.
+
+API (nur angemeldet mit bestätigter E-Mail): `GET /api/konto/einrichtung` liefert `{ schritte: [{ key, erledigt, optional }], ausgeblendet, fertig }`, `PUT /api/konto/einrichtung` nimmt `{ erledigt?, ausgeblendet?, uebernahme? }`. Gespeichert wird nur, was sich nicht aus den Daten ableiten lässt (`users.onboarding`, Migration `007_einrichtung.sql`). Logik: `server/einrichtung/schritte.js`.
+
+Tests: `tests/onboarding.test.js`, `firma-minimum.test.js`, `fehlende-angaben.test.js`, `feld-meldung.test.js`; `server/test/einrichtung-unit.test.js`, `einrichtung-db.test.js`, `gast-uebernahme-unit.test.js`, `gast-uebernahme-db.test.js`, `cloud-upload.test.js`.
+
+Ende-zu-Ende-Prüfung aller drei Wege (Gast-Willkommen, fehlende Angaben beim Export, Konto mit Übernahme und Dashboard) gegen einen lokal gestarteten Server mit Playwright/Chromium: `DB_HOST=127.0.0.1 DB_USER=… DB_PASSWORD=… DB_NAME=saldwell_test npm run test:e2e` (`scripts/e2e-onboarding.mjs`).
+Die Datenbank muss „test“ im Namen tragen, Migrationen laufen automatisch, angelegte Nutzer und Firmen werden danach gelöscht.
+Bei Fehlern: Exit-Code 1 und Bildschirmfotos in einem Temp-Ordner (Pfad steht in der Ausgabe).
+
 ## Lokal starten
 
 ```bash

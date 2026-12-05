@@ -6,22 +6,22 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=32';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=32';
+} from '../../shared/invoice.js?v=35';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=35';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=32';
-import { renderPreview, setupZoom } from './preview.js?v=32';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=32';
-import { saveOriginal } from './originals.js?v=32';
-import { initSettingsPanel } from './settings-panel.js?v=32';
-import { initArchivePanel } from './archive-panel.js?v=32';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=32';
-import { initERechnungAngaben, fehlendeEAngaben } from './erechnung-angaben.js?v=32';
-import { attachAddressLookup, locatePlace } from './address.js?v=32';
-import { fetchRate } from '../../shared/fx.js?v=32';
-import { initStart } from './start.js?v=32';
-import './barrierefrei.js?v=32'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=35';
+import { renderPreview, setupZoom } from './preview.js?v=35';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=35';
+import { saveOriginal } from './originals.js?v=35';
+import { initSettingsPanel } from './settings-panel.js?v=35';
+import { initArchivePanel } from './archive-panel.js?v=35';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=35';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=35';
+import { attachAddressLookup, locatePlace } from './address.js?v=35';
+import { fetchRate } from '../../shared/fx.js?v=35';
+import { initStart } from './start.js?v=35';
+import './barrierefrei.js?v=35'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -762,10 +762,11 @@ async function exportDocument(mode) {
   if (isLocked(inv)) { (mode === 'pdf' ? downloadPdf : downloadXml)(inv); return; }
   exportMode = mode;
   const errors = currentIssues().filter(isError);
-  // E-Rechnung: fehlen nur E-Mail, Telefon oder IBAN der eigenen Firma, genau die kurz abfragen und weitermachen
-  const eFelder = mode === 'xml' ? fehlendeEAngaben(errors) : [];
-  if (eFelder.length) {
-    if (await eAngaben.frage(eFelder)) exportDocument(mode);
+  // Fehlen Angaben zur eigenen Firma, genau die im kleinen Fenster abfragen und danach weitermachen.
+  // Was das Fenster nicht abfragt (Rechtsform, Register, BIC), öffnet beim nächsten Durchlauf die Einstellungen.
+  const fehlend = fehlendeAngaben(errors, { mode, company: settings().company });
+  if (fehlend.felder.length) {
+    if (await angabenFenster.frage(fehlend)) exportDocument(mode);
     return;
   }
   if (errors.length) {
@@ -968,7 +969,7 @@ themeBtn.addEventListener('click', () => {
 // Daten speichert es wie die Einstellungen (setPath + update), Kleinunternehmer ändert die Steuerarten der Leistungen.
 initGuestOnboarding({ settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); } });
 const erfolgsKarte = initErfolgsKarte();
-const eAngaben = initERechnungAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
+const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
 
 // ---------- Start ----------
 fillForm();

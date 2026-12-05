@@ -101,7 +101,8 @@ test('firmenNameAus: getrimmt, Leerraum zusammengefasst, höchstens 200 Zeichen'
 test('teileSteuerkennung: 2 Buchstaben und Ziffern = USt-IdNr., sonst Steuernummer', () => {
   assert.deepEqual(teileSteuerkennung('DE123456789'), { feld: 'vatId', wert: 'DE123456789' });
   assert.deepEqual(teileSteuerkennung(' de 123 456 789 '), { feld: 'vatId', wert: 'DE123456789' });
-  assert.deepEqual(teileSteuerkennung('ATU12345678'), { feld: 'taxId', wert: 'ATU12345678' }, 'nach zwei Buchstaben muss eine Ziffer folgen');
+  // Gleiche Regel wie im Gast-Onboarding (shared/firma-minimum.js): österreichische USt-IdNr. mit U
+  assert.deepEqual(teileSteuerkennung('ATU12345678'), { feld: 'vatId', wert: 'ATU12345678' });
   assert.deepEqual(teileSteuerkennung('12/345/67890'), { feld: 'taxId', wert: '12/345/67890' });
   assert.deepEqual(teileSteuerkennung(''), { feld: null, wert: '' });
   assert.deepEqual(teileSteuerkennung(undefined), { feld: null, wert: '' });

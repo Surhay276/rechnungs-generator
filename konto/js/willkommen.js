@@ -14,8 +14,9 @@ import {
   teileSteuerkennung, ZAHLUNGSZIELE, uebernahmeText, uebernahmeHinweis, hatAbgelegt, holeAbgelegtZurueck,
 } from './einrichtung-logik.js';
 import { uebernimmGastDaten, merkeEinstellungen } from './gast-uebernahme.js';
-import { fehlendeMindestangaben } from '/shared/firma-minimum.js';
-import { isValidIBAN } from '/shared/checks.js';
+import { fehlendeMindestangaben, hatFirmenname } from '../../shared/firma-minimum.js';
+import { isValidIBAN } from '../../shared/checks.js';
+import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js';
 
 const TEXTE = Object.freeze({
   laden: 'Dein Konto konnte gerade nicht geladen werden. Lade die Seite bitte gleich noch einmal.',
@@ -43,10 +44,13 @@ const FELDER = Object.freeze({
 });
 
 const zustand = {
+  nutzer: null, // user.id (der gemerkte Stand der Cloud gehört genau dieser Person)
   schritte: [],
   index: 0,
   settings: null, // zuletzt gespeicherter bzw. geladener Stand (ganze Einstellungen)
+  cloudSettings: null, // Einstellungen der Firma in der Cloud (GET /api/firma)
   version: 0,
+  vorbelegt: false, // Formular "Deine Firma" schon einmal gefüllt
   beruehrt: new Set(),
 };
 
@@ -60,6 +64,8 @@ function zeigeFortschritt() {
   const balken = $('balken');
   balken.setAttribute('aria-valuemax', String(n));
   balken.setAttribute('aria-valuenow', String(nr + 1));
+  // Screenreader sagen sonst „67 Prozent“ statt „Schritt 2 von 3“
+  balken.setAttribute('aria-valuetext', schrittText(nr, n));
   // Breite als Skalierung (nur transform, weich per CSS)
   $('balken-fuellung').style.transform = `scaleX(${(nr + 1) / n})`;
 }
@@ -74,6 +80,9 @@ function zeige(id, richtung = 'vor') {
   const titel = ansicht.querySelector('h1');
   if (titel) {
     titel.setAttribute('tabindex', '-1');
+    // Beim Schrittwechsel liest der Screenreader mit der Überschrift auch „Schritt 2 von 3“ vor
+    if ($('fortschritt').hidden) titel.removeAttribute('aria-describedby');
+    else titel.setAttribute('aria-describedby', 'zaehler');
     titel.focus({ preventScroll: true });
   }
   window.scrollTo({ top: 0 });
@@ -103,6 +112,7 @@ function zeigeFertig() {
   // Nach "Neu starten" noch einmal umentscheiden können (kleiner Textknopf)
   $('zurueckholen').hidden = !(gespeicherteWahl(localStorage) === 'nein' && hatAbgelegt(localStorage));
   zeige('schritt-fertig');
+  $('titel-fertig').setAttribute('aria-describedby', 'fertig-text');
 }
 
 async function holeAlteDatenZurueck() {
@@ -117,6 +127,8 @@ async function holeAlteDatenZurueck() {
   $('zurueck-zeile').hidden = !ok;
   if (ok) $('zurueck-text').textContent = uebernahmeText(ergebnis);
   hinweis.textContent = ok ? (uebernahmeHinweis(ergebnis)?.text ?? '') : TEXTE.uebernahmeSpaeter;
+  // Der Knopf verschwindet: Fokus auf „Zum Dashboard“, das Ergebnis wird dabei mit vorgelesen
+  $('zum-dashboard').setAttribute('aria-describedby', ok ? 'zurueck-zeile zurueck-hinweis' : 'zurueck-hinweis');
   $('zum-dashboard').focus();
 }
 
@@ -237,7 +249,11 @@ function zeigeErgebnis(ergebnis) {
   const link = $('ergebnis-link');
   link.hidden = !hinweis?.link;
   if (hinweis?.link) { link.href = hinweis.link.href; link.textContent = hinweis.link.text; }
-  $('uebernahme-weiter').focus();
+  // Fokus auf „Weiter“; das Ergebnis hängt als Beschreibung daran und wird so sicher vorgelesen
+  // (eine eben eingeblendete Statuszeile lesen nicht alle Screenreader vor)
+  const weiterKnopf = $('uebernahme-weiter');
+  weiterKnopf.setAttribute('aria-describedby', ok ? (hinweis ? 'ergebnis-zeile ergebnis-hinweis' : 'ergebnis-zeile') : 'meldung-uebernahme');
+  weiterKnopf.focus();
 }
 
 async function waehle(wahl) {
@@ -267,12 +283,15 @@ function richteUebernahmeEin() {
     $('neu-sicher').hidden = false;
     $('neu-ja').focus();
   });
-  $('neu-abbrechen').addEventListener('click', () => {
+  const abbrechen = () => {
     $('neu-sicher').hidden = true;
     $('wahl').hidden = false;
     $('uebernahme-hinweis').hidden = false;
     $('neu-starten').focus();
-  });
+  };
+  $('neu-abbrechen').addEventListener('click', abbrechen);
+  // Escape bricht die Rückfrage ab wie "Abbrechen"
+  $('neu-sicher').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); abbrechen(); } });
   $('neu-ja').addEventListener('click', () => waehle('nein'));
   $('uebernahme-weiter').addEventListener('click', () => weiter());
 }
@@ -337,10 +356,14 @@ function richteFirmaEin() {
   });
   // Ohne Firmendaten geht es trotzdem weiter: die Karte „Einrichtung“ auf dem Dashboard erinnert daran.
   $('firma-spaeter').addEventListener('click', () => weiter());
-  $('klein-info-knopf').addEventListener('click', () => {
-    const tipp = $('klein-info');
-    tipp.hidden = !tipp.hidden;
-    $('klein-info-knopf').setAttribute('aria-expanded', String(!tipp.hidden));
+  const zeigeTipp = (an) => {
+    $('klein-info').hidden = !an;
+    $('klein-info-knopf').setAttribute('aria-expanded', String(an));
+  };
+  $('klein-info-knopf').addEventListener('click', () => zeigeTipp($('klein-info').hidden));
+  // Escape schließt die Erklärung wieder, der Fokus bleibt am Knopf
+  $('klein-info-knopf').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !$('klein-info').hidden) { ev.preventDefault(); zeigeTipp(false); }
   });
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -421,7 +444,7 @@ function richteBezahlungEin() {
 
 // ---------- Start ----------
 
-const hatCloudFirma = () => Boolean(String(zustand.cloudSettings?.company?.name ?? '').trim());
+const hatCloudFirma = () => hatFirmenname(zustand.cloudSettings);
 
 async function start() {
   let ich;
@@ -446,10 +469,10 @@ async function start() {
     zeigeFehler(TEXTE.laden);
     return;
   }
-  // Wer die Einrichtung im Konto macht, braucht in der App kein Gast-Willkommen mehr (Schlüssel aus web/js/onboarding.js)
+  // Wer die Einrichtung im Konto macht, braucht in der App kein Gast-Willkommen mehr (Merker wie web/js/onboarding.js)
   try {
-    if (!localStorage.getItem('saldwell:onboarding:v1')) {
-      localStorage.setItem('saldwell:onboarding:v1', JSON.stringify({ gast: { gesehen: new Date().toISOString(), erledigt: null } }));
+    if (!localStorage.getItem(ONBOARDING_KEY)) {
+      localStorage.setItem(ONBOARDING_KEY, JSON.stringify({ gast: { gesehen: new Date().toISOString(), erledigt: null } }));
     }
   } catch { /* privater Modus */ }
   zustand.nutzer = ich.user.id;

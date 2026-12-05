@@ -11,7 +11,7 @@ const TEXTE = Object.freeze({
   zahl: (erledigt, gesamt) => `${erledigt} von ${gesamt}`,
   ausblenden: 'Ausblenden',
   optional: 'optional',
-  laden: 'Einrichtung wird geladen',
+  fortschritt: (erledigt, gesamt) => `${erledigt} von ${gesamt} erledigt`,
   schritte: Object.freeze({
     uebernahme: 'Daten aus dem Browser übernommen',
     firma: 'Deine Firmendaten',
@@ -67,7 +67,8 @@ const warSichtbar = () => { try { return localStorage.getItem(AUS_KEY) === '0'; 
 
 // Platzhalter beim Laden: .skelett aus bewegung.css in einer Karte mit fester Höhe (kein Springen)
 function skelett() {
-  return el('div', { klasse: 'k-karte ei-karte ei-skelett', 'aria-busy': 'true', 'aria-label': TEXTE.laden }, [
+  // Nur Platzhalter fürs Auge: Screenreader bekommen die fertige Karte, keine leeren Zeilen
+  return el('div', { klasse: 'k-karte ei-karte ei-skelett', 'aria-hidden': 'true' }, [
     el('div', { klasse: 'skelett', 'aria-hidden': 'true' }, [
       el('div', { klasse: 'skelett-zeile skelett-zeile--gross' }), el('div', { klasse: 'skelett-zeile' }),
       el('div', { klasse: 'skelett-zeile' }), el('div', { klasse: 'skelett-zeile' }), el('div', { klasse: 'skelett-zeile' }),
@@ -100,6 +101,7 @@ function karte(stand, beimAusblenden) {
   const balken = el('div', {
     klasse: 'ei-balken', role: 'progressbar', 'aria-labelledby': titelId,
     'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(erledigt),
+    'aria-valuetext': TEXTE.fortschritt(erledigt, gesamt),
   }, [fuellung]);
   const knopf = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden', text: TEXTE.ausblenden });
   knopf.addEventListener('click', () => beimAusblenden(knopf));
@@ -162,7 +164,16 @@ export async function zeigeEinrichtung(container, konto = null) {
     }
     merkeAus(true);
     const k = container.firstElementChild;
-    const weg = () => { container.hidden = true; container.replaceChildren(); };
+    let schonWeg = false;
+    const weg = () => {
+      if (schonWeg) return;
+      schonWeg = true;
+      container.hidden = true;
+      container.replaceChildren();
+      // Der Knopf ist weg: Fokus auf die Überschrift der Seite statt ins Nichts
+      const ziel = document.querySelector('main h1');
+      if (ziel) { ziel.setAttribute('tabindex', '-1'); ziel.focus({ preventScroll: true }); }
+    };
     if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) { weg(); return; }
     k.classList.remove('einblenden');
     k.classList.add('ei-weg');

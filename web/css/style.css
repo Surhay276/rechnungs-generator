@@ -944,6 +944,12 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
 .wk-klein .switch-track { margin-top: 0; }
 .wk-fertig { align-items: center; text-align: center; padding-block: 32px; }
 .wk h2:focus { outline: none; box-shadow: none; }
+.wk-fertig h2:focus { outline: none; box-shadow: none; }
+/* Fokusring der Knöpfe in den kleinen Fenstern und der Erfolgskarte: Teal mit Abstand, Kontrast mindestens 3 : 1 (hell und dunkel).
+   .btn-primary und .btn-secondary überschreiben sonst den Ring mit ihrem Schatten. */
+.wk, .erfolg { --wk-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.wk :is(.btn, .info-btn):focus-visible, .erfolg :is(a, button):focus-visible { outline: none; box-shadow: var(--wk-ring); }
+.wk .switch input:focus-visible + .switch-track { box-shadow: var(--wk-ring); }
 .wk-haken { background: var(--success-soft); color: var(--success-text); box-shadow: 0 0 0 8px color-mix(in srgb, var(--success-soft) 50%, transparent); }
 @media (max-width: 340px) {
   .wk-felder { grid-template-columns: minmax(0, 1fr); }
@@ -959,8 +965,8 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
   @keyframes wk-strich { to { stroke-dashoffset: 0; } }
 }
 
-/* ---------- Export: E-Rechnung-Angaben und erste Rechnung ---------- */
-/* Fenster #e-angaben nutzt die Felder des Gast-Onboardings (.wk-feld). Ausgeblendete Felder wirklich weg. */
+/* ---------- Export: fehlende Angaben und erste Rechnung ---------- */
+/* Fenster #fehlende-angaben nutzt die Felder des Gast-Onboardings (.wk-feld). Ausgeblendete Felder wirklich weg. */
 .wk-feld[hidden] { display: none; }
 /* Erfolgskarte nach dem ersten Export: sitzt über dem Toast, damit „PDF gespeichert · Öffnen“ sichtbar bleibt */
 .erfolg {
