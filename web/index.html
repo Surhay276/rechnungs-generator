@@ -148,9 +148,15 @@
         <li class="start-kachel" data-kachel="entwuerfe"><span class="start-kachel-label">Entwürfe</span><strong class="start-kachel-wert mono">0</strong><span class="start-kachel-info">Alles erledigt</span></li>
       </ul>
       <p class="start-konto" id="start-konto" hidden></p>
-      <section class="start-karte" id="start-schritte" aria-labelledby="start-schritte-titel" hidden>
+      <!-- Vorbefüllt in echter Größe (start.js setzt die Haken), damit beim Laden nichts darunter springt -->
+      <section class="start-karte" id="start-schritte" aria-labelledby="start-schritte-titel">
         <h3 id="start-schritte-titel">Einrichtung</h3>
-        <ul class="start-schritte-liste" id="start-schritte-liste"></ul>
+        <ul class="start-schritte-liste" id="start-schritte-liste">
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Firmendaten eintragen</span></li>
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Ersten Kunden anlegen</span></li>
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Erste Rechnung abschließen</span></li>
+          <li class="start-schritt"><span class="start-schritt-haken" aria-hidden="true"></span><span>Sicherung herunterladen</span></li>
+        </ul>
       </section>
       <section class="start-karte" aria-labelledby="start-letzte-titel">
         <div class="start-karte-kopf">

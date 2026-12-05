@@ -12,6 +12,7 @@ import { state, invoice, persist } from './store.js?v=35';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
 } from './start-logik.js?v=35';
+import { gastSchritte } from './onboarding.js?v=35';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -94,25 +95,19 @@ export function initStart(app) {
     },
   }));
 
-  // Optional: Einrichtungsschritte aus onboarding.js (anderer Teil der App). Fehlt das Modul, keine Karte.
-  // Nur ein einziger Ladeversuch je Seitenaufruf; ein Fehler (z. B. 404) wird geschluckt.
-  let onboardingModul;
-  const ladeOnboarding = () => (onboardingModul ??= import('./onboarding.js?v=35').catch(() => null));
+  // Einrichtungsschritte aus onboarding.js. Synchron (das Modul lädt app.js ohnehin), damit die Karte
+  // schon beim ersten Zeichnen steht und nichts darunter nach unten springt.
   function renderSchritte() {
     const karte = $('#start-schritte');
     // Angemeldet: keine Gast-Einrichtung (Sicherung und Firmendaten laufen über das Konto)
-    if (angemeldet()) { karte.hidden = true; return; }
-    ladeOnboarding()
-      .then((m) => m?.gastSchritte?.(state.store))
-      .catch(() => null)
-      .then((schritte) => {
-        if (!Array.isArray(schritte) || !schritte.length || angemeldet()) { karte.hidden = true; return; }
-        $('#start-schritte-liste').replaceChildren(...schritte.map((s) => el('li', { className: `start-schritt${s.erledigt ? ' is-erledigt' : ''}` },
-          el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }, s.erledigt ? icon('check') : ''),
-          el('span', { textContent: s.label }),
-          s.erledigt ? el('span', { className: 'start-sr', textContent: ' (erledigt)' }) : '')));
-        karte.hidden = false;
-      });
+    let schritte = null;
+    if (!angemeldet()) { try { schritte = gastSchritte(state.store); } catch { schritte = null; } }
+    if (!Array.isArray(schritte) || !schritte.length) { karte.hidden = true; return; }
+    $('#start-schritte-liste').replaceChildren(...schritte.map((s) => el('li', { className: `start-schritt${s.erledigt ? ' is-erledigt' : ''}` },
+      el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }, s.erledigt ? icon('check') : ''),
+      el('span', { textContent: s.label }),
+      s.erledigt ? el('span', { className: 'start-sr', textContent: ' (erledigt)' }) : '')));
+    karte.hidden = false;
   }
 
   function render() {

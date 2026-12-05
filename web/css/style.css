@@ -954,6 +954,8 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-karte-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 4px 12px; }
 #start-schritte h3 { padding: 8px 8px 4px 12px; }
 .start-karte-kopf .link-btn { white-space: nowrap; align-self: center; }
+/* Ohne Rechnungen unsichtbar, behält aber seine Höhe: die Karte springt nicht, wenn der Link erscheint */
+.start-karte-kopf .link-btn[hidden] { display: inline-flex !important; visibility: hidden; }
 .start-liste, .start-schritte-liste { list-style: none; margin: 0; padding: 0; }
 .start-liste li + li { border-top: 1px solid var(--border); }
 .start-zeile {
