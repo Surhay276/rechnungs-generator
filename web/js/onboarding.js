@@ -136,6 +136,11 @@ const ERFOLG_MS = 1200;
  * @param {{ settings: () => object, setPath: Function, update: () => void, renderItems?: () => void }} deps
  * @returns {{ oeffnen: () => void }}
  */
+/** true, wenn in diesem Browser schon ein Konto angemeldet war (Merker der Cloud-Brücke). */
+function kontoBekannt(storage = globalThis.localStorage) {
+  try { return storage?.getItem('saldwell:cloud:v1') != null; } catch { return false; }
+}
+
 export function initGuestOnboarding({ settings, setPath, update, renderItems = () => {} }) {
   const ersterBesuch = document.documentElement.classList.contains('first-run');
   const dialog = document.getElementById('willkommen');
@@ -251,7 +256,8 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
 
   dialog.addEventListener('close', () => { clearTimeout(schliessTimer); zeigeSchritt('start'); });
 
-  if (ersterBesuch && !leseFlag()?.gast) {
+  // Wer hier schon einmal mit Konto angemeldet war (Cloud-Brücke), braucht kein Gast-Willkommen.
+  if (ersterBesuch && !leseFlag()?.gast && !kontoBekannt()) {
     schreibeGastFlag({ gesehen: new Date().toISOString() });
     oeffnen();
   }

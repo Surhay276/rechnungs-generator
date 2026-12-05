@@ -237,6 +237,8 @@ function richteFirmaEin() {
     zustand.beruehrt.add(ev.target.name);
     pruefeFirma();
   });
+  // Ohne Firmendaten geht es trotzdem weiter: die Karte „Einrichtung“ auf dem Dashboard erinnert daran.
+  $('firma-spaeter').addEventListener('click', () => weiter());
   $('klein-info-knopf').addEventListener('click', () => {
     const tipp = $('klein-info');
     tipp.hidden = !tipp.hidden;
@@ -346,6 +348,12 @@ async function start() {
     zeigeFehler(TEXTE.laden);
     return;
   }
+  // Wer die Einrichtung im Konto macht, braucht in der App kein Gast-Willkommen mehr (Schlüssel aus web/js/onboarding.js)
+  try {
+    if (!localStorage.getItem('saldwell:onboarding:v1')) {
+      localStorage.setItem('saldwell:onboarding:v1', JSON.stringify({ gast: { gesehen: new Date().toISOString(), erledigt: null } }));
+    }
+  } catch { /* privater Modus */ }
   zustand.cloudSettings = firma?.settings ?? null;
   zustand.version = firma?.settingsVersion ?? 0;
   // Vorbelegen: Cloud, sonst die Firmendaten aus der Gratis-App in diesem Browser (außer nach "Neu starten")
