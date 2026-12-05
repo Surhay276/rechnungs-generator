@@ -9,12 +9,12 @@
 import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=29';
 import { $, el, icon, prefersReducedMotion } from './ui.js?v=29';
 import { state, invoice } from './store.js?v=29';
-import { kennzahlen, letzte, istLeer, statusSatz, hatInhalt } from './start-logik.js?v=29';
+import { kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo } from './start-logik.js?v=29';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 const root = document.documentElement;
 const minus = (text) => text.replace(/^-/, '−');
-const anzahlText = (n) => (n ? `${n} ${n === 1 ? 'Rechnung' : 'Rechnungen'}` : 'Keine Rechnungen');
+const anzahlText = (n) => (n ? anzahlRechnungen(n) : 'Keine Rechnungen');
 
 function merke(ansicht) {
   try { sessionStorage.setItem(ANSICHT_KEY, ansicht); } catch { /* egal */ }
@@ -49,29 +49,40 @@ export function initStart(app) {
   const archiv = $('#archive');
   let wechselnNachArchiv = false;
 
+  // Hinweise für Gäste: lokale Sicherung (immer) und, nur am Server, eine ruhige Zeile zum kostenlosen Konto.
+  // Angemeldet: beides ausblenden, die Cloud-Brücke sichert dann selbst.
   function renderHinweis() {
-    $('#start-hinweis').hidden = angemeldet();
-    const ziel = $('#start-sichern');
-    if (mitServer()) {
-      ziel.replaceChildren(el('a', { href: '/konto/registrieren.html', textContent: 'Kostenlos sichern mit Konto' }));
+    const gast = !angemeldet();
+    $('#start-hinweis').hidden = !gast;
+    const zeile = $('#start-konto');
+    if (gast && mitServer()) {
+      zeile.replaceChildren('Zahlungen verfolgen, erinnern und in der Cloud sichern: mit einem ',
+        el('a', { href: '/konto/registrieren.html', textContent: 'kostenlosen Konto' }), '.');
+      zeile.hidden = false;
     } else {
-      ziel.replaceChildren(el('button', {
-        type: 'button', className: 'link-btn', textContent: 'Sicherung herunterladen',
-        onclick: () => {
-          app.openSettings();
-          const knopf = $('#backup-export');
-          knopf?.scrollIntoView({ block: 'center' });
-          knopf?.focus();
-        },
-      }));
+      zeile.replaceChildren();
+      zeile.hidden = true;
     }
   }
 
+  $('#start-sichern').replaceChildren(el('button', {
+    type: 'button', className: 'link-btn', textContent: 'Sicherung herunterladen',
+    onclick: () => {
+      app.openSettings();
+      const knopf = $('#backup-export');
+      knopf?.scrollIntoView({ block: 'center' });
+      knopf?.focus();
+    },
+  }));
+
   // Optional: Einrichtungsschritte aus onboarding.js (anderer Teil der App). Fehlt das Modul, keine Karte.
+  // Nur ein einziger Ladeversuch je Seitenaufruf; ein Fehler (z. B. 404) wird geschluckt.
+  let onboardingModul;
+  const ladeOnboarding = () => (onboardingModul ??= import('./onboarding.js?v=29').catch(() => null));
   function renderSchritte() {
     const karte = $('#start-schritte');
-    import('./onboarding.js?v=29')
-      .then((m) => m.gastSchritte?.(state.store))
+    ladeOnboarding()
+      .then((m) => m?.gastSchritte?.(state.store))
       .catch(() => null)
       .then((schritte) => {
         if (!Array.isArray(schritte) || !schritte.length) { karte.hidden = true; return; }
@@ -93,17 +104,19 @@ export function initStart(app) {
     const aktuell = invoice();
     $('#start-weiter').hidden = !(aktuell && !isLocked(aktuell) && hatInhalt(aktuell));
 
-    for (const key of ['monat', 'faellig', 'ueberfaellig']) {
+    for (const key of ['monat', 'jahr']) {
       const kachel = section.querySelector(`[data-kachel="${key}"]`);
       const topf = zahlen[key];
-      kachel.classList.toggle('is-warnung', key === 'ueberfaellig' && topf.anzahl > 0);
       hochzaehlen(kachel.querySelector('.start-kachel-wert'), topf.summe);
       const info = [anzahlText(topf.anzahl)];
       if (topf.andere) info.push(`${topf.andere} in Fremdwährung, nicht summiert`);
       kachel.querySelector('.start-kachel-info').textContent = info.join(' · ');
     }
+    const entwuerfe = section.querySelector('[data-kachel="entwuerfe"]');
+    entwuerfe.querySelector('.start-kachel-wert').textContent = String(zahlen.entwuerfe);
+    entwuerfe.querySelector('.start-kachel-info').textContent = entwuerfeInfo(zahlen.entwuerfe);
 
-    const zeilen = letzte(invoices, heute, settings);
+    const zeilen = letzte(invoices, settings);
     $('#start-liste').replaceChildren(...zeilen.map((z) => el('li', {},
       el('button', { type: 'button', className: 'start-zeile', onclick: () => oeffne(z.id) },
         el('span', { className: 'start-zeile-haupt' },
@@ -166,7 +179,7 @@ export function initStart(app) {
 
   // Die Cloud-Brücke zeigt ihr Abzeichen erst nach dem Laden: ein paar Sekunden darauf achten
   if (mitServer()) {
-    const beobachter = new MutationObserver(() => { $('#start-hinweis').hidden = angemeldet(); });
+    const beobachter = new MutationObserver(renderHinweis);
     beobachter.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     setTimeout(() => beobachter.disconnect(), 8000);
   }
