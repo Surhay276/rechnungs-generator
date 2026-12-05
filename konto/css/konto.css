@@ -253,6 +253,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .k-fuss a { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; color: inherit; }
 .k-fuss a:hover { color: var(--text); }
+/* Leitsatz, dezent: eigene Zeile unter den Links */
+.k-fuss-slogan { flex-basis: 100%; text-align: center; font-size: 12px; letter-spacing: .01em; opacity: .8; }
 
 /* Textlinks außerhalb von Fließtext (Fußzeile, „Passwort vergessen?“, „Alle ansehen“ in Kartenköpfen):
    unsichtbare Trefferfläche um den Link, mindestens 24 px, auf Touch 44 px. Verschiebt kein Layout.
