@@ -93,8 +93,22 @@ export function createMailer(env = process.env, { logger, transportOptions } = {
     requireTLS: !k.secure, // 587: STARTTLS ist Pflicht, nie unverschlüsselt
     auth: { user: k.user, pass: k.password },
     tls: { minVersion: 'TLSv1.2', servername: k.host },
+    // Verbindung offen halten: Anmeldung beim SMTP-Server (TLS + AUTH) kostet sonst bei jeder Mail
+    // gut eine Sekunde. Der Pool baut eine geschlossene Verbindung selbst wieder auf.
+    pool: true,
+    maxConnections: 2,
+    maxMessages: 100,
     ...ZEITLIMITS,
   });
+  // Beim Start schon verbinden, damit die erste Mail nach einem Kaltstart nicht warten muss.
+  // Ein Fehler hier ist nur ein Hinweis im Log, der Versand versucht es später erneut.
+  if (!transportOptions && typeof transporter.verify === 'function') {
+    transporter.verify().catch((err) => {
+      const text = `SMTP-Verbindung beim Start fehlgeschlagen: ${err?.code || err?.message || err}`;
+      if (logger && typeof logger.warn === 'function') logger.warn({ code: err?.code }, text);
+      else console.warn(text);
+    });
+  }
 
   return {
     transport: 'smtp',
