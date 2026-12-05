@@ -9,6 +9,9 @@
 //    Zeichenketten ebenso. Alle Imports eines Moduls tragen dieselbe Query: keine doppelten Instanzen.
 //  - HTML: src/href auf /konto/(js|css|img)/… bekommen ?v=, und vor dem ersten Modul-Skript stehen
 //    <link rel="modulepreload"> für alle statischen Abhängigkeiten der Einstiegs-Module (flacher Wasserfall).
+//    Die Modul-Skripte im Kopf bekommen blocking="render": der Browser zeigt die neue Seite erst, wenn
+//    Navigation, Übersetzung und Inhalt (aus dem Zwischenspeicher) stehen. Bis dahin bleibt die alte Seite
+//    stehen; der Seitenwechsel (View Transition) blendet so von fertig zu fertig statt über Skelett und Leere.
 //  - Cache: HTML no-cache mit ETag (304), JS/CSS mit passender ?v= ein Jahr immutable, sonst no-cache.
 //  - Kompression: Brotli bzw. gzip einmal je Datei und Version im Speicher (node:zlib, keine Abhängigkeit).
 import { createHash } from 'node:crypto';
@@ -140,7 +143,7 @@ export function kontoAssets({ kontoRoot, sharedRoot, webVersion, festeVersion = 
   }
 
   function baueHtml(roh, versionen) {
-    const html = versioniereHtml(roh, versionen);
+    const html = renderBlockierend(versioniereHtml(roh, versionen));
     const kopfEnde = html.search(/<\/head>/i);
     if (kopfEnde < 0) return html;
     const kopf = html.slice(0, kopfEnde);
@@ -182,6 +185,19 @@ export function kontoAssets({ kontoRoot, sharedRoot, webVersion, festeVersion = 
   }
 
   return { version, lade, komprimiert };
+}
+
+/**
+ * Setzt blocking="render" an die Modul-Skripte unter /konto/js/ im <head> (nur dort, nur ohne eigenes blocking).
+ * Ohne Netz (Module immutable im Cache, Daten im Zwischenspeicher) kostet das nur die Ausführungszeit.
+ * Browser ohne Unterstützung (Safari, Firefox) ignorieren das Attribut.
+ */
+export function renderBlockierend(html) {
+  const kopfEnde = html.search(/<\/head>/i);
+  if (kopfEnde < 0) return html;
+  const kopf = html.slice(0, kopfEnde).replace(/<script\b(?![^>]*\bblocking=)([^>]*\btype=["']module["'][^>]*\bsrc=["']\/konto\/js\/[^>]*)>/gi,
+    '<script blocking="render"$1>');
+  return kopf + html.slice(kopfEnde);
 }
 
 /** Bevorzugte Kodierung laut Accept-Encoding: 'br', 'gzip' oder null. */

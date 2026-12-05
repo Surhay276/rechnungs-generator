@@ -45,6 +45,16 @@
     setze(neu);
   });
 
+  // Seitenwechsel (View Transition) nur, wenn die Navigation der neuen Seite schon steht. Ist sie noch leer
+  // (Browser ohne blocking="render", etwa Safari), wechselt die Seite ohne Überblenden: sonst blendet sie
+  // erst in den Platzhalter und springt danach noch einmal (Ruckeln, 05.12.).
+  // Klassisches Skript im <head>, damit der Lauscher vor dem ersten Bild steht.
+  window.addEventListener('pagereveal', function (ev) {
+    var uebergang = ev.viewTransition;
+    var nav = document.getElementById('k-nav');
+    if (uebergang && nav && !nav.firstElementChild) uebergang.skipTransition();
+  });
+
   function verbinde() {
     knoepfeAktualisieren(lies());
   }

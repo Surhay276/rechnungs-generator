@@ -683,13 +683,19 @@ function verdrahteVorladen() {
   document.addEventListener('touchstart', sofort, { passive: true });
   document.addEventListener('focusin', sofort);
 
-  // Leerlauf nach dem Laden: Hauptbereiche (für Steuerberater ohne Kunden-Schreibrechte trotzdem lesbar)
+  // Leerlauf nach dem Laden: Hauptbereiche mit Daten (für Steuerberater ohne Kunden-Schreibrechte trotzdem
+  // lesbar), alle übrigen Bereiche der Navigation nur Seite, Stile und Module (keine API-Anfragen). So muss
+  // auch der Wechsel zu Einstellungen oder Tarif und Abo nichts mehr über das Netz nachladen außer den Daten.
   const leerlauf = () => {
     if (sparsam() || document.visibilityState !== 'visible') return;
     for (const id of HAUPT) {
       const b = ALLE.find((x) => x.id === id);
       if (b) vorladen(b.href, { grund: 'leerlauf' });
     }
+    // Nacheinander, damit die Leitung für Klicks frei bleibt
+    const rest = [...ALLE, BACKUP].filter((b) => !HAUPT.includes(b.id)).map((b) => vorladeZiel(b.href)).filter(Boolean);
+    rest.reduce((kette, ziel) => kette.then(() => (vorgeladen.has(ziel) ? null : vorladenTeile(ziel))).catch(() => { /* nur ein Vorteil */ }),
+      Promise.resolve());
   };
   const spaeter = () => (window.requestIdleCallback ? requestIdleCallback(leerlauf, { timeout: 4000 }) : setTimeout(leerlauf, 1500));
   if (document.readyState === 'complete') spaeter(); else addEventListener('load', spaeter, { once: true });
