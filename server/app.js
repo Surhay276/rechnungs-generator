@@ -19,6 +19,7 @@ import { firmenPlugin, rollenPlugin } from './firmen/index.js';
 import { teamPlugin } from './team/index.js';
 import { datevPlugin } from './datev/index.js';
 import { mahnungPlugin } from './mahnung/index.js';
+import { einrichtungPlugin } from './einrichtung/index.js';
 import { dashboardPlugin } from './dashboard/index.js';
 import { timingSafeEqual } from 'node:crypto';
 
@@ -156,6 +157,8 @@ export async function buildApp(opts = {}) {
     if (pool) {
       await app.register(datenPlugin, { pool });
       await app.register(importPlugin, { pool });
+      // Einrichtung nach der Registrierung (Konto-Onboarding)
+      await app.register(einrichtungPlugin, { pool });
       // GoBD-Archiv (TP15, TP16): Prüfung, Originale, Protokoll, Export
       await app.register(archivPlugin, { pool, schutz: opts.archivSchutz ?? null });
       // Plus-Funktionen (Phase F): Prüf-Ampel, Versand, Zahlstatus, Erinnerungen, Angebote, Serien

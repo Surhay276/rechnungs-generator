@@ -62,6 +62,11 @@ export async function einstellungenSpeichern(conn, companyId, settings, version)
   return r.affectedRows === 1;
 }
 
+/** Anzeigename der Firma (companies.name), z. B. nach dem Speichern der Einstellungen. */
+export async function firmenNameSetzen(conn, companyId, name) {
+  await conn.query('UPDATE companies SET name = ? WHERE id = ?', [name, companyId]);
+}
+
 /** Abgeschlossene, in Saldwell erstellte Rechnungen im Zeitraum [von, bis). */
 export async function erstelltImZeitraum(conn, companyId, von, bis) {
   const [[z]] = await conn.query(

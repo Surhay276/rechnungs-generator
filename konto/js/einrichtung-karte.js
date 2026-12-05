@@ -1,0 +1,170 @@
+// Karte "Einrichtung" fürs Dashboard: was nach der Registrierung noch offen ist, höchstens 4 Punkte.
+// Aufruf (konto/js/uebersicht.js) mit <section id="einrichtung" hidden>:
+//   import { zeigeEinrichtung } from './einrichtung-karte.js';
+//   zeigeEinrichtung(document.getElementById('einrichtung'), ich);   // ich = GET /api/konto/ich
+// Stand kommt von GET /api/konto/einrichtung; "Ausblenden" schickt PUT { ausgeblendet: true }.
+// Fertig oder ausgeblendet: container.hidden = true. Ausgabe nur über textContent.
+import { api } from './api.js';
+
+const TEXTE = Object.freeze({
+  titel: 'Einrichtung',
+  zahl: (erledigt, gesamt) => `${erledigt} von ${gesamt}`,
+  ausblenden: 'Ausblenden',
+  optional: 'optional',
+  laden: 'Einrichtung wird geladen',
+  schritte: Object.freeze({
+    uebernahme: 'Daten aus dem Browser übernommen',
+    firma: 'Deine Firmendaten',
+    bezahlung: 'Bankverbindung',
+    'erste-rechnung': 'Erste Rechnung schreiben',
+  }),
+});
+
+const ZIELE = Object.freeze({
+  firma: '/konto/willkommen.html#schritt=firma',
+  bezahlung: '/konto/willkommen.html#schritt=bezahlung',
+  'erste-rechnung': '/',
+});
+
+const CSS = '/konto/css/willkommen.css';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+// Merker je Sitzung: Karte war zuletzt aus, dann kein Platzhalter (sonst springt die Seite kurz)
+const AUS_KEY = 'saldwell:einrichtung:aus';
+
+function el(tag, eigenschaften = {}, kinder = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(eigenschaften)) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'klasse') e.className = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kind of kinder) if (kind != null) e.append(kind);
+  return e;
+}
+
+function ikon(pfade, klasse = 'k-ikon') {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', klasse);
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of pfade) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
+}
+
+function ladeStil() {
+  if (document.querySelector(`link[href="${CSS}"]`)) return;
+  document.head.append(el('link', { rel: 'stylesheet', href: CSS }));
+}
+
+const merkeAus = (aus) => { try { sessionStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
+const warAus = () => { try { return sessionStorage.getItem(AUS_KEY) === '1'; } catch { return false; } };
+
+function skelett() {
+  return el('div', { klasse: 'k-karte ei-karte ei-skelett', 'aria-busy': 'true', 'aria-label': TEXTE.laden }, [
+    el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }),
+    el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }),
+  ]);
+}
+
+function punkt({ key, erledigt, optional }) {
+  const kreis = el('span', { klasse: 'ei-kreis', 'aria-hidden': 'true' }, [ikon(['m5 12 5 5 9-10'])]);
+  const text = el('span', { klasse: 'ei-text', text: TEXTE.schritte[key] ?? key }, [
+    optional && !erledigt ? el('span', { klasse: 'ei-optional', text: TEXTE.optional }) : null,
+  ]);
+  const ziel = ZIELE[key];
+  let inhalt;
+  if (erledigt || !ziel) {
+    inhalt = [kreis, text];
+  } else {
+    inhalt = [kreis, el('a', { klasse: 'ei-link', href: ziel }, [text, ikon(['m9 6 6 6-6 6'], 'k-ikon ei-pfeil')])];
+  }
+  const li = el('li', { klasse: `ei-punkt${erledigt ? ' ist-erledigt' : ''}` }, inhalt);
+  if (erledigt) li.append(el('span', { klasse: 'k-nur-sr', text: 'erledigt' }));
+  return li;
+}
+
+function karte(stand, beimAusblenden) {
+  const gesamt = stand.schritte.length;
+  const erledigt = stand.schritte.filter((s) => s.erledigt).length;
+  const titelId = 'ei-titel';
+  const fuellung = el('span', { klasse: 'ei-balken-fuellung' });
+  const balken = el('div', {
+    klasse: 'ei-balken', role: 'progressbar', 'aria-labelledby': titelId,
+    'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(erledigt),
+  }, [fuellung]);
+  const knopf = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden', text: TEXTE.ausblenden });
+  knopf.addEventListener('click', () => beimAusblenden(knopf));
+  const wurzel = el('div', { klasse: 'k-karte ei-karte' }, [
+    el('div', { klasse: 'ei-kopf' }, [
+      el('h2', { klasse: 'ei-titel', id: titelId, text: TEXTE.titel }),
+      el('span', { klasse: 'ei-zahl', text: TEXTE.zahl(erledigt, gesamt) }),
+      knopf,
+    ]),
+    balken,
+    el('ol', { klasse: 'ei-liste' }, stand.schritte.map(punkt)),
+  ]);
+  // Balken wächst nach dem Einfügen weich auf den neuen Wert (transform per CSS)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    fuellung.style.transform = `scaleX(${gesamt ? erledigt / gesamt : 0})`;
+  }));
+  return wurzel;
+}
+
+/**
+ * Zeigt die Karte "Einrichtung" im Container.
+ * @param {HTMLElement} container z. B. <section id="einrichtung" hidden>
+ * @param {object} [konto] Antwort von GET /api/konto/ich (für Rolle und Bestätigung)
+ * @returns {Promise<boolean>} true, wenn die Karte sichtbar ist
+ */
+export async function zeigeEinrichtung(container, konto = null) {
+  if (!container) return false;
+  // Steuerberater richten nichts ein; unbestätigte Konten sehen erst den Hinweis zur E-Mail
+  if (konto && (konto.company?.role === 'accountant' || konto.user?.emailVerified === false)) {
+    container.hidden = true;
+    return false;
+  }
+  ladeStil();
+  if (!warAus()) {
+    container.replaceChildren(skelett());
+    container.hidden = false;
+  }
+  let stand;
+  try {
+    stand = await api('GET', '/api/konto/einrichtung');
+  } catch {
+    container.hidden = true;
+    container.replaceChildren();
+    return false;
+  }
+  if (!stand || !Array.isArray(stand.schritte) || stand.fertig || stand.ausgeblendet) {
+    merkeAus(true);
+    container.hidden = true;
+    container.replaceChildren();
+    return false;
+  }
+  merkeAus(false);
+  const ausblenden = async (knopf) => {
+    knopf.disabled = true;
+    try {
+      await api('PUT', '/api/konto/einrichtung', { ausgeblendet: true });
+    } catch {
+      knopf.disabled = false;
+      return;
+    }
+    merkeAus(true);
+    const k = container.firstElementChild;
+    const weg = () => { container.hidden = true; container.replaceChildren(); };
+    if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) { weg(); return; }
+    k.classList.add('ei-weg');
+    k.addEventListener('transitionend', weg, { once: true });
+    setTimeout(weg, 300);
+  };
+  container.replaceChildren(karte(stand, ausblenden));
+  container.hidden = false;
+  return true;
+}

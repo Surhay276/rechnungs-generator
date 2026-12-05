@@ -6,10 +6,10 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=29';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=29';
-import { state, invoice } from './store.js?v=29';
-import { kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo } from './start-logik.js?v=29';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=30';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=30';
+import { state, invoice } from './store.js?v=30';
+import { kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo } from './start-logik.js?v=30';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 const root = document.documentElement;
@@ -78,7 +78,7 @@ export function initStart(app) {
   // Optional: Einrichtungsschritte aus onboarding.js (anderer Teil der App). Fehlt das Modul, keine Karte.
   // Nur ein einziger Ladeversuch je Seitenaufruf; ein Fehler (z. B. 404) wird geschluckt.
   let onboardingModul;
-  const ladeOnboarding = () => (onboardingModul ??= import('./onboarding.js?v=29').catch(() => null));
+  const ladeOnboarding = () => (onboardingModul ??= import('./onboarding.js?v=30').catch(() => null));
   function renderSchritte() {
     const karte = $('#start-schritte');
     ladeOnboarding()
