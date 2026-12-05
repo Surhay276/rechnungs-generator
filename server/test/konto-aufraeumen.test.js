@@ -155,7 +155,7 @@ dbTest('Globale Grenze für Registrierungen: 429 rate_limited', async (t) => {
     emails.add(email);
     return app.inject({
       method: 'POST', url: '/api/konto/registrieren', remoteAddress: ip,
-      headers: { origin: ORIGIN }, payload: { email, passwort: 'sehr-geheimes-passwort' },
+      headers: { origin: ORIGIN }, payload: { email, passwort: 'sehr-geheimes-passwort', zustimmung: true },
     });
   };
   assert.equal((await reg('10.0.0.1')).statusCode, 201);
@@ -178,10 +178,11 @@ dbTest('Drosselung je E-Mail: dieselbe Adresse von vielen IPs', async (t) => {
   emails.add(email);
   const reg = (ip) => app.inject({
     method: 'POST', url: '/api/konto/registrieren', remoteAddress: ip,
-    headers: { origin: ORIGIN }, payload: { email, passwort: 'sehr-geheimes-passwort' },
+    headers: { origin: ORIGIN }, payload: { email, passwort: 'sehr-geheimes-passwort', zustimmung: true },
   });
   assert.equal((await reg('10.0.1.1')).statusCode, 201);
-  assert.equal((await reg('10.0.1.2')).statusCode, 201);
+  // Zweiter Versuch: Konto existiert schon (409), zählt aber für die Drosselung
+  assert.equal((await reg('10.0.1.2')).statusCode, 409);
   assert.equal((await reg('10.0.1.3')).statusCode, 429);
   await app.kontoMailsAbwarten();
 });

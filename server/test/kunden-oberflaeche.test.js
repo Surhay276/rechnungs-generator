@@ -43,7 +43,7 @@ test('kunden.html: Grundgerüst, Navigation, keine Inline-Skripte, -Handler oder
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.ok(HTML.includes('<title>Kunden · Saldwell</title>'));
-  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/\/konto\/js\/(?:thema|sprache)\.js/.test(m[1])) /* Thema: klassisches Skript vor den Stylesheets */;
   assert.equal(skripte.length, 3);
   assert.ok(skripte[0][1].includes('type="module" src="/konto/js/kunden.js"'));
   assert.ok(skripte[1][1].includes('type="module" src="/konto/js/firmenwahl.js"'));

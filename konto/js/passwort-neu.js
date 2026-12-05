@@ -1,15 +1,18 @@
 // Neues Passwort: Token aus #token=…, sofort aus der Adresse entfernen, dann neues Passwort setzen.
+// Mit Stärke-Anzeige und Feld „Neues Passwort wiederholen“.
 import { api } from './api.js';
 import {
-  beimAbsenden, allePasswortUmschalter, markiere, passwortHinweis, tokenAusHash, zeigeAnsicht,
+  beimAbsenden, allePasswortUmschalter, markiere, tokenAusHash, zeigeAnsicht, wiederholungBinden,
   PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
+import { bindeStaerke } from './passwort-staerke.js';
 
 const formAnsicht = document.getElementById('ansicht-formular');
 const fehlerAnsicht = document.getElementById('ansicht-fehler');
 const form = document.getElementById('formular');
 const meldung = document.getElementById('meldung');
 const passwort = document.getElementById('passwort');
+const passwort2 = document.getElementById('passwort2');
 
 const token = tokenAusHash();
 
@@ -17,16 +20,19 @@ if (!token) {
   zeigeAnsicht(formAnsicht, fehlerAnsicht);
 } else {
   allePasswortUmschalter();
-  passwortHinweis(passwort, document.getElementById('passwort-hinweis'));
+  bindeStaerke(passwort, document.getElementById('passwort-staerke'));
+  const gleich = wiederholungBinden(passwort, passwort2, document.getElementById('passwort2-hinweis'));
 
   beimAbsenden(form, meldung, {
     ladeText: 'Wird gespeichert …',
     pruefen() {
       const laenge = [...passwort.value].length;
       const ok = laenge >= PASSWORT_MIN && laenge <= PASSWORT_MAX;
+      const gleichOk = gleich();
       markiere(passwort, !ok);
       if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
       if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
+      if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
       return '';
     },
     async senden() {
@@ -38,6 +44,7 @@ if (!token) {
         throw e;
       }
       passwort.value = '';
+      passwort2.value = '';
       zeigeAnsicht(formAnsicht, document.getElementById('ansicht-erfolg'));
     },
   });

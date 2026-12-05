@@ -13,6 +13,7 @@
   <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
   <script src="/konto/js/thema.js"></script>
+  <script type="module" src="/konto/js/sprache.js"></script>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
   <link rel="stylesheet" href="/konto/css/bewegung.css">
@@ -52,7 +53,21 @@
               <span class="k-ikon-platz k-auge-zu" data-ikon="eye-off"></span>
             </button>
           </div>
-          <p class="k-feld-hinweis" id="passwort-hinweis" aria-live="polite">Mindestens 10 Zeichen.</p>
+          <div class="k-staerke" id="passwort-staerke" data-stufe="leer">
+            <div class="k-staerke-balken" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <p class="k-feld-hinweis k-staerke-wort" id="passwort-hinweis" aria-live="polite">Mindestens 10 Zeichen.</p>
+          </div>
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="passwort2">Neues Passwort wiederholen</label>
+          <div class="k-passwort">
+            <input class="k-eingabe" id="passwort2" name="passwort2" type="password" autocomplete="new-password" required maxlength="200" aria-describedby="passwort2-hinweis">
+            <button type="button" class="k-auge" data-passwort-fuer="passwort2" aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen">
+              <span class="k-ikon-platz k-auge-auf" data-ikon="eye"></span>
+              <span class="k-ikon-platz k-auge-zu" data-ikon="eye-off"></span>
+            </button>
+          </div>
+          <p class="k-feld-hinweis" id="passwort2-hinweis" aria-live="polite" hidden></p>
         </div>
         <button type="submit" class="k-knopf k-knopf--block">Passwort speichern</button>
       </form>

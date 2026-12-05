@@ -211,3 +211,163 @@ test('Erinnerungen: Rhythmus statt drei Zahlenfelder, kurzer Stand für die Rech
   assert.equal(E.kurzText(null, null), 'Mit Saldwell Plus');
   assert.match(H, /id="tab-erinnerungen"[^>]*data-schreibt/);
 });
+
+// ---------- Kontodaten: Reiter Konto, E-Mail und Passwort ändern, neue E-Mail bestätigen ----------
+const K = await import('../../konto/js/kontodaten-logik.js');
+const NEUE_SEITEN = ['email-aendern.html', 'passwort-aendern.html', 'email-bestaetigen.html'];
+const seite = (name) => readFileSync(join(KONTO, name), 'utf8');
+
+test('Reiter Konto: Persönliche Daten mit Name, E-Mail, Passwort, Sprache und Darstellung', () => {
+  const konto = H.slice(H.indexOf('id="bereich-konto"'), H.indexOf('id="umzug-karte"'));
+  assert.match(konto, /aria-labelledby="persoenlich-titel"/);
+  assert.match(konto, /<form class="e-zeile ek-zeile" id="form-name" novalidate>/);
+  assert.match(konto, /<label class="e-name" for="konto-name">Name<\/label>/);
+  assert.match(konto, /id="konto-name" type="text" autocomplete="name" maxlength="120"[^>]*aria-describedby="konto-name-fehler"/);
+  assert.match(konto, /type="submit"[^>]*id="konto-name-speichern" disabled>Speichern</);
+  assert.match(konto, /href="\/konto\/email-aendern\.html" aria-label="E-Mail ändern">Ändern</);
+  assert.match(konto, /href="\/konto\/passwort-aendern\.html" aria-label="Passwort ändern">Ändern</);
+  assert.match(konto, /id="email-ausstehend" hidden/);
+  assert.match(konto, /id="email-abbrechen">Abbrechen</);
+  // Sprache: drei Sprachen, jeweils in der eigenen Sprache benannt
+  assert.match(konto, /<label class="e-name" for="konto-sprache">Sprache<\/label>/);
+  const optionen = [...konto.matchAll(/<option value="([a-z]+)" lang="\1">([^<]+)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(optionen, K.SPRACHEN.map((s) => [s.code, s.name]));
+  assert.match(konto, /data-thema-knopf/);
+  // Ganze Seiten statt Pop-up
+  assert.doesNotMatch(konto, /<dialog/);
+});
+
+test('einstellungen.js: Konto über ich(), Profil per PUT, Abbrechen per DELETE, Sprache mit Rückfall', () => {
+  const q = js('einstellungen.js');
+  assert.match(q, /import \{ ich \} from '\.\/navigation\.js';/);
+  assert.doesNotMatch(q, /api\('GET', PFADE\.ich\)/, '/api/konto/ich nur über ich()');
+  assert.match(q, /api\('PUT', KONTO_PFADE\.profil, \{ name: nameAusEingabe\(feld\.value\) \}\)/);
+  assert.match(q, /api\('PUT', KONTO_PFADE\.profil, \{ locale \}\)/);
+  assert.match(q, /api\('DELETE', KONTO_PFADE\.email\)/);
+  assert.match(q, /import\('\.\/sprache\.js'\)/);
+  assert.match(q, /typeof m\.setzeSprache === 'function'/);
+  assert.match(q, /\.catch\(\(\) => \{/, 'fehlende sprache.js bricht nichts');
+  assert.match(q, /auswahl\.value = vorher;/, 'bei Fehler alte Sprache zurück');
+});
+
+test('Neue Seiten: Gerüst, CSP, Fuß, keine Inline-Skripte, Texte ohne Gedankenstriche', () => {
+  for (const name of NEUE_SEITEN) {
+    const h = seite(name);
+    assert.equal(h.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1], CSP, name);
+    assert.match(h, /<html lang="de">/, name);
+    assert.match(h, /name="robots" content="noindex"/, name);
+    assert.match(h, /<title>[^<]+ · Saldwell<\/title>/, name);
+    assert.doesNotMatch(h, /\son[a-z]+=/i, name);
+    assert.doesNotMatch(h, /\?v=/, `${name}: Versionen setzt der Server`);
+    assert.doesNotMatch(sichtbareTexte(h), /[–—]/, name);
+    for (const m of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) assert.equal(m[2].trim(), '', name);
+    for (const m of h.matchAll(/(?:href|src)="(\/konto\/(?:js|css)\/[^"]+)"/g)) assert.ok(existsSync(join(KONTO, m[1].slice(7))), `${name}: ${m[1]}`);
+    assert.match(h, /href="https:\/\/saldwell\.com\/impressum\.html"/, name);
+  }
+  // Ändern-Seiten mit Navigation, Skelett und Zurück-Pfeil; Bestätigen ohne Navigation wie bestaetigen.html
+  for (const name of ['email-aendern.html', 'passwort-aendern.html']) {
+    const h = seite(name);
+    assert.match(h, /<body class="k-seite k-seite--nav">/, name);
+    assert.match(h, /<\/header>\n {2}<nav class="k-nav" id="k-nav" aria-label="Bereiche"><\/nav>/, name);
+    assert.match(h, /href="\/konto\/css\/navigation\.css"/, name);
+    assert.match(h, /src="\/konto\/js\/navigation\.js"/, name);
+    assert.match(h, /class="k-seiten-skelett" id="laden"/, name);
+    assert.match(h, /id="inhalt" aria-busy="true"/, name);
+    assert.match(h, /class="ek-zurueck" id="zurueck" href="\/konto\/einstellungen\.html#konto" aria-label="Zurück zu den Einstellungen"/, name);
+    assert.match(h, /id="ansicht-formular" hidden/, name);
+  }
+  const b = seite('email-bestaetigen.html');
+  assert.match(b, /<body class="k-seite">/);
+  assert.doesNotMatch(b, /k-nav|navigation\.js/);
+  assert.match(b, /src="\/konto\/js\/email-bestaetigen\.js"/);
+});
+
+test('Neue Seiten: Elemente, die die Skripte brauchen', () => {
+  const paare = [['email-aendern.html', 'email-aendern.js'], ['passwort-aendern.html', 'passwort-aendern.js'], ['email-bestaetigen.html', 'email-bestaetigen.js']];
+  for (const [html, skript] of paare) {
+    const ids = new Set([...seite(html).matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+    for (const m of js(skript).matchAll(/\$\('([a-z0-9-]+)'\)/g)) assert.ok(ids.has(m[1]), `${skript}: #${m[1]} fehlt in ${html}`);
+    if (skript !== 'email-bestaetigen.js') {
+      for (const id of ['laden', 'inhalt', 'fehler', 'ansicht-formular', 'zurueck', 'abbrechen']) assert.ok(ids.has(id), `${html}: #${id}`);
+    }
+  }
+  // Jedes Eingabefeld mit Label und Fehlerzeile direkt darunter (Fehler am Feld)
+  for (const [html, felder] of [['email-aendern.html', ['email-neu', 'passwort']], ['passwort-aendern.html', ['aktuell', 'neu', 'wiederholen']]]) {
+    const h = seite(html);
+    for (const f of felder) {
+      assert.match(h, new RegExp(`<label class="k-label" for="${f}">`), `${html}: Label ${f}`);
+      assert.match(h, new RegExp(`id="${f}"[^>]*aria-describedby="[^"]*${f}-fehler`), `${html}: ${f} beschreibt Fehler`);
+      assert.match(h, new RegExp(`id="${f}-fehler" aria-live="polite"`), `${html}: Fehlerzeile ${f}`);
+    }
+  }
+  const p = seite('passwort-aendern.html');
+  assert.match(p, /id="aktuell"[^>]*autocomplete="current-password"/);
+  assert.match(p, /id="neu"[^>]*autocomplete="new-password"/);
+  assert.match(p, /id="wiederholen"[^>]*autocomplete="new-password"/);
+  assert.match(p, /class="k-staerke" id="neu-staerke" data-stufe="leer"/);
+  assert.match(seite('email-aendern.html'), /id="passwort"[^>]*autocomplete="current-password"/);
+});
+
+test('Neue Skripte: richtige Endpunkte, ich() statt eigener Abfrage, Token sofort aus der Adresse', () => {
+  const e = js('email-aendern.js');
+  assert.match(e, /api\('POST', KONTO_PFADE\.email, \{ email, passwort: felder\.passwort\.value \}\)/);
+  assert.match(e, /emailFehler\(err\)/);
+  const p = js('passwort-aendern.js');
+  assert.match(p, /import \{ bindeStaerke \} from '\.\/passwort-staerke\.js';/);
+  assert.match(p, /bindeStaerke\(felder\.neu, \$\('neu-staerke'\)/);
+  assert.match(p, /api\('POST', KONTO_PFADE\.passwort, \{ aktuell: felder\.aktuell\.value, neu: felder\.neu\.value \}\)/);
+  assert.match(p, /Passwort geändert\. Andere Geräte sind abgemeldet\./);
+  const s = js('kontodaten-seite.js');
+  assert.match(s, /import \{ ich \} from '\.\/navigation\.js';/);
+  assert.match(s, /sicheresZiel\(new URLSearchParams\(suche\)\.get\('zurueck'\)/);
+  const b = js('email-bestaetigen.js');
+  assert.match(b, /const token = tokenAusHash\(\);/);
+  assert.match(b, /api\('POST', KONTO_PFADE\.emailBestaetigen, \{ token \}\)/);
+  for (const name of ['email-aendern.js', 'passwort-aendern.js', 'email-bestaetigen.js', 'kontodaten-seite.js', 'kontodaten-logik.js']) {
+    const q = js(name);
+    assert.doesNotMatch(q, /'\/api\/konto\/ich'/, `${name}: /api/konto/ich nur über ich()`);
+    assert.doesNotMatch(q, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/, name);
+    for (const t of q.matchAll(/'([^'\n]*)'|`([^`]*)`/g)) assert.doesNotMatch(t[0], /[–—]/, `${name}: ${t[0]}`);
+  }
+  assert.equal(K.KONTO_PFADE.emailBestaetigen, '/api/konto/email-bestaetigen');
+  assert.equal(K.KONTO_PFADE.einstellungen, '/konto/einstellungen.html#konto');
+});
+
+test('Logik Kontodaten: Name, Sprache, Hinweis', () => {
+  assert.equal(K.nameAusEingabe('  Ada Lovelace '), 'Ada Lovelace');
+  assert.equal(K.nameAusEingabe('   '), null);
+  assert.equal(K.pruefeName('x'.repeat(120)), '');
+  assert.match(K.pruefeName('x'.repeat(121)), /120/);
+  assert.equal(K.nameGeaendert(' Ada ', 'Ada'), false);
+  assert.equal(K.nameGeaendert('', null), false);
+  assert.equal(K.nameGeaendert('Bob', 'Ada'), true);
+  assert.equal(K.nameGeaendert('', 'Ada'), true);
+  assert.equal(K.spracheVon('tr'), 'tr');
+  assert.equal(K.spracheVon('fr'), 'de');
+  assert.equal(K.spracheVon(undefined), 'de');
+  assert.equal(K.ausstehendText('neu@example.com'), 'Bestätigung an neu@example.com ausstehend');
+  assert.equal(K.ausstehendText(null), '');
+});
+
+test('Logik Kontodaten: Prüfung und Fehler am Feld', () => {
+  assert.deepEqual(K.pruefeEmailAenderung({ email: 'neu@example.com', passwort: 'x', aktuell: 'alt@example.com' }), []);
+  assert.deepEqual(K.pruefeEmailAenderung({ email: '', passwort: '' }).map((f) => f.feld), ['email', 'passwort']);
+  assert.match(K.pruefeEmailAenderung({ email: 'kaputt', passwort: 'x' })[0].text, /gültige/);
+  assert.match(K.pruefeEmailAenderung({ email: 'Alt@Example.com', passwort: 'x', aktuell: 'alt@example.com' })[0].text, /schon deine/);
+
+  assert.deepEqual(K.pruefePasswortAenderung({ aktuell: 'a', neu: 'langes-passwort-1', wiederholen: 'langes-passwort-1' }), []);
+  assert.deepEqual(K.pruefePasswortAenderung({ aktuell: '', neu: 'kurz', wiederholen: '' }).map((f) => f.feld), ['aktuell', 'neu']);
+  assert.deepEqual(K.pruefePasswortAenderung({ aktuell: 'a', neu: 'langes-passwort-1', wiederholen: 'anders' }).map((f) => f.feld), ['wiederholen']);
+  assert.deepEqual(K.pruefePasswortAenderung({ aktuell: 'gleich-gleich', neu: 'gleich-gleich', wiederholen: 'gleich-gleich' }).map((f) => f.feld), ['neu']);
+
+  assert.deepEqual(K.emailFehler({ code: 'wrong_password' }), { feld: 'passwort', text: 'Das Passwort stimmt nicht.' });
+  for (const code of ['email_taken', 'same_email', 'invalid_email']) assert.equal(K.emailFehler({ code }).feld, 'email', code);
+  assert.equal(K.emailFehler({ code: 'rate_limited' }).feld, null);
+  assert.equal(K.passwortFehler({ code: 'wrong_password' }).feld, 'aktuell');
+  assert.equal(K.passwortFehler({ code: 'weak_password' }).feld, 'neu');
+  assert.equal(K.passwortFehler({ code: 'same_password' }).feld, 'neu');
+  assert.equal(K.passwortFehler({ code: 'network' }).feld, null);
+  assert.match(K.bestaetigenFehlerText({ code: 'invalid_token' }), /ungültig/);
+  assert.match(K.bestaetigenFehlerText({ code: 'email_taken' }), /anderes Konto/);
+  assert.equal(K.bestaetigenFehlerText({ code: 'x' }), '');
+});

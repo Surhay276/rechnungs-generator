@@ -41,7 +41,7 @@ const json = (wert) => {
 /** Alle personenbezogenen Daten einer Person als JSON-Objekt (Art. 15, Art. 20 DSGVO). */
 export async function sammleDaten(db, userId, { jetzt = new Date() } = {}) {
   const [u] = await db.query(
-    'SELECT id, email, locale, email_verified_at, created_at, updated_at FROM users WHERE id = ? AND deleted_at IS NULL',
+    'SELECT id, email, name, pending_email, locale, email_verified_at, created_at, updated_at FROM users WHERE id = ? AND deleted_at IS NULL',
     [userId],
   );
   if (!u[0]) return null;
@@ -75,7 +75,7 @@ export async function sammleDaten(db, userId, { jetzt = new Date() } = {}) {
     hinweis: 'Das sind alle Daten, die Saldwell zu deinem Konto speichert (Art. 15 und Art. 20 DSGVO). '
       + 'Die archivierten Originale (PDF, XML) deiner Rechnungen lädst du im Archiv als ZIP herunter.',
     konto: {
-      id: u[0].id, email: u[0].email, sprache: u[0].locale,
+      id: u[0].id, email: u[0].email, name: u[0].name ?? null, emailAusstehend: u[0].pending_email ?? null, sprache: u[0].locale,
       emailBestaetigtAm: iso(u[0].email_verified_at), angelegtAm: iso(u[0].created_at), geaendertAm: iso(u[0].updated_at),
     },
     sitzungen: sitzungen.map((s) => ({
@@ -254,7 +254,7 @@ export async function kontoLoeschen(conn, userId, { jetzt = new Date() } = {}) {
     // Die Firma mit Archiv verweist noch auf die Person (companies.owner_user_id, RESTRICT).
     // Die Zeile bleibt ohne E-Mail und ohne nutzbares Passwort, die Anmeldung ist unmöglich.
     const zufall = await hashPasswort(neuerToken());
-    await conn.query('UPDATE users SET email = ?, password_hash = ?, deleted_at = ? WHERE id = ?',
+    await conn.query('UPDATE users SET email = ?, name = NULL, pending_email = NULL, password_hash = ?, deleted_at = ? WHERE id = ?',
       [geschlosseneEmail(userId), zufall, jetzt, userId]);
     await conn.query(
       'INSERT INTO audit_log (company_id, user_id, action, entity, entity_id, created_at, details) VALUES (?, ?, ?, ?, ?, ?, ?)',

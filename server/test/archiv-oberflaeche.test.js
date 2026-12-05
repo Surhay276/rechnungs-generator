@@ -42,7 +42,7 @@ test('archiv.html: Grundgerüst, kein Inline-Skript, keine Inline-Handler', () =
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Archiv · Saldwell<\/title>/);
-  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/\/konto\/js\/(?:thema|sprache)\.js/.test(m[1])) /* Thema: klassisches Skript vor den Stylesheets */;
   // Symbole, Seiten-Skript, Firmenwahl im Kopf (Phase G) und gemeinsame Navigation
   assert.equal(skripte.length, 4);
   assert.match(skripte[0][1], /\ssrc="\/konto\/js\/ikonen\.js"/);

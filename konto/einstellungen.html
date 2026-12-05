@@ -13,6 +13,7 @@
   <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
   <script src="/konto/js/thema.js"></script>
+  <script type="module" src="/konto/js/sprache.js"></script>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
   <link rel="stylesheet" href="/konto/css/bewegung.css">
@@ -399,22 +400,62 @@
       </section>
 
       <section class="e-bereich" id="bereich-konto" role="tabpanel" aria-labelledby="tab-konto" hidden>
-      <section class="k-karte e-gruppe" aria-labelledby="allgemein-titel">
-        <h2 class="k-nur-sr" id="allgemein-titel">Allgemein</h2>
-        <dl class="e-zeilen">
-          <div class="e-zeile">
-            <dt><span class="e-name">Anmeldung</span><span class="e-unter">Deine E-Mail-Adresse</span></dt>
-            <dd id="konto-email">…</dd>
+      <section class="k-karte e-gruppe" id="persoenlich" aria-labelledby="persoenlich-titel">
+        <div class="ek-kopf">
+          <h2 class="e-name" id="persoenlich-titel">Persönliche Daten</h2>
+          <p class="e-unter">Deine Anmeldung und wie wir dich ansprechen.</p>
+        </div>
+        <div class="e-zeilen">
+          <form class="e-zeile ek-zeile" id="form-name" novalidate>
+            <div><label class="e-name" for="konto-name">Name</label><span class="e-unter">Wie wir dich ansprechen</span></div>
+            <div class="e-aktion ek-name">
+              <span class="ek-status" id="name-status" aria-live="polite"></span>
+              <input class="k-eingabe" id="konto-name" type="text" autocomplete="name" maxlength="120" placeholder="Vor- und Nachname" aria-describedby="konto-name-fehler">
+              <button type="submit" class="k-knopf k-knopf--klein" id="konto-name-speichern" disabled>Speichern</button>
+            </div>
+            <p class="k-feld-hinweis ist-fehler ek-voll" id="konto-name-fehler" aria-live="polite"></p>
+          </form>
+          <div class="e-zeile ek-zeile">
+            <div>
+              <span class="e-name">E-Mail</span>
+              <span class="ek-wert" id="konto-email">…</span>
+              <p class="ek-ausstehend" id="email-ausstehend" hidden>
+                <span class="k-ikon-platz ek-ausstehend-ikon" data-ikon="clock"></span>
+                <span id="email-ausstehend-text"></span>
+                <button type="button" class="ek-textknopf" id="email-abbrechen">Abbrechen</button>
+              </p>
+            </div>
+            <div class="e-aktion"><a class="k-knopf k-knopf--zweit k-knopf--klein" id="email-aendern" href="/konto/email-aendern.html" aria-label="E-Mail ändern">Ändern</a></div>
+            <p class="k-feld-hinweis ist-fehler ek-voll" id="email-fehler" aria-live="polite"></p>
           </div>
-          <div class="e-zeile">
-            <dt><span class="e-name">Darstellung</span><span class="e-unter">Hell oder dunkel</span></dt>
-            <dd>
+          <div class="e-zeile ek-zeile">
+            <div>
+              <span class="e-name">Passwort</span>
+              <span class="ek-wert ek-punkte" aria-hidden="true">••••••••••</span>
+            </div>
+            <div class="e-aktion"><a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/passwort-aendern.html" aria-label="Passwort ändern">Ändern</a></div>
+          </div>
+          <div class="e-zeile ek-zeile">
+            <div><label class="e-name" for="konto-sprache">Sprache</label><span class="e-unter">Für das Konto und E-Mails an dich</span></div>
+            <div class="e-aktion">
+              <span class="ek-status" id="sprache-status" aria-live="polite"></span>
+              <select class="k-eingabe ek-auswahl" id="konto-sprache" aria-describedby="sprache-fehler">
+                <option value="de" lang="de">Deutsch</option>
+                <option value="en" lang="en">English</option>
+                <option value="tr" lang="tr">Türkçe</option>
+              </select>
+            </div>
+            <p class="k-feld-hinweis ist-fehler ek-voll" id="sprache-fehler" aria-live="polite"></p>
+          </div>
+          <div class="e-zeile ek-zeile">
+            <div><span class="e-name">Darstellung</span><span class="e-unter">Hell oder dunkel</span></div>
+            <div class="e-aktion">
               <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein e-thema" data-thema-knopf>
                 <span class="e-thema-dunkel">Dunkles Design einschalten</span><span class="e-thema-hell">Helles Design einschalten</span>
               </button>
-            </dd>
+            </div>
           </div>
-        </dl>
+        </div>
       </section>
 
       <details class="k-karte d-umzug" id="umzug-karte" data-schreibt hidden>

@@ -211,7 +211,7 @@ dbTest('Löschen ohne Archiv: alles weg, Cookie gelöscht, E-Mail wieder frei', 
   assert.equal((await p.get('/api/konto/ich')).statusCode, 401);
   assert.equal((await anmelden(p.email)).statusCode, 401);
   // Dieselbe Adresse kann sich neu registrieren
-  const neu = await app.inject({ method: 'POST', url: '/api/konto/registrieren', payload: { email: p.email, passwort: PW }, headers: { origin: ORIGIN } });
+  const neu = await app.inject({ method: 'POST', url: '/api/konto/registrieren', payload: { email: p.email, passwort: PW, zustimmung: true }, headers: { origin: ORIGIN } });
   assert.equal(neu.statusCode, 201);
   const [u] = await pool.query('SELECT id FROM users WHERE email = ?', [p.email]);
   assert.ok(u[0]);

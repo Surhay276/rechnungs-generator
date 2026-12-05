@@ -49,6 +49,15 @@ export async function unbestaetigteLoeschen(pool, { aelterAlsTage = 7, tokenTage
     'DELETE FROM email_tokens WHERE expires_at <= ? OR (used_at IS NOT NULL AND used_at <= ?) LIMIT ?',
     [grenzeToken, grenzeToken], limit);
 
+  // 4. Ausstehende E-Mail-Änderungen ohne gültigen Link vergessen (server/auth/kontodaten.js)
+  await pool.query(
+    `UPDATE users u SET u.pending_email = NULL
+      WHERE u.pending_email IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM email_tokens t
+                         WHERE t.user_id = u.id AND t.purpose = 'email_change' AND t.used_at IS NULL AND t.expires_at > ?)
+      LIMIT ?`,
+    [jetzt, STAPEL * MAX_STAPEL]);
+
   return zaehler;
 }
 

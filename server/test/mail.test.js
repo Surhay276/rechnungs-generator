@@ -38,6 +38,18 @@ test('Vorlagen: deutsche Texte in Du-Form ohne Gedankenstriche', () => {
   assert.equal(bereitsRegistriertMail({ locale: 'de', link: LINK }).subject, 'Du hast schon ein Saldwell-Konto');
 });
 
+test('Vorlagen: Bestätigungslink mit weiter-Ziel bleibt gültig, bereitsRegistriert führt zur Anmeldung', () => {
+  const mitZiel = `${LINK}&weiter=${encodeURIComponent('/konto/einrichtung.html?schritt=2')}`;
+  const b = bestaetigungsMail({ locale: 'de', link: mitZiel });
+  assert.ok(b.text.includes(mitZiel));
+  assert.ok(b.html.includes(`href="${escapeHtml(mitZiel)}"`));
+  const anmelden = 'https://test.saldwell.com/konto/anmelden.html';
+  const m = bereitsRegistriertMail({ locale: 'de', link: anmelden });
+  assert.ok(m.text.includes(anmelden));
+  assert.match(m.text, /Melde dich einfach an/);
+  assert.equal(m.html.includes('Zur Anmeldung'), true);
+});
+
 test('Vorlagen: Link mit Sonderzeichen wird im HTML escaped', () => {
   const boese = 'https://x.de/a?b=1&c="><script>alert(1)</script>';
   const m = resetMail({ locale: 'en', link: boese });

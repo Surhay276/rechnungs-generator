@@ -82,7 +82,7 @@ function dbTest(name, fn) {
 dbTest('Phase F von Anfang bis Ende', async () => {
   // Konto anlegen, bestätigen, anmelden
   const email = `plus-${randomUUID().slice(0, 8)}@example.test`;
-  const reg = await anfrage('POST', '/api/konto/registrieren', { email, passwort: 'ein sehr gutes Passwort 123', firma: 'Plus GmbH' });
+  const reg = await anfrage('POST', '/api/konto/registrieren', { email, passwort: 'ein sehr gutes Passwort 123', firma: 'Plus GmbH', zustimmung: true });
   assert.equal(reg.statusCode, 201, reg.body);
   const [[u]] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
   userId = u.id;

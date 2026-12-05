@@ -45,6 +45,15 @@ export const STANDARD_STUBS = {
     rechte: { schreiben: true, teamVerwalten: true, exportieren: true },
   },
   'POST /api/konto/abmelden': { ok: true },
+  // Kontodaten (Reiter Konto, E-Mail und Passwort ändern)
+  'PUT /api/konto/profil': {
+    user: { id: 'u1', email: 'test@example.com', emailVerified: true, name: 'Max Muster', emailAusstehend: null, locale: 'de' },
+    company: { id: 1, name: 'Muster GmbH', plan: 'free', role: 'owner' },
+  },
+  'POST /api/konto/email': { ok: true, emailAusstehend: 'neu@example.com' },
+  'DELETE /api/konto/email': { ok: true },
+  'POST /api/konto/passwort': { ok: true },
+  'POST /api/konto/email-bestaetigen': { ok: true, email: 'neu@example.com' },
   'GET /api/nutzung': { plan: 'free', monat: tag(0).slice(0, 7), erstellt: 2, grenze: 3, verbleibend: 1 },
   'GET /api/konto/einrichtung': {
     schritte: [

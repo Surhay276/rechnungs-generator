@@ -589,3 +589,37 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
+
+/* Passwort-Stärke (Registrierung) */
+/* Stärke-Anzeige unter dem Passwort (konto/js/passwort-staerke.js setzt data-stufe = leer|0..4),
+   Hinweis „Konto gibt es schon“ am E-Mail-Feld, ruhige Erfolgszeile auf der Anmeldung. */
+.k-staerke { display: flex; flex-direction: column; gap: 6px; --k-staerke-farbe: var(--border-strong); }
+.k-staerke-balken { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.k-staerke-balken > span { height: 4px; border-radius: 2px; background: var(--surface-3); transition: background-color .2s var(--ease); }
+.k-staerke[data-stufe="0"] { --k-staerke-farbe: var(--error); }
+.k-staerke[data-stufe="1"] { --k-staerke-farbe: var(--error); }
+.k-staerke[data-stufe="2"] { --k-staerke-farbe: var(--warning-text); }
+.k-staerke[data-stufe="3"], .k-staerke[data-stufe="4"] { --k-staerke-farbe: var(--success-text); }
+.k-staerke[data-stufe="0"] .k-staerke-balken > span:nth-child(-n+1),
+.k-staerke[data-stufe="1"] .k-staerke-balken > span:nth-child(-n+1),
+.k-staerke[data-stufe="2"] .k-staerke-balken > span:nth-child(-n+2),
+.k-staerke[data-stufe="3"] .k-staerke-balken > span:nth-child(-n+3),
+.k-staerke[data-stufe="4"] .k-staerke-balken > span { background: var(--k-staerke-farbe); }
+.k-staerke[data-stufe="0"] .k-staerke-wort,
+.k-staerke[data-stufe="1"] .k-staerke-wort { color: var(--error-text); }
+.k-staerke[data-stufe="2"] .k-staerke-wort { color: var(--warning-text); }
+.k-staerke[data-stufe="3"] .k-staerke-wort,
+.k-staerke[data-stufe="4"] .k-staerke-wort { color: var(--success-text); }
+.k-staerke-wort { margin: 0; }
+
+.k-schon-konto { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; font-size: 14px; color: var(--text-2); }
+.k-schon-konto-text { margin: 0; }
+.k-schon-konto-aktionen { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.k-schon-konto-aktionen .k-link { font-size: 14px; }
+
+.k-bestaetigt { margin: 4px 0 0; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--success-text); }
+.k-bestaetigt .k-ikon-platz { width: 16px; height: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-staerke-balken > span { transition: none; }
+}

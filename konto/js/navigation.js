@@ -81,7 +81,8 @@ let ichVersprechen = null;
 
 /** GET /api/konto/ich, nur einmal pro Seite. Fehler werden weitergereicht (nächster Aufruf versucht es erneut). */
 export function ich() {
-  ichVersprechen ??= ladeIchMitCache().catch((err) => {
+  // 'saldwell:ich': sprache.js gleicht damit die Sprache mit user.locale ab (ohne eigene Anfrage)
+  ichVersprechen ??= ladeIchMitCache().then((d) => { dispatchEvent(new CustomEvent('saldwell:ich', { detail: d })); return d; }).catch((err) => {
     ichVersprechen = null;
     throw err;
   });
