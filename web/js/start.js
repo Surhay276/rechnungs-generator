@@ -6,13 +6,14 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=43';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=43';
-import { state, invoice, persist } from './store.js?v=43';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=44';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=44';
+import { state, invoice, persist } from './store.js?v=44';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
-} from './start-logik.js?v=43';
-import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=43';
+} from './start-logik.js?v=44';
+import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=44';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=44';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -83,25 +84,63 @@ export function initStart(app) {
       zeile.replaceChildren();
       zeile.hidden = true;
     }
+    // Ruhige Zeile im Kopf von „Letzte Rechnungen“: nur für Gäste, angemeldet sichert die Cloud-Brücke
+    $('#start-lokal').hidden = !gast;
     // Begrüßung und Einrichtung hängen ebenfalls davon ab, ob ein Konto angemeldet ist
     $('#start-satz').textContent = statusSatz(kennzahlen(state.store.invoices, todayIso(), state.store.settings), istLeer(state.store.invoices), !gast);
     renderSchritte();
   }
 
 
-  // Einrichtungsschritte aus onboarding.js. Synchron (das Modul lädt app.js ohnehin), damit die Karte
-  // schon beim ersten Zeichnen steht und nichts darunter nach unten springt.
+  // Einrichtungsschritte aus onboarding.js. Synchron (das Modul lädt app.js ohnehin), damit Startkarte und
+  // Einrichtung schon beim ersten Zeichnen stehen und nichts darunter nach unten springt.
+  // Noch nichts angefangen: Startkarte mit drei Wegen (statt Nullen und Liste). Danach: kompakte Einrichtung
+  // neben „Letzte Rechnungen“, bis alles erledigt ist. Angemeldet: beides nicht (das Konto übernimmt).
   function renderSchritte() {
-    const karte = $('#start-schritte');
-    // Angemeldet: keine Gast-Einrichtung (Sicherung und Firmendaten laufen über das Konto)
+    const leer = istLeer(state.store.invoices);
     let schritte = null;
     if (!angemeldet()) { try { schritte = gastSchritte(state.store); } catch { schritte = null; } }
-    if (!Array.isArray(schritte) || !schritte.length) { karte.hidden = true; return; }
-    $('#start-schritte-liste').replaceChildren(...schritte.map((s) => el('li', { className: `start-schritt${s.erledigt ? ' is-erledigt' : ''}` },
-      el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }, s.erledigt ? icon('check') : ''),
-      el('span', { textContent: s.label }),
-      s.erledigt ? el('span', { className: 'start-sr', textContent: ' (erledigt)' }) : '')));
-    karte.hidden = false;
+    const gast = Array.isArray(schritte) && schritte.length > 0;
+    const erledigt = new Set(gast ? schritte.filter((s) => s.erledigt).map((s) => s.key) : []);
+
+    const los = $('#start-los');
+    los.hidden = !(gast && leer);
+    for (const kachel of los.querySelectorAll('[data-los]')) {
+      const fertig = erledigt.has(kachel.dataset.los);
+      kachel.classList.toggle('is-erledigt', fertig);
+      kachel.querySelector('.start-los-sr').textContent = fertig ? ' (erledigt)' : '';
+    }
+
+    const karte = $('#start-schritte');
+    const offen = gast ? schritte.filter((s) => !s.erledigt) : [];
+    karte.hidden = leer || !offen.length;
+    $('#start-raster').classList.toggle('mit-einrichtung', !karte.hidden);
+    if (karte.hidden) return;
+    const fertig = schritte.length - offen.length;
+    $('#start-fortschritt-text').textContent = `${fertig}/${schritte.length}`;
+    $('#start-fortschritt').setAttribute('aria-label', `${fertig} von ${schritte.length} erledigt`);
+    $('#start-fortschritt-wert').setAttribute('stroke-dasharray', `${Math.round((fertig / schritte.length) * 100)} 100`);
+    $('#start-schritte-liste').replaceChildren(...offen.map((s) => el('li', {},
+      el('button', { type: 'button', className: 'start-schritt', onclick: () => schrittStarten(s.key) },
+        el('span', { className: 'start-schritt-haken', ariaHidden: 'true' }),
+        el('span', { className: 'start-schritt-text', textContent: s.label }),
+        icon('right')))));
+    const zeile = $('#start-schritte-erledigt');
+    zeile.replaceChildren(icon('check'), el('span', { textContent: `${fertig} erledigt` }));
+    zeile.hidden = fertig === 0;
+  }
+
+  /** Firmendaten: Einstellungen beim ersten fehlenden Pflichtfeld öffnen (wie der Hinweis im Editor). */
+  const firmaOeffnen = () => app.openSettings(fehlendeMindestangaben(state.store.settings)[0]?.field ?? 'company.name');
+  const neueRechnung = () => { zeigeEditor(); $('#new-invoice').click(); };
+  /** Sicherung herunterladen wie in den Einstellungen (setzt „Letzte Sicherung“, Toast, Einrichtung frisch über #backup-status). */
+  const sichern = () => $('#backup-export').click();
+
+  function schrittStarten(key) {
+    if (key === 'firma') firmaOeffnen();
+    else if (key === 'sicherung') sichern();
+    else if (key === 'rechnung' && !$('#start-weiter').hidden) zeigeEditor();
+    else neueRechnung();
   }
 
   function render() {
@@ -137,9 +176,8 @@ export function initStart(app) {
         el('span', { className: `start-pill start-pill--${z.status}`, textContent: z.statusText })))));
     $('#start-leer').hidden = zeilen.length > 0;
     $('#start-alle').hidden = zeilen.length === 0;
-    // Noch nichts angefangen: keine Nullen und keine leere Liste, nur die Hauptaktion und die Einrichtung
+    // Noch nichts angefangen: keine Nullen, stattdessen die Startkarte (renderSchritte)
     $('#start-kacheln').hidden = leer;
-    $('#start-letzte').hidden = zeilen.length === 0;
 
     renderHinweis();
     renderSchritte();
@@ -177,9 +215,15 @@ export function initStart(app) {
     fokus($('#doc-title'));
   }
 
-  $('#start-neu').addEventListener('click', () => {
-    zeigeEditor();
-    $('#new-invoice').click(); // wie im Archiv: nimmt einen leeren Entwurf oder legt eine neue Rechnung an, Fokus auf den Kunden
+  // wie im Archiv: nimmt einen leeren Entwurf oder legt eine neue Rechnung an, Fokus auf den Kunden
+  $('#start-neu').addEventListener('click', neueRechnung);
+  $('#start-sichern').addEventListener('click', sichern);
+  // Startkarte: drei Wege für den ersten Besuch
+  $('#start-los').addEventListener('click', (e) => {
+    const weg = e.target.closest('[data-los]')?.dataset.los;
+    if (weg === 'firma') firmaOeffnen();
+    else if (weg === 'rechnung') neueRechnung();
+    else if (weg === 'sicherung') $('#backup-input').click(); // Dateiauswahl wie „Sicherung einspielen“ in den Einstellungen
   });
   $('#start-weiter').addEventListener('click', () => zeigeEditor());
   $('#start-alle').addEventListener('click', () => { app.renderArchive(); app.openDrawer(archiv); });
@@ -201,6 +245,10 @@ export function initStart(app) {
   });
   // Einstellungen (z. B. Sicherung eingespielt, Beispiel geladen): Zahlen frisch berechnen
   $('#settings').addEventListener('close', () => { if (root.classList.contains('view-start')) render(); });
+  // Sicherung heruntergeladen oder eingespielt (auch direkt von der Startseite aus, ohne die Einstellungen):
+  // settings-panel.js schreibt dann „Letzte Sicherung“ neu. Daran erkennt die Startseite den neuen Stand.
+  new MutationObserver(() => { if (root.classList.contains('view-start') && !$('#settings').open) render(); })
+    .observe($('#backup-status'), { childList: true, characterData: true, subtree: true });
 
   // Die Cloud-Brücke zeigt ihr Abzeichen erst nach dem Laden: ein paar Sekunden darauf achten
   if (mitServer()) {

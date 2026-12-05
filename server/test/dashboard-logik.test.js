@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz, zeilenStatus, zeilenZiel,
-  naechsteSchritte, backupTexte, datumText, ohneSchritteText,
+  naechsteSchritte, backupTexte, datumText, ohneSchritteText, leereSchritte,
 } from '../../konto/js/dashboard-logik.js';
 
 const nb = (s) => s.replace(/ /g, ' ');
@@ -73,6 +73,21 @@ test('Nächste Schritte: höchstens drei, Dringendes zuerst, Steuerberater ohne 
   assert.equal(naechsteSchritte({ schritte: {}, backup: { plan: 'free', erstellt: 3, grenze: 3 } })[0].key, 'backup');
   assert.equal(naechsteSchritte(d, { emailBestaetigt: false })[0].key, 'email');
   assert.deepEqual(naechsteSchritte({ schritte: {} }), []);
+  // Eine kurze Zeile je Hinweis, das Verb steht rechts als Link
+  const ueber = naechsteSchritte(d)[0];
+  assert.equal(ueber.text, '1 Rechnung überfällig');
+  assert.equal(ueber.link, 'Erinnern');
+  assert.equal(naechsteSchritte(d)[1].link, 'Senden');
+});
+
+test('Leeres „Als Nächstes“: neu, erledigt, Steuerberatung, überfällig', () => {
+  assert.deepEqual(leereSchritte({ kennzahlen: {}, letzte: [] }), { titel: 'Noch nichts zu tun', text: 'Hier erscheint, was als Nächstes ansteht.', ton: 'fertig' });
+  assert.equal(leereSchritte({ kennzahlen: {}, letzte: [{}] }).titel, 'Alles erledigt');
+  assert.match(leereSchritte({ kennzahlen: {}, letzte: [{}] }).text, /nächste Rechnung/);
+  assert.equal(leereSchritte({ kennzahlen: {}, letzte: [{}] }, { nurLesen: true }).titel, 'Nichts ist überfällig');
+  const w = leereSchritte({ kennzahlen: { ueberfaellig: { anzahl: 2 } }, letzte: [{}] });
+  assert.equal(w.ton, 'warnung');
+  assert.equal(w.titel, '2 Rechnungen sind überfällig');
 });
 
 test('Ohne Schritte: nie "Alles erledigt", solange etwas überfällig ist', () => {
@@ -89,11 +104,14 @@ test('Backup: Grenzen, voller Monat bleibt ruhig, Pro ohne Upgrade', () => {
   assert.equal(frei.kurz, '2 von 3 diesen Monat');
   assert.equal(frei.prozent, 67);
   assert.equal(frei.hinweis, 'Noch 1 frei bis 01.01.2027.');
+  assert.equal(frei.zahl, '2 von 3');
+  assert.equal(frei.zeile, 'Diesen Monat gesichert');
   assert.deepEqual(frei.upgrade, { name: 'Plus', grenze: 200 });
   const voll = backupTexte({ plan: 'free', erstellt: 5, grenze: 3 }, '2027-01-01');
   assert.equal(voll.voll, true);
   assert.equal(voll.genutzt, 3);
   assert.match(voll.hinweis, /bleiben erhalten/);
+  assert.equal(voll.zeile, 'Weiter ab 01.01.2027');
   const pro = backupTexte({ plan: 'pro', erstellt: 800, grenze: 800 });
   assert.equal(pro.upgrade, null);
   assert.match(pro.hinweis, /kontakt@saldwell\.com/);

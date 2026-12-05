@@ -115,10 +115,10 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
     // Steuerberatung darf nicht erinnern: nur lesend ansehen
     liste.push(nurLesen
       ? { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} ${s.ueberfaellig === 1 ? 'ist' : 'sind'} überfällig`, link: 'Überfällige ansehen', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: false }
-      : { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} überfällig: Erinnerung senden`, link: 'Ansehen', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: true });
+      : { key: 'ueberfaellig', text: `${rechnungenText(s.ueberfaellig)} überfällig`, link: 'Erinnern', href: '/konto/rechnungen.html?filter=ueberfaellig', schreibt: true });
   }
   if (s.ungesendet > 0) {
-    liste.push({ key: 'ungesendet', text: `${rechnungenText(s.ungesendet)} noch nicht versendet`, link: 'Senden', href: '/konto/rechnungen.html?filter=offen', schreibt: true });
+    liste.push({ key: 'ungesendet', text: `${rechnungenText(s.ungesendet)} nicht versendet`, link: 'Senden', href: '/konto/rechnungen.html?filter=offen', schreibt: true });
   }
   if (s.entwuerfe > 0) {
     liste.push({ key: 'entwuerfe', text: `${zahl(s.entwuerfe)} ${s.entwuerfe === 1 ? 'Entwurf' : 'Entwürfe'} offen`, link: 'Weiter', href: '/', schreibt: true });
@@ -129,7 +129,7 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
   const grenze = Number(b.grenze) || 0;
   // Kein Tarif-Hinweis für die Steuerberatung (sie bucht keinen Tarif)
   if (!nurLesen && grenze && Number(b.erstellt) >= grenze && NAECHSTER[b.plan]) {
-    liste.push({ key: 'backup', text: 'Cloud-Backup für diesen Monat voll', link: 'Mehr Platz', href: 'https://saldwell.de/preise/', schreibt: false });
+    liste.push({ key: 'backup', text: 'Cloud-Backup diesen Monat voll', link: 'Mehr Platz', href: 'https://saldwell.de/preise/', schreibt: false });
   }
   return liste.filter((x) => !(nurLesen && x.schreibt)).slice(0, 3);
 }
@@ -145,9 +145,23 @@ export function ohneSchritteText(d, { nurLesen = false } = {}) {
 }
 
 /**
+ * Leerer Zustand von „Als Nächstes“: Titel und eine Nebenzeile (Häkchen statt Kasten).
+ * Neu (noch keine Rechnung): kein „Alles erledigt“, es gab ja noch nichts zu tun.
+ * Rückgabe: { titel, text, ton } mit ton 'fertig' (Häkchen) oder 'warnung' (etwas ist überfällig).
+ */
+export function leereSchritte(d, { nurLesen = false } = {}) {
+  const ueber = Number(d?.kennzahlen?.ueberfaellig?.anzahl) || Number(d?.schritte?.ueberfaellig) || 0;
+  if (ueber) return { titel: ohneSchritteText(d, { nurLesen }).replace(/\.$/, ''), text: '', ton: 'warnung' };
+  if (nurLesen) return { titel: 'Nichts ist überfällig', text: '', ton: 'fertig' };
+  const neu = !(Array.isArray(d?.letzte) && d.letzte.length);
+  if (neu) return { titel: 'Noch nichts zu tun', text: 'Hier erscheint, was als Nächstes ansteht.', ton: 'fertig' };
+  return { titel: 'Alles erledigt', text: 'Schreib die nächste Rechnung, wenn es soweit ist.', ton: 'fertig' };
+}
+
+/**
  * Texte der Backup-Karte: kurz, ruhig, ohne Druck. Gespeicherte Rechnungen bleiben immer erhalten.
- * Rückgabe: { titel, kurz, hinweis, prozent, voll, genutzt, grenze, upgrade: {name,grenze}|null }
- * kurz ist der Text der Backup-Zeile auf der Übersicht (ohne „gesichert“, das sagt das Symbol).
+ * Rückgabe: { titel, kurz, zahl, zeile, hinweis, prozent, voll, genutzt, grenze, upgrade: {name,grenze}|null }
+ * zahl ist die große Zahl der Backup-Karte („2 von 3“), zeile die Nebenzeile darunter.
  */
 export function backupTexte(b, naechsterReset) {
   const plan = TARIFE[b?.plan] ? b.plan : 'free';
@@ -156,7 +170,9 @@ export function backupTexte(b, naechsterReset) {
   const genutzt = Math.min(erstellt, grenze);
   const voll = erstellt >= grenze;
   const reset = datumText(naechsterReset);
-  const kurz = `${zahl(erstellt)} von ${zahl(grenze)} diesen Monat`;
+  const zahlText = `${zahl(erstellt)} von ${zahl(grenze)}`;
+  const kurz = `${zahlText} diesen Monat`;
+  const zeile = voll ? (reset ? `Weiter ab ${reset}` : 'Diesen Monat voll') : 'Diesen Monat gesichert';
   const titel = `${zahl(erstellt)} von ${zahl(grenze)} diesen Monat gesichert`;
   let hinweis;
   if (voll) {
@@ -167,5 +183,5 @@ export function backupTexte(b, naechsterReset) {
   }
   const prozent = Math.round((genutzt * 100) / Math.max(grenze, 1));
   const n = TARIFE[NAECHSTER[plan]];
-  return { titel, kurz, hinweis, prozent, voll, genutzt, grenze, upgrade: n ? { name: n.name, grenze: n.grenze } : null };
+  return { titel, kurz, zahl: zahlText, zeile, hinweis, prozent, voll, genutzt, grenze, upgrade: n ? { name: n.name, grenze: n.grenze } : null };
 }
