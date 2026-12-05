@@ -232,6 +232,9 @@ dbTest('Checkout: Session mit allen Parametern, Gründerpreis an', async () => {
   assert.equal(s.cancel_url, `${ORIGIN}/konto/abo.html?status=abbruch`);
   assert.match(s['custom_text[submit][message]'], /3,99 €/);
   assert.equal(s['payment_method_types[0]'], undefined); // Zahlungsarten aus dem Dashboard
+  assert.equal(s['managed_payments[enabled]'], 'false'); // Saldwell bleibt Verkäufer
+  assert.equal(s['adaptive_pricing[enabled]'], 'false'); // immer Euro
+  assert.equal(s.submit_type, undefined); // 'pay' lehnt Stripe im Abo-Modus ab
 
   // Preise werden je Prozess nur einmal geholt; vorhandener Kunde wird wiederverwendet
   await pool.query('INSERT INTO subscriptions (user_id, stripe_customer_id, status) VALUES (?, ?, ?)', [p.userId, `cus_alt_${p.userId}`, 'canceled']);
