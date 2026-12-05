@@ -49,3 +49,22 @@ test('pruefeLaufend: Tippen prüft erst nach einer Meldung oder einem Haken', ()
   assert.equal(geprueft, 2);
   delete globalThis.document;
 });
+
+test('pruefeLaufend: Verlassen per Klick prüft erst nach dem Loslassen (Knopf springt nicht weg)', async () => {
+  const f = feld('');
+  const doc = {};
+  globalThis.document = Object.assign(globalThis.document, {
+    addEventListener: (art, fn) => { doc[art] = fn; },
+  });
+  let verlassen = 0;
+  pruefeLaufend(f.input, { beimVerlassen: () => { verlassen += 1; }, pruefen: () => {} });
+  doc.pointerdown();
+  f.hoerer.blur();
+  assert.equal(verlassen, 0, 'während der Taste gedrückt ist, noch nicht');
+  doc.pointerup();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(verlassen, 1);
+  f.hoerer.blur();
+  assert.equal(verlassen, 2, 'per Tastatur sofort');
+  delete globalThis.document;
+});
