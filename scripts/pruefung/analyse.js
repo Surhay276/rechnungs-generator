@@ -259,6 +259,7 @@ window.__pruefung = function pruefung(opt) {
     }
     return { w: x1 - x0, h: y1 - y0 };
   };
+  const maus = innerWidth > 640 && matchMedia('(pointer: fine)').matches; // wie konto.css: Touch oder schmal 44 px, sonst Mausgrößen
   for (const el of interaktive) {
     if (imPapier(el) || srOnly(el)) continue; // visuell versteckte Eingaben (z. B. Datei-Upload hinter Label)
     if (el.matches('input[type=checkbox], input[type=radio]') && el.closest('label')) continue;
@@ -271,8 +272,11 @@ window.__pruefung = function pruefung(opt) {
     if (fliesstext(el)) continue;
     const r = el.getBoundingClientRect();
     const { w, h } = pseudoErweiterung(el, r);
-    if (w < 44 || h < 44) {
-      fund('trefferflaeche', (w < 24 || h < 24) ? 'P2' : 'P3', el, `Trefferfläche ${Math.round(w)}x${Math.round(h)}px (Ziel 44x44, WCAG 2.2 Minimum 24x24).`, { masse: [Math.round(w), Math.round(h)] });
+    // Ziel: Touch und schmale Fenster 44 px. Ab 1024 px mit Maus sind Knöpfe absichtlich kleiner (40 px, klein 36 px),
+    // Textlinks mindestens 24 px (WCAG 2.5.8); dort gilt erst darunter ein P3 und unter 24 px P2.
+    const ziel = maus ? (el.matches('button, [role=button], .btn, .icon-btn, input') ? 36 : 24) : 44;
+    if (w < ziel || h < ziel) {
+      fund('trefferflaeche', (w < 24 || h < 24) ? 'P2' : 'P3', el, `Trefferfläche ${Math.round(w)}x${Math.round(h)}px (Ziel ${ziel}x${ziel}, WCAG 2.2 Minimum 24x24).`, { masse: [Math.round(w), Math.round(h)] });
     }
   }
 
@@ -335,6 +339,18 @@ window.__pruefung = function pruefung(opt) {
     if (!name(el)) fund('knopf-ohne-name', 'P2', el, 'Knopf oder Link ohne zugänglichen Namen (kein Text, kein aria-label).');
   }
 
+  // ---------- 8b Sichtbarer Text im Namen (WCAG 2.5.3 Label in Name) ----------
+  // aria-label ersetzt den sichtbaren Text: jede sichtbare Zeile muss im Namen vorkommen (Sprachsteuerung).
+  const norm = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  for (const el of interaktive) {
+    if (!el.matches('a[href], button, [role=button], [role=tab], [role=link]')) continue;
+    const al = el.getAttribute('aria-label');
+    if (!al || !al.trim()) continue;
+    // jede sichtbare Zeile (z. B. Kunde, Nummer, Betrag in einer Listenzeile) muss im Namen stehen
+    const zeile = (el.innerText ?? '').split('\n').map((z) => z.trim()).filter(Boolean).slice(0, 5).find((z) => !norm(al).includes(norm(z).slice(0, 40)));
+    if (zeile) fund('name-ohne-text', 'P2', el, `aria-label „${al.trim().slice(0, 60)}“ enthält den sichtbaren Text „${zeile.slice(0, 40)}“ nicht (WCAG 2.5.3).`);
+  }
+
   // ---------- 9 Abgeschnittener Text ----------
   for (const el of textElemente) {
     if (srOnly(el) || el.matches('input, textarea, select')) continue;
@@ -345,7 +361,10 @@ window.__pruefung = function pruefung(opt) {
       const breit = el.scrollWidth > el.clientWidth + 1;
       const hoch = el.scrollHeight > el.clientHeight + 2 && (clampt || cs.overflowY !== 'visible');
       if (breit || hoch) {
-        fund('text-abgeschnitten', imPapier(el) ? 'P3' : 'P2', el, `Text abgeschnitten (${cs.textOverflow === 'ellipsis' ? 'Ellipse' : clampt ? 'line-clamp' : 'overflow hidden'}), sichtbar ${el.clientWidth}x${el.clientHeight} von ${el.scrollWidth}x${el.scrollHeight}px.`);
+        // Bewusst gekürzt, voller Text als title am Element oder Vorfahren (Maus-Tooltip): nur Feinschliff
+        const titel = el.closest('[title]')?.getAttribute('title') ?? '';
+        const mitTitel = !!titel && norm(titel).includes(norm(el.textContent ?? '').slice(0, 40));
+        fund('text-abgeschnitten', imPapier(el) || mitTitel ? 'P3' : 'P2', el, `Text abgeschnitten (${cs.textOverflow === 'ellipsis' ? 'Ellipse' : clampt ? 'line-clamp' : 'overflow hidden'}), sichtbar ${el.clientWidth}x${el.clientHeight} von ${el.scrollWidth}x${el.scrollHeight}px${mitTitel ? ', voller Text im title' : ''}.`);
       }
     }
   }

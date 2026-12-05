@@ -40,23 +40,51 @@ const ANALYSE = await readFile(join(HIER, 'analyse.js'), 'utf8');
 
 // ---------- Seiten ----------
 const klick = (sel) => async (p) => { await p.locator(sel).first().click({ timeout: 4000 }); };
+// Gratis-App startet seit dem Gast-Onboarding mit Startseite und Willkommen-Dialog (nur beim ersten Besuch).
+// Dialog schließen („Erst mal umsehen“), falls er erscheint; er öffnet sich erst nach dem Laden.
+const dialogZu = async (p) => {
+  const umsehen = p.locator('#wk-umsehen');
+  try { await umsehen.waitFor({ state: 'visible', timeout: 2500 }); } catch { return; }
+  // Angemeldet lädt die Cloud-Brücke die Seite einmal neu: dann ist der Dialog schon wieder weg
+  await umsehen.click({ timeout: 2000 }).catch(() => {});
+  await p.waitForLoadState('load').catch(() => {});
+  await p.locator('#willkommen').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+};
+// Von der Startseite in den Editor („Neue Rechnung“)
+const zumEditor = async (p) => {
+  await dialogZu(p);
+  const neu = p.locator('#start-neu');
+  if (await neu.isVisible()) await neu.click({ timeout: 4000 });
+  await p.locator('#inhalt .step-panel').first().waitFor({ state: 'visible', timeout: 4000 });
+};
 const schritt = (n) => async (p) => {
-  const s = p.locator(`.stepper .step[data-step="${n}"]`);
-  await s.click({ timeout: 4000 });
+  await zumEditor(p);
+  if (n === 1) return;
+  await p.locator(`.stepper .step[data-step="${n}"]`).click({ timeout: 4000 });
 };
 const vorschau = async (p) => {
+  await zumEditor(p);
   const tab = p.locator('.view-switch [data-view="preview"]');
   if (await tab.isVisible()) await tab.click({ timeout: 4000 });
 };
+const imEditorKlick = (sel) => async (p) => { await zumEditor(p); await klick(sel)(p); };
+const onboardingFirma = async (p) => {
+  await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 });
+  await p.locator('#wk-los').click({ timeout: 4000 });
+  await p.locator('#wk-form').waitFor({ state: 'visible', timeout: 3000 });
+};
 /** id, Pfad, Art (app|konto), Anmeldung nötig, Vorbereitung, erwartete Fehler (Regex über URL/Text) */
 const SEITEN = [
-  { id: 'app-schritt1', pfad: '/', art: 'app' },
+  { id: 'app-gast-onboarding', pfad: '/', art: 'app', vor: async (p) => { await p.locator('#wk-los').waitFor({ state: 'visible', timeout: 4000 }); } },
+  { id: 'app-gast-firma', pfad: '/', art: 'app', vor: onboardingFirma },
+  { id: 'app-start', pfad: '/', art: 'app', vor: dialogZu },
+  { id: 'app-schritt1', pfad: '/', art: 'app', vor: schritt(1) },
   { id: 'app-schritt2', pfad: '/', art: 'app', vor: schritt(2) },
   { id: 'app-schritt3', pfad: '/', art: 'app', vor: schritt(3) },
   { id: 'app-vorschau', pfad: '/', art: 'app', vor: vorschau },
-  { id: 'app-einstellungen', pfad: '/', art: 'app', vor: klick('#open-settings') },
-  { id: 'app-archiv', pfad: '/', art: 'app', vor: klick('#open-archive') },
-  { id: 'app-angemeldet', pfad: '/', art: 'app', auth: true },
+  { id: 'app-einstellungen', pfad: '/', art: 'app', vor: imEditorKlick('#open-settings') },
+  { id: 'app-archiv', pfad: '/', art: 'app', vor: imEditorKlick('#open-archive') },
+  { id: 'app-angemeldet', pfad: '/', art: 'app', auth: true, vor: dialogZu },
   { id: 'anmelden', pfad: '/konto/anmelden.html', art: 'konto' },
   { id: 'registrieren', pfad: '/konto/registrieren.html', art: 'konto' },
   { id: 'passwort-vergessen', pfad: '/konto/passwort-vergessen.html', art: 'konto' },
@@ -64,12 +92,15 @@ const SEITEN = [
   { id: 'bestaetigen', pfad: '/konto/bestaetigen.html#token=pruefung-ungueltig', art: 'konto', erwartet: /\/api\/konto\/bestaetigen/ },
   { id: 'einladung', pfad: (z) => `/konto/einladung.html#token=${z.einladungsToken ?? 'pruefung-ungueltig'}`, art: 'konto' },
   { id: 'konto-uebersicht', pfad: '/konto/', art: 'konto', auth: true },
+  { id: 'konto-willkommen', pfad: '/konto/willkommen.html', art: 'konto', auth: true },
   { id: 'konto-rechnungen', pfad: '/konto/rechnungen.html', art: 'konto', auth: true },
   { id: 'konto-angebote', pfad: '/konto/angebote.html', art: 'konto', auth: true },
+  { id: 'konto-kunden', pfad: '/konto/kunden.html', art: 'konto', auth: true },
   { id: 'konto-serien', pfad: '/konto/serien.html', art: 'konto', auth: true },
   { id: 'konto-archiv', pfad: '/konto/archiv.html', art: 'konto', auth: true },
   { id: 'konto-team', pfad: '/konto/team.html', art: 'konto', auth: true },
   { id: 'konto-export', pfad: '/konto/export.html', art: 'konto', auth: true },
+  { id: 'konto-einstellungen', pfad: '/konto/einstellungen.html', art: 'konto', auth: true },
 ];
 const seitenFilter = arg.seiten ? String(arg.seiten).split(',') : null;
 const seiten = SEITEN.filter((s) => !seitenFilter || seitenFilter.some((f) => s.id.includes(f)));
@@ -127,7 +158,7 @@ async function pruefe(browser, seite, breite, modus, { dpr = 1, markiere = null,
     deviceScaleFactor: dpr,
     colorScheme: modus === 'dunkel' ? 'dark' : 'light',
     locale: 'de-DE',
-    hasTouch: breite <= 400,
+    hasTouch: breite < 1024, // 717 ist das Fold 3 (Touch), erst ab 1024 Maus
     isMobile: false,
   });
   if (seite.auth) await context.addCookies(sitzungsCookies);
@@ -167,6 +198,8 @@ async function pruefe(browser, seite, breite, modus, { dpr = 1, markiere = null,
       await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
     }
     await page.waitForTimeout(900); // Micro-Animationen auslaufen lassen
+    // Kurze Meldungen (Toast, z. B. „RE-… angelegt“ nach „Neue Rechnung“) verschwinden von selbst: abwarten
+    await page.waitForFunction(() => { const t = document.getElementById('toast'); return !t || !t.classList.contains('show') && getComputedStyle(t).opacity === '0' || t.hidden; }, null, { timeout: 6000 }).catch(() => {});
     ergebnis.url = page.url().replace(BASIS, '');
     if (seite.auth && /anmelden/.test(ergebnis.url) && !/anmelden/.test(pfad)) {
       ergebnis.funde.push({ regel: 'bedienung', prio: 'P1', selektor: null, text: '', detail: 'Angemeldete Seite leitet zur Anmeldung um (Sitzung nicht erkannt).' });

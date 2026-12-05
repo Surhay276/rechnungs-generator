@@ -25,7 +25,7 @@ node scripts/pruefung/rundgang.mjs --basis http://127.0.0.1:3199 --aus /mnt/proj
 ```
 
 Ohne `--aus` schreibt der Rundgang nach `/mnt/project-files/saldwell/design-recht/pruefung/<zeitstempel>/`.
-Laufzeit mit 6 parallelen Seiten etwa 2 Minuten für 240 Ansichten (20 Seiten x 6 Breiten x 2 Modi).
+Laufzeit mit 6 parallelen Seiten etwa 3 Minuten für 312 Ansichten (26 Seiten x 6 Breiten x 2 Modi).
 
 Optionen:
 
@@ -59,11 +59,16 @@ benutzt (das Skript bricht dort ab).
 
 ## Seiten
 
-App: `app-schritt1`, `app-schritt2`, `app-schritt3`, `app-vorschau`, `app-einstellungen`, `app-archiv` (ohne
-Anmeldung, frischer Speicher) und `app-angemeldet` (mit Cloud-Brücke). Konto ohne Anmeldung: `anmelden`,
+App (ohne Anmeldung, frischer Speicher): `app-gast-onboarding` (Willkommen-Dialog beim ersten Besuch), `app-gast-firma`
+(zweiter Schritt „Firmendaten“), `app-start` (Startseite, Dialog mit „Erst mal umsehen“ geschlossen), dann über
+„Neue Rechnung“ in den Editor: `app-schritt1`, `app-schritt2`, `app-schritt3`, `app-vorschau`, `app-einstellungen`,
+`app-archiv`; dazu `app-angemeldet` (Startseite mit Cloud-Brücke). Vor der Prüfung wartet der Rundgang, bis kurze
+Meldungen (Toast „RE-… angelegt“) verschwunden sind. Konto ohne Anmeldung: `anmelden`,
 `registrieren`, `passwort-vergessen`, `passwort-neu`, `bestaetigen` (ungültiger Token), `einladung` (echter Token
-aus den Testdaten). Angemeldet: `konto-uebersicht`, `konto-rechnungen`, `konto-angebote`, `konto-serien`,
-`konto-archiv`, `konto-team`, `konto-export`.
+aus den Testdaten). Angemeldet: `konto-uebersicht`, `konto-willkommen`, `konto-rechnungen`, `konto-angebote`,
+`konto-kunden`, `konto-serien`, `konto-archiv`, `konto-team`, `konto-export`, `konto-einstellungen`.
+
+Breiten unter 1024 px laufen mit Touch (`hasTouch`, also `pointer: coarse`), 717 px ist das Fold 3. Ab 1024 px Maus.
 
 Dunkel heißt: `colorScheme: dark`, in App und Konto `localStorage['rechnungen:theme']='dark'` (das Konto folgt über `konto/js/thema.js` demselben Schlüssel), im Konto zusätzlich
 `<html data-theme="dark">`. Zusätzlich prüft ein Modus-Abgleich mit gleicher Einstellung App und Konto im selben
@@ -80,11 +85,12 @@ P1 sichtbar kaputt, P2 unschön oder inkonsistent, P3 Feinschliff.
 | `ausserhalb-viewport` | Element ragt teilweise links/rechts heraus (ohne kappenden Vorfahren); feste Elemente auch oben/unten | P1 (Text, Bedienelement, fest), sonst P2 |
 | `feste-elemente-ueberlappen` | zwei fixed/sticky-Elemente überlappen (bei offenem Dialog nur, was über dem Dialog liegt) | P1 |
 | `ueberdeckt` | Bedienelement an keiner Scrollposition klickbar (`elementFromPoint` am Mittelpunkt, Haupt-Scrollbereich in 100-px-Schritten, auch innere Scroller wie `#scroller`) | P1 |
-| `trefferflaeche` | Knöpfe, Links außerhalb Fließtext < 44x44 (Pseudo-Elemente mit negativem Inset zählen mit) | P2 unter 24px, sonst P3 |
+| `trefferflaeche` | Knöpfe, Links außerhalb Fließtext unter dem Ziel (Pseudo-Elemente mit negativem Inset zählen mit). Ziel auf Touch 44x44; mit Maus über 640 px wie `konto.css`: Knöpfe 36 (absichtlich 40, klein 36), Links 24 (WCAG 2.5.8) | P2 unter 24px, sonst P3 |
+| `name-ohne-text` | `aria-label` enthält nicht jede sichtbare Textzeile des Knopfs oder Links (WCAG 2.5.3 Label in Name) | P2 |
 | `kontrast` | Text unter 4.5:1 (groß 3:1), Hintergrund aus gemischten Ebenen, Deckkraft der Vorfahren | P1 unter 2, P2 unter 3, sonst P3; gedimmt oder im Rechnungspapier P3 |
 | `eingabe-ohne-label` | Eingabe ohne Label/aria-label/title (nur Platzhalter zählt nicht) | P2 |
 | `knopf-ohne-name` | Knopf oder Link ohne zugänglichen Namen | P2 |
-| `text-abgeschnitten` | Ellipse, line-clamp oder overflow hidden mit verstecktem Inhalt; Bedienelement vom Vorfahren gekappt | P2, gekappter Knopf P1 |
+| `text-abgeschnitten` | Ellipse, line-clamp oder overflow hidden mit verstecktem Inhalt; Bedienelement vom Vorfahren gekappt | P2 (P3, wenn der volle Text im `title` steht), gekappter Knopf P1 |
 | `text-ueberdeckt` | Text (am Anfang, in der Mitte, am Ende) wird beim Laden von einem anderen Element derselben Ebene verdeckt, z. B. „Saldwell“ unter der Firmenwahl | P1 |
 | `versatz` | Link/Knopf steht nicht auf einer Linie mit dem Text davor (z. B. „Noch kein Konto?“ „Konto anlegen“) | P2 |
 | `beschriftung-uneinheitlich` | gleichartige Knöpfe, teils mit, teils ohne sichtbare Beschriftung (z. B. Stepper) | P2 |
