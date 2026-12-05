@@ -27,7 +27,7 @@
 //   Bearbeiten      pencil            Löschen         trash             Mehr            more-horizontal
 //   Erfolg, fertig  check-circle (Haken allein: check)                  Info            info
 //   Warnung         alert-triangle    Fehler          alert (Kreis mit Ausrufezeichen)
-//   Upgrade, Plus   sparkles          Neu laden       rotate-cw
+//   Upgrade, Plus   sparkles          Neu laden       rotate-cw         Ansicht anpassen sliders-horizontal
 //
 // ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT).
 // All other copyright (c) for Lucide are held by Lucide Contributors 2022. Permission to use, copy, modify,
@@ -70,6 +70,7 @@ export const IKONEN = Object.freeze({
   eye: ['M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0', c(12, 12, 3)],
   search: [c(11, 11, 8), 'm21 21-4.3-4.3'],
   filter: ['M22 3H2l8 9.46V19l4 2v-8.54L22 3z'],
+  'sliders-horizontal': ['M21 4h-7', 'M10 4H3', 'M21 12h-9', 'M8 12H3', 'M21 20h-5', 'M12 20H3', 'M14 2v4', 'M8 10v4', 'M16 18v4'],
   mail: [r(2, 4, 20, 16, 2), 'm22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'],
   phone: ['M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z'],
   'more-horizontal': [c(12, 12, 1), c(19, 12, 1), c(5, 12, 1)],

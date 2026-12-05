@@ -1,6 +1,9 @@
 // Einrichtung nach der Registrierung (Konto-Onboarding):
 //   GET /api/konto/einrichtung  → { schritte: [{ key, erledigt, optional }], ausgeblendet, fertig }
 //   PUT /api/konto/einrichtung  Body { erledigt?: [keys], ausgeblendet?: bool, gestartet?: true, uebernahme?: 'ja'|'nein' }
+//   GET /api/konto/ansicht      → { aus: [bereiche], einrichtung: bool }  Ansicht der Übersicht (ansicht.js);
+//                                 einrichtung = die Karte gibt es für diese Person (Inhaber, noch nicht fertig)
+//   PUT /api/konto/ansicht      Body { aus: [bereiche] } → wie GET. 'einrichtung' setzt dasselbe Feld wie das X der Karte.
 // Beide nur angemeldet mit bestätigter E-Mail (requireKonto). CSRF prüft das Konto-Plugin für alle
 // schreibenden /api/-Anfragen. Der Stand gehört der Person (users.onboarding), die abgeleiteten
 // Schritte der aktiven Firma. Logik: schritte.js.
@@ -8,6 +11,7 @@ import { requireKonto } from '../auth/guard.js';
 import { anfragefehler } from '../lib/fehler.js';
 import { jsonLesen } from '../daten/repo.js';
 import { SCHLUESSEL, UEBERNAHME_WERTE, aendere, berechneSchritte } from './schritte.js';
+import { ANSICHT_BEREICHE, leseAus, setzeAus } from './ansicht.js';
 
 export const LIMIT_EINRICHTUNG = 1024;
 
@@ -25,6 +29,17 @@ const PUT_SCHEMA = {
   },
 };
 
+const ANSICHT_SCHEMA = {
+  body: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['aus'],
+    properties: {
+      aus: { type: 'array', maxItems: ANSICHT_BEREICHE.length, uniqueItems: true, items: { type: 'string', enum: [...ANSICHT_BEREICHE] } },
+    },
+  },
+};
+
 async function ladeStand(pool, userId, companyId) {
   const [[nutzer]] = await pool.query('SELECT onboarding FROM users WHERE id = ?', [userId]);
   const [[firma]] = await pool.query('SELECT settings FROM companies WHERE id = ?', [companyId]);
@@ -35,6 +50,32 @@ async function ladeStand(pool, userId, companyId) {
     hatErstellte: Boolean(erstellt),
     gespeichert: jsonLesen(nutzer?.onboarding ?? null),
   });
+}
+
+/** Ansicht der Übersicht für diese Person; die Einrichtung zählt nur für Inhaber, solange sie nicht fertig ist. */
+async function ladeAnsicht(pool, konto) {
+  const [[nutzer]] = await pool.query('SELECT onboarding FROM users WHERE id = ?', [konto.user.id]);
+  const aus = leseAus(jsonLesen(nutzer?.onboarding ?? null));
+  const inhaber = !konto.company?.role || konto.company.role === 'owner';
+  const einrichtung = inhaber && !(await ladeStand(pool, konto.user.id, konto.company.id)).fertig;
+  return { aus, einrichtung };
+}
+
+/** Liest users.onboarding gesperrt, ändert und schreibt zurück (eine Transaktion). */
+async function aendereGespeichert(pool, userId, aenderung) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const [[z]] = await conn.query('SELECT onboarding FROM users WHERE id = ? FOR UPDATE', [userId]);
+    const neu = aenderung(jsonLesen(z?.onboarding ?? null));
+    await conn.query('UPDATE users SET onboarding = ? WHERE id = ?', [JSON.stringify(neu), userId]);
+    await conn.commit();
+  } catch (err) {
+    try { await conn.rollback(); } catch { /* Verbindung ggf. weg */ }
+    throw err;
+  } finally {
+    conn.release();
+  }
 }
 
 /**
@@ -52,19 +93,17 @@ export async function einrichtungPlugin(app, { pool }) {
   }, async (request) => {
     if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
     const userId = request.konto.user.id;
-    const conn = await pool.getConnection();
-    try {
-      await conn.beginTransaction();
-      const [[z]] = await conn.query('SELECT onboarding FROM users WHERE id = ? FOR UPDATE', [userId]);
-      const neu = aendere(jsonLesen(z?.onboarding ?? null), request.body ?? {});
-      await conn.query('UPDATE users SET onboarding = ? WHERE id = ?', [JSON.stringify(neu), userId]);
-      await conn.commit();
-    } catch (err) {
-      try { await conn.rollback(); } catch { /* Verbindung ggf. weg */ }
-      throw err;
-    } finally {
-      conn.release();
-    }
+    await aendereGespeichert(pool, userId, (alt) => aendere(alt, request.body ?? {}));
     return ladeStand(pool, userId, request.konto.company.id);
+  });
+
+  app.get('/api/konto/ansicht', { preHandler: requireKonto }, async (request) => ladeAnsicht(pool, request.konto));
+
+  app.put('/api/konto/ansicht', {
+    preHandler: requireKonto, schema: ANSICHT_SCHEMA, attachValidation: true, bodyLimit: LIMIT_EINRICHTUNG,
+  }, async (request) => {
+    if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
+    await aendereGespeichert(pool, request.konto.user.id, (alt) => setzeAus(alt, request.body.aus));
+    return ladeAnsicht(pool, request.konto);
   });
 }

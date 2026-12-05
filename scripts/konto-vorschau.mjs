@@ -54,6 +54,8 @@ export const STANDARD_STUBS = {
   'DELETE /api/konto/email': { ok: true },
   'POST /api/konto/passwort': { ok: true },
   'POST /api/konto/email-bestaetigen': { ok: true, email: 'neu@example.com' },
+  // Ansicht der Übersicht („Anpassen“); PUT merkt sich den Stand bis zum Neustart (siehe unten)
+  'GET /api/konto/ansicht': { aus: [], einrichtung: true },
   'GET /api/nutzung': { plan: 'free', monat: tag(0).slice(0, 7), erstellt: 2, grenze: 3, verbleibend: 1 },
   'GET /api/konto/einrichtung': {
     schritte: [
@@ -151,8 +153,13 @@ export async function starteVorschau({ port = 4173, host = '127.0.0.1', stubs = 
     const url = new URL(req.url, 'http://x');
     const pfad = url.pathname;
     if (pfad.startsWith('/api/')) {
-      // Körper lesen und verwerfen
-      for await (const _ of req) { /* nichts */ }
+      // Körper lesen (nur PUT /api/konto/ansicht wertet ihn aus, damit die Schalter in der Vorschau halten)
+      let roh = '';
+      for await (const stueck of req) roh += stueck;
+      if (req.method === 'PUT' && pfad === '/api/konto/ansicht') {
+        try { alle['GET /api/konto/ansicht'] = { ...alle['GET /api/konto/ansicht'], aus: JSON.parse(roh).aus ?? [] }; } catch { /* egal */ }
+        alle['PUT /api/konto/ansicht'] = alle['GET /api/konto/ansicht'];
+      }
       const s = stubFuer(alle, req.method, pfad);
       let status = 200;
       let body = s;

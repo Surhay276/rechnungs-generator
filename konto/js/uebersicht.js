@@ -1,5 +1,6 @@
 // Konto-Übersicht (Dashboard), gleiche Bausteine wie die Gast-Startseite: Gruß mit Hauptaktion, drei Kennzahlen
-// mit rundem Symbol, darunter 2 : 1 „Als Nächstes“ und Einrichtung bzw. Cloud-Backup, letzte Rechnungen. Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
+// mit rundem Symbol, darunter 2 : 1 „Als Nächstes“ und Einrichtung bzw. Cloud-Backup, letzte Rechnungen.
+// Welche Bereiche zu sehen sind, stellt die Person unter „Anpassen“ ein (ansicht.js). Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
@@ -11,12 +12,12 @@ import {
 import { einblendenFolge, zaehleHoch } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } from './zustaende.js';
 import { zeigeEinrichtung } from './einrichtung-karte.js';
+import { starteAnsicht } from './ansicht.js';
 import { gastFirmaOffen, uebernimmGastFirma } from './gast-uebernahme.js';
 import { ikon } from './ikonen.js';
 import { ladeMitCache, hatCache, kontoGewechselt } from './zwischenspeicher.js';
 
 const $ = (id) => document.getElementById(id);
-const PREISE_URL = 'https://saldwell.de/preise/';
 const DASHBOARD = '/api/dashboard';
 
 function el(tag, eigenschaften = {}, kinder = []) {
@@ -140,7 +141,7 @@ function zeigeSchritte(d, optionen, ruhig = false) {
 }
 
 // ---------- Backup ----------
-function zeigeBackup(d, nurLesen, ruhig = false) {
+function zeigeBackup(d, ruhig = false) {
   const t = backupTexte(d.backup, d.naechsterReset);
   $('nutzung-text').textContent = t.zahl;
   $('nutzung-hinweis').textContent = t.zeile;
@@ -162,17 +163,8 @@ function zeigeBackup(d, nurLesen, ruhig = false) {
     requestAnimationFrame(() => { fuellung.style.width = `${t.prozent}%`; });
   }
 
-  // Kartenkopf wie bei allen Karten: rechts „Alle anzeigen“ (Archiv). Gibt es einen größeren Tarif
-  // (nie für Steuerberater), steht „Plan ansehen“ als kleiner Link in der Zeile unter dem Balken.
-  // Ist das Backup voll, steht der Hinweis schon unter „Als Nächstes“: höchstens ein Hinweis pro Bildschirm.
-  const zeile = $('nutzung-hinweis');
-  if (t.upgrade && !nurLesen && !t.voll) {
-    const plan = el('a', { klasse: 'k-link d-backup-plan', href: PREISE_URL, target: '_blank', rel: 'noopener', text: 'Plan ansehen' });
-    zeile.replaceChildren(el('span', { text: t.zeile }), plan);
-  }
-
-  // Kleine Anzeige unten in der Navigation (am Handy oben im Mehr-Blatt)
-  // Die Übersicht hat ihre eigene Backup-Karte, die Seitenleiste zeigt sie hier nicht doppelt
+  // Der Tarif-Hinweis steht wie auf allen Seiten nur in der Tarif-Karte der Navigation (upgrade-ui.js):
+  // höchstens ein Hinweis pro Bildschirm, hier also kein zweiter Link.
 }
 
 // ---------- Letzte Rechnungen ----------
@@ -227,7 +219,7 @@ function zeigeDashboard(d, ruhig = false) {
   $('d-satz').textContent = statusSatz(d, optionen);
   zeigeKennzahlen(d, ruhig);
   mitFokus($('schritte'), () => zeigeSchritte(d, optionen, ruhig));
-  zeigeBackup(d, optionen.nurLesen, ruhig);
+  zeigeBackup(d, ruhig);
   mitFokus($('rechnungen-liste'), () => zeigeLetzte(Array.isArray(d.letzte) ? d.letzte : [], ruhig));
 }
 
@@ -311,6 +303,7 @@ async function start() {
   // Steuerberater: Export ist der Hauptweg (schreibende Knöpfe blendet konto.css über data-schreibt aus)
   $('export-link').hidden = !nurLesen;
   optionen = { emailBestaetigt: Boolean(konto.user?.emailVerified), nurLesen };
+  starteAnsicht(konto);
   zeigeEinrichtungKarte(konto);
 
   if (!konto.user?.emailVerified) { zeigeUnbestaetigt(); $('inhalt').removeAttribute('aria-busy'); return; }
