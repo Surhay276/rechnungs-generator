@@ -13,10 +13,10 @@
  */
 import {
   fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, firmaAusEingaben,
-} from '../../shared/firma-minimum.js?v=38';
-import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=38';
-import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=38';
-import { isLocked } from '../../shared/lock.js?v=38';
+} from '../../shared/firma-minimum.js?v=39';
+import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=39';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=39';
+import { isLocked } from '../../shared/lock.js?v=39';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({
@@ -101,9 +101,17 @@ export function merkeErstenExport(storage = globalThis.localStorage, jetzt = new
 }
 
 /** true, wenn in diesem Browser schon ein Konto angemeldet war (Merker der Cloud-Brücke). */
-export function kontoBekannt(storage = globalThis.localStorage) {
+export function kontoBekannt(storage = globalThis.localStorage, doc = globalThis.document) {
+  if (sitzungAngekuendigt(doc)) return true;
   try { return storage?.getItem(CLOUD_KEY) != null; } catch { return false; }
 }
+
+/**
+ * Hat der Server beim Ausliefern ein Sitzungs-Cookie gesehen (server/konto-seiten.js)?
+ * Gilt schon beim ersten Zeichnen, bevor die Cloud-Brücke die Sitzung prüft (neues Gerät, leerer Browser).
+ */
+export const sitzungAngekuendigt = (doc = globalThis.document) =>
+  Boolean(doc?.querySelector?.('meta[name="saldwell-sitzung"]'));
 
 /**
  * Zweite Zeile der Erfolgskarte.

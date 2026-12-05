@@ -371,8 +371,8 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       await bezahlung.getByRole('button', { name: 'Später erledigen' }).click();
       await page.getByRole('heading', { name: 'Alles bereit.' }).waitFor();
     });
-    await schritt('„Zum Dashboard“ öffnet /konto/', async () => {
-      await page.locator('#schritt-fertig').getByRole('link', { name: 'Zum Dashboard' }).click();
+    await schritt('„Zur Übersicht“ öffnet /konto/', async () => {
+      await page.locator('#schritt-fertig').locator('#zum-dashboard').click();
       await page.waitForURL((u) => u.pathname === '/konto/' || u.pathname === '/konto/index.html');
     });
     await schritt('Dashboard zeigt die Karte „Einrichtung“, solange etwas offen ist', async () => {
@@ -407,6 +407,36 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       erwarte(new Set(kunden.map((k) => k.clientId)).size === kunden.length && new Set(kn).size === kn.length, `doppelte Kunden: ${kn.join(', ')}`);
       erwarte(kn.length === 2, `erwartet 2 Kunden, gefunden ${kn.length}: ${kn.join(', ')}`);
       return `${ids.length} Rechnungen, ${kn.length} Kunden`;
+    });
+    await schritt('Neues Gerät (nur Sitzung, leerer Browser): kein Gast-Willkommen, kein Gast-Hinweis', async () => {
+      const neu = await browser.newContext({ baseURL, locale: 'de-DE', viewport: { width: 390, height: 844 } });
+      try {
+        await neu.addCookies(await ctx.cookies());
+        const p2 = await neu.newPage();
+        // Zustand beim ersten Zeichnen festhalten, bevor die Cloud-Brücke /api/konto/ich kennt.
+        // In sessionStorage, weil die Brücke nach dem Laden aus der Cloud die Seite einmal neu lädt.
+        await p2.addInitScript(() => {
+          document.addEventListener('DOMContentLoaded', () => {
+            const w = document.getElementById('willkommen');
+            const h = document.getElementById('start-hinweis');
+            const merke = () => {
+              if (w?.open) sessionStorage.setItem('e2e:gast-willkommen', '1');
+              if (h && !h.hidden) sessionStorage.setItem('e2e:gast-hinweis', '1');
+            };
+            merke();
+            new MutationObserver(merke).observe(document.body, { attributes: true, subtree: true, childList: true });
+          });
+        });
+        await p2.goto('/');
+        await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
+        await pause(1500);
+        await p2.waitForSelector('#sw-konto:not(.sw-konto--anmelden)', { state: 'attached' });
+        const funde = await p2.evaluate(() => ({ w: Boolean(sessionStorage.getItem('e2e:gast-willkommen')), h: Boolean(sessionStorage.getItem('e2e:gast-hinweis')) }));
+        erwarte(!funde.w, 'Gast-Willkommen blitzt auf');
+        erwarte(!funde.h, '„Deine Rechnungen liegen nur in diesem Browser“ erscheint trotz Konto');
+      } finally {
+        await neu.close();
+      }
     });
   } finally {
     await ctx.close();

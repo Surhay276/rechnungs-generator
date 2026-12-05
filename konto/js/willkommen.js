@@ -127,7 +127,7 @@ async function holeAlteDatenZurueck() {
   $('zurueck-zeile').hidden = !ok;
   if (ok) $('zurueck-text').textContent = uebernahmeText(ergebnis);
   hinweis.textContent = ok ? (uebernahmeHinweis(ergebnis)?.text ?? '') : TEXTE.uebernahmeSpaeter;
-  // Der Knopf verschwindet: Fokus auf „Zum Dashboard“, das Ergebnis wird dabei mit vorgelesen
+  // Der Knopf verschwindet: Fokus auf „Zur Übersicht“, das Ergebnis wird dabei mit vorgelesen
   $('zum-dashboard').setAttribute('aria-describedby', ok ? 'zurueck-zeile zurueck-hinweis' : 'zurueck-hinweis');
   $('zum-dashboard').focus();
 }
