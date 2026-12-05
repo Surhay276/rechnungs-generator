@@ -408,9 +408,10 @@ test('Registrierung und neues Passwort: Wiederholen-Feld mit eigenem Auge und St
     assert.match(js, /from '\.\/passwort-staerke\.js'/, `${name}: Stärke-Modul`);
     assert.match(js, /bindeStaerke\(passwort, document\.getElementById\('passwort-staerke'\)/, `${name}: Anzeige verbunden`);
     assert.match(js, /wiederholungBinden\(passwort, passwort2,/, `${name}: Wiederholung geprüft`);
-    assert.match(js, /'Die Passwörter stimmen nicht überein\.'/, `${name}: Text beim Absenden`);
   }
   const formular = lies(join(KONTO, 'js', 'formular.js'));
+  // Der Text steht seit den Feldfehlern nach Untitled UI direkt unter dem Wiederholen-Feld (wiederholungBinden)
+  assert.match(formular, /TEXT_UNGLEICH = 'Die Passwörter stimmen nicht überein\.'/, 'Text am Feld');
   assert.match(formular, /addEventListener\('blur'/, 'Prüfung nach dem Verlassen des Feldes');
   const css = lies(join(KONTO, 'css', 'konto.css'));
   assert.match(css, /\/\* Passwort-Stärke \(Registrierung\) \*\//);

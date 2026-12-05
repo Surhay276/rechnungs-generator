@@ -16,13 +16,13 @@ try {
 const ausAdresse = (new URLSearchParams(location.search).get('email') || '').trim();
 if (ausAdresse && siehtAusWieEmail(ausAdresse)) email.value = ausAdresse;
 
-email.addEventListener('input', () => markiere(email, false));
 
 beimAbsenden(form, meldung, {
   ladeText: 'Wird geschickt …',
+  felder: { invalid_email: email },
   pruefen() {
     const ok = siehtAusWieEmail(email.value.trim());
-    markiere(email, !ok);
+    markiere(email, !ok, 'Bitte gib eine gültige E-Mail-Adresse ein.');
     return ok ? '' : 'Bitte gib eine gültige E-Mail-Adresse ein.';
   },
   async senden() {

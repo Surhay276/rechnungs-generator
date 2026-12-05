@@ -9,6 +9,7 @@ import {
 } from './team-logik.js';
 
 import { einblendenFolge } from './bewegung.js';
+import { markiere } from './formular.js';
 import { ikon } from './ikonen.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch, zeigeToast } from './zustaende.js';
 const $ = (id) => document.getElementById(id);
@@ -228,7 +229,7 @@ function aktualisiereGrenzeImDialog() {
 
 $('einladen').addEventListener('click', () => {
   $('einladen-form').reset();
-  $('einladen-email').removeAttribute('aria-invalid');
+  markiere($('einladen-email'), false);
   $('einladen-plan').hidden = true;
   zeigeFehlerIn('einladen-fehler', '');
   // Ist für Mitarbeiter kein Platz mehr, aber für Steuerberater, gleich das Passende vorwählen
@@ -243,15 +244,15 @@ $('einladen').addEventListener('click', () => {
 for (const radio of document.querySelectorAll('input[name="einladen-rolle"]')) {
   radio.addEventListener('change', () => { aktualisiereGrenzeImDialog(); zeigeFehlerIn('einladen-fehler', ''); $('einladen-plan').hidden = true; });
 }
-$('einladen-email').addEventListener('input', () => { $('einladen-email').removeAttribute('aria-invalid'); zeigeFehlerIn('einladen-fehler', ''); });
+$('einladen-email').addEventListener('input', () => { markiere($('einladen-email'), false); zeigeFehlerIn('einladen-fehler', ''); });
 
 $('einladen-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('einladen-email').value.trim();
   const rolle = gewaehlteRolle('einladen-rolle');
   if (!siehtAusWieEmail(email)) {
-    $('einladen-email').setAttribute('aria-invalid', 'true');
-    zeigeFehlerIn('einladen-fehler', 'Bitte gib eine gültige E-Mail-Adresse ein.');
+    // Feldfehler direkt unter dem Feld (Untitled UI), der Kasten unten bleibt für alles andere
+    markiere($('einladen-email'), true, 'Bitte gib eine gültige E-Mail-Adresse ein.');
     $('einladen-email').focus();
     return;
   }
@@ -268,7 +269,10 @@ $('einladen-form').addEventListener('submit', async (e) => {
     const art = fehlerArt(err);
     if (art === 'abgemeldet') { zurAnmeldung(); return; }
     if (art === 'plan') zeigePlanIn('einladen', err);
-    else zeigeFehlerIn('einladen-fehler', fehlerText(err, { grenzen: zustand.team?.grenzen, rolle }));
+    else if (err?.code === 'invalid_email' || err?.code === 'already_member') {
+      markiere($('einladen-email'), true, fehlerText(err));
+      $('einladen-email').focus();
+    } else zeigeFehlerIn('einladen-fehler', fehlerText(err, { grenzen: zustand.team?.grenzen, rolle }));
   } finally {
     beschaeftigt(knopf, false);
   }

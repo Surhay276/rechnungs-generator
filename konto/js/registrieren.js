@@ -114,28 +114,25 @@ document.getElementById('erfolg-aendern').addEventListener('click', () => {
 const staerke = bindeStaerke(passwort, document.getElementById('passwort-staerke'), { email: () => email.value });
 const gleich = wiederholungBinden(passwort, passwort2, document.getElementById('passwort2-hinweis'));
 email.addEventListener('input', () => { markiere(email, false); versteckeVorhanden(); staerke(); });
-zustimmung.addEventListener('change', () => markiere(zustimmung, false));
-datenschutz.addEventListener('change', () => markiere(datenschutz, false));
 
 beimAbsenden(form, meldung, {
   ladeText: 'Konto wird angelegt …',
+  felder: { invalid_email: email, weak_password: passwort, common_password: passwort },
   pruefen() {
     const mail = email.value.trim();
     const laenge = [...passwort.value].length;
     const mailOk = siehtAusWieEmail(mail);
     const pwOk = laenge >= PASSWORT_MIN && laenge <= PASSWORT_MAX;
     const gleichOk = gleich();
-    markiere(email, !mailOk);
-    markiere(passwort, !pwOk);
-    markiere(zustimmung, !zustimmung.checked);
-    markiere(datenschutz, !datenschutz.checked);
-    if (!mailOk) return 'Bitte gib eine gültige E-Mail-Adresse ein.';
-    if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
-    if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
-    if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
-    if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
-    if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
-    if (!datenschutz.checked) return 'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.';
+    const zuBekannt = pwOk && passwortZuBekannt(passwort.value);
+    // Jeder Fehler steht an seinem Feld (Untitled UI), der Fokus geht aufs erste
+    markiere(email, !mailOk, 'Bitte gib eine gültige E-Mail-Adresse ein.');
+    markiere(passwort, !pwOk || zuBekannt, laenge > PASSWORT_MAX
+      ? `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`
+      : zuBekannt ? TEXT_ZU_BEKANNT : `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`);
+    markiere(zustimmung, !zustimmung.checked, 'Bitte akzeptiere die AGB.');
+    markiere(datenschutz, !datenschutz.checked, 'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.');
+    if (!mailOk || !pwOk || zuBekannt || !gleichOk || !zustimmung.checked || !datenschutz.checked) return 'Bitte prüf die markierten Felder.';
     return '';
   },
   async senden() {

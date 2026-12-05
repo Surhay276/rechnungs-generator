@@ -19,12 +19,12 @@ const token = tokenAusHash();
 
 // ---------- Neuen Link anfordern (Fehleransicht) ----------
 const email = document.getElementById('email');
-email.addEventListener('input', () => markiere(email, false));
 beimAbsenden(document.getElementById('formular-neu'), document.getElementById('meldung-neu'), {
   ladeText: 'Wird geschickt …',
+  felder: { invalid_email: email },
   pruefen() {
     const ok = siehtAusWieEmail(email.value.trim());
-    markiere(email, !ok);
+    markiere(email, !ok, 'Bitte gib eine gültige E-Mail-Adresse ein.');
     return ok ? '' : 'Bitte gib eine gültige E-Mail-Adresse ein.';
   },
   async senden() {
@@ -42,16 +42,17 @@ if (!token) {
 
   beimAbsenden(form, meldung, {
     ladeText: 'Wird gespeichert …',
+    felder: { weak_password: passwort, common_password: passwort },
     pruefen() {
       const laenge = [...passwort.value].length;
       const ok = laenge >= PASSWORT_MIN && laenge <= PASSWORT_MAX;
       const gleichOk = gleich();
-      markiere(passwort, !ok);
-      if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
-      if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
-      if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
-      if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
-      return '';
+      const zuBekannt = ok && passwortZuBekannt(passwort.value);
+      // Jeder Fehler steht an seinem Feld (Untitled UI), wiederholungBinden markiert passwort2 selbst
+      markiere(passwort, !ok || zuBekannt, laenge > PASSWORT_MAX
+        ? `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`
+        : zuBekannt ? TEXT_ZU_BEKANNT : `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`);
+      return !ok || zuBekannt || !gleichOk ? 'Bitte prüf die markierten Felder.' : '';
     },
     async senden() {
       try {

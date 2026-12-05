@@ -24,13 +24,16 @@ export function vertragFormular({ pruefen, pfad, zeilen }) {
   const form = $('formular');
   const meldung = $('meldung');
   let koerper = null;
-  for (const feld of form.querySelectorAll('input, textarea')) feld.addEventListener('input', () => markiere(feld, false));
   beimAbsenden(form, meldung, {
     ladeText: 'Wird gesendet …',
     pruefen() {
       const ergebnis = pruefen();
-      for (const feld of form.querySelectorAll('input[id], textarea[id]')) markiere(feld, Boolean(ergebnis.fehler?.[feld.id]));
-      if (ergebnis.fehler) return Object.values(ergebnis.fehler)[0];
+      // Jeder Fehler steht an seinem Feld (Untitled UI), der Kasten oben bleibt für Server-Fehler
+      for (const feld of form.querySelectorAll('input[id], textarea[id]')) {
+        const text = ergebnis.fehler?.[feld.id] ?? '';
+        markiere(feld, Boolean(text), text);
+      }
+      if (ergebnis.fehler) return 'Bitte prüf die markierten Felder.';
       koerper = ergebnis.koerper;
       return '';
     },

@@ -182,6 +182,7 @@
 /* Reiter Erinnerungen */
 .e-zahl { max-width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
 .e-eigen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.e-eigen:has(.k-feld-fehler:not(:empty, [hidden])) { align-items: start; } /* Fehlertext unter einem Feld verschiebt die Nachbarn nicht */
 .e-eigen[hidden] { display: none; }
 .e-eigen .e-zahl { max-width: none; }
 .e-mehr { display: flex; flex-direction: column; gap: 16px; }
