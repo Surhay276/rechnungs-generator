@@ -166,12 +166,14 @@ function richteUebernahmeEin() {
   $('uebernehmen').addEventListener('click', () => waehle('ja'));
   $('neu-starten').addEventListener('click', () => {
     $('wahl').hidden = true;
+    $('uebernahme-hinweis').hidden = true;
     $('neu-sicher').hidden = false;
     $('neu-ja').focus();
   });
   $('neu-abbrechen').addEventListener('click', () => {
     $('neu-sicher').hidden = true;
     $('wahl').hidden = false;
+    $('uebernahme-hinweis').hidden = false;
     $('neu-starten').focus();
   });
   $('neu-ja').addEventListener('click', () => waehle('nein'));
@@ -222,7 +224,8 @@ function richteFirmaEin() {
   const f = formFirma();
   f.addEventListener('input', (ev) => {
     if (ev.target.name in FELDER && ev.target.getAttribute('aria-invalid') === 'true') zustand.beruehrt.add(ev.target.name);
-    pruefeFirma();
+    // Alles passt wieder: alte Meldung "Bitte prüf …" weg
+    if (pruefeFirma() === 0) leereMeldung($('meldung-firma'));
   });
   f.addEventListener('focusout', (ev) => {
     if (!(ev.target.name in FELDER) || !ev.target.value.trim()) return;
