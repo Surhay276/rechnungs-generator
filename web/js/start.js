@@ -8,9 +8,9 @@
  */
 import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=34';
 import { $, el, icon, prefersReducedMotion } from './ui.js?v=34';
-import { state, invoice, newInvoice, nextNumber, persist } from './store.js?v=34';
+import { state, invoice, persist } from './store.js?v=34';
 import {
-  kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu, leererEntwurf,
+  kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
 } from './start-logik.js?v=34';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
@@ -46,7 +46,7 @@ const angemeldet = () => Boolean(document.querySelector('.sw-cloud:not(.sw-cloud
 const mitServer = () => Boolean(document.querySelector('script[src*="cloud-bruecke"]'));
 
 /**
- * @param app { open(id), openDrawer(dialog), renderArchive(), openSettings(feld?) }
+ * @param app { open(id), neueRechnung({ leise }), openDrawer(dialog), renderArchive(), openSettings(feld?) }
  */
 export function initStart(app) {
   const section = $('#start');
@@ -184,33 +184,9 @@ export function initStart(app) {
     fokus($('#doc-title'));
   }
 
-  /**
-   * Ein leerer offener Entwurf reicht als neue Rechnung: kein zweiter leerer Entwurf pro Klick.
-   * Stammt er von einem anderen Tag, bekommt er das heutige Datum und die dazu passende nächste Nummer.
-   * @returns {boolean} true, wenn der offene Entwurf weiterverwendet wird
-   */
-  function entwurfWeiterverwenden() {
-    const offen = invoice();
-    if (!leererEntwurf(offen)) return false;
-    const heute = todayIso();
-    if (offen.date !== heute) {
-      offen.date = heute;
-      offen.number = nextNumber({ ...state.store, invoices: state.store.invoices.filter((i) => i !== offen) }, heute);
-    }
-    offen.updatedAt = Date.now();
-    app.open(offen.id);
-    return true;
-  }
-  const kundenFeld = () => $('[data-field="customer.name"]');
-
   $('#start-neu').addEventListener('click', () => {
-    if (entwurfWeiterverwenden()) {
-      persist();
-      zeigeEditor(kundenFeld());
-      return;
-    }
     zeigeEditor();
-    $('#new-invoice').click(); // legt wie im Archiv eine neue Rechnung an und setzt den Fokus auf den Kunden
+    $('#new-invoice').click(); // wie im Archiv: nimmt einen leeren Entwurf oder legt eine neue Rechnung an, Fokus auf den Kunden
   });
   $('#start-weiter').addEventListener('click', () => zeigeEditor());
   $('#start-alle').addEventListener('click', () => { app.renderArchive(); app.openDrawer(archiv); });
@@ -247,12 +223,7 @@ export function initStart(app) {
   const weg = neuerWeg(location.search);
   if (weg) {
     zeigeEditor();
-    // Ein leerer offener Entwurf reicht; sonst einen frischen anlegen (ohne Toast, wie ein leerer Start)
-    if (!entwurfWeiterverwenden()) {
-      const neu = newInvoice();
-      state.store.invoices.push(neu);
-      app.open(neu.id);
-    }
+    app.neueRechnung({ leise: true }); // ein leerer offener Entwurf reicht, sonst ein frischer (ohne Toast)
     persist(); // sofort, damit die Cloud-Brücke den frischen Entwurf schon beim ersten Abgleich sieht
     try {
       if (weg === 'rechnung') sessionStorage.removeItem(NEU_KEY);
