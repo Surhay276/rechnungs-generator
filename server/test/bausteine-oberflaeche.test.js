@@ -85,7 +85,8 @@ test('Überschriften: H1 24 px auf allen Konto-Seiten (auch Übersicht), Kartent
 test('ausgeschaltete Bereiche bleiben lesbar: keine Deckkraft auf Text (Erinnerungen, GiroCode)', () => {
   const r = lies(join(KONTO, 'css', 'rechnungen.css'));
   assert.doesNotMatch(r, /\.r-er-felder\.ist-aus \{ opacity/);
-  assert.match(r, /\.r-er-felder\.ist-aus \.k-label, \.r-er-felder\.ist-aus \.k-haken \{ color: var\(--text-3\); \}/);
+  // Erinnerungen: ausgeschaltet sind die Felder jetzt ganz verborgen statt gedämpft (weniger auf der Seite)
+  assert.match(lies(join(KONTO, 'js', 'rechnungen.js')), /\$\('er-felder'\)\.hidden = !an;/);
   assert.match(APP_CSS, /\.switch\.is-disabled strong, \.switch\.is-disabled small:not\(\.giro-warning\) \{ opacity: 1; color: var\(--text-3\); \}/);
 });
 
@@ -96,8 +97,7 @@ test('Barrierefreiheit Runde 3: sichtbarer Text im Namen (2.5.3), Sprunglink, Tr
   // Sprunglink im Konto (navigation.js) mit Stil in konto.css
   assert.match(KONTO_CSS, /\.k-sprunglink \{/);
   assert.match(KONTO_CSS, /\.k-sprunglink:focus-visible \{ translate: 0 0;/);
-  // App: „Sicherung herunterladen“ mit unsichtbarer Fläche 24 px (Touch 44 px), Kundenname bricht um
-  assert.match(APP_CSS, /\.start-hinweis \.link-btn::after \{ --ziel: 24px;/);
-  assert.match(APP_CSS, /\.start-hinweis \.link-btn::after \{ --ziel: 44px; \}/);
+  // App: Kundenname bricht um (der Hinweis „nur in diesem Browser“ ist entfallen)
+  assert.doesNotMatch(APP_CSS, /\.start-hinweis/);
   assert.match(APP_CSS, /\.start-zeile-kunde \{ font-size: 13px; color: var\(--text-3\); overflow-wrap: break-word; \}/);
 });

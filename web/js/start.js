@@ -1,18 +1,18 @@
 /**
- * Startseite der Gratis-App: kurzer Überblick (Kennzahlen, letzte Rechnungen, Hinweis zur Sicherung)
- * statt direkt im Editor zu landen. Berechnung in start-logik.js, hier nur Anzeige und Umschalten.
+ * Startseite der Gratis-App: ruhiger Überblick mit einer Hauptaktion („Neue Rechnung“). Kennzahlen und letzte
+ * Rechnungen erscheinen erst, wenn es Rechnungen gibt. Berechnung in start-logik.js, hier nur Anzeige und Umschalten.
  *
  * Ansicht: html.view-start (setzt boot.js schon vor dem ersten Zeichnen). Die zuletzt gewählte Ansicht
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=40';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=40';
-import { state, invoice, persist } from './store.js?v=40';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=41';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=41';
+import { state, invoice, persist } from './store.js?v=41';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
-} from './start-logik.js?v=40';
-import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=40';
+} from './start-logik.js?v=41';
+import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=41';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -71,16 +71,13 @@ export function initStart(app) {
     const stand = gast ? (mitServer() ? 'gast-server' : 'gast') : 'konto';
     if (stand === hinweisStand) return;
     hinweisStand = stand;
-    $('#start-hinweis').hidden = !gast;
     const zeile = $('#start-konto');
     if (gast && mitServer()) {
-      zeile.replaceChildren('Zahlungen verfolgen, erinnern und in der Cloud sichern: mit einem ',
-        el('a', { href: '/konto/registrieren.html', textContent: 'kostenlosen Konto' }), '.');
+      zeile.replaceChildren('Mit einem ', el('a', { href: '/konto/registrieren.html', textContent: 'kostenlosen Konto' }), ' sind deine Rechnungen sicher gespeichert.');
       zeile.hidden = false;
     } else if (!gast) {
       // Angemeldet: eine ruhige Zeile statt Gast-Einrichtung, Zahlen und Zahlungen stehen in der Übersicht
-      zeile.replaceChildren('Deine Rechnungen werden in deinem Konto gesichert. ',
-        el('a', { href: '/konto/', textContent: 'Zur Übersicht' }));
+      zeile.replaceChildren('In deinem Konto gesichert. ', el('a', { href: '/konto/', textContent: 'Zur Übersicht' }));
       zeile.hidden = false;
     } else {
       zeile.replaceChildren();
@@ -91,15 +88,6 @@ export function initStart(app) {
     renderSchritte();
   }
 
-  $('#start-sichern').replaceChildren(el('button', {
-    type: 'button', className: 'link-btn', textContent: 'Sicherung herunterladen',
-    onclick: () => {
-      app.openSettings();
-      const knopf = $('#backup-export');
-      knopf?.scrollIntoView({ block: 'center' });
-      knopf?.focus();
-    },
-  }));
 
   // Einrichtungsschritte aus onboarding.js. Synchron (das Modul lädt app.js ohnehin), damit die Karte
   // schon beim ersten Zeichnen steht und nichts darunter nach unten springt.
@@ -131,7 +119,7 @@ export function initStart(app) {
       const topf = zahlen[key];
       hochzaehlen(kachel.querySelector('.start-kachel-wert'), topf.summe);
       const info = [anzahlText(topf.anzahl)];
-      if (topf.andere) info.push(`${topf.andere} in Fremdwährung, nicht summiert`);
+      if (topf.andere) info.push(`${topf.andere} in Fremdwährung`);
       kachel.querySelector('.start-kachel-info').textContent = info.join(' · ');
     }
     const entwuerfe = section.querySelector('[data-kachel="entwuerfe"]');
@@ -149,6 +137,9 @@ export function initStart(app) {
         el('span', { className: `start-pill start-pill--${z.status}`, textContent: z.statusText })))));
     $('#start-leer').hidden = zeilen.length > 0;
     $('#start-alle').hidden = zeilen.length === 0;
+    // Noch nichts angefangen: keine Nullen und keine leere Liste, nur die Hauptaktion und die Einrichtung
+    $('#start-kacheln').hidden = leer;
+    $('#start-letzte').hidden = zeilen.length === 0;
 
     renderHinweis();
     renderSchritte();

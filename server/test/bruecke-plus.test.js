@@ -222,7 +222,7 @@ test('cloud-bruecke.js: Angebote aus dem Abgleich der Rechnungen heraus, Registe
   // ?angebot= wird wie ?rechnung= aus der Adresse entfernt
   assert.match(js, /searchParams\.delete\('angebot'\)/);
   // Neue Stilversion, weil bruecke.css lange gecacht wird
-  assert.match(js, /bruecke\.css\?v=5/);
+  assert.match(js, /bruecke\.css\?v=6/);
   // Auftrag aus der Adresse (?kunde= kurz nach ?neu=angebot) geht nicht im Schutz gegen Neuladen verloren
   assert.match(js, /darfNeuLaden\(\{ auftrag \}\)/);
   assert.match(js, /const einmalig = auftrag && !auftragInAdresse\(\)/);
@@ -237,7 +237,8 @@ test('bruecke-plus.js: „Zur Übersicht“ zuerst im Menü, Beschriftungen im A
   const js = lies(join(KONTO, 'js', 'bruecke-plus.js'));
   const iUebersicht = js.indexOf("punkt('Zur Übersicht', PFAD.uebersicht, { href: ROUTEN.seiteUebersicht })");
   assert.ok(iUebersicht > 0 && iUebersicht < js.indexOf('    menueAngebot,\n'));
-  assert.match(js, /ampelAngebot \? 'des Angebots' : 'der Rechnung'/);
+  // Keine Prüf-Ampel mehr im Editor (Surhay: Formular ist vorgegeben, die Ampel war nur Rauschen)
+  assert.doesNotMatch(js, /ampel/i);
   assert.match(js, /'aria-label': 'Dokumente anzeigen'/);
   const css = lies(join(KONTO, 'css', 'bruecke.css'));
   // „Anmelden“ bleibt fest (kein position: relative mehr für .sw-cloud--anmelden am Handy)
@@ -248,11 +249,11 @@ test('bruecke-plus.js: nur vorhandene Elemente der App, keine Änderung an web/'
   const js = lies(join(KONTO, 'js', 'bruecke-plus.js'));
   assert.match(js, /querySelector\('\.topbar-actions'\)/);
   assert.doesNotMatch(js, /\/web\//);
-  assert.match(js, /AMPEL_PAUSE_MS = 1500/);
   // Angebote nie an /api/rechnungen
   assert.doesNotMatch(js, /api\/rechnungen/);
   const css = lies(join(KONTO, 'css', 'bruecke.css'));
-  for (const klasse of ['.sw-ampel', '.sw-menue', '.sw-leiste', '.sw-serie', '.sw-meldung']) assert.ok(css.includes(klasse), klasse);
+  for (const klasse of ['.sw-menue', '.sw-leiste', '.sw-serie', '.sw-meldung']) assert.ok(css.includes(klasse), klasse);
+  assert.ok(!css.includes('.sw-ampel'));
   assert.match(css, /@media \(max-width: 360px\)/);
   assert.match(css, /prefers-reduced-motion/);
   assert.doesNotMatch(css, /content:\s*"[^"]*[–—]/);

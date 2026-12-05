@@ -1,4 +1,4 @@
-// Dialoge der Seite konto/rechnungen.html: Senden mit Prüf-Ampel, Zahlung erfassen,
+// Dialoge der Seite konto/rechnungen.html: Senden (Prüfung nur sichtbar, wenn Pflichtangaben fehlen), Zahlung erfassen,
 // Rückfragen (als bezahlt markieren, Erinnerung senden) und Verlauf.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
@@ -75,10 +75,12 @@ function behandleFehler(err, praefix) {
 // ---------- Senden ----------
 const senden = { r: null, ampel: null, lauf: 0 };
 
+// Die Prüfung läuft still im Hintergrund. Sichtbar wird sie nur, wenn Pflichtangaben fehlen und Senden deshalb nicht geht.
 function zeigeAmpel(ampel) {
   senden.ampel = ampel;
   const box = $('ampel');
   box.dataset.stufe = ampel ? ampel.stufe : 'laeuft';
+  box.hidden = ampel?.stufe !== 'rot';
   if (!ampel) {
     $('ampel-titel').textContent = 'Wird geprüft …';
     $('ampel-unter').textContent = '';
@@ -86,15 +88,13 @@ function zeigeAmpel(ampel) {
     $('ampel-sperre').hidden = true;
     return;
   }
-  const rot = ampel.punkte.filter((p) => p.stufe === 'rot').length;
-  const gelb = ampel.punkte.length - rot;
-  $('ampel-titel').textContent = ampel.titel;
-  const teile = [];
-  if (rot) teile.push(`${rot} ${rot === 1 ? 'Pflichtangabe fehlt' : 'Pflichtangaben fehlen'}`);
-  if (gelb) teile.push(`${gelb} ${gelb === 1 ? 'Hinweis' : 'Hinweise'}`);
-  $('ampel-unter').textContent = ampel.stufe === 'gruen' ? 'Pflichtangaben und E-Rechnung sind geprüft.' : teile.join(', ');
+  // Sichtbar ist die Box nur bei Rot: dann zählen nur die fehlenden Pflichtangaben, Hinweise lassen wir weg
+  const punkte = ampel.stufe === 'rot' ? ampel.punkte.filter((p) => p.stufe === 'rot') : ampel.punkte;
+  const rot = punkte.filter((p) => p.stufe === 'rot').length;
+  $('ampel-titel').textContent = ampel.stufe === 'rot' ? 'Senden geht noch nicht' : ampel.titel;
+  $('ampel-unter').textContent = rot ? `${rot} ${rot === 1 ? 'Pflichtangabe fehlt' : 'Pflichtangaben fehlen'}` : '';
   const liste = $('ampel-punkte');
-  liste.replaceChildren(...ampel.punkte.map((p) => {
+  liste.replaceChildren(...punkte.map((p) => {
     const tipp = [p.erklaerung, p.regel ? `Grundlage: ${p.regel}` : ''].filter(Boolean).join(' ');
     return el('li', { klasse: `r-punkt r-punkt--${p.stufe}` }, [
       el('span', { klasse: 'r-punkt-zeichen', 'aria-hidden': 'true' }),
@@ -103,7 +103,7 @@ function zeigeAmpel(ampel) {
       tipp ? infoKnopf(p.titel || p.feld, tipp) : null,
     ]);
   }));
-  liste.hidden = ampel.punkte.length === 0;
+  liste.hidden = punkte.length === 0;
   const gesperrt = ampel.stufe === 'rot';
   $('ampel-sperre').hidden = !gesperrt;
   $('senden-felder').hidden = gesperrt;
@@ -130,6 +130,7 @@ export async function oeffneSenden(r) {
   }
   $('anhang-pdf').checked = true;
   $('senden-kopie').checked = false;
+  $('senden-mehr').open = false;
   oeffne($('dlg-senden'));
 
   const [ampel, vorlage] = await Promise.allSettled([api('GET', PFADE.ampel(r.clientId)), api('GET', PFADE.vorlage(r.clientId))]);
@@ -249,7 +250,7 @@ async function speichereZahlung(e) {
   zeigeFehlerIn('zahlung-fehler', '');
   if (cent == null || cent <= 0) {
     betrag.setAttribute('aria-invalid', 'true');
-    $('zahlung-hinweis').textContent = 'Bitte gib einen Betrag ein, zum Beispiel 1.234,56.';
+    $('zahlung-hinweis').textContent = 'Bitte gib einen Betrag ein, z. B. 1.234,56.';
     $('zahlung-hinweis').className = 'k-feld-hinweis ist-fehler';
     betrag.focus();
     return;
@@ -284,9 +285,9 @@ function betragHinweis() {
   const hinweis = $('zahlung-hinweis');
   hinweis.className = 'k-feld-hinweis';
   if (cent == null || cent <= 0) { hinweis.textContent = `Offen: ${geld(r.offenCent, r.waehrung)}`; return; }
-  if (cent > r.offenCent) hinweis.textContent = `Mehr als offen (${geld(r.offenCent, r.waehrung)}). Das ist in Ordnung, wenn der Kunde zu viel gezahlt hat.`;
+  if (cent > r.offenCent) hinweis.textContent = `Mehr als offen (${geld(r.offenCent, r.waehrung)})`;
   else if (cent === r.offenCent) hinweis.textContent = 'Damit ist die Rechnung bezahlt.';
-  else hinweis.textContent = `Danach noch offen: ${geld(r.offenCent - cent, r.waehrung)}`;
+  else hinweis.textContent = `Danach offen: ${geld(r.offenCent - cent, r.waehrung)}`;
 }
 
 // ---------- Rückfrage ----------
@@ -332,7 +333,7 @@ async function bestaetige(e) {
 export function oeffneBezahlt(r) {
   oeffneFrage({
     titel: 'Als bezahlt markieren',
-    text: `${kopf(r)}: Der offene Rest von ${geld(r.offenCent, r.waehrung)} wird als eine Zahlung erfasst.`,
+    text: `Offen: ${geld(r.offenCent, r.waehrung)}`,
     knopf: 'Als bezahlt markieren',
     mitDatum: true,
     aktion: async () => {
@@ -344,11 +345,9 @@ export function oeffneBezahlt(r) {
 }
 
 export function oeffneErinnerung(r) {
-  const anzahl = r.erinnerungen.anzahl;
   oeffneFrage({
     titel: 'Erinnerung senden',
-    text: `${r.kunde || 'Dein Kunde'} bekommt jetzt eine freundliche Erinnerung an ${r.nummer || 'die Rechnung'} über ${geld(r.offenCent, r.waehrung)}.`
-      + (anzahl ? ` Bisher ${anzahl === 1 ? 'eine Erinnerung' : `${anzahl} Erinnerungen`}.` : ''),
+    text: `${r.kunde || 'Dein Kunde'} bekommt eine freundliche Erinnerung über ${geld(r.offenCent, r.waehrung)}.`,
     knopf: 'Erinnerung senden',
     aktion: async () => {
       await api('POST', PFADE.erinnerung(r.clientId), {});

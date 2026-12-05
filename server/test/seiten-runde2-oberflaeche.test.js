@@ -52,7 +52,8 @@ test('Willkommen: Fortschritt wird angesagt, § 19 korrekt, Datenschutz verlinkt
   const h = lies('konto', 'willkommen.html');
   assert.match(h, /id="zaehler" aria-live="polite"/);
   assert.match(h, /Umsatz im Vorjahr höchstens 25\.000\u00a0€ betrug und im laufenden Jahr 100\.000\u00a0€ nicht übersteigt/);
-  assert.match(h, /Deine Daten werden dann in deinem Konto gespeichert\. Mehr dazu in der <a class="k-link" href="https:\/\/saldwell\.com\/datenschutz\.html"/);
+  // Hinweis gekürzt, der Link auf die Datenschutzerklärung bleibt
+  assert.match(h, /Details in der <a class="k-link" href="https:\/\/saldwell\.com\/datenschutz\.html"/);
   assert.doesNotMatch(h, /Dashboard</);
   assert.match(h, />Nochmal versuchen</);
   for (const s of SEITEN) assert.doesNotMatch(lies('konto', `${s}.html`).replace(/<!--[\s\S]*?-->/g, ''), /[–—]/, s);

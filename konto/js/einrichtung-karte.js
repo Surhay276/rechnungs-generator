@@ -8,12 +8,12 @@ import { api } from './api.js';
 
 const TEXTE = Object.freeze({
   titel: 'Einrichtung',
+  laden: 'Einrichtung wird geladen',
   zahl: (erledigt, gesamt) => `${erledigt} von ${gesamt}`,
   ausblenden: 'Ausblenden',
   optional: 'optional',
   fortschritt: (erledigt, gesamt) => `${erledigt} von ${gesamt} erledigt`,
   schritte: Object.freeze({
-    uebernahme: 'Daten aus dem Browser übernommen',
     firma: 'Deine Firmendaten',
     bezahlung: 'Bankverbindung',
     'erste-rechnung': 'Erste Rechnung schreiben',
@@ -31,7 +31,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 // Merker im Browser: Karte war zuletzt aus, dann kein Platzhalter (sonst springt die Seite kurz).
 // localStorage statt sessionStorage, damit auch der erste Aufruf einer neuen Sitzung ruhig bleibt.
 const AUS_KEY = 'saldwell:einrichtung:aus';
-const STANDARD_SCHRITTE = Object.freeze(['uebernahme', 'firma', 'bezahlung', 'erste-rechnung']);
+const STANDARD_SCHRITTE = Object.freeze(['firma', 'bezahlung', 'erste-rechnung']);
+// Die Wahl „Daten übernehmen“ zeigt die Karte nicht: sie ist nur eine Frage, keine Aufgabe
+const NICHT_ZEIGEN = new Set(['uebernahme']);
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -159,6 +161,7 @@ export async function zeigeEinrichtung(container, konto = null) {
     return false;
   }
   merkeAus(false);
+  stand = { ...stand, schritte: stand.schritte.filter((x) => !NICHT_ZEIGEN.has(x.key)) };
   const ausblenden = async (knopf) => {
     knopf.disabled = true;
     try {

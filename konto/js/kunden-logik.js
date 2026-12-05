@@ -17,7 +17,7 @@ export const ROUTEN = Object.freeze({
   // Editor mit neuer Rechnung für diesen Kunden (wertet die Cloud-Brücke aus)
   rechnungSchreiben: (id) => `/?kunde=${e(id)}`,
   // Übersicht mit geöffnetem Umzug (CSV-Import)
-  importieren: '/konto/#umzug-karte',
+  importieren: '/konto/einstellungen.html#umzug-karte',
 });
 
 export const PREISE_URL = 'https://saldwell.de/preise/';

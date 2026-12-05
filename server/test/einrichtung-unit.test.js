@@ -206,6 +206,14 @@ test('ablauf, Sprungmarken und Texte', () => {
   assert.equal(schrittAusHash('#schritt=uebernahme', schritte), null);
   assert.equal(schrittAusHash('#schritt=<x>', schritte), null);
   assert.equal(schrittAusHash('', schritte), null);
+  // Erledigtes fällt weg: vollständige Firmendaten (z. B. aus der Gratis-App) fragen wir nicht noch einmal
+  const firmaVoll = { company: { name: 'A GmbH', street: 'Weg 1', zip: '10115', city: 'Berlin', taxId: '12/345/67890' } };
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: null }), ['firma', 'bezahlung']);
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: firmaVoll }), ['bezahlung']);
+  assert.deepEqual(ablauf({ mitUebernahme: true, settings: { company: { ...firmaVoll.company, iban: 'DE02120300000000202051' } } }), ['uebernahme']);
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: { company: { name: 'A GmbH' } } }), ['firma', 'bezahlung'], 'unvollständig bleibt');
+  // Ausdrücklich angesprungen (Einstellungen: Firmendaten bearbeiten) bleibt der Schritt
+  assert.deepEqual(ablauf({ mitUebernahme: false, settings: firmaVoll, ziel: 'firma' }), ['firma', 'bezahlung']);
   assert.equal(schrittText(0, 3), 'Schritt 1 von 3');
   assert.equal(fundText({ rechnungen: 3, kunden: 2, firma: true }), 'Wir haben 3 Rechnungen, 2 Kunden und deine Firmendaten in diesem Browser gefunden.');
   assert.equal(fundText({ rechnungen: 1, kunden: 0, firma: false }), 'Wir haben 1 Rechnung in diesem Browser gefunden.');

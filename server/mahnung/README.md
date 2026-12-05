@@ -144,7 +144,8 @@ Offene, überfällige, abgeschlossene Rechnungen (ohne Storno), älteste Fällig
 
 ### `POST /api/mahnungen/:clientId`
 
-Körper (alles optional): `{ "an": "name@firma.de", "nachricht": "eigener Absatz", "sprache": "de" }`.
+Körper (alles optional): `{ "an": "name@firma.de", "nachricht": "eigener Text", "sprache": "de" }`.
+Eine eigene Nachricht ersetzt den ganzen Mailtext (der Dialog füllt ihn mit der Vorlage vor, siehe unten).
 Schickt jetzt die nächste Stufe, auch vor dem automatischen Termin.
 
 ```json
@@ -154,6 +155,12 @@ Schickt jetzt die nächste Stufe, auch vor dem automatischen Termin.
 Fehler: 400 `invalid_recipient` | `invalid_message` | `invalid_data`, 409 `not_finalized` | `already_paid` |
 `not_overdue` | `max_level` | `already_dunned_today` | `no_payment_status`, 422 `no_recipient`,
 502 `mail_failed`, 429 `rate_limited` (20 je Minute und Firma).
+
+### `GET /api/mahnungen/:clientId/vorlage?sprache=de`
+
+Vorlage für den Dialog: `{ "an": "kunde@kunde.test", "sprache": "de", "stufe": 1, "betreff": "1. Mahnung zur Rechnung RE-1", "nachricht": "Sehr geehrte Damen und Herren, …" }`.
+`an` ist leer, wenn keine Adresse bekannt ist. Unverändert als `nachricht` gesendet ergibt das dieselbe Mail.
+409 `max_level` nach der letzten Stufe, 404 `not_found`, 409 `not_finalized`.
 
 ### `PUT /api/mahnungen/:clientId/pause`
 

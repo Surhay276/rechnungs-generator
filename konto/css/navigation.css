@@ -55,11 +55,8 @@
 .k-nav-abmelden:focus-visible { outline: none; box-shadow: var(--ring); }
 .k-nav-abmelden[aria-busy="true"] { cursor: progress; opacity: .7; }
 
-/* Hell/Dunkel im Blatt „Mehr“: nur, wenn der Knopf im Kopf fehlt (sehr schmal, siehe unten) */
-.k-nav-thema { display: none; }
-.k-nav-thema .k-thema-sonne, .k-nav-thema .k-nav-thema-hell { display: none; }
-:root[data-theme="dark"] .k-nav-thema .k-thema-mond, :root[data-theme="dark"] .k-nav-thema .k-nav-thema-dunkel { display: none; }
-:root[data-theme="dark"] .k-nav-thema .k-thema-sonne, :root[data-theme="dark"] .k-nav-thema .k-nav-thema-hell { display: inline; }
+/* Hell/Dunkel gehört zu den Einstellungen (konto/einstellungen.html), nicht in Kopf oder Navigation */
+.k-seite--nav .k-kopf-thema { display: none; }
 
 /* Platz für die Sicherung (füllt die Übersicht) */
 .k-nav-backup { min-width: 0; }
@@ -78,7 +75,7 @@
   .k-seite--nav .k-marke-name { display: none; }
 }
 /* Fußzeile beginnt unter dem sichtbaren Bereich: wächst der Inhalt nach dem Laden, springt nichts */
-.k-seite--nav .k-haupt { min-height: calc(100dvh - var(--k-kopf-hoehe)); }
+.k-seite--nav .k-haupt { min-height: calc(100svh - var(--k-kopf-hoehe)); } /* svh: ändert sich beim Scrollen nicht (dvh schon, wenn die Adressleiste ein- und ausfährt) */
 
 /* ---------- Desktop: Seitenleiste ---------- */
 @media (min-width: 900px) {
@@ -110,9 +107,11 @@
   .k-nav-tabs {
     position: fixed; z-index: 50; left: 0; right: 0; bottom: 0;
     padding: 0 4px env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+    /* Volle Fläche statt Unschärfe-Filter: backdrop-filter zwingt Handys, bei jedem Scrollbild neu zu malen,
+       dann ruckelt die Leiste. Eigene Ebene (translateZ) und contain halten sie ruhig an ihrem Platz. */
+    background: var(--surface);
     border-top: 1px solid var(--border);
+    transform: translateZ(0); will-change: transform; contain: layout paint style;
   }
   .k-nav-tab-liste { list-style: none; margin: 0 auto; padding: 0; max-width: 560px; display: flex; }
   .k-nav-tab-liste > li { flex: 1 1 0; min-width: 0; display: flex; }
@@ -149,6 +148,9 @@
   /* Beim Herunterscrollen weg (navigation.js), damit er keine Knöpfe am rechten Kartenrand verdeckt;
      beim Hochscrollen, oben und am Seitenende wieder da. Mit Tastatur-Fokus immer sichtbar. */
   .k-nav-fab.ist-weg:not(:focus-visible) { opacity: 0; transform: translateY(16px) scale(.6); pointer-events: none; }
+  /* Seiten mit eigenem Knopf „Neue Rechnung“ (Übersicht, Rechnungen) brauchen den runden Knopf nicht:
+     er läge sonst über Beträgen und Links am rechten Rand */
+  .k-seite--nav:has(.k-haupt a[href="/?neu=rechnung"]) .k-nav-fab { display: none; }
   .k-nav-fab .k-ikon { width: 24px; height: 24px; }
   .k-nav-fab:hover { background: var(--primary-hover); }
   .k-nav-fab:active { transform: scale(.94); }
@@ -203,9 +205,6 @@
 
 /* ---------- Sehr schmal (Galaxy Fold zugeklappt, 280 px) ---------- */
 @media (max-width: 360px) {
-  /* Modus-Knopf wandert vom Kopf ins Blatt „Mehr“, damit Marke und Firmenwahl Platz haben */
-  .k-seite--nav .k-kopf-thema { display: none; }
-  .k-nav-blatt .k-nav-thema { display: flex; }
   .k-nav-tab { font-size: 11px; padding-inline: 0; }
   .k-nav-tab .k-ikon { padding: 3px 10px; }
   .k-nav-fab { right: 12px; width: 52px; height: 52px; }

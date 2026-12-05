@@ -48,35 +48,18 @@
     </div>
 
     <div class="r-raster" id="bereiche" hidden>
-      <section class="k-karte r-kopf-karte" aria-labelledby="titel">
+      <section class="k-karte" aria-labelledby="titel">
         <div class="r-kopfzeile">
           <div class="k-kartenkopf">
             <h1 class="k-titel" id="titel">Team</h1>
-            <p class="k-unter" id="unter">Wer mit dir in <strong id="firma-name">deiner Firma</strong> arbeitet.</p>
+            <p class="k-unter" id="unter">Wer in <strong id="firma-name">deiner Firma</strong> mitarbeitet.</p>
           </div>
-          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein t-einladen" id="einladen" hidden>
-            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          <button type="button" class="k-knopf k-knopf--klein t-einladen" id="einladen" hidden>
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Person einladen
           </button>
         </div>
-        <dl class="r-summen" id="grenzen" hidden>
-          <div class="r-summe">
-            <dt>Personen
-              <button type="button" class="r-info" aria-label="Info: Personen" data-tip="Inhaber und Mitarbeiter, offene Einladungen zählen mit. Steuerberater zählen extra."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-            </dt>
-            <dd id="grenze-nutzer">…</dd>
-          </div>
-          <div class="r-summe">
-            <dt>Steuerberater
-              <button type="button" class="r-info" aria-label="Info: Steuerberater" data-tip="Steuerberater sehen alles nur lesend und laden den Export herunter. Sie zählen nicht zu den Personen."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-            </dt>
-            <dd id="grenze-steuerberater">…</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section class="k-karte" aria-labelledby="personen-titel">
-        <h2 class="r-titel" id="personen-titel">Personen</h2>
+        <h2 class="k-nur-sr" id="personen-titel">Personen</h2>
         <div class="skelett skelett--liste" id="personen-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
         <div class="r-plan" id="plan" hidden>
           <p id="plan-text">Team gibt es mit Saldwell Pro.</p>
@@ -84,22 +67,16 @@
         </div>
         <div id="personen-fehler" hidden></div>
         <ul class="t-liste" id="mitglieder" aria-labelledby="personen-titel"></ul>
-        <div class="t-verlassen" id="verlassen-zeile" hidden>
-          <p class="k-klein">Du brauchst keinen Zugang mehr?</p>
-          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="verlassen">Firma verlassen</button>
-        </div>
-      </section>
-
-      <section class="k-karte" id="einladungen-karte" aria-labelledby="einladungen-titel" hidden>
-        <h2 class="r-titel" id="einladungen-titel">Offene Einladungen
-          <button type="button" class="r-info" aria-label="Info: Offene Einladungen" data-tip="Der Link in der E-Mail gilt 7 Tage. Erneut senden schickt einen neuen Link, der alte gilt dann nicht mehr."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-        </h2>
-        <ul class="t-liste" id="einladungen" aria-labelledby="einladungen-titel"></ul>
         <div class="k-leer" id="einladungen-leer" hidden>
           <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
           <p class="k-leer-titel">Noch niemand eingeladen</p>
-          <p class="k-leer-text">Hol dein Team oder deinen Steuerberater dazu. Steuerberater sehen alles, ändern aber nichts.</p>
-          <button type="button" class="k-knopf k-knopf--klein" id="einladen-leer">Person einladen</button>
+          <p class="k-leer-text">Lade Mitarbeiter oder deinen Steuerberater ein.</p>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="einladen-leer">Person einladen</button>
+        </div>
+        <p class="k-klein t-grenzen" id="grenzen" hidden></p>
+        <div class="t-verlassen" id="verlassen-zeile" hidden>
+          <p class="k-klein">Du brauchst keinen Zugang mehr?</p>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="verlassen">Firma verlassen</button>
         </div>
       </section>
     </div>
@@ -132,14 +109,8 @@
         </div>
         <fieldset class="t-rollen">
           <legend class="k-label">Rolle</legend>
-          <div class="t-rolle">
-            <label class="k-haken t-rolle-wahl"><input type="radio" name="einladen-rolle" id="einladen-member" value="member" checked><span>Mitarbeiter</span></label>
-            <button type="button" class="r-info" aria-label="Info: Mitarbeiter" data-tip="Schreibt und versendet Rechnungen und Angebote und erfasst Zahlungen. Team und Firma verwaltet nur der Inhaber."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-          </div>
-          <div class="t-rolle">
-            <label class="k-haken t-rolle-wahl"><input type="radio" name="einladen-rolle" id="einladen-accountant" value="accountant"><span>Steuerberater</span></label>
-            <button type="button" class="r-info" aria-label="Info: Steuerberater" data-tip="Sieht alles, ändert nichts. Lädt Rechnungen, Archiv und den DATEV-Export herunter. Zählt nicht zu den Personen."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-          </div>
+          <label class="t-rolle-karte"><input type="radio" name="einladen-rolle" id="einladen-member" value="member" checked><span class="t-rolle-text"><span class="t-rolle-name">Mitarbeiter</span><span class="t-rolle-was" data-rolle-tipp="member">Schreibt und sendet Rechnungen und Angebote.</span></span></label>
+          <label class="t-rolle-karte"><input type="radio" name="einladen-rolle" id="einladen-accountant" value="accountant"><span class="t-rolle-text"><span class="t-rolle-name">Steuerberater</span><span class="t-rolle-was" data-rolle-tipp="accountant">Sieht alles nur lesend und lädt Exporte.</span></span></label>
         </fieldset>
         <p class="k-klein" id="einladen-grenze" aria-live="polite"></p>
         <div class="r-plan" id="einladen-plan" hidden>
@@ -168,14 +139,8 @@
       <div class="r-dialog-inhalt">
         <fieldset class="t-rollen">
           <legend class="k-nur-sr">Rolle</legend>
-          <div class="t-rolle">
-            <label class="k-haken t-rolle-wahl"><input type="radio" name="rolle-wahl" id="rolle-member" value="member"><span>Mitarbeiter</span></label>
-            <button type="button" class="r-info" aria-label="Info: Mitarbeiter" data-tip="Schreibt und versendet Rechnungen und Angebote und erfasst Zahlungen. Team und Firma verwaltet nur der Inhaber."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-          </div>
-          <div class="t-rolle">
-            <label class="k-haken t-rolle-wahl"><input type="radio" name="rolle-wahl" id="rolle-accountant" value="accountant"><span>Steuerberater</span></label>
-            <button type="button" class="r-info" aria-label="Info: Steuerberater" data-tip="Sieht alles, ändert nichts. Lädt Rechnungen, Archiv und den DATEV-Export herunter. Zählt nicht zu den Personen."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-          </div>
+          <label class="t-rolle-karte"><input type="radio" name="rolle-wahl" id="rolle-member" value="member"><span class="t-rolle-text"><span class="t-rolle-name">Mitarbeiter</span><span class="t-rolle-was" data-rolle-tipp="member">Schreibt und sendet Rechnungen und Angebote.</span></span></label>
+          <label class="t-rolle-karte"><input type="radio" name="rolle-wahl" id="rolle-accountant" value="accountant"><span class="t-rolle-text"><span class="t-rolle-name">Steuerberater</span><span class="t-rolle-was" data-rolle-tipp="accountant">Sieht alles nur lesend und lädt Exporte.</span></span></label>
         </fieldset>
         <div class="r-plan" id="rolle-plan" hidden>
           <p id="rolle-plan-text">Das geht mit Saldwell Pro.</p>

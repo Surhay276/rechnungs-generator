@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { angebotView, angebotPdf, gueltigBis, angebotDateiname, SCHLUSSSATZ } from '../angebote/pdf.js';
-import { angebotMail } from '../angebote/vorlagen.js';
+import { angebotMail, angebotVorlageText } from '../angebote/vorlagen.js';
 import { emailPruefen } from '../angebote/email.js';
 import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs';
 
@@ -48,7 +48,8 @@ test('E-Mail-Vorlagen: Sie-Ton, escaped, drei Sprachen, keine Gedankenstriche', 
   const v = { firma: 'Muster <GmbH>', nummer: 'AN-1', datum: '01.12.2026', gueltigBis: '31.12.2026', betrag: '119,00 €' };
   const de = angebotMail(v);
   assert.equal(de.subject, 'Angebot AN-1 von Muster <GmbH>');
-  assert.match(de.text, /erhalten Sie unser Angebot AN-1 vom 01\.12\.2026 über 119,00 €/);
+  // Kurzer Satz ohne Technik (Texte vereinfacht)
+  assert.match(de.text, /unser Angebot AN-1 vom 01\.12\.2026 über 119,00 € finden Sie im Anhang\. Es gilt bis zum 31\.12\.2026\./);
   assert.ok(de.html.includes('Muster &lt;GmbH&gt;'));
   assert.ok(!de.html.includes('<GmbH>'));
   for (const sprache of ['de', 'en', 'tr']) {
@@ -57,7 +58,12 @@ test('E-Mail-Vorlagen: Sie-Ton, escaped, drei Sprachen, keine Gedankenstriche', 
   }
   const eigen = angebotMail({ ...v, nachricht: 'Hallo Frau Muster,\n\nwie besprochen.', betreff: 'Ihr Angebot\r\nBcc: x' });
   assert.equal(eigen.subject, 'Ihr Angebot Bcc: x');
-  assert.match(eigen.text, /^Hallo Frau Muster,\n\nwie besprochen\.\n\nMit freundlichen Grüßen\nMuster <GmbH>\n$/);
+  // Eigener Text ersetzt alles: kein zweiter Gruß
+  assert.match(eigen.text, /^Hallo Frau Muster,\n\nwie besprochen\.\n$/);
+  // Vorlage im Dialog ergibt unverändert gesendet dieselbe Mail wie ohne eigene Nachricht
+  const vorlageText = angebotVorlageText(v);
+  assert.match(vorlageText, /Mit freundlichen Grüßen\nMuster <GmbH>$/);
+  assert.equal(angebotMail({ ...v, nachricht: vorlageText }).text, de.text);
 });
 
 test('Adressprüfung', () => {

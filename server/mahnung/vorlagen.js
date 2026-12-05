@@ -168,6 +168,46 @@ export function schreiben({ sprache, stufe, nummer, datum, faellig, vorigeMahnun
 }
 
 /**
+ * Absätze der Mahnungs-E-Mail ohne eigene Nachricht. Kurz: Die Aufstellung mit Zinsen und Pauschalen
+ * steht im angehängten Mahnungs-PDF, die Mail nennt nur den Gesamtbetrag und die Bankverbindung.
+ * @param {object} o  wie mahnungsMail (ohne nachricht)
+ * @returns {string[]}
+ */
+function standardAbsaetze({ sprache = 'de', stufe, firma, nummer, datum, faellig, vorigeMahnung = null, betraege, waehrung, bankverbindung = {} }) {
+  const s = spracheOk(sprache);
+  const t = TEXTE[s];
+  const name = String(firma ?? '').trim();
+  const nr = String(nummer ?? '').trim();
+  const a = schreiben({ sprache: s, stufe, nummer: nr, datum, faellig, vorigeMahnung, betraege, waehrung });
+  const bv = bankverbindung ?? {};
+  const iban = typeof bv.iban === 'string' && bv.iban.trim() ? formatIBAN(bv.iban) : '';
+  const konto = iban ? [
+    name && [t.inhaber, name],
+    bv.bank && [t.bank, String(bv.bank).trim()],
+    ['IBAN', iban],
+    bv.bic && ['BIC', String(bv.bic).trim()],
+  ].filter(Boolean) : [];
+  return [
+    a.anrede,
+    a.einleitung,
+    a.bitte,
+    a.letzte,
+    konto.length ? `${t.konto}:\n${konto.map(([k, v]) => `${k}: ${v}`).join('\n')}` : null,
+    t.anhang,
+    a.gegenstandslos,
+    name ? `${a.gruss}\n${name}` : a.gruss,
+  ].filter(Boolean);
+}
+
+/**
+ * Text zum Bearbeiten im Mahnungs-Dialog: genau das, was ohne eigene Nachricht in der Mail stünde.
+ * Unverändert gesendet ergibt er dieselbe Mail (keine doppelte Anrede, kein doppelter Gruß).
+ */
+export function mahnungVorlageText(o) {
+  return standardAbsaetze(o).join('\n\n');
+}
+
+/**
  * E-Mail zur Mahnung.
  * @param {object} o
  * @param {'de'|'en'|'tr'} o.sprache
@@ -180,61 +220,23 @@ export function schreiben({ sprache, stufe, nummer, datum, faellig, vorigeMahnun
  * @param {object} o.betraege  mahnBetraege()
  * @param {string} o.waehrung
  * @param {{ bank?: string, iban?: string, bic?: string }} [o.bankverbindung]
- * @param {string} [o.nachricht]  eigener Absatz des Nutzers
+ * @param {string} [o.nachricht]  eigener Text des Nutzers; ersetzt die Vorlage ganz (der Dialog füllt sie vor)
  * @returns {{ subject: string, text: string, html: string, sprache: string }}
  */
-export function mahnungsMail({ sprache = 'de', stufe, firma, nummer, datum, faellig, vorigeMahnung = null, betraege, waehrung, bankverbindung = {}, nachricht = '' }) {
-  const s = spracheOk(sprache);
+export function mahnungsMail(o) {
+  const s = spracheOk(o.sprache ?? 'de');
   const t = TEXTE[s];
-  const name = String(firma ?? '').trim();
-  const nr = String(nummer ?? '').trim();
-  const a = schreiben({ sprache: s, stufe, nummer: nr, datum, faellig, vorigeMahnung, betraege, waehrung });
-  const zeilen = betragsZeilen(betraege, waehrung, s);
-  const iban = typeof bankverbindung.iban === 'string' && bankverbindung.iban.trim() ? formatIBAN(bankverbindung.iban) : '';
-  const konto = iban ? [
-    name && [t.inhaber, name],
-    bankverbindung.bank && [t.bank, String(bankverbindung.bank).trim()],
-    ['IBAN', iban],
-    bankverbindung.bic && ['BIC', String(bankverbindung.bic).trim()],
-  ].filter(Boolean) : [];
-  const eigene = typeof nachricht === 'string' ? nachricht.trim() : '';
-  const subject = t.betreff(stufe, nr).slice(0, 250);
-
-  const paare = (p) => p.map(([k, v]) => `${k}: ${v}`).join('\n');
-  const text = [
-    a.anrede,
-    a.einleitung,
-    eigene || null,
-    `${a.aufstellung}\n${paare(zeilen.map((z) => [z.label, z.wert]))}`,
-    a.bitte,
-    a.letzte,
-    a.zinsHinweis,
-    konto.length ? `${t.konto}:\n${paare(konto)}` : null,
-    t.anhang,
-    a.gegenstandslos,
-    `${a.gruss}\n${name}`,
-  ].filter(Boolean).join('\n\n') + '\n';
-
-  const p = (inhalt) => `<p style="margin:0 0 16px">${inhalt}</p>`;
-  const tabelle = (liste) => `<table style="border-collapse:collapse;margin:0 0 16px">${liste.map(([k, v, fett]) =>
-    `<tr><td style="padding:2px 16px 2px 0;color:#555${fett ? ';font-weight:bold;color:#1a1a1a' : ''}">${escapeHtml(k)}</td>`
-    + `<td style="padding:2px 0;text-align:right${fett ? ';font-weight:bold' : ''}">${escapeHtml(v)}</td></tr>`).join('')}</table>`;
+  const subject = t.betreff(o.stufe, String(o.nummer ?? '').trim()).slice(0, 250);
+  const eigene = typeof o.nachricht === 'string' ? o.nachricht.trim() : '';
+  const absaetze = eigene
+    ? eigene.split(/\r?\n[ \t]*\r?\n/).map((a) => a.trim()).filter(Boolean)
+    : standardAbsaetze({ ...o, sprache: s });
+  const text = `${absaetze.join('\n\n')}\n`;
   const html = `<!DOCTYPE html>
 <html lang="${s}"><head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head>
 <body style="margin:0;padding:24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a">
 <div style="max-width:560px">
-${p(escapeHtml(a.anrede))}
-${p(escapeHtml(a.einleitung))}
-${eigene ? p(escapeHtml(eigene).replace(/\n/g, '<br>')) : ''}
-${p(escapeHtml(a.aufstellung))}
-${tabelle(zeilen.map((z) => [z.label, z.wert, z.fett]))}
-${p(escapeHtml(a.bitte))}
-${a.letzte ? p(escapeHtml(a.letzte)) : ''}
-${a.zinsHinweis ? p(escapeHtml(a.zinsHinweis)) : ''}
-${konto.length ? `${p(`<strong>${escapeHtml(t.konto)}</strong>`)}${tabelle(konto)}` : ''}
-${p(escapeHtml(t.anhang))}
-${p(escapeHtml(a.gegenstandslos))}
-${p(`${escapeHtml(a.gruss)}<br>${escapeHtml(name)}`)}
+${absaetze.map((a) => `<p style="margin:0 0 16px">${escapeHtml(a).replace(/\r?\n/g, '<br>')}</p>`).join('\n')}
 </div>
 </body></html>
 `;

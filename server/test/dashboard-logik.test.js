@@ -37,7 +37,7 @@ test('Statussatz', () => {
   assert.match(statusSatz({ kennzahlen: {}, letzte: [] }), /erste Rechnung/);
   assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 1 } }, letzte: [{}] }), /^1 Rechnung ist überfällig/);
   assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 0 } }, letzte: [{}] }), /^2 Rechnungen warten/);
-  assert.equal(statusSatz({ kennzahlen: { offen: { anzahl: 0 } }, letzte: [{}] }), 'Alles bezahlt. Gut gemacht.');
+  assert.equal(statusSatz({ kennzahlen: { offen: { anzahl: 0 } }, letzte: [{}] }), 'Alles bezahlt.');
 });
 
 test('Statussatz Steuerberatung: nur Tatsachen, keine Aufforderung zum Erinnern', () => {
@@ -84,10 +84,10 @@ test('Ohne Schritte: nie "Alles erledigt", solange etwas überfällig ist', () =
 
 test('Backup: Grenzen, voller Monat bleibt ruhig, Pro ohne Upgrade', () => {
   const frei = backupTexte({ plan: 'free', erstellt: 2, grenze: 3, gesichert: 14 }, '2027-01-01');
-  assert.equal(frei.titel, '2 von 3 Rechnungen diesen Monat gesichert');
+  // Kurze Karte (Wunsch: weniger Text): Titel, ein Satz, Balken
+  assert.equal(frei.titel, '2 von 3 diesen Monat gesichert');
   assert.equal(frei.prozent, 67);
-  assert.match(frei.hinweis, /noch 1 frei bis 01\.01\.2027/);
-  assert.match(frei.gesichert, /14 Rechnungen sicher/);
+  assert.equal(frei.hinweis, 'Noch 1 frei bis 01.01.2027.');
   assert.deepEqual(frei.upgrade, { name: 'Plus', grenze: 200 });
   const voll = backupTexte({ plan: 'free', erstellt: 5, grenze: 3 }, '2027-01-01');
   assert.equal(voll.voll, true);

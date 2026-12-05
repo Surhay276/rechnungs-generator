@@ -120,7 +120,7 @@ function baueDialog() {
   const form = el('form', { klasse: 'k-fw-form', novalidate: true }, [
     el('div', { klasse: 'k-kartenkopf' }, [
       el('h2', { klasse: 'k-fw-titel', id: 'fw-titel', text: 'Firma anlegen' }),
-      el('p', { klasse: 'k-klein', text: 'Eine eigene Firma mit eigenen Rechnungen und Kunden. Du bist ihr Inhaber.' }),
+      el('p', { klasse: 'k-klein', text: 'Mit eigenen Rechnungen und Kunden.' }),
     ]),
     el('div', { klasse: 'k-feld' }, [el('label', { klasse: 'k-label', for: 'fw-name', text: 'Name der Firma' }), eingabe]),
     plan,

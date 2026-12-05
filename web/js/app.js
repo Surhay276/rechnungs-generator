@@ -6,22 +6,23 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=40';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=40';
+} from '../../shared/invoice.js?v=41';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=41';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=40';
-import { renderPreview, setupZoom } from './preview.js?v=40';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=40';
-import { saveOriginal } from './originals.js?v=40';
-import { initSettingsPanel } from './settings-panel.js?v=40';
-import { initArchivePanel } from './archive-panel.js?v=40';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=40';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=40';
-import { attachAddressLookup, locatePlace } from './address.js?v=40';
-import { fetchRate } from '../../shared/fx.js?v=40';
-import { initStart } from './start.js?v=40';
-import './barrierefrei.js?v=40'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=41';
+import { renderPreview, setupZoom } from './preview.js?v=41';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=41';
+import { saveOriginal } from './originals.js?v=41';
+import { initSettingsPanel } from './settings-panel.js?v=41';
+import { initArchivePanel } from './archive-panel.js?v=41';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=41';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=41';
+import { attachAddressLookup, locatePlace } from './address.js?v=41';
+import { fetchRate } from '../../shared/fx.js?v=41';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=41';
+import { initStart } from './start.js?v=41';
+import './barrierefrei.js?v=41'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -607,7 +608,7 @@ function renderBankSummary() {
   const inv = invoice();
   const c = invSettings(inv).company;
   const ok = isValidIBAN(c.iban);
-  const status = ok ? formatIBAN(c.iban) : c.iban ? `${formatIBAN(c.iban)} (IBAN ungültig, Prüfziffer stimmt nicht)` : 'Noch keine IBAN hinterlegt';
+  const status = ok ? formatIBAN(c.iban) : c.iban ? `${formatIBAN(c.iban)} (ungültig)` : 'Noch keine IBAN';
   const summary = $('#bank-summary');
   summary.classList.toggle('is-invalid', !ok);
   summary.replaceChildren(
@@ -627,17 +628,17 @@ function renderBankSummary() {
   giro.closest('.switch').classList.toggle('is-disabled', !available);
   $('#giro-desc').hidden = !available;
   $('#giro-desc').textContent = euro
-    ? 'QR-Code, den dein Kunde mit der Banking-App scannt. Betrag, IBAN und Verwendungszweck sind dann ausgefüllt.'
-    : 'QR-Code mit dem in Euro umgerechneten Betrag. Die Banking-App überweist dann in Euro.';
+    ? 'QR-Code zum Bezahlen per Banking-App.'
+    : 'QR-Code mit dem Betrag in Euro.';
   const warning = $('#giro-warning');
   warning.hidden = available;
-  warning.textContent = !ok ? (c.iban ? 'Nicht verfügbar: die IBAN ist ungültig.' : 'Nicht verfügbar: keine IBAN eingetragen.') : 'Nicht verfügbar: zuerst den Wechselkurs laden.';
+  warning.textContent = !ok ? (c.iban ? 'Erst eine gültige IBAN eintragen.' : 'Erst eine IBAN eintragen.') : 'Erst den Wechselkurs laden.';
 }
 $('#save-defaults').addEventListener('click', () => {
   const inv = invoice();
   Object.assign(settings().defaults, { intro: inv.intro, note: inv.note, pricesGross: Boolean(inv.pricesGross) });
   save(renderSaveState);
-  toast('Kopfzeile, Anmerkungen und Preisart werden für neue Rechnungen übernommen');
+  toast('Texte und Preisart gelten jetzt für neue Rechnungen');
 });
 
 // ---------- Prüfmeldungen: am Feld markieren & hinführen ----------
@@ -789,14 +790,14 @@ async function exportDocument(mode) {
     requestPersistentStorage();
     fillForm();
     update();
-    const note = stored ? '' : '. Bitte die Datei aufbewahren, der Browser konnte kein Original ablegen';
+    const note = stored ? '' : '. Bitte die Datei gut aufbewahren';
     if (mode === 'pdf') deliverPdf(docs.pdf, docs.pdfName, tab, `${docs.zugferd ? ' (mit E-Rechnung)' : ''}${note}`);
     else deliverXml(docs.xml, docs.xmlName);
     erfolgsKarte.nachExport();
   } catch (err) {
     tab?.close();
     console.error(err);
-    toast('Das Dokument konnte nicht erstellt werden. Die Rechnung bleibt ein Entwurf. Bitte erneut versuchen.');
+    toast('Erstellen hat nicht geklappt. Die Rechnung bleibt ein Entwurf.');
   } finally {
     setBusy(false);
   }
@@ -816,7 +817,7 @@ async function downloadPdf(inv) {
   } catch (err) {
     tab?.close();
     console.error(err);
-    toast('Das PDF konnte nicht erstellt werden. Bitte die Seite neu laden und erneut versuchen.');
+    toast('Das PDF hat nicht geklappt. Bitte die Seite neu laden.');
   } finally {
     setBusy(false);
   }
@@ -940,26 +941,28 @@ const archive = initArchivePanel({ resetEditor, openDrawer, downloadPdf, downloa
 $('#open-settings').addEventListener('click', () => settingsPanel.open());
 
 // ---------- Hinweis: eigene Firmendaten eintragen ----------
+// Nur die Mindestangaben wie in der Willkommensseite und der Einrichtung auf der Startseite (shared/firma-minimum.js).
+// Was erst für einen Export fehlt (Rechtsform, IBAN, USt-IdNr. bei EU-Kunden …), fragt das Fenster beim Export ab:
+// So erscheint nach der Willkommensseite nicht noch einmal „Firmendaten eintragen“.
+const mindestFehlt = () => fehlendeMindestangaben(settings());
 function renderOnboarding() {
-  const missing = companyMissing().length > 0;
+  const missing = mindestFehlt().length > 0;
   $('#onboarding').hidden = !missing;
   document.documentElement.classList.remove('first-run'); // ab jetzt entscheidet nur noch hidden (siehe boot.js)
   $('#open-settings').classList.toggle('needs-setup', missing);
 }
-$('#onboarding-btn').addEventListener('click', () => settingsPanel.open(companyMissing()[0]?.field ?? 'company.name'));
+$('#onboarding-btn').addEventListener('click', () => settingsPanel.open(mindestFehlt()[0]?.field ?? 'company.name'));
 
-// ---------- Hell / Dunkel ----------
-const themeBtn = $('#theme-btn');
+// ---------- Hell / Dunkel: nur in den Einstellungen (Karte „Darstellung“) ----------
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeBtn.replaceChildren(icon(theme === 'dark' ? 'sun' : 'moon'));
-  themeBtn.setAttribute('aria-label', theme === 'dark' ? 'Helles Design einschalten' : 'Dunkles Design einschalten');
-  themeBtn.title = theme === 'dark' ? 'Helles Design' : 'Dunkles Design';
+  setChips($('#theme-chips'), (chip) => chip.dataset.themeWahl === theme);
   $('meta[name="theme-color"]').content = theme === 'dark' ? '#0C0D0F' : '#FFFFFF';
 }
 applyTheme(document.documentElement.dataset.theme);
-themeBtn.addEventListener('click', () => {
-  const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+$('#theme-chips').addEventListener('click', (e) => {
+  const nextTheme = e.target.closest('.chip')?.dataset.themeWahl;
+  if (!nextTheme || nextTheme === document.documentElement.dataset.theme) return;
   try { localStorage.setItem('rechnungen:theme', nextTheme); } catch { /* ignorieren */ }
   applyTheme(nextTheme);
 });

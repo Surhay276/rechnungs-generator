@@ -5,6 +5,7 @@ import { api } from './api.js';
 import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from './einstellungen-logik.js';
 import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
+import { richteUmzugEin } from './umzug.js';
 
 const $ = (id) => document.getElementById(id);
 const zustand = { plan: null };
@@ -33,15 +34,7 @@ function zeigePlan(plan) {
   const liste = planListe;
   liste.replaceChildren();
   $('plan-huelle').replaceChildren(liste);
-  if (!punkte.length) {
-    const li = document.createElement('li');
-    li.className = 'e-punkt';
-    const t = document.createElement('span');
-    t.className = 'e-punkt-text';
-    t.textContent = 'Dein Konto und alle Daten werden endgültig gelöscht.';
-    li.append(t);
-    liste.append(li);
-  }
+  // Ohne Firmen nichts weiter zu sagen: „Lässt sich nicht rückgängig machen“ reicht
   for (const p of punkte) {
     const li = document.createElement('li');
     li.className = `e-punkt e-punkt--${p.art}`;
@@ -138,6 +131,7 @@ async function start() {
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');
   einblendenFolge($('bereiche'));
+  richteUmzugEin();
 
   await ladePlan();
 }

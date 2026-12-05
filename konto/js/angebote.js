@@ -36,7 +36,7 @@ function eintrag(a) {
 
   const knopf = {
     rechnungOeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorRechnung(a.rechnungId), 'data-schreibt': true }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung öffnen' })]),
-    oeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorAngebot(a.id), 'aria-label': `${nummer} im Editor öffnen`, 'data-schreibt': true }, [ikon(IKON.editor), el('span', { text: 'Im Editor öffnen' })]),
+    oeffnen: (haupt) => el('a', { klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, href: ROUTEN.editorAngebot(a.id), 'aria-label': `${nummer} bearbeiten`, 'data-schreibt': true }, [ikon(IKON.editor), el('span', { text: 'Bearbeiten' })]),
     senden: (haupt) => {
       const k = el('button', { type: 'button', klasse: `k-knopf k-knopf--klein${haupt ? '' : ' k-knopf--zweit'}`, 'aria-label': `${nummer} senden`, 'data-schreibt': true }, [ikon(IKON.senden), el('span', { text: 'Senden' })]);
       k.addEventListener('click', () => oeffneVersand(a));
@@ -48,11 +48,13 @@ function eintrag(a) {
       return k;
     },
   };
-  // Hauptknopf nur, wenn der nächste Schritt klar ist (angenommen: zur Rechnung machen)
-  const knoepfe = ak.sichtbar.map((name, i) => knopf[name](i === 0 && a.status === 'angenommen'));
-  const imMenue = (name) => ak[name] && !ak.sichtbar.includes(name);
+  // Ein Knopf je Zeile: der nächste Schritt (Senden, zur Rechnung machen), sonst Bearbeiten; der Rest im Menü.
+  // Farbig nur, wenn der Schritt klar ist (angenommen: zur Rechnung machen).
+  const naechster = ak.sichtbar.find((name) => name !== 'oeffnen') ?? ak.sichtbar[0];
+  const knoepfe = naechster ? [knopf[naechster](a.status === 'angenommen' && naechster === 'umwandeln')] : [];
+  const imMenue = (name) => ak[name] && name !== naechster;
   const mehr = menue(`Mehr zu ${nummer}`, [
-    imMenue('oeffnen') ? { text: 'Im Editor öffnen', ikon: IKON.editor, href: ROUTEN.editorAngebot(a.id), schreibt: true } : null,
+    imMenue('oeffnen') ? { text: 'Bearbeiten', ikon: IKON.editor, href: ROUTEN.editorAngebot(a.id), schreibt: true } : null,
     imMenue('senden') ? { text: 'Senden', ikon: IKON.senden, aktion: () => oeffneVersand(a), schreibt: true } : null,
     imMenue('umwandeln') ? { text: 'Zur Rechnung machen', ikon: IKON.pfeil, aktion: () => umwandeln(a, null), schreibt: true } : null,
     { text: 'PDF herunterladen', ikon: IKON.pdf, href: ROUTEN.angebotPdf(a.id), download: true },
@@ -77,6 +79,7 @@ function zeige() {
   const leer = angebote.length === 0;
   $('leer').hidden = !leer;
   $('liste').hidden = leer;
+  $('neu').hidden = leer; // leer: nur der Knopf im Leerzustand
   $('liste').replaceChildren(...angebote.map(eintrag));
   const zus = angebotZusammenfassung(angebote, heuteBerlin());
   // Teile einzeln, damit „1 abgelaufen“ auf dem Handy nicht auseinanderbricht
@@ -118,7 +121,7 @@ async function setzeStatus(a, status) {
     await api('POST', ROUTEN.angebotStatus(a.id), { status });
     await lade();
     hebeHervor(a.id);
-    meldung(status === 'angenommen' ? 'Schön! Als angenommen markiert.' : 'Als abgelehnt markiert.');
+    meldung(status === 'angenommen' ? 'Als angenommen markiert.' : 'Als abgelehnt markiert.');
   } catch (err) {
     if (!istAbgemeldet(err, SEITE)) zeigeFehlerMeldung(err);
   }
@@ -185,7 +188,13 @@ function oeffneVersand(a) {
   $('versand-kopie').checked = false;
   $('versand-meldung').textContent = '';
   oeffneDialog($('versand'));
-  (a.email ? $('versand-nachricht') : $('versand-an')).focus();
+  (a.email ? $('versand-betreff') : $('versand-an')).focus();
+  // Vorlage sichtbar vorbefüllen: Was im Feld steht, steht genau so in der Mail
+  api('GET', ROUTEN.angebotVersandVorlage(a.id)).then((v) => {
+    if (versandAngebot !== a) return;
+    if (v?.betreff) $('versand-betreff').value = v.betreff;
+    if (typeof v?.nachricht === 'string' && !$('versand-nachricht').value) $('versand-nachricht').value = v.nachricht;
+  }).catch(() => { /* ohne Vorlage: leeres Feld, der Server nimmt dann den Standardtext */ });
 }
 
 $('versand-abbrechen').addEventListener('click', () => $('versand').close());

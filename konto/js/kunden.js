@@ -24,7 +24,7 @@ let nurLesen = false;
 
 // ---------- Liste ----------
 // Ruhige Zeile wie eine Kontaktliste: Ein Tipp auf die Zeile öffnet den Kunden (der Knopf am
-// Namen deckt per ::after die ganze Zeile ab), daneben nur der Textlink „Rechnung schreiben“.
+// Namen deckt per ::after die ganze Zeile ab), rechts nur „Rechnung schreiben“ (am Handy kurz „Rechnung“, auf 280 px nur das Symbol).
 // Löschen steht im Dialog. Steuerberater sehen die Zeile nur lesend, ohne Knopf.
 function zeile(k, i) {
   const d = k.data;
@@ -42,7 +42,7 @@ function zeile(k, i) {
   const schreiben = el('a', {
     klasse: 'k-link ku-schreiben', href: ROUTEN.rechnungSchreiben(k.id),
     'aria-label': `Rechnung schreiben an ${name}`, 'data-schreibt': '',
-  }, [ikon(IKON.rechnung), el('span', { text: 'Rechnung schreiben' })]);
+  }, [ikon(IKON.rechnung), el('span', { klasse: 'ku-schreiben-wort', text: 'Rechnung' }), el('span', { klasse: 'ku-schreiben-zusatz', text: 'schreiben' })]);
 
   const li = el('li', { klasse: `ku-zeile${nurLesen ? '' : ' ist-klickbar'}${ersteAnzeige ? ' ist-ein' : ''}`, 'data-id': k.id }, [
     el('span', { klasse: 'ku-zeichen', 'aria-hidden': 'true', text: initialen(d.name) }),
@@ -50,8 +50,9 @@ function zeile(k, i) {
       nameEl,
       d.isPublic ? el('span', { klasse: 'k-chip k-chip--ohne-punkt ku-chip', text: 'Behörde' }) : null,
     ]),
-    el('span', { klasse: `ku-ort${ort ? '' : ' ist-leer'}`, text: ort || 'Keine Adresse', title: ort || null }),
-    el('span', { klasse: `ku-email${d.email ? '' : ' ist-leer'}`, text: d.email || 'Keine E-Mail', title: d.email || null }),
+    // Leere Angaben lassen wir weg statt „Keine E-Mail“ zu zeigen: ruhiger
+    el('span', { klasse: 'ku-ort', text: ort, title: ort || null }),
+    el('span', { klasse: 'ku-email', text: d.email, title: d.email || null }),
     el('div', { klasse: 'ku-aktionen' }, [schreiben]),
   ]);
   // Sanftes Einblenden nacheinander (40 ms Abstand, höchstens 12 Zeilen)
@@ -73,7 +74,7 @@ function zeige() {
   $('keine-treffer').hidden = leer || treffer.length > 0;
   $('keine-treffer').textContent = treffer.length ? '' : `Kein Kunde passt zu „${suche.trim()}“.`;
   $('anzahl').textContent = leer ? '' : anzahlText(kunden.length, treffer.length);
-  if (nurLesen && leer) $('leer-text').textContent = 'In dieser Firma sind noch keine Kunden gespeichert.';
+  if (nurLesen && leer) $('leer-text').textContent = 'Hier sind noch keine Kunden gespeichert.';
 }
 
 async function lade() {
@@ -121,7 +122,7 @@ function zeigeGrenze(err) {
 async function loeschen(k) {
   const ok = await frage({
     titel: 'Kunden löschen?',
-    text: `„${k.data.name || 'Ohne Namen'}“ verschwindet aus deiner Kundenliste. Rechnungen, die du schon geschrieben hast, behalten ihre Adresse unverändert (Aufbewahrungspflicht nach GoBD).`,
+    text: `„${k.data.name || 'Ohne Namen'}“ verschwindet aus der Liste. Geschriebene Rechnungen behalten ihre Adresse.`,
     ja: 'Löschen',
     gefahr: true,
   });
@@ -254,7 +255,7 @@ async function start() {
   if (!konto?.user) { zurAnmeldung(SEITE); return; }
   $('email').textContent = konto.user.email ?? '';
   nurLesen = konto.company?.role === 'accountant';
-  if (nurLesen) $('zusammenfassung').textContent = 'Die Kunden dieser Firma. Du siehst sie nur lesend.';
+  // „Nur lesen“ zeigt schon der Firmen-Knopf oben: hier kein zweiter Hinweis
   const ok = await lade();
   $('laden').hidden = true;
   if (ok) $('bereich').hidden = false;

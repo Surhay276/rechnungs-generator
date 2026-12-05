@@ -30,7 +30,6 @@
 .an-kunde { font-size: 15px; font-weight: 500; color: var(--text-2); overflow-wrap: anywhere; }
 .an-meta { overflow-wrap: anywhere; }
 .an-meta-teil { white-space: nowrap; }
-.an-modus-zeile { display: block; }
 .an-eintrag-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .an-eintrag-aktionen .k-knopf .k-ikon { width: 16px; height: 16px; }
 /* Angebot: links Angaben, rechts Betrag und Aktionen */
@@ -139,16 +138,19 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 /* Modus-Auswahl */
 .an-modi { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .an-modi legend { margin-bottom: 6px; padding: 0; }
-.an-modus { display: flex; align-items: center; gap: 4px; }
-.an-modus-wahl {
-  flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; min-width: 0;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-md); cursor: pointer; font-size: 15px; color: var(--text-2);
-  transition: border-color .15s, background-color .15s, color .15s;
+/* Auswahlkarte: Name und ein kurzer Satz, ohne i-Knopf */
+.an-wahl-karte {
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; min-width: 0; cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  transition: border-color .15s, background-color .15s;
 }
-.an-modus-wahl:hover { background: var(--surface-2); }
-.an-modus-wahl input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--primary); }
-.an-modus-wahl:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--text); }
-.an-modus-wahl:has(input:focus-visible) { box-shadow: var(--ring); }
+.an-wahl-karte:hover { background: var(--surface-2); }
+.an-wahl-karte input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--primary); cursor: pointer; }
+.an-wahl-karte:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+.an-wahl-karte:has(input:focus-visible) { box-shadow: var(--ring); }
+.an-wahl-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.an-wahl-name { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.an-wahl-was { font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
 .an-platzhalter { display: flex; align-items: flex-start; gap: 6px; }
 .an-platzhalter .an-info { margin: 0; vertical-align: 0; }
 
@@ -215,7 +217,6 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
     background: var(--surface); border-top: 1px solid var(--border);
   }
   .an-dialog-knoepfe > .k-knopf { flex: 1 1 0; min-width: 0; }
-  .an-modus-wahl { min-height: 48px; }
 }
 
 /* Galaxy Fold zugeklappt (280 px) */

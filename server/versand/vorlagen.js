@@ -50,15 +50,10 @@ const TEXTE = {
   de: {
     betreff: (art, nr, firma) => `${art} ${nr} von ${firma}`,
     anrede: 'Guten Tag,',
-    anbei: (art, nr, datum, betrag) => `anbei erhalten Sie unsere ${art} ${nr}${datum ? ` vom ${datum}` : ''} über ${betrag}.`,
-    anbeiOhneBetrag: (art, nr, datum) => `anbei erhalten Sie unsere ${art} ${nr}${datum ? ` vom ${datum}` : ''}.`,
+    anbei: (art, nr, datum, betrag) => `unsere ${art} ${nr}${datum ? ` vom ${datum}` : ''} über ${betrag} finden Sie im Anhang.`,
+    anbeiOhneBetrag: (art, nr, datum) => `unsere ${art} ${nr}${datum ? ` vom ${datum}` : ''} finden Sie im Anhang.`,
     zahlbar: (datum) => `Bitte überweisen Sie den Betrag bis zum ${datum}.`,
     sofort: 'Der Betrag ist sofort fällig.',
-    anhang: {
-      beide: 'Im Anhang finden Sie die Rechnung als PDF mit eingebetteter E-Rechnung (ZUGFeRD) und zusätzlich als XRechnung (XML).',
-      pdf: 'Im Anhang finden Sie die Rechnung als PDF mit eingebetteter E-Rechnung (ZUGFeRD).',
-      xml: 'Im Anhang finden Sie die Rechnung als E-Rechnung im Format XRechnung (XML).',
-    },
     gruss: 'Mit freundlichen Grüßen',
     fuss: 'Versendet mit Saldwell.',
     ueber: 'über Saldwell',
@@ -70,11 +65,6 @@ const TEXTE = {
     anbeiOhneBetrag: (art, nr, datum) => `please find attached our ${art.toLowerCase()} ${nr}${datum ? ` dated ${datum}` : ''}.`,
     zahlbar: (datum) => `Please transfer the amount by ${datum}.`,
     sofort: 'The amount is due immediately.',
-    anhang: {
-      beide: 'The invoice is attached as a PDF with an embedded e-invoice (ZUGFeRD) and also as an XRechnung (XML).',
-      pdf: 'The invoice is attached as a PDF with an embedded e-invoice (ZUGFeRD).',
-      xml: 'The invoice is attached as an e-invoice in XRechnung format (XML).',
-    },
     gruss: 'Kind regards',
     fuss: 'Sent with Saldwell.',
     ueber: 'via Saldwell',
@@ -86,11 +76,6 @@ const TEXTE = {
     anbeiOhneBetrag: (art, nr, datum) => `${datum ? `${datum} tarihli ` : ''}${nr} numaralı ${art.toLocaleLowerCase('tr-TR')} ekte yer almaktadır.`,
     zahlbar: (datum) => `Lütfen tutarı ${datum} tarihine kadar ödeyiniz.`,
     sofort: 'Tutar hemen ödenmelidir.',
-    anhang: {
-      beide: 'Fatura, gömülü e-fatura (ZUGFeRD) içeren PDF olarak ve ayrıca XRechnung (XML) olarak ektedir.',
-      pdf: 'Fatura, gömülü e-fatura (ZUGFeRD) içeren PDF olarak ektedir.',
-      xml: 'Fatura, XRechnung (XML) formatında e-fatura olarak ektedir.',
-    },
     gruss: 'Saygılarımızla',
     fuss: 'Saldwell ile gönderildi.',
     ueber: 'Saldwell üzerinden',
@@ -135,10 +120,10 @@ function absaetzeHtml(absaetze) {
  * @param opts.sprache  'de' | 'en' | 'tr'
  * @param opts.betreff  eigener Betreff (sonst Vorschlag)
  * @param opts.nachricht  eigene Nachricht des Nutzers (optional, eigener Absatz)
- * @param opts.anhang  'beide' | 'pdf' | 'xml'
+ * @param opts.anhang  'beide' | 'pdf' | 'xml' (nur für die Dateien; der Text nennt keine Formate)
  * @returns {{ subject: string, text: string, html: string }}
  */
-export function rechnungsMail({ data, settings, sprache = 'de', betreff, nachricht, anhang = 'beide' }) {
+export function rechnungsMail({ data, settings, sprache = 'de', betreff, nachricht }) {
   const sp = spracheAus(sprache) ?? 'de';
   const t = TEXTE[sp];
   const e = eckdaten(data, settings);
@@ -154,10 +139,14 @@ export function rechnungsMail({ data, settings, sprache = 'de', betreff, nachric
     satz += ` ${e.faellig <= (e.datum ?? '') ? t.sofort : t.zahlbar(datumText(e.faellig, sp))}`;
   }
   absaetze.push(satz);
+  // Eigener Text ersetzt die Vorlage ganz: Der Versand-Dialog füllt das Feld mit der Vorlage vor,
+  // so steht in der Mail genau das, was im Feld stand (keine doppelte Anrede, kein doppelter Gruß).
   const eigene = typeof nachricht === 'string' ? nachricht.trim() : '';
-  if (eigene) absaetze.push(eigene);
-  absaetze.push(t.anhang[anhang] ?? t.anhang.beide);
-  absaetze.push(e.firma ? `${t.gruss}\n${e.firma}` : t.gruss);
+  if (eigene) {
+    absaetze.splice(0, absaetze.length, ...eigene.split(/\n[ \t]*\n/).map((a) => a.trim()).filter(Boolean));
+  } else {
+    absaetze.push(e.firma ? `${t.gruss}\n${e.firma}` : t.gruss);
+  }
 
   const subject = (typeof betreff === 'string' && betreff.trim()) ? betreff.trim() : vorschlagBetreff(data, settings, sp);
   const text = `${[...absaetze, t.fuss].join('\n\n')}\n`;
@@ -190,5 +179,16 @@ export function vorlage(data, settings, { sprache } = {}) {
   const sp = spracheAus(sprache) ?? spracheFuerKunde(data);
   const an = String(data?.customer?.email ?? '').trim();
   const mail = rechnungsMail({ data, settings, sprache: sp, anhang: 'beide' });
-  return { an, sprache: sp, betreff: mail.subject, nachricht: '', text: mail.text, html: mail.html, anhang: 'beide' };
+  return { an, sprache: sp, betreff: mail.subject, nachricht: vorlageText(data, settings, sp), text: mail.text, html: mail.html, anhang: 'beide' };
+}
+
+/**
+ * Text der Vorlage zum Bearbeiten im Versand-Dialog: Anrede, Rechnungssatz und Gruß, ohne Fußzeile.
+ * Der Text nennt keine Dateiformate, deshalb passt er zu jeder Wahl im Dialog.
+ */
+export function vorlageText(data, settings, sprache = 'de') {
+  const sp = spracheAus(sprache) ?? 'de';
+  const t = TEXTE[sp];
+  const voll = rechnungsMail({ data, settings, sprache: sp }).text;
+  return voll.slice(0, voll.lastIndexOf(t.fuss)).trim();
 }

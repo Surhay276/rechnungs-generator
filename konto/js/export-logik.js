@@ -153,6 +153,12 @@ export function mapEinstellungen(antwort) {
   };
 }
 
+/** Eine kurze Zeile zu den DATEV-Daten auf der Export-Seite. */
+export function datenKurz(e) {
+  if (!e?.vollstaendig) return 'Berater- und Mandantennummer fehlen noch.';
+  return `Beraternummer ${e.beraternummer} · Mandantennummer ${e.mandantennummer}`;
+}
+
 /**
  * Körper für PUT /api/datev/einstellungen (server/datev/README.md): flach, nur die Felder dieser Seite.
  * Der Server ändert nur die geschickten Felder, Erlöskonten und Co. bleiben also erhalten.

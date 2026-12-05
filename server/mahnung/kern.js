@@ -27,7 +27,7 @@ import { settingsFor } from '../../shared/lock.js';
 import { isValidIsoDate } from '../../shared/dates.js';
 import { kundenart } from './zinsen.js';
 import { MAX_STUFE, mahnBetraege, mahnungAb, mahnungFaellig, mahnungenLesen } from './stufen.js';
-import { mahnungsMail } from './vorlagen.js';
+import { mahnungsMail, mahnungVorlageText } from './vorlagen.js';
 import { mahnungPdf } from './pdf.js';
 
 /** Höchstens so viele Mahnungen (gesendet oder Fehler) je Lauf. */
@@ -312,6 +312,36 @@ async function mailProtokoll(conn, { id, companyId, invoiceId, an, cc, betreff, 
       kuerzen(fehler, 500), kuerzen(messageId, 250), automatisch ? 1 : 0, userId ?? null, jetzt]);
 }
 
+/** Sprache der Mahnung: Angabe im Dialog, sonst Einstellung, sonst Sprache des letzten Versands, sonst nach Kundenland. */
+async function mahnSprache(pool, companyId, z, m, sprache) {
+  return spracheAus(sprache) ?? m.einstellungen.sprache ?? (await versandSprache(pool, companyId, z.id)) ?? spracheFuerKunde(z.data);
+}
+
+/** Werte für mahnungsMail und mahnungVorlageText (nächste Stufe). */
+function mailWerte(firmaDaten, z, m, sprache) {
+  return {
+    sprache, stufe: m.naechste.stufe, firma: firmaDaten.name, nummer: z.final_number ?? z.number ?? '',
+    datum: z.data?.date ?? dateText(z.issue_date), faellig: m.werte.dueDate, vorigeMahnung: m.letzteMahnungTag,
+    betraege: m.naechste, waehrung: z.currency, bankverbindung: firmaDaten.bankverbindung,
+  };
+}
+
+/**
+ * Vorlage für den Mahnungs-Dialog: Empfänger, Sprache, Betreff und der Text der nächsten Stufe.
+ * Der Dialog füllt damit das Nachrichtenfeld; unverändert gesendet ergibt das dieselbe Mail.
+ * @returns {Promise<{ an: string, sprache: string, stufe: number, betreff: string, nachricht: string }>}
+ */
+export async function mahnungVorlage(pool, firma, z, m, { sprache = null } = {}) {
+  if (!m.naechste) {
+    throw anfragefehler(409, 'max_level', 'Für diese Rechnung ging schon die letzte Mahnung raus. Wende dich jetzt am besten an ein Inkassobüro oder das Mahngericht.');
+  }
+  const sp = await mahnSprache(pool, firma.id, z, m, sprache);
+  const werte = mailWerte(firmenDaten(firma, z.data), z, m, sp);
+  const mail = mahnungsMail(werte);
+  const an = (await empfaengerErmitteln(pool, firma.id, z.id, z.data)) ?? '';
+  return { an: adresseGueltig(an) ? an : '', sprache: sp, stufe: werte.stufe, betreff: mail.subject, nachricht: mahnungVorlageText(werte) };
+}
+
 /**
  * Schickt die nächste Mahnstufe für eine Rechnung (Zeile aus invoices mit data).
  * Prüft, was für jeden Weg gilt: abgeschlossen, offen, überfällig, Stufe < 3, Adresse, höchstens eine je Tag.
@@ -348,7 +378,7 @@ export async function mahnungSenden(pool, mailer, { firma, z, jetzt = new Date()
   const b = m.naechste;
   const stufe = b.stufe;
   const firmaDaten = firmenDaten(firma, z.data);
-  const sp = spracheAus(sprache) ?? m.einstellungen.sprache ?? (await versandSprache(pool, companyId, z.id)) ?? spracheFuerKunde(z.data);
+  const sp = await mahnSprache(pool, companyId, z, m, sprache);
   const id = ulid(jetzt.getTime());
   const noticeId = ulid(jetzt.getTime());
   const cc = m.einstellungen.kopieAnMich && firmaDaten.email && firmaDaten.email.toLowerCase() !== empfaenger.toLowerCase() ? firmaDaten.email : null;
@@ -357,10 +387,7 @@ export async function mahnungSenden(pool, mailer, { firma, z, jetzt = new Date()
   try {
     const mahnPdf = await pdfNaechste(pool, firma, z, m, { sprache: sp, jetzt });
     const rechnung = await rechnungsPdf(pool, firma, z, log);
-    const mail = mahnungsMail({
-      sprache: sp, stufe, firma: firmaDaten.name, nummer, datum: z.data?.date ?? dateText(z.issue_date), faellig: m.werte.dueDate,
-      vorigeMahnung: m.letzteMahnungTag, betraege: b, waehrung: z.currency, bankverbindung: firmaDaten.bankverbindung, nachricht,
-    });
+    const mail = mahnungsMail({ ...mailWerte(firmaDaten, z, m, sp), nachricht });
     betreff = mail.subject;
     const antwort = await mailer.send({
       to: empfaenger, subject: mail.subject, text: mail.text, html: mail.html,

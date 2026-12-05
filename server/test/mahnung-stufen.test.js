@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   STANDARD_MAHNUNGEN, mahnungenLesen, mahnungenAendern, mahnungAb, mahnungFaellig, mahnBetraege,
 } from '../mahnung/stufen.js';
-import { mahnungsMail, betragsZeilen, TEXTE } from '../mahnung/vorlagen.js';
+import { mahnungsMail, mahnungVorlageText, betragsZeilen, TEXTE } from '../mahnung/vorlagen.js';
 import { mahnungPdf, mahnungDateiname } from '../mahnung/pdf.js';
 import { sampleInvoice, sampleSettings } from '../../shared/samples.mjs';
 
@@ -120,16 +120,31 @@ test('Vorlagen: drei Sprachen, Sie-Ton, keine Gedankenstriche', () => {
         betraege: { ...b, stufe }, waehrung: 'EUR', bankverbindung: { iban: 'DE89370400440532013000', bank: 'Bank' }, nachricht: 'Hallo\nWelt',
       });
       assert.doesNotMatch(m.subject + m.text + m.html, /[–—]/, `${sprache} ${stufe}`);
-      assert.match(m.html, /Muster &lt;GmbH&gt;/);
-      assert.match(m.text, /DE89 3704/);
+      // Eigene Nachricht ersetzt die Vorlage ganz (wie bei Rechnung und Angebot)
+      assert.equal(m.text, 'Hallo\nWelt\n');
+      const o = {
+        sprache, stufe, firma: 'Muster <GmbH>', nummer: 'RE-1', datum: '2026-11-06', faellig: '2026-11-20', vorigeMahnung: '2026-12-21',
+        betraege: { ...b, stufe }, waehrung: 'EUR', bankverbindung: { iban: 'DE89370400440532013000', bank: 'Bank' },
+      };
+      const standard = mahnungsMail(o);
+      assert.match(standard.html, /Muster &lt;GmbH&gt;/);
+      assert.match(standard.text, /DE89 3704/);
+      assert.doesNotMatch(standard.subject + standard.text + standard.html, /[–—]/, `${sprache} ${stufe}`);
+      // Vorlage im Dialog unverändert gesendet: dieselbe Mail, Gruß nur einmal
+      const vorlage = mahnungVorlageText(o);
+      assert.equal(mahnungsMail({ ...o, nachricht: vorlage }).text, standard.text);
+      assert.equal(mahnungsMail({ ...o, nachricht: vorlage }).html, standard.html);
+      assert.equal(standard.text.split(TEXTE[sprache].gruss).length, 2);
     }
   }
   const de = mahnungsMail({ sprache: 'de', stufe: 3, firma: 'F', nummer: 'RE-1', datum: '2026-11-06', faellig: '2026-11-20', betraege: b, waehrung: 'EUR' });
   assert.equal(de.subject, 'Letzte Mahnung zur Rechnung RE-1');
   assert.match(de.text, /Sie/);
   assert.doesNotMatch(de.text, /\b(du|dein|dich)\b/i);
-  assert.match(de.text, /Verzugspauschale/);
-  assert.match(de.text, /9 Prozentpunkten/);
+  // Mail kurz: Gesamtbetrag und letzte Mahnung, die Aufstellung mit Zinsen steht im angehängten PDF
+  assert.match(de.text, /Gesamtbetrag von 1\d\d,\d\d\s€/);
+  assert.match(de.text, /letzte Mahnung/);
+  assert.doesNotMatch(de.text, /Verzugspauschale|Prozentpunkten/);
   assert.equal(mahnungsMail({ sprache: 'en', stufe: 1, firma: 'F', nummer: 'X', datum: '2026-11-06', faellig: '2026-11-20', betraege: b, waehrung: 'EUR' }).subject,
     'First reminder notice for invoice X');
   for (const t of Object.values(TEXTE)) assert.equal(t.titel.length, 3);

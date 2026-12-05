@@ -1,4 +1,5 @@
-// Konto anlegen: E-Mail, Passwort (mind. 10 Zeichen), optional Firma, Zustimmung zu AGB und Datenschutz.
+// Konto anlegen: E-Mail, Passwort (mind. 10 Zeichen), Zustimmung zu AGB und Datenschutz (Pflicht).
+// Der Firmenname kommt aus der Gratis-App (falls vorhanden), sonst fragt ihn die Einrichtung.
 import { api } from './api.js';
 import {
   beimAbsenden, allePasswortUmschalter, markiere, siehtAusWieEmail, passwortHinweis, zeigeAnsicht,
@@ -10,15 +11,14 @@ const form = document.getElementById('formular');
 const meldung = document.getElementById('meldung');
 const email = document.getElementById('email');
 const passwort = document.getElementById('passwort');
-const firma = document.getElementById('firma');
 const zustimmung = document.getElementById('zustimmung');
 
-// Gastdaten der Gratis-App in diesem Browser: Firmenname vorbelegen (nur wenn leer) und ruhiger Hinweis
+// Gastdaten der Gratis-App in diesem Browser: ruhiger Hinweis, Firmenname geht ohne eigenes Feld mit
+let gastFirma = '';
 function gastVorbelegen() {
   let gast;
   try { gast = zaehleGastDaten(localStorage); } catch { return; }
-  const name = String(gastEinstellungen(localStorage)?.company?.name ?? '').trim();
-  if (name && !firma.value.trim()) firma.value = name.slice(0, 200);
+  gastFirma = String(gastEinstellungen(localStorage)?.company?.name ?? '').trim().slice(0, 200);
   document.getElementById('gast-hinweis').hidden = !(gast.rechnungen || gast.kunden);
 }
 
@@ -41,14 +41,13 @@ beimAbsenden(form, meldung, {
     if (!mailOk) return 'Bitte gib eine gültige E-Mail-Adresse ein.';
     if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
     if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
-    if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
+    if (!zustimmung.checked) return 'Bitte akzeptiere AGB und Datenschutzerklärung.';
     return '';
   },
   async senden() {
     const mail = email.value.trim();
     const body = { email: mail, passwort: passwort.value, locale: 'de' };
-    const name = firma.value.trim();
-    if (name) body.firma = name;
+    if (gastFirma) body.firma = gastFirma;
     await api('POST', '/api/konto/registrieren', body);
     document.getElementById('erfolg-email').textContent = mail;
     passwort.value = '';

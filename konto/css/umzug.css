@@ -1,4 +1,4 @@
-/* Umzug auf der Konto-Übersicht (Abschnitt #umzug-karte in konto/index.html):
+/* Daten mitbringen unter Einstellungen (Abschnitt #umzug-karte in konto/einstellungen.html):
    Sicherung der Gratis-App und Kunden-CSV aus sevdesk/Lexware. Ergänzt konto.css und uebersicht.css,
    wirkt nur innerhalb von #umzug-karte. Auf dem Handy: große Tippflächen, Knöpfe über die ganze Breite. */
 
@@ -29,3 +29,15 @@
   #umzug-karte .u-tabelle--klein tr { padding: 10px 0; gap: 2px; }
   #umzug-karte .u-tabelle--klein td { overflow-wrap: anywhere; }
 }
+
+/* Aufklappbare Karte */
+.d-umzug { gap: 0; }
+.d-umzug[open] { gap: 16px; }
+.d-umzug-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; border-radius: var(--radius-md); }
+.d-umzug-kopf::-webkit-details-marker { display: none; }
+.d-umzug-kopf > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.d-umzug-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.d-umzug-pfeil { flex: none; color: var(--text-3); transition: transform var(--dauer-mittel) var(--kurve-raus); }
+.d-umzug[open] .d-umzug-pfeil { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .d-umzug-pfeil { transition: none; } }
+@media print { .d-umzug { display: none !important; } }

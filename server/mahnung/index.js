@@ -9,6 +9,7 @@ import { CLIENT_ID_MUSTER, istObjekt } from '../daten/spalten.js';
 import { funktionenFuer, pruefeFunktion } from '../plus/tarif.js';
 import { adresseGueltig, MAX_NACHRICHT } from '../versand/index.js';
 import { spracheAus } from '../versand/vorlagen.js';
+import { anhangKopf } from '../archiv/index.js';
 import { mahnungenAendern, mahnungenLesen } from './stufen.js';
 import * as kern from './kern.js';
 
@@ -51,7 +52,8 @@ async function firmaMitTarif(pool, request) {
 
 function pdfSenden(reply, { pdf, dateiname }) {
   reply.header('Content-Type', 'application/pdf');
-  reply.header('Content-Disposition', `inline; filename="${dateiname}"`);
+  // Als Download (attachment): Android-Handys zeigen ein PDF im neuen Tab sonst nur als leere Seite
+  reply.header('Content-Disposition', anhangKopf(dateiname));
   reply.header('Cache-Control', 'no-store');
   return reply.send(pdf);
 }
@@ -123,6 +125,16 @@ export async function mahnungPlugin(app, { pool, mailer, schreibDrossel = SCHREI
     const { firma: f, z, m } = await kern.rechnungMitStand(pool, firma.id, clientId, { jetzt });
     const sp = sprache ?? m.einstellungen.sprache ?? 'de';
     return pdfSenden(reply, await kern.pdfNaechste(pool, f, z, m, { sprache: sp, jetzt }));
+  });
+
+  // Vorlage für den Dialog: Empfänger, Betreff und Text der nächsten Stufe (füllt das Nachrichtenfeld vor)
+  app.get('/api/mahnungen/:clientId/vorlage', geschuetzt, async (request) => {
+    const clientId = clientIdAus(request);
+    const sprache = request.query?.sprache === undefined ? null : spracheAus(request.query.sprache);
+    if (request.query?.sprache !== undefined && !sprache) throw ungueltig('Die Sprache muss de, en oder tr sein.');
+    const firma = await firmaMitTarif(pool, request);
+    const { firma: f, z, m } = await kern.rechnungMitStand(pool, firma.id, clientId, { jetzt: uhr() });
+    return kern.mahnungVorlage(pool, f, z, m, { sprache });
   });
 
   app.get('/api/mahnungen/:clientId/:noticeId/pdf', geschuetzt, async (request, reply) => {

@@ -19,7 +19,7 @@ import { formatMoney } from '../../shared/invoice.js';
 import { formatDate, isValidIsoDate } from '../../shared/dates.js';
 import { DEFAULT_NUMBER_FORMAT } from '../../shared/numbering.js';
 import { angebotPdf, gueltigBis } from './pdf.js';
-import { angebotMail, SPRACHEN } from './vorlagen.js';
+import { angebotMail, angebotVorlageText, SPRACHEN } from './vorlagen.js';
 import { emailPruefen } from './email.js';
 
 export { angebotPdf, angebotView, gueltigBis } from './pdf.js';
@@ -323,6 +323,22 @@ export async function angebotePlugin(app, { pool, mailer = null, schreibDrossel 
     const { pdf, dateiname } = await angebotPdf(data, settings);
     return reply.header('Content-Disposition', anhangKopf(dateiname)).header('Content-Length', pdf.length)
       .type('application/pdf').send(pdf);
+  });
+
+  // Vorschlag für den Versand-Dialog: Betreff und Nachricht, so wie sie ohne Änderung in der Mail stehen
+  app.get('/api/angebote/:clientId/versand-vorlage', lesend, async (request) => {
+    const clientId = clientIdAus(request);
+    const companyId = firmaId(request);
+    const z = await angebotLesen(pool, companyId, clientId);
+    if (!z || z.deleted_at) throw nichtGefunden();
+    const { firma, settings } = await firmenEinstellungen(pool, companyId);
+    const firmenname = String(settings.company?.name || firma.name || '').replace(/[\r\n<>"]/g, ' ').trim();
+    const v = {
+      sprache: 'de', firma: firmenname, nummer: z.number ?? '', datum: formatDate(tag(z.issue_date)),
+      gueltigBis: formatDate(tag(z.valid_until)),
+      betrag: z.total_gross_cents === null ? '' : formatMoney(Number(z.total_gross_cents), z.currency),
+    };
+    return { betreff: angebotMail(v).subject, nachricht: angebotVorlageText(v) };
   });
 
   app.post('/api/angebote/:clientId/versand', versendend, async (request) => {

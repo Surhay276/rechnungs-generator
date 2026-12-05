@@ -86,16 +86,20 @@ test('alle IDs aus team.js und einladung.js gibt es im HTML', () => {
   }
 });
 
-test('team.html: Dialoge nativ, Rollen mit i-Knopf, Meldung mit aria-live, Plan-Link', () => {
+test('team.html: Dialoge nativ, Rollen als Auswahlkarten mit einem Satz, Meldung mit aria-live, Plan-Link', () => {
   const H = html('team.html');
   for (const id of ['dlg-einladen', 'dlg-rolle', 'dlg-frage']) assert.match(H, new RegExp(`<dialog\\b[^>]*id="${id}"`));
   assert.match(H, /id="meldung" role="status" aria-live="polite"/);
-  assert.match(H, /aria-label="Info: Mitarbeiter" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/>/);
-  assert.match(H, /aria-label="Info: Steuerberater" data-tip="[^"]+"/);
   assert.match(H, /type="email"[^>]*required/);
   assert.match(H, /href="https:\/\/saldwell\.de\/preise\/" target="_blank" rel="noopener">Pro ansehen/);
-  // Texte der i-Knöpfe im HTML und in der Logik gleich
-  for (const r of ['member', 'accountant']) assert.ok(H.includes(`data-tip="${L.ROLLEN_TIPP[r]}"`), r);
+  // Vereinfacht: Rollen im Dialog als Karten mit kurzem Satz statt i-Knöpfen; Text gleich wie in der Logik
+  assert.doesNotMatch(H, /data-tip=/);
+  for (const r of ['member', 'accountant']) {
+    assert.equal(H.split(`data-rolle-tipp="${r}">${L.ROLLEN_TIPP[r]}<`).length - 1, 2, r);
+  }
+  // Offene Einladungen stehen mit in der Personenliste, Grenzen als eine Zeile
+  assert.doesNotMatch(H, /id="einladungen-karte"/);
+  assert.match(H, /<p class="k-klein t-grenzen" id="grenzen" hidden><\/p>/);
 });
 
 test('einladung.html: Passwort wie bei der Registrierung, Anmeldelink mit Rücksprung ohne Token', () => {
@@ -139,7 +143,7 @@ test('Firmenwahl: im Kopf aller angemeldeten Konto-Seiten, nicht auf Einladung u
 test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe sind markiert', () => {
   assert.match(lies(join(KONTO, 'css', 'konto.css')), /\[data-rolle="accountant"\] \[data-schreibt\] \{ display: none !important; \}/);
   assert.match(html('index.html'), /<a class="k-knopf" href="\/\?neu=rechnung" data-schreibt>/);
-  assert.match(html('index.html'), /id="umzug-karte"[^>]*data-schreibt/);
+  assert.match(html('einstellungen.html'), /id="umzug-karte"[^>]*data-schreibt/);
   // Team ist über die gemeinsame Navigation erreichbar (konto/js/navigation.js)
   assert.match(js('navigation.js'), /\/konto\/team\.html/);
   assert.match(html('index.html'), /href="\/konto\/export\.html"/);
@@ -233,6 +237,7 @@ test('Grenzen: Text, Platz, Hinweis bei voller Grenze', () => {
   assert.equal(L.grenzeText(g.nutzer, 'nutzer'), '2 von 3 Personen');
   assert.equal(L.grenzeText(g.steuerberater, 'steuerberater'), '3 von 3 Steuerberatern');
   assert.equal(L.grenzeText({ belegt: 0, max: 1 }, 'nutzer'), '0 von 1 Person');
+  assert.equal(L.grenzenZeile(g), '2 von 3 Personen · 3 von 3 Steuerberatern');
   assert.equal(L.hatPlatz(g, 'member'), true);
   assert.equal(L.hatPlatz(g, 'accountant'), false);
   assert.equal(L.vollText(g, 'member'), '');

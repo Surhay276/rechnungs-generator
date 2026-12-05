@@ -26,11 +26,11 @@ export const EINLADBAR = Object.freeze(['member', 'accountant']);
 
 const ROLLEN_NAME = Object.freeze({ owner: 'Inhaber', member: 'Mitarbeiter', accountant: 'Steuerberater' });
 
-/** Was die Rolle darf, kurz für den „i“-Knopf. */
+/** Was die Rolle darf, in einem kurzen Satz (Rollenwahl im Dialog und „i“-Knopf der Einladung). */
 export const ROLLEN_TIPP = Object.freeze({
-  owner: 'Darf alles: Rechnungen, Angebote, Einstellungen, Team und Firma.',
-  member: 'Schreibt und versendet Rechnungen und Angebote und erfasst Zahlungen. Team und Firma verwaltet nur der Inhaber.',
-  accountant: 'Sieht alles, ändert nichts. Lädt Rechnungen, Archiv und den DATEV-Export herunter. Zählt nicht zu den Personen.',
+  owner: 'Darf alles, auch Team und Firma verwalten.',
+  member: 'Schreibt und sendet Rechnungen und Angebote.',
+  accountant: 'Sieht alles nur lesend und lädt Exporte.',
 });
 
 export const istRolle = (rolle) => ROLLEN.includes(rolle);
@@ -118,6 +118,11 @@ export function grenzeText(grenze, art) {
   const { belegt, max } = grenze;
   if (art === 'steuerberater') return `${belegt} von ${max} ${max === 1 ? 'Steuerberater' : 'Steuerberatern'}`;
   return `${belegt} von ${max} ${max === 1 ? 'Person' : 'Personen'}`;
+}
+
+/** Eine ruhige Zeile unter der Liste, z. B. „3 von 5 Personen · 1 von 3 Steuerberatern“. */
+export function grenzenZeile(grenzen) {
+  return `${grenzeText(grenzen.nutzer, 'nutzer')} · ${grenzeText(grenzen.steuerberater, 'steuerberater')}`;
 }
 
 /** Ist für diese Rolle noch Platz? member zählt zu den Personen, accountant zu den Steuerberatern. */

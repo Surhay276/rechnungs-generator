@@ -90,14 +90,6 @@ a.d-zeile:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-weg { display: none !important; }
 
 /* ---------- Umzug: eingeklappt ---------- */
-.d-umzug { gap: 0; }
-.d-umzug[open] { gap: 16px; }
-.d-umzug-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; border-radius: var(--radius-md); }
-.d-umzug-kopf::-webkit-details-marker { display: none; }
-.d-umzug-kopf > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.d-umzug-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
-.d-umzug-pfeil { flex: none; color: var(--text-3); transition: transform var(--dauer-mittel) var(--kurve-raus); }
-.d-umzug[open] .d-umzug-pfeil { transform: rotate(180deg); }
 
 /* ---------- Ladeplatzhalter: .skelett-zeile aus bewegung.css, hier nur die Größen (gleich groß wie der Inhalt) ---------- */
 .skelett-zeile.d-skelett--text { display: block; --b: min(320px, 80%); height: 1.1em; margin-top: .2em; }
@@ -106,7 +98,7 @@ li.skelett-zeile.d-skelett--zeile { --b: auto; height: 48px; margin: 4px 8px; bo
 li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .d-kachel, .d-schritt, .d-zeile, .d-umzug-pfeil, .u-balken-fuellung { transition: none; }
+  .d-kachel, .d-schritt, .d-zeile, .u-balken-fuellung { transition: none; }
 }
 
 /* ---------- Tablet und Handy ---------- */
@@ -137,7 +129,7 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
   .d-schritt-link { display: none; } /* ganze Zeile ist der Link */
 }
 @media print {
-  .d-kopf-knoepfe, .d-schritte, #nutzung-karte, .d-umzug { display: none !important; }
+  .d-kopf-knoepfe, .d-schritte, #nutzung-karte { display: none !important; }
 }
 
 /* „Neue Rechnung“ steht schon in der Navigation (ab 900 px oben in der Seitenleiste, darunter als
@@ -149,3 +141,7 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 .d-spalten:has(> .k-karte[hidden]) { grid-template-columns: minmax(0, 1fr); }
 /* Beide Karten aus (z. B. E-Mail noch nicht bestätigt): keine leere Rasterzeile mit Abstand */
 .d-spalten:not(:has(> .k-karte:not([hidden]))) { display: none; }
+
+/* Firmenname steht schon oben in der Firmenwahl: unter dem Gruß nur der Tarif bzw. „Nur lesen“ */
+.d-firma #firma { display: none; }
+.d-firma:has(#plan[hidden]) { display: none; }

@@ -9,7 +9,7 @@ import {
   ROUTEN, mapAngebot, mapAngebotsListe, mapAngebotDetail, istAbgelaufen, angebotAnzeige, angebotAktionen,
   angebotZusammenfassung, versandZuBody, rechnungIdAus, naechsteAngebotsnummer, alsAngebotDaten, mapSerie,
   mapSerienListe, serieZuBody, pruefeSerie, platzhalterWerte, ersetzePlatzhalter, platzhalterVorschau, hatPlatzhalter,
-  plusMonate, heuteBerlin, planHinweis, fehlerText, mapAmpel, feldZiel, laufText, PREISE_URL,
+  plusMonate, heuteBerlin, planHinweis, fehlerText, mapAmpel, feldZiel, laufText, PREISE_URL, serieZeile,
 } from '../../konto/js/angebote-felder.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
@@ -313,4 +313,11 @@ test('planHinweis und fehlerText: 402 ruhig mit upgradeUrl, nur https', () => {
   assert.equal(fehlerText({ status: 422, message: 'Empfänger fehlt.' }), 'Empfänger fehlt.');
   assert.match(fehlerText({ status: 500, message: 'Boom' }), /nicht geklappt/);
   assert.match(fehlerText({ status: 400, message: 'Fehler 400' }), /nicht geklappt/);
+});
+
+test('serieZeile: Intervall, Termin, Ende und Modus in einer Zeile (ohne i-Knopf)', () => {
+  const s = { intervall: 'monat', aktiv: true, naechstesDatum: '2027-01-01', endDatum: '', modus: 'senden', empfaenger: 'a@b.de' };
+  assert.deepEqual(serieZeile(s), ['Monatlich', 'nächste am 2027-01-01', 'wird gesendet an a@b.de']);
+  assert.deepEqual(serieZeile({ ...s, aktiv: false, endDatum: '2027-12-31', modus: 'entwurf' }, (d) => d.slice(0, 4)), ['Monatlich', 'endet am 2027', 'als Entwurf']);
+  assert.deepEqual(serieZeile({ intervall: 'x', modus: 'x' }), ['Monatlich', 'als Entwurf']);
 });

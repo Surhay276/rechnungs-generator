@@ -80,7 +80,7 @@ function zeigeMahnung(d) {
   $('mahnung-bis').textContent = n.zahlbarBis ? datumText(n.zahlbarBis) : 'nach Zahlungsziel';
   const heute = heuteBerlin();
   $('mahnung-ab').hidden = !(n.ab && n.ab > heute);
-  $('mahnung-ab').textContent = n.ab && n.ab > heute ? `Automatisch wäre sie ab ${datumText(n.ab)} dran. Du kannst sie jetzt schon senden.` : '';
+  $('mahnung-ab').textContent = n.ab && n.ab > heute ? `Automatisch wäre sie ab ${datumText(n.ab)} dran.` : '';
   if (!$('mahnung-an').value) $('mahnung-an').value = d.an;
   if (!$('mahnung-nachricht').value) $('mahnung-nachricht').value = d.nachricht;
   $('mahnung-knopf').disabled = seite.nurLesen;
@@ -114,6 +114,7 @@ export async function oeffneMahnung(r) {
     const d = mapMahnung(await api('GET', PFADE.mahnung(r.clientId)), { heute: heuteBerlin(), faellig: r.faellig });
     if (lauf !== mahnung.lauf) return;
     zeigeMahnung(d);
+    if (d.naechste) await fuelleVorlage(r, lauf);
   } catch (err) {
     if (lauf !== mahnung.lauf) return;
     $('mahnung-laden').hidden = true;
@@ -123,6 +124,19 @@ export async function oeffneMahnung(r) {
     $('mahnung-abbrechen').textContent = 'Schließen';
     if (art === 'plan') { zeigePlan('mahnung', err); return; }
     zeigeFehlerIn('mahnung-fehler', err?.status === 404 ? 'Für diese Rechnung gibt es gerade nichts zu mahnen.' : fehlerText(err));
+  }
+}
+
+// Mail-Vorlage der nächsten Stufe ins Nachrichtenfeld (wie beim Rechnungsversand): Der Text steht sichtbar
+// im Feld, unverändert gesendet ergibt er dieselbe Mail. Ohne Vorlage bleibt das Feld leer (Standardtext).
+async function fuelleVorlage(r, lauf) {
+  try {
+    const v = await api('GET', `${PFADE.mahnung(r.clientId)}/vorlage`);
+    if (lauf !== mahnung.lauf) return;
+    if (typeof v?.nachricht === 'string' && !$('mahnung-nachricht').value) $('mahnung-nachricht').value = v.nachricht;
+    if (typeof v?.an === 'string' && v.an && !$('mahnung-an').value) $('mahnung-an').value = v.an;
+  } catch {
+    // Vorlage ist nur Komfort: Senden geht auch mit leerem Feld (dann Standardtext)
   }
 }
 
@@ -192,7 +206,7 @@ export async function ladeMahnVerlauf(r) {
         ]),
         el('span', { klasse: 'k-klein', text: [zeitText(v.zeit), v.summe ? geld(v.summe, r.waehrung) : ''].filter(Boolean).join(' · ') }),
       ]),
-      v.id ? el('a', { klasse: 'r-mini-knopf r-mini-link', href: PFADE.pdf(r.clientId, v.id), target: '_blank', rel: 'noopener', text: 'PDF', 'aria-label': `${stufeText(v.stufe) || 'Mahnung'} als PDF` }) : null,
+      v.id ? el('a', { klasse: 'r-mini-knopf r-mini-link', href: PFADE.pdf(r.clientId, v.id), download: '', text: 'PDF', 'aria-label': `${stufeText(v.stufe) || 'Mahnung'} als PDF` }) : null,
     ]));
     $('verlauf-mahnungen').replaceChildren(...eintraege);
     teil.hidden = eintraege.length === 0;

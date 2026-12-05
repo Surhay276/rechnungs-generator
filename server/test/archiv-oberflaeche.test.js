@@ -77,7 +77,7 @@ test('archiv.html: alle API-Pfade und Export-Links da', () => {
   for (const pfad of ['/api/archiv/export.zip?lang=de', '/api/archiv/rechnungen.csv', '/api/archiv/protokoll.csv', '/api/archiv/verfahrensdokumentation?lang=de']) {
     assert.ok(HTML.includes(`href="${pfad}"`), pfad);
   }
-  for (const lang of ['de', 'en', 'tr']) assert.match(HTML, new RegExp(`name="sprache" value="${lang}"`));
+  assert.doesNotMatch(HTML, /name="sprache"/, 'Sprache folgt dem Browser, keine Einstellung im Archiv');
   assert.match(HTML, /<details\b[^>]*id="protokoll"/);
   const js = lies(join(KONTO, 'js', 'archiv.js'));
   for (const pfad of ["'/api/archiv'", "'/api/archiv/pruefung'", "'/api/archiv/luecken'", '/api/archiv/protokoll?vor=', "'/api/konto/ich'", '/dateien/${art}']) {

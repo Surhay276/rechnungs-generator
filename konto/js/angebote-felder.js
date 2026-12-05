@@ -13,6 +13,7 @@ export const ROUTEN = Object.freeze({
   angebotStatus: (id) => `/api/angebote/${e(id)}/status`,
   angebotPdf: (id) => `/api/angebote/${e(id)}/pdf`,
   angebotVersand: (id) => `/api/angebote/${e(id)}/versand`,
+  angebotVersandVorlage: (id) => `/api/angebote/${e(id)}/versand-vorlage`,
   angebotUmwandeln: (id) => `/api/angebote/${e(id)}/umwandeln`,
   serien: '/api/serien',
   serie: (id) => `/api/serien/${e(id)}`,
@@ -214,21 +215,25 @@ export function alsAngebotDaten(inv, { id, nummer, jetzt = Date.now() }) {
 // ---------- Wiederkehrende Rechnungen ----------
 export const INTERVALLE = Object.freeze({ monat: 'Monatlich', quartal: 'Vierteljährlich', jahr: 'Jährlich' });
 export const INTERVALL_MONATE = Object.freeze({ monat: 1, quartal: 3, jahr: 12 });
+// text: Auswahl im Dialog, tipp: ein kurzer Satz dazu, kurz: Teil der Zeile in der Liste
 export const MODI = Object.freeze({
   entwurf: {
     text: 'Als Entwurf anlegen',
-    tipp: 'Die Rechnung liegt am Termin als Entwurf bereit. Du schaust sie dir an und schließt sie selbst ab.',
+    tipp: 'Du prüfst die Rechnung und schließt sie selbst ab.',
+    kurz: 'als Entwurf',
   },
   abschliessen: {
     text: 'Automatisch abschließen',
-    tipp: 'Die Rechnung wird am Termin abgeschlossen und archiviert. Versenden machst du selbst.',
+    tipp: 'Wird abgeschlossen. Senden machst du selbst.',
+    kurz: 'wird abgeschlossen',
   },
   senden: {
     text: 'Abschließen und per E-Mail senden',
-    tipp: 'Die Rechnung wird am Termin abgeschlossen und mit PDF und E-Rechnung an den Empfänger geschickt.',
+    tipp: 'Wird abgeschlossen und mit PDF an den Empfänger gesendet.',
+    kurz: 'wird gesendet',
   },
 });
-export const PLATZHALTER_TIPP = 'In Positionstexten kannst du {monat}, {jahr} und {zeitraum} schreiben. Saldwell setzt bei jeder Rechnung den passenden Monat, das Jahr und den Leistungszeitraum ein.';
+export const PLATZHALTER_TIPP = 'Schreib {monat}, {jahr} oder {zeitraum} in eine Position. Saldwell setzt bei jeder Rechnung den passenden Wert ein.';
 
 /** Zeile aus GET /api/serien in die Form der Oberfläche. */
 export function mapSerie(z) {
@@ -339,6 +344,16 @@ export function platzhalterVorschau(datum, intervall) {
 
 /** Kommen in den Positionen Platzhalter vor? */
 export const hatPlatzhalter = (data) => (data?.items ?? []).some((i) => /\{(monat|jahr|zeitraum)\}/i.test(`${i?.description ?? ''} ${i?.details ?? ''}`));
+
+/** Eine Zeile zur Serie in der Liste: „Monatlich · nächste am 01.01.2027 · wird gesendet an a@b.de“ (Teile einzeln). */
+export function serieZeile(s, datumText = (d) => d) {
+  const teile = [INTERVALLE[s.intervall] ?? INTERVALLE.monat];
+  if (s.aktiv && s.naechstesDatum) teile.push(`nächste am ${datumText(s.naechstesDatum)}`);
+  if (s.endDatum) teile.push(`endet am ${datumText(s.endDatum)}`);
+  const modus = MODI[s.modus] ?? MODI.entwurf;
+  teile.push(s.modus === 'senden' && s.empfaenger ? `${modus.kurz} an ${s.empfaenger}` : modus.kurz);
+  return teile;
+}
 
 /** Lauf-Status zur Anzeige. */
 export function laufText(l) {

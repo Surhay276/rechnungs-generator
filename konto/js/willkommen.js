@@ -13,8 +13,8 @@ import {
   gastEinstellungen, einstellungenInGast, vollstaendig, mitFirma, firmaFelder, mitBezahlung, ibanKompakt, ibanLesbar,
   teileSteuerkennung, ZAHLUNGSZIELE, uebernahmeText, uebernahmeHinweis, hatAbgelegt, holeAbgelegtZurueck,
 } from './einrichtung-logik.js';
-import { uebernimmGastDaten, merkeEinstellungen } from './gast-uebernahme.js';
-import { fehlendeMindestangaben, hatFirmenname } from '../../shared/firma-minimum.js';
+import { uebernimmGastDaten, uebernimmGastFirma, merkeEinstellungen } from './gast-uebernahme.js';
+import { fehlendeMindestangaben, hatFirmenname, mindestangabenVollstaendig } from '../../shared/firma-minimum.js';
 import { isValidIBAN } from '../../shared/checks.js';
 import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js';
 
@@ -27,10 +27,11 @@ const TEXTE = Object.freeze({
   speichert: 'Speichert …',
   uebernimmt: 'Wird übernommen …',
   uebernimmtZahl: (fertig, gesamt) => `Wird übernommen … ${fertig} von ${gesamt}`,
-  uebernahmeSpaeter: 'Die Übernahme hat gerade nicht geklappt. Deine Daten bleiben in diesem Browser und kommen beim nächsten Öffnen des Editors in dein Konto.',
-  zurueckNichtLeer: 'In diesem Browser liegen inzwischen neue Daten. Die alten bleiben deshalb beiseitegelegt.',
-  fertigMitBank: 'Deine Rechnungen haben jetzt alle Pflichtangaben und deine Bankverbindung.',
-  fertigOhneBank: 'Deine Rechnungen haben jetzt alle Pflichtangaben.',
+  uebernahmeSpaeter: 'Hat gerade nicht geklappt. Deine Daten kommen beim nächsten Öffnen des Editors in dein Konto.',
+  zurueckNichtLeer: 'Hier liegen schon neue Daten. Die alten bleiben beiseitegelegt.',
+  fertigMitBank: 'Firmendaten und Bankverbindung sind gespeichert.',
+  fertigOhneBank: 'Deine Firmendaten sind gespeichert.',
+  fertigOffen: 'Fehlende Angaben trägst du später unter Einstellungen nach.',
 });
 
 const ANMELDEN = '/konto/anmelden.html?weiter=/konto/willkommen.html';
@@ -108,7 +109,8 @@ function zeigeFertig() {
   try { history.replaceState(null, '', location.pathname); } catch { /* egal */ }
   $('fortschritt').hidden = true;
   const mitBank = Boolean(zustand.settings?.company?.iban);
-  $('fertig-text').textContent = mitBank ? TEXTE.fertigMitBank : TEXTE.fertigOhneBank;
+  const firmaOk = mindestangabenVollstaendig(vollstaendig(zustand.settings));
+  $('fertig-text').textContent = !firmaOk ? TEXTE.fertigOffen : mitBank ? TEXTE.fertigMitBank : TEXTE.fertigOhneBank;
   // Nach "Neu starten" noch einmal umentscheiden können (kleiner Textknopf)
   $('zurueckholen').hidden = !(gespeicherteWahl(localStorage) === 'nein' && hatAbgelegt(localStorage));
   zeige('schritt-fertig');
@@ -231,6 +233,13 @@ async function uebernimmJetzt(knopf) {
   return ergebnis;
 }
 
+/** Nach der Wahl in Schritt 1: was jetzt schon vollständig ist, fällt aus den weiteren Schritten heraus. */
+function schritteNeuBerechnen() {
+  const davor = zustand.schritte.slice(0, zustand.index + 1);
+  zustand.schritte = [...davor, ...ablauf({ mitUebernahme: false, settings: zustand.cloudSettings })];
+  zeigeFortschritt();
+}
+
 const etwasUebernommen = (e) => Boolean(e && (e.rechnungen || e.kunden || e.einstellungen || e.schonDa));
 
 /** Ergebniszeile mit Haken und ggf. ruhigem Hinweis (Grenze erreicht, Rest folgt später). */
@@ -266,11 +275,13 @@ async function waehle(wahl) {
   if (wahl === 'ja') {
     $('neu-starten').disabled = true;
     const ergebnis = await uebernimmJetzt($('uebernehmen'));
+    schritteNeuBerechnen();
     zeigeErgebnis(ergebnis);
     return;
   }
   // Bei "Neu starten" nicht mit den Gastdaten vorbelegen
   if (!hatCloudFirma()) zustand.settings = vollstaendig(zustand.cloudSettings);
+  schritteNeuBerechnen();
   weiter();
 }
 
@@ -478,19 +489,30 @@ async function start() {
   zustand.nutzer = ich.user.id;
   zustand.cloudSettings = firma?.settings ?? null;
   zustand.version = firma?.settingsVersion ?? 0;
+  const mitUebernahme = uebernahmeFragen(localStorage, ich.user.id);
+  // Ohne Frage nach der Übernahme: vollständige Firmendaten aus der Gratis-App gleich ins Konto,
+  // damit weder diese Seite noch die Karte auf der Übersicht sie noch einmal abfragt
+  if (!mitUebernahme) {
+    const neu = await uebernimmGastFirma({
+      api, storage: localStorage, nutzer: ich.user.id, cloudFirma: { settings: zustand.cloudSettings, settingsVersion: zustand.version },
+    });
+    if (neu) { zustand.cloudSettings = neu.settings; zustand.version = neu.settingsVersion; }
+  }
   // Vorbelegen: Cloud, sonst die Firmendaten aus der Gratis-App in diesem Browser (außer nach "Neu starten")
   const gast = gespeicherteWahl(localStorage) === 'nein' ? null : gastEinstellungen(localStorage);
   zustand.settings = vollstaendig(hatCloudFirma() || !gast ? zustand.cloudSettings : gast);
 
-  zustand.schritte = ablauf({ mitUebernahme: uebernahmeFragen(localStorage, ich.user.id) });
+  // Erledigte Schritte überspringen (maßgeblich ist, was schon im Konto liegt);
+  // ein ausdrücklich angesprungener Schritt (#schritt=firma aus den Einstellungen) bleibt
+  const ziel = schrittAusHash(location.hash, ['uebernahme', 'firma', 'bezahlung']);
+  zustand.schritte = ablauf({ mitUebernahme, settings: zustand.cloudSettings, ziel });
   if (zustand.schritte.includes('uebernahme')) richteUebernahmeEin();
   richteFirmaEin();
   richteBezahlungEin();
   $('alte-daten').addEventListener('click', holeAlteDatenZurueck);
   for (const k of document.querySelectorAll('[data-zurueck]')) k.addEventListener('click', zurueck);
 
-  const ziel = schrittAusHash(location.hash, zustand.schritte);
-  geheZu(ziel ? zustand.schritte.indexOf(ziel) : 0);
+  geheZu(ziel && zustand.schritte.includes(ziel) ? zustand.schritte.indexOf(ziel) : 0);
   addEventListener('hashchange', () => {
     const neu = schrittAusHash(location.hash, zustand.schritte);
     if (neu && neu !== zustand.schritte[zustand.index]) geheZu(zustand.schritte.indexOf(neu));

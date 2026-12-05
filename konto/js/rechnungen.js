@@ -1,11 +1,11 @@
 // Konto-Seite „Rechnungen“ (konto/rechnungen.html): abgeschlossene Rechnungen mit Zahlstatus,
-// Versand mit Prüf-Ampel (TP17), Zahlungen und Erinnerungen (TP18), Mahnungen (TP21).
+// Versand (Prüfung im Hintergrund, TP17), Zahlungen und Erinnerungen (TP18), Mahnungen (TP21).
 // Schreibende Knöpfe tragen data-schreibt: für die Rolle accountant blendet konto.css sie aus.
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in rechnungen-logik.js.
 import { api } from './api.js';
 import {
   PFADE, mapZahlstatus, mapEinstellungen, einstellungenKoerper, pausierenKoerper, EINSTELLUNG_GRENZEN,
-  filtere, zaehle, FILTER, statusText, versandText, erinnerungText, hatOffenes, geld, datumText,
+  filtere, zaehle, FILTER, statusText, zeilenHinweis, hauptAktion, hatOffenes, geld, datumText,
   summenText, anzahlText, fehlerArt, fehlerText, upgradeUrl, nurLesen,
 } from './rechnungen-logik.js';
 import { kannMahnen, stufeText } from './mahnung-logik.js';
@@ -107,32 +107,32 @@ function menueTasten(e) {
   else if (e.key === 'Tab') schliesseMenue();
 }
 
-/** Welche Aktionen hat diese Rechnung? */
+/** Was im Menü steht: alles außer der Hauptaktion (die steht als Knopf in der Zeile). */
 function aktionen(r) {
   const offen = hatOffenes(r);
-  const liste = [{ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r), schreibt: true }];
+  const haupt = hauptAktion(r);
+  const liste = [];
+  if (haupt !== 'senden') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r), schreibt: true });
   if (offen) {
-    liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true });
-    liste.push({ text: 'Als bezahlt markieren', los: () => dialoge.oeffneBezahlt(r), schreibt: true });
+    // „Als bezahlt markieren“ steckt in „Zahlung erfassen“: der Betrag ist mit dem offenen Rest vorbelegt
+    if (haupt !== 'zahlung') liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true });
     if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true });
+    if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true });
     liste.push({
       text: r.erinnerungen.pausiert ? 'Erinnerungen fortsetzen' : 'Erinnerungen pausieren',
       los: () => pausiere(r, !r.erinnerungen.pausiert),
       schreibt: true,
+      trenner: true,
     });
-    if (kannMahnen(r) && r.mahnstufe < 3) {
-      liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, trenner: true });
-    }
     if (kannMahnen(r) || r.mahnstufe > 0) {
       liste.push({
-        text: r.mahnungPausiert ? 'Automatische Mahnungen fortsetzen' : 'Automatische Mahnungen pausieren',
+        text: r.mahnungPausiert ? 'Mahnungen fortsetzen' : 'Mahnungen pausieren',
         los: () => mahnung.pausiereMahnungen(r, !r.mahnungPausiert),
         schreibt: true,
-        trenner: !(kannMahnen(r) && r.mahnstufe < 3),
       });
     }
   }
-  liste.push({ text: 'Verlauf', los: () => { dialoge.oeffneVerlauf(r); mahnung.ladeMahnVerlauf(r); }, trenner: true });
+  liste.push({ text: 'Verlauf', los: () => { dialoge.oeffneVerlauf(r); mahnung.ladeMahnVerlauf(r); }, trenner: liste.length > 0 });
   return liste;
 }
 
@@ -156,23 +156,26 @@ function aktionsZelle(r, index) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (offenesMenue?.menue !== menue) oeffneMenue(mehr, menue); }
   });
 
-  // Die naheliegende Aktion direkt als Knopf
+  // Die eine Hauptaktion direkt als Knopf (Steuerberater: per data-schreibt ausgeblendet)
   let schnell = null;
-  // Storniert: kein Senden als Hauptknopf (bleibt im Menü, falls der Kunde sie doch braucht)
-  if (!r.versendetAm && r.status !== 'storniert') {
+  const haupt = hauptAktion(r);
+  if (haupt === 'senden') {
     schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `${name} senden`, 'data-schreibt': true }, [ikon(IKON_SENDEN), el('span', { text: 'Senden' })]);
     schnell.addEventListener('click', () => dialoge.oeffneSenden(r));
-  } else if (hatOffenes(r)) {
-    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `Zahlung für ${name} erfassen`, 'data-schreibt': true }, [ikon(IKON_EURO), el('span', { text: 'Zahlung' })]);
+  } else if (haupt === 'zahlung') {
+    schnell = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit k-knopf--klein r-schnell', 'aria-label': `Zahlung für ${name} erfassen`, 'data-schreibt': true }, [ikon(IKON_EURO), el('span', { text: 'Zahlung erfassen' })]);
     schnell.addEventListener('click', () => dialoge.oeffneZahlung(r));
   }
   return el('td', { klasse: 'r-aktionen-zelle' }, [el('div', { klasse: 'r-aktionen' }, [schnell, el('div', { klasse: 'r-menue-huelle' }, [mehr, menue])])]);
 }
 
 // ---------- Liste ----------
+// Ruhige Zeile: Kunde und Betrag, darunter Nummer und Fälligkeit, ein Status-Chip mit höchstens
+// einem kurzen Hinweis. Versand- und Erinnerungsdetails stehen im Verlauf.
 function zeile(r, index) {
   const chip = el('span', { klasse: `k-chip k-chip--${r.status}`, text: statusText(r) });
-  const erinnerung = erinnerungText(r);
+  const hinweis = zeilenHinweis(r);
+  const faellig = r.faellig ? datumText(r.faellig) : '';
   const betrag = [el('span', { klasse: 'r-betrag-haupt', text: geld(r.bruttoCent, r.waehrung) })];
   if (r.status === 'teilweise' || (r.bezahltCent > 0 && r.offenCent > 0)) {
     betrag.push(el('span', { klasse: 'r-betrag-rest', text: `offen ${geld(r.offenCent, r.waehrung)}` }));
@@ -182,20 +185,16 @@ function zeile(r, index) {
       el('span', { klasse: 'r-kunde', text: r.kunde || 'Ohne Kunde' }),
       el('span', { klasse: 'r-meta' }, [
         el('span', { klasse: 'r-nummer', text: r.nummer || 'ohne Nummer' }),
-        el('span', { klasse: 'r-datum', text: datumText(r.datum) }),
+        // Auf schmalen Bildschirmen steht die Fälligkeit hier statt in einer eigenen Spalte
+        faellig ? el('span', { klasse: 'r-meta-faellig', text: `fällig ${faellig}` }) : null,
       ]),
     ]),
-    el('td', { klasse: 'r-faellig' }, [
-      el('span', { klasse: 'r-faellig-label', text: 'Fällig ' }),
-      el('span', { text: r.faellig ? datumText(r.faellig) : 'ohne Datum' }),
-    ]),
+    el('td', { klasse: 'r-faellig', text: faellig }),
     el('td', { klasse: 'r-zahl r-betrag-zelle' }, betrag),
     el('td', { klasse: 'r-status' }, [
       chip,
       r.mahnstufe ? el('span', { klasse: 'r-etikett', text: stufeText(r.mahnstufe) }) : null,
-      el('span', { klasse: 'r-zusatz', text: versandText(r) }),
-      erinnerung ? el('span', { klasse: `r-zusatz${r.erinnerungen.pausiert ? ' r-zusatz--pausiert' : ''}`, text: erinnerung }) : null,
-      r.mahnungPausiert && hatOffenes(r) ? el('span', { klasse: 'r-zusatz r-zusatz--pausiert', text: 'Mahnungen pausiert' }) : null,
+      hinweis ? el('span', { klasse: 'r-zusatz', text: hinweis }) : null,
     ]),
     aktionsZelle(r, index),
   ]);
@@ -310,7 +309,8 @@ function zeigeEinstellungen(e) {
 
 function schalteFelder() {
   const an = $('er-aktiv').checked;
-  $('er-felder').classList.toggle('ist-aus', !an);
+  // Aus: nur der Schalter, die Feinheiten erscheinen erst beim Einschalten
+  $('er-felder').hidden = !an;
   for (const id of [...Object.keys(ER_FELDER), 'er-kopie']) $(id).disabled = !an || zustand.nurLesen;
   // Steuerberater sehen die Einstellungen, ändern sie aber nicht
   $('er-aktiv').disabled = zustand.nurLesen;

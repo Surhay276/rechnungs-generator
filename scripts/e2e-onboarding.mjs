@@ -6,7 +6,8 @@
 // Playwright mit Chromium (wird nicht über package.json installiert, z. B. global: npm i -g playwright).
 // Ablauf: Migrationen, Server über buildApp auf einem freien Port, ohne SMTP (Mails landen im Speicher),
 // dann drei Abläufe im Browser:
-//   1. Gast: Willkommensfenster, Firmendaten, Erfolg, beim Neuladen kein Willkommen mehr
+//   1. Gast: Willkommensseite nur mit Datenschutz-Zustimmung, Firmendaten, Erfolg, beim Neuladen kein Willkommen,
+//      neue Sitzung: Willkommen einmal, Firmendaten werden nicht noch einmal gefragt
 //   2. Export: nur die Steuernummer fehlt, das Fenster „fehlende Angaben“ fragt genau diese ab
 //   3. Konto: registrieren, bestätigen, Einrichtung mit Übernahme, Dashboard, keine Dubletten nach der Cloud-Brücke
 // Angelegte Nutzer und Firmen werden danach wieder gelöscht (nur die eigenen, über ihre IDs).
@@ -183,6 +184,16 @@ async function zumEditor(page) {
   await page.locator('.step[data-step="1"]').waitFor({ state: 'visible' });
 }
 
+/** Datenschutz-Zustimmung auf der Willkommensseite per Klick setzen (wie ein Nutzer). */
+async function zustimmen(page) {
+  const haken = page.locator('#wk-datenschutz');
+  await haken.check().catch(async () => {
+    // Falls das Kästchen selbst verdeckt gestaltet ist: auf den Text der Beschriftung klicken (nicht auf den Link)
+    await page.locator('label.wk-haekchen').click({ position: { x: 8, y: 8 } });
+  });
+  erwarte(await haken.isChecked(), 'Datenschutz-Kästchen lässt sich nicht anhaken');
+}
+
 // ---------- Abläufe ----------
 
 async function ablaufGast(browser, baseURL) {
@@ -191,14 +202,28 @@ async function ablaufGast(browser, baseURL) {
   aktuelleSeite = page;
   const dialog = page.locator('#willkommen');
   try {
-    await schritt('Erster Besuch zeigt das Willkommensfenster', async () => {
+    await schritt('Erster Besuch zeigt die Willkommensseite mit Wahl Konto oder ohne Konto', async () => {
       await page.goto('/');
       await dialog.waitFor({ state: 'visible' });
       await dialog.getByRole('heading', { name: 'Willkommen bei Saldwell' }).waitFor();
+      await dialog.getByRole('link', { name: 'Kostenloses Konto erstellen' }).waitFor();
+      await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).waitFor();
+      erwarte(!(await page.locator('#wk-datenschutz').isChecked()), 'Datenschutz ist schon angehakt');
     });
-    await schritt('„Firmendaten eintragen“ öffnet das Formular', async () => {
-      await dialog.getByRole('button', { name: 'Firmendaten eintragen' }).click();
+    await schritt('Ohne Zustimmung geht es nicht weiter (auch nicht mit Escape)', async () => {
+      await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).click();
+      await page.locator('#wk-datenschutz-fehler').waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+      await pause(300);
+      erwarte(await page.evaluate(() => document.getElementById('willkommen').open), 'Willkommensseite ließ sich ohne Zustimmung schließen');
+      erwarte(await dialog.getByRole('heading', { name: 'Willkommen bei Saldwell' }).isVisible(), 'Firmendaten ohne Zustimmung erreicht');
+      return (await page.locator('#wk-datenschutz-fehler').textContent())?.trim();
+    });
+    await schritt('Zustimmung anklicken, „Ohne Konto weiter“ öffnet die Firmendaten', async () => {
+      await zustimmen(page);
+      await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).click();
       await dialog.getByRole('heading', { name: 'Deine Firmendaten' }).waitFor();
+      erwarte(await page.locator('#wk-datenschutz-fehler').isHidden(), 'Fehlermeldung zur Zustimmung bleibt stehen');
     });
     await schritt('Pflichtangaben eintragen und speichern', async () => {
       await dialog.getByLabel('Name oder Firma').fill('E2E Gastfirma');
@@ -234,6 +259,20 @@ async function ablaufGast(browser, baseURL) {
       await pause(800);
       erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Willkommensfenster ist wieder offen');
     });
+    await schritt('Neue Sitzung: Willkommen einmal, ohne Zustimmungsfeld, Firmendaten nicht noch einmal gefragt', async () => {
+      // Neuer Tab = neuer sessionStorage, localStorage (Zustimmung, Firmendaten) bleibt
+      const p2 = await ctx.newPage();
+      aktuelleSeite = p2;
+      await p2.goto('/');
+      const w = p2.locator('#willkommen');
+      await w.waitFor({ state: 'visible' });
+      erwarte(await p2.locator('#wk-zustimmung').isHidden(), 'Zustimmung wird erneut abgefragt');
+      await w.getByRole('button', { name: 'Ohne Konto weiter' }).click();
+      await w.waitFor({ state: 'hidden' });
+      erwarte(!(await p2.evaluate(() => document.getElementById('willkommen').open)), 'Firmendaten werden noch einmal abgefragt');
+      await p2.close();
+      aktuelleSeite = page;
+    });
   } finally {
     await ctx.close();
   }
@@ -241,7 +280,7 @@ async function ablaufGast(browser, baseURL) {
 
 async function ablaufExport(browser, baseURL) {
   const store = storeNurSteuerFehlt();
-  const onboarding = { gast: { gesehen: new Date().toISOString(), erledigt: null } };
+  const onboarding = { gast: { gesehen: new Date().toISOString(), erledigt: null, datenschutz: new Date().toISOString() } };
   const ctx = await neuerKontext(browser, baseURL, { store, onboarding });
   const page = await ctx.newPage();
   aktuelleSeite = page;
@@ -249,10 +288,20 @@ async function ablaufExport(browser, baseURL) {
   ctx.on('page', (p) => { if (p !== page) p.close().catch(() => {}); });
   const fa = page.locator('#fehlende-angaben');
   try {
-    await schritt('Gast mit Entwurf, Willkommen übersprungen', async () => {
+    await schritt('Gast mit Entwurf und Zustimmung: Willkommen einmal pro Sitzung, „Ohne Konto weiter“, Firmendaten „Später“', async () => {
       await page.goto('/');
+      const w = page.locator('#willkommen');
+      await w.waitFor({ state: 'visible' });
+      erwarte(await page.locator('#wk-zustimmung').isHidden(), 'Zustimmung wird trotz Zustimmung abgefragt');
+      await w.getByRole('button', { name: 'Ohne Konto weiter' }).click();
+      // Steuernummer fehlt: Firmendaten-Schritt, hier bewusst später
+      await page.locator('#wk-spaeter').click();
+      await w.waitFor({ state: 'hidden' });
       await appBereit(page);
-      erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Willkommensfenster ist offen');
+      await page.reload();
+      await appBereit(page);
+      await pause(800);
+      erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Willkommen erscheint in derselben Sitzung noch einmal');
     });
     await schritt('Export starten (Schritt 3, „PDF exportieren“)', async () => {
       await zumEditor(page);
@@ -348,23 +397,18 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       return text;
     });
     const firmaSchritt = page.locator('#schritt-firma');
-    await schritt('Schritt „Deine Firma“ mit den Gastdaten vorbelegt', async () => {
-      await page.locator('#uebernahme-weiter').click();
-      await firmaSchritt.waitFor({ state: 'visible' });
-      const werte = {
-        name: await firmaSchritt.getByLabel('Name oder Firma').inputValue(),
-        street: await firmaSchritt.getByLabel('Straße und Hausnummer').inputValue(),
-        zip: await firmaSchritt.getByLabel('PLZ').inputValue(),
-        city: await firmaSchritt.getByLabel('Ort').inputValue(),
-        steuer: await firmaSchritt.getByLabel('Steuernummer oder USt-IdNr.').inputValue(),
-      };
-      const soll = { name: 'E2E Testfirma', street: 'Teststraße 1', zip: '10115', city: 'Berlin', steuer: STEUERNUMMER };
-      const falsch = Object.keys(soll).filter((k) => werte[k] !== soll[k]);
-      erwarte(!falsch.length, `Abweichend: ${falsch.map((k) => `${k}="${werte[k]}"`).join(', ')}`);
-    });
     const bezahlung = page.locator('#schritt-bezahlung');
-    await schritt('„Weiter“ zum Schritt „Bezahlt werden“', async () => {
-      await firmaSchritt.getByRole('button', { name: 'Weiter', exact: true }).click();
+    await schritt('Firmendaten aus der Gratis-App werden nicht noch einmal abgefragt', async () => {
+      await page.locator('#uebernahme-weiter').click();
+      await page.locator('#schritt-firma:not([hidden]), #schritt-bezahlung:not([hidden])').first().waitFor({ state: 'visible' });
+      const soll = { name: 'E2E Testfirma', street: 'Teststraße 1', zip: '10115', city: 'Berlin', taxId: STEUERNUMMER };
+      const { settings } = await api('/api/firma');
+      const falsch = Object.keys(soll).filter((k) => settings?.company?.[k] !== soll[k]);
+      erwarte(!falsch.length, `Im Konto abweichend: ${falsch.map((k) => `${k}="${settings?.company?.[k] ?? ''}"`).join(', ')}`);
+      erwarte(await firmaSchritt.isHidden(), 'Schritt „Deine Firma“ fragt die schon übernommenen Firmendaten noch einmal ab');
+      return 'direkt „Bezahlt werden“';
+    });
+    await schritt('Schritt „Bezahlt werden“ ist offen', async () => {
       await bezahlung.waitFor({ state: 'visible' });
     });
     await schritt('„Später erledigen“ führt zu „Alles bereit.“', async () => {
@@ -378,6 +422,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
     await schritt('Dashboard zeigt die Karte „Einrichtung“, solange etwas offen ist', async () => {
       const stand = await api('/api/konto/einrichtung');
       const offen = stand.schritte.filter((s) => !s.erledigt).map((s) => s.key);
+      erwarte(!offen.includes('firma'), 'Übersicht fragt die Firmendaten noch einmal ab');
       if (stand.fertig || stand.ausgeblendet) return `nichts offen, Karte nicht nötig`;
       await page.locator('#einrichtung').waitFor({ state: 'visible' });
       return `offen: ${offen.join(', ')}`;

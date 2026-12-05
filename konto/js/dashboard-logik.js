@@ -61,7 +61,7 @@ export function rechnungenText(anzahl) {
 
 /**
  * Ein ruhiger Satz unter dem Gruß: was gerade wichtig ist.
- * nurLesen (Steuerberatung): nur Tatsachen, keine Aufforderung zu etwas, das die Rolle nicht darf.
+ * Nur Tatsachen, ein kurzer Satz. nurLesen (Steuerberatung): keine Aufforderung zu etwas, das die Rolle nicht darf.
  */
 export function statusSatz(d, { nurLesen = false } = {}) {
   const k = d?.kennzahlen ?? {};
@@ -69,14 +69,11 @@ export function statusSatz(d, { nurLesen = false } = {}) {
   const ueber = Number(k.ueberfaellig?.anzahl) || 0;
   const letzte = Array.isArray(d?.letzte) ? d.letzte.length : 0;
   if (!letzte && !offen && !ueber) {
-    return nurLesen ? 'In dieser Firma gibt es noch keine Rechnungen.' : 'Schön, dass du da bist. Deine erste Rechnung ist in 5 Minuten fertig.';
+    return nurLesen ? 'In dieser Firma gibt es noch keine Rechnungen.' : 'Schreib jetzt deine erste Rechnung.';
   }
-  if (ueber) {
-    const satz = `${rechnungenText(ueber)} ${ueber === 1 ? 'ist' : 'sind'} überfällig.`;
-    return nurLesen ? satz : `${satz} Eine freundliche Erinnerung hilft meistens.`;
-  }
-  if (offen) return `${rechnungenText(offen)} ${offen === 1 ? 'wartet' : 'warten'} noch auf Zahlung. Nichts ist überfällig.`;
-  return nurLesen ? 'Alles bezahlt. Nichts ist überfällig.' : 'Alles bezahlt. Gut gemacht.';
+  if (ueber) return `${rechnungenText(ueber)} ${ueber === 1 ? 'ist' : 'sind'} überfällig.`;
+  if (offen) return `${rechnungenText(offen)} ${offen === 1 ? 'wartet' : 'warten'} auf Zahlung.`;
+  return 'Alles bezahlt.';
 }
 
 /**
@@ -124,7 +121,7 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
     liste.push({ key: 'ungesendet', text: `${rechnungenText(s.ungesendet)} noch nicht versendet`, link: 'Senden', href: '/konto/rechnungen.html?filter=offen', schreibt: true });
   }
   if (s.entwuerfe > 0) {
-    liste.push({ key: 'entwuerfe', text: `${zahl(s.entwuerfe)} ${s.entwuerfe === 1 ? 'Entwurf wartet' : 'Entwürfe warten'} auf den letzten Schliff`, link: 'Weiter', href: '/', schreibt: true });
+    liste.push({ key: 'entwuerfe', text: `${zahl(s.entwuerfe)} ${s.entwuerfe === 1 ? 'Entwurf' : 'Entwürfe'} offen`, link: 'Weiter', href: '/', schreibt: true });
   }
   if (s.angeboteOffen > 0) {
     liste.push({ key: 'angebote', text: `${zahl(s.angeboteOffen)} ${s.angeboteOffen === 1 ? 'Angebot ist' : 'Angebote sind'} offen`, link: 'Ansehen', href: '/konto/angebote.html', schreibt: true });
@@ -132,7 +129,7 @@ export function naechsteSchritte(d, { emailBestaetigt = true, nurLesen = false }
   const grenze = Number(b.grenze) || 0;
   // Kein Tarif-Hinweis für die Steuerberatung (sie bucht keinen Tarif)
   if (!nurLesen && grenze && Number(b.erstellt) >= grenze && NAECHSTER[b.plan]) {
-    liste.push({ key: 'backup', text: 'Cloud-Backup für diesen Monat voll. Neue Rechnungen bleiben im Browser.', link: 'Mehr Platz', href: 'https://saldwell.de/preise/', schreibt: false });
+    liste.push({ key: 'backup', text: 'Cloud-Backup für diesen Monat voll', link: 'Mehr Platz', href: 'https://saldwell.de/preise/', schreibt: false });
   }
   return liste.filter((x) => !(nurLesen && x.schreibt)).slice(0, 3);
 }
@@ -148,8 +145,8 @@ export function ohneSchritteText(d, { nurLesen = false } = {}) {
 }
 
 /**
- * Texte der Backup-Karte. Ruhig, ohne Druck: gespeicherte Rechnungen bleiben immer erhalten.
- * Rückgabe: { titel, hinweis, gesichert, prozent, voll, genutzt, grenze, upgrade: {name,grenze}|null }
+ * Texte der Backup-Karte: kurz, ruhig, ohne Druck. Gespeicherte Rechnungen bleiben immer erhalten.
+ * Rückgabe: { titel, hinweis, prozent, voll, genutzt, grenze, upgrade: {name,grenze}|null }
  */
 export function backupTexte(b, naechsterReset) {
   const plan = TARIFE[b?.plan] ? b.plan : 'free';
@@ -158,17 +155,15 @@ export function backupTexte(b, naechsterReset) {
   const genutzt = Math.min(erstellt, grenze);
   const voll = erstellt >= grenze;
   const reset = datumText(naechsterReset);
-  const titel = `${zahl(erstellt)} von ${zahl(grenze)} Rechnungen diesen Monat gesichert`;
+  const titel = `${zahl(erstellt)} von ${zahl(grenze)} diesen Monat gesichert`;
   let hinweis;
   if (voll) {
-    hinweis = `Deine gesicherten Rechnungen bleiben erhalten. Neue Rechnungen kannst du weiter schreiben und herunterladen.${reset ? ` Ab ${reset} sichert die Cloud wieder.` : ''}`;
-    if (plan === 'pro') hinweis += ' Wenn du mehr brauchst, schreib uns an kontakt@saldwell.com.';
+    hinweis = `Gesicherte Rechnungen bleiben erhalten.${reset ? ` Ab ${reset} geht es weiter.` : ''}`;
+    if (plan === 'pro') hinweis += ' Mehr brauchst du? Schreib an kontakt@saldwell.com.';
   } else {
-    hinweis = `Plan ${TARIFE[plan].name}: noch ${zahl(grenze - erstellt)} frei${reset ? ` bis ${reset}` : ''}. Entwürfe zählen nicht mit.`;
+    hinweis = `Noch ${zahl(grenze - erstellt)} frei${reset ? ` bis ${reset}` : ''}.`;
   }
-  const g = Number(b?.gesichert) || 0;
-  const gesichert = g ? `Insgesamt ${rechnungenText(g)} sicher in deinem Konto, jederzeit abrufbar.` : '';
   const prozent = Math.round((genutzt * 100) / Math.max(grenze, 1));
   const n = TARIFE[NAECHSTER[plan]];
-  return { titel, hinweis, gesichert, prozent, voll, genutzt, grenze, upgrade: n ? { name: n.name, grenze: n.grenze } : null };
+  return { titel, hinweis, prozent, voll, genutzt, grenze, upgrade: n ? { name: n.name, grenze: n.grenze } : null };
 }
