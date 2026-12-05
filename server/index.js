@@ -54,7 +54,7 @@ async function main() {
   }
 
   const app = await buildApp({
-    production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin, archivSchutz,
+    production: config.production, noindex: config.noindex, db, mailer, appOrigin: config.appOrigin, zweitdomains: config.zweitdomains, archivSchutz,
     zeitplan, zeitplanToken: process.env.ZEITPLAN_TOKEN ?? '',
   });
   if (zeitplan) {
