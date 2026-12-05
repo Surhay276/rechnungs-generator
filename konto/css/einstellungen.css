@@ -1,0 +1,47 @@
+/* Konto-Seite „Einstellungen“: Daten herunterladen und Konto löschen.
+   Ergänzt konto.css, rechnungen.css (Dialog) und bewegung.css (Einblenden, Haken, Skelett). */
+
+.e-bereiche { display: flex; flex-direction: column; gap: 16px; }
+.e-bereiche > .k-karte + .k-karte { margin-top: 0; }
+
+.e-zeilen { margin: 0; display: grid; gap: 10px; }
+.e-zeile { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.e-zeile dt { color: var(--text-3); font-size: 14px; }
+.e-zeile dd { margin: 0; color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
+
+.e-kopf { display: flex; gap: 14px; align-items: flex-start; }
+.e-kopf .r-titel { margin: 0 0 4px; }
+.e-kopf .k-text { margin: 0; }
+.e-symbol {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-lg);
+  background: var(--primary-soft); color: var(--primary);
+}
+.e-symbol .k-ikon { width: 20px; height: 20px; }
+.e-symbol--gefahr { background: var(--error-soft); color: var(--error-text); }
+
+.e-gefahr { border-color: var(--error-border); }
+
+#export-status { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* Was beim Löschen passiert */
+.e-plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.e-plan:empty { display: none; }
+.e-punkt {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--surface-2); border-left: 3px solid var(--border-strong);
+}
+.e-punkt--loeschen { border-left-color: var(--error); }
+.e-punkt--aufbewahren { border-left-color: var(--warning-text); }
+.e-punkt--verlassen { border-left-color: var(--primary); }
+.e-punkt--blockiert { border-left-color: var(--warning-text); }
+.e-punkt-firma { color: var(--text); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.e-punkt-text { color: var(--text-2); font-size: 14px; line-height: 1.45; }
+
+.e-archiv { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.e-archiv .k-warnung { margin: 0; }
+
+@media (max-width: 480px) {
+  .e-zeile { grid-template-columns: 1fr; gap: 2px; }
+  .e-kopf { gap: 12px; }
+  .e-symbol { width: 36px; height: 36px; }
+}
