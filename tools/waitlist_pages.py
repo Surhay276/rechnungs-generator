@@ -8,6 +8,9 @@ from html import escape
 from pathlib import Path
 import json
 
+from applinks import with_lang  # Links in die Konto-App bekommen ?lang= der Seite
+from icons import ICONS  # Lucide-Formen (ISC)
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://saldwell.com"
 DE_SITE = "https://saldwell.de"  # deutsche Seiten laufen unter saldwell.de, ohne /de davor
@@ -59,7 +62,7 @@ UI = {
     },
 }
 
-ARROW = '<svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>'
+ARROW = '<svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
 # Preise inkl. USt. pro Monat. Gründerpreis gilt bei jährlicher Zahlung, dauerhaft für die ersten 100 (Surhay, 04.12.2026).
 # Monatlich zahlen: Gründerpreis 1 € mehr als jährlich (Surhay, 04.12.2026).
 PRICES = {"plus": {"founder": 2.99, "founder_m": 3.99, "yearly": 5.99, "monthly": 8.99, "year_total": 35.99}, "pro": {"founder": 3.99, "founder_m": 4.99, "yearly": 11.99, "monthly": 17.99, "year_total": 47.99}}
@@ -69,7 +72,7 @@ def eur(lang, x):
     return f"€{x:.2f}" if lang == "en" else f"{x:.2f}".replace(".", ",") + " €"
 
 
-CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>'
+CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
 
 # --- Texte der Formularseite -------------------------------------------------------------------
 FORM = {
@@ -100,7 +103,7 @@ FORM = {
         "submit": "Gründerpreis sichern", "submit_full": "Auf die Warteliste",
         "note": "Sie bekommen gleich eine E-Mail mit einem Link. Erst nach dem Klick stehen Sie auf der Liste.",
         "msgs": {
-            "ok": "Fast geschafft! Bitte bestätigen Sie den Link in Ihrer E-Mail.",
+            "recent": "Wir haben Ihnen gerade schon eine Mail geschickt. Bitte sehen Sie auch im Spam-Ordner nach.",
             "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
             "name": "Bitte geben Sie Ihren Namen ein.",
             "consent": "Bitte bestätigen Sie noch die Einwilligung.",
@@ -143,7 +146,7 @@ FORM = {
         "submit": "Claim founder price", "submit_full": "Join the waitlist",
         "note": "We will send you an email with a link. You are only on the list after you click it.",
         "msgs": {
-            "ok": "Almost done! Please confirm the link in your email.",
+            "recent": "We have just sent you an email. Please also check your spam folder.",
             "email": "Please enter a valid email address.",
             "name": "Please enter your name.",
             "consent": "Please tick the consent box.",
@@ -186,7 +189,7 @@ FORM = {
         "submit": "Kurucu fiyatını alın", "submit_full": "Listeye katılın",
         "note": "Size bir bağlantı içeren bir e-posta göndereceğiz. Listeye ancak tıkladıktan sonra eklenirsiniz.",
         "msgs": {
-            "ok": "Neredeyse bitti! Lütfen e-postanızdaki bağlantıyı onaylayın.",
+            "recent": "Size az önce zaten bir e-posta gönderdik. Lütfen spam klasörüne de bakın.",
             "email": "Lütfen geçerli bir e-posta adresi girin.",
             "name": "Lütfen adınızı girin.",
             "consent": "Lütfen onay kutusunu işaretleyin.",
@@ -211,34 +214,45 @@ NOJS_ERRORS = {"email": "email", "name": "name", "consent": "consent", "rate": "
 # --- Texte der Unterseiten ---------------------------------------------------------------------
 SUB = {
     "de": {
-        "check": ("Bitte prüfen Sie Ihr Postfach | Saldwell", "Fast geschafft.", ["Bitte bestätigen Sie den Link in Ihrer E-Mail. Erst dann stehen Sie auf der Warteliste.", "Keine Mail da? Sehen Sie im Spam-Ordner nach. Der Link gilt 7 Tage."]),
+        "check": ("Bitte prüfen Sie Ihr Postfach | Saldwell", "Fast geschafft.", ["Bitte bestätigen Sie den Link in Ihrer E-Mail. Erst dann stehen Sie auf der Warteliste.", "Keine Mail da? Sehen Sie auch im Spam-Ordner nach. Der Link gilt 7 Tage."]),
         "confirmed": ("Sie sind auf der Warteliste | Saldwell", "Sie sind auf der Warteliste.", ["Wir schreiben Ihnen, sobald Plus und Pro starten. Bis dahin können Sie Saldwell kostenlos nutzen."]),
         # FREIGABE durch Surhay: Formulierung Gründerplatz
         "rank": "Sie sind Nummer {n} von 100. Damit haben Sie sich den Gründerpreis gesichert: Plus für 2,99 € oder Pro für 3,99 € im Monat bei jährlicher Zahlung, dauerhaft.",
         "unsubscribed": ("Sie sind abgemeldet | Saldwell", "Sie sind abgemeldet.", ["Wir haben Ihre E-Mail-Adresse von der Warteliste gelöscht. Sie bekommen dazu keine Mails mehr von uns."]),
-        "error": ("Link funktioniert nicht | Saldwell", "Dieser Link funktioniert nicht.", ["Vielleicht ist er abgelaufen (Bestätigungslinks gelten 7 Tage) oder wurde nicht vollständig kopiert. Tragen Sie sich einfach noch einmal ein."]),
+        "error": ("Link funktioniert nicht | Saldwell", "Dieser Link funktioniert nicht.", ["Vielleicht ist er abgelaufen (Bestätigungslinks gelten 7 Tage) oder wurde nicht vollständig kopiert. Fordern Sie einfach einen neuen Link an."]),
+        "resend": "Neuen Link anfordern",
+        "resent": "Wenn diese Adresse auf der Warteliste steht, ist eine neue Mail unterwegs. Bitte sehen Sie auch im Spam-Ordner nach.",
         "server": "Gerade gibt es ein technisches Problem. Bitte versuchen Sie es später noch einmal.",
         "again": "Noch einmal eintragen", "back": "Zur Startseite",
     },
     "en": {
-        "check": ("Please check your inbox | Saldwell", "Almost done.", ["Please confirm the link in your email. Only then are you on the waitlist.", "No email? Check your spam folder. The link is valid for 7 days."]),
+        "check": ("Please check your inbox | Saldwell", "Almost done.", ["Please confirm the link in your email. Only then are you on the waitlist.", "No email? Please also check your spam folder. The link is valid for 7 days."]),
         "confirmed": ("You are on the waitlist | Saldwell", "You are on the waitlist.", ["We will email you as soon as Plus and Pro launch. Until then you can use Saldwell for free."]),
         "rank": "You are number {n} of 100. That means you have secured the founder price: Plus for €2.99 or Pro for €3.99 a month, billed yearly, for good.",
         "unsubscribed": ("You have unsubscribed | Saldwell", "You have unsubscribed.", ["We have deleted your email address from the waitlist. You will not get any more emails from us about it."]),
-        "error": ("This link does not work | Saldwell", "This link does not work.", ["It may have expired (confirmation links are valid for 7 days) or was not copied completely. Just sign up again."]),
+        "error": ("This link does not work | Saldwell", "This link does not work.", ["It may have expired (confirmation links are valid for 7 days) or was not copied completely. Just request a new link."]),
+        "resend": "Request a new link",
+        "resent": "If this address is on the waitlist, a new email is on its way. Please also check your spam folder.",
         "server": "There is a technical problem right now. Please try again later.",
         "again": "Sign up again", "back": "Back to the home page",
     },
     "tr": {
-        "check": ("Lütfen e-postanızı kontrol edin | Saldwell", "Neredeyse bitti.", ["Lütfen e-postanızdaki bağlantıyı onaylayın. Ancak o zaman bekleme listesinde olursunuz.", "E-posta gelmedi mi? Spam klasörüne bakın. Bağlantı 7 gün geçerlidir."]),
+        "check": ("Lütfen e-postanızı kontrol edin | Saldwell", "Neredeyse bitti.", ["Lütfen e-postanızdaki bağlantıyı onaylayın. Ancak o zaman bekleme listesinde olursunuz.", "E-posta gelmedi mi? Lütfen spam klasörüne de bakın. Bağlantı 7 gün geçerlidir."]),
         "confirmed": ("Bekleme listesindesiniz | Saldwell", "Bekleme listesindesiniz.", ["Plus ve Pro başlar başlamaz size yazacağız. O zamana kadar Saldwell’i ücretsiz kullanabilirsiniz."]),
         "rank": "Sıranız: {n} / 100. Böylece kurucu fiyatını güvenceye aldınız: Plus ayda 2,99 € ya da Pro ayda 3,99 €, yıllık ödemeyle, kalıcı olarak.",
         "unsubscribed": ("Listeden çıktınız | Saldwell", "Listeden çıktınız.", ["E-posta adresinizi bekleme listesinden sildik. Bu konuda bizden artık e-posta almayacaksınız."]),
-        "error": ("Bu bağlantı çalışmıyor | Saldwell", "Bu bağlantı çalışmıyor.", ["Süresi dolmuş olabilir (onay bağlantıları 7 gün geçerlidir) ya da eksik kopyalanmış olabilir. Listeye yeniden katılabilirsiniz."]),
+        "error": ("Bu bağlantı çalışmıyor | Saldwell", "Bu bağlantı çalışmıyor.", ["Süresi dolmuş olabilir (onay bağlantıları 7 gün geçerlidir) ya da eksik kopyalanmış olabilir. Yeni bir bağlantı isteyebilirsiniz."]),
+        "resend": "Yeni bağlantı isteyin",
+        "resent": "Bu adres bekleme listesindeyse yeni bir e-posta yolda. Lütfen spam klasörüne de bakın.",
         "server": "Şu anda teknik bir sorun var. Lütfen daha sonra tekrar deneyin.",
         "again": "Yeniden katılın", "back": "Ana sayfaya dönün",
     },
 }
+
+for _l in ("de", "en", "tr"):
+    # Statuszeile mit JavaScript sagt dasselbe wie die Seite "Mail prüfen" ohne JavaScript (Überschrift und beide Absätze).
+    _t, _h1, _ps = SUB[_l]["check"]
+    FORM[_l]["msgs"]["ok"] = " ".join([_h1] + _ps)
 
 
 def head(lang, page, title, desc, index):
@@ -270,10 +284,10 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=32">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=7">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=9">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=22" defer></script>
-  <script src="/js/waitlist.js?v=7" defer></script>
+  <script src="/js/waitlist.js?v=8" defer></script>
 </head>
 """
 
@@ -308,12 +322,12 @@ def header(lang, page):
           </ul>
         </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="{escape(u['theme'])}">
-          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
-          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
         <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">{escape(u['headcta'])}</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="{escape(u['menu'])}">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.75" aria-hidden="true"><path class="i-bars" d="M4 5h16M4 12h16M4 19h16"/><path class="i-x" d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
@@ -424,7 +438,7 @@ def form_page(lang):
     msgs = t["msgs"]
     errs = "\n".join(f'          <p class="wl-nojs-error" id="fehler-{code}" role="alert">{escape(msgs[key])}</p>' for code, key in NOJS_ERRORS.items())
     count_msgs = {"count": t["count"], "full": t["count_full"]}
-    perks = "".join(f'<li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>{escape(x)}</li>' for x in t["perks"])
+    perks = "".join(f'<li><svg viewBox="0 0 24 24" width="14" height="14" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{escape(x)}</li>' for x in t["perks"])
     faq = "\n".join(f"""            <details>
               <summary>{escape(q)}</summary>
               <p>{escape(a)}</p>
@@ -500,15 +514,29 @@ def sub_page(lang, page):
     extra = ""
     if page == "confirmed":
         extra = f'\n        <p class="wl-rank" data-wl-rank data-msg="{escape(s["rank"])}" hidden></p>'
+    if page == "check":
+        # Ohne JavaScript per Anker sichtbar (#schon-gesendet, #neuer-link), gleiche Texte wie die Statuszeile mit JavaScript
+        extra = (f'\n        <p class="lead wl-note" id="schon-gesendet">{escape(FORM[lang]["msgs"]["recent"])}</p>'
+                 f'\n        <p class="lead wl-note" id="neuer-link">{escape(s["resent"])}</p>')
     if page == "error":
         extra = f'\n        <p class="lead wl-server" data-wl-server hidden>{escape(s["server"])}</p>'
-    icon = {
-        "check": '<path d="M3.5 6.5h17v11h-17z"/><path d="m4 7 8 6 8-6"/>',
-        "confirmed": '<path d="m6 12.5 4 4 8-9"/>',
-        "unsubscribed": '<path d="m6 12.5 4 4 8-9"/>',
-        "error": '<path d="M12 7.5v6"/><path d="M12 16.6v.1"/><circle cx="12" cy="12" r="9"/>',
-    }[page]
-    if page in ("check", "confirmed"):
+    icon = ICONS[{"check": "mail", "confirmed": "circle-check", "unsubscribed": "log-out", "error": "circle-alert"}[page]]
+    resend = ""
+    if page == "error":
+        m = FORM[lang]["msgs"]
+        msgs = {"email": m["email"], "rate": m["rate"], "err": m["err"], "sending": m["sending"], "recent": m["recent"], "resent": s["resent"]}
+        errs = "\n".join(f'          <p class="wl-nojs-error" id="fehler-{k}" role="alert">{escape(msgs[k])}</p>' for k in ("email", "rate", "err"))
+        resend = f"""
+        <form class="contact-form wl-resend" action="/warteliste.php?action=resend" method="post" data-wl-resend novalidate data-msgs="{escape(json.dumps(msgs, ensure_ascii=False))}">
+{errs}
+          <input type="hidden" name="lang" value="{lang}">
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="field"><label for="wl-mail">{escape(FORM[lang]['email'])}</label><input id="wl-mail" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="wl-mail-err"><p class="form-status err" id="wl-mail-err" data-field-error="email"></p></div>
+          <button class="btn btn-primary btn-lg" type="submit">{escape(s['resend'])} {ARROW}</button>
+          <p class="form-status" role="status" aria-live="polite" data-status></p>
+        </form>"""
+        actions = f'<a class="btn btn-ghost btn-lg" href="{PATHS[lang]["form"]}">{escape(s["again"])}</a>'
+    elif page in ("check", "confirmed"):
         actions = f'<a class="btn btn-primary btn-lg" href="https://app.saldwell.com/konto/registrieren.html">{escape(FORM[lang]["free_cta"])} {ARROW}</a><a class="btn btn-ghost btn-lg" href="{HOME[lang]}">{escape(s["back"])}</a>'
     else:
         actions = f'<a class="btn btn-primary btn-lg" href="{PATHS[lang]["form"]}">{escape(s["again"])} {ARROW}</a><a class="btn btn-ghost btn-lg" href="{HOME[lang]}">{escape(s["back"])}</a>'
@@ -516,9 +544,9 @@ def sub_page(lang, page):
   <main id="main">
     <section class="wl-done" aria-labelledby="wl-h1">
       <div class="wrap wl-done-inner wl-done-{page}">
-        <span class="wl-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28">{icon}</svg></span>
+        <span class="wl-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" stroke-width="1.5">{icon}</svg></span>
         <h1 id="wl-h1" class="wl-title">{escape(h1)}</h1>{extra}
-{ps}
+{ps}{resend}
         <div class="wl-actions">{actions}</div>
       </div>
     </section>
@@ -535,7 +563,7 @@ def main():
         for p, html in pages.items():
             out = ROOT / PATHS[lang][p].strip("/") / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(html, encoding="utf-8")
+            out.write_text(with_lang(html, lang), encoding="utf-8")
             print(out.relative_to(ROOT))
 
 

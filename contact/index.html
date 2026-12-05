@@ -22,9 +22,9 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
+  <link rel="stylesheet" href="/css/site.css?v=34">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
+  <script src="/js/site.js?v=24" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,13 +37,14 @@
       </a>
       <nav class="main-nav" id="main-nav" aria-label="Main navigation" data-nav>
         <ul>
-          <li><a href="/pricing/">Pricing</a></li>
+          <li><a href="/pricing/" aria-current="page">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
           <li><a href="/guide/">Guide</a></li>
           <li><a href="/switch/">Switch</a></li>
           <li><a href="/#kontakt">Contact</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/waitlist/">Waitlist</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Write an invoice for free</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Write an invoice for free</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -56,12 +57,13 @@
           </ul>
         </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode">
-          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
-          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Start for free</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Open menu">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.75" aria-hidden="true"><path class="i-bars" d="M4 5h16M4 12h16M4 19h16"/><path class="i-x" d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
@@ -71,10 +73,9 @@
     <div class="wrap">
       <h1>Contact</h1>
       <p class="lead">Questions about Saldwell or e-invoicing? Write to us. Answers come from a person, usually on the next working day.</p>
+      <p><a class="btn btn-primary" href="/#kontakt">Go to the contact form</a></p>
       <h2>Email</h2>
       <p><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a></p>
-      <h2>Contact form</h2>
-      <p>The quickest way is the <a href="/#kontakt">contact form on the home page</a>.</p>
       <h2>Phone</h2>
       <p><a href="tel:+4915251780665">+49 152 51780665</a></p>
       <h2>Address</h2>
@@ -97,8 +98,9 @@
       <nav class="footer-col" aria-label="Product">
         <p class="footer-h">Product</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Start for free</a></li>
-          <li><a href="/pricing/">Pricing</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a></li>
+          <li><a href="/pricing/" aria-current="page">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
           <li><a href="/switch/">Switch</a></li>
           <li><a href="/waitlist/">Waitlist</a></li>
@@ -109,7 +111,7 @@
         <ul>
           <li><a href="/guide/">Guide</a></li>
           <li><a href="/about/">About us</a></li>
-          <li><a href="/contact/" aria-current="page">Contact</a></li>
+          <li><a href="/contact/">Contact</a></li>
         </ul>
       </nav>
       <nav class="footer-col" aria-label="Legal">
@@ -119,14 +121,14 @@
           <li><a href="/privacy/">Privacy policy</a></li>
           <li><a href="/terms/">Terms of use</a></li>
           <li><a href="/withdrawal/">Right of withdrawal</a></li>
-          <li><a href="https://app.saldwell.com/konto/kuendigen.html">Terminate contracts here</a></li>
-          <li><a href="https://app.saldwell.com/konto/widerrufen.html">Withdraw from contract</a></li>
+          <li><a href="https://app.saldwell.com/konto/kuendigen.html?lang=en">Terminate contracts here</a></li>
+          <li><a href="https://app.saldwell.com/konto/widerrufen.html?lang=en">Withdraw from contract</a></li>
         </ul>
       </nav>
     </div>
     <div class="wrap footer-bottom">
       <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin, Germany</p>
-      <ul class="footer-lang" aria-label="Language"><li><a href="https://saldwell.de/kontakt.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/contact/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="https://saldwell.com/tr/iletisim/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
+      <ul class="footer-lang" aria-label="Language"><li><a href="https://saldwell.de/preise/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/pricing/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="https://saldwell.com/tr/fiyatlar/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </div>
     <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>

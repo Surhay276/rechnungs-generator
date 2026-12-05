@@ -68,20 +68,53 @@ export function hatDaten(stand) {
   return z.rechnungen > 0 || z.kunden > 0 || z.firma;
 }
 
+// Wörter für beschreibe(): [Einzahl, Mehrzahl]
+const WORTE = {
+  de: { erstellt: 'abgeschlossen', entwurf: ['Entwurf', 'Entwürfe'], rechnung: ['Rechnung', 'Rechnungen'], kunde: ['Kunde', 'Kunden'], und: ' und ', firma: 'Ihre Firmendaten', sowie: ' sowie Ihre Firmendaten' },
+  en: { erstellt: 'finalised', entwurf: ['draft', 'drafts'], rechnung: ['invoice', 'invoices'], kunde: ['customer', 'customers'], und: ' and ', firma: 'your business details', sowie: ' as well as your business details' },
+  tr: { erstellt: 'tamamlanmış', entwurf: ['taslak', 'taslak'], rechnung: ['fatura', 'fatura'], kunde: ['müşteri', 'müşteri'], und: ' ve ', firma: 'firma bilgileriniz', sowie: ' ile firma bilgileriniz' },
+};
+
 /** Kurzer Satz für die Seite, z. B. „3 Rechnungen (2 abgeschlossen, 1 Entwurf) und 4 Kunden“. */
-export function beschreibe(z) {
+export function beschreibe(z, sprache = 'de') {
+  const w = WORTE[sprache] || WORTE.de;
+  const zahl = (n, [eins, viele]) => `${n} ${n === 1 ? eins : viele}`;
   const teile = [];
   if (z.rechnungen) {
     const art = [];
-    if (z.erstellt) art.push(`${z.erstellt} abgeschlossen`);
-    if (z.entwuerfe) art.push(`${z.entwuerfe} ${z.entwuerfe === 1 ? 'Entwurf' : 'Entwürfe'}`);
-    teile.push(`${z.rechnungen} ${z.rechnungen === 1 ? 'Rechnung' : 'Rechnungen'} (${art.join(', ')})`);
+    if (z.erstellt) art.push(`${z.erstellt} ${w.erstellt}`);
+    if (z.entwuerfe) art.push(zahl(z.entwuerfe, w.entwurf));
+    teile.push(`${zahl(z.rechnungen, w.rechnung)} (${art.join(', ')})`);
   }
-  if (z.kunden) teile.push(`${z.kunden} ${z.kunden === 1 ? 'Kunde' : 'Kunden'}`);
-  if (!teile.length) return z.firma ? 'deine Firmendaten' : '';
-  const satz = teile.join(' und ');
-  return z.firma ? `${satz} sowie deine Firmendaten` : satz;
+  if (z.kunden) teile.push(zahl(z.kunden, w.kunde));
+  if (!teile.length) return z.firma ? w.firma : '';
+  const satz = teile.join(w.und);
+  return z.firma ? `${satz}${w.sowie}` : satz;
 }
+
+/** Sprachen der Seite. */
+export const SPRACHEN = ['de', 'en', 'tr'];
+/** Von der alten Gratis-App gemerkte Sprache (app/js/lang.js, de oder en). */
+export const SPRACH_KEY = 'saldwell:app-lang';
+
+/**
+ * Sprache der Umzugsseite: 1. ?lang= in der Adresse, 2. in der alten App gemerkte Sprache,
+ * 3. Browser auf Türkisch, 4. Domain: saldwell.de Deutsch, saldwell.com Englisch, sonst Deutsch.
+ * sofort.js enthält dieselbe Regel als klassisches Skript (der Test gleicht beide ab).
+ */
+export function waehleSprache({ suche = '', gemerkt = '', host = '', browser = '' } = {}) {
+  let q = null;
+  try { q = new URLSearchParams(String(suche)).get('lang'); } catch { q = null; }
+  if (SPRACHEN.includes(q)) return q;
+  if (SPRACHEN.includes(gemerkt)) return gemerkt;
+  if (/^tr(-|$)/i.test(String(browser))) return 'tr';
+  if (/(^|\.)saldwell\.de$/i.test(String(host))) return 'de';
+  if (/(^|\.)saldwell\.com$/i.test(String(host))) return 'en';
+  return 'de';
+}
+
+/** Adresse in die Konto-App mit Sprache und Herkunft, z. B. ?lang=en&von=umzug. */
+export const mitHerkunft = (ziel, sprache, von) => `${ziel}?lang=${encodeURIComponent(sprache)}&von=${encodeURIComponent(von)}`;
 
 /** Bytes als Base64 (wie toBase64 in web/js/export.js). */
 export function zuBase64(bytes) {
@@ -150,6 +183,49 @@ export function pruefeAppUrl(roh) {
 /** Ziele in der Konto-App. */
 export const registrierenUrl = (appUrl) => `${pruefeAppUrl(appUrl)}/konto/registrieren.html`;
 export const anmeldenUrl = (appUrl) => `${pruefeAppUrl(appUrl)}/konto/anmelden.html`;
+
+// ---------- Übergabe an das Konto (ohne Datei) ----------
+// Einstellungen > Daten mitbringen im Konto öffnet diese Seite mit ?an=konto als Fenster (window.open).
+// Ablauf (postMessage, nur zwischen dieser Seite und genau der Konto-App aus APP_URL):
+//   Seite → Konto  { typ: bereit } oder { typ: leer }   (Ziel-Origin = Origin von APP_URL)
+//   Konto → Seite  { typ: anfrage }                      (geprüft: Origin = APP_URL, Absender = window.opener)
+//   Seite → Konto  { typ: sicherung, sicherung }         erst nach Klick auf „Übergeben“
+//   Konto → Seite  { typ: erhalten }
+// Gleiche Typen in konto/js/umzug-empfang-logik.js (tests/umzug.test.js gleicht beide ab).
+export const NACHRICHT = Object.freeze({
+  bereit: 'saldwell-umzug-bereit',
+  leer: 'saldwell-umzug-leer',
+  anfrage: 'saldwell-umzug-anfrage',
+  sicherung: 'saldwell-umzug-sicherung',
+  erhalten: 'saldwell-umzug-erhalten',
+});
+
+/** Wurde diese Seite vom Konto zum Übergeben geöffnet (?an=konto)? */
+export function istKontoModus(suche = '') {
+  try { return new URLSearchParams(String(suche ?? '')).get('an') === 'konto'; } catch { return false; }
+}
+
+/** Origin der Konto-App (Ziel und erlaubter Absender aller Nachrichten). Wirft bei falscher APP_URL. */
+export const appOrigin = (appUrl) => new URL(pruefeAppUrl(appUrl)).origin;
+
+/**
+ * Ist das eine Anfrage genau der Konto-App, die diese Seite geöffnet hat?
+ * @param {{ origin: string, source: unknown, data: unknown }} ereignis MessageEvent
+ * @param {{ origin: string, opener: unknown }} erwartet
+ */
+export function istKontoAnfrage(ereignis, { origin, opener }) {
+  if (!ereignis || !opener || ereignis.source !== opener) return false;
+  if (typeof origin !== 'string' || ereignis.origin !== origin) return false;
+  return istObjekt(ereignis.data) && ereignis.data.typ === NACHRICHT.anfrage;
+}
+
+/**
+ * Sicherung für die Übergabe: ohne PDF-Originale (das Konto liest sie ohnehin nicht ein, und so bleibt die
+ * Nachricht klein). Wer die Originale aufbewahren will, lädt die Sicherung zusätzlich herunter.
+ */
+export function uebergabeSicherung(stand, jetzt = new Date()) {
+  return { ...baueSicherung(stand, [], jetzt), originals: [] };
+}
 
 /** Merker lesen: { gesichertAm: ISO } oder null. */
 export function leseMerker(storage) {

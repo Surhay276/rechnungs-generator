@@ -59,6 +59,14 @@ function token_from(string $mailBody, string $action): ?string {
   return preg_match('~/warteliste\.php\?action=' . $action . '&t=([A-Za-z0-9_-]{43})~', $mailBody, $m) ? $m[1] : null;
 }
 
+/** Token aus der neuesten Mail an $to, die einen Link dieser Art enthält. */
+function tok_for(ArrayObject $box, string $to, string $action): ?string {
+  foreach (array_reverse($box->getArrayCopy()) as $m) {
+    if ($m['to'] === $to && ($t = token_from($m['body'], $action)) !== null) { return $t; }
+  }
+  return null;
+}
+
 function row(PDO $pdo, int $id = 1): array {
   try { $st = $pdo->prepare('SELECT * FROM waitlist WHERE id = ?'); } catch (PDOException $e) { return []; } // noch kein Schema
   $st->execute([$id]);
@@ -84,7 +92,7 @@ $unsub = token_from($mail['body'], 'unsubscribe');
 check($token !== null, 'Bestätigungslink in der Mail');
 check($unsub !== null, 'Abmeldelink in der Mail');
 check(strpos($mail['body'], 'https://saldwell.com/warteliste.php?action=confirm&t=') !== false, 'Link zeigt auf saldwell.com');
-check(strpos($mail['body'], 'ignoriere diese Mail') !== false && strpos($mail['body'], '7 Tage') !== false, 'Hinweistexte in der Mail');
+check(strpos($mail['body'], 'ignorieren Sie diese Mail') !== false && strpos($mail['body'], '7 Tage') !== false, 'Hinweistexte in der Mail');
 check(strpos($mail['subject'], 'bestätige') !== false, 'deutscher Betreff');
 check(in_array('List-Unsubscribe-Post: List-Unsubscribe=One-Click', $mail['headers'], true), 'List-Unsubscribe-Header');
 check($r['token_hash'] === hash('sha256', (string)$token) && strpos(json_encode($r), (string)$token) === false, 'nur Hash des Tokens gespeichert');
@@ -92,13 +100,13 @@ check(!preg_match('/[\x{2013}\x{2014}]/u', $mail['body'] . $mail['subject']), 'k
 
 // 2. Bestätigung: confirmed, Position 1, Weiterleitung mit p=1
 $res = wl_handle(cpost(['t' => $token, 'lang' => 'de']), $cfg, $T0 + 60);
-check($res['status'] === 303 && $res['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'confirm leitet auf bestaetigt/?p=1 weiter: ' . ($res['headers']['Location'] ?? ''));
+check($res['status'] === 303 && $res['headers']['Location'] === 'https://saldwell.de/warteliste/bestaetigt/?p=1', 'confirm leitet auf bestaetigt/?p=1 weiter: ' . ($res['headers']['Location'] ?? ''));
 $r = row($pdo);
 check($r['status'] === 'confirmed' && (int)$r['position'] === 1 && $r['confirmed_at'] !== null, 'confirmed mit Position 1');
 
 // 3. Zweiter Klick: idempotent
 $res = wl_handle(cpost(['t' => $token]), $cfg, $T0 + 120);
-check($res['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'zweiter Klick gleiche Seite');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/bestaetigt/?p=1', 'zweiter Klick gleiche Seite');
 check((int)$pdo->query('SELECT last_position FROM waitlist_counter')->fetchColumn() === 1, 'Zähler nicht doppelt erhöht');
 
 // 4. count
@@ -116,7 +124,7 @@ check(count($box) === 1 && token_from($box[0]['body'], 'confirm') === null && to
 $a = wl_handle(post(['email' => 'anna@example.org'], ['wants_json' => false]), $cfg, $T0 + 210);
 $b = wl_handle(post(['email' => 'neu@example.org'], ['wants_json' => false, 'ip' => '198.51.100.1']), $cfg, $T0 + 210);
 check($a['status'] === 303 && $a['headers'] === $b['headers'], 'Weiterleitung ohne JS identisch für bekannt und neu');
-check($a['headers']['Location'] === '/de/warteliste/pruefen/', 'ohne JS auf pruefen/');
+check($a['headers']['Location'] === 'https://saldwell.de/warteliste/pruefen/', 'ohne JS auf pruefen/');
 
 // 6. Abgelaufener Token
 [$pdo, $cfg, $box] = env();
@@ -134,7 +142,7 @@ check(row($pdo) === [], 'abgelaufener pending-Eintrag aufgeräumt');
 $res = wl_handle(cpost(['t' => 'abc', 'lang' => 'tr']), $cfg, $T0);
 check($res['headers']['Location'] === '/tr/bekleme-listesi/hata/?r=invalid', 'kaputter Token, TR-Fehlerseite');
 $res = wl_handle(cpost(['t' => str_repeat('A', 43)]), $cfg, $T0);
-check($res['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'unbekannter Token');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=invalid', 'unbekannter Token');
 
 // 8. Erneute Anmeldung einer pending-Adresse: neuer Token, alter ungültig
 [$pdo, $cfg, $box] = env();
@@ -144,24 +152,24 @@ $old = token_from($box[0]['body'], 'confirm');
 $new = token_from($box[1]['body'], 'confirm');
 check($old !== $new && token_from($box[0]['body'], 'unsubscribe') === token_from($box[1]['body'], 'unsubscribe'), 'neuer Bestätigungstoken, gleicher Abmeldelink');
 check(row($pdo)['plan'] === 'pro' && row($pdo)['billing'] === 'monthly', 'pending: Plan aktualisiert');
-check(wl_handle(cpost(['t' => $old]), $cfg, $T0 + 20)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'alter Token ungültig');
-check(wl_handle(cpost(['t' => $new]), $cfg, $T0 + 20)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'neuer Token gültig');
+check(wl_handle(cpost(['t' => $old]), $cfg, $T0 + 20)['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=invalid', 'alter Token ungültig');
+check(wl_handle(cpost(['t' => $new]), $cfg, $T0 + 20)['headers']['Location'] === 'https://saldwell.de/warteliste/bestaetigt/?p=1', 'neuer Token gültig');
 
 // 9. Abmeldung: anonymisiert, idempotent, Zähler sinkt, Nachrücken
 $u1 = token_from($box[1]['body'], 'unsubscribe');
 wl_handle(post(['email' => 'b@example.org'], ['ip' => '198.51.100.2']), $cfg, $T0 + 30);
-$t2 = token_from($box[2]['body'], 'confirm');
-check(wl_handle(cpost(['t' => $t2]), $cfg, $T0 + 40)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=2', 'zweite Person Platz 2');
+$t2 = tok_for($box, 'b@example.org', 'confirm');
+check(wl_handle(cpost(['t' => $t2]), $cfg, $T0 + 40)['headers']['Location'] === 'https://saldwell.de/warteliste/bestaetigt/?p=2', 'zweite Person Platz 2');
 $res = wl_handle(upost(['t' => $u1]), $cfg, $T0 + 50);
-check($res['headers']['Location'] === '/de/warteliste/abgemeldet/', 'Abmeldung leitet auf abgemeldet/');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/abgemeldet/', 'Abmeldung leitet auf abgemeldet/');
 $r = row($pdo, 1);
 check($r['status'] === 'unsubscribed' && $r['email'] === null && $r['token_hash'] === null && $r['ip_hash'] === null && $r['unsubscribed_at'] !== null, 'E-Mail, Token, IP-Hash gelöscht');
-check(wl_handle(upost(['t' => $u1]), $cfg, $T0 + 60)['headers']['Location'] === '/de/warteliste/abgemeldet/', 'zweite Abmeldung idempotent');
+check(wl_handle(upost(['t' => $u1]), $cfg, $T0 + 60)['headers']['Location'] === 'https://saldwell.de/warteliste/abgemeldet/', 'zweite Abmeldung idempotent');
 check(body(wl_handle(get('count'), $cfg, $T0))['confirmed'] === 1, 'count nach Abmeldung 1');
-check(wl_handle(cpost(['t' => $t2]), $cfg, $T0 + 70)['headers']['Location'] === '/de/warteliste/bestaetigt/?p=1', 'zweite Person rückt auf Platz 1');
-check(wl_handle(cpost(['t' => $new]), $cfg, $T0 + 70)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'Bestätigungslink nach Abmeldung ungültig');
+check(wl_handle(cpost(['t' => $t2]), $cfg, $T0 + 70)['headers']['Location'] === 'https://saldwell.de/warteliste/bestaetigt/?p=1', 'zweite Person rückt auf Platz 1');
+check(wl_handle(cpost(['t' => $new]), $cfg, $T0 + 70)['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=invalid', 'Bestätigungslink nach Abmeldung ungültig');
 // One-Click-Abmeldung per POST (RFC 8058)
-$u2 = token_from($box[2]['body'], 'unsubscribe');
+$u2 = tok_for($box, 'b@example.org', 'unsubscribe');
 $res = wl_handle(['method' => 'POST', 'action' => 'unsubscribe', 'get' => ['t' => $u2], 'post' => ['List-Unsubscribe' => 'One-Click']] + get('x'), $cfg, $T0 + 80);
 check($res['status'] === 200 && body($res)['ok'] === true && row($pdo, 2)['status'] === 'unsubscribed', 'One-Click-Abmeldung per POST');
 // Wieder anmelden nach Abmeldung geht
@@ -185,14 +193,14 @@ check($res['status'] === 422 && body($res)['code'] === 'plan', 'unbekannte Abrec
 $res = wl_handle(post(['consent' => ''], ['ip' => '10.0.0.3']), $cfg, $T0);
 check($res['status'] === 422 && body($res)['code'] === 'consent', 'ohne Einwilligung abgelehnt');
 $res = wl_handle(post(['consent' => ''], ['ip' => '10.0.0.4', 'wants_json' => false]), $cfg, $T0);
-check($res['status'] === 303 && $res['headers']['Location'] === '/de/warteliste/#fehler-consent', 'ohne JS: zurück mit Fehleranker');
+check($res['status'] === 303 && $res['headers']['Location'] === 'https://saldwell.de/warteliste/#fehler-consent', 'ohne JS: zurück mit Fehleranker');
 $res = wl_handle(post(['plan' => 'unsure', 'billing' => ''], ['ip' => '10.0.0.5']), $cfg, $T0);
 check(body($res)['ok'] === true && row($pdo)['billing'] === null && row($pdo)['plan'] === 'unsure', 'noch unsicher ohne Abrechnung ok');
 check(count($box) === 1, 'nur gültige Anmeldung bekam Mail');
 
 // 12. Methode, Herkunft (CSRF)
 $res = wl_handle(get('subscribe'), $cfg, $T0);
-check($res['status'] === 303 && $res['headers']['Location'] === '/de/warteliste/#fehler-method', 'GET subscribe abgelehnt');
+check($res['status'] === 303 && $res['headers']['Location'] === 'https://saldwell.de/warteliste/#fehler-method', 'GET subscribe abgelehnt');
 $res = wl_handle(post([], ['origin' => 'https://evil.example']), $cfg, $T0);
 check($res['status'] === 403 && body($res)['code'] === 'origin', 'fremder Origin abgelehnt');
 $res = wl_handle(post([], ['origin' => '', 'referer' => 'https://evil.example/form']), $cfg, $T0);
@@ -216,8 +224,13 @@ check(wl_handle(post(['email' => 'p6@example.org']), $cfg, $T0 + 3700)['status']
 $box->exchangeArray([]);
 for ($i = 0; $i < 5; $i++) {
   $res = wl_handle(post(['email' => 'same@example.org'], ['ip' => "192.0.2.{$i}"]), $cfg, $T0 + 4000 + $i);
-  check(body($res) === ['ok' => true, 'code' => 'pending'], "gleiche Adresse Versuch {$i}: gleiche Antwort");
+  // Ab der vierten Anfrage: keine Mail, aber ehrliche Rückmeldung "gerade schon gesendet"
+  check(body($res) === ['ok' => true, 'code' => $i < 3 ? 'pending' : 'recent'] && $res['status'] === 200, "gleiche Adresse Versuch {$i}: Antwort");
 }
+$res = wl_handle(post(['email' => 'same@example.org'], ['ip' => '192.0.2.9', 'wants_json' => false]), $cfg, $T0 + 4010);
+check($res['status'] === 303 && $res['headers']['Location'] === 'https://saldwell.de/warteliste/pruefen/#schon-gesendet', 'ohne JS: Hinweis "schon gesendet" auf pruefen/');
+$res = wl_handle(post(['email' => 'same@example.org', 'lang' => 'en'], ['ip' => '192.0.2.10', 'wants_json' => false]), $cfg, $T0 + 4011);
+check($res['headers']['Location'] === '/waitlist/check/#schon-gesendet', 'ohne JS: EN-Hinweis');
 check(count($box) === 3, 'höchstens 3 Mails pro Adresse und Tag (gesendet: ' . count($box) . ')');
 check((int)$pdo->query("SELECT COUNT(*) FROM waitlist_rate WHERE bucket LIKE '%203.0%'")->fetchColumn() === 0, 'Drosseltabelle ohne Klartext-IP');
 
@@ -231,7 +244,7 @@ for ($i = 1; $i <= 100; $i++) {
 check(body(wl_handle(get('count'), $cfg, $T0)) === ['confirmed' => 100, 'limit' => 100, 'remaining' => 0], 'count bei 100: remaining 0');
 wl_handle(post(['email' => 'late@example.org']), $cfg, $T0);
 $res = wl_handle(cpost(['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 5);
-check($res['headers']['Location'] === '/de/warteliste/bestaetigt/', 'Platz 101 ohne Positionsangabe');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/bestaetigt/', 'Platz 101 ohne Positionsangabe');
 check(body(wl_handle(get('count'), $cfg, $T0))['remaining'] === 0, 'remaining nie negativ');
 
 // 15. Admin-Info bei Anmeldung und Bestätigung, mit Name und E-Mail; Signatur in allen Mails
@@ -244,7 +257,8 @@ check(strpos($box[1]['subject'], 'Anna Beispiel') !== false && strpos($box[1]['b
 check(strpos($box[0]['body'], 'Hallo Anna Beispiel,') === 0, 'Bestätigungsmail mit Namen');
 check(strpos($box[0]['body'], 'USt-IdNr.: DE460132065') !== false && str_ends_with($box[0]['body'], "Saldwell by Surhay.Design\n"), 'Signatur am Ende der Mail');
 wl_handle(cpost(['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 5);
-check(count($box) === 3 && $box[2]['to'] === 'admin@example.org' && strpos($box[2]['subject'], 'Platz 1') !== false && strpos($box[2]['body'], 'anna@example.org') !== false, 'Admin-Info bei Bestätigung');
+check(count($box) === 4 && $box[3]['to'] === 'admin@example.org' && strpos($box[3]['subject'], 'Platz 1') !== false && strpos($box[3]['body'], 'anna@example.org') !== false, 'Admin-Info bei Bestätigung');
+check($box[2]['to'] === 'anna@example.org' && strpos($box[2]['body'], 'Platz 1 der Warteliste') !== false, 'Mail nach Bestätigung an die Person');
 $st = $pdo->query("SELECT name FROM waitlist"); check($st->fetchColumn() === 'Anna Beispiel', 'Name gespeichert');
 // Name fehlt oder zu lang: 422 name
 [$pdo, $cfg, $box] = env();
@@ -306,7 +320,7 @@ check(wl_reason(new PDOException("SQLSTATE[HY000] [1049] Unknown database 'x'"))
 $res = wl_handle(post([]), $cfgB, $T0);
 check($res['status'] === 503 && strpos($res['body'], 'no such column') === false, 'subscribe bei DB-Fehler 503 ohne Details');
 $res = wl_handle(cpost(['t' => str_repeat('A', 43)]), $cfgB, $T0);
-check($res['headers']['Location'] === '/de/warteliste/fehler/?r=server', 'confirm bei DB-Fehler auf Fehlerseite');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=server', 'confirm bei DB-Fehler auf Fehlerseite');
 
 // 17. Mail-Transport "log" schreibt in Datei
 [$pdo, $cfg, $box] = env();
@@ -333,7 +347,7 @@ try { wl_load_config([dirname(__DIR__, 2) . '/config/saldwell-config.example.php
 $res = wl_handle(post(['email' => ['a@b.de'], 'lang' => ['de']]), $cfg, $T0);
 check($res['status'] === 422 && body($res)['code'] === 'email', 'Array als E-Mail abgelehnt');
 $res = wl_handle(cpost(['t' => ['x'], 'lang' => ['en']]), $cfg, $T0);
-check($res['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'Array als Token abgelehnt');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=invalid', 'Array als Token abgelehnt');
 
 // 19. GET ohne Aktion leitet aufs Formular
 check(wl_handle(get('', ['lang' => 'en']), $cfg, $T0)['headers']['Location'] === '/waitlist/', 'ohne Aktion zum Formular');
@@ -357,7 +371,7 @@ for ($i = 0; $i < 3; $i++) { wl_handle(get('confirm', ['t' => $tok]), $cfg, $T0 
 check(row($pdo)['status'] === 'pending' && (int)$pdo->query('SELECT last_position FROM waitlist_counter')->fetchColumn() === 0, 'mehrfaches Öffnen bestätigt nicht');
 // POST mit fremder Herkunft bestätigt nicht
 $res = wl_handle(cpost(['t' => $tok], ['origin' => 'https://evil.example']), $cfg, $T0 + 7);
-check($res['headers']['Location'] === '/de/warteliste/fehler/?r=origin' && row($pdo)['status'] === 'pending', 'POST confirm von fremder Seite abgelehnt');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=origin' && row($pdo)['status'] === 'pending', 'POST confirm von fremder Seite abgelehnt');
 $res = wl_handle(cpost(['t' => $tok, 'lang' => 'tr']), $cfg, $T0 + 8);
 check($res['headers']['Location'] === '/tr/bekleme-listesi/onaylandi/?p=1' && row($pdo)['status'] === 'confirmed', 'Knopf (POST) bestätigt');
 $res = wl_handle(get('confirm', ['t' => $tok]), $cfg, $T0 + 9);
@@ -367,16 +381,16 @@ $res = wl_handle(get('unsubscribe', ['t' => $unsubTok]), $cfg, $T0 + 10);
 check($res['status'] === 200 && strpos($res['body'], 'Listeden çık') !== false && strpos($res['body'], 'name="action" value="unsubscribe"') !== false, 'GET unsubscribe: Knopf-Seite');
 check(row($pdo)['status'] === 'confirmed', 'GET unsubscribe ändert nichts');
 $res = wl_handle(upost(['t' => $unsubTok], ['origin' => '', 'referer' => 'https://evil.example/']), $cfg, $T0 + 11);
-check($res['headers']['Location'] === '/de/warteliste/fehler/?r=origin' && row($pdo)['status'] === 'confirmed', 'POST unsubscribe von fremder Seite abgelehnt');
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=origin' && row($pdo)['status'] === 'confirmed', 'POST unsubscribe von fremder Seite abgelehnt');
 $res = wl_handle(upost(['t' => $unsubTok]), $cfg, $T0 + 12);
 check($res['headers']['Location'] === '/tr/bekleme-listesi/cikis/' && row($pdo)['status'] === 'unsubscribed', 'Knopf (POST) meldet ab');
 check(wl_handle(get('unsubscribe', ['t' => $unsubTok]), $cfg, $T0 + 13)['headers']['Location'] === '/tr/bekleme-listesi/cikis/', 'GET nach Abmeldung leitet direkt weiter');
 // GET mit ungültigem oder abgelaufenem Token wie bisher
-check(wl_handle(get('confirm', ['t' => 'kaputt']), $cfg, $T0)['headers']['Location'] === '/de/warteliste/fehler/?r=invalid', 'GET ungültiger Token');
+check(wl_handle(get('confirm', ['t' => 'kaputt']), $cfg, $T0)['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=invalid', 'GET ungültiger Token');
 check(wl_handle(get('unsubscribe', ['t' => str_repeat('B', 43), 'lang' => 'en']), $cfg, $T0)['headers']['Location'] === '/waitlist/error/?r=invalid', 'GET unbekannter Abmeldetoken');
 wl_handle(post(['email' => 'late@example.org'], ['ip' => '198.51.100.77']), $cfg, $T0);
 $late = token_from($box[count($box) - 1]['body'], 'confirm');
-check(wl_handle(get('confirm', ['t' => $late]), $cfg, $T0 + WL_TOKEN_TTL + 1)['headers']['Location'] === '/de/warteliste/fehler/?r=expired', 'GET abgelaufener Token');
+check(wl_handle(get('confirm', ['t' => $late]), $cfg, $T0 + WL_TOKEN_TTL + 1)['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/?r=expired', 'GET abgelaufener Token');
 // Ausgaben escaped
 $page = wl_action_page('confirm', '"><script>', 'a"<b>');
 check(strpos($page, '<script>') === false && strpos($page, 'a&quot;&lt;b&gt;') !== false && strpos($page, 'lang="de"') !== false, 'Knopf-Seite escaped Eingaben');
@@ -469,9 +483,9 @@ check(strpos(wla_delete_html(['id' => 5, 'name' => '<b>X</b>', 'email' => 'x@exa
 wl_handle(post([]), $cfg, $T0);
 wl_handle(cpost(['t' => token_from($box[0]['body'], 'confirm')]), $cfg, $T0 + 1);
 wl_handle(post(['email' => 'bob@example.org', 'name' => 'Bob', 'lang' => 'en']), $cfg, $T0 + 2);
-wl_handle(cpost(['t' => token_from($box[1]['body'], 'confirm')]), $cfg, $T0 + 3);
+wl_handle(cpost(['t' => tok_for($box, 'bob@example.org', 'confirm')]), $cfg, $T0 + 3);
 wl_handle(post(['email' => 'cem@example.org', 'name' => 'Cem']), $cfg, $T0 + 4); // nur angemeldet, nicht bestätigt
-$cemToken = (string)token_from($box[2]['body'], 'confirm');
+$cemToken = (string)tok_for($box, 'cem@example.org', 'confirm');
 $box->exchangeArray([]);
 [$sub, $bod, $err] = wla_mail_input("Neu\r\nBcc: x@y.z", "Hallo {name},\r\nes geht los.");
 check($err === '' && $sub === 'Neu Bcc: x@y.z' && $bod === "Hallo {name},\nes geht los.", 'Betreff einzeilig, Zeilenumbrüche vereinheitlicht');
@@ -493,6 +507,7 @@ check(row($pdo, 2)['status'] === 'unsubscribed', 'Abmeldelink aus der Rundmail f
 // Neuer Bestätigter bekommt beim Fortsetzen die Mail, Fehler werden gezählt
 $box->exchangeArray([]);
 wl_handle(cpost(['t' => $cemToken]), $cfg, $T0 + 21);
+$box->exchangeArray([]); // Mail nach Bestätigung an Cem
 $p = wla_mailing_batch($pdo, $cfg, $id, $T0 + 22);
 check(count($box) === 0 && $p['open'] === 0, 'Alte Rundmail erreicht später Bestätigte nicht');
 $cfg['mailer'] = fn() => false;
@@ -517,6 +532,120 @@ $html = wla_mail_preview_html('tok', 2, 'Betreff <i>', 'Text', "Text <script>", 
 check(strpos($html, '&lt;script&gt;') !== false && strpos($html, '<script>') === false && strpos($html, 'Jetzt an 2 Personen senden') !== false, 'Vorschau escaped');
 check(strpos(wla_mail_preview_html('tok', 2, 'B', 'T', 'T', '', ['sent' => 1, 'open' => 1]), 'gibt es schon') !== false, 'Vorschau warnt bei schon gesendeter Rundmail');
 check(strpos($h = wla_mail_preview_html('tok', 2, 'B', 'T', 'T', '', ['sent' => 2, 'open' => 0]), 'schon an alle') !== false && strpos($h, 'mail-start') === false, 'Fertige Rundmail ohne Senden-Knopf');
+
+// 25. Drosselung je IP zählt nur gültige Versuche
+[$pdo, $cfg, $box] = env();
+wl_install_schema($pdo);
+for ($i = 0; $i < 8; $i++) { wl_handle(post(['email' => 'kaputt' . $i]), $cfg, $T0 + $i); }
+wl_handle(post(['consent' => '']), $cfg, $T0 + 9);
+wl_handle(post(['name' => '']), $cfg, $T0 + 9);
+check((int)$pdo->query('SELECT COUNT(*) FROM waitlist_rate')->fetchColumn() === 0, 'ungültige Eingaben zählen nicht');
+for ($i = 0; $i < 5; $i++) { check(wl_handle(post(['email' => "ok{$i}@example.org"]), $cfg, $T0 + 10 + $i)['status'] === 200, "gültiger Versuch {$i} nach Tippfehlern erlaubt"); }
+check(wl_handle(post(['email' => 'ok9@example.org']), $cfg, $T0 + 20)['status'] === 429, 'sechster gültiger Versuch gedrosselt');
+check(wl_handle(post(['email' => 'kaputt']), $cfg, $T0 + 21)['status'] === 422, 'Tippfehler bekommt weiter die Feldmeldung');
+// Honeypot bleibt still
+$res = wl_handle(post(['website' => 'x']), $cfg, $T0 + 22);
+check(body($res) === ['ok' => true, 'code' => 'pending'], 'Honeypot weiter still (pending)');
+
+// 26. Bestätigungsmail erklärt den Knopf; Mail nach Bestätigung nur einmal und nur bei echter Bestätigung
+[$pdo, $cfg, $box] = env();
+wl_handle(post([]), $cfg, $T0);
+check(strpos($box[0]['body'], 'Knopf „Eintrag bestätigen“') !== false, 'Bestätigungsmail nennt den Knopf');
+$tok = token_from($box[0]['body'], 'confirm');
+wl_handle(get('confirm', ['t' => $tok]), $cfg, $T0 + 1);
+check(count($box) === 1, 'GET (Mail-Scanner) schickt keine Mail');
+wl_handle(cpost(['t' => $tok]), $cfg, $T0 + 2);
+check(count($box) === 2 && $box[1]['to'] === 'anna@example.org', 'nach Bestätigung eine Mail');
+$w = $box[1];
+check(strpos($w['body'], 'Hallo Anna Beispiel,') === 0 && strpos($w['body'], 'Platz 1 der Warteliste') !== false && strpos($w['body'], 'Platz 1 bis 100') !== false && strpos($w['body'], 'Wir melden uns') !== false, 'Inhalt: Platz, Gründerpreis, nächster Schritt');
+check(token_from($w['body'], 'unsubscribe') === token_from($box[0]['body'], 'unsubscribe') && in_array('List-Unsubscribe-Post: List-Unsubscribe=One-Click', $w['headers'], true), 'Mail nach Bestätigung mit Abmeldelink');
+check(!preg_match('/[\x{2013}\x{2014}]/u', $w['body'] . $w['subject']), 'keine Gedankenstriche');
+wl_handle(cpost(['t' => $tok]), $cfg, $T0 + 3);
+check(count($box) === 2, 'zweiter Klick: keine zweite Mail');
+[, $en] = wl_mail_welcome($cfg, 'en', 101, str_repeat('A', 43));
+check(strpos($en, 'number 101') !== false && strpos($en, 'already taken') !== false, 'Platz über 100: kein Gründerpreis versprochen');
+[, $tr] = wl_mail_welcome($cfg, 'tr', 3, str_repeat('A', 43));
+check(strpos($tr, '3. sıradasınız') !== false, 'türkische Mail');
+// Mailfehler nach Bestätigung bricht die Bestätigung nicht ab
+[$pdo, $cfg, $box] = env();
+wl_handle(post([]), $cfg, $T0);
+$tok = token_from($box[0]['body'], 'confirm');
+$cfg['mailer'] = fn() => false;
+$res = wl_handle(cpost(['t' => $tok]), $cfg, $T0 + 1);
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/bestaetigt/?p=1' && row($pdo)['status'] === 'confirmed', 'Mailfehler nach Bestätigung: trotzdem bestätigt');
+
+// 27. Deutsche Weiterleitungen direkt auf saldwell.de, EN/TR wie bisher
+check(wl_page('de', 'confirmed') === 'https://saldwell.de/warteliste/bestaetigt/' && wl_page('en', 'error') === '/waitlist/error/' && wl_page('tr', 'check') === '/tr/bekleme-listesi/kontrol/', 'wl_page');
+check(wl_page('xx', 'form') === 'https://saldwell.de/warteliste/', 'unbekannte Sprache: Deutsch');
+
+// 28. Neuen Link anfordern (nur E-Mail)
+function rpost(array $fields, array $over = []): array {
+  return array_merge(['method' => 'POST', 'action' => 'resend', 'get' => [], 'post' => array_merge(['email' => 'anna@example.org', 'lang' => 'de', 'website' => ''], $fields),
+    'ip' => '203.0.113.50', 'wants_json' => true, 'origin' => 'https://saldwell.de', 'referer' => ''], $over);
+}
+[$pdo, $cfg, $box] = env();
+wl_handle(post(['plan' => 'pro', 'billing' => 'monthly', 'lang' => 'en']), $cfg, $T0);
+$old = token_from($box[0]['body'], 'confirm');
+check(wl_handle(cpost(['t' => $old]), $cfg, $T0 + WL_TOKEN_TTL + 5)['headers']['Location'] === '/waitlist/error/?r=expired', 'Link abgelaufen');
+$res = wl_handle(rpost(['email' => ' Anna@Example.org ']), $cfg, $T0 + WL_TOKEN_TTL + 10);
+check($res['status'] === 200 && body($res) === ['ok' => true, 'code' => 'resent'], 'neuer Link: neutrale Antwort');
+check(count($box) === 2 && $box[1]['to'] === 'anna@example.org' && strpos($box[1]['subject'], 'confirm') !== false, 'neue Mail in der Sprache des Eintrags');
+$new = token_from($box[1]['body'], 'confirm');
+check($new !== null && $new !== $old && strpos($box[1]['body'], 'Hi Anna Beispiel,') === 0, 'neuer Token, Name übernommen');
+$r = row($pdo);
+check($r['plan'] === 'pro' && $r['billing'] === 'monthly' && $r['lang'] === 'en' && $r['status'] === 'pending', 'Plan, Zahlweise, Sprache bleiben');
+check(wl_handle(cpost(['t' => $old, 'lang' => 'en']), $cfg, $T0 + WL_TOKEN_TTL + 20)['headers']['Location'] === '/waitlist/error/?r=invalid', 'alter Link ungültig');
+check(wl_handle(cpost(['t' => $new]), $cfg, $T0 + WL_TOKEN_TTL + 20)['headers']['Location'] === '/waitlist/confirmed/?p=1', 'neuer Link bestätigt');
+// unbekannte Adresse: gleiche Antwort, keine Mail, kein Eintrag
+$box->exchangeArray([]);
+$a = wl_handle(rpost(['email' => 'niemand@example.org'], ['ip' => '203.0.113.51']), $cfg, $T0 + WL_TOKEN_TTL + 30);
+check(body($a) === ['ok' => true, 'code' => 'resent'] && count($box) === 0 && (int)$pdo->query('SELECT COUNT(*) FROM waitlist')->fetchColumn() === 1, 'unbekannte Adresse: gleiche Antwort, nichts gesendet');
+// bestätigte Adresse: Info-Mail statt Link, gleiche Antwort
+$b = wl_handle(rpost([], ['ip' => '203.0.113.51']), $cfg, $T0 + WL_TOKEN_TTL + 31);
+check(body($b) === body($a) && count($box) === 1 && token_from($box[0]['body'], 'confirm') === null && token_from($box[0]['body'], 'unsubscribe') !== null, 'bestätigte Adresse: Info-Mail, gleiche Antwort');
+// ohne JavaScript: identische Weiterleitung für bekannt und unbekannt
+$a = wl_handle(rpost(['email' => 'niemand2@example.org'], ['ip' => '203.0.113.52', 'wants_json' => false]), $cfg, $T0 + WL_TOKEN_TTL + 32);
+$b = wl_handle(rpost(['lang' => 'de'], ['ip' => '203.0.113.52', 'wants_json' => false]), $cfg, $T0 + WL_TOKEN_TTL + 33);
+check($a['status'] === 303 && $a['headers'] === $b['headers'] && $a['headers']['Location'] === 'https://saldwell.de/warteliste/pruefen/#neuer-link', 'ohne JS: gleiche Weiterleitung auf pruefen/#neuer-link');
+// Fehler ohne JavaScript: zurück zur Fehlerseite
+$res = wl_handle(rpost(['email' => 'kaputt'], ['wants_json' => false]), $cfg, $T0);
+check($res['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/#fehler-email', 'ohne JS: Tippfehler zurück zur Fehlerseite');
+$res = wl_handle(rpost(['lang' => 'tr'], ['wants_json' => false, 'origin' => 'https://evil.example']), $cfg, $T0);
+check($res['status'] === 303 && $res['headers']['Location'] === '/tr/bekleme-listesi/hata/#fehler-err', 'ohne JS: fremde Herkunft');
+check(wl_handle(['method' => 'GET', 'action' => 'resend'] + get('resend'), $cfg, $T0)['headers']['Location'] === 'https://saldwell.de/warteliste/fehler/#fehler-err', 'GET resend abgelehnt');
+// Honeypot still, gleiche Drosselregeln
+$box->exchangeArray([]);
+check(body(wl_handle(rpost(['website' => 'x']), $cfg, $T0))['code'] === 'resent' && count($box) === 0, 'Honeypot: still');
+[$pdo, $cfg, $box] = env();
+wl_handle(post([]), $cfg, $T0);
+for ($i = 0; $i < 2; $i++) { check(body(wl_handle(rpost([], ['ip' => "198.51.100.{$i}"]), $cfg, $T0 + 1 + $i))['code'] === 'resent', "neuer Link {$i}"); }
+check(count($box) === 3, 'Anmeldung plus zwei neue Links: drei Mails');
+$res = wl_handle(rpost([], ['ip' => '198.51.100.7']), $cfg, $T0 + 5);
+check(body($res) === ['ok' => true, 'code' => 'recent'] && count($box) === 3, 'vierte Mail am Tag: keine Mail, Hinweis "schon gesendet"');
+$res = wl_handle(rpost(['email' => 'zzz@example.org'], ['ip' => '198.51.100.7']), $cfg, $T0 + 5);
+for ($i = 0; $i < 3; $i++) { wl_handle(rpost(['email' => 'zzz@example.org'], ['ip' => '198.51.100.7']), $cfg, $T0 + 6); }
+check(body(wl_handle(rpost(['email' => 'zzz@example.org'], ['ip' => '198.51.100.8']), $cfg, $T0 + 7))['code'] === 'recent', 'auch unbekannte Adresse wird je Adresse gezählt (verrät nichts)');
+for ($i = 0; $i < 5; $i++) { wl_handle(rpost(['email' => "r{$i}@example.org"], ['ip' => '198.51.100.20']), $cfg, $T0 + 10); }
+check(wl_handle(rpost(['email' => 'r9@example.org'], ['ip' => '198.51.100.20']), $cfg, $T0 + 11)['status'] === 429, 'neuer Link: 5 pro Stunde und IP');
+check(wl_handle(rpost(['email' => 'kaputt'], ['ip' => '198.51.100.21']), $cfg, $T0 + 11)['status'] === 422 && (int)$pdo->query("SELECT COUNT(*) FROM waitlist_rate")->fetchColumn() > 0, 'neuer Link: Tippfehler 422');
+
+// 29. Entfernen mit Info-Mail (optional)
+$e = ['id' => 3, 'name' => 'Cem', 'email' => 'cem@example.org', 'status' => 'confirmed', 'lang' => 'tr'];
+[$to, $subj, $txt] = wla_delete_mail($e);
+check($to === 'cem@example.org' && strpos($txt, 'Merhaba Cem,') === 0 && strpos($txt, 'kontakt@saldwell.com') !== false && str_ends_with($txt, "Saldwell by Surhay.Design\n"), 'Lösch-Mail in der Sprache des Eintrags, mit Signatur');
+[, , $txt] = wla_delete_mail(['email' => 'a@example.org', 'name' => null, 'lang' => 'de']);
+check(strpos($txt, 'Hallo,') === 0 && strpos($txt, 'Ihren Eintrag') !== false && !preg_match('/[\x{2013}\x{2014}]/u', $txt), 'Lösch-Mail DE, gesiezt, ohne Gedankenstriche');
+check(wla_delete_mail(['email' => null, 'lang' => 'de']) === null, 'abgemeldeter Eintrag: keine Mail');
+$h = wla_delete_html($e, 'tok');
+check(strpos($h, 'name="notify" value="1"') !== false && strpos($h, 'checked') === false, 'Haken "Person per Mail informieren", Standard aus');
+check(strpos(wla_delete_html(['id' => 4, 'name' => null, 'email' => null, 'status' => 'unsubscribed'], 'tok'), 'notify') === false, 'ohne Adresse kein Haken');
+
+// 30. Rundmail: Hinweis zum Fortsetzen, Link bei unfertigen Rundmails
+$h = wla_mail_send_html('tok', ['id' => 7, 'subject' => 'S'], ['sent' => 1, 'open' => 3]);
+check(strpos($h, 'data-mail-resume') !== false && strpos($h, 'intern.js?v=4') !== false, 'Versandseite: Hinweis zum Fortsetzen');
+check(strpos(wla_mail_send_html('tok', ['id' => 7, 'subject' => 'S'], ['sent' => 4, 'open' => 0]), 'data-mail-resume') === false, 'fertig: kein Hinweis');
+$h = wla_mail_form_html('tok', 2, '', '', '', [['id' => 7, 'subject' => 'S', 'created_at' => '2026-12-01 10:00:00', 'finished_at' => null, 'sent' => 1], ['id' => 8, 'subject' => 'T', 'created_at' => '2026-12-01 10:00:00', 'finished_at' => '2026-12-01 11:00:00', 'sent' => 2]]);
+check(strpos($h, '?send=7">Weiter senden') !== false && strpos($h, '?send=8') === false, 'Verlauf: Weiter senden nur bei unfertigen');
 
 echo $failures === 0 ? "OK: {$passes} Prüfungen bestanden\n" : "{$failures} Fehler, {$passes} bestanden\n";
 exit($failures === 0 ? 0 : 1);

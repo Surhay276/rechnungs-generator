@@ -143,7 +143,7 @@ function wla_reset(PDO $pdo, array $cfg, string $token, string $pw1, string $pw2
 // Einträge entfernen
 
 function wla_entry(PDO $pdo, int $id): ?array {
-  $st = $pdo->prepare('SELECT id, name, email, status FROM waitlist WHERE id = ?');
+  $st = $pdo->prepare('SELECT id, name, email, status, lang FROM waitlist WHERE id = ?');
   $st->execute([$id]);
   return $st->fetch(PDO::FETCH_ASSOC) ?: null;
 }
@@ -154,6 +154,26 @@ function wla_delete(PDO $pdo, int $id): bool {
   $st->execute([$id]);
   $pdo->prepare('DELETE FROM waitlist_mailing_sent WHERE entry_id = ?')->execute([$id]); // auch das Versandprotokoll
   return $st->rowCount() === 1;
+}
+
+/**
+ * Kurze, neutrale Info an die Person, wenn ein Eintrag entfernt wurde (nur auf Wunsch, Haken beim Entfernen).
+ * Rückgabe: [an, Betreff, Text] oder null, wenn es keine Adresse gibt (abgemeldete Einträge).
+ */
+function wla_delete_mail(array $e): ?array {
+  $to = wl_normalize_email((string)($e['email'] ?? ''));
+  if ($to === null) { return null; }
+  $lang = wl_lang($e['lang'] ?? 'de');
+  $hi = wl_hello($lang, isset($e['name']) && $e['name'] !== '' ? (string)$e['name'] : null);
+  $t = [
+    'de' => ['Ihr Eintrag auf der Saldwell-Warteliste',
+      "{$hi}\n\nwir haben Ihren Eintrag auf der Warteliste für Saldwell Plus und Pro gelöscht. Ihre Angaben dazu sind entfernt, Sie bekommen keine weiteren Mails zur Warteliste.\n\nBei Fragen erreichen Sie uns unter kontakt@saldwell.com.\n\n"],
+    'en' => ['Your entry on the Saldwell waitlist',
+      "{$hi}\n\nwe have deleted your entry on the waitlist for Saldwell Plus and Pro. Your details have been removed and you will not get any more emails about the waitlist.\n\nIf you have any questions, write to us at kontakt@saldwell.com.\n\n"],
+    'tr' => ['Saldwell bekleme listesindeki kaydınız',
+      "{$hi}\n\nSaldwell Plus ve Pro bekleme listesindeki kaydınızı sildik. Bilgileriniz kaldırıldı, bekleme listesiyle ilgili artık e-posta almayacaksınız.\n\nSorularınız için bize kontakt@saldwell.com adresinden ulaşabilirsiniz.\n\n"],
+  ][$lang];
+  return [$to, $t[0], $t[1] . saldwell_signature_text($lang)];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -345,7 +365,7 @@ function wla_csv(array $rows): string {
 /** Seitengerüst. $main ist bereits escaptes HTML. */
 function wla_page(string $title, string $main, bool $script = false): string {
   $t = wl_e($title);
-  $js = $script ? "\n  <script src=\"/js/intern.js?v=3\" defer></script>" : '';
+  $js = $script ? "\n  <script src=\"/js/intern.js?v=4\" defer></script>" : '';
   return <<<HTML
 <!doctype html>
 <html lang="de">
@@ -356,7 +376,7 @@ function wla_page(string $title, string $main, bool $script = false): string {
   <title>{$t} | Saldwell intern</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=26">
+  <link rel="stylesheet" href="/css/site.css?v=34">
   <link rel="stylesheet" href="/css/pages/intern.css?v=3">
   <script src="/js/theme.js?v=11"></script>{$js}
 </head>
@@ -375,6 +395,8 @@ const WLA_NOTICES = [
   'sent' => 'Wenn die Adresse stimmt, ist eine Mail mit einem Link unterwegs. Der Link gilt 30 Minuten.',
   'reset' => 'Dein neues Passwort ist gespeichert. Du kannst dich jetzt anmelden.',
   'deleted' => 'Der Eintrag ist entfernt.',
+  'deleted-mailed' => 'Der Eintrag ist entfernt. Die Person bekommt eine kurze Mail.',
+  'deleted-mail-failed' => 'Der Eintrag ist entfernt. Die Mail an die Person konnte nicht gesendet werden.',
   'test' => 'Die Testmail ist an dich unterwegs.',
   'test-failed' => 'Die Testmail konnte nicht gesendet werden. Bitte versuche es später noch einmal.',
 ];
@@ -462,7 +484,7 @@ function wla_list_html(array $rows, string $csrf, string $notice = ''): string {
   $s = wla_stats($rows);
   $rank = wla_ranks($rows);
   $c = wl_e($csrf);
-  $msg = $notice !== '' ? wla_notice_html($notice) : '';
+  $msg = $notice !== '' ? wla_notice_html($notice, $notice === 'deleted-mail-failed') : '';
   $trs = '';
   foreach ($rows as $r) {
     $st = (string)$r['status'];
@@ -517,17 +539,23 @@ function wla_delete_html(array $e, string $csrf): string {
   $who = trim(wl_e((string)($e['name'] ?? '')) . ($e['email'] ? ' (' . wl_e((string)$e['email']) . ')' : ''));
   if ($who === '') { $who = 'Abgemeldeter Eintrag'; }
   $extra = $e['status'] === 'confirmed' ? ' Der Gründerplatz wird damit wieder frei.' : '';
+  $notify = !empty($e['email'])
+    ? '<label class="check"><input type="checkbox" name="notify" value="1"><span>Person per Mail informieren</span></label>'
+    : '';
   $main = <<<HTML
       <div class="wla-login">
         <h1>Eintrag entfernen?</h1>
         <p><strong>{$who}</strong></p>
         <p>Der Eintrag wird ganz gelöscht und lässt sich nicht wiederherstellen.{$extra}</p>
-        <form class="wla-row" method="post" action="/intern/warteliste/">
+        <form class="contact-form" method="post" action="/intern/warteliste/">
           <input type="hidden" name="csrf" value="{$c}">
           <input type="hidden" name="do" value="delete">
           <input type="hidden" name="id" value="{$id}">
-          <button class="btn btn-danger" type="submit">Ja, entfernen</button>
-          <a class="btn btn-ghost" href="/intern/warteliste/">Abbrechen</a>
+          {$notify}
+          <div class="wla-row">
+            <button class="btn btn-danger" type="submit">Ja, entfernen</button>
+            <a class="btn btn-ghost" href="/intern/warteliste/">Abbrechen</a>
+          </div>
         </form>
       </div>
 HTML;
@@ -543,7 +571,9 @@ function wla_mail_form_html(string $csrf, int $count, string $subject = '', stri
   $hist = '';
   foreach ($mailings as $m) {
     $state = $m['finished_at'] ? 'fertig' : 'nicht fertig';
-    $hist .= '<li><strong>' . wl_e((string)$m['subject']) . '</strong> <span>' . wl_e(wla_time($m['created_at'])) . ', an ' . (int)$m['sent'] . ' gesendet, ' . $state . '</span></li>';
+    // Abgebrochener Versand (Fenster geschlossen): hier geht es weiter, ohne dass jemand die Mail doppelt bekommt.
+    $more = $m['finished_at'] ? '' : ' <a href="/intern/warteliste/?send=' . (int)$m['id'] . '">Weiter senden</a>';
+    $hist .= '<li><strong>' . wl_e((string)$m['subject']) . '</strong> <span>' . wl_e(wla_time($m['created_at'])) . ', an ' . (int)$m['sent'] . ' gesendet, ' . $state . '</span>' . $more . '</li>';
   }
   $hist = $hist !== '' ? '<h2>Bisherige Rundmails</h2><ul class="wla-history">' . $hist . '</ul>' : '';
   $main = <<<HTML
@@ -614,6 +644,8 @@ function wla_mail_send_html(string $csrf, array $m, array $p): string {
   $sub = wl_e((string)$m['subject']);
   $open = $p['open'];
   $doneText = $open === 0 ? 'Fertig. Alle Mails sind raus.' : 'Wird gesendet. Bitte die Seite offen lassen.';
+  // Der Versand läuft nur, solange diese Seite offen ist. Fortsetzen: Seite wieder öffnen (auch über "Rundmail schreiben", Liste der bisherigen Rundmails).
+  $resume = $open > 0 ? '<p class="wla-hint" data-mail-resume>Wird die Seite geschlossen, hält der Versand an. Beim erneuten Öffnen dieser Seite oder über „Weiter senden“ bei den bisherigen Rundmails geht es weiter. Niemand bekommt die Mail doppelt.</p>' : '';
   $title = $open === 0 ? 'Rundmail gesendet' : 'Rundmail wird gesendet';
   $pause = WLA_MAIL_PAUSE_MS;
   $btn = $open > 0 ? '<button class="btn btn-primary" type="submit" data-mail-next>Nächste senden</button>' : '';
@@ -627,6 +659,7 @@ function wla_mail_send_html(string $csrf, array $m, array $p): string {
           <li><strong data-mail-open>{$open}</strong> offen</li>
         </ul>
         <p data-mail-state role="status">{$doneText}</p>
+        {$resume}
         <form method="post" action="/intern/warteliste/" data-mail-form>
           <input type="hidden" name="csrf" value="{$c}">
           <input type="hidden" name="do" value="mail-batch">

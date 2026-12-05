@@ -25,10 +25,10 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=9">
+  <link rel="stylesheet" href="/css/site.css?v=34">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=11">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
+  <script src="/js/site.js?v=24" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "E-Rechnung empfangen, öffnen und prüfen", "description": "E-Rechnung empfangen: Was Sie brauchen, wie Sie XRechnung und ZUGFeRD öffnen und prüfen und warum Sie das Original 8 Jahre aufbewahren. Stand Dezember 2026.", "inLanguage": "de", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "url": "https://saldwell.de/ratgeber/e-rechnung-empfangen/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.de/ratgeber/e-rechnung-empfangen/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://saldwell.de/"}, {"@type": "ListItem", "position": 2, "name": "Ratgeber", "item": "https://saldwell.de/ratgeber/"}, {"@type": "ListItem", "position": 3, "name": "E-Rechnung empfangen", "item": "https://saldwell.de/ratgeber/e-rechnung-empfangen/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Darf ich eine E-Rechnung ablehnen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Seit 1. Januar 2025 brauchen Unternehmen in Deutschland für den Empfang einer E-Rechnung keine Zustimmung mehr zu geben. Sie müssen sie annehmen können."}}, {"@type": "Question", "name": "Reicht es, die E-Rechnung auszudrucken?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Sie müssen die E-Rechnung so aufbewahren, wie Sie sie bekommen haben, also die XML-Datei unverändert. Ein Ausdruck oder eine Umwandlung in ein Bild ersetzt das Original nicht."}}, {"@type": "Question", "name": "Wie öffne ich eine XRechnung ohne Software?", "acceptedAnswer": {"@type": "Answer", "text": "Mit einem Viewer. Der kostenlose E-Rechnungs-Leser von Saldwell zeigt XRechnung und ZUGFeRD als lesbare Rechnung an. Die Datei bleibt dabei in Ihrem Browser."}}]}]</script>
 </head>
 <body>
@@ -47,8 +47,9 @@
           <li><a href="/de/ratgeber/" aria-current="page">Ratgeber</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
           <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/de/warteliste/">Warteliste</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos Rechnung schreiben</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos Rechnung schreiben</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -59,12 +60,13 @@
           </ul>
         </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Dunkles Design einschalten">
-          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
-          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menü öffnen">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.75" aria-hidden="true"><path class="i-bars" d="M4 5h16M4 12h16M4 19h16"/><path class="i-x" d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
@@ -113,6 +115,7 @@
               <h2 id="fazit">Fazit</h2>
               <p>E-Rechnungen zu empfangen ist kein großes Projekt. Ein Postfach, ein Viewer und eine feste Ablage reichen für den Anfang. Wenn Sie diese drei Dinge einmal einrichten, ist die erste XML-Rechnung kein Rätsel mehr, sondern Routine.</p>
             </section>
+            <p class="g-next"><a class="btn btn-primary" href="/de/e-rechnung-lesen/">Jetzt eine E-Rechnung prüfen <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
             <section class="g-faq" aria-labelledby="faq">
           <h2 id="faq">Häufige Fragen</h2>
           <div class="faq"><details><summary>Darf ich eine E-Rechnung ablehnen?</summary><p>Nein. Seit 1. Januar 2025 brauchen Unternehmen in Deutschland für den Empfang einer E-Rechnung keine Zustimmung mehr zu geben. Sie müssen sie annehmen können.</p></details><details><summary>Reicht es, die E-Rechnung auszudrucken?</summary><p>Nein. Sie müssen die E-Rechnung so aufbewahren, wie Sie sie bekommen haben, also die XML-Datei unverändert. Ein Ausdruck oder eine Umwandlung in ein Bild ersetzt das Original nicht.</p></details><details><summary>Wie öffne ich eine XRechnung ohne Software?</summary><p>Mit einem Viewer. Der kostenlose E-Rechnungs-Leser von Saldwell zeigt XRechnung und ZUGFeRD als lesbare Rechnung an. Die Datei bleibt dabei in Ihrem Browser.</p></details></div>
@@ -133,19 +136,19 @@
           <p class="g-card-kicker">E-Rechnung</p>
           <h3 class="g-card-title"><a href="/de/ratgeber/e-rechnungspflicht/">E-Rechnungspflicht: Was gilt wann?</a></h3>
           <p class="g-card-text">Empfang seit 2025, Versand ab 2027 oder 2028, die Grenze von 800.000 € und alle Ausnahmen. Mit Zeitstrahl.</p>
-          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Buchhaltung</p>
           <h3 class="g-card-title"><a href="/de/ratgeber/gobd/">GoBD einfach erklärt</a></h3>
           <p class="g-card-text">Unveränderbarkeit, Aufbewahrung 8 oder 10 Jahre, E-Rechnung im Original und eine Verfahrensdokumentation ohne Schrecken.</p>
-          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Rechnung schreiben</p>
           <h3 class="g-card-title"><a href="/de/ratgeber/pflichtangaben-rechnung/">Pflichtangaben auf der Rechnung</a></h3>
           <p class="g-card-text">Die zehn Angaben nach § 14 Abs. 4 UStG als Checkliste, dazu die kürzere Liste für Rechnungen bis 250 €.</p>
-          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
       </ul>
       </section>
@@ -154,7 +157,7 @@
       <div class="wrap closing-inner">
         <h2 id="cta-h">Ihre nächste Rechnung. Ganz entspannt.</h2>
         <div class="closing-actions">
-          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           <a class="btn btn-ghost-light btn-lg" href="/de/preise/">Preise ansehen</a>
         </div>
       </div>
@@ -174,7 +177,8 @@
       <nav class="footer-col" aria-label="Produkt">
         <p class="footer-h">Produkt</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li><a href="/de/preise/">Preise</a></li>
           <li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
@@ -196,8 +200,8 @@
           <li><a href="/datenschutz.html">Datenschutz</a></li>
           <li><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a></li>
           <li><a href="/widerrufsbelehrung.html">Widerrufsbelehrung</a></li>
-          <li><a href="https://app.saldwell.com/konto/kuendigen.html">Verträge hier kündigen</a></li>
-          <li><a href="https://app.saldwell.com/konto/widerrufen.html">Vertrag widerrufen</a></li>
+          <li><a href="https://app.saldwell.com/konto/kuendigen.html?lang=de">Verträge hier kündigen</a></li>
+          <li><a href="https://app.saldwell.com/konto/widerrufen.html?lang=de">Vertrag widerrufen</a></li>
         </ul>
       </nav>
     </div>

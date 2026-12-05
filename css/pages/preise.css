@@ -83,9 +83,6 @@
 /* Zahlungsarten */
 .pr-pay { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
 .pr-pay li { display: flex; align-items: center; gap: .85rem; min-height: 64px; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--bg); color: var(--ink); font-weight: 500; }
-.pay-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
-.pay-icon svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.pay-icon svg rect { fill: none; stroke: currentColor; }
 .pay-note { display: block; font-size: var(--fs-small); font-weight: 400; color: var(--muted); }
 
 /* Abschluss */
@@ -121,9 +118,8 @@
 .cmp-intro .lead { margin-inline: auto; }
 
 .cmp-yes, .cmp-no { display: inline-grid; place-items: center; vertical-align: middle; }
-/* Pfade direkt ansprechen: die globale Regel "svg path, svg circle { stroke: currentColor }" schlägt sonst die Farbe am svg */
-.cmp-yes svg path, .cmp-yes svg circle { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.cmp-no svg path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.cmp-yes svg { color: var(--accent); }
+.cmp-no svg { color: var(--muted); }
 .cmp-txt { font-size: var(--fs-small); color: var(--ink-2); }
 
 .cmp-name { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-bottom: .35rem; }
@@ -191,7 +187,7 @@
 .cmp-label { position: relative; display: inline; }
 /* "i" und Sprechblase wie in der App (app/css/style.css, .info-btn und .tooltip) */
 .cmp-info { position: relative; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); vertical-align: -4px; cursor: help; }
-.cmp-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cmp-icon { width: 18px; height: 18px; }
 .cmp-info::before { content: ""; position: absolute; inset: -12px; }
 .cmp-info:hover, .cmp-info[aria-expanded="true"] { color: var(--accent); }
 .cmp-info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

@@ -17,9 +17,9 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
+  <link rel="stylesheet" href="/css/site.css?v=34">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
+  <script src="/js/site.js?v=24" defer></script>
   </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -37,8 +37,9 @@
           <li><a href="/de/ratgeber/">Ratgeber</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
           <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/de/warteliste/">Warteliste</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos Rechnung schreiben</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos Rechnung schreiben</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -51,12 +52,13 @@
           </ul>
         </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Dunkles Design einschalten">
-          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
-          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menü öffnen">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.75" aria-hidden="true"><path class="i-bars" d="M4 5h16M4 12h16M4 19h16"/><path class="i-x" d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
@@ -82,7 +84,7 @@
       <p>Website und App werden ausschließlich über eine verschlüsselte Verbindung (TLS/HTTPS) ausgeliefert. Passwörter speichern wir nie im Klartext, sondern nur als Hashwert (scrypt).</p>
 
       <h2>4. Cookies und Speicher im Browser</h2>
-      <p><strong>Website:</strong> Auf den öffentlichen Seiten der Website setzen wir keine Cookies und nutzen keine Analyse- oder Marketingwerkzeuge und keine Social-Media-Plugins. Schriften, Bilder und Skripte werden von unserem eigenen Server geladen. Wenn Sie das Design über den Schalter auf hell oder dunkel stellen, speichern wir diese Wahl im lokalen Speicher Ihres Browsers (Local Storage, Schlüssel „saldwell-theme“). Sie wird nicht an uns übertragen.</p>
+      <p><strong>Website:</strong> Auf den öffentlichen Seiten der Website setzen wir keine Cookies und nutzen keine Analyse- oder Marketingwerkzeuge und keine Social-Media-Plugins. Schriften, Bilder und Skripte werden von unserem eigenen Server geladen. Wenn Sie das Design über den Schalter auf hell oder dunkel stellen oder bei den Preisen monatliche oder jährliche Zahlung wählen, speichern wir diese Wahl im lokalen Speicher Ihres Browsers (Local Storage, Schlüssel „saldwell-theme“ und „saldwell-billing“). Sie wird nicht an uns übertragen.</p>
       <p><strong>App und Konto:</strong> Nach der Anmeldung setzt der Server ein einziges, technisch notwendiges Sitzungs-Cookie („__Host-sw_sitzung“), das Sie angemeldet hält. Es enthält nur eine zufällige Kennung, läuft 30 Tage nach Ihrem letzten Besuch ab und wird beim Abmelden gelöscht. Was die App zusätzlich im Browser speichert, steht in <a href="#browser">Abschnitt 13</a>.</p>
       <p><strong>Interner Bereich:</strong> Im passwortgeschützten Bereich unter /intern/, den nur der Betreiber nutzt, setzt der Server bei der Anmeldung ein Sitzungs-Cookie (sw_admin). Es wird beim Schließen des Browsers gelöscht.</p>
       <p>Diese Speicherungen sind für die von Ihnen gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Deshalb gibt es keinen Cookie-Banner. Sie können Cookies und Websitedaten jederzeit über die Einstellungen Ihres Browsers löschen; danach sind Sie abgemeldet.</p>
@@ -116,7 +118,7 @@
       <p>Stripe verarbeitet die Daten teils in unserem Auftrag und teils als eigener Verantwortlicher, etwa für die regulierten Zahlungsdienste und zur Abwehr von Betrug. Dabei bewertet Stripe Zahlungen auch automatisiert. Stripe kann Daten an Unternehmen der Stripe-Gruppe in den USA übermitteln, gestützt auf den Angemessenheitsbeschluss der EU-Kommission (EU-US Data Privacy Framework) und auf Standardvertragsklauseln. Einzelheiten stehen in der <a href="https://stripe.com/de/privacy" rel="noopener">Datenschutzerklärung von Stripe</a>.</p>
       <p><strong>Was wir speichern:</strong> die Kennungen Ihres Kunden- und Abo-Kontos bei Stripe, Tarif, Zahlungsweise (monatlich oder jährlich), ob der Gründerpreis gilt, Status und Laufzeit des Abos, ob es zum Ende der Laufzeit gekündigt ist, Ihre Rechnungsanschrift mit USt-IdNr. sowie Ihre Angaben bei der Bestellung: ob Sie als Verbraucher oder Unternehmer bestellen und ob das Abo sofort beginnen soll. Stripe meldet uns Zahlungen, fehlgeschlagene Zahlungen und Erstattungen.</p>
       <p><strong>Rechnungen zum Abo:</strong> Zu jeder Zahlung und jeder Erstattung stellen wir selbst eine Rechnung oder Stornorechnung als E-Rechnung (XRechnung und ZUGFeRD) aus. Wir schicken sie Ihnen per E-Mail, und Sie können sie in der App herunterladen. Diese Rechnungen bewahren wir 10 Jahre auf (§ 147 AO, § 14b UStG).</p>
-      <p><strong>Kündigen und widerrufen ohne Anmeldung:</strong> Über <a href="https://app.saldwell.com/konto/kuendigen.html">Verträge hier kündigen</a> und <a href="https://app.saldwell.com/konto/widerrufen.html">Vertrag widerrufen</a> können Sie Ihr Abo ohne Anmeldung kündigen oder widerrufen. Wir verarbeiten dafür Ihre Angaben im Formular (Name, E-Mail-Adresse, gegebenenfalls die Angabe zum Vertrag, bei einer Kündigung Art, Zeitpunkt und Grund), den Zeitpunkt des Eingangs und einen nicht rückrechenbaren Hashwert Ihrer IP-Adresse. Diese Angaben speichern wir als Nachweis, dass und wann Ihre Erklärung eingegangen ist. Sie bekommen sofort eine Eingangsbestätigung per E-Mail, eine Kopie geht an kontakt@saldwell.com. Passt die E-Mail-Adresse zu einem Konto mit laufendem Abo, führen wir die Kündigung oder den Widerruf bei Stripe aus. Zum Schutz vor Missbrauch zählt der Server die Versuche pro IP-Adresse und E-Mail-Adresse nur im Arbeitsspeicher.</p>
+      <p><strong>Kündigen und widerrufen ohne Anmeldung:</strong> Über <a href="https://app.saldwell.com/konto/kuendigen.html?lang=de">Verträge hier kündigen</a> und <a href="https://app.saldwell.com/konto/widerrufen.html?lang=de">Vertrag widerrufen</a> können Sie Ihr Abo ohne Anmeldung kündigen oder widerrufen. Wir verarbeiten dafür Ihre Angaben im Formular (Name, E-Mail-Adresse, gegebenenfalls die Angabe zum Vertrag, bei einer Kündigung Art, Zeitpunkt und Grund), den Zeitpunkt des Eingangs und einen nicht rückrechenbaren Hashwert Ihrer IP-Adresse. Diese Angaben speichern wir als Nachweis, dass und wann Ihre Erklärung eingegangen ist. Sie bekommen sofort eine Eingangsbestätigung per E-Mail, eine Kopie geht an kontakt@saldwell.com. Passt die E-Mail-Adresse zu einem Konto mit laufendem Abo, führen wir die Kündigung oder den Widerruf bei Stripe aus. Zum Schutz vor Missbrauch zählt der Server die Versuche pro IP-Adresse und E-Mail-Adresse nur im Arbeitsspeicher.</p>
       <p><strong>Rechtsgrundlage und Speicherdauer:</strong> Rechtsgrundlage ist der Vertrag über das Abo (Art. 6 Abs. 1 lit. b DSGVO). Rechnungen bewahren wir auf, weil das Steuerrecht es verlangt (Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit § 147 AO und § 14b UStG). Den Nachweis über Kündigungen und Widerrufe speichern wir, um unsere Pflichten aus § 312k und § 356a BGB zu erfüllen und belegen zu können (Art. 6 Abs. 1 lit. c und f DSGVO), bis mögliche Ansprüche aus dem Vertrag verjährt sind, in der Regel drei Jahre nach Ende des Jahres, in dem der Vertrag endet. Die übrigen Angaben zum Abo speichern wir, solange Ihr Konto besteht.</p>
 
       <h2 id="versand">9. E-Mails aus dem Konto</h2>
@@ -169,7 +171,7 @@
       <p><strong>Widerruf:</strong> Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen: über den Abmeldelink in jeder unserer E-Mails oder mit einer kurzen Nachricht an <a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a>. Die Eintragung ist freiwillig. Ohne Name und E-Mail-Adresse können wir Sie nicht auf die Liste setzen.</p>
 
       <h2 id="e-rechnung-lesen">16. E-Rechnungs-Leser</h2>
-      <p>Mit dem kostenlosen E-Rechnungs-Leser (<a href="https://saldwell.de/e-rechnung-lesen/">saldwell.de/e-rechnung-lesen</a>, auf Englisch unter /e-invoice-viewer/ und auf Türkisch unter /tr/e-fatura-goruntule/) können Sie XRechnung- und ZUGFeRD-Dateien ansehen. Die Datei, die Sie auswählen, wird ausschließlich lokal in Ihrem Browser verarbeitet. Sie wird nicht an uns oder an Dritte hochgeladen und nirgends gespeichert, auch nicht im Speicher Ihres Browsers. Sobald Sie die Seite schließen oder neu laden, ist sie dort wieder weg.</p>
+      <p>Mit dem kostenlosen E-Rechnungs-Leser (<a href="https://saldwell.de/e-rechnung-lesen/">saldwell.de/e-rechnung-lesen</a>, auf Englisch unter /e-invoice-viewer/ und auf Türkisch unter /tr/e-fatura-goruntule/) können Sie XRechnung- und ZUGFeRD-Dateien ansehen. Die Datei, die Sie auswählen, wird ausschließlich lokal in Ihrem Browser verarbeitet. Sie wird nicht an uns oder an Dritte hochgeladen und nirgends gespeichert, auch nicht im Speicher Ihres Browsers. Sobald Sie die Seite schließen oder neu laden, ist sie dort wieder weg. Damit die Liste der geöffneten Dateien ein Neuladen übersteht, merkt sich die Seite nur Dateiname, Dateiart und Prüfergebnis im Sitzungsspeicher Ihres Browsers (sessionStorage). Diese Angaben verlassen Ihr Gerät nicht und sind gelöscht, sobald Sie den Tab schließen.</p>
       <p>Beim Aufruf der Seite fallen nur die üblichen Verbindungsdaten in den Server-Logdateien an (siehe Abschnitt 2).</p>
 
       <h2 id="rechte">17. Ihre Rechte</h2>
@@ -208,7 +210,8 @@
       <nav class="footer-col" aria-label="Produkt">
         <p class="footer-h">Produkt</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li><a href="/de/preise/">Preise</a></li>
           <li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
@@ -230,8 +233,8 @@
           <li><a href="/datenschutz.html" aria-current="page">Datenschutz</a></li>
           <li><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a></li>
           <li><a href="/widerrufsbelehrung.html">Widerrufsbelehrung</a></li>
-          <li><a href="https://app.saldwell.com/konto/kuendigen.html">Verträge hier kündigen</a></li>
-          <li><a href="https://app.saldwell.com/konto/widerrufen.html">Vertrag widerrufen</a></li>
+          <li><a href="https://app.saldwell.com/konto/kuendigen.html?lang=de">Verträge hier kündigen</a></li>
+          <li><a href="https://app.saldwell.com/konto/widerrufen.html?lang=de">Vertrag widerrufen</a></li>
         </ul>
       </nav>
     </div>

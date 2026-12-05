@@ -7,7 +7,7 @@ Language: tr · Canonical: https://saldwell.com/tr/ · App: https://app.saldwell
 ## 5 dakikada hazır e‑fatura.
 
 Göndermeden önce kontrol edilir, ilk seferde doğru olur. Serbest çalışanlar ve küçük firmalar için.
-[Ücretsiz fatura oluşturun](https://app.saldwell.com/konto/registrieren.html)
+[Ücretsiz fatura oluşturun](https://app.saldwell.com/konto/registrieren.html?lang=tr)
 - Ücretsiz hesap
 - Sınırsız ücretsiz
 - Made in Germany
@@ -61,7 +61,7 @@ Saldwell tamamlanan faturaları kilitler. Düzeltme iptal faturası veya yeni fa
 ### Verileriniz size aittir
 
 Hesabınız Almanya’daki sunucularda durur. Reklam yok, istediğiniz zaman dosya olarak yedek.
-[Ücretsiz fatura oluşturun](https://app.saldwell.com/konto/registrieren.html)
+[Ücretsiz fatura oluşturun](https://app.saldwell.com/konto/registrieren.html?lang=tr)
 Ücretsiz hesap. Sınırsız fatura.
 
 ## Fiyatınız sabit kalır. Siz özgür kalırsınız.
@@ -101,7 +101,7 @@ Plus ve Pro yakında geliyor. Tüm fiyatlara KDV dahildir.
 Fatura yazın ve kendiniz gönderin.
 0 €
 Süresiz. Ücretsiz hesapla.
-[Ücretsiz başlayın](https://app.saldwell.com/konto/registrieren.html)
+[Ücretsiz başlayın](https://app.saldwell.com/konto/registrieren.html?lang=tr&plan=free)
 - Sınırsız fatura
 - Tek tıkla e-fatura
 - Göndermeden önce kontrol edilir
@@ -175,7 +175,7 @@ O zaman gidersiniz. Free ücretsizdir ve süre taahhüdü yoktur. Verilerinizi d
 Gerçek bir insan cevap verir, genelde ertesi iş günü.
 Doğrudan mı yazmak istersiniz? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Fatura gitti. Kafa rahat.
-[Ücretsiz başlayın](https://app.saldwell.com/konto/registrieren.html) [Fiyatları görün](https://saldwell.com/tr/fiyatlar/)
+[Ücretsiz başlayın](https://app.saldwell.com/konto/registrieren.html?lang=tr) [Fiyatları görün](https://saldwell.com/tr/fiyatlar/)
 Make it easy, not hard.
 
 ---

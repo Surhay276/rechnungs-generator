@@ -15,6 +15,8 @@ import pathlib
 import re
 import sys
 
+from applinks import LOGIN, app_url, with_lang
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Aktuelle Versionen der gemeinsamen Dateien (wie auf de/index.html)
@@ -33,8 +35,9 @@ SUBPAGE_DIRS = [
 KUENDIGEN = "https://app.saldwell.com/konto/kuendigen.html"
 WIDERRUFEN = "https://app.saldwell.com/konto/widerrufen.html"
 
-# Einzelne deutsche Seiten im Wurzelordner (Rechtliches, Über uns, 404)
-ROOT_PAGES = ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "widerrufsbelehrung.html", "ueber-uns.html", "kontakt.html", "404.html"]
+# Einzelne Seiten außerhalb der Unterordner (deutsche Rechtsseiten, Über uns, 404 je Sprache)
+# 404: /404.html Englisch, /de/404.html Deutsch, /tr/404.html Türkisch (Auswahl per /404.php)
+ROOT_PAGES = ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "widerrufsbelehrung.html", "ueber-uns.html", "kontakt.html", "404.html", "de/404.html", "tr/404.html"]
 
 NAV = {
     "de": {
@@ -45,7 +48,7 @@ NAV = {
         "cta": "Kostenlos Rechnung schreiben",
         "claim": "Rechnungen in 5 Minuten. Gemacht in Berlin.",
         "pages_label": "Produkt", "info_label": "Info", "legal_label": "Rechtliches", "home_label": "Saldwell Startseite",
-        "pages": [("https://app.saldwell.com/konto/registrieren.html", "Kostenlos starten"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
+        "pages": [(app_url("registrieren.html", "de"), "Kostenlos starten"), (app_url("anmelden.html", "de"), LOGIN["de"]), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
                   ("/de/wechseln/", "Wechseln"), ("/de/warteliste/", "Warteliste")],
         "info": [("/de/ratgeber/", "Ratgeber"), ("/ueber-uns.html", "Über uns"), ("/kontakt.html", "Kontakt")],
         "legal": [("/impressum.html", "Impressum"), ("/datenschutz.html", "Datenschutz"),
@@ -60,7 +63,7 @@ NAV = {
         "cta": "Write an invoice for free",
         "claim": "Invoices in 5 minutes. Made in Berlin.",
         "pages_label": "Product", "info_label": "Info", "legal_label": "Legal", "home_label": "Saldwell home",
-        "pages": [("https://app.saldwell.com/konto/registrieren.html", "Start for free"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
+        "pages": [(app_url("registrieren.html", "en"), "Start for free"), (app_url("anmelden.html", "en"), LOGIN["en"]), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
                   ("/switch/", "Switch"), ("/waitlist/", "Waitlist")],
         "info": [("/guide/", "Guide"), ("/about/", "About us"), ("/contact/", "Contact")],
         "legal": [("/imprint/", "Legal notice"), ("/privacy/", "Privacy policy"),
@@ -75,7 +78,7 @@ NAV = {
         "cta": "Ücretsiz fatura oluşturun",
         "claim": "5 dakikada fatura. Berlin’de yapıldı.",
         "pages_label": "Ürün", "info_label": "Bilgi", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
-        "pages": [("https://app.saldwell.com/konto/registrieren.html", "Ücretsiz başlayın"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
+        "pages": [(app_url("registrieren.html", "tr"), "Ücretsiz başlayın"), (app_url("anmelden.html", "tr"), LOGIN["tr"]), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
                   ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi")],
         "info": [("/tr/rehber/", "Rehber"), ("/tr/hakkimizda/", "Hakkımızda"), ("/tr/iletisim/", "İletişim")],
         "legal": [("/tr/kunye/", "Künye"), ("/tr/gizlilik/", "Gizlilik"),
@@ -101,8 +104,9 @@ def nav_ul(lang: str, url: str) -> str:
     items = "\n".join(f'          <li><a href="{h}"{current(url, h)}>{t}</a></li>' for h, t in n["items"])
     wh, wt = n["wait"]
     return (f"<ul>\n{items}\n"
+            f'          <li class="nav-login"><a href="{app_url("anmelden.html", lang)}">{LOGIN[lang]}</a></li>\n'
             f'          <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="{wh}"{current(url, wh)}>{wt}</a></li>\n'
-            f'          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">{n["cta"]}</a></li>\n'
+            f'          <li class="nav-cta"><a class="btn btn-primary" href="{app_url("registrieren.html", lang)}">{n["cta"]}</a></li>\n'
             "        </ul>")
 
 
@@ -168,6 +172,18 @@ def footer(lang: str, url: str = "", alt: dict[str, str] | None = None) -> str:
   </footer>'''
 
 
+def login_links(html: str, lang: str) -> str:
+    """Dezenter Anmelden-Link: im Kopf neben dem Haupt-Knopf (Desktop) und im Menü (Handy)."""
+    href = app_url("anmelden.html", lang)
+    html = re.sub(r'\n[ \t]*<a class="header-login"[^>]*>[^<]*</a>', "", html)
+    html = re.sub(r'(\n([ \t]*)<a class="btn btn-primary btn-sm header-cta")',
+                  lambda m: f'\n{m.group(2)}<a class="header-login" href="{href}">{LOGIN[lang]}</a>{m.group(1)}', html, count=1)
+    html = re.sub(r'\n[ \t]*<li class="nav-login">.*?</li>', "", html)
+    html = re.sub(r'(\n([ \t]*)<li class="nav-wait">)',
+                  lambda m: f'\n{m.group(2)}<li class="nav-login"><a href="{href}">{LOGIN[lang]}</a></li>{m.group(1)}', html, count=1)
+    return html
+
+
 def main() -> int:
     home = (ROOT / "de/index.html").read_text(encoding="utf-8")
     for name in VERSIONS:
@@ -198,6 +214,7 @@ def main() -> int:
         new = re.sub(r'(<a class="skip-link" href=")[^"#]*(#main")', r"\1\2", new)
         if f in homes:  # Startseiten: Kopf pflegt de/index.html, hier nur der Footer
             new = re.sub(r'<footer class="site-footer">.*?</footer>', lambda _: footer(lang, url, alternates(html)), html, count=1, flags=re.S)
+            new = with_lang(login_links(new, lang), lang)
             if new != html:
                 f.write_text(new, encoding="utf-8")
                 changed += 1
@@ -205,6 +222,7 @@ def main() -> int:
         new = re.sub(r'(<nav class="main-nav"[^>]*>\s*)<ul>.*?</ul>', lambda mm: mm.group(1) + nav_ul(lang, url),
                      new, count=1, flags=re.S)
         new = re.sub(r'<footer class="site-footer">.*?</footer>', lambda _: footer(lang, url, alternates(html)), new, count=1, flags=re.S)
+        new = with_lang(login_links(new, lang), lang)
         if new != html:
             f.write_text(new, encoding="utf-8")
             changed += 1

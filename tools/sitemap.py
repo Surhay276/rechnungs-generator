@@ -30,7 +30,7 @@ def pages() -> list[tuple[str, list[tuple[str, str]], str]]:
     out = {}
     for f in sorted(ROOT.rglob("*.html")):
         rel = f.relative_to(ROOT).as_posix()
-        if rel.startswith(SKIP) or rel == "404.html":
+        if rel.startswith(SKIP) or rel.endswith("404.html"):
             continue
         head = head_of(f)
         robots = re.search(r'<meta name="robots" content="([^"]+)"', head)

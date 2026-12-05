@@ -73,6 +73,26 @@ test('statische Prüfungen: Titel, Beschreibung, eine h1, JSON-LD, keine Gedanke
   }
 });
 
+test('Nächster Schritt: Empfang führt zum Leser, Pflichtangaben/Formate/Pflicht zur App, App-Links mit ?lang=', () => {
+  const NEXT = {
+    '/de/ratgeber/e-rechnung-empfangen/': '/de/e-rechnung-lesen/', '/guide/receiving-e-invoices/': '/e-invoice-viewer/', '/tr/rehber/e-fatura-alma/': '/tr/e-fatura-goruntule/',
+    '/de/ratgeber/pflichtangaben-rechnung/': 'app', '/guide/mandatory-invoice-details/': 'app', '/tr/rehber/faturada-zorunlu-bilgiler/': 'app',
+    '/de/ratgeber/xrechnung-zugferd/': 'app', '/guide/xrechnung-vs-zugferd/': 'app', '/tr/rehber/xrechnung-zugferd-farki/': 'app',
+    '/de/ratgeber/e-rechnungspflicht/': 'app', '/guide/e-invoicing-mandate/': 'app', '/tr/rehber/e-fatura-zorunlulugu/': 'app',
+  };
+  for (const p of PAGES) {
+    const html = readFileSync(fileFor(p), 'utf8');
+    const lang = html.match(/<html lang="(\w+)"/)[1];
+    const m = html.match(/<p class="g-next"><a class="btn btn-primary" href="([^"]+)">/);
+    const soll = NEXT[p];
+    if (!soll) { assert.equal(m, null, p); continue; }
+    assert.ok(m, `${p}: nächster Schritt fehlt`);
+    assert.equal(m[1], soll === 'app' ? `https://app.saldwell.com/konto/registrieren.html?lang=${lang}` : soll, p);
+    // Abschluss führt mit Sprache in die App
+    assert.match(html, new RegExp(`<a class="btn btn-light btn-lg" href="https://app\\.saldwell\\.com/konto/registrieren\\.html\\?lang=${lang}">`), p);
+  }
+});
+
 test('Übersetzungen: jeder Artikel hat DE, EN und TR, hreflang und Sprachumschalter gegenseitig', () => {
   const articles = PAGES.filter((p) => !/^\/(?:de\/ratgeber|guide|tr\/rehber)\/$/.test(p));
   const abs = (p) => (p.startsWith('/de/') ? 'https://saldwell.de' + p.slice(3) : 'https://saldwell.com' + p);

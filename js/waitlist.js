@@ -104,11 +104,50 @@
         const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         const j = await r.json().catch(() => ({}));
         if (j.ok) {
-          // E-Mail bleibt stehen, damit man sieht, wohin der Link ging (Surhay-Vorgabe)
-          show(t.ok, true);
+          // E-Mail bleibt stehen, damit man sieht, wohin der Link ging (Surhay-Vorgabe).
+          // recent: Adresse hat gerade schon eine Mail bekommen (gleicher Text wie ohne JavaScript auf "Mail prüfen").
+          show(j.code === 'recent' ? t.recent : t.ok, true);
         } else {
           if (['email', 'name', 'consent'].includes(j.code)) fieldError(j.code, true);
           show(t[j.code] && ['email', 'name', 'consent', 'rate'].includes(j.code) ? t[j.code] : t.err, false);
+        }
+      } catch {
+        show(t.err, false);
+      }
+      btn.disabled = false;
+    });
+  }
+
+  // Fehlerseite: neuen Link anfordern (nur E-Mail). Antwort ist neutral, gleiche Texte wie ohne JavaScript.
+  const resend = document.querySelector('[data-wl-resend]');
+  if (resend) {
+    const t = readJson(resend, 'msgs');
+    const status = resend.querySelector('[data-status]');
+    const email = resend.querySelector('input[name="email"]');
+    const err = resend.querySelector('[data-field-error="email"]');
+    const show = (txt, ok) => { status.textContent = txt; status.className = 'form-status ' + (ok ? 'ok' : 'err'); };
+    const bad = (on) => { email.setAttribute('aria-invalid', String(on)); err.textContent = on ? t.email || '' : ''; };
+    resend.classList.add('wl-js');
+    const code = location.hash.startsWith('#fehler-') ? location.hash.slice(8) : '';
+    if (code) {
+      if (code === 'email') bad(true);
+      show(t[code] || t.err, false);
+    }
+    email.addEventListener('input', () => { if (email.getAttribute('aria-invalid') === 'true') bad(false); });
+    resend.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!email.value.trim() || !email.checkValidity()) { bad(true); show('', false); email.focus(); return; }
+      bad(false);
+      const btn = resend.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      show(t.sending, true);
+      try {
+        const r = await fetch(resend.action, { method: 'POST', body: new FormData(resend), headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (j.ok) show(j.code === 'recent' ? t.recent : t.resent, true);
+        else {
+          if (j.code === 'email') bad(true);
+          show(['email', 'rate'].includes(j.code) ? t[j.code] : t.err, false);
         }
       } catch {
         show(t.err, false);

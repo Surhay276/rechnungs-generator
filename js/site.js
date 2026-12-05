@@ -107,14 +107,11 @@ if (total && !reduceMotion) {
   }, 1080);
 }
 
-// Einblenden beim Scrollen, Häkchen nacheinander setzen
-const checklist = document.querySelector('[data-checklist]');
-const tickAll = () => checklist?.querySelectorAll('li').forEach((li, i) => setTimeout(() => li.classList.add('done'), reduceMotion ? 0 : 160 * i));
+// Einblenden beim Scrollen
 const targets = document.querySelectorAll('.reveal, [data-ruler]');
 const show = (el) => {
   if (el.classList.contains('in')) return;
   el.classList.add('in');
-  if (checklist && el.contains(checklist)) tickAll();
 };
 if ('IntersectionObserver' in window && !reduceMotion) {
   const io = new IntersectionObserver((entries) => {
@@ -154,13 +151,23 @@ if (form) {
   const status = form.querySelector('[data-status]');
   const t = JSON.parse(form.dataset.msgs || '{}');
   let hideTimer;
-  const show = (txt, ok, brief) => {
+  // Fehler beim Senden: E-Mail-Programm mit Betreff und eingegebenem Text öffnen (nichts geht verloren)
+  const mailLink = () => {
+    const a = document.createElement('a');
+    const val = (n) => String(form.elements.namedItem(n)?.value || '').trim();
+    const subject = (t.subject || 'Saldwell') + (val('name') ? ': ' + val('name').slice(0, 60) : '');
+    a.href = 'mailto:kontakt@saldwell.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(val('message').slice(0, 1500));
+    a.textContent = t.mailto || 'kontakt@saldwell.com';
+    return a;
+  };
+  const show = (txt, ok, brief, mail) => {
     clearTimeout(hideTimer);
     status.textContent = txt; status.className = 'form-status ' + (ok ? 'ok' : 'err');
+    if (mail) status.append(' ', mailLink());
     if (brief) hideTimer = setTimeout(() => { status.textContent = ''; status.className = 'form-status'; }, 6000);
   };
   const q = new URLSearchParams(location.search).get('kontakt');
-  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok');
+  if (q) show(q === 'ok' ? t.ok : t.err, q === 'ok', false, q !== 'ok');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     let firstBad = null;
@@ -177,11 +184,26 @@ if (form) {
     try {
       const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       const j = await r.json().catch(() => ({}));
-      if (j.ok) { form.reset(); show(t.ok, true); } else { show(j.code === 'rate' ? t.rate : t.err, false); }
-    } catch { show(t.err, false); }
+      if (j.ok) { form.reset(); show(t.ok, true); } else if (j.code === 'rate') { show(t.rate, false); } else { show(t.err, false, false, true); }
+    } catch { show(t.err, false, false, true); }
     btn.disabled = false;
   });
 }
+
+// Links in die Konto-App: Sprache der Seite mitgeben, falls sie im HTML fehlt (Vertrag mit der App: ?lang=de|en|tr).
+// Die Generatoren setzen lang schon statisch, das hier ist nur das Sicherheitsnetz.
+(() => {
+  const lang = (root.lang || 'de').slice(0, 2);
+  if (!['de', 'en', 'tr'].includes(lang)) return;
+  document.querySelectorAll('a[href^="https://app.saldwell.com/konto/"]').forEach((a) => {
+    try {
+      const u = new URL(a.href);
+      if (u.searchParams.has('lang')) return;
+      u.searchParams.set('lang', lang);
+      a.href = u.toString();
+    } catch (e) { /* egal */ }
+  });
+})();
 
 // Nach oben: erscheint nach etwa zwei Bildschirmhöhen, Beschriftung nach Seitensprache
 (() => {
@@ -195,9 +217,14 @@ if (form) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', 'M12 19V5M5 12l7-7 7 7');
-  svg.appendChild(path); btn.appendChild(svg);
+  svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('stroke-width', '1.75');
+  // Lucide arrow-up (lucide-static 1.88, ISC, siehe tools/icons.py)
+  for (const d of ['m5 12 7-7 7 7', 'M12 19V5']) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+  btn.appendChild(svg);
   document.body.appendChild(btn);
   const sync = () => {
     const on = window.scrollY > window.innerHeight * 2;

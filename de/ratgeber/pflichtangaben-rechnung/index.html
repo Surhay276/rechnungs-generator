@@ -25,10 +25,10 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=9">
+  <link rel="stylesheet" href="/css/site.css?v=34">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=11">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
+  <script src="/js/site.js?v=24" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Pflichtangaben auf der Rechnung: die Checkliste", "description": "Pflichtangaben nach § 14 Abs. 4 UStG als einfache Checkliste: was auf jede Rechnung muss, was bei Kleinbetragsrechnungen bis 250 € reicht. Stand Dezember 2026.", "inLanguage": "de", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "url": "https://saldwell.de/ratgeber/pflichtangaben-rechnung/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.de/ratgeber/pflichtangaben-rechnung/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://saldwell.de/"}, {"@type": "ListItem", "position": 2, "name": "Ratgeber", "item": "https://saldwell.de/ratgeber/"}, {"@type": "ListItem", "position": 3, "name": "Pflichtangaben", "item": "https://saldwell.de/ratgeber/pflichtangaben-rechnung/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Muss meine Steuernummer auf die Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, entweder Ihre Steuernummer vom Finanzamt oder Ihre Umsatzsteuer-Identifikationsnummer (USt-IdNr.). Eine von beiden reicht."}}, {"@type": "Question", "name": "Bis wann muss ich eine Rechnung schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Bei Leistungen an andere Unternehmen innerhalb von sechs Monaten nach der Leistung (§ 14 Abs. 2 UStG)."}}, {"@type": "Question", "name": "Was ist eine Kleinbetragsrechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Eine Rechnung über höchstens 250 € brutto. Sie braucht weniger Angaben, zum Beispiel keinen Empfänger und keine Rechnungsnummer (§ 33 UStDV)."}}]}]</script>
 </head>
 <body>
@@ -47,8 +47,9 @@
           <li><a href="/de/ratgeber/" aria-current="page">Ratgeber</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
           <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/de/warteliste/">Warteliste</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos Rechnung schreiben</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos Rechnung schreiben</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -59,12 +60,13 @@
           </ul>
         </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Dunkles Design einschalten">
-          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
-          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menü öffnen">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.75" aria-hidden="true"><path class="i-bars" d="M4 5h16M4 12h16M4 19h16"/><path class="i-x" d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
@@ -121,12 +123,13 @@
             </section>
             <section aria-labelledby="e-rechnung">
               <h2 id="e-rechnung">Gilt das auch für E-Rechnungen?</h2>
-              <p>Ja, die Pflichtangaben sind dieselben. Bei einer E-Rechnung stehen sie zusätzlich in einem festen Datenformat, damit die Software Ihres Kunden sie ohne Abtippen lesen kann. Wie das funktioniert, erklärt der Artikel <a href="/de/ratgeber/xrechnung-zugferd/">XRechnung oder ZUGFeRD</a>. In der <a href="https://app.saldwell.com/konto/registrieren.html">Saldwell-App</a> prüfen wir vor dem Versand, ob alle Angaben da sind.</p>
+              <p>Ja, die Pflichtangaben sind dieselben. Bei einer E-Rechnung stehen sie zusätzlich in einem festen Datenformat, damit die Software Ihres Kunden sie ohne Abtippen lesen kann. Wie das funktioniert, erklärt der Artikel <a href="/de/ratgeber/xrechnung-zugferd/">XRechnung oder ZUGFeRD</a>. In der <a href="https://app.saldwell.com/konto/registrieren.html?lang=de">Saldwell-App</a> prüfen wir vor dem Versand, ob alle Angaben da sind.</p>
             </section>
             <section aria-labelledby="fazit">
               <h2 id="fazit">Fazit</h2>
               <p>Zehn Punkte klingen nach viel, doch die meisten tragen Sie einmal in Ihre Vorlage ein und müssen nie wieder daran denken. Achten Sie bei jeder Rechnung vor allem auf eine genaue Leistungsbeschreibung, das Leistungsdatum und eine neue Rechnungsnummer. Dann bekommt Ihr Kunde seine Vorsteuer, und Sie bekommen Ihr Geld.</p>
             </section>
+            <p class="g-next"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Rechnung mit allen Pflichtangaben schreiben <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></p>
             <section class="g-faq" aria-labelledby="faq">
           <h2 id="faq">Häufige Fragen</h2>
           <div class="faq"><details><summary>Muss meine Steuernummer auf die Rechnung?</summary><p>Ja, entweder Ihre Steuernummer vom Finanzamt oder Ihre Umsatzsteuer-Identifikationsnummer (USt-IdNr.). Eine von beiden reicht.</p></details><details><summary>Bis wann muss ich eine Rechnung schreiben?</summary><p>Bei Leistungen an andere Unternehmen innerhalb von sechs Monaten nach der Leistung (§ 14 Abs. 2 UStG).</p></details><details><summary>Was ist eine Kleinbetragsrechnung?</summary><p>Eine Rechnung über höchstens 250 € brutto. Sie braucht weniger Angaben, zum Beispiel keinen Empfänger und keine Rechnungsnummer (§ 33 UStDV).</p></details></div>
@@ -147,19 +150,19 @@
           <p class="g-card-kicker">Kleinunternehmer</p>
           <h3 class="g-card-title"><a href="/de/ratgeber/kleinunternehmer/">Kleinunternehmer und E-Rechnung</a></h3>
           <p class="g-card-text">Die Grenzen 25.000 € und 100.000 € ab 2025, der richtige Hinweis auf der Rechnung und was bei der E-Rechnung gilt.</p>
-          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">E-Rechnung</p>
           <h3 class="g-card-title"><a href="/de/ratgeber/e-rechnungspflicht/">E-Rechnungspflicht: Was gilt wann?</a></h3>
           <p class="g-card-text">Empfang seit 2025, Versand ab 2027 oder 2028, die Grenze von 800.000 € und alle Ausnahmen. Mit Zeitstrahl.</p>
-          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Formate</p>
           <h3 class="g-card-title"><a href="/de/ratgeber/xrechnung-zugferd/">XRechnung oder ZUGFeRD?</a></h3>
           <p class="g-card-text">Der Unterschied in einfachen Worten, alle ZUGFeRD-Profile und welche davon wirklich als E-Rechnung zählen.</p>
-          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Lesen <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
       </ul>
       </section>
@@ -168,7 +171,7 @@
       <div class="wrap closing-inner">
         <h2 id="cta-h">Ihre nächste Rechnung. Ganz entspannt.</h2>
         <div class="closing-actions">
-          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           <a class="btn btn-ghost-light btn-lg" href="/de/preise/">Preise ansehen</a>
         </div>
       </div>
@@ -188,7 +191,8 @@
       <nav class="footer-col" aria-label="Produkt">
         <p class="footer-h">Produkt</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li><a href="/de/preise/">Preise</a></li>
           <li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
@@ -210,8 +214,8 @@
           <li><a href="/datenschutz.html">Datenschutz</a></li>
           <li><a href="/nutzungsbedingungen.html">Nutzungsbedingungen</a></li>
           <li><a href="/widerrufsbelehrung.html">Widerrufsbelehrung</a></li>
-          <li><a href="https://app.saldwell.com/konto/kuendigen.html">Verträge hier kündigen</a></li>
-          <li><a href="https://app.saldwell.com/konto/widerrufen.html">Vertrag widerrufen</a></li>
+          <li><a href="https://app.saldwell.com/konto/kuendigen.html?lang=de">Verträge hier kündigen</a></li>
+          <li><a href="https://app.saldwell.com/konto/widerrufen.html?lang=de">Vertrag widerrufen</a></li>
         </ul>
       </nav>
     </div>

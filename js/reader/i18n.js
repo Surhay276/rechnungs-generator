@@ -143,6 +143,9 @@ export const UI = {
     },
     errorDetail: 'Technische Meldung',
     removed: 'Datei aus der Liste entfernt.',
+    historyPast: 'Nach dem Neuladen bleiben nur Name und Ergebnis. Zum Ansehen öffnen Sie die Datei erneut.',
+    errorGuide: 'XRechnung und ZUGFeRD einfach erklärt',
+    errorContact: 'Fragen? Schreiben Sie uns',
   },
   en: {
     pick: 'Choose file',
@@ -285,6 +288,9 @@ export const UI = {
     },
     errorDetail: 'Technical message',
     removed: 'File removed from the list.',
+    historyPast: 'After reloading, only the name and result are kept. Open the file again to view it.',
+    errorGuide: 'XRechnung and ZUGFeRD explained',
+    errorContact: 'Questions? Write to us',
   },
   tr: {
     pick: 'Dosya seçin',
@@ -427,6 +433,9 @@ export const UI = {
     },
     errorDetail: 'Teknik mesaj',
     removed: 'Dosya listeden kaldırıldı.',
+    historyPast: 'Sayfa yenilendikten sonra yalnızca ad ve sonuç kalır. Görüntülemek için dosyayı yeniden açın.',
+    errorGuide: 'XRechnung ve ZUGFeRD kısaca',
+    errorContact: 'Sorunuz mu var? Bize yazın',
   },
 };
 
@@ -740,7 +749,7 @@ export const SIMPLE = {
     okTitle: 'Gültige E-Rechnung',
     okText: 'Alles in Ordnung. Wir haben keine Fehler gefunden.',
     warnTitle: 'Gültige E-Rechnung, mit Hinweisen',
-    warnText: 'Keine Fehler. Es gibt {w} Hinweis(e), schau kurz drauf.',
+    warnText: 'Keine Fehler. Es gibt {w} Hinweis(e). Sehen Sie sie sich kurz an.',
     errTitle: 'Fehler gefunden',
     errText: '{e} Fehler. Bitte erst klären, dann bezahlen oder verbuchen.',
     kindPdf: 'ZUGFeRD: PDF mit E-Rechnung darin',
@@ -757,6 +766,7 @@ export const SIMPLE = {
     print: 'Drucken',
     save: 'Prüfbericht speichern',
     note: 'Wir prüfen die wichtigsten Regeln. Keine Rechts- oder Steuerberatung.',
+    writeOwn: 'Eigene E-Rechnung schreiben',
   },
   en: {
     okTitle: 'Valid e-invoice',
@@ -779,6 +789,7 @@ export const SIMPLE = {
     print: 'Print',
     save: 'Save report',
     note: 'We check the most important rules. Not legal or tax advice.',
+    writeOwn: 'Write your own e-invoice',
   },
   tr: {
     okTitle: 'Geçerli e-fatura',
@@ -801,5 +812,6 @@ export const SIMPLE = {
     print: 'Yazdır',
     save: 'Raporu kaydedin',
     note: 'En önemli kuralları kontrol ediyoruz. Hukuki veya vergi danışmanlığı değildir.',
+    writeOwn: 'Kendi e-faturanızı yazın',
   },
 };

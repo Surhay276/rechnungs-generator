@@ -25,10 +25,10 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=9">
+  <link rel="stylesheet" href="/css/site.css?v=34">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=11">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
+  <script src="/js/site.js?v=24" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "CollectionPage", "name": "E-invoicing guide for Germany", "description": "Guide to e-invoicing in Germany: the mandate, XRechnung vs. ZUGFeRD, receiving, invoice details, small businesses and GoBD. With sources, as of December 2026.", "inLanguage": "en", "url": "https://saldwell.com/guide/", "dateModified": "2026-12-05", "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}, "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://saldwell.com/guide/e-invoicing-mandate/", "name": "E-invoicing mandate: what applies when?"}, {"@type": "ListItem", "position": 2, "url": "https://saldwell.com/guide/xrechnung-vs-zugferd/", "name": "XRechnung vs. ZUGFeRD"}, {"@type": "ListItem", "position": 3, "url": "https://saldwell.com/guide/receiving-e-invoices/", "name": "Receiving e-invoices"}, {"@type": "ListItem", "position": 4, "url": "https://saldwell.com/guide/mandatory-invoice-details/", "name": "Mandatory invoice details"}, {"@type": "ListItem", "position": 5, "url": "https://saldwell.com/guide/small-business-scheme/", "name": "Small businesses and e-invoicing"}, {"@type": "ListItem", "position": 6, "url": "https://saldwell.com/guide/gobd/", "name": "GoBD explained simply"}]}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saldwell.com/"}, {"@type": "ListItem", "position": 2, "name": "Guide", "item": "https://saldwell.com/guide/"}]}]</script>
 </head>
 <body>
@@ -47,8 +47,9 @@
           <li><a href="/guide/" aria-current="page">Guide</a></li>
           <li><a href="/switch/">Switch</a></li>
           <li><a href="/#kontakt">Contact</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/waitlist/">Waitlist</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Write an invoice for free</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Write an invoice for free</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -59,12 +60,13 @@
           </ul>
         </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode">
-          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
-          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Start for free</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Open menu">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.75" aria-hidden="true"><path class="i-bars" d="M4 5h16M4 12h16M4 19h16"/><path class="i-x" d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
@@ -84,37 +86,37 @@
           <p class="g-card-kicker">E-invoicing</p>
           <h2 class="g-card-title"><a href="/guide/e-invoicing-mandate/">E-invoicing mandate: what applies when?</a></h2>
           <p class="g-card-text">Receiving since 2025, sending from 2027 or 2028, the €800,000 threshold and every exception. With a timeline.</p>
-          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Formats</p>
           <h2 class="g-card-title"><a href="/guide/xrechnung-vs-zugferd/">XRechnung vs. ZUGFeRD</a></h2>
           <p class="g-card-text">The difference in plain words, all ZUGFeRD profiles and which of them really count as an e-invoice.</p>
-          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Receiving</p>
           <h2 class="g-card-title"><a href="/guide/receiving-e-invoices/">Receiving e-invoices</a></h2>
           <p class="g-card-text">What you need to receive them, how to read XML files and why you keep the original for 8 years.</p>
-          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Writing invoices</p>
           <h2 class="g-card-title"><a href="/guide/mandatory-invoice-details/">Mandatory invoice details</a></h2>
           <p class="g-card-text">The ten details under § 14 (4) UStG as a checklist, plus the shorter list for invoices up to €250.</p>
-          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Small businesses</p>
           <h2 class="g-card-title"><a href="/guide/small-business-scheme/">Small businesses and e-invoicing</a></h2>
           <p class="g-card-text">The €25,000 and €100,000 thresholds since 2025, the right note on your invoice and what applies to e-invoices.</p>
-          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
         <li class="g-card">
           <p class="g-card-kicker">Bookkeeping</p>
           <h2 class="g-card-title"><a href="/guide/gobd/">GoBD explained simply</a></h2>
           <p class="g-card-text">No hidden changes, keeping records for 8 or 10 years, e-invoices in the original and process documentation without the fear.</p>
-          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></span>
+          <span class="g-card-more" aria-hidden="true">Read <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </li>
       </ul>
       </section>
@@ -126,7 +128,7 @@
       <div class="wrap closing-inner">
         <h2 id="cta-h">Your next invoice. Totally relaxed.</h2>
         <div class="closing-actions">
-          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">Start for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           <a class="btn btn-ghost-light btn-lg" href="/pricing/">See pricing</a>
         </div>
       </div>
@@ -146,7 +148,8 @@
       <nav class="footer-col" aria-label="Product">
         <p class="footer-h">Product</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Start for free</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a></li>
           <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
           <li><a href="/switch/">Switch</a></li>
@@ -168,8 +171,8 @@
           <li><a href="/privacy/">Privacy policy</a></li>
           <li><a href="/terms/">Terms of use</a></li>
           <li><a href="/withdrawal/">Right of withdrawal</a></li>
-          <li><a href="https://app.saldwell.com/konto/kuendigen.html">Terminate contracts here</a></li>
-          <li><a href="https://app.saldwell.com/konto/widerrufen.html">Withdraw from contract</a></li>
+          <li><a href="https://app.saldwell.com/konto/kuendigen.html?lang=en">Terminate contracts here</a></li>
+          <li><a href="https://app.saldwell.com/konto/widerrufen.html?lang=en">Withdraw from contract</a></li>
         </ul>
       </nav>
     </div>

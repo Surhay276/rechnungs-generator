@@ -13,6 +13,9 @@ import html
 import pathlib
 import re
 
+from applinks import app_url  # Konto-App mit Sprache und gewähltem Plan
+from icons import ICONS, svg  # Lucide-Formen (ISC)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = {"de": "de/preise/index.html", "en": "pricing/index.html", "tr": "tr/fiyatlar/index.html"}
 START, END = "<!-- compare:start -->", "<!-- compare:end -->"
@@ -220,8 +223,8 @@ INFO = {
     },
 }
 
-CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="m8 12.4 2.7 2.6L16 9.6"/></svg>'
-DASH = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 12h8"/></svg>'
+CHECK = svg('circle-check', 22)
+DASH = svg('minus', 18)
 PLANS = ("free", "plus", "pro")
 
 
@@ -253,8 +256,7 @@ def cell_value(t, v):
 
 
 # Dasselbe Info-Icon wie in der App (app/index.html, Symbol "i-info")
-INFO_ICON = ('<svg class="cmp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-             '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>')
+INFO_ICON = f'<svg class="cmp-icon" viewBox="0 0 24 24" stroke-width="1.75" aria-hidden="true" focusable="false">{ICONS["info"]}</svg>'
 
 
 def label_html(lang, t, label, uid):
@@ -282,7 +284,7 @@ def head(lang, t, plan, tag):
     out.append("</div>")
     if plan == "free":
         out.append(f'<div class="cmp-price"><p class="plan-price">{amount(lang, "0")}</p><p class="cmp-note">{e(t["free_note"])}</p></div>')
-        out.append(f'<a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">{e(t["free_btn"])}</a>')
+        out.append(f'<a class="btn btn-ghost" href="{app_url("registrieren.html", lang, plan="free")}">{e(t["free_btn"])}</a>')
     else:
         p = PRICE[plan]
         out.append('<div class="cmp-price">')
@@ -303,7 +305,7 @@ def head(lang, t, plan, tag):
 
 def button(lang, t, plan):
     if plan == "free":
-        return f'<a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">{e(t["free_btn"])}</a>'
+        return f'<a class="btn btn-ghost" href="{app_url("registrieren.html", lang, plan="free")}">{e(t["free_btn"])}</a>'
     cls = "btn-primary" if plan == "plus" else "btn-ghost"
     base = f'{t["wait"]}?plan={plan}'
     return f'<a class="btn {cls}" href="{base}&amp;billing=yearly" data-waitlist data-base="{base}">{e(t["wait_btn"])}</a>'

@@ -101,7 +101,7 @@ Kleiner als der Startseiten-Hero. Eine `h1` pro Seite.
       <label for="w-mail">E-Mail</label>
       <input id="w-mail" name="email" type="email" autocomplete="email" required aria-describedby="w-mail-err">
       <p class="field-error" id="w-mail-err" hidden>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.8v3.6M8 10.9v.2"/></svg>
+        <svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
         Bitte gib eine gültige E-Mail-Adresse ein.
       </p>
     </div>
@@ -139,7 +139,7 @@ Erfolgsmeldung nach dem Senden als Box:
 
 ```html
 <div class="callout callout-ok" role="status">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></svg>
+  <svg viewBox="0 0 24 24" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>
   <div><p class="callout-title">Danke, du stehst auf der Warteliste.</p><p>Wir schreiben dir, sobald Plus startet.</p></div>
 </div>
 ```
@@ -161,7 +161,7 @@ Erfolgsmeldung nach dem Senden als Box:
 
 ```html
 <div class="callout callout-info">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.2"/></svg>
+  <svg viewBox="0 0 24 24" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
   <div><p class="callout-title">Gut zu wissen</p><p>Keine Rechts- oder Steuerberatung. Stand: 04.12.2026.</p></div>
 </div>
 ```
@@ -249,7 +249,7 @@ Gestapelt: unter 560 px wird jede Zeile zur Karte. Jede `td` braucht `data-label
 ```html
 <label class="dropzone" data-dropzone>
   <input class="dropzone-input" type="file" accept=".xml,.pdf,application/xml,application/pdf" aria-describedby="drop-help">
-  <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></span>
+  <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></span>
   <span class="dropzone-title">Datei hierher ziehen oder <u>auswählen</u></span>
   <span class="dropzone-help" id="drop-help">XRechnung (XML) oder ZUGFeRD (PDF). Die Datei bleibt auf deinem Gerät.</span>
 </label>
