@@ -149,13 +149,13 @@ test('Firmenwahl: im Kopf aller angemeldeten Konto-Seiten, nicht auf Einladung u
 
 test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe sind markiert', () => {
   assert.match(lies(join(KONTO, 'css', 'konto.css')), /\[data-rolle="accountant"\] \[data-schreibt\] \{ display: none !important; \}/);
-  assert.match(html('index.html'), /<a class="k-knopf" href="\/\?neu=rechnung" data-schreibt>/);
+  assert.match(html('index.html'), /<a class="k-knopf" href="\/\?neu=rechnung" data-schreibt[ >]/);
   assert.match(html('einstellungen.html'), /id="umzug-karte"[^>]*data-schreibt/);
   // Team ist über die gemeinsame Navigation erreichbar (konto/js/navigation.js)
   assert.match(js('navigation.js'), /\/konto\/team\.html/);
   assert.match(html('index.html'), /href="\/konto\/export\.html"/);
-  assert.match(html('angebote.html'), /an-neu" href="\/\?neu=angebot" data-schreibt>/);
-  assert.match(html('serien.html'), /an-neu" href="\/\?neu=serie" data-schreibt>/);
+  assert.match(html('angebote.html'), /an-neu" href="\/\?neu=angebot" data-schreibt[ >]/);
+  assert.match(html('serien.html'), /an-neu" href="\/\?neu=serie" data-schreibt[ >]/);
   for (const [name, weg] of [['angebote.html', 'angebot'], ['serien.html', 'serie']]) {
     assert.match(html(name), new RegExp(`id="leer-neu" href="/\\?neu=${weg}" data-schreibt>`), name);
   }
