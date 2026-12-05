@@ -26,7 +26,7 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=27">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=6">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=7">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script src="/js/waitlist.js?v=7" defer></script>
@@ -87,7 +87,7 @@
             <div class="wl-offer" data-offer="plus-monthly" hidden>
               <p class="wl-offer-label">Gründerpreis für Plus</p>
               <p class="wl-offer-price"><span class="wl-offer-new">3,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">8,99 €</s></p>
-              <p class="wl-offer-per">im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.</p>
+              <p class="wl-offer-per">im Monat. Jederzeit kündbar. Dauerhaft für die ersten 100.</p>
               <p class="wl-offer-nudge">Jährlich sogar nur 2,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
             </div>
             <div class="wl-offer" data-offer="pro-yearly" hidden>
@@ -98,7 +98,7 @@
             <div class="wl-offer" data-offer="pro-monthly" hidden>
               <p class="wl-offer-label">Gründerpreis für Pro</p>
               <p class="wl-offer-price"><span class="wl-offer-new">4,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">17,99 €</s></p>
-              <p class="wl-offer-per">im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.</p>
+              <p class="wl-offer-per">im Monat. Jederzeit kündbar. Dauerhaft für die ersten 100.</p>
               <p class="wl-offer-nudge">Jährlich sogar nur 3,99 € im Monat. <button class="wl-offer-switch" type="button" data-wl-yearly>Jährlich wählen</button></p>
             </div>
             <div class="wl-offer" data-offer="unsure-yearly" hidden>
@@ -109,7 +109,7 @@
             <div class="wl-offer" data-offer="unsure-monthly" hidden>
               <p class="wl-offer-label">Gründerpreise</p>
               <div class="wl-offer-duo"><p class="wl-offer-price"><span class="wl-offer-plan">Plus</span> <span class="wl-offer-new">3,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">8,99 €</s></p><p class="wl-offer-price"><span class="wl-offer-plan">Pro</span> <span class="wl-offer-new">4,99 €</span> <span class="sr-only">statt</span> <s class="wl-offer-old">17,99 €</s></p></div>
-              <p class="wl-offer-per">im Monat, monatlich bezahlt und kündbar. Dauerhaft für die ersten 100.</p>
+              <p class="wl-offer-per">im Monat. Jederzeit kündbar. Dauerhaft für die ersten 100.</p>
             </div>
             <div class="wl-counter" data-wl-counter data-msgs="{&quot;count&quot;: &quot;Noch {free} von 100 Gründerplätzen frei&quot;, &quot;full&quot;: &quot;Alle 100 Gründerplätze sind vergeben. Du kannst dich trotzdem eintragen.&quot;}" hidden>
               <progress max="100" value="0" data-wl-progress></progress>
@@ -161,8 +161,8 @@
       <div class="wrap">
         <h2 id="wl-plans-h" class="wl-h2">Was dich erwartet</h2>
         <div class="wl-plans">
-          <article class="wl-plan wl-plan-main"><h3>Plus</h3><p class="wl-plan-price">8,99 € im Monat oder 71,99 € im Jahr</p><p class="wl-plan-for">Für Selbstständige, die Zeit sparen wollen.</p><ul class="plan-list"><li>Direkt per E-Mail senden</li><li>Sehen, wer schon bezahlt hat</li><li>Angebote und automatische Erinnerungen</li><li>Sicheres Online-Archiv für 8 Jahre</li><li>Hilfe von echten Menschen</li></ul></article>
-          <article class="wl-plan"><h3>Pro</h3><p class="wl-plan-price">17,99 € im Monat oder 143,99 € im Jahr</p><p class="wl-plan-for">Für Teams und mehrere Firmen.</p><ul class="plan-list"><li>Alles aus Plus</li><li>Bis zu 3 Nutzer und 3 Firmen</li><li>Zugang für deinen Steuerberater</li><li>Mahnungen automatisch</li><li>Wir ziehen deine Daten für dich um</li></ul></article>
+          <article class="wl-plan wl-plan-main"><div class="wl-plan-name"><h3>Plus</h3> <span class="wl-plan-pick">Unsere Empfehlung</span></div><p class="wl-plan-for">Für Selbstständige, die Zeit sparen wollen.</p><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">5,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">2,99</span><span class="cur">€</span><span class="per">/ Monat</span></p><p class="wl-plan-note wl-plan-founder">Gründerpreis: 35,99 € im Jahr</p><p class="wl-plan-note">Monatlich bezahlt: 3,99 € statt 8,99 €</p><ul class="plan-list"><li>Per E-Mail senden</li><li>Sehen, wer bezahlt hat</li><li>Angebote und Erinnerungen</li><li>Archiv für 8 Jahre</li><li>Hilfe von echten Menschen</li></ul></article>
+          <article class="wl-plan"><div class="wl-plan-name"><h3>Pro</h3></div><p class="wl-plan-for">Für Teams und mehrere Firmen.</p><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">11,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">3,99</span><span class="cur">€</span><span class="per">/ Monat</span></p><p class="wl-plan-note wl-plan-founder">Gründerpreis: 47,99 € im Jahr</p><p class="wl-plan-note">Monatlich bezahlt: 4,99 € statt 17,99 €</p><ul class="plan-list"><li>Alles aus Plus</li><li>3 Nutzer und 3 Firmen</li><li>Zugang für Steuerberater</li><li>Mahnungen automatisch</li><li>Umzug durch uns</li></ul></article>
         </div>
         <p class="wl-vat">Alle Preise inkl. USt. Monatlich kündbar.</p>
       </div>

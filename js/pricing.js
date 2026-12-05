@@ -32,9 +32,35 @@
   if (planSwitch && stack) {
     const planRadios = planSwitch.querySelectorAll('input[type="radio"]');
     const show = (plan) => stack.setAttribute('data-show', plan);
+    // Alle Pläne haben dieselben Zeilen. Beim Wechsel bleibt die Zeile, die gerade oben steht, an derselben Stelle.
+    const parts = (plan) => [...stack.querySelectorAll(`.cmp-card[data-plan="${plan}"] .cmp-card-head, .cmp-card[data-plan="${plan}"] .cmp-card-group, .cmp-card[data-plan="${plan}"] .cmp-item, .cmp-card[data-plan="${plan}"] .cmp-card-foot`)];
+    const switchTo = (plan) => {
+      const edge = planSwitch.getBoundingClientRect().bottom;
+      const before = parts(stack.dataset.show);
+      let i = before.findIndex((el) => el.getBoundingClientRect().bottom > edge);
+      const y = i >= 0 ? before[i].getBoundingClientRect().top : 0;
+      show(plan);
+      if (i < 0) return;
+      const after = parts(plan)[i];
+      if (after) window.scrollBy({ top: after.getBoundingClientRect().top - y, behavior: 'instant' });
+    };
+    // Gleiche Zeile, gleiche Höhe in allen Plänen (z. B. wenn ein Wert länger ist und umbricht)
+    const equalize = () => {
+      const plan = stack.dataset.show;
+      stack.removeAttribute('data-show');
+      const cards = [...stack.querySelectorAll('.cmp-card')].map((c) => [...c.querySelectorAll('.cmp-card-head, .cmp-item')]);
+      cards.flat().forEach((el) => { el.style.minHeight = ''; });
+      const heights = cards[0].map((_, i) => Math.max(...cards.map((list) => list[i]?.getBoundingClientRect().height || 0)));
+      cards.forEach((list) => list.forEach((el, i) => { el.style.minHeight = `${Math.ceil(heights[i])}px`; }));
+      if (plan) show(plan);
+    };
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (!planSwitch.hidden) equalize(); }, 150); });
     planSwitch.hidden = false;
-    planRadios.forEach((r) => r.addEventListener('change', () => { if (r.checked) show(r.value); }));
+    planRadios.forEach((r) => r.addEventListener('change', () => { if (r.checked) switchTo(r.value); }));
     show([...planRadios].find((r) => r.checked)?.value || 'plus');
+    equalize();
+    if (document.fonts?.ready) document.fonts.ready.then(equalize);
   }
 
   // "i" im Vergleich: Antippen öffnet und schließt, Esc oder Tippen daneben schließt

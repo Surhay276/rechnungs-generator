@@ -42,6 +42,7 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     assert.doesNotMatch(html, /class="(?:amount|cur|anchor) mono"/, 'Preise ohne mono wie auf der Startseite');
     assert.ok(!html.includes(cfg.b2b), 'kein Hinweis "nur für Unternehmen" mehr');
     assert.ok(!html.includes('pr-save-hint'), 'Spar-Satz über den Karten entfernt');
+    assert.ok(!html.includes('pr-opt-label'), 'kein Zahlweise-Titel über dem Preis (nur einmal monatlich)');
     assert.ok(!html.includes('"valueAddedTaxIncluded": false'), 'JSON-LD: Preise inkl. USt.');
     assert.ok(html.includes(cfg.founder), 'Gründerpreis-Bedingung wie auf der Warteliste');
     assert.doesNotMatch(html, /ersten 100 Kunden|first 100 customers|İlk 100 müşteri/i);
@@ -128,6 +129,16 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       assert.deepEqual(await shown(), ['plus']);
       await page.locator('input[name="cmp-plan"][value="pro"]').check();
       assert.deepEqual(await shown(), ['pro']);
+      // Wechsel mitten im Vergleich: dieselbe Zeile bleibt an derselben Stelle
+      const row = (plan) => page.locator(`.cmp-card[data-plan="${plan}"] .cmp-item`).nth(12);
+      await row('pro').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 300, behavior: 'instant' }));
+      const y0 = await row('pro').evaluate((el) => el.getBoundingClientRect().top);
+      for (const plan of ['free', 'plus']) {
+        // Klick wie mit dem Finger, ohne dass Playwright vorher scrollt
+        await page.locator(`input[name="cmp-plan"][value="${plan}"]`).evaluate((el) => el.click());
+        const y1 = await row(plan).evaluate((el) => el.getBoundingClientRect().top);
+        assert.ok(Math.abs(y1 - y0) <= 1, `${lang}: Zeile springt nicht (${y0} -> ${y1})`);
+      }
       assert.equal(await page.locator('#vergleich .cmp-table tbody tr.cmp-row').count(), 20, `${lang}: 20 Funktionszeilen`);
       // "i": Antippen öffnet die Erklärung, Esc schließt sie
       const info = page.locator('#vergleich [data-info]:visible').first();
