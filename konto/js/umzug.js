@@ -18,7 +18,7 @@ function el(tag, eigenschaften = {}, kinder = []) {
 }
 
 function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/einstellungen.html');
+  location.replace(`/konto/anmelden.html?weiter=${encodeURIComponent(location.pathname)}`);
 }
 
 // ---------- Umzug ----------
@@ -117,7 +117,7 @@ $('sicherung-datei').addEventListener('change', async (e) => {
         ziel.append(meldungsBox('fehler', fehlerText(err)));
       }
     });
-    ziel.replaceChildren(
+    ziel.replaceChildren(...[
       el('p', { klasse: 'k-text', text: 'Das kommt dazu:' }),
       zahlenListe([
         ['Rechnungen neu', `${zahl(v.rechnungen?.neu ?? 0)} (${zahl(v.rechnungen?.entwuerfe ?? 0)} Entwürfe, ${zahl(v.rechnungen?.erstellt ?? 0)} erstellt)`],
@@ -128,7 +128,7 @@ $('sicherung-datei').addEventListener('change', async (e) => {
       v.originaleUebersprungen ? el('p', { klasse: 'k-klein', text: `${zahl(v.originaleUebersprungen)} abgelegte PDF-Originale bleiben in deinem Browser.` }) : null,
       fehlerListe(v.fehler),
       knopfReihe(ja, nein),
-    );
+    ].filter(Boolean));
   } catch (err) {
     ziel.replaceChildren(meldungsBox('fehler', fehlerText(err)));
   }
@@ -151,40 +151,52 @@ function kundenTabelle(kunden) {
   ]);
 }
 
-function richteCsvEin() {
-$('csv-datei').addEventListener('change', async (e) => {
-  const datei = e.target.files?.[0];
-  e.target.value = '';
-  const ziel = $('csv-ergebnis');
-  if (!datei) return;
+/**
+ * Kunden-CSV prüfen (Vorschau vom Server), zeigen und nach „übernehmen“ importieren. Gemeinsam für die Karte
+ * „Daten mitbringen“ in den Einstellungen und die Seite „Kunden importieren“ (kunden-import.js).
+ * @param {File} datei
+ * @param {HTMLElement} ziel  Bereich für Vorschau, Knöpfe und Meldungen
+ * @param {{ nachImport?: (r: object) => void, gross?: boolean }} [opts]  gross: Knöpfe in normaler Größe
+ */
+export async function pruefeKundenCsv(datei, ziel, { nachImport = () => {}, gross = false } = {}) {
+  const klein = gross ? '' : ' k-knopf--klein';
   ziel.replaceChildren(el('p', { klasse: 'k-laden', text: `„${datei.name}“ wird gelesen …` }));
   try {
     const roh = await leseRoh(datei);
     const v = await sendeCsv(roh, true);
-    const ja = knopf(v.neu ? `${zahl(v.neu)} Kunden übernehmen` : 'Nichts Neues');
+    const ja = knopf(v.neu ? `${zahl(v.neu)} Kunden übernehmen` : 'Nichts Neues', `k-knopf${klein}`);
     ja.disabled = !v.neu;
-    const nein = knopf('Abbrechen', 'k-knopf k-knopf--geist k-knopf--klein');
+    const nein = knopf('Abbrechen', `k-knopf k-knopf--geist${klein}`);
     nein.addEventListener('click', () => ziel.replaceChildren());
     ja.addEventListener('click', async () => {
       setzeBeschaeftigt([ja, nein], true);
       try {
         const r = await sendeCsv(roh, false);
         ziel.replaceChildren(meldungsBox('erfolg', `Fertig. ${zahl(r.neu ?? 0)} Kunden sind jetzt in deinem Konto und im Editor auswählbar.`));
+        nachImport(r);
       } catch (err) {
         setzeBeschaeftigt([ja, nein], false);
         ziel.append(meldungsBox('fehler', fehlerText(err)));
       }
     });
-    ziel.replaceChildren(
+    // filter: replaceChildren schreibt null sonst als Text „null“
+    ziel.replaceChildren(...[
       el('p', { klasse: 'k-text', text: `Erkannt: ${FORMAT_NAMEN[v.format] ?? 'Tabelle'}, ${zahl(v.zeilen ?? 0)} Zeilen. ${zahl(v.neu ?? 0)} neu, ${zahl(v.vorhanden ?? 0)} schon vorhanden.` }),
       kundenTabelle(v.kunden),
       fehlerListe(v.fehler),
       knopfReihe(ja, nein),
-    );
+    ].filter(Boolean));
   } catch (err) {
     ziel.replaceChildren(meldungsBox('fehler', fehlerText(err)));
   }
-});
+}
+
+function richteCsvEin() {
+  $('csv-datei').addEventListener('change', (e) => {
+    const datei = e.target.files?.[0];
+    e.target.value = '';
+    if (datei) pruefeKundenCsv(datei, $('csv-ergebnis'));
+  });
 }
 
 /**
