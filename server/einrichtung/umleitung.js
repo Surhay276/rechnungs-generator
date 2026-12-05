@@ -1,6 +1,7 @@
 // Erster Besuch der Übersicht nach der Registrierung: zuerst die Einrichtung (/konto/willkommen.html).
 // Serverseitig, damit die Übersicht nicht erst aufblitzt. Greift nur bei GET /konto/ bzw. /konto/index.html,
-// nur mit gültiger Sitzung, bestätigter E-Mail und Schreibrecht (Steuerberater richten nichts ein),
+// nur mit gültiger Sitzung, bestätigter E-Mail und als Inhaber (Steuerberater und Mitarbeiter richten nichts ein,
+// wie in konto/js/willkommen.js),
 // und nur, solange die Einrichtung nie geöffnet wurde und die Mindestangaben fehlen (sollZurEinrichtung).
 // Fehler beim Lesen: keine Umleitung, die Übersicht zeigt dann ihre Einrichtungs-Karte.
 import { jsonLesen } from '../daten/repo.js';
@@ -17,7 +18,7 @@ export function istUebersicht(request) {
 
 /** Kommt diese Person überhaupt für die Einrichtung in Frage? */
 export function darfEinrichten(konto) {
-  return Boolean(konto?.user?.id && konto.user.emailVerified && konto.company?.id && konto.company.role !== 'accountant');
+  return Boolean(konto?.user?.id && konto.user.emailVerified && konto.company?.id && konto.company.role === 'owner');
 }
 
 /**

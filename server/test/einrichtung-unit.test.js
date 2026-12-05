@@ -271,4 +271,5 @@ test('Umleitung greift nur für die Übersicht und nur für Personen, die einric
   assert.equal(darfEinrichten(null), false);
   assert.equal(darfEinrichten({ ...konto, user: { id: 'u', emailVerified: false } }), false);
   assert.equal(darfEinrichten({ ...konto, company: { id: 'c', role: 'accountant' } }), false, 'Steuerberater nur lesend');
+  assert.equal(darfEinrichten({ ...konto, company: { id: 'c', role: 'member' } }), false, 'Mitarbeiter ändern keine Firmendaten');
 });
