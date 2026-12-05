@@ -662,6 +662,8 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .footer { text-align: center; color: var(--text-3); font-size: 13px; padding: 24px; }
 .footer p { max-width: 760px; margin-inline: auto; }
 .footer p + p { margin-top: 6px; }
+/* Leitsatz, dezent unter den Rechtslinks */
+.footer .footer-slogan { margin-top: 8px; font-size: 12px; letter-spacing: .01em; opacity: .8; }
 
 /* ==========================================================================
    Tablet & Mobil: App-Layout: nur der Inhalt scrollt (Leiste unten wackelt nicht)
