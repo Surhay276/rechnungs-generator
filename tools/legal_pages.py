@@ -61,70 +61,90 @@ TEXT = {
       <h2>Copyright</h2>
       <p>The texts, design and logo of this website are protected by German copyright law. Any use beyond the limits of the law requires our consent.</p>
       <p class="hint">Last updated: 4 December 2026</p>"""),
-"privacy": ("Privacy policy", "Privacy policy of Saldwell: no cookies, no tracking, what we process and your rights.", f"""
+"privacy": ("Privacy policy", "Privacy policy of Saldwell: no tracking, data in Frankfurt. What we process for your account, invoices, contact and waiting list, and your rights.", f"""
       <h1>Privacy policy</h1>
-      <p class="lead">In short: this website sets no cookies, uses no tracking and loads nothing from third parties. We only process what is technically necessary to run it and what you send us yourself, for example through the contact form, the waitlist or your Saldwell account.</p>
+      <p class="lead">In short: no advertising, no tracking, no analytics cookies. For your Saldwell account we only store what your invoices need, on servers in Frankfurt am Main. We do not sell data or pass it on for advertising.</p>
 
       <h2>1. Controller</h2>
       <p>{ADDR_EN}<br>Phone: {TEL}<br>Email: {MAIL}</p>
       <p>A data protection officer is not required by law and has not been appointed.</p>
+      <p>This policy covers the website (saldwell.com, saldwell.de), the invoicing app with account at app.saldwell.com and the emails we send. You are responsible for the data of your own customers that you store in your account. We process it on your behalf (see <a href="#auftrag">section 9</a>).</p>
 
       <h2>2. Hosting and server log files</h2>
-      <p>This website is hosted by Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Cyprus. The server is located in a Hostinger data centre in Frankfurt am Main, Germany. Each time the site is accessed, the server automatically processes the following data: IP address, date and time, the page or file requested, the amount of data transferred, status code, referrer URL, and browser and operating system.</p>
-      <p>The purpose is to deliver the website and keep it secure and stable, for example to fend off attacks. The legal basis is Art. 6 (1) (f) GDPR; our legitimate interest lies in secure and error-free operation. According to Hostinger, the access logs are kept for up to 7 days and then deleted automatically. We have a data processing agreement with Hostinger under Art. 28 GDPR.</p>
-      <p><strong>Transfers to third countries:</strong> Hostinger delivers the website through its own network of delivery servers (content delivery network). Your request may be handled by a server near you, which can also be outside the EU. Hostinger also uses sub-processors, including providers based in the USA. For transfers to countries without an adequacy decision of the EU Commission, the EU Commission's standard contractual clauses apply (Art. 46 (2) (c) GDPR); they are part of the data processing agreement with Hostinger.</p>
-      <p><strong>Test environment test.saldwell.com:</strong> At test.saldwell.com we run a test environment for the next version of the app. It is also hosted by Hostinger, is not publicly promoted and is not meant for customers. We do not process real customer data there. Opening it produces the same connection data as described above. In addition, the application logs each request (IP address, requested address, status code and response time) so that we can find errors. The legal basis here is also Art. 6 (1) (f) GDPR.</p>
+      <p>The website and the app are hosted by Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Cyprus. The servers are in a Hostinger data centre in Frankfurt am Main, Germany. The database with your account data is there too. With every request, the server automatically processes: IP address, date and time, page or file requested, amount of data transferred, status code, referrer URL, and browser and operating system.</p>
+      <p>The purpose is to deliver the website and the app and to keep them secure and stable, for example to fend off attacks. The legal basis is Art. 6 (1) (f) GDPR; our legitimate interest lies in secure and error-free operation. According to Hostinger, access logs are kept for up to 7 days and then deleted automatically. The app also logs every request (IP address, address requested, status code and response time) so that we can detect errors and attacks. We keep these logs for no more than 30 days. We have a data processing agreement with Hostinger under Art. 28 GDPR.</p>
+      <p><strong>Transfers to third countries:</strong> Hostinger delivers content through its own network of delivery servers (content delivery network). Your request may run through a server near you, which may also be outside the EU. Hostinger also uses sub-processors, including providers based in the USA. For transfers to countries without an adequacy decision of the European Commission, the European Commission’s standard contractual clauses apply (Art. 46 (2) (c) GDPR); they are part of the data processing agreement with Hostinger.</p>
+      <p><strong>Test environment test.saldwell.com:</strong> At test.saldwell.com we run a test environment for the next version of the app. It is not advertised and not meant for customers. We do not process real customer data there. The same connection and log data as described above arise there, on the same legal basis.</p>
 
       <h2>3. Encryption</h2>
-      <p>This website is delivered only over an encrypted connection (TLS/HTTPS).</p>
+      <p>The website and the app are delivered exclusively over an encrypted connection (TLS/HTTPS). We never store passwords in plain text, only as a hash (scrypt).</p>
 
-      <h2>4. No cookies, no tracking</h2>
-      <p>We use no cookies, no analytics or marketing tools and no social media plugins. Fonts, images and scripts are loaded from our own server.</p>
-      <p>That is also why there is no cookie banner: we store nothing on your device that is not strictly necessary for a function you asked for (§ 25 (2) no. 2 TDDDG), and visiting the website sends no data to advertising or analytics services. The exceptions are your Saldwell account (see section 7) and the password-protected internal area at /intern/, used only by the operator: there the server sets a technically necessary session cookie (sw_admin) only when the operator logs in. It applies only to this area, protects the login against misuse and is deleted when the browser is closed. We set no cookies on the public pages of the website.</p>
+      <h2>4. Cookies and browser storage</h2>
+      <p><strong>Website:</strong> On the public pages of the website we set no cookies and use no analytics or marketing tools and no social media plugins. Fonts, images and scripts are loaded from our own server. If you switch the design to light or dark, we store this choice in your browser’s local storage (key “saldwell-theme”). It is not sent to us.</p>
+      <p><strong>App and account:</strong> After you sign in, the server sets a single, strictly necessary session cookie (“__Host-sw_sitzung”) that keeps you signed in. It only contains a random identifier, expires 30 days after your last visit and is deleted when you sign out. What else the app stores in your browser is described in <a href="#browser">section 12</a>.</p>
+      <p><strong>Internal area:</strong> In the password-protected area under /intern/, used only by the operator, the server sets a session cookie (sw_admin) at sign-in. It is deleted when you close the browser.</p>
+      <p>This storage is strictly necessary for the function you requested (§ 25 (2) no. 2 TDDDG). That is why there is no cookie banner. You can delete cookies and site data at any time in your browser settings; you will then be signed out.</p>
 
-      <h2>5. Setting stored in your browser</h2>
-      <p>If you switch the design to light or dark, we store this choice in your browser's local storage (key "saldwell-theme"). It is not sent to us. Storing it is strictly necessary for the function you asked for (§ 25 (2) no. 2 TDDDG). You can delete it at any time in your browser settings.</p>
-
-      <h2 id="kontakt">6. Contact form, email and phone</h2>
+      <h2 id="kontakt">5. Contact form, email and phone</h2>
       <p><strong>Contact form:</strong> If you write to us through the form on this website, we process your name, your email address, your message, the selected language and the time. The details are forwarded as an email to our mailbox kontakt@saldwell.com via the server of our host Hostinger (see section 2). We do not store the message on the website itself.</p>
       <p>To prevent misuse, the server counts how many messages per hour come from one connection. For this, only a non-reversible number (hash) made from the IP address and the hour is stored for at most two hours. An invisible field also helps to recognise automated spam. The legal basis is Art. 6 (1) (f) GDPR; our legitimate interest is secure, spam-free operation.</p>
       <p><strong>Email and phone:</strong> If you contact us directly, we process your details (for example name, email address, phone number and the content of your enquiry) in the same way.</p>
       <p><strong>Legal basis and storage period:</strong> If your enquiry relates to a contract or pre-contractual measures, the legal basis is Art. 6 (1) (b) GDPR. In all other cases, processing is based on your consent via the checkbox in the form (Art. 6 (1) (a) GDPR) and on our legitimate interest in answering enquiries (Art. 6 (1) (f) GDPR). You can withdraw your consent at any time with effect for the future, for example by email to kontakt@saldwell.com. We delete your enquiry once it has been dealt with, unless statutory retention obligations (for example for business letters under commercial and tax law) apply.</p>
       <p>Your name, email address and message are needed so that we can reply. Without them we cannot handle your enquiry through the form.</p>
 
-      <h2>7. Invoicing app and Saldwell account at saldwell.com/app</h2>
-      <p>You create invoices in the app with a free Saldwell account. The app is delivered by the same server as this website (see section 2).</p>
-      <p><strong>Account:</strong> For your account we process your email address, your password (stored only as a hash, never in plain text), the language you chose and the times of registration and confirmation. To confirm your email address and to reset your password, we send you emails from the mailbox {MAIL}. After you log in, the server sets a technically necessary session cookie that keeps you logged in. It expires 30 days after your last visit and is deleted when you log out. For each session we store the browser identifier (user agent) and a pseudonymised hash of your IP address.</p>
-      <p><strong>Invoice data in the account:</strong> With your account, the app stores your company details, settings, customers and invoices in a database on the Hostinger server in Frankfurt am Main (see section 2). On the Free plan, up to 3 finalised invoices per month are backed up in the account, on Plus 200 and on Pro 800.</p>
-      <p><strong>Legal basis and storage period:</strong> The legal basis for the account and for storing your data in it is the performance of the contract of use (Art. 6 (1) (b) GDPR), and for the session cookie § 25 (2) no. 2 TDDDG. We store the browser identifier and the IP hash to prevent misuse (Art. 6 (1) (f) GDPR; our legitimate interest is secure operation). We keep the data as long as your account exists. If you want your account deleted, write to us at {MAIL}.</p>
-      <p><strong>Storage in the browser:</strong> The app also stores your invoices, customers and settings (including the choice of light or dark design) locally in your browser (local storage; the unchanged originals of finalised invoices also in the browser database IndexedDB). To detect whether a new version of the app is available, the app also briefly keeps a version number in session storage, which is deleted when you close the tab. You can delete the local data at any time by removing the site data for saldwell.com in your browser. The data in your account is not affected by this. The legal basis for local storage is § 25 (2) no. 2 TDDDG, because it is strictly necessary for the function you asked for.</p>
-      <p>Some convenience features call external services directly from your browser. In doing so, your IP address is sent to the respective provider. The legal basis is Art. 6 (1) (f) GDPR (our interest in convenient and error-free input), and for your location your consent (see below).</p>
+      <h2 id="konto">6. Your Saldwell account</h2>
+      <p>You create invoices in the app at app.saldwell.com. You need an account for this; on the Free plan it costs nothing.</p>
+      <p><strong>Sign-up:</strong> We process your email address, your password (only as a hash), your chosen language, the times of sign-up and confirmation, and the time and version of the terms of use you accepted. To confirm, we send you an email with a link. Accounts that are not confirmed within 7 days are deleted automatically. If someone tries to sign up again with an address that is already registered, the owner of that address receives a short notice by email.</p>
+      <p><strong>Sign-in and sessions:</strong> For each session we store the time, the browser identifier (user agent) and a non-reversible hash of your IP address, not the IP address itself. Expired sessions are deleted automatically. To protect against password guessing, the server counts attempts per IP address and per email address in memory only, without storing them permanently.</p>
+      <p><strong>Account emails:</strong> Links to confirm your address, reset your password and change your email address are time-limited. Of the codes in these links we only store a hash and delete it a few days after it expires or is used.</p>
+      <p><strong>Log:</strong> We record important events in the account with their time in a log (for example sign-in, change of password or email address, finalising or sending an invoice, data export). It serves security, proof and, for invoices, traceability under the GoBD.</p>
+      <p><strong>Legal basis and storage period:</strong> The legal basis for the account is the performance of the contract of use (Art. 6 (1) (b) GDPR). Session data, rate limiting and the log also serve to prevent misuse and to document events (Art. 6 (1) (f) GDPR; our legitimate interest is secure operation). We keep the data as long as your account exists. What happens on deletion is described in <a href="#loeschen">section 11</a>.</p>
+
+      <h2 id="daten">7. Your invoice data in the account</h2>
+      <p>In your account the app stores in the database in Frankfurt am Main: your company details (for example name, address, tax number or VAT ID, bank details, logo), settings, customers, invoices, quotes, recurring invoices, payments received, reminders and dunning letters, and your text templates. Finalised invoices are locked together with their unchanged originals (PDF, XML) in an audit-proof archive so that you can meet the retention duties under § 147 AO, § 14b UStG and the GoBD. After that they can no longer be changed, only cancelled.</p>
+      <p>How many finalised invoices per month are stored in the account depends on the plan: Free up to 3, Plus up to 200, Pro up to 800.</p>
+      <p><strong>Import:</strong> If you upload a backup of the earlier browser app or a customer list (for example from sevdesk or Lexware), we read the file and transfer the data to your account. We do not keep the uploaded file itself.</p>
+      <p><strong>Exports:</strong> The archive (ZIP), the DATEV export and your data export are created on request and sent straight to your browser. We do not transfer anything to DATEV or other third parties.</p>
+      <p>The legal basis is the performance of the contract of use (Art. 6 (1) (b) GDPR). We use your invoice data for nothing other than running your account and do not analyse it for advertising.</p>
+
+      <h2 id="versand">8. Emails from the account</h2>
+      <p>We send all emails through Hostinger’s mail server (see section 2) from the mailbox kontakt@saldwell.com. These include the emails about your account (see section 6) and, if you use these functions:</p>
       <ul>
-        <li><strong>Address suggestions:</strong> When you type an address, the text you enter is sent to Photon (komoot GmbH, Potsdam, Germany; data from OpenStreetMap) to suggest matching addresses. So that nearby streets appear first, the app also sends the postcode and town of your own business address from the settings to Photon.</li>
-        <li><strong>Location (only with consent):</strong> Only if you choose "Share location" in the app or turn on the switch in the settings and then allow your browser's request does the app read your location. It rounds it to about 1 km and sends this point to Photon when you search for an address, so that streets near you appear first. The location is not stored; it is kept in your browser's memory for at most 15 minutes. Only your choice (switch on or off) is stored in local storage. The legal basis is your consent (Art. 6 (1) (a) GDPR, § 25 (1) TDDDG). You can withdraw it at any time: with the switch under Settings → Data or by revoking the location permission for saldwell.com in your browser.</li>
-        <li><strong>Town for a postcode:</strong> The postcode you enter is sent to OpenPLZ API (openplzapi.org, Germany).</li>
-        <li><strong>Exchange rates:</strong> For invoices in a foreign currency, only the currency and date are sent to the Frankfurter API (api.frankfurter.dev), which provides the reference rates of the European Central Bank. No invoice data is transferred.</li>
+        <li><strong>Invoices, quotes and payment reminders</strong> to the recipient you enter, with a copy if you wish. The sender name shows your company name with the addition “über Saldwell” (via Saldwell); replies go to your own address. Automatic reminders are only sent if you switch them on.</li>
+        <li><strong>Invitations to your team</strong> to the person you invite (see section 10).</li>
       </ul>
-      <p>An earlier version of the app can also be reached at surhay276.github.io via GitHub Pages (GitHub B.V., Amsterdam, Netherlands; parent company GitHub, Inc., USA). If you open that address, GitHub processes your IP address; this may involve a transfer to the USA, based on the EU Commission's adequacy decision (EU-US Data Privacy Framework).</p>
+      <p>For each email we store recipient, copy, subject, time and result so that you and we can trace what was sent when. We do not measure whether emails are opened and use no tracking pixels. The legal basis is the performance of the contract of use (Art. 6 (1) (b) GDPR); section 9 applies to the data of your recipients.</p>
 
-      <h2 id="rechte">8. Your rights</h2>
-      <p>You have the right at any time to:</p>
+      <h2 id="auftrag">9. Data of your customers (processing on your behalf)</h2>
+      <p>We store and send names, addresses, email addresses and other details of your customers, and the invoices to them, only because and as you instruct in the app. For this you are the controller under the GDPR and we are your processor (Art. 28 GDPR). We process this data only on your instructions, do not pass it on to third parties and do not use it for our own purposes. Our sub-processor is Hostinger (hosting, database and email sending, see section 2). Please inform your customers about the processing yourself, for example in your own privacy policy.</p>
+
+      <h2 id="team">10. Team and tax adviser</h2>
+      <p>On the Pro plan you can invite other people to your company, including your tax adviser with read-only access. For the invitation we process the email address and role of the invited person. The invitation link is valid for 7 days; of its code we only store a hash. Whoever accepts the invitation creates their own account and then sees the company’s data according to their role. The legal basis is the performance of the contract of use with you and with the invited person (Art. 6 (1) (b) GDPR).</p>
+
+      <h2 id="loeschen">11. Download your data and delete your account</h2>
+      <p>Under Settings in the app you can download all data of your account as a file at any time (Art. 15, Art. 20 GDPR) and delete your account yourself (Art. 17 GDPR). On deletion:</p>
       <ul>
-        <li>access the data stored about you (Art. 15 GDPR)</li>
-        <li>rectification of inaccurate data (Art. 16 GDPR)</li>
-        <li>erasure (Art. 17 GDPR)</li>
-        <li>restriction of processing (Art. 18 GDPR)</li>
-        <li>data portability (Art. 20 GDPR)</li>
-        <li>object to processing based on Art. 6 (1) (f) GDPR (Art. 21 GDPR)</li>
-        <li>withdraw consent with effect for the future (Art. 7 (3) GDPR), for example for the waitlist</li>
+        <li>If your company has no finalised invoice yet, we delete all data immediately and permanently.</li>
+        <li>If there are finalised invoices, we delete customers, drafts, quotes, series, invitations and settings immediately. The locked invoices, their originals and the related log remain stored and blocked until the statutory retention period has expired (§ 147 AO, § 14b UStG). We remove your email address and password; signing in is then no longer possible. Before deleting, we ask you to download the archive.</li>
+        <li>If you are a member of another person’s company, only your membership ends. If you have a team yourself, first remove the other people.</li>
       </ul>
-      <p>Just write to us at {MAIL}.</p>
-      <p>You can also lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is the Berlin Commissioner for Data Protection and Freedom of Information (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59-61, 10555 Berlin, Germany.</p>
+      <p>We use data that is only kept to meet a retention duty for nothing else.</p>
 
-      <h2>9. Obligation to provide data, automated decisions</h2>
-      <p>You are not obliged to provide us with personal data. Without the technically necessary connection data, however, the website cannot be displayed. To create invoices in the app you need an account. We cannot create it without an email address and password. There is no automated decision-making or profiling.</p>
+      <h2 id="browser">12. Browser storage and additional services in the app</h2>
+      <p>So that the app responds quickly, it also stores your invoices, customers and settings (including the choice between light and dark design) locally in your browser (local storage, and the browser database IndexedDB for the originals of finalised invoices) and syncs them with your account. To detect new app versions, it briefly keeps a version number in session storage. You delete the local data by removing the site data for app.saldwell.com in your browser; the data in your account is not affected. The legal basis is § 25 (2) no. 2 TDDDG.</p>
+      <p>Some convenience functions call external services directly from your browser. Your IP address is transmitted to the respective provider. The legal basis is Art. 6 (1) (f) GDPR (our interest in convenient and error-free input), and your consent for location (see below).</p>
+      <ul>
+        <li><strong>Address suggestions:</strong> When you type an address, the text entered is sent to Photon (komoot GmbH, Potsdam, Germany; data from OpenStreetMap) to suggest matching addresses. So that nearby streets appear first, the app also sends the postcode and town of your own business address from the settings to Photon.</li>
+        <li><strong>Location (only with consent):</strong> Only if you choose “Share location” in the app or turn on the switch in the settings and then allow your browser’s request does the app read your location. It rounds it to about 1 km and sends this point to Photon during the address search so that streets near you appear first. The location is not stored but held in your browser’s memory for at most 15 minutes. Only your choice (switch on or off) is stored. The legal basis is your consent (Art. 6 (1) (a) GDPR, § 25 (1) TDDDG). You can withdraw it at any time with the switch in the settings or by revoking location access in your browser.</li>
+        <li><strong>Town for a postcode:</strong> The postcode entered is sent to OpenPLZ API (openplzapi.org, Germany).</li>
+        <li><strong>Exchange rates:</strong> For invoices in a foreign currency, only the currency and date are sent to the Frankfurter API (api.frankfurter.dev), which provides the reference rates of the European Central Bank. No invoice data is transmitted.</li>
+      </ul>
 
-      <h2 id="warteliste">10. Waiting list for Plus and Pro (with email confirmation)</h2>
+      <h2 id="umzug">13. Moving from the earlier browser app</h2>
+      <p>The app used to run without an account at saldwell.com/app and stored everything only in your browser. At that address you now find a moving page. It reads the data stored there only in your browser and creates a backup file that you can download and import into your account. The moving page sends nothing to us.</p>
+      <p>An earlier version of the app is also available at surhay276.github.io via GitHub Pages (GitHub B.V., Amsterdam, Netherlands; parent company GitHub, Inc., USA). If you visit this address, GitHub processes your IP address; this may involve a transfer to the USA, based on the European Commission’s adequacy decision (EU-US Data Privacy Framework).</p>
+
+      <h2 id="warteliste">14. Waiting list for Plus and Pro (with email confirmation)</h2>
       <p><strong>Purpose:</strong> If you join the waitlist, we write to you as soon as Plus or Pro launches and keep your place in the order for the founder price. We do not use your details for any other purpose, such as general advertising.</p>
       <p><strong>Which data:</strong> your name, your email address, the selected plan (Plus, Pro or "not sure yet") and, if given, whether you want to pay monthly or yearly, the language, the times of sign-up, confirmation and, where applicable, unsubscription, the version of the consent text, your position on the list and a pseudonymised check value of your IP address. We create the check value with a secret key (HMAC); we do not store the IP address itself for this.</p>
       <p><strong>Confirmation (double opt-in):</strong> After signing up, you get an email with a confirmation link. Only when you click it are you on the list. The link is valid for 7 days. Of the code in the link, we only store a non-reversible hash.</p>
@@ -134,33 +154,81 @@ TEXT = {
       <p><strong>Storage period:</strong> We automatically delete unconfirmed entries as soon as the confirmation link has expired after 7 days. We keep confirmed entries until you unsubscribe, at most until 6 months after Plus and Pro launch. If you unsubscribe, we immediately delete your name, email address and IP check value. All that remains is an entry with no link to you (plan, language, times, position), so that the order for the founder price stays correct.</p>
       <p><strong>Withdrawal:</strong> You can withdraw your consent at any time with effect for the future: via the unsubscribe link in each of our emails or with a short message to {MAIL}. Signing up is voluntary. Without a name and email address we cannot put you on the list.</p>
 
-      <h2 id="e-rechnung-lesen">11. E-invoice viewer</h2>
+      <h2 id="e-rechnung-lesen">15. E-invoice viewer</h2>
       <p>With the free e-invoice viewer (<a href="/e-invoice-viewer/">saldwell.com/e-invoice-viewer</a>, in German at /de/e-rechnung-lesen/ and in Turkish at /tr/e-fatura-goruntule/) you can view XRechnung and ZUGFeRD files. The file you select is processed only locally in your browser. It is not uploaded to us or to third parties and is not stored anywhere, not even in your browser's storage. As soon as you close or reload the page, it is gone.</p>
       <p>Opening the page only produces the usual connection data in the server log files (see section 2).</p>
 
-      <h2>12. Changes</h2>
-      <p>We adapt this privacy policy when the website or the legal situation changes. The version published here applies.</p>
-      <p class="hint">Last updated: 5 December 2026</p>"""),
-"terms": ("Terms of use", "Terms of use for the free Saldwell invoicing app.", f"""
-      <h1>Terms of use</h1>
-      <p class="lead">For the free use of the Saldwell app at saldwell.com/app and saldwell.de/app.</p>
-      <h2>1. Provider and scope</h2>
-      <p>The provider is Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Germany, see <a href="/imprint/">legal notice</a>. These terms apply to the free web app. The planned paid plans Plus and Pro will have their own terms, which we will publish before they launch.</p>
-      <h2>2. What the app does</h2>
-      <p>With the app you create invoices as PDF and as e-invoices (XRechnung, ZUGFeRD). Use is free. You need a free Saldwell account for it. The app stores your data in your browser and in your account on Hostinger servers in Frankfurt am Main. On the Free plan it backs up up to 3 finalised invoices per month in the account. Details are in the <a href="/privacy/">privacy policy</a>. We aim to keep the app available at all times but cannot guarantee it. We may develop, change or discontinue features.</p>
-      <h2>3. Your responsibility</h2>
+      <h2 id="rechte">16. Your rights</h2>
+      <p>You have the right at any time to:</p>
       <ul>
-        <li>You are responsible for the accuracy of your details and invoices. The checks in the app help but do not replace tax advice.</li>
-        <li>Data that is only in your browser can be lost, for example when you clear your browsing history or change devices. So make a backup regularly (Settings → Data).</li>
-        <li>You fulfil the statutory retention obligations for your invoices yourself, for example by filing the PDF and XML files the app creates.</li>
-        <li>Do not use the app for unlawful purposes.</li>
+        <li>access your stored data (Art. 15 GDPR)</li>
+        <li>rectification of inaccurate data (Art. 16 GDPR)</li>
+        <li>erasure (Art. 17 GDPR)</li>
+        <li>restriction of processing (Art. 18 GDPR)</li>
+        <li>data portability (Art. 20 GDPR)</li>
+        <li>object to processing based on Art. 6 (1) (f) GDPR (Art. 21 GDPR)</li>
+        <li>withdraw consent with effect for the future (Art. 7(3) GDPR), for example for the waiting list or location</li>
       </ul>
-      <h2>4. Liability</h2>
-      <p>We are liable without limitation for intent and gross negligence, for injury to life, body or health and under the German Product Liability Act. Otherwise, our liability for the free use of the app is excluded to the extent permitted by law.</p>
-      <h2>5. Changes</h2>
-      <p>We may adapt these terms, for example when laws or the app change. The current version is always on this page.</p>
-      <h2>6. Governing law</h2>
-      <p>German law applies. Mandatory consumer protection rules of your country of residence remain unaffected.</p>
+      <p>You can export your data, correct it and delete your account directly in the app under Settings. For anything else, just write to us at {MAIL}.</p>
+      <p>You can also lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is the Berlin Commissioner for Data Protection and Freedom of Information (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59-61, 10555 Berlin, Germany.</p>
+
+      <h2>17. Obligation to provide data, automated decisions</h2>
+      <p>You are not obliged to provide us with personal data. Without the technically necessary connection data, however, the website cannot be displayed. You need an account for invoices in the app. Without an email address and password we cannot create it. There is no automated decision-making or profiling.</p>
+
+      <h2>18. Changes</h2>
+      <p>We adapt this privacy policy when the website, the app or the law changes. The version published here applies.</p>
+      <p class="hint">Last updated: 5 December 2026</p>"""),
+"terms": ("Terms of use", "Terms of use (general terms and conditions) for the Saldwell account and the invoicing app.", f"""
+      <h1>Terms of use</h1>
+      <p class="lead">General terms and conditions for the Saldwell account and the invoicing app at app.saldwell.com.</p>
+
+      <h2>1. Provider and scope</h2>
+      <p>The provider is Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Germany, see <a href="/imprint/">legal notice</a> (“we”). These terms apply to your Saldwell account and all functions of the app. Deviating terms of users do not apply.</p>
+      <p>The Plus and Pro plans cannot be booked yet. Before they can be booked, we will publish supplementary terms with prices, term and cancellation. Until then these terms apply to free use.</p>
+
+      <h2>2. Account and conclusion of contract</h2>
+      <ul>
+        <li>You sign up with an email address and password and accept these terms. The contract of use is concluded when you confirm your email address via the link in our email. There is no entitlement to an account.</li>
+        <li>You must be of legal age and have full legal capacity. An account is personal; do not share your password. You invite other people via the team function (Pro plan), each with their own account.</li>
+        <li>Keep your details, especially your email address, up to date and your password secret. If you suspect misuse, change your password and let us know.</li>
+        <li>The contract language is German. These terms are available on this page at any time; we store in your account which version you accepted.</li>
+      </ul>
+
+      <h2>3. What Saldwell provides</h2>
+      <ul>
+        <li>With the app you create invoices and quotes as PDF and as e-invoice (XRechnung, ZUGFeRD). The app stores your data in your account on Hostinger servers in Frankfurt am Main. Finalised invoices are archived so that they cannot be changed (GoBD).</li>
+        <li>On the Free plan, use is free of charge. It includes up to 3 finalised invoices per calendar month, up to 20 open drafts, up to 200 customers and an import of up to 100 invoices. The functions and limits of the Plus and Pro plans are shown on the <a href="/pricing/">pricing page</a>.</li>
+        <li>We aim for high availability but cannot promise constant access, for example during maintenance or outages at our host. Download your archive from time to time.</li>
+        <li>We keep developing the app and may change functions as long as this is reasonable for you. If essential functions you use are removed, we will tell you by email in advance.</li>
+      </ul>
+
+      <h2>4. Your responsibility</h2>
+      <ul>
+        <li>You are responsible for the content of your invoices and quotes, including tax rates, mandatory details and deadlines. The checks in the app help but do not replace tax advice.</li>
+        <li>The statutory retention duty for your invoices (§ 147 AO, § 14b UStG) lies with you. The archive in the account supports you. Download it before you cancel.</li>
+        <li>You are the controller under data protection law for the data of your customers. You may only enter data and send invoices that you are entitled to. We process this data on your behalf (see <a href="/privacy/#auftrag">privacy policy, section 9</a>).</li>
+        <li>Do not use Saldwell for unlawful purposes, in particular not for sham invoices, fraud, spam or to spread malware, and do not access the app in an automated or excessive way.</li>
+      </ul>
+
+      <h2>5. Team and tax adviser</h2>
+      <p>Whoever creates a company is its owner. The owner decides whom to invite and which role the person gets, and can withdraw access at any time. Invited people act in the company on behalf of the owner. A tax adviser only has read access.</p>
+
+      <h2>6. Term, cancellation and suspension</h2>
+      <ul>
+        <li>The contract runs for an indefinite period. You can cancel it at any time without notice by deleting your account in the app under Settings or by writing to us.</li>
+        <li>We can cancel the free contract with 30 days’ notice by email. The right to terminate without notice for good cause remains unaffected, for example in the case of a serious breach of section 4.</li>
+        <li>In the case of a breach of section 4 or a specific security risk, we can temporarily suspend the account. We will then let you know and give you the opportunity to respond.</li>
+        <li>After the contract ends we delete your data. Finalised invoices remain stored and blocked until the statutory retention period has expired. Details are in the <a href="/privacy/#loeschen">privacy policy, section 11</a>.</li>
+      </ul>
+
+      <h2>7. Liability</h2>
+      <p>We are liable without limitation for intent and gross negligence, for injury to life, body or health, for fraudulently concealed defects and under the German Product Liability Act. Otherwise we are not liable for free use, to the extent permitted by law.</p>
+
+      <h2>8. Changes to these terms</h2>
+      <p>We may change these terms if laws, case law or the app change. We will inform you of changes by email at least 30 days in advance. If you do not object before they take effect, the new terms are deemed accepted; we will point this out specifically in the email. If you object, both sides may terminate the contract as of the date the changes take effect. Changes to prices or essential services only apply with your express consent.</p>
+
+      <h2>9. Final provisions</h2>
+      <p>German law applies, excluding the UN Convention on Contracts for the International Sale of Goods. Mandatory consumer protection rules of your country of residence remain unaffected. If you are a merchant, the place of jurisdiction is Berlin. We do not take part in dispute resolution proceedings before a consumer arbitration board (see <a href="/imprint/">legal notice</a>). If a provision is invalid, the remaining provisions remain valid.</p>
       <p class="hint">Last updated: 5 December 2026</p>"""),
 "about": ("About us", "Saldwell is an invoicing app from Berlin for freelancers and small businesses. Who is behind it and what we promise.", f"""
       <h1>About us</h1>
@@ -214,70 +282,90 @@ TEXT = {
       <h2>Telif hakkı</h2>
       <p>Bu web sitesindeki metinler, tasarım ve logo Alman telif hukukuna tabidir. Yasal sınırların dışındaki her türlü kullanım iznimize bağlıdır.</p>
       <p class="hint">Son güncelleme: 4 Aralık 2026</p>"""),
-"privacy": ("Gizlilik politikası", "Saldwell gizlilik politikası: çerez yok, takip yok, hangi verileri işlediğimiz ve haklarınız.", f"""
+"privacy": ("Gizlilik politikası", "Saldwell gizlilik politikası: takip yok, veriler Frankfurt’ta. Hesabınız, faturalarınız, iletişim ve bekleme listesi için neleri işlediğimiz ve haklarınız.", f"""
       <h1>Gizlilik politikası</h1>
-      <p class="lead">Kısaca: Bu web sitesi çerez kullanmaz, takip yapmaz ve üçüncü taraflardan hiçbir şey yüklemez. Yalnızca sitenin çalışması için teknik olarak gerekli olanı ve bize kendiniz gönderdiklerinizi, örneğin iletişim formu, bekleme listesi veya Saldwell hesabınız üzerinden, işleriz.</p>
+      <p class="lead">Kısaca: Reklam yok, takip yok, analiz çerezi yok. Saldwell hesabınız için yalnızca faturalarınız için gerekenleri, Frankfurt am Main’deki sunucularda saklarız. Verileri satmayız ve reklam amacıyla kimseye vermeyiz.</p>
 
       <h2>1. Veri sorumlusu</h2>
       <p>{ADDR_TR}<br>Telefon: {TEL}<br>E-posta: {MAIL}</p>
       <p>Yasal olarak bir veri koruma görevlisi atanması gerekmez ve atanmamıştır.</p>
+      <p>Bu politika web sitesi (saldwell.com, saldwell.de), app.saldwell.com adresindeki hesaplı fatura uygulaması ve gönderdiğimiz e-postalar için geçerlidir. Hesabınızda sakladığınız kendi müşterilerinizin verilerinden siz sorumlusunuz. Bu verileri sizin adınıza işleriz (bkz. <a href="#auftrag">bölüm 9</a>).</p>
 
       <h2>2. Barındırma ve sunucu günlük dosyaları</h2>
-      <p>Bu web sitesi Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaka, Kıbrıs tarafından barındırılır. Sunucu, Hostinger’ın Frankfurt am Main’daki (Almanya) veri merkezinde bulunur. Her ziyarette sunucu otomatik olarak şu verileri işler: IP adresi, tarih ve saat, açılan sayfa veya dosya, aktarılan veri miktarı, durum kodu, yönlendiren URL ile tarayıcı ve işletim sistemi.</p>
-      <p>Amaç, web sitesini sunmak ve örneğin saldırıları önleyerek güvenli ve kararlı çalışmasını sağlamaktır. Hukuki dayanak GDPR md. 6 (1) (f)’dir; meşru menfaatimiz güvenli ve hatasız işletimdir. Hostinger’ın açıklamasına göre erişim günlükleri en fazla 7 gün saklanır ve ardından otomatik olarak silinir. Hostinger ile GDPR md. 28 uyarınca bir veri işleme sözleşmesi yapılmıştır.</p>
-      <p><strong>Üçüncü ülkelere aktarım:</strong> Hostinger web sitesini kendi dağıtım sunucuları ağı (içerik dağıtım ağı, CDN) üzerinden sunar. İsteğiniz, AB dışında da olabilecek, size yakın bir sunucu üzerinden işlenebilir. Hostinger ayrıca, aralarında ABD merkezli sağlayıcıların da bulunduğu alt işleyenler kullanır. AB Komisyonu’nun yeterlilik kararı bulunmayan ülkelere aktarımlar için AB Komisyonu’nun standart sözleşme maddeleri (GDPR md. 46 (2) (c)) geçerlidir; bunlar Hostinger ile yapılan veri işleme sözleşmesinin parçasıdır.</p>
-      <p><strong>Test ortamı test.saldwell.com:</strong> test.saldwell.com adresinde uygulamanın bir sonraki sürümü için bir test ortamı işletiyoruz. Bu ortam da Hostinger’da çalışır, herkese açık olarak tanıtılmaz ve müşterilere yönelik değildir. Orada gerçek müşteri verisi işlemeyiz. Açıldığında yukarıda açıklanan bağlantı verilerinin aynısı oluşur. Ayrıca uygulama, hataları bulabilmemiz için her isteği kaydeder (IP adresi, açılan adres, durum kodu ve yanıt süresi). Burada da hukuki dayanak GDPR md. 6 (1) (f)’dir.</p>
+      <p>Web sitesi ve uygulama Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaka, Kıbrıs tarafından barındırılır. Sunucular Hostinger’ın Frankfurt am Main’daki (Almanya) veri merkezinde bulunur. Hesap verilerinizin bulunduğu veritabanı da oradadır. Her istekte sunucu otomatik olarak şu verileri işler: IP adresi, tarih ve saat, açılan sayfa veya dosya, aktarılan veri miktarı, durum kodu, yönlendiren URL ile tarayıcı ve işletim sistemi.</p>
+      <p>Amaç, web sitesini ve uygulamayı sunmak ve örneğin saldırıları önleyerek güvenli ve kararlı çalışmalarını sağlamaktır. Hukuki dayanak GDPR md. 6 (1) (f)’dir; meşru menfaatimiz güvenli ve hatasız işletimdir. Hostinger’ın açıklamasına göre erişim günlükleri en fazla 7 gün saklanır ve ardından otomatik olarak silinir. Uygulama ayrıca hataları ve saldırıları fark edebilmemiz için her isteği kaydeder (IP adresi, açılan adres, durum kodu ve yanıt süresi). Bu kayıtları en fazla 30 gün saklarız. Hostinger ile GDPR md. 28 uyarınca bir veri işleme sözleşmesi vardır.</p>
+      <p><strong>Üçüncü ülkelere aktarım:</strong> Hostinger içerikleri kendi dağıtım sunucuları ağı (içerik dağıtım ağı, CDN) üzerinden sunar. İsteğiniz, AB dışında da olabilecek, size yakın bir sunucu üzerinden işlenebilir. Hostinger ayrıca, aralarında ABD merkezli sağlayıcıların da bulunduğu alt işleyenler kullanır. AB Komisyonu’nun yeterlilik kararı bulunmayan ülkelere aktarımlarda, Hostinger ile yapılan veri işleme sözleşmesinin parçası olan AB Komisyonu standart sözleşme maddeleri (GDPR md. 46 (2) (c)) geçerlidir.</p>
+      <p><strong>Test ortamı test.saldwell.com:</strong> test.saldwell.com adresinde uygulamanın bir sonraki sürümü için bir test ortamı işletiyoruz. Herkese açık olarak tanıtılmaz ve müşterilere yönelik değildir. Orada gerçek müşteri verisi işlemeyiz. Yukarıda açıklanan bağlantı ve kayıt verilerinin aynısı aynı hukuki dayanakla oluşur.</p>
 
       <h2>3. Şifreleme</h2>
-      <p>Bu web sitesi yalnızca şifreli bir bağlantı (TLS/HTTPS) üzerinden sunulur.</p>
+      <p>Web sitesi ve uygulama yalnızca şifreli bir bağlantı (TLS/HTTPS) üzerinden sunulur. Parolaları asla düz metin olarak değil, yalnızca karma değer (scrypt) olarak saklarız.</p>
 
-      <h2>4. Çerez yok, takip yok</h2>
-      <p>Çerez, analiz veya pazarlama araçları ve sosyal medya eklentileri kullanmıyoruz. Yazı tipleri, görseller ve betikler kendi sunucumuzdan yüklenir.</p>
-      <p>Bu yüzden çerez bildirimi (cookie banner) da yoktur: Cihazınızda, istediğiniz bir işlev için kesinlikle gerekli olmayan hiçbir şey saklamayız (TDDDG § 25 (2) no. 2) ve web sitesini ziyaret ettiğinizde reklam veya analiz hizmetlerine veri aktarılmaz. İstisnalar Saldwell hesabınız (bkz. bölüm 7) ve yalnızca işletmecinin kullandığı, parolayla korunan /intern/ dahili alanıdır: Orada sunucu, yalnızca işletmeci giriş yaptığında teknik olarak gerekli bir oturum çerezi (sw_admin) ayarlar. Bu çerez yalnızca bu alan için geçerlidir, girişi kötüye kullanıma karşı korur ve tarayıcı kapatıldığında silinir. Web sitesinin herkese açık sayfalarında çerez kullanmayız.</p>
+      <h2>4. Çerezler ve tarayıcıda saklama</h2>
+      <p><strong>Web sitesi:</strong> Web sitesinin herkese açık sayfalarında çerez kullanmayız; analiz veya pazarlama araçları ve sosyal medya eklentileri de kullanmayız. Yazı tipleri, görseller ve betikler kendi sunucumuzdan yüklenir. Tasarımı açık veya koyu olarak değiştirirseniz bu seçimi tarayıcınızın yerel depolamasında (Local Storage, anahtar “saldwell-theme”) saklarız. Bize gönderilmez.</p>
+      <p><strong>Uygulama ve hesap:</strong> Giriş yaptıktan sonra sunucu, oturumunuzu açık tutan, teknik olarak zorunlu tek bir oturum çerezi (“__Host-sw_sitzung”) yerleştirir. Yalnızca rastgele bir kimlik içerir, son ziyaretinizden 30 gün sonra sona erer ve çıkış yaptığınızda silinir. Uygulamanın tarayıcınızda ayrıca neleri sakladığı <a href="#browser">bölüm 12</a>’de açıklanmıştır.</p>
+      <p><strong>Dahili alan:</strong> Yalnızca işletmecinin kullandığı, parolayla korunan /intern/ alanında sunucu girişte bir oturum çerezi (sw_admin) yerleştirir. Tarayıcı kapatıldığında silinir.</p>
+      <p>Bu saklamalar, istediğiniz işlev için kesinlikle gereklidir (TDDDG § 25 (2) no. 2). Bu yüzden çerez bildirimi (cookie banner) yoktur. Çerezleri ve site verilerini istediğiniz zaman tarayıcı ayarlarından silebilirsiniz; ardından oturumunuz kapanır.</p>
 
-      <h2>5. Tarayıcınızda saklanan ayar</h2>
-      <p>Tasarımı açık veya koyu olarak değiştirirseniz bu seçimi tarayıcınızın yerel depolamasında (Local Storage, anahtar “saldwell-theme”) saklarız. Bize gönderilmez. Bu saklama, istediğiniz işlev için kesinlikle gereklidir (TDDDG § 25 (2) no. 2). Tarayıcı ayarlarından istediğiniz zaman silebilirsiniz.</p>
-
-      <h2 id="kontakt">6. İletişim formu, e-posta ve telefon</h2>
+      <h2 id="kontakt">5. İletişim formu, e-posta ve telefon</h2>
       <p><strong>İletişim formu:</strong> Bu web sitesindeki form üzerinden bize yazarsanız adınızı, e-posta adresinizi, mesajınızı, seçilen dili ve zamanı işleriz. Bilgiler, barındırma sağlayıcımız Hostinger’ın sunucusu (bkz. bölüm 2) üzerinden e-posta olarak kontakt@saldwell.com posta kutumuza iletilir. Mesajı web sitesinin kendisinde saklamayız.</p>
       <p>Kötüye kullanımı önlemek için sunucu, bir bağlantıdan saatte kaç mesaj geldiğini sayar. Bunun için yalnızca IP adresi ve saatten oluşturulan, geri döndürülemeyen bir sayı (hash) en fazla iki saat saklanır. Görünmeyen bir alan da otomatik spam mesajlarını tanımaya yardımcı olur. Hukuki dayanak GDPR md. 6 (1) (f)’dir; meşru menfaatimiz güvenli ve spamsız işletimdir.</p>
       <p><strong>E-posta ve telefon:</strong> Bizimle doğrudan iletişime geçerseniz bilgilerinizi (örneğin ad, e-posta adresi, telefon numarası ve talebinizin içeriği) aynı şekilde işleriz.</p>
       <p><strong>Hukuki dayanak ve saklama süresi:</strong> Talebiniz bir sözleşme veya sözleşme öncesi önlemlerle ilgiliyse hukuki dayanak GDPR md. 6 (1) (b)’dir. Diğer tüm durumlarda işleme, formdaki onay kutusuyla verdiğiniz rızaya (GDPR md. 6 (1) (a)) ve talepleri yanıtlama konusundaki meşru menfaatimize (GDPR md. 6 (1) (f)) dayanır. Rızanızı, örneğin kontakt@saldwell.com adresine e-posta göndererek, gelecekte geçerli olmak üzere istediğiniz zaman geri alabilirsiniz. Talebiniz sonuçlandığında ve yasal saklama yükümlülükleri (örneğin ticaret ve vergi hukukuna göre iş yazışmaları için) engel olmadığında talebinizi sileriz.</p>
       <p>Size yanıt verebilmemiz için ad, e-posta adresi ve mesaj gereklidir. Bu bilgiler olmadan talebinizi form üzerinden işleme alamayız.</p>
 
-      <h2>7. saldwell.com/app adresindeki fatura uygulaması ve Saldwell hesabı</h2>
-      <p>Uygulamada faturaları ücretsiz bir Saldwell hesabıyla oluşturursunuz. Uygulama bu web sitesiyle aynı sunucudan sunulur (bkz. bölüm 2).</p>
-      <p><strong>Hesap:</strong> Hesabınız için e-posta adresinizi, parolanızı (yalnızca karma değer olarak saklanır, asla düz metin olarak değil), seçtiğiniz dili ve kayıt ile onay zamanlarını işleriz. E-posta adresinizi onaylamak ve parolanızı sıfırlamak için size {MAIL} posta kutusundan e-posta göndeririz. Giriş yaptıktan sonra sunucu, oturumunuzu açık tutan teknik olarak gerekli bir oturum çerezi ayarlar. Çerez son ziyaretinizden 30 gün sonra geçerliliğini yitirir ve çıkış yaptığınızda silinir. Her oturum için tarayıcı kimliğini (user agent) ve IP adresinizin takma adlandırılmış bir karma değerini saklarız.</p>
-      <p><strong>Hesaptaki fatura verileri:</strong> Hesabınızla uygulama firma bilgilerinizi, ayarlarınızı, müşterilerinizi ve faturalarınızı Hostinger’in Frankfurt am Main’deki sunucusunda bir veritabanında saklar (bkz. bölüm 2). Free planında ayda en fazla 3 tamamlanmış fatura hesapta yedeklenir, Plus’ta 200, Pro’da 800.</p>
-      <p><strong>Hukuki dayanak ve saklama süresi:</strong> Hesabın ve içindeki verilerin saklanmasının hukuki dayanağı kullanım sözleşmesinin ifasıdır (GDPR md. 6 (1) (b)), oturum çerezi için TDDDG § 25 (2) no. 2’dir. Tarayıcı kimliğini ve IP karma değerini kötüye kullanımı önlemek için saklarız (GDPR md. 6 (1) (f); meşru menfaatimiz güvenli işletimdir). Verileri hesabınız var olduğu sürece saklarız. Hesabınızın silinmesini istiyorsanız {MAIL} adresine yazın.</p>
-      <p><strong>Tarayıcıda saklama:</strong> Uygulama faturalarınızı, müşterilerinizi ve ayarlarınızı (açık veya koyu tasarım seçimi dahil) ayrıca tarayıcınızda yerel olarak saklar (Local Storage; tamamlanmış faturaların değiştirilmemiş orijinalleri ayrıca tarayıcı veritabanı IndexedDB’de). Uygulamanın yeni bir sürümünün olup olmadığını anlamak için uygulama ayrıca kısa süreliğine oturum depolamasında (Session Storage) bir sürüm numarası tutar; bu, sekmeyi kapattığınızda silinir. Yerel verileri, tarayıcınızda saldwell.com için site verilerini kaldırarak istediğiniz zaman silebilirsiniz. Hesabınızdaki veriler bundan etkilenmez. Yerel saklamanın hukuki dayanağı TDDDG § 25 (2) no. 2’dir, çünkü istediğiniz işlev için kesinlikle gereklidir.</p>
+      <h2 id="konto">6. Saldwell hesabınız</h2>
+      <p>Faturaları app.saldwell.com adresindeki uygulamada oluşturursunuz. Bunun için bir hesaba ihtiyacınız vardır; Free planında ücretsizdir.</p>
+      <p><strong>Kayıt:</strong> E-posta adresinizi, parolanızı (yalnızca karma değer olarak), seçtiğiniz dili, kayıt ve onay zamanlarını ve kabul ettiğiniz kullanım koşullarının zamanını ve sürümünü işleriz. Onay için size bağlantı içeren bir e-posta göndeririz. 7 gün içinde onaylanmayan hesapları otomatik olarak sileriz. Biri zaten kayıtlı bir adresle yeniden kaydolmaya çalışırsa, bu adresin sahibi kısa bir bilgilendirme e-postası alır.</p>
+      <p><strong>Giriş ve oturumlar:</strong> Her oturum için zamanı, tarayıcı kimliğini (user agent) ve IP adresinizin geri döndürülemeyen bir karma değerini saklarız, IP adresinin kendisini değil. Süresi dolan oturumları otomatik olarak sileriz. Parola tahminine karşı korunmak için sunucu, IP adresi ve e-posta adresi başına denemeleri kalıcı olarak saklamadan yalnızca bellekte sayar.</p>
+      <p><strong>Hesap e-postaları:</strong> Adresinizi onaylama, parolanızı sıfırlama ve e-posta adresinizi değiştirme bağlantıları zamanla sınırlıdır. Bu bağlantılardaki kodların yalnızca karma değerini saklar, süresi dolduktan veya kullanıldıktan birkaç gün sonra sileriz.</p>
+      <p><strong>Kayıt defteri:</strong> Hesaptaki önemli işlemleri (örneğin giriş, parola veya e-posta adresi değişikliği, bir faturanın kesinleştirilmesi veya gönderilmesi, veri dışa aktarımı) zamanıyla birlikte bir kayıt defterine yazarız. Bu, güvenliğe, ispata ve faturalar için GoBD’ye göre izlenebilirliğe hizmet eder.</p>
+      <p><strong>Hukuki dayanak ve saklama süresi:</strong> Hesabın hukuki dayanağı kullanım sözleşmesinin ifasıdır (GDPR md. 6 (1) (b)). Oturum verileri, deneme sınırlaması ve kayıt defteri ayrıca kötüye kullanımı önlemeye ve işlemlerin ispatına hizmet eder (GDPR md. 6 (1) (f); meşru menfaatimiz güvenli işletimdir). Verileri hesabınız var olduğu sürece saklarız. Silme sırasında ne olduğu <a href="#loeschen">bölüm 11</a>’de açıklanmıştır.</p>
+
+      <h2 id="daten">7. Hesaptaki fatura verileriniz</h2>
+      <p>Uygulama hesabınızda, Frankfurt am Main’deki veritabanında şunları saklar: firma bilgileriniz (örneğin ad, adres, vergi numarası veya KDV kimlik numarası, banka bilgileri, logo), ayarlar, müşteriler, faturalar, teklifler, tekrarlayan faturalar, alınan ödemeler, hatırlatmalar ve ihtarlar ile metin şablonlarınız. Tamamlanan faturalar, § 147 AO, § 14b UStG ve GoBD’deki saklama yükümlülüklerini yerine getirebilmeniz için değiştirilmemiş orijinalleriyle (PDF, XML) birlikte denetime uygun şekilde kesinleştirilir. Bundan sonra değiştirilemez, yalnızca iptal edilebilir.</p>
+      <p>Hesapta ayda kaç tamamlanmış faturanın saklandığı plana bağlıdır: Free’de en fazla 3, Plus’ta en fazla 200, Pro’da en fazla 800.</p>
+      <p><strong>İçe aktarma:</strong> Önceki tarayıcı uygulamasının bir yedeğini veya bir müşteri listesini (örneğin sevdesk veya Lexware’den) yüklerseniz dosyayı okur ve verileri hesabınıza aktarırız. Yüklenen dosyanın kendisini saklamayız.</p>
+      <p><strong>Dışa aktarmalar:</strong> Arşiv (ZIP), DATEV dışa aktarımı ve veri dışa aktarımınız istek üzerine oluşturulur ve doğrudan tarayıcınıza gönderilir. Bu sırada DATEV’e veya başka üçüncü taraflara hiçbir şey aktarmayız.</p>
+      <p>Hukuki dayanak kullanım sözleşmesinin ifasıdır (GDPR md. 6 (1) (b)). Fatura verilerinizi hesabınızı işletmek dışında hiçbir şey için kullanmaz ve reklam için analiz etmeyiz.</p>
+
+      <h2 id="versand">8. Hesaptan gönderilen e-postalar</h2>
+      <p>Tüm e-postaları Hostinger’ın posta sunucusu (bkz. bölüm 2) üzerinden kontakt@saldwell.com posta kutusundan göndeririz. Bunlara hesabınızla ilgili e-postalar (bkz. bölüm 6) ve bu işlevleri kullanırsanız şunlar dahildir:</p>
+      <ul>
+        <li><strong>Faturalar, teklifler ve ödeme hatırlatmaları:</strong> belirttiğiniz alıcıya, isterseniz bir kopyayla. Gönderen adı olarak firma adınız “über Saldwell” (Saldwell aracılığıyla) ekiyle görünür; yanıtlar kendi adresinize gider. Otomatik hatırlatmalar yalnızca siz açarsanız gönderilir.</li>
+        <li><strong>Ekibinize davetler:</strong> davet ettiğiniz kişiye (bkz. bölüm 10).</li>
+      </ul>
+      <p>Neyin ne zaman gönderildiğini sizin ve bizim izleyebilmemiz için her gönderimde alıcıyı, kopyayı, konuyu, zamanı ve sonucu saklarız. E-postaların açılıp açılmadığını ölçmeyiz ve izleme pikseli kullanmayız. Hukuki dayanak kullanım sözleşmesinin ifasıdır (GDPR md. 6 (1) (b)); alıcılarınızın verileri için bölüm 9 geçerlidir.</p>
+
+      <h2 id="auftrag">9. Müşterilerinizin verileri (sizin adınıza işleme)</h2>
+      <p>Müşterilerinizin adlarını, adreslerini, e-posta adreslerini ve diğer bilgilerini ve onlara kesilen faturaları yalnızca siz uygulamada talimat verdiğiniz için ve verdiğiniz şekilde saklar ve göndeririz. Bunun için GDPR anlamında veri sorumlusu sizsiniz, biz de sizin veri işleyeniniziz (GDPR md. 28). Bu verileri yalnızca talimatlarınıza göre işler, üçüncü taraflara vermez ve kendi amaçlarımız için kullanmayız. Alt işleyenimiz Hostinger’dır (barındırma, veritabanı ve e-posta gönderimi, bkz. bölüm 2). Lütfen müşterilerinizi işleme hakkında kendiniz bilgilendirin, örneğin kendi gizlilik politikanızda.</p>
+
+      <h2 id="team">10. Ekip ve vergi danışmanı</h2>
+      <p>Pro planında firmanıza başka kişileri, yalnızca okuma erişimiyle vergi danışmanınızı da davet edebilirsiniz. Davet için davet edilen kişinin e-posta adresini ve rolünü işleriz. Davet bağlantısı 7 gün geçerlidir; kodunun yalnızca karma değerini saklarız. Daveti kabul eden kişi kendi hesabını açar ve ardından firmanın verilerini rolüne göre görür. Hukuki dayanak sizinle ve davet edilen kişiyle yapılan kullanım sözleşmesinin ifasıdır (GDPR md. 6 (1) (b)).</p>
+
+      <h2 id="loeschen">11. Verilerinizi indirme ve hesabınızı silme</h2>
+      <p>Uygulamada Ayarlar altında hesabınızın tüm verilerini istediğiniz zaman bir dosya olarak indirebilir (GDPR md. 15, md. 20) ve hesabınızı kendiniz silebilirsiniz (GDPR md. 17). Silme sırasında:</p>
+      <ul>
+        <li>Firmanızın henüz tamamlanmış bir faturası yoksa tüm verileri hemen ve kalıcı olarak sileriz.</li>
+        <li>Tamamlanmış faturalar varsa müşterileri, taslakları, teklifleri, serileri, davetleri ve ayarları hemen sileriz. Kesinleştirilmiş faturalar, orijinalleri ve ilgili kayıt defteri, yasal saklama süresi dolana kadar kilitli olarak saklanır (§ 147 AO, § 14b UStG). E-posta adresinizi ve parolanızı kaldırırız; bundan sonra giriş yapılamaz. Silmeden önce arşivi indirmenizi rica ederiz.</li>
+        <li>Başka bir kişinin firmasında üyeyseniz yalnızca üyeliğiniz sona erer. Kendinizin bir ekibi varsa önce diğer kişileri çıkarın.</li>
+      </ul>
+      <p>Yalnızca bir saklama yükümlülüğü için tutulan verileri başka hiçbir şey için kullanmayız.</p>
+
+      <h2 id="browser">12. Tarayıcıda saklama ve uygulamadaki ek hizmetler</h2>
+      <p>Uygulamanın hızlı tepki vermesi için faturalarınızı, müşterilerinizi ve ayarlarınızı (açık veya koyu tasarım seçimi dahil) ayrıca tarayıcınızda yerel olarak saklar (Local Storage; tamamlanmış faturaların orijinalleri için tarayıcı veritabanı IndexedDB) ve hesabınızla eşitler. Yeni uygulama sürümlerini fark etmek için kısa süreliğine oturum depolamasında (Session Storage) bir sürüm numarası tutar. Yerel verileri, tarayıcınızda app.saldwell.com için site verilerini kaldırarak silersiniz; hesabınızdaki veriler bundan etkilenmez. Hukuki dayanak TDDDG § 25 (2) no. 2’dir.</p>
       <p>Bazı kolaylık işlevleri harici hizmetleri doğrudan tarayıcınızdan çağırır. Bu sırada IP adresiniz ilgili sağlayıcıya iletilir. Hukuki dayanak GDPR md. 6 (1) (f)’dir (rahat ve hatasız veri girişi konusundaki menfaatimiz), konum için ise rızanızdır (aşağıya bakın).</p>
       <ul>
         <li><strong>Adres önerileri:</strong> Bir adres yazdığınızda, girdiğiniz metin uygun adresleri önermek için Photon’a (komoot GmbH, Potsdam, Almanya; veriler OpenStreetMap’ten) gönderilir. Yakındaki sokakların önce görünmesi için uygulama ayrıca ayarlardaki kendi işyeri adresinizin posta kodunu ve yerini Photon’a gönderir.</li>
-        <li><strong>Konum (yalnızca rızanızla):</strong> Uygulama konumunuzu yalnızca uygulamada “Standort freigeben” (Share location) düğmesine basarsanız veya ayarlardaki anahtarı açarsanız ve ardından tarayıcınızın sorusuna izin verirseniz okur. Konumu yaklaşık 1 km’ye yuvarlar ve yakınınızdaki sokakların önce görünmesi için adres ararken bu noktayı Photon’a gönderir. Konum saklanmaz, tarayıcınızın belleğinde en fazla 15 dakika tutulur. Yalnızca tercihiniz (anahtar açık veya kapalı) Local Storage’da saklanır. Hukuki dayanak rızanızdır (GDPR md. 6 (1) (a), TDDDG § 25 (1)). Rızanızı istediğiniz zaman geri alabilirsiniz: uygulamada Einstellungen → Daten (Settings → Data) altındaki anahtarla veya tarayıcınızda saldwell.com için konum iznini kaldırarak.</li>
+        <li><strong>Konum (yalnızca rızanızla):</strong> Uygulama konumunuzu yalnızca uygulamada “Konumu paylaş” seçeneğini seçerseniz veya ayarlardaki anahtarı açarsanız ve ardından tarayıcınızın sorusuna izin verirseniz okur. Konumu yaklaşık 1 km’ye yuvarlar ve yakınınızdaki sokakların önce görünmesi için adres ararken bu noktayı Photon’a gönderir. Konum saklanmaz, en fazla 15 dakika tarayıcınızın belleğinde tutulur. Yalnızca seçiminiz (anahtar açık veya kapalı) saklanır. Hukuki dayanak rızanızdır (GDPR md. 6 (1) (a), TDDDG § 25 (1)). Rızanızı istediğiniz zaman ayarlardaki anahtarla veya tarayıcınızda konum iznini kaldırarak geri alabilirsiniz.</li>
         <li><strong>Posta koduna göre yer:</strong> Girdiğiniz posta kodu OpenPLZ API’ye (openplzapi.org, Almanya) gönderilir.</li>
         <li><strong>Döviz kurları:</strong> Yabancı para birimindeki faturalarda yalnızca para birimi ve tarih, Avrupa Merkez Bankası referans kurlarını sağlayan Frankfurter API’ye (api.frankfurter.dev) gönderilir. Fatura verileri aktarılmaz.</li>
       </ul>
+
+      <h2 id="umzug">13. Önceki tarayıcı uygulamasından taşınma</h2>
+      <p>Uygulama eskiden saldwell.com/app adresinde hesapsız çalışıyor ve her şeyi yalnızca tarayıcınızda saklıyordu. Bu adreste artık bir taşınma sayfası bulunur. Sayfa, orada saklanan verileri yalnızca tarayıcınızda okur ve indirip hesabınıza aktarabileceğiniz bir yedek dosyası oluşturur. Taşınma sayfası bize hiçbir şey göndermez.</p>
       <p>Uygulamanın önceki bir sürümüne ayrıca GitHub Pages üzerinden surhay276.github.io adresinden ulaşılabilir (GitHub B.V., Amsterdam, Hollanda; ana şirket GitHub, Inc., ABD). Bu adresi açan kişinin IP adresini GitHub işler; bu sırada AB Komisyonu’nun yeterlilik kararına (AB-ABD Veri Gizliliği Çerçevesi) dayanarak ABD’ye aktarım gerçekleşebilir.</p>
 
-      <h2 id="rechte">8. Haklarınız</h2>
-      <p>İstediğiniz zaman şu haklara sahipsiniz:</p>
-      <ul>
-        <li>saklanan verileriniz hakkında bilgi alma (GDPR md. 15)</li>
-        <li>yanlış verilerinizin düzeltilmesi (GDPR md. 16)</li>
-        <li>silme (GDPR md. 17)</li>
-        <li>işlemenin kısıtlanması (GDPR md. 18)</li>
-        <li>veri taşınabilirliği (GDPR md. 20)</li>
-        <li>GDPR md. 6 (1) (f)’ye dayanan işlemelere itiraz (GDPR md. 21)</li>
-        <li>rızanızın gelecekte geçerli olmak üzere geri alınması (GDPR md. 7 (3)), örneğin bekleme listesi için</li>
-      </ul>
-      <p>Bunun için bize {MAIL} adresinden yazmanız yeterli.</p>
-      <p>Ayrıca bir veri koruma denetim makamına şikâyette bulunabilirsiniz (GDPR md. 77). Bizden sorumlu makam, Berlin Veri Koruma ve Bilgi Edinme Özgürlüğü Görevlisidir (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59-61, 10555 Berlin, Almanya.</p>
-
-      <h2>9. Veri sağlama yükümlülüğü, otomatik kararlar</h2>
-      <p>Bize kişisel veri sağlama yükümlülüğünüz yoktur. Ancak teknik olarak gerekli bağlantı verileri olmadan web sitesi görüntülenemez. Uygulamada fatura oluşturmak için bir hesaba ihtiyacınız vardır. E-posta adresi ve parola olmadan hesabı açamayız. Otomatik karar verme veya profil oluşturma yapılmaz.</p>
-
-      <h2 id="warteliste">10. Plus ve Pro için bekleme listesi (e-posta onaylı)</h2>
+      <h2 id="warteliste">14. Plus ve Pro için bekleme listesi (e-posta onaylı)</h2>
       <p><strong>Amaç:</strong> Bekleme listesine kaydolursanız Plus veya Pro başladığı anda size yazarız ve kurucu fiyatı için sıradaki yerinizi kaydederiz. Bilgilerinizi genel reklam gibi başka amaçlarla kullanmayız.</p>
       <p><strong>Hangi veriler:</strong> adınız, e-posta adresiniz, seçilen plan (Plus, Pro veya “henüz emin değilim”) ve belirttiyseniz aylık mı yıllık mı ödemek istediğiniz, dil, kayıt, onay ve varsa abonelikten çıkış zamanları, rıza metninin sürümü, listedeki sıranız ve IP adresinizin takma adlandırılmış bir kontrol değeri. Kontrol değerini gizli bir anahtarla (HMAC) oluştururuz; bunun için IP adresinizin kendisini saklamayız.</p>
       <p><strong>Onay (çift onay):</strong> Kaydolduktan sonra bir onay bağlantısı içeren bir e-posta alırsınız. Ancak bu bağlantıya tıkladığınızda listeye girersiniz. Bağlantı 7 gün geçerlidir. Bağlantıdaki koddan yalnızca geri döndürülemeyen bir hash değeri saklarız.</p>
@@ -287,33 +375,81 @@ TEXT = {
       <p><strong>Saklama süresi:</strong> Onaylanmamış kayıtları, onay bağlantısının 7 günlük süresi dolar dolmaz otomatik olarak sileriz. Onaylanmış kayıtları, abonelikten çıkana kadar, en fazla Plus ve Pro’nun başlamasından 6 ay sonrasına kadar saklarız. Abonelikten çıkarsanız adınızı, e-posta adresinizi ve IP kontrol değerini hemen sileriz. Geriye yalnızca sizinle bağlantısı olmayan bir kayıt (plan, dil, zamanlar, sıra) kalır; böylece kurucu fiyatı için sıralama doğru kalır.</p>
       <p><strong>Geri alma:</strong> Rızanızı istediğiniz zaman gelecekte geçerli olmak üzere geri alabilirsiniz: e-postalarımızın her birindeki abonelikten çıkış bağlantısıyla veya {MAIL} adresine kısa bir mesajla. Kayıt isteğe bağlıdır. Ad ve e-posta adresi olmadan sizi listeye ekleyemeyiz.</p>
 
-      <h2 id="e-rechnung-lesen">11. E-fatura görüntüleyici</h2>
+      <h2 id="e-rechnung-lesen">15. E-fatura görüntüleyici</h2>
       <p>Ücretsiz e-fatura görüntüleyiciyle (<a href="/tr/e-fatura-goruntule/">saldwell.com/tr/e-fatura-goruntule</a>, Almanca olarak /de/e-rechnung-lesen/ ve İngilizce olarak /e-invoice-viewer/ adresinde) XRechnung ve ZUGFeRD dosyalarını görüntüleyebilirsiniz. Seçtiğiniz dosya yalnızca tarayıcınızda yerel olarak işlenir. Bize veya üçüncü taraflara yüklenmez ve hiçbir yerde, tarayıcınızın depolamasında bile saklanmaz. Sayfayı kapattığınız veya yenilediğiniz anda dosya oradan kaybolur.</p>
       <p>Sayfa açıldığında yalnızca sunucu günlük dosyalarındaki olağan bağlantı verileri oluşur (bkz. bölüm 2).</p>
 
-      <h2>12. Değişiklikler</h2>
-      <p>Web sitesi veya hukuki durum değiştiğinde bu gizlilik politikasını uyarlarız. Burada yayımlanan güncel sürüm geçerlidir.</p>
-      <p class="hint">Son güncelleme: 5 Aralık 2026</p>"""),
-"terms": ("Kullanım koşulları", "Ücretsiz Saldwell fatura uygulaması için kullanım koşulları.", f"""
-      <h1>Kullanım koşulları</h1>
-      <p class="lead">saldwell.com/app ve saldwell.de/app adresindeki Saldwell uygulamasının ücretsiz kullanımı için.</p>
-      <h2>1. Sağlayıcı ve kapsam</h2>
-      <p>Sağlayıcı: Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Almanya, bkz. <a href="/tr/kunye/">künye</a>. Bu koşullar ücretsiz web uygulaması için geçerlidir. Planlanan ücretli Plus ve Pro planları için, başlamadan önce yayımlayacağımız ayrı koşullar geçerli olacaktır.</p>
-      <h2>2. Uygulamanın sundukları</h2>
-      <p>Uygulamayla faturaları PDF ve e-fatura (XRechnung, ZUGFeRD) olarak oluşturursunuz. Kullanım ücretsizdir. Bunun için ücretsiz bir Saldwell hesabına ihtiyacınız vardır. Uygulama verilerinizi tarayıcınızda ve Hostinger’in Frankfurt am Main’deki sunucularında bulunan hesabınızda saklar. Free planında hesapta ayda en fazla 3 tamamlanmış faturayı yedekler. Ayrıntılar <a href="/tr/gizlilik/">gizlilik politikasında</a> yer alır. Uygulamanın sürekli erişilebilir olması için çaba gösteririz, ancak bunu garanti edemeyiz. İşlevleri geliştirebilir, değiştirebilir veya sonlandırabiliriz.</p>
-      <h2>3. Sizin sorumluluğunuz</h2>
+      <h2 id="rechte">16. Haklarınız</h2>
+      <p>İstediğiniz zaman şu haklara sahipsiniz:</p>
       <ul>
-        <li>Bilgilerinizin ve faturalarınızın doğruluğundan siz sorumlusunuz. Uygulamadaki kontrol yardımcı olur, ancak vergi danışmanlığının yerini tutmaz.</li>
-        <li>Yalnızca tarayıcınızda bulunan veriler, örneğin tarama geçmişinizi sildiğinizde veya cihaz değiştirdiğinizde kaybolabilir. Bu yüzden düzenli olarak yedek alın (Einstellungen → Daten / Settings → Data).</li>
-        <li>Faturalarınız için yasal saklama yükümlülüklerini, örneğin oluşturulan PDF ve XML dosyalarını arşivleyerek, kendiniz yerine getirirsiniz.</li>
-        <li>Uygulamayı hukuka aykırı amaçlarla kullanmayın.</li>
+        <li>saklanan verileriniz hakkında bilgi alma (GDPR md. 15)</li>
+        <li>yanlış verilerinizin düzeltilmesi (GDPR md. 16)</li>
+        <li>silme (GDPR md. 17)</li>
+        <li>işlemenin kısıtlanması (GDPR md. 18)</li>
+        <li>veri taşınabilirliği (GDPR md. 20)</li>
+        <li>GDPR md. 6 (1) (f)’ye dayanan işlemelere itiraz (GDPR md. 21)</li>
+        <li>rızanızı ileriye dönük olarak geri alma (GDPR md. 7 (3)), örneğin bekleme listesi veya konum için</li>
       </ul>
-      <h2>4. Sorumluluk</h2>
-      <p>Kasıt ve ağır ihmal hâlinde, hayata, vücuda veya sağlığa zarar verilmesi durumunda ve Alman Ürün Sorumluluğu Kanunu kapsamında sınırsız sorumluyuz. Bunun dışında, uygulamanın ücretsiz kullanımı için sorumluluğumuz yasaların izin verdiği ölçüde hariç tutulmuştur.</p>
-      <h2>5. Değişiklikler</h2>
-      <p>Bu koşulları, örneğin yasalar veya uygulama değiştiğinde, uyarlayabiliriz. Güncel sürüm her zaman bu sayfadadır.</p>
-      <h2>6. Uygulanacak hukuk</h2>
-      <p>Alman hukuku geçerlidir. İkamet ettiğiniz ülkenin emredici tüketici koruma hükümleri saklıdır.</p>
+      <p>Verilerinizi dışa aktarma, düzeltme ve hesabınızı silme işlemlerini doğrudan uygulamada Ayarlar altında yaparsınız. Diğer her şey için bize {MAIL} adresine yazmanız yeterlidir.</p>
+      <p>Ayrıca bir veri koruma denetim makamına şikâyette bulunabilirsiniz (GDPR md. 77). Bizim için yetkili makam Berlin Veri Koruma ve Bilgi Edinme Özgürlüğü Görevlisidir (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59-61, 10555 Berlin, Almanya.</p>
+
+      <h2>17. Veri sağlama yükümlülüğü, otomatik kararlar</h2>
+      <p>Bize kişisel veri sağlamakla yükümlü değilsiniz. Ancak teknik olarak gerekli bağlantı verileri olmadan web sitesi görüntülenemez. Uygulamada fatura için bir hesaba ihtiyacınız vardır. E-posta adresi ve parola olmadan hesabı açamayız. Otomatik karar verme veya profil oluşturma yapılmaz.</p>
+
+      <h2>18. Değişiklikler</h2>
+      <p>Web sitesi, uygulama veya hukuki durum değiştiğinde bu gizlilik politikasını uyarlarız. Burada yayımlanan güncel sürüm geçerlidir.</p>
+      <p class="hint">Son güncelleme: 5 Aralık 2026</p>"""),
+"terms": ("Kullanım koşulları", "Saldwell hesabı ve fatura uygulaması için kullanım koşulları (genel işlem koşulları).", f"""
+      <h1>Kullanım koşulları</h1>
+      <p class="lead">Saldwell hesabı ve app.saldwell.com adresindeki fatura uygulaması için genel işlem koşulları.</p>
+
+      <h2>1. Sağlayıcı ve kapsam</h2>
+      <p>Sağlayıcı Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin, Almanya’dır, bkz. <a href="/tr/kunye/">künye</a> (“biz”). Bu koşullar Saldwell hesabınız ve uygulamanın tüm işlevleri için geçerlidir. Kullanıcıların farklı koşulları geçerli değildir.</p>
+      <p>Plus ve Pro planları henüz satın alınamaz. Satın alınabilir olmadan önce bunlar için fiyat, süre ve fesih içeren ek koşullar yayımlayacağız. O zamana kadar ücretsiz kullanım için bu koşullar geçerlidir.</p>
+
+      <h2>2. Hesap ve sözleşmenin kurulması</h2>
+      <ul>
+        <li>E-posta adresi ve parolayla kaydolur ve bu koşulları kabul edersiniz. Kullanım sözleşmesi, e-posta adresinizi e-postamızdaki bağlantıyla onayladığınızda kurulur. Hesap açılması için bir hak yoktur.</li>
+        <li>Reşit olmanız ve tam ehliyetli olmanız gerekir. Hesap kişiseldir; parolanızı paylaşmayın. Başka kişileri ekip işleviyle (Pro planı), her biri kendi hesabıyla davet edersiniz.</li>
+        <li>Bilgilerinizi, özellikle e-posta adresinizi güncel, parolanızı gizli tutun. Kötüye kullanımdan şüphelenirseniz parolanızı değiştirin ve bize haber verin.</li>
+        <li>Sözleşme dili Almancadır. Bu koşullara her zaman bu sayfadan ulaşabilirsiniz; hangi sürümü kabul ettiğinizi hesabınızda saklarız.</li>
+      </ul>
+
+      <h2>3. Saldwell’in sundukları</h2>
+      <ul>
+        <li>Uygulamayla faturaları ve teklifleri PDF ve e-fatura (XRechnung, ZUGFeRD) olarak oluşturursunuz. Uygulama verilerinizi hesabınızda, Hostinger’ın Frankfurt am Main’deki sunucularında saklar. Tamamlanan faturalar değiştirilemeyecek şekilde arşivlenir (GoBD).</li>
+        <li>Free planında kullanım ücretsizdir. Takvim ayı başına en fazla 3 tamamlanmış fatura, en fazla 20 açık taslak, en fazla 200 müşteri ve en fazla 100 faturalık bir içe aktarma içerir. Plus ve Pro planlarının işlevleri ve sınırları <a href="/tr/fiyatlar/">fiyatlar sayfasında</a> yer alır.</li>
+        <li>Yüksek erişilebilirlik için çaba gösteririz, ancak örneğin bakım sırasında veya barındırma sağlayıcımızdaki arızalarda sürekli erişim sözü veremeyiz. Arşivinizi zaman zaman indirin.</li>
+        <li>Uygulamayı geliştirmeye devam ederiz ve sizin için makul olduğu sürece işlevleri değiştirebiliriz. Kullandığınız temel işlevler kaldırılırsa bunu size önceden e-postayla bildiririz.</li>
+      </ul>
+
+      <h2>4. Sizin sorumluluğunuz</h2>
+      <ul>
+        <li>Vergi oranları, zorunlu bilgiler ve süreler dahil faturalarınızın ve tekliflerinizin içeriğinden siz sorumlusunuz. Uygulamadaki kontrol yardımcı olur, ancak vergi danışmanlığının yerini tutmaz.</li>
+        <li>Faturalarınız için yasal saklama yükümlülüğü (§ 147 AO, § 14b UStG) size aittir. Hesaptaki arşiv size bu konuda destek olur. Fesihten önce arşivi indirin.</li>
+        <li>Müşterilerinizin verileri için veri koruma hukuku açısından sorumlu sizsiniz. Yalnızca yetkili olduğunuz verileri girebilir ve faturaları gönderebilirsiniz. Bu verileri sizin adınıza işleriz (bkz. <a href="/tr/gizlilik/#auftrag">gizlilik politikası, bölüm 9</a>).</li>
+        <li>Saldwell’i hukuka aykırı amaçlarla, özellikle sahte fatura, dolandırıcılık, spam veya zararlı yazılım yaymak için kullanmayın ve uygulamaya otomatik ya da aşırı şekilde erişmeyin.</li>
+      </ul>
+
+      <h2>5. Ekip ve vergi danışmanı</h2>
+      <p>Bir firma oluşturan kişi onun sahibidir. Sahip kimi davet edeceğine ve kişinin hangi rolü alacağına karar verir ve erişimi istediği zaman geri alabilir. Davet edilen kişiler firmada sahibin adına hareket eder. Vergi danışmanının yalnızca okuma erişimi vardır.</p>
+
+      <h2>6. Süre, fesih ve askıya alma</h2>
+      <ul>
+        <li>Sözleşme belirsiz süreliydir. Hesabınızı uygulamada Ayarlar altında silerek veya bize yazarak sözleşmeyi istediğiniz zaman süresiz feshedebilirsiniz.</li>
+        <li>Ücretsiz sözleşmeyi e-postayla 30 gün önceden bildirerek feshedebiliriz. Örneğin bölüm 4’ün ağır ihlalinde olduğu gibi, haklı sebeple derhal fesih hakkı saklıdır.</li>
+        <li>Bölüm 4’ün ihlalinde veya somut bir güvenlik riskinde hesabı geçici olarak askıya alabiliriz. Bu durumda size haber verir ve görüşünüzü bildirme fırsatı tanırız.</li>
+        <li>Sözleşme sona erdikten sonra verilerinizi sileriz. Tamamlanan faturalar yasal saklama süresi dolana kadar kilitli olarak saklanır. Ayrıntılar <a href="/tr/gizlilik/#loeschen">gizlilik politikası, bölüm 11</a>’dedir.</li>
+      </ul>
+
+      <h2>7. Sorumluluk</h2>
+      <p>Kasıt ve ağır ihmal, yaşamın, vücudun veya sağlığın zarar görmesi, kasten gizlenen ayıplar ve Ürün Sorumluluğu Kanunu kapsamında sınırsız sorumluyuz. Bunun dışında ücretsiz kullanım için, yasaların izin verdiği ölçüde sorumlu değiliz.</p>
+
+      <h2>8. Bu koşullardaki değişiklikler</h2>
+      <p>Yasalar, içtihat veya uygulama değiştiğinde bu koşulları değiştirebiliriz. Değişiklikleri size en az 30 gün önceden e-postayla bildiririz. Yürürlüğe girmeden önce itiraz etmezseniz yeni koşullar kabul edilmiş sayılır; bunu e-postada özellikle belirtiriz. İtiraz ederseniz her iki taraf da sözleşmeyi değişikliklerin yürürlüğe girdiği tarih itibarıyla feshedebilir. Fiyatlardaki veya temel hizmetlerdeki değişiklikler yalnızca açık onayınızla geçerli olur.</p>
+
+      <h2>9. Son hükümler</h2>
+      <p>BM Satım Sözleşmesi hariç olmak üzere Alman hukuku geçerlidir. İkamet ettiğiniz ülkenin emredici tüketici koruma hükümleri saklıdır. Tacir iseniz yetkili mahkeme Berlin’dir. Tüketici hakem kurulu önündeki uyuşmazlık çözüm süreçlerine katılmıyoruz (bkz. <a href="/tr/kunye/">künye</a>). Bir hüküm geçersizse diğer hükümler geçerliliğini korur.</p>
       <p class="hint">Son güncelleme: 5 Aralık 2026</p>"""),
 "about": ("Hakkımızda", "Saldwell, serbest çalışanlar ve küçük işletmeler için Berlin’den bir fatura uygulamasıdır. Arkasında kim var ve neler vaat ediyoruz.", f"""
       <h1>Hakkımızda</h1>
