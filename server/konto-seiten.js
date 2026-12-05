@@ -68,6 +68,7 @@ function istAppStart(request) {
 export const OEFFENTLICHE_KONTO_SEITEN = Object.freeze([
   '/konto/anmelden.html', '/konto/registrieren.html', '/konto/bestaetigen.html', '/konto/passwort-vergessen.html',
   '/konto/passwort-neu.html', '/konto/email-bestaetigen.html', '/konto/einladung.html', '/konto/kuendigen.html', '/konto/widerrufen.html',
+  '/konto/email-zurueck.html',
 ]);
 
 /** Ist das eine der öffentlichen Konto-Seiten (Pfad ohne Query)? */

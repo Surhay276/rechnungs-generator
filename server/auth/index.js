@@ -19,7 +19,7 @@ import {
   erstelleSitzung, ladeSitzung, ladeKonto, loescheSitzung, loescheAlleSitzungen, raeumeSitzungenAuf,
   SITZUNG_DAUER_MS,
 } from './sitzungen.js';
-import { bestaetigungsMail, resetMail, bereitsRegistriertMail } from '../mail/vorlagen.js';
+import { bestaetigungsMail, resetMail, bereitsRegistriertMail, passwortGeaendertMail } from '../mail/vorlagen.js';
 import { testphaseStarten } from '../abo/plan.js';
 
 export const BESTAETIGUNG_DAUER_MS = 48 * 60 * 60 * 1000;
@@ -41,7 +41,26 @@ export const DROSSEL_STANDARD = Object.freeze({
   bestaetigungErneut: { limit: 3, fensterMs: 60 * MINUTE },
   // Bestätigungsmail ohne Anmeldung neu anfordern (pro IP und pro E-Mail)
   bestaetigungAnfordern: { limit: 3, fensterMs: 60 * MINUTE },
+  // Neues Passwort mit Link aus der Mail (pro IP, gegen Durchprobieren von Token)
+  passwortNeu: { limit: 10, fensterMs: 15 * MINUTE },
 });
+
+// Token aus Mails (neuerToken: 32 Byte base64url = 43 Zeichen). Alles andere ist sicher ungültig.
+export const TOKEN_MUSTER = /^[A-Za-z0-9_-]{43}$/;
+export const tokenFormOk = (t) => typeof t === 'string' && TOKEN_MUSTER.test(t);
+
+// Merker von der Website (?plan=, ?von=), die über den Bestätigungslink in den neuen Tab mitgehen
+const PLAENE = ['plus', 'pro'];
+const HERKUENFTE = ['umzug'];
+
+/** Anhang für den Bestätigungslink: &weiter=…&plan=…&von=… (nur bekannte Werte). */
+export function linkAnhang({ weiter = null, plan = null, von = null } = {}) {
+  let a = '';
+  if (weiter) a += `&weiter=${encodeURIComponent(weiter)}`;
+  if (PLAENE.includes(plan)) a += `&plan=${plan}`;
+  if (HERKUENFTE.includes(von)) a += `&von=${von}`;
+  return a;
+}
 
 export function cookieName(production) {
   return production ? '__Host-sw_sitzung' : 'sw_sitzung';
@@ -85,6 +104,8 @@ const SCHEMAS = {
     firma: { type: 'string', maxLength: 200 }, locale: { type: 'string', maxLength: 10 },
     // ohne type: Ajv wandelt sonst "true" (Text) still in true um; geprüft wird im Handler auf === true
     ...ZUSTIMMUNG_FELDER, weiter: { type: 'string', maxLength: WEITER_MAX },
+    // Merker von der Website, gehen nur in den Bestätigungslink (unbekannte Werte still ignoriert)
+    plan: { type: 'string', maxLength: 10 }, von: { type: 'string', maxLength: 20 },
   }, ['email', 'passwort']),
   bestaetigen: schema({ token: S_TOKEN }, ['token']),
   anmelden: schema({ email: S_EMAIL, passwort: S_PASSWORT }, ['email', 'passwort']),
@@ -287,6 +308,7 @@ export async function kontoPlugin(app, opts = {}) {
     const locale = LOCALES.includes(request.body.locale) ? request.body.locale : 'de';
     const firma = (request.body.firma ?? '').trim() || email.split('@')[0];
     const weiter = sichererWeiterPfad(request.body.weiter);
+    const anhang = linkAnhang({ weiter, plan: request.body.plan, von: request.body.von });
     const hash = await hashPasswort(request.body.passwort);
 
     const ergebnis = await inTransaktion(async (conn) => {
@@ -325,8 +347,7 @@ export async function kontoPlugin(app, opts = {}) {
     // Konto existiert schon: 409, kein neues Konto. Die Seite leitet zur Anmeldung, der Inhaber bekommt einen
     // kurzen Hinweis (gedrosselt über 'registrieren' je E-Mail, siehe oben).
     if (ergebnis.erneut) {
-      const ziel = weiter ? `&weiter=${encodeURIComponent(weiter)}` : '';
-      const link = `${linkBasis(request)}/konto/bestaetigen.html#token=${ergebnis.erneut}${ziel}`;
+      const link = `${linkBasis(request)}/konto/bestaetigen.html#token=${ergebnis.erneut}${anhang}`;
       sendeImHintergrund(request.log, {
         to: email, ...bestaetigungsMail({ locale: ergebnis.vorhanden.locale || locale, link }),
       }, 'bestaetigung');
@@ -340,24 +361,24 @@ export async function kontoPlugin(app, opts = {}) {
       throw VERGEBEN_FEHLER();
     }
     if (ergebnis.token) {
-      const ziel = weiter ? `&weiter=${encodeURIComponent(weiter)}` : '';
-      const link = `${linkBasis(request)}/konto/bestaetigen.html#token=${ergebnis.token}${ziel}`;
+      const link = `${linkBasis(request)}/konto/bestaetigen.html#token=${ergebnis.token}${anhang}`;
       sendeImHintergrund(request.log, { to: email, ...bestaetigungsMail({ locale, link }) }, 'bestaetigung');
     }
     return reply.code(201).send({ ok: true });
   });
 
-  // POST /api/konto/bestaetigen (legt keine Sitzung an: danach meldet man sich an)
-  app.post('/api/konto/bestaetigen', routenOpts(SCHEMAS.bestaetigen), async (request) => {
+  // POST /api/konto/bestaetigen: bestätigt die Adresse und meldet direkt an (Sitzung wie bei der Anmeldung).
+  // Der Token gilt nur einmal. War das Konto schon bestätigt (zweiter Klick, Vorschau eines Mailprogramms,
+  // Link nach „erneut senden“), gibt es keine Sitzung, sondern { schonBestaetigt: true } und den Weg zur Anmeldung.
+  app.post('/api/konto/bestaetigen', routenOpts(SCHEMAS.bestaetigen), async (request, reply) => {
     pruefeValidierung(request);
     brauchtDb();
+    if (!tokenFormOk(request.body.token)) throw TOKEN_FEHLER();
     const user = await inTransaktion(async (conn) => {
-      // Schon bestätigt (zweiter Klick, Vorschau eines Mailprogramms, Link nach „erneut senden“):
-      // kein Fehler, sondern weiter zur Anmeldung.
       const [frueher] = await conn.query(
         `SELECT u.email, u.email_verified_at FROM email_tokens t JOIN users u ON u.id = t.user_id
           WHERE t.token_hash = ? AND t.purpose = 'verify' AND u.deleted_at IS NULL`, [sha256(request.body.token)]);
-      if (frueher[0]?.email_verified_at) return { email: frueher[0].email };
+      if (frueher[0]?.email_verified_at) return { email: frueher[0].email, schonBestaetigt: true };
       const z = await loeseTokenEin(conn, request.body.token, 'verify');
       const jetzt = new Date();
       if (!z.email_verified_at) {
@@ -367,7 +388,15 @@ export async function kontoPlugin(app, opts = {}) {
       await protokoll(conn, { action: 'konto.bestaetigt', userId: z.id });
       return z;
     });
-    return { ok: true, email: user.email };
+    if (user.schonBestaetigt) return { ok: true, email: user.email, schonBestaetigt: true };
+    // Wer den Link aus der Mail öffnet, beweist den Zugriff aufs Postfach: Sitzung wie nach der Anmeldung
+    const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));
+    const konto = await ladeKonto(pool, user);
+    await protokoll(pool, {
+      action: 'konto.angemeldet', userId: user.id, companyId: konto.company?.id ?? null, details: { weg: 'bestaetigung' },
+    });
+    setzeCookie(reply, token);
+    return { ok: true, email: user.email, angemeldet: true };
   });
 
   // POST /api/konto/bestaetigung-anfordern (ohne Anmeldung, immer 200: keine Aufzählung)
@@ -474,6 +503,9 @@ export async function kontoPlugin(app, opts = {}) {
   app.post('/api/konto/passwort-neu', routenOpts(SCHEMAS.passwortNeu), async (request, reply) => {
     pruefeValidierung(request);
     brauchtDb();
+    drossle('passwortNeu', `ip:${request.ip}`);
+    // Falsche Form: gleich ablehnen, ohne teures Hashen des Passworts
+    if (!tokenFormOk(request.body.token)) throw TOKEN_FEHLER();
     if (!passwortLaengeOk(request.body.passwort)) throw SCHWACH_FEHLER();
     if (passwortZuBekannt(request.body.passwort)) throw BEKANNT_FEHLER();
     const hash = await hashPasswort(request.body.passwort);
@@ -490,10 +522,17 @@ export async function kontoPlugin(app, opts = {}) {
     });
     const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));
     setzeCookie(reply, token);
+    // Hinweis wie nach dem Ändern in den Einstellungen (falls jemand anderes den Link benutzt hat)
+    sendeImHintergrund(request.log, {
+      to: user.email,
+      ...passwortGeaendertMail({ locale: user.locale, link: `${linkBasis(request)}/konto/passwort-vergessen.html` }),
+    }, 'passwort_geaendert');
     return ladeKonto(pool, user);
   });
 
-  kontodatenRouten(app, { pool, sendeImHintergrund, linkBasis, protokoll, inTransaktion, normalisiereEmail, drossel: opts.drossel });
+  kontodatenRouten(app, {
+    pool, sendeImHintergrund, linkBasis, protokoll, inTransaktion, normalisiereEmail, drossel: opts.drossel, tokenFormOk,
+  });
 
   // GET /api/konto/ich
   app.get('/api/konto/ich', { preHandler: requireAnmeldung }, async (request) => request.konto);

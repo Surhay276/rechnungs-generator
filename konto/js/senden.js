@@ -8,7 +8,7 @@ import {
   PFADE, mapZahlstatus, mapAmpel, ampelAusFehler, mapVorlage, versandKoerper, fehlerArt, fehlerText, upgradeUrl,
   geld, datumText, nurLesen,
 } from './rechnungen-logik.js';
-import { leseAdresse, pruefeFelder, anhangDateien, kopfZeile, merkeHinweis } from './senden-logik.js';
+import { leseAdresse, pruefeFelder, anhangDateien, kopfZeile, merkeHinweis, FRISCH_WARTEN_MS, stornoEditorUrl } from './senden-logik.js';
 import { infoKnopf, tippsAktivieren } from './rechnungen-tipp.js';
 import { pdfFileName } from '../../shared/view.js';
 import { ikon } from './ikonen.js';
@@ -32,6 +32,7 @@ const zustand = { r: null, ampel: null, nurLesen: false, sendet: false };
 
 const sitzung = () => { try { return globalThis.sessionStorage ?? null; } catch { return null; } };
 const zurAnmeldung = () => geheZurAnmeldung();
+const warte = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 for (const id of ['zurueck', 'abbrechen', 'nicht-da-link']) $(id).href = adresse.zurueck;
 
@@ -94,6 +95,12 @@ function zeigeAmpel(ampel) {
   liste.hidden = punkte.length === 0;
   const gesperrt = ampel.stufe === 'rot';
   $('ampel-sperre').hidden = !gesperrt;
+  // Abgeschlossen und rot: der Weg ist Storno und eine neue Rechnung (startet den Storno im Editor)
+  const storno = $('ampel-storno');
+  if (storno) {
+    storno.href = stornoEditorUrl(zustand.r?.clientId ?? adresse.id);
+    storno.hidden = !gesperrt || zustand.nurLesen;
+  }
   $('senden-felder').hidden = gesperrt;
   $('senden-knopf').hidden = gesperrt;
   $('senden-knopf').disabled = gesperrt;
@@ -149,7 +156,7 @@ async function sendeAb(e) {
   zustand.sendet = true;
   beschaeftigt(true);
   try {
-    await api('POST', PFADE.versand(r.clientId), koerper);
+    await versendeMitWarten(r, koerper);
     merkeHinweis(sitzung(), `Gesendet an ${koerper.an}.`);
     location.assign(adresse.zurueck);
     return;
@@ -168,6 +175,37 @@ async function sendeAb(e) {
   zustand.sendet = false;
   beschaeftigt(false);
   if (zustand.ampel?.stufe === 'rot') $('senden-knopf').disabled = true;
+}
+
+/**
+ * Direkt nach dem Abschluss im Editor kann die Cloud die Rechnung noch als Entwurf kennen (409 not_finalized,
+ * der Abgleich läuft im Takt): dann kurz warten und noch einmal versuchen statt gleich einen Fehler zu zeigen.
+ */
+async function versendeMitWarten(r, koerper) {
+  for (let i = 0; ; i += 1) {
+    try {
+      return await api('POST', PFADE.versand(r.clientId), koerper);
+    } catch (err) {
+      if (!(err?.status === 409 && err.code === 'not_finalized') || i >= FRISCH_WARTEN_MS.length) throw err;
+      await warte(FRISCH_WARTEN_MS[i]);
+    }
+  }
+}
+
+/** Vorlage laden; nach frisch=1 (eben abgeschlossen) wartet die Seite kurz, bis die Cloud den Abschluss kennt. */
+async function ladeVorlage() {
+  const laden = () => api('GET', PFADE.vorlage(adresse.id));
+  let ergebnis = await laden().then((value) => ({ status: 'fulfilled', value }), (reason) => ({ status: 'rejected', reason }));
+  if (!adresse.frisch) return ergebnis;
+  for (const ms of FRISCH_WARTEN_MS) {
+    const nochNicht = ergebnis.status === 'fulfilled'
+      ? ergebnis.value?.abgeschlossen === false
+      : ergebnis.reason?.status === 404;
+    if (!nochNicht) break;
+    await warte(ms);
+    ergebnis = await laden().then((value) => ({ status: 'fulfilled', value }), (reason) => ({ status: 'rejected', reason }));
+  }
+  return ergebnis;
 }
 
 // ---------- Nachrichtenvorlagen (optional, eigenes Modul) ----------
@@ -212,7 +250,7 @@ async function start() {
   const [ichE, listeE, vorlageE, ampelE] = await Promise.allSettled([
     api('GET', PFADE.ich),
     api('GET', PFADE.zahlstatus),
-    api('GET', PFADE.vorlage(adresse.id)),
+    ladeVorlage().then((e) => (e.status === 'fulfilled' ? e.value : Promise.reject(e.reason))),
     api('GET', PFADE.ampel(adresse.id)),
   ]);
   for (const e of [ichE, listeE, vorlageE, ampelE]) {
@@ -264,10 +302,14 @@ async function start() {
   }
   zeigeAnhang();
 
-  if (ampelE.status === 'fulfilled') {
-    zeigeAmpel(mapAmpel(ampelE.value));
-  } else if (fehlerArt(ampelE.reason) === 'plan') {
-    zeigePlan(ampelE.reason);
+  // Eben abgeschlossen: die erste Prüfung lief vielleicht noch gegen den Entwurf, also mit dem Stand danach
+  const ampelStand = adresse.frisch && roh
+    ? await api('GET', PFADE.ampel(adresse.id)).then((value) => ({ status: 'fulfilled', value }), (reason) => ({ status: 'rejected', reason }))
+    : ampelE;
+  if (ampelStand.status === 'fulfilled') {
+    zeigeAmpel(mapAmpel(ampelStand.value));
+  } else if (fehlerArt(ampelStand.reason) === 'plan') {
+    zeigePlan(ampelStand.reason);
   }
   // Ohne Ampel trotzdem senden lassen: der Server prüft beim Senden noch einmal
 

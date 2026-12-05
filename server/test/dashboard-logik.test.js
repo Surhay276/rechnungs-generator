@@ -132,3 +132,16 @@ test('Keine Gedankenstriche und kein innerHTML in Übersicht und Logik', async (
     assert.doesNotMatch(t, /innerHTML/, f);
   }
 });
+
+test('naechsteSchritte: Serien mit Fehler und Vorschlag für automatische Erinnerungen', () => {
+  const d = { schritte: { serienFehler: 2, erinnerungenAus: true }, backup: {} };
+  const liste = naechsteSchritte(d);
+  assert.deepEqual(liste.map((s) => s.key), ['serien', 'erinnerungen']);
+  assert.equal(liste[0].href, '/konto/serien.html');
+  assert.match(liste[0].text, /^2 wiederkehrende Rechnungen/);
+  assert.equal(liste[1].href, '/konto/einstellungen.html#erinnerungen');
+  assert.equal(naechsteSchritte({ schritte: { serienFehler: 1 } })[0].text, 'Eine wiederkehrende Rechnung braucht dich');
+  // Steuerberatung schreibt nicht: beide Punkte fehlen
+  assert.deepEqual(naechsteSchritte(d, { nurLesen: true }), []);
+  assert.deepEqual(naechsteSchritte({ schritte: { serienFehler: 0, erinnerungenAus: false } }), []);
+});

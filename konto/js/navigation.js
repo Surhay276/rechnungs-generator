@@ -19,7 +19,7 @@ import { ladeIchMitCache, ladeMitCache } from './zwischenspeicher.js';
 import { ikon } from './ikonen.js';
 // Ruhige Tarif-Karte mit Upgrade-Link (nur Free und Plus) und einheitliche Sperr-Kästen: upgrade-ui.js
 import { tarifKarteElement, tarifZeileElement, karteGezeigt, starteUpgradeHinweise } from './upgrade-ui.js';
-import { raeumeLokalAuf } from './anmelde-weg.js';
+import { raeumeLokalAuf, nurLokal } from './anmelde-weg.js';
 // Ruhiger Hinweis ab 7 Tagen vor dem Ende der Testphase (Regeln in abo-logik.js)
 import { starteTestBanner } from './abo-banner.js';
 
@@ -97,11 +97,62 @@ export function ich() {
   return ichVersprechen;
 }
 
-/** Abmelden wie in der Übersicht: Sitzung beenden, lokale Cloud-Merker löschen, zur Anmeldung. */
+const LETZTER_ABGLEICH_MS = 4000;
+
+/** Hat die Seite die Cloud-Brücke (Editor), einen letzten Abgleich versuchen, höchstens LETZTER_ABGLEICH_MS. */
+async function letzterAbgleich() {
+  const abgleich = globalThis.saldwellLetzterAbgleich;
+  if (typeof abgleich !== 'function') return;
+  await Promise.race([
+    Promise.resolve().then(abgleich).catch(() => {}),
+    new Promise((r) => { setTimeout(r, LETZTER_ABGLEICH_MS); }),
+  ]);
+}
+
+/** Rückfrage, wenn Daten nur in diesem Browser liegen. Erfüllt sich mit true (trotzdem abmelden) oder false. */
+function frageNurLokal({ rechnungen }) {
+  return new Promise((antwort) => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'k-abmelden-dialog';
+    dialog.setAttribute('aria-labelledby', 'k-abmelden-titel');
+    const titel = document.createElement('h2');
+    titel.id = 'k-abmelden-titel';
+    titel.textContent = 'Noch nicht in der Cloud';
+    const text = document.createElement('p');
+    text.textContent = rechnungen
+      ? 'In diesem Browser liegen Rechnungen, die noch nicht in der Cloud sind. Beim Abmelden werden sie hier gelöscht.'
+      : 'In diesem Browser liegen Kunden, die noch nicht in der Cloud sind. Beim Abmelden werden sie hier gelöscht.';
+    const knoepfe = document.createElement('div');
+    knoepfe.className = 'k-abmelden-knoepfe';
+    const bleiben = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit', text: 'Angemeldet bleiben' });
+    const weg = el('button', { type: 'button', klasse: 'k-knopf', text: 'Trotzdem abmelden' });
+    knoepfe.append(bleiben, weg);
+    dialog.append(titel, text, knoepfe);
+    let ergebnis = false;
+    bleiben.addEventListener('click', () => dialog.close());
+    weg.addEventListener('click', () => { ergebnis = true; dialog.close(); });
+    dialog.addEventListener('close', () => { dialog.remove(); antwort(ergebnis); });
+    document.body.append(dialog);
+    try { dialog.showModal(); } catch { dialog.remove(); antwort(true); return; }
+    bleiben.focus();
+  });
+}
+
+/**
+ * Abmelden wie in der Übersicht: letzter Abgleich (nur mit Cloud-Brücke), bei Daten nur in diesem Browser
+ * nachfragen, Sitzung beenden, lokale Editor-Daten und Cloud-Merker löschen (anmelde-weg.js), zur Anmeldung.
+ */
 export async function abmelden(knopf) {
   knopf?.setAttribute('aria-busy', 'true');
+  await letzterAbgleich();
+  let offen = { rechnungen: 0, kunden: 0 };
+  try { offen = nurLokal(await import('./sync-logik.js')); } catch { /* Prüfung ist optional */ }
+  if ((offen.rechnungen || offen.kunden) && !(await frageNurLokal(offen))) {
+    knopf?.removeAttribute('aria-busy');
+    return;
+  }
   try { await api('POST', '/api/konto/abmelden'); } catch { /* trotzdem weiter */ }
-  raeumeLokalAuf();
+  await raeumeLokalAuf();
   location.replace('/konto/anmelden.html');
 }
 

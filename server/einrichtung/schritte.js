@@ -86,13 +86,25 @@ export function berechneSchritte({ settings = null, hatErstellte = false, gespei
 
 /**
  * Soll die Übersicht zuerst in die Einrichtung (/konto/willkommen.html) führen?
- * Nur einmal: solange die Einrichtung nie geöffnet wurde und die Mindestangaben der Firma fehlen.
+ * Nur einmal je Firma: solange die Einrichtung für diese Firma nie geöffnet wurde
+ * (companies.einrichtung_gesehen_at, Migration 015) und ihre Mindestangaben fehlen.
  * Wer sie einmal gesehen (und z. B. „Später“ gewählt) hat, landet wieder auf der Übersicht.
+ * Ohne Angabe zur Firma (gesehen undefined) gilt die alte Regel: nur, solange die Person noch nichts gespeichert hat.
+ * @param {{ gespeichert?: unknown, settings?: object|null, gesehen?: boolean }} p
  */
-export function sollZurEinrichtung({ gespeichert = null, settings = null } = {}) {
+export function sollZurEinrichtung({ gespeichert = null, settings = null, gesehen } = {}) {
+  if (mindestangabenVollstaendig(istObjekt(settings) ? settings : {})) return false;
+  if (typeof gesehen === 'boolean') return !gesehen;
   // Schon einmal etwas gespeichert (Karte ausgeblendet, Wahl getroffen, Schritt erledigt): kein Neuling mehr
-  if (istObjekt(gespeichert)) return false;
-  return !mindestangabenVollstaendig(istObjekt(settings) ? settings : {});
+  return !istObjekt(gespeichert);
+}
+
+/**
+ * Wohin die Umleitung führt: beim ersten Mal (noch nichts gespeichert) in die ganze Einrichtung mit der
+ * Frage nach Daten aus dem Browser, für jede weitere Firma in die Schritte für eine neue Firma (?firma=neu).
+ */
+export function einrichtungsZiel(gespeichert, basis = '/konto/willkommen.html') {
+  return istObjekt(gespeichert) ? `${basis}?firma=neu` : basis;
 }
 
 /** Name für companies.name aus den Einstellungen: getrimmt, höchstens 200 Zeichen, sonst null. */

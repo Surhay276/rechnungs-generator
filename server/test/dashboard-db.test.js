@@ -134,8 +134,9 @@ dbTest('leere Firma: alles 0, Free-Grenze aus grenze.js', async () => {
       offen: { anzahl: 0, summen: {} }, ueberfaellig: { anzahl: 0, summen: {} }, bezahltMonat: { anzahl: 0, summen: {} },
     },
     letzte: [],
-    schritte: { entwuerfe: 0, ungesendet: 0, ueberfaellig: 0, angeboteOffen: 0 },
+    schritte: { entwuerfe: 0, ungesendet: 0, ueberfaellig: 0, angeboteOffen: 0, serienFehler: 0, erinnerungenAus: false },
     backup: { plan: 'free', erstellt: 0, grenze: 3, verbleibend: 3, gesichert: 0 },
+    ansicht: { aus: [], einrichtung: true },
   });
 });
 
@@ -175,7 +176,10 @@ dbTest('Kennzahlen, Schritte, letzte und Backup; schreibt nichts', async () => {
   assert.deepEqual(d.kennzahlen.offen, { anzahl: 3, summen: { EUR: 26900, USD: 30000 } });
   assert.deepEqual(d.kennzahlen.ueberfaellig, { anzahl: 2, summen: { EUR: 15000, USD: 30000 } });
   assert.deepEqual(d.kennzahlen.bezahltMonat, { anzahl: 3, summen: { EUR: 12000 } });
-  assert.deepEqual(d.schritte, { entwuerfe: 2, ungesendet: 1, ueberfaellig: 2, angeboteOffen: 3 });
+  const { serienFehler, erinnerungenAus, ...schritte } = d.schritte;
+  assert.deepEqual(schritte, { entwuerfe: 2, ungesendet: 1, ueberfaellig: 2, angeboteOffen: 3 });
+  assert.equal(serienFehler, 0);
+  assert.equal(typeof erinnerungenAus, 'boolean');
   // 7 abgeschlossen in der Cloud, alle im Dezember abgeschlossen außer dem Storno (Oktober)
   assert.deepEqual(d.backup, { plan: 'plus', erstellt: 6, grenze: 200, verbleibend: 194, gesichert: 7 });
 

@@ -73,8 +73,12 @@ test('navigation.js: Rollen, Blatt, Abmelden und Schnittstelle', () => {
   assert.match(NAV_JS, /'aria-current': ist \? 'page'/);
   assert.match(NAV_JS, /api\('POST', '\/api\/konto\/abmelden'\)/);
   // Lokale Merker räumt die gemeinsame Funktion (auch nach der Kontolöschung genutzt)
-  assert.match(NAV_JS, /import \{ raeumeLokalAuf \} from '\.\/anmelde-weg\.js'/);
-  assert.match(NAV_JS, /raeumeLokalAuf\(\);/);
+  assert.match(NAV_JS, /import \{ raeumeLokalAuf, nurLokal \} from '\.\/anmelde-weg\.js'/);
+  assert.match(NAV_JS, /await raeumeLokalAuf\(\);/);
+  // Vorher: letzter Abgleich (nur mit Cloud-Brücke) und Rückfrage, wenn Daten nur in diesem Browser liegen
+  assert.ok(NAV_JS.indexOf('await letzterAbgleich()') < NAV_JS.indexOf("api('POST', '/api/konto/abmelden')"));
+  assert.match(NAV_JS, /nurLokal\(await import\('\.\/sync-logik\.js'\)\)/);
+  assert.match(NAV_JS, /globalThis\.saldwellLetzterAbgleich/);
   assert.match(NAV_JS, /location\.replace\('\/konto\/anmelden\.html'\)/);
   assert.match(NAV_JS, /id: 'nav-backup'/);
   for (const name of ['ich', 'backupSlot', 'zeigeBackupMini', 'abmelden', 'aktiverBereich', 'baueNavigation']) {

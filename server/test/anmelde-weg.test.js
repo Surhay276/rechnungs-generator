@@ -27,13 +27,54 @@ test('zurAnmeldung: ersetzt die Seite (kein Eintrag im Verlauf)', () => {
   assert.equal(ziel, `/konto/anmelden.html?weiter=${encodeURIComponent('/konto/senden.html?id=r1&zurueck=%2Fkonto%2Frechnungen.html')}`);
 });
 
-test('raeumeLokalAuf: dieselben Schlüssel wie beim Abmelden, Speicherfehler egal', () => {
-  const speicher = new Map([['saldwell:cloud:v1', 'x'], ['saldwell-archiv-hochgeladen', 'y'], ['saldwell:einrichtung:aus', '1'], ['rechnungen:v3', 'bleibt']]);
-  W.raeumeLokalAuf({ removeItem: (k) => speicher.delete(k) });
-  assert.deepEqual([...speicher.keys()], ['rechnungen:v3']);
-  assert.deepEqual([...W.LOKALE_KONTO_SCHLUESSEL], ['saldwell:cloud:v1', 'saldwell-archiv-hochgeladen', 'saldwell:einrichtung:aus']);
-  assert.doesNotThrow(() => W.raeumeLokalAuf({ removeItem: () => { throw new Error('gesperrt'); } }));
-  assert.doesNotThrow(() => W.raeumeLokalAuf(null));
+test('raeumeLokalAuf: Editor-Daten, Cloud-Merker und Originale weg, Vorlieben bleiben, Speicherfehler egal', async () => {
+  const speicher = new Map([['saldwell:cloud:v1', 'x'], ['saldwell-archiv-hochgeladen', 'y'], ['saldwell:einrichtung:aus', '1'],
+    ['rechnungen:v3', '{}'], ['saldwell:onboarding:v1', '{}'], ['saldwell:angebote:v1', '{}'], ['saldwell:gast:abgelegt', '{}'],
+    ['saldwell:sprache', 'en'], ['rechnungen:theme', 'dark']]);
+  const geloescht = [];
+  const idb = {
+    deleteDatabase(name) {
+      geloescht.push(name);
+      const req = {};
+      setTimeout(() => req.onsuccess?.(), 0);
+      return req;
+    },
+  };
+  await W.raeumeLokalAuf({ removeItem: (k) => speicher.delete(k) }, idb);
+  assert.deepEqual([...speicher.keys()], ['saldwell:sprache', 'rechnungen:theme']);
+  assert.deepEqual(geloescht, ['rechnungen-originale']);
+  assert.equal(W.ORIGINALE_DB, 'rechnungen-originale');
+  // Alle Schlüssel aus shared/speicher-schluessel.js sind dabei
+  const S = await import('../../shared/speicher-schluessel.js');
+  for (const k of [S.STORE_KEY, S.CLOUD_KEY, S.ONBOARDING_KEY]) assert.ok(W.LOKALE_KONTO_SCHLUESSEL.includes(k), k);
+  await assert.doesNotReject(W.raeumeLokalAuf({ removeItem: () => { throw new Error('gesperrt'); } }, null));
+  await assert.doesNotReject(W.raeumeLokalAuf(null, { deleteDatabase: () => { throw new Error('gesperrt'); } }));
+  // Blockiert ein anderer Tab, geht es trotzdem weiter
+  await assert.doesNotReject(W.raeumeLokalAuf(null, { deleteDatabase: () => { const r = {}; setTimeout(() => r.onblocked(), 0); return r; } }));
+});
+
+test('nurLokal: zählt Rechnungen und Kunden, die noch nicht in der Cloud sind', async () => {
+  const sync = await import('../../konto/js/sync-logik.js');
+  const speicher = (werte) => ({ getItem: (k) => werte[k] ?? null });
+  const store = {
+    settings: {},
+    invoices: [{ id: 'r1', status: 'entwurf', items: [{ description: 'Beratung' }] }, { id: 'r2', status: 'erstellt' }],
+    customers: [{ id: 'k1', name: 'Kunde' }],
+  };
+  assert.deepEqual(W.nurLokal(sync, speicher({})), { rechnungen: 0, kunden: 0 });
+  assert.deepEqual(W.nurLokal(sync, speicher({ 'rechnungen:v3': 'kaputt' })), { rechnungen: 0, kunden: 0 });
+  const ohneAbgleich = W.nurLokal(sync, speicher({ 'rechnungen:v3': JSON.stringify(store) }));
+  assert.equal(ohneAbgleich.kunden, 1);
+  assert.ok(ohneAbgleich.rechnungen >= 1);
+  // Alles abgeglichen (Hash wie gemerkt, abgeschlossen in der Cloud): nichts offen
+  const gemerkt = {
+    nutzer: 'u1',
+    rechnungen: { r1: { v: 1, h: sync.inhaltsHash(store.invoices[0]) }, r2: { v: 1, status: 'erstellt' } },
+    kunden: { k1: { v: 1, h: sync.inhaltsHash(store.customers[0]) } },
+    einstellungen: null, hinweis: {},
+  };
+  assert.deepEqual(W.nurLokal(sync, speicher({ 'rechnungen:v3': JSON.stringify(store), 'saldwell:cloud:v1': JSON.stringify(gemerkt) })),
+    { rechnungen: 0, kunden: 0 });
 });
 
 test('zielNachFirmenwechsel: Datensatz-Seiten zur Liste, sonst neu laden', () => {

@@ -68,3 +68,6 @@
   .s-karte { padding: 16px; }
   .s-nachricht { min-height: 180px; }
 }
+
+/* Rot bei einer abgeschlossenen Rechnung: Weg zum Storno im Editor (senden.js) */
+.r-ampel-storno { align-self: flex-start; }

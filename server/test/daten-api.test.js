@@ -392,3 +392,22 @@ dbTest('Kunden: anlegen, ändern mit Version, Konflikt, löschen', async () => {
   assert.equal((await f.anfrage('GET', '/api/kunden')).json().kunden.length, 0);
   assert.equal((await f.anfrage('DELETE', `/api/kunden/${k.id}`)).statusCode, 404);
 });
+
+dbTest('Vorprüfung vor dem Abschluss: Nummer frei oder belegt, Grenze, ungültige ID', async () => {
+  const f = await neueFirma('free');
+  const erste = rechnung();
+  assert.equal((await f.anfrage('PUT', `/api/rechnungen/${erste.id}`, { data: abschliessen(erste) })).statusCode, 200);
+  const zweite = rechnung();
+  const frei = await f.anfrage('POST', '/api/rechnungen/vorpruefung', { id: zweite.id, nummer: zweite.number });
+  assert.equal(frei.statusCode, 200, frei.body);
+  assert.equal(frei.json().nummerFrei, true);
+  assert.equal(frei.json().grenzeOk, true);
+  assert.equal(frei.json().erstellt, 1);
+  const belegt = await f.anfrage('POST', '/api/rechnungen/vorpruefung', { id: zweite.id, nummer: erste.number });
+  assert.equal(belegt.json().nummerFrei, false);
+  assert.equal(typeof belegt.json().vorschlag, 'string');
+  // Die eigene, schon abgeschlossene Nummer gilt für dieselbe Rechnung als frei
+  const selbst = await f.anfrage('POST', '/api/rechnungen/vorpruefung', { id: erste.id, nummer: erste.number });
+  assert.equal(selbst.json().nummerFrei, true);
+  assert.equal((await f.anfrage('POST', '/api/rechnungen/vorpruefung', { id: 'b öse', nummer: 'x' })).json().code, 'invalid_id');
+});

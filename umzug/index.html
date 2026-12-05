@@ -10,8 +10,8 @@
   <meta name="saldwell-app-url" content="__APP_URL__">
   <!-- Vor allem anderen: ohne Daten sofort weiter zur Registrierung, ohne dass die Seite aufblitzt -->
   <script src="js/sofort.js"></script>
-  <title>Saldwell · Deine Rechnungen sichern</title>
-  <meta name="description" content="Saldwell gibt es jetzt mit kostenlosem Konto. Sichere deine Rechnungen aus diesem Browser und bring sie mit.">
+  <title>Saldwell · Ihre Rechnungen sichern</title>
+  <meta name="description" content="Saldwell gibt es jetzt mit kostenlosem Konto. Sichern Sie Ihre Rechnungen aus diesem Browser und bringen Sie sie mit.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230F6E63'/><rect x='8' y='11' width='16' height='3.5' rx='1.75' fill='%23fff'/><rect x='8' y='17.5' width='16' height='3.5' rx='1.75' fill='%23fff' opacity='.72'/></svg>">
   <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/umzug.css">
@@ -21,49 +21,72 @@
   <main class="u-seite">
     <p class="u-marke"><span class="u-logo" aria-hidden="true"></span>Saldwell</p>
 
-    <!-- Ohne Daten (und ohne JavaScript): ruhiger Hinweis mit Links. Mit Daten blendet umzug.js den Teil darunter ein. -->
+    <!-- Ohne Daten (und ohne JavaScript): ruhiger Hinweis mit Links. Mit Daten blendet umzug.js den Teil darunter ein.
+         Texte: Deutsch hier fest, Englisch und Türkisch setzt umzug.js aus umzug-texte.js (data-t, data-href). -->
     <section id="ohne-daten" class="u-karte" aria-labelledby="titel-ohne">
-      <h1 id="titel-ohne">Saldwell gibt es jetzt mit Konto</h1>
-      <p>Rechnungen schreibst du ab jetzt in deinem kostenlosen Saldwell-Konto. Im kostenlosen Tarif sicherst du 3 Rechnungen im Monat im Konto, weitere bleiben in deinem Browser.</p>
+      <h1 id="titel-ohne" data-t="ohneTitel">Saldwell gibt es jetzt mit Konto</h1>
+      <p data-t="ohneText">Rechnungen schreiben Sie ab jetzt in Ihrem kostenlosen Saldwell-Konto. Im kostenlosen Tarif sichern Sie 3 Rechnungen im Monat im Konto, weitere bleiben in Ihrem Browser.</p>
       <div class="u-aktionen">
-        <a class="u-knopf" data-ziel="registrieren" href="__APP_URL__/konto/registrieren.html">Kostenloses Konto erstellen</a>
-        <a class="u-knopf u-knopf--geist" data-ziel="anmelden" href="__APP_URL__/konto/anmelden.html">Anmelden</a>
+        <a class="u-knopf" data-ziel="registrieren" data-t="registrieren" href="__APP_URL__/konto/registrieren.html?lang=de&amp;von=umzug">Kostenloses Konto erstellen</a>
+        <a class="u-knopf u-knopf--geist" data-ziel="anmelden" data-t="anmelden" href="__APP_URL__/konto/anmelden.html?lang=de&amp;von=umzug">Anmelden</a>
       </div>
     </section>
 
+    <!-- Vom Konto geöffnet (?an=konto): Daten direkt an das Konto übergeben, ohne Datei -->
+    <section id="an-konto" class="u-karte" aria-labelledby="titel-an-konto" hidden>
+      <h1 id="titel-an-konto" data-t="kTitel">Daten an Ihr Konto übergeben</h1>
+      <p id="an-konto-gefunden" class="u-gefunden"></p>
+      <p data-t="kText">Ihr Konto zeigt Ihnen danach, was dazukommt. Erst dort entscheiden Sie, ob es übernommen wird.</p>
+      <div class="u-aktionen">
+        <button type="button" id="uebergeben" class="u-knopf" data-t="kKnopf" disabled>An mein Konto übergeben</button>
+      </div>
+      <p id="an-konto-status" class="u-status" role="status" aria-live="polite" data-t="kVerbinden">Verbindung zu Ihrem Konto wird aufgebaut …</p>
+      <p class="u-klein" data-t="kKlein">PDF-Originale bleiben in diesem Browser. Zum Aufbewahren laden Sie sie mit der Sicherung herunter.</p>
+    </section>
+
     <section id="mit-daten" class="u-karte" aria-labelledby="titel-mit" hidden>
-      <h1 id="titel-mit">Deine Rechnungen sichern</h1>
-      <p>Saldwell gibt es jetzt mit kostenlosem Konto. Deine bisherigen Daten liegen nur hier in diesem Browser. Sichere sie in eine Datei und bring sie in dein Konto mit.</p>
+      <h1 id="titel-mit" data-t="mitTitel">Ihre Rechnungen sichern</h1>
+      <p data-t="mitText">Saldwell gibt es jetzt mit kostenlosem Konto. Ihre bisherigen Daten liegen nur hier in diesem Browser. Sichern Sie sie in eine Datei und bringen Sie sie in Ihr Konto mit.</p>
       <p id="gefunden" class="u-gefunden"></p>
 
       <ol class="u-schritte">
         <li class="u-schritt u-schritt--jetzt">
-          <h2>Sicherung herunterladen</h2>
-          <p>Eine Datei mit allen Rechnungen, Kunden und Einstellungen. Abgeschlossene Rechnungen bleiben genau so, wie du sie verschickt hast.</p>
-          <button type="button" id="sichern" class="u-knopf">Sicherung herunterladen</button>
+          <h2 data-t="s1Titel">Sicherung herunterladen</h2>
+          <p data-t="s1Text">Eine Datei mit allen Rechnungen, Kunden und Einstellungen. Abgeschlossene Rechnungen bleiben genau so, wie Sie sie verschickt haben.</p>
+          <button type="button" id="sichern" class="u-knopf" data-t="sichern">Sicherung herunterladen</button>
           <p id="sichern-status" class="u-status" role="status" aria-live="polite"></p>
         </li>
         <li id="schritt-konto" class="u-schritt">
-          <h2>Kostenloses Konto erstellen</h2>
-          <p>Mit deiner E-Mail-Adresse und einem Passwort. Hast du schon ein Konto, melde dich einfach an.</p>
+          <h2 data-t="s2Titel">Kostenloses Konto erstellen</h2>
+          <p data-t="s2Text">Mit Ihrer E-Mail-Adresse und einem Passwort. Haben Sie schon ein Konto, melden Sie sich einfach an.</p>
           <div class="u-aktionen">
-            <a class="u-knopf" data-ziel="registrieren" href="__APP_URL__/konto/registrieren.html">Kostenloses Konto erstellen</a>
-            <a class="u-knopf u-knopf--geist" data-ziel="anmelden" href="__APP_URL__/konto/anmelden.html">Ich habe schon ein Konto</a>
+            <a class="u-knopf" data-ziel="registrieren" data-weiter data-t="registrieren" href="__APP_URL__/konto/registrieren.html?lang=de&amp;von=umzug">Kostenloses Konto erstellen</a>
+            <a class="u-knopf u-knopf--geist" data-ziel="anmelden" data-weiter data-t="schonKonto" href="__APP_URL__/konto/anmelden.html?lang=de&amp;von=umzug">Ich habe schon ein Konto</a>
           </div>
         </li>
         <li class="u-schritt">
-          <h2>Daten mitbringen</h2>
-          <p>Im Konto unter Einstellungen, Daten mitbringen, wählst du die Sicherung aus. Was schon da ist, wird nicht überschrieben.</p>
+          <h2 data-t="s3Titel">Daten mitbringen</h2>
+          <p data-t="s3Text">Im Konto unter Einstellungen, Daten mitbringen, holen Sie Ihre Daten direkt aus diesem Browser oder wählen die Sicherung aus. Was schon da ist, wird nicht überschrieben.</p>
         </li>
       </ol>
 
-      <p class="u-klein">Deine Daten bleiben in diesem Browser, bis du sie selbst löschst. Nichts davon wird von dieser Seite verschickt.</p>
+      <p class="u-klein" data-t="klein">Ihre Daten bleiben in diesem Browser, bis Sie sie selbst löschen. Nichts davon wird von dieser Seite verschickt.</p>
     </section>
+
+    <!-- Rückfrage, wenn jemand mit Daten ohne Sicherung weiter will (umzug.js) -->
+    <dialog id="ohne-sicherung" class="u-dialog" aria-labelledby="dialog-titel">
+      <h2 id="dialog-titel" data-t="dialogTitel">Ohne Sicherung weiter?</h2>
+      <p data-t="dialogText">Ihre Rechnungen liegen nur in diesem Browser. Mit der Sicherung bringen Sie sie in Ihr Konto mit.</p>
+      <div class="u-aktionen">
+        <button type="button" id="dialog-sichern" class="u-knopf" data-t="dialogSichern">Jetzt sichern</button>
+        <a id="dialog-weiter" class="u-knopf u-knopf--geist" data-t="dialogWeiter" href="https://app.saldwell.com/konto/registrieren.html?lang=de&amp;von=umzug">Ohne Sicherung weiter</a>
+      </div>
+    </dialog>
   </main>
   <footer class="u-fuss">
-    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
-    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
-    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener" data-t="impressum" data-href="impressumUrl">Impressum</a>
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener" data-t="datenschutz" data-href="datenschutzUrl">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener" data-t="agb" data-href="agbUrl">AGB</a>
   </footer>
 </body>
 </html>

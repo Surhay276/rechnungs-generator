@@ -294,3 +294,17 @@ export function firmaFehlerText(err) {
   if (art === 'grenze') return 'Du hast schon so viele eigene Firmen, wie dein Tarif erlaubt.';
   return fehlerText(err);
 }
+
+// ---------- Alle Personen entfernen (Konto löschen blockiert) ----------
+/** Eigene Firmen aus dem Löschplan (GET /api/konto/loeschen), in denen noch andere Personen arbeiten. */
+export function blockierteFirmen(plan) {
+  return (Array.isArray(plan?.firmen) ? plan.firmen : [])
+    .filter((f) => f?.modus === 'blockiert' && typeof f.id === 'string')
+    .map((f) => ({ id: f.id, name: String(f.name ?? 'Firma'), mitglieder: Math.max(0, Number(f.mitglieder) || 0) }));
+}
+
+/** Satz für die Rückfrage: wie viele Personen insgesamt den Zugriff verlieren. */
+export function alleEntfernenText(firmen) {
+  const n = firmen.reduce((s, f) => s + f.mitglieder, 0);
+  return `Personen, die den Zugriff verlieren: ${n}. Offene Einladungen gelten nicht mehr. Rechnungen und Daten bleiben.`;
+}

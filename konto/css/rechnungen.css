@@ -328,6 +328,12 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 .r-mini-knopf.ist-gefahr { border-color: var(--error-border); color: var(--error-text); background: var(--error-soft); }
 .r-mini-knopf:disabled { opacity: .6; cursor: progress; }
 #verlauf-status:empty { display: none; }
+/* Zahlung erfassen: Hinweis zum Betrag und rechts „Offenen Rest übernehmen“. Der Knopf hat immer seinen Platz
+   (nur unsichtbar), damit der Dialog nicht springt, wenn er erscheint. */
+.r-hinweis-zeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.r-hinweis-zeile .k-feld-hinweis { margin: 0; }
+.r-rest-knopf { visibility: hidden; }
+.r-rest-knopf.ist-sichtbar { visibility: visible; }
 
 /* ---------- Touch, Handy und Tablet: Trefferflächen mindestens 44 px ---------- */
 @media (pointer: coarse), (max-width: 899.98px) {

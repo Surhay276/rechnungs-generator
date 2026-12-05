@@ -7,18 +7,25 @@
 //   POST   /api/konto/email             { email, passwort }     angemeldet → { ok: true, emailAusstehend }
 //   DELETE /api/konto/email                                     angemeldet → { ok: true }
 //   POST   /api/konto/email-bestaetigen { token }               ohne Anmeldung → { ok: true, email }
+//   POST   /api/konto/email-zuruecksetzen { token }             ohne Anmeldung → { ok: true, email, resetToken }
 //
 // Die neue E-Mail-Adresse gilt erst nach dem Link aus der Mail an die neue Adresse (users.pending_email,
 // email_tokens.purpose 'email_change', 24 h). Bis dahin meldet sich die Person mit der alten Adresse an.
+// Nach der Änderung bekommt die alte Adresse einen Hinweis mit „Das war ich nicht“ (purpose 'email_revert',
+// 7 Tage, alte Adresse in email_tokens.old_email). Der Link setzt die alte Adresse zurück, beendet alle Sitzungen,
+// macht das Passwort unbrauchbar und liefert einen frischen Reset-Token: Die Seite führt direkt zu „Neues Passwort“.
 import { anfragefehler } from '../lib/fehler.js';
 import { neuerToken, sha256 } from '../lib/ids.js';
 import { requireAnmeldung } from './guard.js';
 import { hashPasswort, pruefePasswort, passwortLaengeOk, passwortZuBekannt, PASSWORT_MAX } from './passwort.js';
 import { erstelleDrossel } from './drossel.js';
-import { ladeKonto, loescheAndereSitzungen } from './sitzungen.js';
+import { ladeKonto, loescheAndereSitzungen, loescheAlleSitzungen, PENDING_EMAIL_SQL } from './sitzungen.js';
 import { emailAendernMail, emailGeaendertMail, passwortGeaendertMail } from '../mail/vorlagen.js';
 
 export const EMAIL_AENDERN_DAUER_MS = 24 * 60 * 60 * 1000;
+export const EMAIL_ZURUECK_DAUER_MS = 7 * 24 * 60 * 60 * 1000;
+// Wie RESET_DAUER_MS in index.js: der Reset-Token nach dem Zurücksetzen gilt eine Stunde
+const RESET_DAUER_MS = 60 * 60 * 1000;
 export const NAME_MAX = 120;
 const LOCALES = ['de', 'en', 'tr'];
 const MINUTE = 60 * 1000;
@@ -29,6 +36,7 @@ export const KONTODATEN_DROSSEL = Object.freeze({
   passwortAendern: { limit: 10, fensterMs: 15 * MINUTE },
   emailAendern: { limit: 5, fensterMs: 60 * MINUTE },
   emailBestaetigen: { limit: 20, fensterMs: 60 * MINUTE },
+  emailZuruecksetzen: { limit: 20, fensterMs: 60 * MINUTE },
 });
 
 const S_PASSWORT = { type: 'string', maxLength: 1024 };
@@ -53,6 +61,11 @@ function pruefeValidierung(request) {
 const FALSCHES_PASSWORT = () => anfragefehler(401, 'wrong_password', 'Dein aktuelles Passwort ist falsch.');
 const TOKEN_FEHLER = () => anfragefehler(400, 'invalid_token',
   'Der Link ist ungültig oder abgelaufen. Bitte ändere deine E-Mail-Adresse in den Einstellungen erneut.');
+const ZURUECK_TOKEN_FEHLER = () => anfragefehler(400, 'invalid_token',
+  'Der Link ist ungültig, abgelaufen oder wurde schon benutzt.');
+// Die alte Adresse gehört inzwischen einem anderen Konto: nicht automatisch lösbar
+const ALT_VERGEBEN = () => anfragefehler(409, 'email_taken',
+  'Deine alte Adresse gehört inzwischen zu einem anderen Konto. Bitte antworte auf die Hinweis-Mail, wir helfen dir.');
 const VERGEBEN = () => anfragefehler(409, 'email_taken', 'Mit dieser E-Mail gibt es schon ein Konto.');
 
 /**
@@ -76,6 +89,7 @@ export function normalisiereName(eingabe) {
  */
 export function kontodatenRouten(app, h) {
   const { pool, sendeImHintergrund, linkBasis, protokoll, inTransaktion, normalisiereEmail } = h;
+  const tokenFormOk = h.tokenFormOk ?? ((t) => typeof t === 'string' && t.length > 0);
   const konfig = { ...KONTODATEN_DROSSEL };
   for (const k of Object.keys(konfig)) if (h.drossel?.[k]) konfig[k] = h.drossel[k];
   const drosseln = Object.fromEntries(Object.entries(konfig).map(([k, v]) => [k, erstelleDrossel(v)]));
@@ -90,9 +104,9 @@ export function kontodatenRouten(app, h) {
   }
   async function nutzerZeile(db, userId, sperren = false) {
     const [[z]] = await db.query(
-      `SELECT id, email, name, pending_email, locale, email_verified_at, password_hash
-         FROM users WHERE id = ? AND deleted_at IS NULL${sperren ? ' FOR UPDATE' : ''}`,
-      [userId],
+      `SELECT u.id, u.email, u.name, ${PENDING_EMAIL_SQL} AS pending_email, u.locale, u.email_verified_at, u.password_hash
+         FROM users u WHERE u.id = ? AND u.deleted_at IS NULL${sperren ? ' FOR UPDATE' : ''}`,
+      [new Date(), userId],
     );
     if (!z) throw anfragefehler(401, 'auth_required', 'Bitte melde dich an.');
     return z;
@@ -226,7 +240,7 @@ export function kontodatenRouten(app, h) {
     pruefeValidierung(request);
     brauchtDb();
     drossle('emailBestaetigen', `ip:${request.ip}`);
-    const { altEmail, neuEmail, locale } = await inTransaktion(async (conn) => {
+    const { altEmail, neuEmail, locale, zurueck } = await inTransaktion(async (conn) => {
       const hash = sha256(request.body.token);
       const [zeilen] = await conn.query(
         `SELECT t.user_id, t.expires_at, t.used_at, u.email, u.pending_email, u.locale, u.deleted_at
@@ -253,10 +267,63 @@ export function kontodatenRouten(app, h) {
       await conn.query(
         "UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose IN ('email_change', 'reset') AND used_at IS NULL",
         [jetzt, z.user_id]);
+      // „Das war ich nicht“ für die alte Adresse (7 Tage, einmalig)
+      const zurueck = neuerToken();
+      await conn.query(
+        `INSERT INTO email_tokens (token_hash, user_id, purpose, created_at, expires_at, old_email)
+         VALUES (?, ?, 'email_revert', ?, ?, ?)`,
+        [sha256(zurueck), z.user_id, jetzt, new Date(jetzt.getTime() + EMAIL_ZURUECK_DAUER_MS), z.email]);
       await protokoll(conn, { action: 'konto.email_geaendert', userId: z.user_id });
-      return { altEmail: z.email, neuEmail: z.pending_email, locale: z.locale };
+      return { altEmail: z.email, neuEmail: z.pending_email, locale: z.locale, zurueck };
     });
-    sendeImHintergrund(request.log, { to: altEmail, ...emailGeaendertMail({ locale }) }, 'email_geaendert');
+    sendeImHintergrund(request.log, {
+      to: altEmail,
+      ...emailGeaendertMail({ locale, link: `${linkBasis(request)}/konto/email-zurueck.html#token=${zurueck}` }),
+    }, 'email_geaendert');
     return { ok: true, email: neuEmail };
+  });
+
+  // POST /api/konto/email-zuruecksetzen („Das war ich nicht“ aus der Mail an die alte Adresse, ohne Anmeldung).
+  // Setzt die alte Adresse zurück, beendet alle Sitzungen, entwertet alle offenen Links und das Passwort.
+  // Antwort mit einem frischen Reset-Token: Wer den Link hat, hat Zugriff auf das alte Postfach.
+  app.post('/api/konto/email-zuruecksetzen', routenOpts(SCHEMAS.emailBestaetigen), async (request) => {
+    pruefeValidierung(request);
+    brauchtDb();
+    drossle('emailZuruecksetzen', `ip:${request.ip}`);
+    if (!tokenFormOk(request.body.token)) throw ZURUECK_TOKEN_FEHLER();
+    const unbrauchbar = await hashPasswort(neuerToken());
+    const ergebnis = await inTransaktion(async (conn) => {
+      const [zeilen] = await conn.query(
+        `SELECT t.user_id, t.expires_at, t.used_at, t.old_email, u.email, u.locale, u.deleted_at
+           FROM email_tokens t JOIN users u ON u.id = t.user_id
+          WHERE t.token_hash = ? AND t.purpose = 'email_revert' FOR UPDATE`,
+        [sha256(request.body.token)],
+      );
+      const z = zeilen[0];
+      if (!z || z.used_at || z.deleted_at || !z.old_email || new Date(z.expires_at).getTime() <= Date.now()) {
+        throw ZURUECK_TOKEN_FEHLER();
+      }
+      const [vergeben] = await conn.query('SELECT id FROM users WHERE email = ? AND id <> ?', [z.old_email, z.user_id]);
+      if (vergeben[0]) throw ALT_VERGEBEN();
+      const jetzt = new Date();
+      try {
+        await conn.query(
+          'UPDATE users SET email = ?, pending_email = NULL, email_verified_at = ?, password_hash = ? WHERE id = ?',
+          [z.old_email, jetzt, unbrauchbar, z.user_id]);
+      } catch (err) {
+        if (err?.code === 'ER_DUP_ENTRY') throw ALT_VERGEBEN();
+        throw err;
+      }
+      // Alle offenen Links (auch weitere „Das war ich nicht“-Links) verbraucht, alle Geräte abgemeldet
+      await conn.query('UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL', [jetzt, z.user_id]);
+      const beendet = await loescheAlleSitzungen(conn, z.user_id);
+      const reset = neuerToken();
+      await conn.query(
+        "INSERT INTO email_tokens (token_hash, user_id, purpose, created_at, expires_at) VALUES (?, ?, 'reset', ?, ?)",
+        [sha256(reset), z.user_id, jetzt, new Date(jetzt.getTime() + RESET_DAUER_MS)]);
+      await protokoll(conn, { action: 'konto.email_zurueckgesetzt', userId: z.user_id, details: { sitzungenBeendet: beendet } });
+      return { email: z.old_email, reset };
+    });
+    return { ok: true, email: ergebnis.email, resetToken: ergebnis.reset };
   });
 }

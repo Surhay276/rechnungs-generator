@@ -90,9 +90,15 @@
         <h1 class="k-titel" id="titel-fehler">Link ungültig</h1>
         <p class="k-text" id="fehler-text" role="alert">Der Link ist ungültig oder abgelaufen. Fordere bitte einen neuen an.</p>
       </div>
-      <div class="k-aktionen">
-        <a class="k-knopf" href="/konto/passwort-vergessen.html">Neuen Link anfordern</a>
-      </div>
+      <p class="k-meldung" id="meldung-neu" aria-live="polite"></p>
+      <form class="k-formular" id="formular-neu" novalidate>
+        <div class="k-feld">
+          <label class="k-label" for="email">E-Mail</label>
+          <input class="k-eingabe" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
+        </div>
+        <button type="submit" class="k-knopf k-knopf--block">Neuen Link anfordern</button>
+      </form>
+      <p class="k-klein k-status-platz" id="neu-status" role="status" aria-live="polite"></p>
     </section>
   </main>
 

@@ -46,10 +46,21 @@
       <span class="k-symbol k-symbol--erfolg" aria-hidden="true"><span class="k-ikon-platz" data-ikon="check"></span></span>
       <div class="k-kartenkopf">
         <h1 class="k-titel" id="titel-erfolg">E-Mail bestätigt</h1>
-        <p class="k-text">Melde dich jetzt an.</p>
+        <p class="k-text">Du bist angemeldet. Gleich geht es weiter.</p>
       </div>
       <div class="k-aktionen">
-        <a class="k-knopf" id="erfolg-anmelden" href="/konto/anmelden.html?bestaetigt=1">Zur Anmeldung</a>
+        <a class="k-knopf" id="erfolg-weiter" href="/konto/">Weiter zu meinem Konto</a>
+      </div>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-schon" aria-labelledby="titel-schon" hidden>
+      <span class="k-symbol k-symbol--erfolg" aria-hidden="true"><span class="k-ikon-platz" data-ikon="check"></span></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-schon">Schon bestätigt</h1>
+        <p class="k-text">Deine E-Mail-Adresse ist schon bestätigt. Melde dich einfach an.</p>
+      </div>
+      <div class="k-aktionen">
+        <a class="k-knopf" id="schon-anmelden" href="/konto/anmelden.html?bestaetigt=1">Zur Anmeldung</a>
       </div>
     </section>
 
@@ -59,10 +70,17 @@
         <h1 class="k-titel" id="titel-fehler">Das hat nicht geklappt</h1>
         <p class="k-text" id="fehler-text" role="alert">Der Link ist ungültig oder abgelaufen.</p>
       </div>
-      <p class="k-klein">Nach dem Anmelden schickst du dir eine neue Mail.</p>
-      <div class="k-aktionen">
-        <a class="k-knopf" href="/konto/anmelden.html">Zur Anmeldung</a>
-      </div>
+      <p class="k-klein">Gib deine E-Mail-Adresse ein, dann schicken wir dir einen neuen Link.</p>
+      <p class="k-meldung" id="meldung" aria-live="polite"></p>
+      <form class="k-formular" id="formular" novalidate>
+        <div class="k-feld">
+          <label class="k-label" for="email">E-Mail</label>
+          <input class="k-eingabe" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required maxlength="254">
+        </div>
+        <button type="submit" class="k-knopf k-knopf--block">Neuen Link senden</button>
+      </form>
+      <p class="k-klein k-status-platz" id="gesendet" role="status" aria-live="polite"></p>
+      <p class="k-links"><a class="k-link" href="/konto/anmelden.html">Zur Anmeldung</a></p>
     </section>
   </main>
 
