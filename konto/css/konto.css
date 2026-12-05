@@ -384,8 +384,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-knopf--gefahr { background: var(--error); color: #fff; }
 .k-knopf--gefahr:hover { background: var(--error-text); }
 /* Weiß auf hellem Rot (#F97066) hätte im Dunkelmodus nur 2,8 : 1: dort das kräftige Rot (4,8 : 1) */
-[data-theme="dark"] .k-knopf--gefahr { background: #D92D20; }
-[data-theme="dark"] .k-knopf--gefahr:hover { background: #B42318; }
+:root[data-theme="dark"] .k-knopf--gefahr { background: #D92D20; }
+:root[data-theme="dark"] .k-knopf--gefahr:hover { background: #B42318; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-knopf--gefahr { background: #D92D20; } }
 /* Fokusring für alle Knöpfe, auch die ohne eigenen Schatten (Geist) (WCAG 2.4.7) */
 .k-knopf:focus-visible, .k-knopf--geist:focus-visible { box-shadow: var(--ring); }

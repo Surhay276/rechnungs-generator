@@ -11,7 +11,7 @@
  * - Dialog zu oder Knopf neu gezeichnet und Fokus auf <body>: Überschrift der Schublade bzw. Ansicht.
  * - „Rückgängig“ im Hinweis bleibt auch bei offener Schublade erreichbar.
  */
-import { $, $$, el } from './ui.js?v=32';
+import { $, $$, el } from './ui.js?v=36';
 
 const root = document.documentElement;
 const SCHRITTE = { 1: 'Rechnungsdetails', 2: 'Leistungen', 3: 'Zahlung und Texte' };
