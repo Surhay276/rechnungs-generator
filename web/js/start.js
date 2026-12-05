@@ -6,14 +6,14 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=44';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=44';
-import { state, invoice, persist } from './store.js?v=44';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=45';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=45';
+import { state, invoice, persist } from './store.js?v=45';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
-} from './start-logik.js?v=44';
-import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=44';
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=44';
+} from './start-logik.js?v=45';
+import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=45';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=45';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -52,6 +52,12 @@ const angemeldet = () => {
 };
 /** Läuft die App am Server (mit Cloud-Brücke)? Nur dort gibt es /konto/. */
 const mitServer = () => Boolean(document.querySelector('script[src*="cloud-bruecke"]'));
+/**
+ * Angemeldet am Server: Die Gast-Startseite entfällt, ihre Rolle übernimmt die Übersicht unter /konto/.
+ * Gäste und der statische Build (ohne Brücke) behalten die Startseite wie bisher.
+ */
+const UEBERSICHT = '/konto/';
+const mitUebersicht = () => mitServer() && angemeldet();
 
 /**
  * @param app { open(id), neueRechnung({ leise }), openDrawer(dialog), renderArchive(), openSettings(feld?) }
@@ -187,6 +193,8 @@ export function initStart(app) {
   const fokus = (node) => node?.focus({ preventScroll: true });
 
   function zeigeStart() {
+    // Angemeldet: zurück in die Übersicht des Kontos statt auf die Gast-Startseite
+    if (mitUebersicht()) { location.assign(UEBERSICHT); return; }
     render();
     // Animation bei jedem Anzeigen neu starten
     section.classList.remove('is-animiert');
@@ -257,7 +265,11 @@ export function initStart(app) {
     setTimeout(() => beobachter.disconnect(), 8000);
   }
 
-  if (root.classList.contains('view-start')) zeigeStart(); else merke('editor');
+  // Beim Laden: Angemeldete bleiben im Editor (die Übersicht kennen sie schon, kein Hin und Her),
+  // Gäste sehen die Startseite wie bisher
+  if (!root.classList.contains('view-start')) merke('editor');
+  else if (mitUebersicht()) zeigeEditor();
+  else zeigeStart();
 
   // Direkter Weg aus dem Konto oder von außen: /?neu=rechnung (auch angebot, serie). Genau einmal:
   // Der Parameter verschwindet sofort aus der Adresse, ein Neuladen legt also nichts doppelt an.

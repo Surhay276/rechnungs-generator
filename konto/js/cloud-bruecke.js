@@ -256,6 +256,23 @@ function darfNeuLaden({ auftrag = false } = {}) {
   }
 }
 
+/**
+ * Adresse des Editors für Angemeldete: nie ganz ohne Query. Der Server leitet / ohne Query bei gültiger
+ * Sitzung in die Übersicht um (server/konto-seiten.js); ein Neuladen (auch durch die Brücke selbst)
+ * soll aber im Editor bleiben. Darum steht dann ?editor in der Adresse.
+ */
+function editorAdresse(url) {
+  url.searchParams.delete('editor');
+  const rest = url.searchParams.toString();
+  return `${url.pathname}${rest ? `?${rest}` : '?editor'}${url.hash}`;
+}
+
+/** Setzt ?editor, wenn die Adresse gerade keine Query hat (nach start.js, das ?neu= schon entfernt). */
+function markiereEditor() {
+  if (location.search) return;
+  try { history.replaceState(history.state, '', editorAdresse(new URL(location.href))); } catch { /* egal */ }
+}
+
 function entferneParameter() {
   const url = new URL(location.href);
   if (!['rechnung', 'angebot', 'kunde', 'neu'].some((p) => url.searchParams.has(p))) return;
@@ -263,7 +280,7 @@ function entferneParameter() {
   url.searchParams.delete('angebot');
   url.searchParams.delete('kunde');
   url.searchParams.delete('neu'); // räumt start.js schon ab; sicher ist sicher vor einem Neuladen
-  history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  history.replaceState(history.state, '', editorAdresse(url));
 }
 
 // ---------- Laden aus der Cloud ----------
@@ -534,6 +551,7 @@ async function start() {
     return; // Server ohne Konten oder offline: die Gratis-App läuft wie immer
   }
   if (!ich?.user?.id) { zeigeAnmelden(); return; }
+  markiereEditor();
   if (!ich.user.emailVerified) { zeigeAbzeichen('bestaetigen'); return; }
   zeigeAbzeichen('laedt');
 

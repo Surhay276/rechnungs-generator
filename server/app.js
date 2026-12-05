@@ -154,7 +154,7 @@ export async function buildApp(opts = {}) {
     // damit der Hook für alle danach registrierten Routen gilt.
     await app.register(rollenPlugin);
     // Konto-Seiten unter /konto/ und Cloud-Brücke im Editor (nur auf dem Server, web/ bleibt unverändert)
-    await app.register(kontoSeitenPlugin, { kontoRoot, webRoot });
+    await app.register(kontoSeitenPlugin, { kontoRoot, webRoot, pool });
     // Cloud-Daten (TP13) und Umzug (TP14) brauchen die Datenbank
     if (pool) {
       await app.register(datenPlugin, { pool });

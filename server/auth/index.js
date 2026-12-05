@@ -1,5 +1,5 @@
 // Konto-Plugin (TP12): Registrierung, E-Mail-Bestätigung, Anmeldung, Passwort-Reset.
-// Setzt bei jeder Anfrage an /api/ und /konto request.konto (siehe guard.js) und
+// Setzt bei jeder Anfrage an /api/, /konto und GET / (Einstieg der Gratis-App) request.konto (siehe guard.js) und
 // schützt alle schreibenden /api/-Anfragen gegen CSRF (Origin bzw. Referer).
 //
 // Registrierung im Koordinator (server/app.js), vor allen anderen API-Plugins:
@@ -149,11 +149,14 @@ export async function kontoPlugin(app, opts = {}) {
     if (!erlaubt) throw anfragefehler(403, 'csrf', 'Die Anfrage wurde aus Sicherheitsgründen abgelehnt.');
   });
 
-  // Sitzung laden (nur API und Konto-Seiten, nicht für statische Dateien der Gratis-App)
+  // Sitzung laden (nur API, Konto-Seiten und der Einstieg der Gratis-App / bzw. /index.html, nicht für
+  // ihre übrigen statischen Dateien). Am Einstieg braucht server/konto-seiten.js die echte Sitzung:
+  // Angemeldete landen dort direkt in der Übersicht, eine abgelaufene Sitzung bleibt Gast.
   let naechstesAufraeumen = 0;
   app.addHook('onRequest', async (request, reply) => {
     if (!pool) return;
-    if (!request.url.startsWith('/api/') && !/^\/konto(\/|$|\?)/.test(request.url)) return;
+    const appStart = request.method === 'GET' && /^\/(index\.html)?(\?|$)/.test(request.url);
+    if (!appStart && !request.url.startsWith('/api/') && !/^\/konto(\/|$|\?)/.test(request.url)) return;
     const token = leseCookies(request.headers.cookie)[COOKIE];
     if (!token) return;
     const sitzung = await ladeSitzung(pool, token);
