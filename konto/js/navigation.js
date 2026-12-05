@@ -22,6 +22,8 @@ import { tarifKarteElement, tarifZeileElement, karteGezeigt, starteUpgradeHinwei
 import { raeumeLokalAuf, nurLokal } from './anmelde-weg.js';
 // Ruhiger Hinweis ab 7 Tagen vor dem Ende der Testphase (Regeln in abo-logik.js)
 import { starteTestBanner } from './abo-banner.js';
+// Offline und wieder online als Toast (zustaende.js)
+import { verbindungMelden } from './zustaende.js';
 
 const BREIT = '(min-width: 900px)';
 const STB = 'accountant';
@@ -739,3 +741,4 @@ export function zeigeBackupMini(stand = {}) {
 }
 
 baueNavigation();
+verbindungMelden();

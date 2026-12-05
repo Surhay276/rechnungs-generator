@@ -13,7 +13,7 @@ import { tippsAktivieren } from './rechnungen-tipp.js';
 
 import { zaehleHoch, einblendenFolge } from './bewegung.js';
 import { ikon } from './ikonen.js';
-import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch, zeigeToast } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,18 +34,8 @@ const zustand = { zeitraum: null, einstellungen: null, nurLesen: false, vorschau
 // Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
 const zurAnmeldung = () => geheZurAnmeldung();
 
-let meldungZeit;
-function melde(textInhalt) {
-  const m = $('meldung');
-  m.textContent = textInhalt;
-  m.hidden = false;
-  m.classList.remove('ist-weg');
-  clearTimeout(meldungZeit);
-  meldungZeit = setTimeout(() => {
-    m.classList.add('ist-weg');
-    meldungZeit = setTimeout(() => { m.hidden = true; m.textContent = ''; }, 250);
-  }, 3600);
-}
+/** Kurze Meldung als Toast (zustaende.js). */
+const melde = (textInhalt, art) => zeigeToast(textInhalt, { art });
 
 function zeigePlan(err) {
   $('plan-text').textContent = err?.message && /Saldwell/.test(err.message) ? err.message : 'Der DATEV-Export geht mit Saldwell Pro.';

@@ -4,6 +4,7 @@
 import { ApiFehler } from './api.js';
 import { planHinweis, fehlerText } from './angebote-felder.js';
 import { ikon } from './ikonen.js';
+import { frage, zeigeToast } from './zustaende.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -206,55 +207,19 @@ export function oeffneDialog(dialog) {
   }
 }
 
-/** Kurze Rückfrage. Liefert true bei Bestätigung. */
-export function frage({ titel, text, ja, gefahr = false }) {
-  return new Promise((fertig) => {
-    let d = $('an-frage');
-    if (!d) {
-      d = el('dialog', { klasse: 'an-dialog an-dialog--klein', id: 'an-frage', 'aria-labelledby': 'an-frage-titel', 'aria-describedby': 'an-frage-text' });
-      document.body.append(d);
-    }
-    const nein = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit', text: 'Abbrechen' });
-    const okKnopf = el('button', { type: 'button', klasse: `k-knopf${gefahr ? ' k-knopf--gefahr' : ''}`, text: ja });
-    d.replaceChildren(
-      el('h2', { klasse: 'an-dialog-titel', id: 'an-frage-titel', text: titel }),
-      el('p', { klasse: 'k-text', id: 'an-frage-text', text }),
-      el('div', { klasse: 'an-dialog-knoepfe' }, [nein, okKnopf]),
-    );
-    let ergebnis = false;
-    nein.addEventListener('click', () => d.close());
-    okKnopf.addEventListener('click', () => { ergebnis = true; d.close(); });
-    d.addEventListener('close', () => fertig(ergebnis), { once: true });
-    oeffneDialog(d);
-    nein.focus();
-  });
-}
+/** Kurze Rückfrage (zentral in zustaende.js). Liefert true bei Bestätigung. */
+export { frage };
 
-// ---------- Kurze Meldung unten ----------
-let meldungTimer;
-/** Kurze Meldung (role=status) mit optionalem Link. */
-export function meldung(text, link = null, dauer = 5000) {
-  let m = $('an-meldung');
-  if (!m) {
-    m = el('div', { klasse: 'an-meldung', id: 'an-meldung', role: 'status', 'aria-live': 'polite' });
-    document.body.append(m);
-  }
-  // Ohne Link nur der Text: replaceChildren(…, null) hängt sonst den Text „null“ an
-  const teile = [el('span', { text })];
-  if (link) teile.push(el('a', { href: link.href, target: link.neu ? '_blank' : null, rel: link.neu ? 'noopener' : null, text: link.text }));
-  m.replaceChildren(...teile);
-  m.classList.remove('ist-sichtbar');
-  void m.offsetWidth; // Animation neu starten
-  m.classList.add('ist-sichtbar');
-  clearTimeout(meldungTimer);
-  meldungTimer = setTimeout(() => m.classList.remove('ist-sichtbar'), dauer);
+/** Kurze Meldung als Toast (zustaende.js) mit optionalem Link. */
+export function meldung(text, link = null, dauer = 5000, art = 'erfolg') {
+  zeigeToast(text, { link, dauer, art });
 }
 
 /** Fehler als Meldung; bei 402 ruhig mit Link auf die Preise. */
 export function zeigeFehlerMeldung(err, standard) {
   const plan = planHinweis(err);
-  if (plan) meldung(plan.text, { href: plan.url, text: `${plan.plan} ansehen`, neu: true }, 9000);
-  else meldung(fehlerText(err, standard), null, 7000);
+  if (plan) meldung(plan.text, { href: plan.url, text: `${plan.plan} ansehen`, neu: true }, 9000, 'hinweis');
+  else meldung(fehlerText(err, standard), null, 7000, 'fehler');
 }
 
 /** Ruhiger Hinweis-Block bei 402 (für leere Seiten). */

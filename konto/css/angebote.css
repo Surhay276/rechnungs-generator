@@ -173,22 +173,6 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
 .an-platzhalter { display: flex; align-items: flex-start; gap: 6px; }
 .an-platzhalter .an-info { margin: 0; vertical-align: 0; }
 
-/* ---------- Kurze Meldung ---------- */
-.an-meldung {
-  position: fixed; z-index: 60; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: calc(100vw - 24px);
-  padding: 10px 16px; border-radius: var(--radius-lg); background: #101828; color: #fff; box-shadow: var(--shadow-lg);
-  font-size: 14px; font-weight: 500; translate: -50% 16px; opacity: 0; pointer-events: none;
-  transition: translate .22s var(--ease), opacity .22s var(--ease);
-}
-.an-meldung.ist-sichtbar { translate: -50% 0; opacity: 1; pointer-events: auto; }
-.an-meldung a { color: #5FE9D0; font-weight: 600; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .an-meldung { background: #F4F4F5; color: #101828; }
-  :root:not([data-theme="light"]) .an-meldung a { color: var(--teal-700); }
-}
-:root[data-theme="dark"] .an-meldung { background: #F4F4F5; color: #101828; }
-:root[data-theme="dark"] .an-meldung a { color: var(--teal-700); }
 
 /* ---------- Kleine Bildschirme ---------- */
 @media (max-width: 640px) {

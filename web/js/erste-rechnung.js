@@ -9,7 +9,7 @@
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur in initErfolgsKarte.
  */
-import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=54';
+import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=56';
 
 export const ERSTER_EXPORT_TEXT = 'Deine erste Rechnung ist fertig.';
 

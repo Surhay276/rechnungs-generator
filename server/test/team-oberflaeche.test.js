@@ -89,7 +89,8 @@ test('alle IDs aus team.js und einladung.js gibt es im HTML', () => {
 test('team.html: Dialoge nativ, Rollen als Auswahlkarten mit einem Satz, Meldung mit aria-live, Plan-Link', () => {
   const H = html('team.html');
   for (const id of ['dlg-einladen', 'dlg-rolle', 'dlg-frage']) assert.match(H, new RegExp(`<dialog\\b[^>]*id="${id}"`));
-  assert.match(H, /id="meldung" role="status" aria-live="polite"/);
+  // Kurze Meldungen als Toast aus zustaende.js (aria-live-Bereich)
+  assert.match(lies(join(KONTO, "js", "team.js")), /zeigeToast/);
   assert.match(H, /type="email"[^>]*required/);
   assert.match(H, /href="\/konto\/abo\.html\?plan=pro" target="_blank" rel="noopener">Pro ansehen/);
   // Vereinfacht: Rollen im Dialog als Karten mit kurzem Satz statt i-Knöpfen; Text gleich wie in der Logik
