@@ -32,6 +32,7 @@ python3 -m http.server 5180
 ## Regeln
 - Keine Inline-Skripte oder Inline-Styles (CSP), keine externen Ressourcen, kein Tracking.
 - Nach Änderungen an CSS/JS den Parameter `?v=` in den HTML-Dateien erhöhen (Cache).
+- Symbole nur aus Lucide (lucide-static 1.88, ISC), Formen in `tools/icons.py`. Strich als Attribut am `svg` nach Anzeigegröße: bis 16 px 2, 17 bis 22 px 1.75, ab 23 px 1.5. Haken in Listen per CSS-Maske (`--i-check` in `css/site.css`).
 - Texte: Du-Form, kurz, keine Gedankenstriche, nur wahre Aussagen (keine Fake-Knappheit).
 
 ## URL-Struktur (Stand 04.12.2026)

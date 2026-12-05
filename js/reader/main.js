@@ -3,7 +3,7 @@ import { analyze } from './analyze.js?v=2';
 import { parseXmlBrowser } from './xml.js?v=1';
 import { MAX_BYTES } from './detect.js?v=1';
 import { pageLang, ui, fill } from './i18n.js?v=3';
-import { Renderer, h, safeFileName } from './render.js?v=3';
+import { Renderer, h, safeFileName } from './render.js?v=4';
 import { reportText, reportObject } from './report.js?v=3';
 import { MAX_HISTORY, toEntry, loadHistory, saveHistory } from './history.js?v=1';
 

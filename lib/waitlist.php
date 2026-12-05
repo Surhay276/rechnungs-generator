@@ -631,8 +631,9 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   $t = WL_ACTION_TEXT[$lang];
   [$title, $h1, $text, $button] = $t[$kind];
   $home = WL_HOME[$lang];
-  $icon = $kind === 'confirm' ? '<path d="m6 12.5 4 4 8-9"/>' : '<path d="M3.5 6.5h17v11h-17z"/><path d="m4 7 8 6 8-6"/>';
-  $arrow = '<svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg>';
+  // Symbole: Lucide circle-check und log-out (lucide-static 1.88, ISC, siehe tools/icons.py)
+  $icon = $kind === 'confirm' ? '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>' : '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>';
+  $arrow = '<svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
   return '<!doctype html>
 <html lang="' . wl_e($lang) . '">
 <head>
@@ -643,8 +644,8 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=33">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
+  <link rel="stylesheet" href="/css/site.css?v=34">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=9">
   <script src="/js/theme.js?v=11"></script>
 </head>
 <body>
@@ -659,7 +660,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <main id="main">
     <section class="wl-done" aria-labelledby="wl-h1">
       <div class="wrap wl-done-inner wl-done-' . wl_e($kind) . '">
-        <span class="wl-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28">' . $icon . '</svg></span>
+        <span class="wl-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" stroke-width="1.5">' . $icon . '</svg></span>
         <h1 id="wl-h1" class="wl-title">' . wl_e($h1) . '</h1>
         <p class="lead">' . wl_e($text) . '</p>
         <form class="wl-actions" action="/warteliste.php" method="post">

@@ -107,14 +107,11 @@ if (total && !reduceMotion) {
   }, 1080);
 }
 
-// Einblenden beim Scrollen, Häkchen nacheinander setzen
-const checklist = document.querySelector('[data-checklist]');
-const tickAll = () => checklist?.querySelectorAll('li').forEach((li, i) => setTimeout(() => li.classList.add('done'), reduceMotion ? 0 : 160 * i));
+// Einblenden beim Scrollen
 const targets = document.querySelectorAll('.reveal, [data-ruler]');
 const show = (el) => {
   if (el.classList.contains('in')) return;
   el.classList.add('in');
-  if (checklist && el.contains(checklist)) tickAll();
 };
 if ('IntersectionObserver' in window && !reduceMotion) {
   const io = new IntersectionObserver((entries) => {
@@ -220,9 +217,14 @@ if (form) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', 'M12 19V5M5 12l7-7 7 7');
-  svg.appendChild(path); btn.appendChild(svg);
+  svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('stroke-width', '1.75');
+  // Lucide arrow-up (lucide-static 1.88, ISC, siehe tools/icons.py)
+  for (const d of ['m5 12 7-7 7 7', 'M12 19V5']) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+  btn.appendChild(svg);
   document.body.appendChild(btn);
   const sync = () => {
     const on = window.scrollY > window.innerHeight * 2;

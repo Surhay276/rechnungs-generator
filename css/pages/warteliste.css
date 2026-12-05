@@ -26,7 +26,6 @@
 .wl-perks { display: grid; gap: .45rem; padding-top: .25rem; }
 .wl-perks li { display: flex; align-items: flex-start; gap: .55rem; color: var(--ink); font-weight: 500; }
 .wl-perks svg { flex: none; margin-top: .3em; color: var(--accent); }
-.wl-perks svg path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .wl-counter { display: grid; gap: .5rem; }
 .wl-counter[hidden] { display: none; }
 .wl-counter progress { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border: 0; border-radius: 999px; overflow: hidden; background: var(--line); color: var(--accent); }
@@ -70,7 +69,6 @@
 .wl-done-inner { max-width: 44rem; display: grid; justify-items: start; gap: 1rem; }
 .wl-done-inner .wl-title { margin-bottom: .25rem; }
 .wl-done-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); margin-bottom: .5rem; }
-.wl-done-icon svg path, .wl-done-icon svg circle { stroke-width: 2; }
 .wl-done-error .wl-done-icon { background: var(--status-error-soft); color: var(--status-error); }
 .wl-rank { padding: 1rem 1.25rem; border-left: 3px solid var(--accent); border-radius: var(--radius-s); background: var(--accent-soft); color: var(--ink); font-weight: 600; max-width: 38rem; }
 .wl-rank[hidden], .wl-server[hidden] { display: none; }
