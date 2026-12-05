@@ -9,6 +9,11 @@
 //   ich()          Promise mit der Antwort von GET /api/konto/ich (nur ein Aufruf pro Seite, danach aus dem Zwischenspeicher)
 //   backupSlot()   liefert <div id="nav-backup" hidden> (Seitenleiste am Desktop, oben im Blatt „Mehr“ auf dem Handy)
 //   abmelden()     meldet ab und springt zur Anmeldung
+//   vorladen(href) lädt eine Konto-Seite mit Stilen und Modulen vor (Hover, Antippen, Fokus und Leerlauf rufen es selbst auf)
+//
+// Ereignis für das Daten-Vorladen: beim ersten Vorladen einer Seite meldet navigation.js auf window
+//   'saldwell:vorladen' mit detail { bereich, href, grund }   (grund: 'absicht' oder 'leerlauf')
+// bereich ist die id aus NAV_BEREICHE (z. B. 'rechnungen') oder null, href der Pfad ohne Anker.
 import { api } from './api.js';
 import { ikon } from './ikonen.js';
 
@@ -53,6 +58,8 @@ const ALLE = [...BEREICHE, ...ABLAGE, ...KONTO];
 // Tabs unten auf dem Handy; der Rest steckt im Blatt „Mehr“ (Angebote dort zuerst)
 const TABS = ['uebersicht', 'rechnungen', 'kunden'];
 const TABS_STB = ['uebersicht', 'rechnungen', 'archiv'];
+// Nach dem Laden im Leerlauf vorladen: die Bereiche, zwischen denen man am häufigsten wechselt
+const HAUPT = ['uebersicht', 'rechnungen', 'kunden'];
 
 export const NAV_BEREICHE = [...ALLE, BACKUP].map(({ id, text, href, stb }) => ({ id, text, href, stb }));
 
@@ -465,6 +472,15 @@ export function baueNavigation() {
   platziereSlot();
   matchMedia(BREIT).addEventListener('change', platziereSlot);
 
+  verdrahteVorladen();
+  // Aus dem Back-Forward-Cache zurück: Blatt und runden Knopf in Ruhe zeigen (die Seite steht wie verlassen da)
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    if (blatt.open) { blatt.classList.remove('schliesst'); zugZuruecksetzen(blatt); blatt.close(); }
+    fab.classList.remove('ist-weg');
+  });
+  try { performance.mark('k-nav-fertig'); } catch { /* ohne Messpunkt */ }
+
   rolleAnwenden(document.documentElement.dataset.rolle ?? null);
   document.addEventListener('konto:firma', (e) => rolleAnwenden(e.detail?.rolle ?? document.documentElement.dataset.rolle ?? null));
 
@@ -482,6 +498,130 @@ export function baueNavigation() {
     api('GET', '/api/nutzung').then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
   }
   return teile;
+}
+
+// ---------- Vorladen ----------
+// Wechsel zwischen den Bereichen sollen sich sofort anfühlen. Sobald klar ist, wohin es geht (Maus ruht
+// 65 ms auf einem Link, Finger oder Maustaste drückt, Tastaturfokus), holt vorladen() die Zielseite samt
+// Stilen und Modulen in den HTTP-Cache: die Module werden gelesen, um ihre Importe zu finden, so muss der
+// Browser die Kette der Module beim Klick nicht erst Stufe für Stufe über das Netz aufdecken.
+// Nach dem Laden kommen im Leerlauf die Hauptbereiche dazu, nur nicht bei „Daten sparen“ oder 2G.
+// Jede Adresse nur einmal je Seite.
+// Warum fetch und kein <link rel="prefetch">: Konto-HTML kommt mit „Cache-Control: no-cache“, Chrome
+// prüft die vorgeladene Seite beim Klick trotzdem neu (gemessen), Safari kennt rel=prefetch nicht. Ein Abruf
+// per fetch füllt den Cache in allen Browsern gleich (mit ?v= versionierte Dateien dann ganz ohne Netz).
+// Speculation Rules (Prerender) gingen nur inline oder per HTTP-Kopf: die CSP (script-src 'self') verbietet
+// Inline-Regeln (geprüft), daher hier ohne.
+const VORLADE_VERZUG = 65; // ms Hover, bevor vorgeladen wird (kurzes Überstreichen lädt nichts)
+const TEILE_GRENZE = 40; // höchstens so viele Stile und Module je Zielseite
+const vorgeladen = new Set();
+const bekannteTeile = new Set();
+
+function sparsam() {
+  const c = navigator.connection;
+  return Boolean(c && (c.saveData || /2g$/.test(c.effectiveType ?? '')));
+}
+
+/** Pfad (mit Suche, ohne Anker) einer Konto-Seite oder der App-Startseite; null für alles andere. */
+function vorladeZiel(href) {
+  let url;
+  try { url = new URL(href, location.href); } catch { return null; }
+  if (url.origin !== location.origin) return null;
+  const istKonto = url.pathname === '/konto/' || (url.pathname.startsWith('/konto/') && url.pathname.endsWith('.html'));
+  if (!istKonto && url.pathname !== '/') return null;
+  if (url.pathname === location.pathname && url.search === location.search) return null; // schon hier
+  return url.pathname + url.search;
+}
+
+// Leise im Hintergrund holen; Fehler sind egal (dann lädt der Klick wie immer)
+const hole = (url) => fetch(url, { credentials: 'same-origin', priority: 'low' }).catch(() => null);
+
+/**
+ * Lädt eine Seite vor (einmal je Adresse) und meldet 'saldwell:vorladen' für das Daten-Vorladen.
+ * @param {string} href  Ziel, z. B. '/konto/rechnungen.html'
+ * @param {{ grund?: 'absicht' | 'leerlauf' }} [optionen]
+ * @returns {boolean} true, wenn jetzt vorgeladen wird
+ */
+export function vorladen(href, { grund = 'absicht' } = {}) {
+  const ziel = vorladeZiel(href);
+  if (!ziel || vorgeladen.has(ziel)) return false;
+  vorgeladen.add(ziel);
+  const bereich = aktiverBereich(new URL(ziel, location.href).pathname);
+  dispatchEvent(new CustomEvent('saldwell:vorladen', { detail: { bereich, href: ziel, grund } }));
+  if (sparsam()) return true;
+  // Die App unter / ist groß und hat ihren eigenen Cache: dort nur die Seite selbst
+  if (ziel.startsWith('/konto/')) vorladenTeile(ziel).catch(() => { /* nur ein Vorteil */ });
+  else hole(ziel);
+  return true;
+}
+
+// Was diese Seite schon geladen hat, liegt im Cache und braucht kein Vorladen
+function merkeGeladenes() {
+  if (bekannteTeile.size) return;
+  for (const e of performance.getEntriesByType?.('resource') ?? []) bekannteTeile.add(e.name);
+  for (const e of document.querySelectorAll('script[src], link[href]')) bekannteTeile.add(e.src || e.href);
+}
+
+const IMPORT = /(?:\bfrom|\bimport)\s*['"](\.{1,2}\/[^'"]+)['"]/g;
+
+async function vorladenTeile(seite) {
+  merkeGeladenes();
+  const antwort = await hole(seite);
+  if (!antwort?.ok || !(antwort.headers.get('content-type') ?? '').includes('text/html')) return;
+  const doc = new DOMParser().parseFromString(await antwort.text(), 'text/html');
+  const basis = new URL(seite, location.href);
+  let offen = [...doc.querySelectorAll('script[src], link[rel="stylesheet"][href], link[rel="modulepreload"][href]')]
+    .map((e) => new URL(e.getAttribute('src') ?? e.getAttribute('href'), basis));
+  let anzahl = 0;
+  while (offen.length && anzahl < TEILE_GRENZE) {
+    const runde = [...new Map(offen.map((u) => [u.href, u])).values()]
+      .filter((u) => u.origin === location.origin && !bekannteTeile.has(u.href)).slice(0, TEILE_GRENZE - anzahl);
+    for (const u of runde) bekannteTeile.add(u.href);
+    anzahl += runde.length;
+    const funde = await Promise.all(runde.map(async (u) => {
+      const r = await hole(u.href);
+      if (!r?.ok) return [];
+      // Ganz lesen, sonst landet die Datei nicht sicher im Cache. Module nach Importen durchsuchen.
+      const text = await r.text().catch(() => '');
+      return u.pathname.endsWith('.js') ? [...text.matchAll(IMPORT)].map((m) => new URL(m[1], u)) : [];
+    }));
+    offen = funde.flat();
+  }
+}
+
+function verdrahteVorladen() {
+  let zeit = null;
+  let wartet = null; // Link, für den der Hover-Zeitgeber läuft
+  const linkAus = (ziel) => (ziel instanceof Element ? ziel.closest('a[href]') : null);
+  const passt = (a) => a && !a.hasAttribute('download') && (!a.target || a.target === '_self');
+  const sofort = (e) => { const a = linkAus(e.target); if (passt(a)) vorladen(a.href); };
+  // Maus: erst nach kurzem Verweilen; Finger, Stift und Tastatur: sofort
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const a = linkAus(e.target);
+    if (!passt(a) || a === wartet) return;
+    clearTimeout(zeit);
+    wartet = a;
+    zeit = setTimeout(() => { wartet = null; vorladen(a.href); }, VORLADE_VERZUG);
+  }, { passive: true });
+  document.addEventListener('pointerout', (e) => {
+    const a = linkAus(e.target);
+    if (a && a === wartet && !(e.relatedTarget instanceof Node && a.contains(e.relatedTarget))) { clearTimeout(zeit); wartet = null; }
+  }, { passive: true });
+  document.addEventListener('pointerdown', sofort, { passive: true });
+  document.addEventListener('touchstart', sofort, { passive: true });
+  document.addEventListener('focusin', sofort);
+
+  // Leerlauf nach dem Laden: Hauptbereiche (für Steuerberater ohne Kunden-Schreibrechte trotzdem lesbar)
+  const leerlauf = () => {
+    if (sparsam() || document.visibilityState !== 'visible') return;
+    for (const id of HAUPT) {
+      const b = ALLE.find((x) => x.id === id);
+      if (b) vorladen(b.href, { grund: 'leerlauf' });
+    }
+  };
+  const spaeter = () => (window.requestIdleCallback ? requestIdleCallback(leerlauf, { timeout: 4000 }) : setTimeout(leerlauf, 1500));
+  if (document.readyState === 'complete') spaeter(); else addEventListener('load', spaeter, { once: true });
 }
 
 /** Platz für die Sicherungs-Anzeige (zeigeBackupMini füllt ihn, entfernt hidden). */
