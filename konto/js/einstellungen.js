@@ -9,7 +9,7 @@ import {
 } from './kontodaten-logik.js';
 import { zurAnmeldung as geheZurAnmeldung, raeumeLokalAuf } from './anmelde-weg.js';
 import {
-  PFADE, pruefeLoeschEingaben, pruefeLoeschCode, loeschUnterText, fehlerText, erfolgText,
+  PFADE, pruefeLoeschEingaben, pruefeLoeschCode, loeschUnterText, fehlerText, erfolgText, avvText,
 } from './einstellungen-logik.js';
 import { einblenden, einblendenFolge, bestaetige } from './bewegung.js';
 import { registriere, aktualisiere as aktualisiereLeiste } from './einstellungen-sammeln.js';
@@ -250,10 +250,42 @@ async function start() {
   einblendenFolge($('bereiche'));
   richteUmzugEin();
 
+  ladeAvv();
   await ladePlan();
 }
 
 start();
+
+// ---------- Auftragsverarbeitung (AVV) ----------
+// Nur Inhaber; Altkonten ohne avv_akzeptiert schließen ihn hier per Knopf ab.
+function zeigeAvv(d) {
+  $('avv-zeile').hidden = !d?.inhaber;
+  $('avv-stand').textContent = avvText(d?.avv);
+  $('avv-knopf').hidden = Boolean(d?.avv);
+}
+
+async function ladeAvv() {
+  try {
+    zeigeAvv(await api('GET', PFADE.avv));
+  } catch {
+    $('avv-zeile').hidden = true; // Nebensache: Seite bleibt nutzbar
+  }
+}
+
+$('avv-knopf').addEventListener('click', async () => {
+  const knopf = $('avv-knopf');
+  $('avv-status').textContent = '';
+  beschaeftigt(knopf, true);
+  try {
+    zeigeAvv(await api('POST', PFADE.avv));
+    bestaetige($('avv-status'), 'Gespeichert', { dauer: 3200 });
+  } catch (err) {
+    if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
+    $('avv-status').textContent = fehlerText(err);
+  } finally {
+    beschaeftigt(knopf, false);
+  }
+});
 
 // Plan fürs Löschen laden; bei Fehler „Nochmal versuchen“ statt Neuladen der Seite
 async function ladePlan() {

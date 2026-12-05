@@ -28,7 +28,8 @@ const LADER = {
   tr: () => import('./sprache-tr.js'),
 };
 
-const ATTRIBUTE = ['placeholder', 'aria-label', 'title', 'alt', 'value', 'data-tip'];
+// href nur bei Links und nur als fester Eintrag (z. B. AVV auf die englische bzw. türkische Seite)
+const ATTRIBUTE = ['placeholder', 'aria-label', 'title', 'alt', 'value', 'data-tip', 'href'];
 const KNOPF_TYPEN = new Set(['button', 'submit', 'reset']);
 const UEBERSPRINGEN = 'script, style, svg, textarea, noscript, [data-no-i18n], [translate="no"], [contenteditable]';
 
@@ -91,6 +92,7 @@ function tueElement(el) {
   if (fremd(el)) return;
   for (const a of ATTRIBUTE) {
     if (a === 'value' && !(el.tagName === 'BUTTON' || (el.tagName === 'INPUT' && KNOPF_TYPEN.has(el.type)))) continue;
+    if (a === 'href' && el.tagName !== 'A') continue;
     const wert = el.getAttribute(a);
     let karte = attrOriginal.get(el);
     let eintrag = karte?.get(a);
@@ -100,7 +102,9 @@ function tueElement(el) {
       if (!karte) { karte = new Map(); attrOriginal.set(el, karte); }
       karte.set(a, eintrag);
     }
-    const ziel = woerterbuch ? (uebersetze(eintrag.orig, woerterbuch) ?? eintrag.orig) : eintrag.orig;
+    const ziel = !woerterbuch ? eintrag.orig
+      : a === 'href' ? (Object.hasOwn(woerterbuch.woerter, eintrag.orig) ? woerterbuch.woerter[eintrag.orig] : eintrag.orig)
+        : (uebersetze(eintrag.orig, woerterbuch) ?? eintrag.orig);
     if (ziel !== wert) { el.setAttribute(a, ziel); eintrag.gesetzt = ziel; }
   }
 }

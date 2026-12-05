@@ -154,6 +154,26 @@ Lesemodus). TP24 „eigene Abo-Rechnungen bestehen KoSIT“.
   byte-gleich bleibt).
 - Migration `012_abo_bestand.sql`: von Hand gesetzte Tarife werden einmalig `users.plan_manual`.
 
+### Verbraucherrecht im Abo (Phase I, TP25)
+
+- **Vertragsbestätigung (§ 312f BGB):** nach `checkout.session.completed` (Überweisung: `customer.subscription.created`
+  mit `send_invoice`) einmal je Abo eine Mail an die Person (`bestellBestaetigungMail` in `vorlagen.js`, DE/EN/TR nach
+  `users.locale`): Tarif, Preis inkl. USt., Zahlweise, Beginn, Laufzeit und Verlängerung, Kündigungs- und Widerrufslink,
+  Verbraucher oder Unternehmer. Verbraucher bekommen die Widerrufsbelehrung mit Muster-Formular im Mailtext
+  (`rechtstexte/widerrufsbelehrung.js`, Wortlaut der Website), alle die AGB als Anhang
+  (`rechtstexte/nutzungsbedingungen.txt`, Fassung `AGB_FASSUNG`). Einmal je Abo über `audit_log`
+  (`action = 'abo.bestaetigung'`, `entity_id` = Stripe-Abo-ID), Eintrag erst nach dem Versand. Ändern sich AGB oder
+  Belehrung auf der Website, beide Dateien und `AGB_FASSUNG` nachziehen.
+- **Kündigung mit Monatsfrist (§ 309 Nr. 9 BGB, `kuendigung.js`):** Jahresabo, als Verbraucher bestellt
+  (`business` nicht 1), schon verlängert (laufende Periode beginnt ≥ 300 Tage nach `start_date`): Ende = Erklärung
+  + 1 Kalendermonat, bei Stripe `cancel_at` mit `proration_behavior=none`, danach Refund auf die letzte bezahlte Rechnung
+  über `amount_paid × Resttage / Periode`, ganzzahlig und zugunsten der Kundin aufgerundet. Die Stornorechnung entsteht wie
+  jede Erstattung über `charge.refunded`. Beide Wege: Knopf (`vertrag.js`, outcome `gekuendigt_monatsfrist`,
+  Eingangsbestätigung nennt Ende und Betrag) und Kundenportal (Webhook `customer.subscription.updated`, eigene Mail).
+  `subscriptions.current_period_end` hält dann das tatsächliche Ende (`cancel_at`). Schlägt der Refund fehl, bleibt das
+  Ende stehen und die Erstattung geht von Hand (Log, Kopie an kontakt@). Unternehmer, Monatsabos und Jahresabos im
+  ersten Jahr: unverändert zum Laufzeitende.
+
 ### D Abo-Rechnungen (`server/abo/rechnung.js`)
 
 - `aboRechnungErstellen(db, { userId, stripeInvoice, jetzt }) → { id, nummer }`: idempotent über

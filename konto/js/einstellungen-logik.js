@@ -7,6 +7,7 @@ export const PFADE = Object.freeze({
   plan: '/api/konto/loeschen',
   loeschen: '/api/konto/loeschen',
   loeschCode: '/api/konto/loeschen/code',
+  avv: '/api/konto/avv',
   archiv: '/konto/archiv.html',
   team: '/konto/team.html',
 });
@@ -70,6 +71,14 @@ export function loeschUnterText(plan) {
   return archiv
     ? 'Alle deine Firmen werden mitgelöscht. Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt.'
     : 'Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.';
+}
+
+/** Stand des AVV unter „Auftragsverarbeitung“ (avv aus GET /api/konto/avv). Datum in deutscher Zeit. */
+export function avvText(avv) {
+  const t = Date.parse(avv?.zeitpunkt ?? '');
+  if (Number.isNaN(t)) return 'Noch nicht abgeschlossen.';
+  const datum = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' }).format(t);
+  return `Abgeschlossen am ${datum} (Fassung ${avv.version})`;
 }
 
 /** Text zu einem Fehler der API. */

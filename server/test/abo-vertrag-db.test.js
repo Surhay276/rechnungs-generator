@@ -89,17 +89,17 @@ async function neueApp({ envExtra = {}, routen = {}, drossel = { vertragIp: { li
   return ctx;
 }
 
-async function personMitAbo(ctx, { status = 'active', business = 0, startVorTagen = 2, locale = 'de' } = {}) {
+async function personMitAbo(ctx, { status = 'active', business = 0, startVorTagen = 2, locale = 'de', intervall = 'monat', sub: subExtra = {} } = {}) {
   const userId = ulid();
   nutzer.push(userId);
   const email = `vertrag-${userId.toLowerCase()}@example.test`;
   emails.push(email);
   await pool.query('INSERT INTO users (id, email, email_verified_at, password_hash, locale) VALUES (?, ?, ?, ?, ?)',
     [userId, email, new Date(), 'x', locale]);
-  const sub = stripeAbo({ status, startDate: Math.floor(Date.now() / 1000) - startVorTagen * 86400, ende: 1_800_000_000 });
+  const sub = stripeAbo({ status, startDate: Math.floor(Date.now() / 1000) - startVorTagen * 86400, ende: 1_800_000_000, ...subExtra });
   ctx.abos.set(sub.id, sub);
   await pool.query(`INSERT INTO subscriptions (user_id, stripe_customer_id, stripe_subscription_id, plan, intervall, status, business)
-    VALUES (?, ?, ?, 'plus', 'monat', ?, ?)`, [userId, sub.customer, sub.id, status, business]);
+    VALUES (?, ?, ?, 'plus', ?, ?, ?)`, [userId, sub.customer, sub.id, intervall, status, business]);
   return { userId, email, sub };
 }
 
@@ -257,4 +257,58 @@ dbTest('Mit Sitzung als Steuerberater: Knopf funktioniert trotzdem (Sitzung zäh
   const r = await ctx.senden('widerruf', { name: 'Berater', email }, { cookie: `${cookieName(false)}=${token}` });
   assert.equal(r.statusCode, 200, r.body);
   await ctx.abwarten();
+});
+
+// ---------- § 309 Nr. 9 BGB: verlängertes Jahresabo eines Verbrauchers (Phase I, TP25) ----------
+
+const JAHR_ROUTEN = {
+  'POST /v1/subscriptions/:id': (a) => ({ id: a.pfad.split('/').pop(), cancel_at: Number(a.params.cancel_at), cancel_at_period_end: a.params.cancel_at_period_end === 'true' }),
+  'GET /v1/invoices': () => ({ data: [{ id: 'in_jahr', amount_paid: 3599 }] }),
+  'GET /v1/invoice_payments': () => ({ data: [{ id: 'inpay_1', status: 'paid', payment: { type: 'payment_intent', payment_intent: 'pi_jahr' } }] }),
+  'POST /v1/refunds': (a) => ({ id: 're_309', amount: Number(a.params.amount) }),
+};
+/** Abo seit gut einem Jahr, laufende Jahresperiode seit 60 Tagen. */
+function verlaengertSub() {
+  const beginn = Math.floor(Date.now() / 1000) - 60 * 86400;
+  return { key: 'saldwell_plus_jahr_gruender', startDate: beginn - 365 * 86400, beginn, ende: beginn + 365 * 86400 };
+}
+
+dbTest('Kündigung (ordentlich), verlängertes Jahresabo als Verbraucher: Ende in einem Monat, Erstattung, Mail mit Datum', async () => {
+  const ctx = await neueApp({ routen: JAHR_ROUTEN });
+  const p = await personMitAbo(ctx, { intervall: 'jahr', sub: verlaengertSub() });
+  const r = await ctx.senden('kuendigung', { art: 'ordentlich', name: 'Ada', email: p.email, zeitpunkt: 'naechstmoeglich' });
+  assert.equal(r.statusCode, 200);
+  const eingegangen = new Date(r.json().eingegangenAm);
+  await ctx.abwarten();
+  const post = ctx.stripe.aufrufe.find((a) => a.method === 'POST' && a.pfad === `/v1/subscriptions/${p.sub.id}`);
+  const ende = new Date(eingegangen);
+  ende.setUTCMonth(ende.getUTCMonth() + 1);
+  if (ende.getUTCDate() !== eingegangen.getUTCDate()) ende.setUTCDate(0); // Monatsende gekürzt
+  assert.equal(Number(post.params.cancel_at), Math.floor(ende.getTime() / 1000));
+  assert.equal(post.params.cancel_at_period_end, undefined);
+  const refund = ctx.stripe.aufrufe.find((a) => a.pfad === '/v1/refunds');
+  const betrag = Number(refund.params.amount);
+  assert.ok(betrag > 2500 && betrag < 3000, String(betrag));
+  const [[z]] = await pool.query('SELECT cancel_at_period_end, current_period_end FROM subscriptions WHERE user_id = ?', [p.userId]);
+  assert.equal(z.cancel_at_period_end, 1);
+  assert.equal(Math.floor(new Date(z.current_period_end).getTime() / 1000), Math.floor(ende.getTime() / 1000));
+  assert.equal((await notiz(p.email)).outcome, 'gekuendigt_monatsfrist');
+  const [kunde, kopie] = ctx.mailer.outbox;
+  const tag = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' }).format(ende);
+  assert.ok(kunde.text.includes(`Dein Abo endet zum ${tag}`), kunde.text);
+  assert.ok(kunde.text.includes(`${Math.floor(betrag / 100)},${String(betrag % 100).padStart(2, '0')} €`));
+  assert.match(kopie.text, /§ 309 Nr\. 9 BGB/);
+  assert.match(kopie.text, new RegExp(`Anteilig erstattet: ${betrag} Cent`));
+});
+
+dbTest('Kündigung (ordentlich), verlängertes Jahresabo als Unternehmer: unverändert zum Laufzeitende', async () => {
+  const ctx = await neueApp({ routen: JAHR_ROUTEN });
+  const p = await personMitAbo(ctx, { intervall: 'jahr', business: 1, sub: verlaengertSub() });
+  await ctx.senden('kuendigung', { art: 'ordentlich', name: 'Ada', email: p.email, zeitpunkt: 'naechstmoeglich' });
+  await ctx.abwarten();
+  const post = ctx.stripe.aufrufe.find((a) => a.method === 'POST' && a.pfad === `/v1/subscriptions/${p.sub.id}`);
+  assert.equal(post.params.cancel_at_period_end, 'true');
+  assert.equal(post.params.cancel_at, undefined);
+  assert.ok(!ctx.stripe.aufrufe.some((a) => a.pfad === '/v1/refunds'));
+  assert.equal((await notiz(p.email)).outcome, 'gekuendigt_zum_ende');
 });

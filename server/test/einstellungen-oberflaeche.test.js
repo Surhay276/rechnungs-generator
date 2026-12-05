@@ -425,3 +425,22 @@ test('Logik Kontodaten: Prüfung und Fehler am Feld', () => {
   assert.match(K.bestaetigenFehlerText({ code: 'email_taken' }), /anderes Konto/);
   assert.equal(K.bestaetigenFehlerText({ code: 'x' }), '');
 });
+
+test('Auftragsverarbeitung: Stand mit Datum und Fassung, Knopf nur ohne AVV, Links AVV und TOMs, AGB-Haken mit AVV', async () => {
+  assert.equal(L.avvText({ zeitpunkt: '2026-12-05T23:30:00.000Z', version: '2026-12-05' }), 'Abgeschlossen am 06.12.2026 (Fassung 2026-12-05)');
+  assert.equal(L.avvText(null), 'Noch nicht abgeschlossen.');
+  assert.equal(L.PFADE.avv, '/api/konto/avv');
+  assert.match(H, /<p class="e-unter" id="avv-stand">&nbsp;<\/p>/, 'Platzhalter hält die Höhe');
+  assert.match(H, /href="https:\/\/saldwell\.com\/avv\.html" target="_blank" rel="noopener">AVV</);
+  assert.match(H, /href="https:\/\/saldwell\.com\/toms\.html" target="_blank" rel="noopener">TOMs</);
+  assert.match(H, /id="avv-knopf" hidden>AVV abschließen</);
+  for (const seite of ['registrieren.html', 'einladung.html']) {
+    assert.match(readFileSync(join(KONTO, seite), 'utf8'),
+      /Ich akzeptiere die <a href="https:\/\/saldwell\.com\/nutzungsbedingungen\.html"[^>]*>AGB<\/a> mit <a href="https:\/\/saldwell\.com\/avv\.html"[^>]*>Auftragsverarbeitungsvertrag<\/a>\./);
+  }
+  // Link je Sprache über das Wörterbuch (sprache.js tauscht href bei festen Einträgen)
+  const en = await import('../../konto/js/sprache-en.js');
+  const tr = await import('../../konto/js/sprache-tr.js');
+  assert.equal(en.WOERTER['https://saldwell.com/avv.html'], 'https://saldwell.com/dpa/');
+  assert.equal(tr.WOERTER['https://saldwell.com/avv.html'], 'https://saldwell.com/tr/veri-isleme-sozlesmesi/');
+});

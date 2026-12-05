@@ -7,7 +7,9 @@
 // - Eingangsbestätigung mit Inhalt, Datum und Uhrzeit an die angegebene Adresse (dauerhafter Datenträger),
 //   Kopie an kontakt@saldwell.com.
 // - Passt die Adresse zu einem Konto mit laufendem Abo:
-//     ordentliche Kündigung  → bei Stripe cancel_at_period_end (Ende zum Laufzeitende)
+//     ordentliche Kündigung  → bei Stripe cancel_at_period_end (Ende zum Laufzeitende); verlängertes
+//                              Jahresabo eines Verbrauchers: Ende in einem Monat mit anteiliger
+//                              Erstattung (§ 309 Nr. 9 BGB, server/abo/kuendigung.js)
 //     außerordentliche       → keine Automatik, Prüfung von Hand
 //     Widerruf               → Abo sofort beenden, wenn Verbraucher und innerhalb der Widerrufsfrist
 //                              (14 Tage ab Abo-Beginn, plus ein Tag Puffer); sonst Prüfung von Hand.
@@ -21,6 +23,7 @@ import { erstelleDrossel } from '../auth/drossel.js';
 import { normalisiereEmail } from '../auth/index.js';
 import { stripeAnfrage, periodenEnde } from './stripe.js';
 import { LAUFEND } from './webhook.js';
+import { verbraucherKuendigen } from './kuendigung.js';
 import { KONTAKT_ADRESSE } from './konfig.js';
 import { vertragEingangMail, vertragKopieMail } from './vorlagen.js';
 
@@ -71,7 +74,7 @@ export async function vertragPlugin(app, opts = {}) {
   const drosselIp = erstelleDrossel(konf.vertragIp);
   const drosselMail = erstelleDrossel(konf.vertragMail);
   const ausstehend = opts.warteschlange ?? new Set();
-  const stripe = (methode, pfad, params) => stripeAnfrage(konfig, methode, pfad, params, { fetch: opts.fetch });
+  const stripe = (methode, pfad, params, extra = {}) => stripeAnfrage(konfig, methode, pfad, params, { fetch: opts.fetch, ...extra });
 
   if (!app.hasRequestDecorator('konto')) app.decorateRequest('konto', null);
   // Keine Sitzung für diese Routen (siehe oben). Läuft nach dem Sitzungs-Hook des Konto-Plugins.
@@ -115,10 +118,11 @@ export async function vertragPlugin(app, opts = {}) {
   async function verarbeiten(log, { id, kind, daten, eingegangenAm }) {
     let outcome = 'kein_konto';
     let ergebnis = { art: 'ohne', endetAm: null };
+    let hinweis = null;
     const [u] = await pool.query('SELECT id, locale FROM users WHERE email = ? AND deleted_at IS NULL', [daten.email]);
     const user = u[0] ?? null;
     if (user) {
-      const [s] = await pool.query('SELECT stripe_subscription_id, status, business FROM subscriptions WHERE user_id = ?', [user.id]);
+      const [s] = await pool.query('SELECT stripe_subscription_id, status, business, intervall FROM subscriptions WHERE user_id = ?', [user.id]);
       const abo = s[0] ?? null;
       const laufend = Boolean(abo?.stripe_subscription_id) && LAUFEND.includes(abo.status);
       outcome = 'kein_abo';
@@ -128,7 +132,18 @@ export async function vertragPlugin(app, opts = {}) {
       } else if (laufend) {
         const pfad = `/v1/subscriptions/${encodeURIComponent(abo.stripe_subscription_id)}`;
         try {
-          if (kind === 'kuendigung' && daten.art === 'ordentlich') {
+          const bestellung = { business: abo.business, intervall: abo.intervall };
+          const kurz = kind === 'kuendigung' && daten.art === 'ordentlich' && bestellung.intervall === 'jahr' && Number(abo.business) !== 1
+            ? await verbraucherKuendigen(stripe, await stripe('GET', pfad), eingegangenAm, bestellung, { log })
+            : null;
+          if (kurz) {
+            await pool.query('UPDATE subscriptions SET cancel_at_period_end = 1, current_period_end = ? WHERE user_id = ?', [kurz.endetAm, user.id]);
+            outcome = 'gekuendigt_monatsfrist';
+            ergebnis = { art: 'gekuendigt', endetAm: kurz.endetAm, erstattetCent: kurz.erstattungFehler ? null : kurz.erstattetCent };
+            hinweis = kurz.erstattungFehler
+              ? 'Anteilige Erstattung bei Stripe fehlgeschlagen. Bitte von Hand im Stripe-Dashboard erstatten.'
+              : `Anteilig erstattet: ${kurz.erstattetCent} Cent${kurz.refundId ? ` (${kurz.refundId})` : ''}.`;
+          } else if (kind === 'kuendigung' && daten.art === 'ordentlich') {
             const sub = await stripe('POST', pfad, { cancel_at_period_end: true });
             const ende = periodenEnde(sub);
             await pool.query('UPDATE subscriptions SET cancel_at_period_end = 1 WHERE user_id = ?', [user.id]);
@@ -171,7 +186,7 @@ export async function vertragPlugin(app, opts = {}) {
     await pool.query('UPDATE contract_notices SET confirmed_at = ? WHERE id = ?', [jetzt(), id]);
     await mailer.send({
       to: kontakt, replyTo: daten.email,
-      ...vertragKopieMail({ kind, daten, eingegangenAm, outcome, userId: user?.id ?? null, noticeId: id }),
+      ...vertragKopieMail({ kind, daten, eingegangenAm, outcome, userId: user?.id ?? null, noticeId: id, hinweis }),
     });
   }
 
