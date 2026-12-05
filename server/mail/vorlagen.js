@@ -36,19 +36,19 @@ const TEXTE = {
       subject: 'Bitte bestätige deine E-Mail-Adresse',
       vor: ['Hallo,', 'bitte bestätige deine E-Mail-Adresse:'],
       knopf: 'E-Mail-Adresse bestätigen',
-      nach: ['Der Link gilt 48 Stunden. Du hast dich nicht registriert? Dann ignoriere diese E-Mail.'],
+      nach: ['Der Link gilt 48 Stunden. Ohne Bestätigung löschen wir das Konto nach 7 Tagen. Du hast dich nicht registriert? Dann ignoriere diese E-Mail.'],
     },
     en: {
       subject: 'Please confirm your email address',
       vor: ['Hello,', 'please confirm your email address:'],
       knopf: 'Confirm email address',
-      nach: ['The link is valid for 48 hours. Did not sign up? Then ignore this email.'],
+      nach: ['The link is valid for 48 hours. Without confirmation, we delete the account after 7 days. Did not sign up? Then ignore this email.'],
     },
     tr: {
       subject: 'Lütfen e-posta adresini doğrula',
       vor: ['Merhaba,', 'lütfen e-posta adresini doğrula:'],
       knopf: 'E-posta adresini doğrula',
-      nach: ['Bağlantı 48 saat geçerlidir. Kaydolmadıysan bu e-postayı görmezden gel.'],
+      nach: ['Bağlantı 48 saat geçerlidir. Doğrulanmayan hesabı 7 gün sonra sileriz. Kaydolmadıysan bu e-postayı görmezden gel.'],
     },
   },
   reset: {
@@ -221,8 +221,12 @@ export function emailAendernMail(opts) {
   return vorlage('emailAendern', opts);
 }
 
-/** An die ALTE Adresse: Hinweis, dass die E-Mail geändert wurde (ohne Link, Antwort auf die Mail genügt). */
-export function emailGeaendertMail({ locale } = {}) {
+/**
+ * An die ALTE Adresse: Hinweis, dass die E-Mail geändert wurde. Mit link: Knopf „Das war ich nicht“
+ * (macht die Änderung rückgängig, 7 Tage gültig, server/auth/kontodaten.js). Ohne link: nur Hinweis.
+ */
+export function emailGeaendertMail({ locale, link = null } = {}) {
+  if (link !== null) return vorlage('emailGeaendertZurueck', { locale, link });
   const sprache = spracheVon(locale);
   const t = TEXTE.emailGeaendert[sprache];
   return { subject: t.subject, text: baueText(sprache, t, null), html: baueHtml(sprache, t, null) };
@@ -262,5 +266,76 @@ export function kontoLoeschenCodeMail({ locale, code } = {}) {
   const roh = LOESCH_CODE[sprache];
   const ein = (x) => x.replace('{code}', code);
   const t = { subject: ein(roh.subject), vor: roh.vor.map(ein), nach: roh.nach };
+  return { subject: t.subject, text: baueText(sprache, t, null), html: baueHtml(sprache, t, null) };
+}
+
+// BPMN-Lücken S19/S20 (Agent A): „Das war ich nicht“ nach der E-Mail-Änderung, Abschlussmail nach dem Löschen.
+Object.assign(TEXTE, {
+  emailGeaendertZurueck: {
+    de: {
+      subject: 'Deine E-Mail-Adresse wurde geändert',
+      vor: ['Hallo,', 'die E-Mail-Adresse deines Saldwell-Kontos wurde geändert. Ab jetzt meldest du dich mit der neuen Adresse an.',
+        'Warst du das nicht? Dann mach die Änderung hier rückgängig:'],
+      knopf: 'Das war ich nicht',
+      nach: ['Der Link gilt 7 Tage und nur einmal. Danach gilt wieder diese Adresse, alle Geräte werden abgemeldet und du legst ein neues Passwort fest.'],
+    },
+    en: {
+      subject: 'Your email address was changed',
+      vor: ['Hello,', 'the email address of your Saldwell account was changed. From now on, sign in with the new address.',
+        'Was this not you? Then undo the change here:'],
+      knopf: 'This was not me',
+      nach: ['The link is valid for 7 days and works once. Afterwards this address applies again, all devices are signed out and you set a new password.'],
+    },
+    tr: {
+      subject: 'E-posta adresin değiştirildi',
+      vor: ['Merhaba,', 'Saldwell hesabının e-posta adresi değiştirildi. Bundan sonra yeni adresle giriş yap.',
+        'Bu sen değil miydin? O zaman değişikliği buradan geri al:'],
+      knopf: 'Bu ben değildim',
+      nach: ['Bağlantı 7 gün ve yalnızca bir kez geçerlidir. Sonrasında yine bu adres geçerli olur, tüm cihazlarda oturum kapatılır ve yeni bir şifre belirlersin.'],
+    },
+  },
+  kontoGeloescht: {
+    de: {
+      subject: 'Dein Saldwell-Konto wurde gelöscht',
+      vor: ['Hallo,', 'dein Saldwell-Konto und alle Daten sind gelöscht.'],
+      nach: ['Danke, dass du Saldwell genutzt hast. Warst du das nicht? Antworte auf diese E-Mail.'],
+    },
+    en: {
+      subject: 'Your Saldwell account was deleted',
+      vor: ['Hello,', 'your Saldwell account and all data have been deleted.'],
+      nach: ['Thank you for using Saldwell. Was this not you? Reply to this email.'],
+    },
+    tr: {
+      subject: 'Saldwell hesabın silindi',
+      vor: ['Merhaba,', 'Saldwell hesabın ve tüm verilerin silindi.'],
+      nach: ['Saldwell’i kullandığın için teşekkürler. Bu sen değil miydin? Bu e-postayı yanıtla.'],
+    },
+  },
+  kontoGeschlossen: {
+    de: {
+      subject: 'Dein Saldwell-Zugang wurde gelöscht',
+      vor: ['Hallo,', 'dein Zugang ist gelöscht. Deine abgeschlossenen Rechnungen liegen gesperrt im Archiv, solange das Steuerrecht ihre Aufbewahrung verlangt. Niemand kann sie mehr ändern oder abrufen.'],
+      nach: ['Danke, dass du Saldwell genutzt hast. Warst du das nicht? Antworte auf diese E-Mail.'],
+    },
+    en: {
+      subject: 'Your Saldwell access was deleted',
+      vor: ['Hello,', 'your access has been deleted. Your finalised invoices remain locked in the archive for as long as tax law requires them to be kept. No one can change or retrieve them anymore.'],
+      nach: ['Thank you for using Saldwell. Was this not you? Reply to this email.'],
+    },
+    tr: {
+      subject: 'Saldwell erişimin silindi',
+      vor: ['Merhaba,', 'erişimin silindi. Kesinleşmiş faturaların, vergi hukuku saklanmalarını gerektirdiği sürece arşivde kilitli kalır. Artık kimse onları değiştiremez veya açamaz.'],
+      nach: ['Saldwell’i kullandığın için teşekkürler. Bu sen değil miydin? Bu e-postayı yanıtla.'],
+    },
+  },
+});
+
+/**
+ * Abschluss nach „Konto löschen“ (server/datenschutz/index.js), ohne Link.
+ * modus 'geschlossen': Archiv bleibt wegen der Aufbewahrungspflicht gesperrt, sonst 'geloescht'.
+ */
+export function kontoGeloeschtMail({ locale, modus } = {}) {
+  const sprache = spracheVon(locale);
+  const t = TEXTE[modus === 'geschlossen' ? 'kontoGeschlossen' : 'kontoGeloescht'][sprache];
   return { subject: t.subject, text: baueText(sprache, t, null), html: baueHtml(sprache, t, null) };
 }

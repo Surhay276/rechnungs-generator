@@ -246,13 +246,8 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       await page.goto(link);
       await page.getByRole('heading', { name: 'E-Mail bestätigt' }).waitFor();
     });
-    await schritt('„Zur Anmeldung“, anmelden, weiter zu /konto/willkommen.html', async () => {
-      // Bestätigen legt keine Sitzung an: erst anmelden, dann geht es zum weiter-Ziel
-      await page.getByRole('link', { name: 'Zur Anmeldung' }).click();
-      await page.waitForURL(/\/konto\/anmelden\.html/);
-      await page.getByLabel('E-Mail').fill(email);
-      await page.getByLabel('Passwort', { exact: true }).fill(PASSWORT);
-      await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
+    await schritt('Bestätigen meldet an und führt direkt weiter zu /konto/willkommen.html', async () => {
+      // Kein zweites Passwort: der Bestätigungslink legt die Sitzung an
       await page.waitForURL(/\/konto\/willkommen\.html/);
       await page.locator('#schritt-uebernahme').waitFor({ state: 'visible' });
       const fund = await page.locator('#fund-text').textContent();

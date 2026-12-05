@@ -14,6 +14,10 @@
 //   aktuelleSprache()        'de' | 'en' | 'tr'
 //   setzeSprache(locale)     merken, sofort übersetzen, <html lang> setzen
 //   gleicheMitKonto(locale)  Sprache aus dem Konto übernehmen, falls gesetzt und abweichend
+//
+// ?lang=de|en|tr in der Adresse (Links von der Website, Vertrag W09/S01): gültige Werte gehen in den Speicher,
+// der Parameter verschwindet danach per history.replaceState aus der Adresse. Unbekannte Werte werden ignoriert.
+// Angemeldet gilt danach trotzdem die Sprache des Kontos (user.locale), sobald GET /api/konto/ich da ist.
 import {
   SPEICHER_SCHLUESSEL, STANDARD, istSprache, spracheAus, uebersetze, uebersetzeMitRand, normalisiere, laenderWoerter,
 } from './sprache-logik.js';
@@ -32,7 +36,22 @@ function lies() {
   try { return spracheAus(localStorage.getItem(SPEICHER_SCHLUESSEL)); } catch { return STANDARD; }
 }
 
-let sprache = lies();
+/** ?lang= aus der Adresse übernehmen und entfernen (vor dem ersten Lesen des Speichers). */
+function langAusAdresse() {
+  let url;
+  try { url = new URL(location.href); } catch { return null; }
+  if (!url.searchParams.has('lang')) return null;
+  const wert = url.searchParams.get('lang');
+  const gueltig = istSprache(wert) ? wert : null;
+  if (gueltig) {
+    try { localStorage.setItem(SPEICHER_SCHLUESSEL, gueltig); } catch { /* privater Modus: gilt nur für diese Seite */ }
+  }
+  url.searchParams.delete('lang');
+  try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); } catch { /* egal */ }
+  return gueltig;
+}
+
+let sprache = langAusAdresse() ?? lies();
 let woerterbuch = null; // { woerter, muster } der aktiven Sprache
 const cache = new Map(); // locale → Promise<woerterbuch>
 const textOriginal = new WeakMap(); // Textknoten → { orig, gesetzt }

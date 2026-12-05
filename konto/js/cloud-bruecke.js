@@ -601,6 +601,8 @@ async function start() {
   setInterval(originaleAbgleich, ORIGINALE_TAKT_MS);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') abgleich(); });
   addEventListener('pagehide', () => { abgleich(); });
+  // Letzter Abgleich vor dem Abmelden (navigation.js abmelden(), falls es auf dieser Seite läuft)
+  globalThis.saldwellLetzterAbgleich = () => abgleich();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { start(); }, { once: true });

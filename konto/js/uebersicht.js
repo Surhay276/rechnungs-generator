@@ -16,6 +16,7 @@ import { starteAnsicht } from './ansicht.js';
 import { gastFirmaOffen, uebernimmGastFirma } from './gast-uebernahme.js';
 import { ikon } from './ikonen.js';
 import { ladeMitCache, hatCache, kontoGewechselt } from './zwischenspeicher.js';
+import { planSprung } from './merker.js';
 
 const $ = (id) => document.getElementById(id);
 const DASHBOARD = '/api/dashboard';
@@ -296,6 +297,9 @@ async function start() {
     zeigeFehler(freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'));
     return;
   }
+  // Auf der Website einen Tarif gewählt (?plan= bei der Registrierung): einmal zur Abo-Seite (merker.js)
+  const abo = planSprung(konto);
+  if (abo) { location.assign(abo); return; }
   $('email').textContent = konto.user?.email ?? '';
   $('firma').textContent = konto.company?.name || 'Deine Firma';
   const nurLesen = konto.company?.role === 'accountant';

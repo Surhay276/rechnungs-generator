@@ -10,6 +10,7 @@ import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-sta
 import { aktuelleSprache } from './sprache.js';
 import { zaehleGastDaten, gastEinstellungen } from './einrichtung-logik.js';
 import { mailAnbieter } from './mail-anbieter.js';
+import { merkeAus, gemerkt } from './merker.js';
 
 const form = document.getElementById('formular');
 const meldung = document.getElementById('meldung');
@@ -22,6 +23,8 @@ const vorhanden = document.getElementById('email-vorhanden');
 
 const params = new URLSearchParams(location.search);
 const weiter = sicheresZiel(params.get('weiter'), '');
+// Website-Merker ?plan=plus|pro und ?von=umzug (merker.js): gehen auch über den Bestätigungslink mit
+merkeAus(params);
 const vorgabe = (params.get('email') || '').trim();
 if (vorgabe && siehtAusWieEmail(vorgabe)) email.value = vorgabe;
 
@@ -137,6 +140,9 @@ beimAbsenden(form, meldung, {
     const body = { email: mail, passwort: passwort.value, zustimmung: true, datenschutz: true, locale: aktuelleSprache() };
     if (gastFirma) body.firma = gastFirma;
     if (weiter) body.weiter = weiter;
+    const { plan, von } = gemerkt();
+    if (plan) body.plan = plan;
+    if (von) body.von = von;
     try {
       await api('POST', '/api/konto/registrieren', body);
     } catch (e) {
