@@ -150,6 +150,8 @@ export const WOERTER = {
   'Bernstein': 'Kehribar',
   'Bestätige deine E-Mail-Adresse.': 'E-posta adresini onayla.',
   'Bestätige noch deine E-Mail-Adresse.': 'E-posta adresini henüz onaylamadın.',
+  'Bestätige zuerst deine E-Mail.': 'Önce e-postanı onayla.',
+  'Bestätige zuerst deine E-Mail. Den Link findest du in deinem Postfach.': 'Önce e-postanı onayla. Bağlantıyı gelen kutunda bulursun.',
   'Betrag': 'Tutar',
   'Betreff': 'Konu',
   'Bezahlt': 'Ödendi',
@@ -1059,6 +1061,9 @@ export const WOERTER = {
   "Bitte akzeptiere die AGB.": "Lütfen Kullanım Koşulları’nı kabul et.",
   "Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.": "Bu şifre çok yaygın. Lütfen başka bir şifre seç.",
   "Wie wir deine Daten verarbeiten, steht in der": "Verilerini nasıl işlediğimizi şurada anlatıyoruz:",
+  'Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade dein Archiv vorher herunter.': 'Kesinleşmiş faturaları en az 8 yıl saklamalısın. Önce arşivini indir.',
+  'Für Firmenkunden Pflicht: ab 2027 bei über 800.000 € Umsatz, ab 2028 für alle': 'Kurumsal müşteriler için zorunlu: 2027’den itibaren 800.000 € üzeri cirolarda, 2028’den itibaren herkes için',
+  'Rechnung im Browser gespeichert': 'Fatura tarayıcıda kaydedildi',
 };
 
 export const MUSTER = [

@@ -4,7 +4,7 @@
 import { api } from './api.js';
 import {
   beimAbsenden, allePasswortUmschalter, markiere, siehtAusWieEmail, zeigeAnsicht, sicheresZiel,
-  wiederholungBinden, anmeldeAdresse, PASSWORT_MIN, PASSWORT_MAX,
+  wiederholungBinden, anmeldeAdresse, erneutSendenKnopf, PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
 import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
 import { aktuelleSprache } from './sprache.js';
@@ -51,6 +51,14 @@ function versteckeVorhanden() {
 
 gastVorbelegen();
 allePasswortUmschalter();
+
+// Erfolgsansicht: Bestätigungsmail an die eben registrierte Adresse erneut senden
+let registriertMail = '';
+erneutSendenKnopf(document.getElementById('erfolg-erneut'), document.getElementById('erfolg-status'), () => {
+  const body = { email: registriertMail };
+  if (weiter) body.weiter = weiter;
+  return api('POST', '/api/konto/bestaetigung-anfordern', body);
+});
 const staerke = bindeStaerke(passwort, document.getElementById('passwort-staerke'), { email: () => email.value });
 const gleich = wiederholungBinden(passwort, passwort2, document.getElementById('passwort2-hinweis'));
 email.addEventListener('input', () => { markiere(email, false); versteckeVorhanden(); staerke(); });
@@ -87,6 +95,7 @@ beimAbsenden(form, meldung, {
       if (e && e.code === 'email_taken') { zeigeVorhanden(mail); return; }
       throw e;
     }
+    registriertMail = mail;
     document.getElementById('erfolg-email').textContent = mail;
     document.getElementById('erfolg-anmelden').href = anmeldeAdresse({ email: mail, weiter });
     passwort.value = '';

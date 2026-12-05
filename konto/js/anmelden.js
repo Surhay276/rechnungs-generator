@@ -1,8 +1,10 @@
 // Anmelden: E-Mail + Passwort, danach weiter zu ?weiter= (nur eigene Pfade) oder zur Übersicht.
 // ?email= füllt die E-Mail vor (Fokus dann aufs Passwort), ?bestaetigt=1 zeigt eine ruhige Erfolgszeile.
+// Ohne bestätigte E-Mail gibt es keine Sitzung (403 email_unverified): dann ein ruhiger Hinweis mit
+// „Mail erneut senden“ (POST /api/konto/bestaetigung-anfordern).
 import { api } from './api.js';
 import {
-  beimAbsenden, allePasswortUmschalter, markiere, siehtAusWieEmail, sicheresZiel,
+  beimAbsenden, allePasswortUmschalter, markiere, siehtAusWieEmail, sicheresZiel, erneutSendenKnopf,
 } from './formular.js';
 
 const form = document.getElementById('formular');
@@ -31,7 +33,25 @@ if (ziel !== '/konto/') {
 // Schon angemeldet? Dann gleich weiter (Fehler hier sind egal: dann eben anmelden).
 api('GET', '/api/konto/ich').then(() => location.replace(ziel), () => {});
 
+// Hinweis „Bestätige zuerst deine E-Mail.“ mit Knopf für eine neue Bestätigungsmail
+const unbestaetigt = document.getElementById('unbestaetigt');
+const unbestaetigtStatus = document.getElementById('unbestaetigt-status');
+let unbestaetigtMail = '';
+function zeigeUnbestaetigt(mail) {
+  unbestaetigtMail = mail;
+  unbestaetigtStatus.textContent = '';
+  unbestaetigt.hidden = false;
+}
+erneutSendenKnopf(document.getElementById('unbestaetigt-senden'), unbestaetigtStatus, () => {
+  const body = { email: unbestaetigtMail };
+  if (ziel !== '/konto/') body.weiter = ziel;
+  return api('POST', '/api/konto/bestaetigung-anfordern', body);
+});
+
 for (const feld of [email, passwort]) feld.addEventListener('input', () => markiere(feld, false));
+email.addEventListener('input', () => {
+  if (!unbestaetigt.hidden && email.value.trim().toLowerCase() !== unbestaetigtMail.toLowerCase()) unbestaetigt.hidden = true;
+});
 
 // "Passwort vergessen?" übernimmt die schon eingetippte E-Mail (über sessionStorage, nicht in der Adresse)
 document.getElementById('link-vergessen').addEventListener('click', () => {
@@ -53,7 +73,14 @@ beimAbsenden(form, meldung, {
     return '';
   },
   async senden() {
-    await api('POST', '/api/konto/anmelden', { email: email.value.trim(), passwort: passwort.value });
+    const mail = email.value.trim();
+    try {
+      await api('POST', '/api/konto/anmelden', { email: mail, passwort: passwort.value });
+    } catch (e) {
+      // Passwort stimmt, aber die E-Mail ist noch nicht bestätigt: keine Fehlerbox, ruhiger Hinweis
+      if (e && e.code === 'email_unverified') { zeigeUnbestaetigt(mail); return; }
+      throw e;
+    }
     location.assign(ziel);
   },
 });

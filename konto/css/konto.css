@@ -639,3 +639,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .k-staerke-balken > span { transition: none; }
 }
+
+/* Passwortpunkte auf einer Linie
+   Inter hebt den Punkt (U+2022) per Kontext-Alternative (calt) auf Versalhöhe (bullet.case), wenn ein
+   Großbuchstabe in der Nähe steht. Im Passwortfeld zeigen Mobilbrowser das zuletzt getippte Zeichen
+   kurz im Klartext: Ist es ein Großbuchstabe, springen die Punkte daneben nach oben. Ohne calt bleiben
+   alle Punkte auf gleicher Höhe. Im Klartext (Auge-Knopf, type=text) greift die Regel nicht. */
+input[type="password"] { font-feature-settings: "calt" 0; }
