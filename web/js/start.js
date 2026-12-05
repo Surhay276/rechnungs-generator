@@ -217,7 +217,6 @@ export function initStart(app) {
 
   // wie im Archiv: nimmt einen leeren Entwurf oder legt eine neue Rechnung an, Fokus auf den Kunden
   $('#start-neu').addEventListener('click', neueRechnung);
-  $('#start-leer-neu').addEventListener('click', neueRechnung);
   $('#start-sichern').addEventListener('click', sichern);
   // Startkarte: drei Wege für den ersten Besuch
   $('#start-los').addEventListener('click', (e) => {
