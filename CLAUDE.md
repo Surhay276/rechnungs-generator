@@ -69,10 +69,8 @@ node scripts/check-verapdf.mjs verapdf.txt "$(ls zugferd-out/zugferd/*.pdf | wc 
 - `package.json` nur bewusst ändern; der Browser-Teil bekommt keine Abhängigkeiten.
 - Deploy des Servers: siehe `DEPLOY.md`.
 
-## Gratis-App auf saldwell.com/app aktualisieren
+## saldwell.com/app (seit Kontopflicht)
 
-1. `npm run build:static` erzeugt `dist/` = Inhalt von `web/` plus `shared/` als `dist/shared/`; `../../shared/` in `dist/js/*.js` wird zu `../shared/`.
-2. `npm run check:app` muss grün sein.
-3. Inhalt von `dist/` in den Website-Branch `claude/project-thread-tkxmhf` unter `app/` kopieren (alten Inhalt von `app/` vorher ersetzen).
-4. Dort in `app/index.html` die Adressen anpassen: `canonical`, `og:url`, `og:image`, `og:image:secure_url`, `twitter:image` und `image_src` zeigen auf `https://surhay276.github.io/rechnungs-generator/…` und müssen auf `https://saldwell.com/app/…` umgestellt werden.
-5. Lokal prüfen (z. B. statischen Server im Website-Ordner starten, `/app/` öffnen, PDF und XML exportieren), dann über den Website-Branch veröffentlichen.
+Rechnungen gibt es nur noch mit Konto. Die App aus `web/` läuft nur über den Server (ohne Sitzung leitet `/` zur Anmeldung um).
+`npm run build:static` nicht mehr nach saldwell.com/app/ kopieren: ohne Server wäre das ein Editor ohne Konto und ohne Einstellungen.
+Bis die Konto-App in Produktion läuft, bleibt dort die alte Kopie. Danach ersetzt die Umzugsseite (`npm run build:umzug`) den Ordner `app/` im Website-Branch, siehe „Produktion mit Kontopflicht“ in `DEPLOY.md`.

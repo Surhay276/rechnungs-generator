@@ -300,7 +300,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
     await schritt('Editor öffnen (Cloud-Brücke), kein Willkommensfenster', async () => {
       await page.goto('/?editor');
       await appBereit(page);
-      erwarte(!(await page.evaluate(() => document.getElementById('willkommen').open)), 'Gast-Willkommen erscheint trotz Konto');
+      erwarte(!(await page.evaluate(() => document.getElementById('willkommen')?.open)), 'Gast-Willkommen erscheint trotz Konto');
     });
     await schritt('Nach 5 s Abgleich: keine Dubletten', async () => {
       await pause(5000);
