@@ -136,6 +136,7 @@ dbTest('leere Firma: alles 0, Free-Grenze aus grenze.js', async () => {
     letzte: [],
     schritte: { entwuerfe: 0, ungesendet: 0, ueberfaellig: 0, angeboteOffen: 0, serienFehler: 0, erinnerungenAus: false },
     backup: { plan: 'free', erstellt: 0, grenze: 3, verbleibend: 3, gesichert: 0 },
+    ansicht: { aus: [], einrichtung: true },
   });
 });
 
