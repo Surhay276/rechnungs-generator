@@ -20,7 +20,7 @@
   --k-nav-kurve: var(--kurve-raus, cubic-bezier(.2, .8, .2, 1));
 }
 
-/* Symbole in Leiste, Tabs und Blatt: 20 px, Strich 2 wie überall (.k-ikon in konto.css) */
+/* Symbole in Leiste, Tabs und Blatt: 20 px, Strich 1,75 wie alle 20-px-Symbole (.k-ikon in konto.css) */
 
 .k-nav-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .k-nav-liste > li[hidden], .k-nav-tab-liste > li[hidden] { display: none; }
@@ -106,13 +106,30 @@
     position: fixed; z-index: 40; left: 0; top: var(--k-kopf-hoehe); bottom: 0; width: var(--k-nav-breite);
     display: flex; flex-direction: column; gap: 4px; padding: 16px 12px max(16px, env(safe-area-inset-bottom));
     overflow-y: auto; overscroll-behavior: contain;
+    /* Scrollbalken nur bei kleiner Fensterhöhe und erst beim Darüberfahren sichtbar (wie Untitled UI/Stripe) */
+    scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable;
     background: var(--surface); border-right: 1px solid var(--border);
   }
+  .k-nav-leiste:hover, .k-nav-leiste:focus-within { scrollbar-color: var(--border-strong) transparent; }
   .k-nav-neu { margin-bottom: 12px; }
   .k-nav-neu .k-ikon { transition: rotate var(--k-nav-dauer-mittel) var(--k-nav-kurve); }
   .k-nav-neu:hover .k-ikon { rotate: 90deg; }
-  .k-nav-unten { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  /* Alles fließt von oben nach unten, ohne Leerraum in der Mitte: Konto-Punkte nach einer Linie,
+     darunter direkt Tarif-Karte und Nutzerzeile. Freie Höhe bleibt unten. */
+  .k-nav-unten { display: flex; flex-direction: column; gap: 12px; }
   .k-nav-unten > .k-nav-liste { margin-bottom: 4px; }
+  .k-nav-unten > .k-nav-liste::before { content: ""; display: block; margin: 8px 12px 12px; border-top: 1px solid var(--border); }
+}
+/* Niedrige Fenster (Laptop 720 px, geteilter Bildschirm): dichter, damit Tarif-Karte und Nutzerzeile ohne Scrollen sichtbar bleiben */
+@media (min-width: 900px) and (max-height: 820px) {
+  .k-nav-leiste { padding-top: 12px; gap: 2px; }
+  .k-nav-leiste .k-nav-punkt { min-height: 34px; padding-block: 6px; }
+  .k-nav-neu { margin-bottom: 8px; }
+  .k-nav-trenner { margin-block: 4px; }
+  .k-nav-unten { gap: 8px; }
+  .k-nav-unten > .k-nav-liste::before { margin-block: 4px 6px; }
+  .k-nav-leiste .k-nav-mini { padding-block: 8px; }
+  .k-nav-konto { padding-top: 8px; }
 }
 
 /* ---------- Handy und Tablet: Tab-Leiste unten ---------- */
@@ -179,7 +196,7 @@
   .k-seite--nav:has(.k-haupt a[href="/?neu=rechnung"]) .k-nav-fab { display: none; }
   /* Seiten mit eigener Hauptaktion (z. B. „Neuer Kunde“) markieren sie mit data-hauptaktion: eine Hauptaktion je Bildschirm */
   .k-seite--nav:has(.k-haupt [data-hauptaktion]:not([hidden])) .k-nav-fab { display: none; }
-  .k-nav-fab .k-ikon { width: 24px; height: 24px; }
+  .k-nav-fab .k-ikon { width: 24px; height: 24px; stroke-width: 1.5; }
   .k-nav-fab:hover { background: var(--primary-hover); }
   .k-nav-fab:active { transform: scale(.94); }
   .k-nav-fab:focus-visible { outline: none; box-shadow: var(--ring), var(--shadow-sm); }
@@ -298,7 +315,7 @@
 .r-plan.k-sperre { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-2); font-size: 14px; }
 .r-plan.k-sperre[hidden] { display: none; }
 .k-sperre-zeichen { grid-row: span 2; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text-3); }
-.k-sperre-zeichen .k-ikon { width: 16px; height: 16px; }
+.k-sperre-zeichen .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .k-sperre > .k-tarif-chip { justify-self: start; }
 .k-sperre .k-sperre-text { grid-column: 2; margin: 0; }
 .k-sperre .k-sperre-knopf { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; }
@@ -333,6 +350,16 @@
     width: calc(var(--k-nav-breite) - 24px); height: var(--knopf-hoehe, 40px);
     border-radius: var(--radius-md); background: var(--primary); opacity: .9;
   }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  /* Skelett im dichteren Raster (Zeilen 36 px, Knopf 12 px tiefer kürzer), damit nichts springt */
+  .k-nav:empty::before {
+    --k-nav-z: calc(var(--knopf-hoehe, 40px) + 22px);
+    background-position:
+      25px calc(var(--k-nav-z) + 8px), 25px calc(var(--k-nav-z) + 44px), 25px calc(var(--k-nav-z) + 80px), 25px calc(var(--k-nav-z) + 116px), 25px calc(var(--k-nav-z) + 152px),
+      57px calc(var(--k-nav-z) + 12px), 57px calc(var(--k-nav-z) + 48px), 57px calc(var(--k-nav-z) + 84px), 57px calc(var(--k-nav-z) + 120px), 57px calc(var(--k-nav-z) + 156px);
+  }
+  .k-nav:empty::after { top: calc(var(--k-kopf-hoehe) + 12px); }
 }
 @media (max-width: 899.98px) {
   /* Tab-Leiste: Fläche, Linie und vier Plätze (Symbol und Text) im Raster der echten Tabs */

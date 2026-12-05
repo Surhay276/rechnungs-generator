@@ -2,7 +2,7 @@
 // Alle Funktionen respektieren prefers-reduced-motion: dann gibt es den Endzustand sofort.
 // DOM nur über textContent und createElementNS, keine HTML-Strings (strenge CSP).
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { ikon } from './ikonen.js';
 
 export function wenigBewegung() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,16 +58,8 @@ export function zaehleHoch(el, zielCent, formatFn, { dauer = 480 } = {}) {
   requestAnimationFrame(schritt);
 }
 
-function haken() {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 16 16');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('bw-haken');
-  const p = document.createElementNS(SVG_NS, 'path');
-  p.setAttribute('d', 'M3 8.5 6.5 12 13 4.5');
-  svg.append(p);
-  return svg;
-}
+// Lucide check (Länge des Pfads etwa 23, passt zu stroke-dasharray 24 in bewegung.css)
+const haken = () => ikon('check', 'bw-haken');
 
 // Kurze Bestätigung „Gespeichert“ mit Haken in el zeigen, nach dauer ms wieder leeren.
 // el sollte role="status" haben, damit Screenreader es ansagen.

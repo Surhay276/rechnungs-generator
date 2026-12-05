@@ -30,10 +30,10 @@ const STB = 'accountant';
 
 // Symbole aus dem gemeinsamen Lucide-Satz (konto/js/ikonen.js), je Bereich eins
 const SYMBOL = {
-  uebersicht: 'home',
+  uebersicht: 'house',
   rechnungen: 'file-text',
   kunden: 'users',
-  angebote: 'file-check',
+  angebote: 'file-pen-line',
   serien: 'repeat',
   archiv: 'archive',
   export: 'download',
@@ -203,7 +203,7 @@ function kontoZeile(id) {
 
 function baueLeiste(aktiv, slot) {
   const neu = el('a', { klasse: 'k-knopf k-knopf--block k-nav-neu', href: '/?neu=rechnung', 'data-schreibt': true }, [ikon('plus'), el('span', { text: 'Neue Rechnung' })]);
-  // Arbeitsbereiche oben, Ablage nach einer Linie; Team, Tarif und Einstellungen unten über der Tarif-Karte
+  // Arbeitsbereiche, Ablage und Konto-Punkte je nach einer Linie, direkt darunter Tarif-Karte und Nutzerzeile (kein Leerraum)
   return el('div', { klasse: 'k-nav-leiste' }, [
     neu,
     liste(BEREICHE, aktiv, 'k-nav-punkt'),
@@ -226,7 +226,7 @@ function baueTabs(aktiv) {
   const mehr = el('button', {
     type: 'button', klasse: `k-nav-tab k-nav-mehr${imBlatt ? ' ist-aktiv' : ''}`, id: 'k-nav-mehr',
     'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'k-nav-blatt',
-  }, [ikon('more-horizontal'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
+  }, [ikon('ellipsis'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
   tabs.push(el('li', {}, [mehr]));
   const leiste = el('div', { klasse: 'k-nav-tabs' }, [el('ul', { klasse: 'k-nav-tab-liste', role: 'list' }, tabs)]);
   // Runder Knopf nur dort, wo man arbeitet; auf Ablage- und Konto-Seiten (Archiv, Export, Team, Einstellungen) läge er nur im Weg

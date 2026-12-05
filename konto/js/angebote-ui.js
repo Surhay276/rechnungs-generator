@@ -24,20 +24,22 @@ export function el(tag, eigenschaften = {}, kinder = []) {
 export { ikon };
 export const IKON = Object.freeze({
   info: 'info',
-  mehr: 'more-horizontal',
+  mehr: 'ellipsis',
   editor: 'pencil',
   pdf: 'download',
   senden: 'send',
   haken: 'check',
   x: 'x',
-  muell: 'trash',
+  abgelehnt: 'circle-x',
+  muell: 'trash-2',
   rechnung: 'file-text',
   pfeil: 'arrow-right',
   pause: 'pause',
   weiter: 'play',
   wiederholen: 'repeat',
   jetzt: 'file-plus',
-  hinweis: 'alert-triangle', // Warnung (ruhig, gelb), nicht Fehler
+  hinweis: 'triangle-alert', // Warnung (ruhig, gelb)
+  fehler: 'circle-alert',
   serie: 'repeat',
 });
 

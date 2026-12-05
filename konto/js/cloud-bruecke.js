@@ -14,6 +14,7 @@
 //   (merkeWahl in einrichtung-logik.js, Schlüssel 'saldwell:gast:abgelegt'). Die App startet leer,
 //   die Brücke lädt nur das Konto und findet nichts Altes zum Hochladen. Hier ist dafür nichts nötig.
 import { api, ApiFehler } from './api.js';
+import { ikon as lucide } from './ikonen.js';
 import { originaleHochladen } from './originale-upload.js';
 import {
   ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus, nimmNeuHinweis,
@@ -72,23 +73,9 @@ function ladeStil() {
 // ---------- Konto-Knopf in der Kopfzeile der App ----------
 // Sitzt in .topbar-actions neben Ordner, Zahnrad und Mond (gleiche Klasse icon-btn wie die App),
 // damit er nie Formular oder Betragsleiste überdeckt. Nur ohne Kopfzeile schwebt er unten rechts.
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const IKON = {
-  wolke: ['M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'],
-  neu: ['M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8', 'M21 3v5h-5'], // Lucide rotate-cw
-};
-function ikon(pfade) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'icon');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
-}
+// Symbole aus dem Lucide-Satz der Konto-Seiten (konto/js/ikonen.js), Klasse icon wie die App
+const IKON = { wolke: 'cloud', neu: 'rotate-cw' };
+const ikon = (name) => lucide(name, 'icon');
 
 /** Hängt den Knopf vorne in die Aktionen der Kopfzeile (bruecke-plus setzt Ampel und Menü davor). */
 function setzeInKopf(knopf) {

@@ -115,7 +115,7 @@ async function ladeVorschau() {
     // Beträge zählen weich auf den neuen Wert (bei reduzierter Bewegung sofort)
     zaehleHoch($('v-brutto'), v.brutto, geld);
     $('warnungen').replaceChildren(...v.warnungen.map((w) => el('li', { klasse: 'x-warnung' }, [
-      ikon('info', 'k-ikon x-warnung-zeichen'),
+      ikon('triangle-alert', 'k-ikon x-warnung-zeichen'),
       el('span', { text: w }),
     ])));
     $('warnungen').hidden = v.warnungen.length === 0;

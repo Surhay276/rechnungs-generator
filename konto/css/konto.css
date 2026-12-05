@@ -20,7 +20,7 @@
      .k-titel / .k-unter       Überschrift / Unterzeile einer Karte
      .k-featured (+ --sm/--md/--lg/--xl, --erfolg/--fehler/--warnung/--neutral)  Featured Icon über dem Titel
                                (Schrittkopf, Leerzustand, Erfolg, Fehler); .k-symbol ist der alte Name (lg)
-     .k-ikon / .k-ikon--sm     Linien-Symbol 20 px / 16 px (ikonen.js), Strich immer 2
+     .k-ikon / .k-ikon--sm     Linien-Symbol 20 px / 16 px (ikonen.js), Strich 1,75 / 2 (ab 23 px 1,5)
      .k-text                   normaler Fließtext (gedämpft)
      .k-klein                  kleine graue Zeile
      .k-trenner                feine Linie
@@ -233,9 +233,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #inhalt[tabindex="-1"]:focus { outline: none; }
 @media (prefers-reduced-motion: no-preference) { .k-sprunglink { transition: translate var(--dauer-kurz, .15s) var(--kurve-raus, ease-out); } }
 .k-nur-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.k-ikon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.k-ikon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .k-ikon-platz { display: inline-block; width: 20px; height: 20px; flex: none; } /* Platzhalter bis ikonen.js das SVG einsetzt */
-.k-ikon--sm, .k-ikon-platz.k-ikon--sm { width: 16px; height: 16px; } /* Chips und kleine Feldhinweise */
+.k-ikon--sm, .k-ikon-platz.k-ikon--sm { width: 16px; height: 16px; stroke-width: 2; } /* Chips und kleine Feldhinweise */
 
 /* ---------- Seitengerüst ---------- */
 .k-seite { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
@@ -309,18 +309,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
    Symbol darin 16 / 20 / 24 / 28 px. Töne: Marke (Standard), --erfolg, --fehler, --warnung, --neutral.
    .k-symbol ist der ältere Name derselben Kachel (lg) und bleibt gültig. */
 .k-featured, .k-symbol, .k-leer-zeichen {
-  --kf-groesse: 48px; --kf-ikon: 24px; --kf-ring: 8px;
+  --kf-groesse: 48px; --kf-ikon: 24px; --kf-ring: 8px; --kf-strich: 1.5;
   --kf-flaeche: var(--primary-soft-2); --kf-ringfarbe: var(--primary-soft); --kf-farbe: var(--primary);
   display: grid; place-items: center; width: var(--kf-groesse); height: var(--kf-groesse); flex: none; border-radius: 50%;
   background: var(--kf-flaeche); color: var(--kf-farbe);
   box-shadow: 0 0 0 var(--kf-ring) var(--kf-ringfarbe);
   margin: calc(var(--kf-ring) / 2) 0 calc(var(--kf-ring) / 2) calc(var(--kf-ring) / 2); /* Ring ragt links nicht über den Text */
 }
-.k-featured > .k-ikon, .k-featured > .k-ikon-platz, .k-symbol > .k-ikon, .k-symbol > .k-ikon-platz, .k-leer-zeichen > .k-ikon, .k-leer-zeichen > .k-ikon-platz { width: var(--kf-ikon); height: var(--kf-ikon); }
-.k-featured--sm { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; }
-.k-featured--md { --kf-groesse: 40px; --kf-ikon: 20px; --kf-ring: 6px; }
-.k-featured--lg { --kf-groesse: 48px; --kf-ikon: 24px; --kf-ring: 8px; }
-.k-featured--xl { --kf-groesse: 56px; --kf-ikon: 28px; --kf-ring: 10px; }
+.k-featured > .k-ikon, .k-featured > .k-ikon-platz, .k-symbol > .k-ikon, .k-symbol > .k-ikon-platz, .k-leer-zeichen > .k-ikon, .k-leer-zeichen > .k-ikon-platz { width: var(--kf-ikon); height: var(--kf-ikon); stroke-width: var(--kf-strich); }
+.k-featured--sm { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; --kf-strich: 2; }
+.k-featured--md { --kf-groesse: 40px; --kf-ikon: 20px; --kf-ring: 6px; --kf-strich: 1.75; }
+.k-featured--lg { --kf-groesse: 48px; --kf-ikon: 24px; --kf-ring: 8px; --kf-strich: 1.5; }
+.k-featured--xl { --kf-groesse: 56px; --kf-ikon: 28px; --kf-ring: 10px; --kf-strich: 1.5; }
 .k-featured--erfolg, .k-symbol--erfolg { --kf-flaeche: color-mix(in srgb, var(--success-border) 45%, var(--success-soft)); --kf-ringfarbe: var(--success-soft); --kf-farbe: var(--success-text); }
 .k-featured--fehler, .k-symbol--fehler { --kf-flaeche: color-mix(in srgb, var(--error-border) 45%, var(--error-soft)); --kf-ringfarbe: var(--error-soft); --kf-farbe: var(--error-text); }
 .k-featured--warnung { --kf-flaeche: color-mix(in srgb, var(--warning-border) 45%, var(--warning-soft)); --kf-ringfarbe: var(--warning-soft); --kf-farbe: var(--warning-text); }
@@ -422,7 +422,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .k-knopf:hover { background: var(--primary-hover); }
 .k-knopf:active { transform: scale(.98); }
-.k-knopf .k-ikon { width: 20px; height: 20px; }
+.k-knopf .k-ikon { width: 20px; height: 20px; stroke-width: 1.75; } /* auch mit k-ikon--sm: 20 px, also Strich 1,75 */
 .k-knopf--zweit { background: var(--surface); color: var(--text-2); border-color: var(--border-strong); }
 .k-knopf--zweit:hover { background: var(--surface-2); color: var(--text); }
 .k-knopf--geist { background: transparent; color: var(--text-3); box-shadow: none; }
@@ -464,13 +464,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Meldungen (Alert nach Untitled UI) ---------- */
 /* Weiße Karte, feiner grauer Rand, Schatten xs, Radius 12, Innenabstand 16. Die Farbe trägt nur das
    Featured Icon im Stil „outline“: Symbol 20 px, Ringe 28 und 38 px mit 30 % und 10 % Deckkraft.
-   Keine getönten Flächen (wirken laut). Kinder stehen untereinander (Titel, Text, Aktionen);
+   Keine getönten Flächen (wirken laut). Symbole: Lucide 1.88 als Maske, Strich 1,75
+   (scripts/lucide-ikonen.mjs --maske). Kinder stehen untereinander (Titel, Text, Aktionen);
    ein Titel ist p > strong.k-meldung-titel oder ein eigenes Kind mit dieser Klasse. */
 :root {
-  --k-maske-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
-  --k-maske-warnung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
-  --k-maske-fehler: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
-  --k-maske-erfolg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+  --k-maske-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+  --k-maske-warnung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+  --k-maske-fehler: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
+  --k-maske-erfolg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
 }
 .k-hinweis, .k-warnung, .k-fehler, .k-erfolg, .k-fehlerbox {
   --k-ton: var(--primary); --k-maske: var(--k-maske-info);
@@ -721,7 +722,7 @@ input[type="password"] { font-feature-settings: "calt" 0; }
 .k-postfach .k-text { line-height: 1.5; }
 .k-postfach-adresse { overflow-wrap: anywhere; }
 .k-postfach-aktion { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-.k-postfach-aktion .k-knopf .k-ikon, .k-postfach-aktion .k-knopf .k-ikon-platz { width: 16px; height: 16px; }
+.k-postfach-aktion .k-knopf .k-ikon, .k-postfach-aktion .k-knopf .k-ikon-platz { width: 16px; height: 16px; stroke-width: 2; }
 .k-postfach-hilfe { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 .k-postfach-hilfe > p { margin: 0; }
 .k-postfach-zeile { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 4px; font-size: 14px; line-height: 1.5; color: var(--text-3); }
@@ -740,7 +741,7 @@ input[type="password"] { font-feature-settings: "calt" 0; }
 .k-textknopf[aria-disabled="true"] { color: var(--text-3); font-weight: 500; cursor: default; text-decoration: none; }
 .k-postfach-zurueck { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; color: var(--text-3); }
 .k-postfach-zurueck:hover { color: var(--text); text-decoration: none; }
-.k-postfach-zurueck .k-ikon, .k-postfach-zurueck .k-ikon-platz { width: 16px; height: 16px; }
+.k-postfach-zurueck .k-ikon, .k-postfach-zurueck .k-ikon-platz { width: 16px; height: 16px; stroke-width: 2; }
 @media (pointer: coarse), (max-width: 899.98px) {
   /* Zeilen selbst 44 px hoch, damit sich die Trefferflächen von „Erneut senden“ und „Ändern“ nicht überlappen */
   .k-postfach-hilfe { gap: 0; }

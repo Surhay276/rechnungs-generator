@@ -173,7 +173,7 @@
   display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
   background: var(--success-text); color: var(--surface);
 }
-.wk-erfolg-haken .k-ikon { width: 14px; height: 14px; }
+.wk-erfolg-haken .k-ikon { width: 14px; height: 14px; stroke-width: 2; }
 .wk-ergebnis-hinweis { color: var(--text-2); }
 
 /* Erfolgsseite: alte Browser-Daten doch übernehmen (kleiner Textknopf) */
@@ -182,7 +182,7 @@
 .wk-zurueckholen .k-klein:empty { display: none; }
 .wk-erfolg-zeile--klein { font-size: 14px; text-align: left; }
 .wk-erfolg-zeile--klein .wk-erfolg-haken { width: 20px; height: 20px; }
-.wk-erfolg-zeile--klein .wk-erfolg-haken .k-ikon { width: 12px; height: 12px; }
+.wk-erfolg-zeile--klein .wk-erfolg-haken .k-ikon { width: 12px; height: 12px; stroke-width: 2; }
 .wk-textknopf {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 8px; border: 0;
   border-radius: var(--radius-sm); background: none; color: var(--text-3); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
@@ -227,7 +227,7 @@
 .ei-ausblenden:focus-visible { outline: none; box-shadow: var(--wk-ring); }
 @media (pointer: coarse), (max-width: 899.98px) { .ei-ausblenden { width: 44px; min-height: 44px; margin-right: -10px; } }
 .ei-umzug { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: var(--text-sm, 14px); }
-.ei-umzug-ikon { width: 16px; height: 16px; flex: none; }
+.ei-umzug-ikon { width: 16px; height: 16px; flex: none; stroke-width: 2; }
 .ei-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ei-punkt { display: flex; align-items: center; min-height: 48px; }
 .ei-punkt + .ei-punkt--erledigt { border-top: 1px solid var(--border); }
