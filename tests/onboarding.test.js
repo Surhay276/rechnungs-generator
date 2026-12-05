@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   gastSchritte, leseFlag, schreibeGastFlag, TEXTE,
-  ersterExportOffen, merkeErstenExport, kontoBekannt, erfolgsZusatz, mitBruecke,
+  ersterExportOffen, merkeErstenExport, kontoBekannt, sitzungAngekuendigt, erfolgsZusatz, mitBruecke,
 } from '../web/js/onboarding.js';
 import { ONBOARDING_KEY as FLAG_KEY } from '../shared/speicher-schluessel.js';
 
@@ -78,6 +78,15 @@ test('kontoBekannt: Merker der Cloud-Brücke', () => {
   assert.equal(kontoBekannt(speicher()), false);
   assert.equal(kontoBekannt(speicher({ 'saldwell:cloud:v1': '{}' })), true);
   assert.equal(kontoBekannt({ getItem: () => { throw new Error('gesperrt'); } }), false);
+});
+
+test('kontoBekannt: Sitzungs-Hinweis des Servers gilt auch mit leerem Browser', () => {
+  const mitHinweis = { querySelector: (sel) => (sel === 'meta[name="saldwell-sitzung"]' ? {} : null) };
+  const ohne = { querySelector: () => null };
+  assert.equal(sitzungAngekuendigt(mitHinweis), true);
+  assert.equal(sitzungAngekuendigt(ohne), false);
+  assert.equal(kontoBekannt(speicher(), mitHinweis), true);
+  assert.equal(kontoBekannt(speicher(), ohne), false);
 });
 
 test('erfolgsZusatz: Konto-Link nur mit Brücke und ohne Konto, sonst Sicherungshinweis', () => {

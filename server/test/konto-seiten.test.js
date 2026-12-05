@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildApp, CSP } from '../app.js';
 import { REPO_ROOT } from '../config.js';
-import { kontoSeitenPlugin, BRUECKE_ZEILE, fuegeBrueckeEin } from '../konto-seiten.js';
+import { kontoSeitenPlugin, BRUECKE_ZEILE, SITZUNG_ZEILE, fuegeBrueckeEin, hatSitzungsCookie } from '../konto-seiten.js';
 
 const WEB = join(REPO_ROOT, 'web');
 const sha = (b) => createHash('sha256').update(b).digest('hex');
@@ -105,6 +105,20 @@ test('fuegeBrueckeEin: einmalig, ohne </head> unverändert', () => {
   const eins = fuegeBrueckeEin(html);
   assert.equal(fuegeBrueckeEin(eins), eins);
   assert.equal(fuegeBrueckeEin('<p>ohne Kopf</p>'), '<p>ohne Kopf</p>');
+});
+
+test('Sitzungs-Cookie: Hinweis vor der Brücke, ohne Cookie keiner, Vary: Cookie', async () => {
+  const gast = await app.inject('/');
+  assert.ok(!gast.body.includes(SITZUNG_ZEILE));
+  assert.match(String(gast.headers.vary ?? ''), /cookie/i);
+  for (const cookie of ['sw_sitzung=abc', 'x=1; __Host-sw_sitzung=abc']) {
+    const res = await app.inject({ url: '/', headers: { cookie } });
+    assert.equal(res.body.split(SITZUNG_ZEILE).length - 1, 1, cookie);
+    assert.ok(res.body.indexOf(SITZUNG_ZEILE) < res.body.indexOf(BRUECKE_ZEILE), cookie);
+  }
+  // leeres Cookie (nach dem Abmelden) und ähnliche Namen zählen nicht
+  for (const cookie of ['sw_sitzung=', 'alt_sw_sitzung=abc', 'sw_sitzung2=abc']) assert.equal(hatSitzungsCookie(cookie), false, cookie);
+  assert.equal(hatSitzungsCookie(undefined), false);
 });
 
 test('statischer Build bleibt ohne Brücke (build-static kennt konto/ nicht)', () => {
