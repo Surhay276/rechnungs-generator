@@ -20,6 +20,7 @@ import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=31';
 import { initERechnungAngaben, fehlendeEAngaben } from './erechnung-angaben.js?v=31';
 import { attachAddressLookup, locatePlace } from './address.js?v=31';
 import { fetchRate } from '../../shared/fx.js?v=31';
+import { initStart } from './start.js?v=31';
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -970,3 +971,4 @@ const eAngaben = initERechnungAngaben({ settings, invoice, context: validationCo
 fillForm();
 setStep(1);
 update();
+initStart({ open: archive.open, renderArchive: archive.render, openDrawer, openSettings: (feld) => settingsPanel.open(feld) });

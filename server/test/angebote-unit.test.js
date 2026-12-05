@@ -66,3 +66,43 @@ test('Adressprüfung', () => {
     assert.equal(emailPruefen(falsch), null, String(falsch));
   }
 });
+
+// ---------- Angebot im Editor (konto/js/angebot-ansicht.js) ----------
+const A = await import('../../konto/js/angebot-ansicht.js');
+
+test('Editor-Vorschau nutzt dieselbe Ansicht wie das Angebots-PDF', async () => {
+  const P = await import('../angebote/pdf.js');
+  assert.equal(P.angebotView, A.angebotView);
+  assert.equal(P.gueltigBis, A.gueltigBis);
+});
+
+test('Angebot: Vorgabetexte der Rechnung werden zum Angebotstext', () => {
+  const s = sampleSettings();
+  const vorgabe = { ...angebot(), intro: 'Sehr geehrte Damen und Herren,\nhiermit stelle ich Ihnen folgende Leistungen in Rechnung:', note: 'Vielen Dank für Ihren Auftrag.\n\nMit freundlichen Grüßen' };
+  const v = A.angebotView(vorgabe, s);
+  assert.equal(v.intro, A.ANGEBOT_EINLEITUNG);
+  assert.equal(v.note, `${A.SCHLUSSSATZ}\n\nMit freundlichen Grüßen`);
+  assert.ok(!/in Rechnung|Rechnungs/.test(JSON.stringify([v.title, v.meta, v.intro, v.sums, v.note])));
+  // Beispieltext aus shared/samples.mjs ebenso, eigener Text bleibt
+  assert.equal(A.angebotView(angebot(), s).intro, A.ANGEBOT_EINLEITUNG);
+  assert.equal(A.angebotView({ ...angebot(), intro: 'Hallo Anna,' }, s).intro, 'Hallo Anna,');
+  assert.equal(A.angebotView({ ...angebot(), note: 'Bis Freitag.' }, s).note, `${A.SCHLUSSSATZ}\n\nBis Freitag.`);
+});
+
+test('Angebot im Editor: Titel, Speicherzeile, Knopf, Beschriftungen', () => {
+  assert.deepEqual(A.angebotTitel('AN-2026-003'), { praefix: 'Angebot ', nummer: 'AN-2026-003' });
+  assert.deepEqual(A.angebotTitel(''), { praefix: '', nummer: 'Neues Angebot' });
+  assert.equal(A.angebotSpeicherzeile('Entwurf · gespeichert um 01:44'), 'Angebot · gespeichert um 01:44');
+  assert.equal(A.angebotSpeicherzeile('Entwurf · wird automatisch gespeichert'), 'Angebot · wird automatisch gespeichert');
+  assert.equal(A.angebotSpeicherzeile('Speichern nicht möglich'), 'Speichern nicht möglich');
+  assert.equal(A.angebotKnopf('PDF exportieren'), 'Angebot als PDF');
+  assert.equal(A.angebotKnopf('Weiter'), null);
+  assert.equal(A.angebotBeschriftung('Rechnungsdetails', 'Rechnungsdetails', 'Angebotsdetails'), 'Angebotsdetails');
+  assert.equal(A.angebotBeschriftung('Kunde', 'Rechnungsdetails', 'Angebotsdetails'), null);
+  assert.equal(A.angebotBeschriftung('Angebotsdetails', 'Rechnungsdetails', 'Angebotsdetails'), null);
+  assert.equal(A.angebotBeschriftung('irgendwas', null, 'Neu'), 'Neu');
+  for (const [, , neu] of A.ANGEBOT_BESCHRIFTUNGEN) {
+    assert.ok(!/(^|[^-])Rechnung/.test(neu), neu);
+    assert.ok(!/[–—]/.test(neu), neu);
+  }
+});

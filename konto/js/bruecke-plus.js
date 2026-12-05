@@ -13,7 +13,9 @@ import {
 import {
   REGISTER_KEY, ladeRegister, leeresRegister, ohneAngebote, offenesAngebot, fuegeAngebotEin, angebotAenderungen,
   entferneAngebot, raeumeAngeboteAuf, merkeHochgeladen, liegtInCloud, serienVorschlag,
+  NEU_KEY, SERIE_KEY, leseNeuHinweis, neuesAngebotAusEntwurf,
 } from './angebote-editor.js';
+import { setzeAngebotModus, ladeAngebotPdf } from './angebot-modus.js';
 
 const AMPEL_PAUSE_MS = 1500;
 const BLICK_MS = 700;
@@ -81,12 +83,39 @@ async function ladeAngebotHoch(a, apiFn, zweiterVersuch = false) {
   }
 }
 
+// ---------- Direkte Wege (/?neu=angebot, /?neu=serie) ----------
+function sitzung() {
+  try { return globalThis.sessionStorage ?? null; } catch { return null; }
+}
+/** Hinweis von web/js/start.js genau einmal nehmen, aber nur für den passenden Weg. */
+export function nimmNeuHinweis(weg) {
+  const ss = sitzung();
+  if (!ss) return null;
+  const text = ss.getItem(NEU_KEY);
+  if (text == null) return null;
+  const h = leseNeuHinweis(text);
+  if (!h) { ss.removeItem(NEU_KEY); return null; } // veraltet oder kaputt
+  if (h.weg !== weg) return null;
+  ss.removeItem(NEU_KEY);
+  return h;
+}
+
+/** Nächste freie Angebotsnummer; bei 402 (Tarif) geht der Fehler weiter, sonst Nummer ab 001. */
+async function naechsteNummer(apiFn) {
+  const vorhandene = await apiFn('GET', ROUTEN.angebote).then(mapAngebotsListe).catch((err) => {
+    if (err instanceof ApiFehler && err.status === 402) throw err;
+    return [];
+  });
+  return naechsteAngebotsnummer(vorhandene.map((a) => a.nummer), heuteBerlin().slice(0, 4));
+}
+
 // ---------- Beim Laden des Editors (aus ladeAusCloud) ----------
 /**
  * Öffnet ?angebot=<id> im Editor und räumt Angebote auf, die nicht mehr offen sind.
+ * neu = { weg: 'angebot', id } (nimmNeuHinweis): der frische Entwurf wird zum neuen Angebot.
  * @returns {Promise<{ store, geaendert: boolean }>}
  */
-export async function angeboteVorbereiten(store, { api: apiFn, nutzer, angebot = null }) {
+export async function angeboteVorbereiten(store, { api: apiFn, nutzer, angebot = null, neu = null, bekannt = () => false }) {
   api = apiFn;
   if (register.nutzer !== nutzer) ladeAngebotsRegister(nutzer);
   let s = store;
@@ -113,7 +142,20 @@ export async function angeboteVorbereiten(store, { api: apiFn, nutzer, angebot =
         : { text: 'Das Angebot konnte gerade nicht geöffnet werden.', link: { href: ROUTEN.seiteAngebote, text: 'Zu den Angeboten' } };
     }
   }
-  const auf = raeumeAngeboteAuf(s, register, gewuenscht);
+  let behalten = gewuenscht;
+  if (!gewuenscht && neu?.weg === 'angebot') {
+    try {
+      const nummer = await naechsteNummer(apiFn);
+      const id = globalThis.crypto?.randomUUID?.() ?? `an-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+      const r = neuesAngebotAusEntwurf(s, register, { entwurfId: neu.id, id, nummer, bekannt: bekannt(neu.id) });
+      if (r) { ({ store: s, register } = r); geaendert = true; behalten = id; }
+    } catch (err) {
+      offeneMeldung = err instanceof ApiFehler && err.status === 402
+        ? { text: planHinweis(err).text, link: plusLink(err) }
+        : { text: 'Das neue Angebot konnte gerade nicht angelegt werden.', link: { href: ROUTEN.seiteAngebote, text: 'Zu den Angeboten' } };
+    }
+  }
+  const auf = raeumeAngeboteAuf(s, register, behalten);
   register = auf.register;
   if (auf.geaendert) { s = auf.store; geaendert = true; }
   speichereRegister();
@@ -278,12 +320,7 @@ async function alsAngebotSpeichern() {
   speichertAngebot = true;
   zeigeMeldung('Angebot wird gespeichert …', null, 20000);
   try {
-    const jahr = heuteBerlin().slice(0, 4);
-    const vorhandene = await api('GET', ROUTEN.angebote).then(mapAngebotsListe).catch((err) => {
-      if (err instanceof ApiFehler && err.status === 402) throw err;
-      return [];
-    });
-    const nummer = naechsteAngebotsnummer(vorhandene.map((a) => a.nummer), jahr);
+    const nummer = await naechsteNummer(api);
     const id = globalThis.crypto?.randomUUID?.() ?? `an-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
     await api('PUT', ROUTEN.angebot(id), { data: alsAngebotDaten(inv, { id, nummer }) });
     zeigeMeldung(`Angebot ${nummer} gespeichert.`, { href: ROUTEN.seiteAngebote, text: 'Zu den Angeboten' }, 9000);
@@ -411,6 +448,7 @@ async function serieAnlegen() {
   try {
     await api('POST', ROUTEN.serien, serieZuBody(w, { quelle }));
     serienDialog.close();
+    if (serienEntwurf() === inv.id) beendeSerienModus();
     zeigeMeldung('Serie angelegt.', { href: ROUTEN.seiteSerien, text: 'Ansehen' }, 9000);
   } catch (err) {
     const plan = err instanceof ApiFehler ? planHinweis(err) : null;
@@ -547,8 +585,28 @@ async function springeZuFeld(ziel) {
 
 // ---------- Angebot im Editor ----------
 let modusLeiste = null;
+let pdfLaeuft = false;
+async function angebotAlsPdf(id) {
+  if (pdfLaeuft) return;
+  pdfLaeuft = true;
+  zeigeMeldung('Angebot als PDF wird erstellt …', null, 20000);
+  try {
+    const ok = await ladeAngebotPdf({
+      id,
+      url: ROUTEN.angebotPdf(id),
+      // Erst den aktuellen Stand hochladen: das PDF entsteht auf dem Server
+      speichern: async () => { const { store } = leseStoreFn(); return Boolean(store) && (await angeboteHochladen(store, api)) === true; },
+      meldung: (text) => zeigeMeldung(text),
+    });
+    if (ok) meldungEl?.classList.remove('ist-sichtbar'); // die App meldet „gespeichert“ selbst
+  } finally {
+    pdfLaeuft = false;
+  }
+}
+
 function zeigeAngebotModus(id, inv) {
   document.documentElement.classList.toggle('sw-angebot-offen', Boolean(id));
+  setzeAngebotModus(id || null, { pdf: () => angebotAlsPdf(id) });
   if (menueAngebot) menueAngebot.hidden = Boolean(id);
   if (menueSerie) menueSerie.hidden = Boolean(id);
   if (!id) { if (modusLeiste) modusLeiste.hidden = true; return; }
@@ -569,6 +627,35 @@ function zeigeAngebotModus(id, inv) {
   }
   modusLeiste.querySelector('.sw-leiste-nummer').textContent = inv?.number ? ` ${inv.number}` : '';
   modusLeiste.hidden = false;
+}
+
+// ---------- Neue Serie im Editor (/?neu=serie) ----------
+// Ein frischer Entwurf, darüber eine Leiste: erst die Rechnung schreiben, dann „Serie anlegen“.
+let serienLeiste = null;
+function serienEntwurf() {
+  try { return sitzung()?.getItem(SERIE_KEY) ?? null; } catch { return null; }
+}
+function beendeSerienModus() {
+  try { sitzung()?.removeItem(SERIE_KEY); } catch { /* egal */ }
+  if (serienLeiste) serienLeiste.hidden = true;
+}
+function zeigeSerienModus(an) {
+  if (!an) { if (serienLeiste) serienLeiste.hidden = true; return; }
+  if (!serienLeiste) {
+    const los = el('button', { type: 'button', klasse: 'btn btn-primary btn-sm sw-leiste-fertig', text: 'Serie anlegen' });
+    los.addEventListener('click', oeffneSerienDialog);
+    serienLeiste = el('div', { klasse: 'sw-leiste sw-leiste--serie no-print', role: 'status' }, [
+      el('span', { klasse: 'sw-leiste-zeichen', 'aria-hidden': 'true' }, [ikon(PFAD.serie)]),
+      el('p', { klasse: 'sw-leiste-text' }, [
+        el('strong', { text: 'Neue wiederkehrende Rechnung' }),
+        el('span', { klasse: 'sw-leiste-erklaerung', text: 'Schreib die erste Rechnung wie gewohnt. Danach legst du fest, wie oft sie kommt.' }),
+      ]),
+      los,
+    ]);
+    const kopf = document.querySelector('.topbar');
+    if (kopf) kopf.after(serienLeiste); else document.body.prepend(serienLeiste);
+  }
+  serienLeiste.hidden = false;
 }
 
 let gemerktFn = null;
@@ -609,13 +696,19 @@ export function startePlus({ api: apiFn, leseStore, gemerkt }) {
   leiste.prepend(baueAmpel(), baueMenue());
   beobachteFenster();
 
+  // /?neu=serie: den frischen Entwurf als Vorlage der neuen Serie merken (übersteht ein Neuladen)
+  const neueSerie = nimmNeuHinweis('serie');
+  if (neueSerie) { try { sitzung()?.setItem(SERIE_KEY, neueSerie.id); } catch { /* dann ohne Leiste */ } }
+
   let letzterText = null;
   const blick = () => {
     const { text, store } = leseStoreFn();
     if (!store || text === letzterText) return;
     letzterText = text;
     const inv = store.invoices.find((i) => i.id === store.currentId) ?? null;
-    zeigeAngebotModus(offenesAngebot(store, register), inv);
+    const angebotOffen = offenesAngebot(store, register);
+    zeigeAngebotModus(angebotOffen, inv);
+    zeigeSerienModus(!angebotOffen && inv && inv.id === serienEntwurf() && inv.status === 'entwurf');
     planeAmpel(inv ? `${inv.id}:${inhaltsHash(inv)}` : null);
   };
   zeigeAmpel('laeuft');

@@ -60,6 +60,8 @@
   <link rel="modulepreload" href="../shared/fx.js?v=31">
   <link rel="modulepreload" href="../shared/firma-minimum.js?v=31">
   <link rel="modulepreload" href="js/onboarding.js?v=31">
+  <link rel="modulepreload" href="js/start-logik.js?v=31">
+  <link rel="modulepreload" href="js/start.js?v=31">
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -98,6 +100,7 @@
     <header class="topbar no-print">
       <div class="topbar-title">
         <span class="brand-mark"><svg class="icon"><use href="#i-receipt"/></svg></span>
+        <span class="start-marke">Saldwell</span>
         <div>
           <h1 id="doc-title">Neue Rechnung</h1>
           <p class="save-state" id="save-state" aria-live="polite">Entwurf · automatisch gespeichert</p>
@@ -111,6 +114,7 @@
         <button type="button" class="step" data-step="3"><span class="step-no">3</span><span class="step-label">Zahlung &amp; Texte</span></button>
       </nav>
       <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm start-btn" id="open-start" title="Zur Startseite" aria-label="Zur Startseite"><svg class="icon"><use href="#i-left"/></svg><span class="start-btn-text">Start</span></button>
         <button type="button" class="icon-btn" id="open-archive" title="Rechnungen" aria-label="Rechnungen anzeigen"><svg class="icon"><use href="#i-folder"/></svg></button>
         <button type="button" class="icon-btn" id="open-settings" title="Einstellungen" aria-label="Einstellungen öffnen"><svg class="icon"><use href="#i-gear"/></svg></button>
         <button type="button" class="icon-btn" id="theme-btn" title="Design wechseln" aria-label="Dunkles Design einschalten"><svg class="icon"><use href="#i-moon"/></svg></button>
@@ -123,6 +127,42 @@
         <button type="button" role="tab" class="tab" data-view="preview" aria-selected="false"><svg class="icon"><use href="#i-eye"/></svg>Vorschau</button>
       </div>
     </nav>
+
+    <!-- Startseite (start.js): Überblick statt direkt in den Editor. boot.js setzt html.view-start -->
+    <section id="start" class="start no-print" hidden aria-labelledby="start-titel">
+      <div class="start-kopf">
+        <div>
+          <h2 id="start-titel">Hallo</h2>
+          <p class="start-satz" id="start-satz">Schreib deine erste Rechnung in 5 Minuten.</p>
+        </div>
+        <div class="start-aktionen">
+          <button type="button" class="btn btn-secondary" id="start-weiter" hidden><svg class="icon"><use href="#i-edit"/></svg>Weiter bearbeiten</button>
+          <button type="button" class="btn btn-primary" id="start-neu"><svg class="icon"><use href="#i-plus"/></svg>Neue Rechnung</button>
+        </div>
+      </div>
+      <ul class="start-kacheln" aria-label="Überblick">
+        <li class="start-kachel" data-kachel="monat"><span class="start-kachel-label">Diesen Monat</span><strong class="start-kachel-wert mono">0,00 €</strong><span class="start-kachel-info">Keine Rechnungen</span></li>
+        <li class="start-kachel" data-kachel="jahr"><span class="start-kachel-label">Dieses Jahr</span><strong class="start-kachel-wert mono">0,00 €</strong><span class="start-kachel-info">Keine Rechnungen</span></li>
+        <li class="start-kachel" data-kachel="entwuerfe"><span class="start-kachel-label">Entwürfe</span><strong class="start-kachel-wert mono">0</strong><span class="start-kachel-info">Alles erledigt</span></li>
+      </ul>
+      <p class="start-konto" id="start-konto" hidden></p>
+      <section class="start-karte" id="start-schritte" aria-labelledby="start-schritte-titel" hidden>
+        <h3 id="start-schritte-titel">Einrichtung</h3>
+        <ul class="start-schritte-liste" id="start-schritte-liste"></ul>
+      </section>
+      <section class="start-karte" aria-labelledby="start-letzte-titel">
+        <div class="start-karte-kopf">
+          <h3 id="start-letzte-titel">Letzte Rechnungen</h3>
+          <button type="button" class="link-btn" id="start-alle">Alle anzeigen</button>
+        </div>
+        <ul class="start-liste" id="start-liste"></ul>
+        <p class="start-leer" id="start-leer">Hier erscheinen deine Rechnungen, sobald du die erste angelegt hast.</p>
+      </section>
+      <div class="start-hinweis" id="start-hinweis">
+        <span class="start-hinweis-icon" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
+        <p><span>Deine Rechnungen liegen nur in diesem Browser.</span> <span id="start-sichern"></span></p>
+      </div>
+    </section>
 
     <main class="layout" data-view="edit">
       <section class="editor no-print" aria-label="Rechnung bearbeiten">

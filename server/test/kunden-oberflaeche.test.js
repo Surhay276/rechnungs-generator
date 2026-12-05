@@ -1,0 +1,293 @@
+// Kundenseite im Konto (konto/kunden.html): statische Prüfungen wie angebote-oberflaeche.test.js
+// und die reine Logik aus konto/js/kunden-logik.js (Suche, Prüfung, Körper für die API, ?kunde= im Editor).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { REPO_ROOT } from '../config.js';
+import {
+  ROUTEN, ID_MUSTER, leererKunde, normalisiereKunde, mapKunden, suchform, filtereKunden, initialen, ortZeile,
+  anzahlText, saeubere, pruefeKunde, neueId, kundeZuBody, grenzeHinweis, fehlerText, rechnungFuerKunde,
+} from '../../konto/js/kunden-logik.js';
+import { emptyCustomer } from '../../web/js/store.js';
+
+const KONTO = join(REPO_ROOT, 'konto');
+const WEB = join(REPO_ROOT, 'web');
+const lies = (pfad) => readFileSync(pfad, 'utf8');
+const HTML = lies(join(KONTO, 'kunden.html'));
+const JS = lies(join(KONTO, 'js', 'kunden.js'));
+const LOGIK = lies(join(KONTO, 'js', 'kunden-logik.js'));
+const CSS = lies(join(KONTO, 'css', 'kunden.css'));
+const BRUECKE = lies(join(KONTO, 'js', 'cloud-bruecke.js'));
+
+const cspMeta = (html) => html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1] ?? null;
+function sichtbareTexte(html) {
+  const ohne = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
+  const attribute = [...ohne.matchAll(/\b(?:alt|title|aria-label|placeholder|content)="([^"]*)"/gi)].map((m) => m[1]);
+  return [ohne.replace(/<[^>]*>/g, ' '), ...attribute].join('\n');
+}
+function dateiZu(url) {
+  const pfad = url.split(/[?#]/)[0];
+  if (pfad.startsWith('/konto/')) return join(KONTO, pfad.slice('/konto/'.length));
+  return join(WEB, pfad.replace(/^\//, ''));
+}
+
+// ---------- statisch ----------
+test('kunden.html: gleiche CSP wie die Gratis-App', () => {
+  const soll = cspMeta(lies(join(WEB, 'index.html')));
+  assert.ok(soll);
+  assert.equal(cspMeta(HTML), soll);
+});
+
+test('kunden.html: Grundgerüst, Navigation, keine Inline-Skripte, -Handler oder -Styles', () => {
+  assert.match(HTML, /<html lang="de">/);
+  assert.match(HTML, /<meta name="robots" content="noindex">/);
+  assert.ok(HTML.includes('<title>Kunden · Saldwell</title>'));
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  assert.equal(skripte.length, 3);
+  assert.ok(skripte[0][1].includes('type="module" src="/konto/js/kunden.js"'));
+  assert.ok(skripte[1][1].includes('type="module" src="/konto/js/firmenwahl.js"'));
+  assert.ok(skripte[2][1].includes('type="module" src="/konto/js/navigation.js"'));
+  for (const s of skripte) assert.equal(s[2].trim(), '');
+  assert.equal(HTML.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
+  assert.doesNotMatch(HTML, /javascript:/i);
+  assert.doesNotMatch(HTML, /\sstyle="/i);
+  assert.match(HTML, /<body class="k-seite k-seite--nav">/);
+  assert.match(HTML, /<\/header>\s*<nav class="k-nav" id="k-nav" aria-label="Bereiche"><\/nav>/);
+  assert.match(HTML, /<h1 class="k-titel" id="titel">Kunden<\/h1>/);
+});
+
+test('kunden.html: Verweise existieren, Stile in der richtigen Reihenfolge', () => {
+  const verweise = [
+    ...[...HTML.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/gi)].map((m) => m[1]),
+    ...[...HTML.matchAll(/<link\b[^>]*\srel="(?:stylesheet|preload)"[^>]*\shref="([^"]+)"/gi)].map((m) => m[1]),
+  ];
+  for (const url of verweise) assert.ok(existsSync(dateiZu(url)), `${url} fehlt`);
+  const pos = (s) => HTML.indexOf(s);
+  assert.ok(pos('/konto/css/konto.css') < pos('/konto/css/angebote.css'));
+  assert.ok(pos('/konto/css/angebote.css') < pos('/konto/css/kunden.css'));
+  assert.ok(pos('/konto/css/kunden.css') < pos('/konto/css/navigation.css'));
+});
+
+test('kunden.html: IDs, die das Skript braucht, sind da', () => {
+  const ids = new Set([...JS.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1]));
+  for (const f of ['name', 'street', 'zip', 'city', 'country', 'email', 'vatId', 'reference', 'isPublic']) ids.add(`kunde-${f}`);
+  assert.ok(ids.size > 15);
+  for (const id of ids) assert.match(HTML, new RegExp(`id="${id}"`), `#${id} fehlt`);
+});
+
+test('kunden.html: schreibende Elemente sind für Steuerberater markiert', () => {
+  assert.match(HTML, /id="neu" data-schreibt/);
+  assert.match(HTML, /id="leer-aktionen" data-schreibt/);
+  // Je Zeile nur „Rechnung schreiben“; Löschen steht im Dialog
+  assert.equal((JS.match(/'data-schreibt': ''/g) ?? []).length, 1);
+  assert.match(HTML, /id="kunde-loeschen-zeile" data-schreibt hidden/);
+  assert.match(JS, /role === 'accountant'/);
+});
+
+test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dialog', () => {
+  // Kein Stift und kein Menü mehr je Zeile
+  assert.doesNotMatch(JS, /\bmenue\(/);
+  assert.doesNotMatch(JS, /ku-bearbeiten/);
+  // Name als Knopf mit klarer Beschriftung, Tippfläche über die ganze Zeile
+  assert.match(JS, /'aria-label': `Kunde \$\{name\} bearbeiten`/);
+  assert.match(JS, /type: 'button', klasse: 'ku-name ku-oeffnen'/);
+  assert.match(CSS, /\.ku-oeffnen::after \{ content: ""; position: absolute; inset: 0;/);
+  assert.match(CSS, /\.ku-oeffnen:focus-visible::after \{ box-shadow: var\(--ring\)/);
+  assert.match(CSS, /\.ku-zeile\.ist-klickbar:hover \{ background: var\(--surface-2\); \}/);
+  // Steuerberater: Name nur als Text, kein Knopf
+  assert.match(JS, /if \(nurLesen\) \{\s*nameEl = el\('span', \{ klasse: 'ku-name', text: name \}\);/);
+  // Rechnung schreiben als Textlink über der Tippfläche, Adresse unverändert
+  assert.match(JS, /klasse: 'k-link ku-schreiben', href: ROUTEN\.rechnungSchreiben\(k\.id\)/);
+  assert.match(CSS, /\.ku-schreiben \{\s*position: relative; z-index: 1;/);
+  // Löschen leise im Dialog, nur bei bestehenden Kunden, mit Rückfrage
+  assert.match(HTML, /<button type="button" class="ku-loeschen" id="kunde-loeschen">/);
+  assert.match(HTML, /<span>Kunde löschen<\/span>/);
+  assert.match(JS, /\$\('kunde-loeschen-zeile'\)\.hidden = !k;/);
+  assert.match(JS, /\$\('kunde-loeschen'\)\.addEventListener\('click', \(\) => \{ if \(aktuell\) loeschen\(aktuell\); \}\)/);
+  assert.match(JS, /const ok = await frage\(\{\s*titel: 'Kunden löschen\?'/);
+});
+
+test('kunden.html: leerer Zustand mit CSV-Import, Löschen erklärt GoBD', () => {
+  assert.match(HTML, /href="\/konto\/#umzug-karte">Kunden als CSV importieren<\/a>/);
+  assert.match(JS, /behalten ihre Adresse unverändert \(Aufbewahrungspflicht nach GoBD\)/);
+  assert.match(lies(join(KONTO, 'js', 'uebersicht.js')), /location\.hash === '#umzug-karte'[\s\S]{0,80}\$\('umzug-karte'\)\.open = true/);
+  assert.match(lies(join(KONTO, 'index.html')), /id="umzug-karte"/);
+});
+
+test('kunden.html: Formular hat dieselben Felder wie der Editor', () => {
+  const editor = lies(join(WEB, 'index.html'));
+  for (const f of Object.keys(emptyCustomer()).filter((k) => k !== 'id')) {
+    assert.match(editor, new RegExp(`data-field="customer\\.${f}"`), `Editor: ${f}`);
+    assert.match(HTML, new RegExp(`id="kunde-${f}"`), `Kundenseite: ${f}`);
+  }
+});
+
+test('Skripte: keine Gedankenstriche, kein innerHTML, Importe existieren, Routen nur über ROUTEN', () => {
+  assert.doesNotMatch(sichtbareTexte(HTML), /[–—]/);
+  for (const [name, quelle] of [['kunden.js', JS], ['kunden-logik.js', LOGIK], ['kunden.css', CSS]]) {
+    assert.doesNotMatch(quelle, /[–—]/, name);
+    assert.doesNotMatch(quelle, /\.(?:innerHTML|outerHTML)\b|insertAdjacentHTML|document\.write|\beval\(|new Function\(/, name);
+  }
+  for (const [name, quelle] of [['kunden.js', JS], ['kunden-logik.js', LOGIK]]) {
+    for (const m of quelle.matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g)) {
+      assert.ok(existsSync(join(KONTO, 'js', m[1])), `${name}: Import ${m[1]} fehlt`);
+    }
+  }
+  assert.doesNotMatch(JS, /['"`]\/api\//);
+  assert.doesNotMatch(JS, /\bfetch\(/);
+});
+
+test('kunden.css: Präfix ku-, Tokens statt Farben, Fold 280 px, ruhige Bewegung, Einblenden 40 ms / 200 ms', () => {
+  for (const m of CSS.matchAll(/^\s*\.([a-z-]+)/gm)) assert.ok(/^(ku-|an-|k-)/.test(m[1]), m[1]);
+  assert.doesNotMatch(CSS, /#[0-9a-f]{3,8}\b/i);
+  assert.match(CSS, /max-width: 360px/);
+  assert.match(CSS, /prefers-reduced-motion: no-preference/);
+  assert.match(CSS, /ku-ein \.2s/);
+  assert.match(CSS, /var\(--ku-i, 0\) \* 40ms/);
+});
+
+test('cloud-bruecke.js: ?kunde= legt eine Rechnung für den Kunden an und verschwindet aus der Adresse', () => {
+  assert.match(BRUECKE, /searchParams\.get\('kunde'\)/);
+  assert.match(BRUECKE, /url\.searchParams\.delete\('kunde'\)/);
+  assert.match(BRUECKE, /import\(`\/js\/store\.js\?v=\$\{version\}`\)/);
+  assert.match(BRUECKE, /rechnungFuerKunde\(store, kundeId, \{ neueRechnung: newInvoice, leererKunde: emptyCustomer, istLeer: istLeererEntwurf \}\)/);
+  assert.doesNotMatch(BRUECKE, /[–—]/);
+});
+
+// ---------- Logik ----------
+const zeileApi = (id, data, version = 1) => ({ clientId: id, data: { id, ...data }, version, updatedAt: '2026-12-01T08:00:00.000Z' });
+
+test('leererKunde entspricht emptyCustomer der Gratis-App', () => {
+  assert.deepEqual(leererKunde(), emptyCustomer());
+});
+
+test('ROUTEN', () => {
+  assert.equal(ROUTEN.kunde('a b'), '/api/kunden/a%20b');
+  assert.equal(ROUTEN.rechnungSchreiben('k-1'), '/?kunde=k-1');
+  assert.equal(ROUTEN.importieren, '/konto/#umzug-karte');
+  assert.ok(ID_MUSTER.test('3f2b9c4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f'));
+});
+
+test('mapKunden: sortiert nach Namen, normalisiert, ungültige IDs weg, unbekannte Felder bleiben', () => {
+  const liste = mapKunden({
+    kunden: [
+      zeileApi('b', { name: 'Zahnarzt Öz', city: 'Köln', extra: 1 }),
+      zeileApi('a', { name: 'Ärztehaus', country: 'at' }),
+      { clientId: 'x/y', data: {} },
+      null,
+    ],
+  });
+  assert.deepEqual(liste.map((k) => k.id), ['a', 'b']);
+  assert.equal(liste[0].data.country, 'AT');
+  assert.equal(liste[1].data.extra, 1);
+  assert.equal(liste[1].data.street, '');
+  assert.equal(liste[1].version, 1);
+  assert.deepEqual(mapKunden(null), []);
+  assert.equal(normalisiereKunde(null, 'q').id, 'q');
+});
+
+test('Suche: ohne Akzente, mehrere Wörter, Ort, E-Mail und PLZ', () => {
+  const liste = mapKunden({ kunden: [
+    zeileApi('a', { name: 'Bäckerei Sonnenschein', city: 'Köln', zip: '50667', email: 'info@baeckerei.de' }),
+    zeileApi('b', { name: 'Studio Nord', city: 'Kiel', zip: '24103' }),
+    zeileApi('c', { name: 'Straßenbau Meyer', city: 'Hamburg' }),
+  ] });
+  assert.equal(filtereKunden(liste, '').length, 3);
+  assert.deepEqual(filtereKunden(liste, 'koln').map((k) => k.id), ['a']);
+  assert.deepEqual(filtereKunden(liste, 'BAECKEREI').map((k) => k.id), ['a']);
+  assert.deepEqual(filtereKunden(liste, 'nord kiel').map((k) => k.id), ['b']);
+  assert.deepEqual(filtereKunden(liste, '241').map((k) => k.id), ['b']);
+  assert.deepEqual(filtereKunden(liste, 'strassenbau').map((k) => k.id), ['c']);
+  assert.deepEqual(filtereKunden(liste, 'nord hamburg'), []);
+  assert.equal(suchform(' Ärger '), 'arger');
+});
+
+test('Anzeige: Initialen, Ortszeile, Anzahl', () => {
+  assert.equal(initialen('Studio Nord'), 'SN');
+  assert.equal(initialen('Kanzlei Weber & Partner'), 'KP');
+  assert.equal(initialen('Öz'), 'Ö');
+  assert.equal(initialen(''), '?');
+  assert.equal(ortZeile({ zip: '50667', city: 'Köln', country: 'DE' }), '50667 Köln');
+  assert.equal(ortZeile({ zip: '1010', city: 'Wien', country: 'AT' }, () => 'Österreich'), '1010 Wien, Österreich');
+  assert.equal(ortZeile({ zip: '', city: '', country: 'DE' }), '');
+  assert.equal(anzahlText(1), '1 Kunde');
+  assert.equal(anzahlText(6), '6 Kunden');
+  assert.equal(anzahlText(6, 2), '2 von 6 Kunden');
+});
+
+test('pruefeKunde: nur der Name ist Pflicht, Adresse wird vollständig geprüft, sobald etwas drinsteht', () => {
+  assert.deepEqual(pruefeKunde({ name: 'Studio Nord' }), {});
+  assert.match(pruefeKunde({ name: '  ' }).name, /Namen oder die Firma/);
+  assert.ok(pruefeKunde({ name: 'x' }).name);
+  const halb = pruefeKunde({ name: 'Studio Nord', street: 'Hafenweg 8' });
+  assert.ok(halb.zip && halb.city);
+  assert.ok(pruefeKunde({ name: 'Studio Nord', street: 'Hafenweg 8', zip: '123', city: 'Kiel' }).zip);
+  assert.deepEqual(pruefeKunde({ name: 'Studio Nord', street: 'Hafenweg 8', zip: '24103', city: 'Kiel' }), {});
+  // Ausland: andere PLZ-Regeln
+  assert.deepEqual(pruefeKunde({ name: 'Atelier Huber', street: 'Gasse 4', zip: '1070', city: 'Wien', country: 'AT' }), {});
+  assert.match(pruefeKunde({ name: 'Studio Nord', email: 'kein-at' }).email, /ungültig/);
+  assert.ok(pruefeKunde({ name: 'Studio Nord', vatId: 'DE123' }).vatId);
+  assert.deepEqual(pruefeKunde({ name: 'Studio Nord', vatId: 'de 136 695 976' }), {});
+  assert.match(pruefeKunde({ name: 'Stadt Musterstadt', isPublic: true }).reference, /Leitweg-ID/);
+  assert.ok(pruefeKunde({ name: 'Stadt Musterstadt', isPublic: true, reference: '04011000-1234512345-07' }).reference);
+  assert.deepEqual(pruefeKunde({ name: 'Stadt Musterstadt', isPublic: true, reference: '04011000-1234512345-06' }), {});
+  // Freie Käuferreferenz ohne Behörde: keine Prüfung
+  assert.deepEqual(pruefeKunde({ name: 'Studio Nord', reference: 'Bestellung 4711' }), {});
+  for (const m of Object.values(pruefeKunde({ name: '', email: 'x', vatId: 'X', isPublic: true }))) assert.doesNotMatch(m, /[–—]/);
+});
+
+test('saeubere und kundeZuBody: neu ohne Version, bestehend mit Version, unbekannte Felder bleiben', () => {
+  assert.deepEqual(saeubere({ name: '  Studio   Nord ', vatId: 'de 136.695.976', country: '', zip: ' ab1 ' }), {
+    name: 'Studio Nord', street: '', zip: 'AB1', city: '', country: 'DE', email: '', vatId: 'DE136695976', reference: '', isPublic: false,
+  });
+  const neu = kundeZuBody({ name: 'Studio Nord' }, { id: 'n1' });
+  assert.deepEqual(Object.keys(neu), ['data']);
+  assert.equal(neu.data.id, 'n1');
+  assert.deepEqual(Object.keys(neu.data).sort(), Object.keys(emptyCustomer()).sort());
+  const alt = { data: { ...leererKunde(), id: 'a1', name: 'Alt', extra: 'bleibt' }, version: 4 };
+  const body = kundeZuBody({ name: 'Neu', city: 'Kiel' }, { id: 'a1', alt });
+  assert.equal(body.version, 4);
+  assert.equal(body.data.extra, 'bleibt');
+  assert.equal(body.data.name, 'Neu');
+  assert.equal(body.data.id, 'a1');
+  assert.ok(ID_MUSTER.test(neueId()));
+  assert.equal(neueId({ randomUUID: () => 'fest' }), 'fest');
+});
+
+test('Grenze und Fehlertexte: ruhig, Link auf die Preise, nichts geht verloren', () => {
+  const g = grenzeHinweis({ status: 402, daten: { grenze: 200, upgradeUrl: 'https://saldwell.de/preise' } });
+  assert.match(g.text, /200 Kunden/);
+  assert.match(g.text, /bleiben/);
+  assert.equal(g.url, 'https://saldwell.de/preise');
+  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: 'javascript:alert(1)' } }).url, 'https://saldwell.de/preise');
+  assert.equal(grenzeHinweis({ status: 400 }), null);
+  assert.match(fehlerText({ status: 0 }), /Verbindung/);
+  assert.match(fehlerText({ status: 409 }), /geändert/);
+  assert.match(fehlerText({ status: 500, message: 'intern' }), /nicht geklappt/);
+  assert.equal(fehlerText({ status: 400, message: 'Die ID ist ungültig.' }), 'Die ID ist ungültig.');
+});
+
+test('rechnungFuerKunde: neue Rechnung mit Kunde, leerer Entwurf wird wiederverwendet', () => {
+  const kunde = { ...leererKunde(), id: 'k1', name: 'Studio Nord', city: 'Kiel' };
+  let n = 0;
+  const neueRechnung = (s) => ({ id: `r${++n}`, number: `RE-${s.invoices.length + 1}`, kind: 'invoice', status: 'entwurf', customer: leererKunde(), items: [] });
+  const voll = { id: 'alt', kind: 'invoice', status: 'erstellt', customer: { name: 'X' } };
+  const store = { settings: {}, customers: [kunde], invoices: [voll], currentId: 'alt' };
+  const s1 = rechnungFuerKunde(store, 'k1', { neueRechnung, istLeer: (i) => i.status === 'entwurf' && !i.customer?.name });
+  assert.equal(s1.invoices.length, 2);
+  assert.equal(s1.currentId, 'r1');
+  assert.equal(s1.invoices[1].customer.name, 'Studio Nord');
+  assert.equal(s1.invoices[1].customer.id, 'k1');
+  assert.equal(store.invoices.length, 1, 'Eingang unverändert');
+  // Leerer Entwurf vorhanden: kein weiterer
+  const leer = { id: 'leer', kind: 'invoice', status: 'entwurf', customer: leererKunde(), items: [] };
+  const s2 = rechnungFuerKunde({ ...store, invoices: [voll, leer] }, 'k1', { neueRechnung, istLeer: (i) => i.status === 'entwurf' && !i.customer?.name });
+  assert.equal(s2.invoices.length, 2);
+  assert.equal(s2.currentId, 'leer');
+  assert.equal(s2.invoices[1].customer.name, 'Studio Nord');
+  // Unbekannter Kunde oder ungültige ID: nichts tun
+  assert.equal(rechnungFuerKunde(store, 'fehlt', { neueRechnung }), null);
+  assert.equal(rechnungFuerKunde(store, '../x', { neueRechnung }), null);
+  assert.equal(rechnungFuerKunde(null, 'k1', { neueRechnung }), null);
+});
