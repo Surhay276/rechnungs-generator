@@ -12,7 +12,7 @@
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initGuestOnboarding.
  */
 import {
-  fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, wendeSteuerkennungAn,
+  fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, firmaAusEingaben,
 } from '../../shared/firma-minimum.js?v=33';
 import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=33';
 import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=33';
@@ -67,19 +67,6 @@ export function gastSchritte(store = {}) {
     sicherung: Boolean(settings.lastBackup),
   };
   return Object.keys(TEXTE.schritte).map((key) => ({ key, label: TEXTE.schritte[key], erledigt: erledigt[key] }));
-}
-
-/**
- * Firmendaten nach den Eingaben im Willkommensfenster (neues Objekt, Eingabe bleibt unverändert).
- * Steuernummer oder USt-IdNr. wie in der Einrichtung im Konto (shared/firma-minimum.js wendeSteuerkennungAn).
- * @param {object} company bisherige Firmendaten
- * @param {{ name?: string, street?: string, zip?: string, city?: string, steuer?: string }} eingaben
- * @param {'taxId'|'vatId'|null} angezeigt Feld, das beim Öffnen im Steuerfeld stand
- */
-export function firmaAusEingaben(company = {}, eingaben = {}, angezeigt = null) {
-  const next = { ...company };
-  for (const key of ['name', 'street', 'zip', 'city']) if (key in eingaben) next[key] = String(eingaben[key] ?? '').trim();
-  return 'steuer' in eingaben ? wendeSteuerkennungAn(next, eingaben.steuer, angezeigt) : next;
 }
 
 /** Merker lesen; fehlt oder kaputt → null. */

@@ -76,3 +76,19 @@ export function wendeSteuerkennungAn(company, eingabe, angezeigt = angezeigteSte
   if (feld) c[feld] = wert;
   return c;
 }
+
+/** Schlüssel der Firmendaten, die die kleinen Fenster (Willkommen, fehlende Angaben) ändern können. */
+export const EINGABE_SCHLUESSEL = Object.freeze(['name', 'street', 'zip', 'city', 'taxId', 'vatId', 'email', 'phone', 'iban']);
+
+/**
+ * Firmendaten nach den Eingaben in einem kleinen Fenster (neues Objekt, Eingabe bleibt unverändert).
+ * Textfelder werden getrimmt, „steuer“ geht über wendeSteuerkennungAn ins passende Feld.
+ * @param {object} company bisherige Firmendaten
+ * @param {{ name?: string, street?: string, zip?: string, city?: string, steuer?: string, email?: string, phone?: string, iban?: string }} eingaben
+ * @param {'taxId'|'vatId'|null} angezeigt Feld, das beim Öffnen im Steuerfeld stand
+ */
+export function firmaAusEingaben(company = {}, eingaben = {}, angezeigt = null) {
+  const next = { ...company };
+  for (const key of ['name', 'street', 'zip', 'city', 'email', 'phone', 'iban']) if (key in eingaben) next[key] = text(eingaben[key]);
+  return 'steuer' in eingaben ? wendeSteuerkennungAn(next, eingaben.steuer, angezeigt) : next;
+}
