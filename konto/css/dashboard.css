@@ -256,3 +256,6 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 @media print {
   .d-kopf-knoepfe, #schritte-karte, #nutzung-karte, #einrichtung { display: none !important; }
 }
+
+/* Ab 900 px steht „Neue Rechnung“ oben in der Seitenleiste: im Kopf nicht doppelt */
+@media (min-width: 900px) { .d-kopf-neu { display: none; } }

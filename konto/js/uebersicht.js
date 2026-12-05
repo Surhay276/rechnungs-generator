@@ -2,7 +2,7 @@
 // mit rundem Symbol, darunter 2 : 1 „Als Nächstes“ und Einrichtung bzw. Cloud-Backup, letzte Rechnungen. Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
-import { ich, zeigeBackupMini } from './navigation.js';
+import { ich } from './navigation.js';
 import {
   planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
   zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText, leereSchritte,
@@ -163,7 +163,7 @@ function zeigeBackup(d, nurLesen) {
   }
 
   // Kleine Anzeige unten in der Navigation (am Handy oben im Mehr-Blatt)
-  try { zeigeBackupMini({ erstellt: t.genutzt, grenze: t.grenze }); } catch { /* ohne Navigation weiter */ }
+  // Die Übersicht hat ihre eigene Backup-Karte, die Seitenleiste zeigt sie hier nicht doppelt
 }
 
 // ---------- Letzte Rechnungen ----------
