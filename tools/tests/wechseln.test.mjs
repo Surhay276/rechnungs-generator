@@ -22,13 +22,13 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
     assert.ok(html.includes('/css/pages/wechseln.css?v='));
     assert.ok(html.includes(`href="${p.pricing}"`));
-    assert.ok(html.includes('href="/app/"'));
+    assert.ok(html.includes('href="https://app.saldwell.com/konto/registrieren.html"'));
   });
   test(`${lang}: CSP-tauglich (keine Inline-Styles, keine Inline-Skripte, nichts von außen)`, () => {
     assert.doesNotMatch(html, /style=|<style|\son[a-z]+=/i);
     const scripts = [...html.matchAll(/<script([^>]*)>/g)].map((m) => m[1]);
     for (const s of scripts) assert.ok(/src="\/js\//.test(s) || /type="application\/ld\+json"/.test(s), s);
-    assert.doesNotMatch(html, /<(link|script|img)[^>]+(src|href)="https?:\/\/(?!saldwell\.(com|de))/);
+    assert.doesNotMatch(html, /<(link|script|img)[^>]+(src|href)="https?:\/\/(?!(app\.)?saldwell\.(com|de))/);
   });
   test(`${lang}: keine Gedankenstriche`, () => {
     // Der Bindestrich im Firmennamen „Hüseyin Surhay Yilmaz - Surhay“ gehört zum Namen
@@ -36,7 +36,7 @@ for (const [lang, p] of Object.entries(pages)) {
     assert.doesNotMatch(text, /[–—]| - /);
   });
   test(`${lang}: externe Quellen mit rel="nofollow noopener"`, () => {
-    const ext = [...html.matchAll(/<a href="(https?:\/\/[^"]+)"([^>]*)>/g)].filter((m) => !/^https:\/\/saldwell\.(com|de)/.test(m[1]));
+    const ext = [...html.matchAll(/<a href="(https?:\/\/[^"]+)"([^>]*)>/g)].filter((m) => !/^https:\/\/(app\.)?saldwell\.(com|de)/.test(m[1]));
     for (const m of ext) assert.match(m[2], /rel="nofollow noopener"/, m[1]);
   });
   test(`${lang}: JSON-LD HowTo und FAQPage passen zur Seite`, () => {

@@ -2,12 +2,12 @@
 
 > Create German e-invoices (XRechnung, ZUGFeRD) in 5 minutes. Checked before sending, in your browser, with a free account.
 
-Language: en · Canonical: https://saldwell.com/ · App: https://saldwell.com/app/
+Language: en · Canonical: https://saldwell.com/ · App: https://app.saldwell.com/
 
 ## A finished e‑invoice in 5 minutes.
 
 Checked before sending, so it is right the first time. For freelancers and small businesses.
-[Write an invoice for free](https://saldwell.com/app/)
+[Write an invoice for free](https://app.saldwell.com/konto/registrieren.html)
 - Free account
 - Free without limits
 - Made in Germany
@@ -61,7 +61,7 @@ Saldwell locks finished invoices. Corrections work by cancellation or a new invo
 ### Your data belongs to you
 
 Your account is stored on servers in Germany. No ads, backup as a file at any time.
-[Write an invoice for free](https://saldwell.com/app/)
+[Write an invoice for free](https://app.saldwell.com/konto/registrieren.html)
 Free account. Unlimited invoices.
 
 ## Your price stays fixed. You stay free.
@@ -101,7 +101,7 @@ Plus and Pro are coming soon. All prices incl. VAT.
 Write invoices and send them yourself.
 €0
 Forever. With a free account.
-[Start for free](https://saldwell.com/app/)
+[Start for free](https://app.saldwell.com/konto/registrieren.html)
 - Unlimited invoices
 - E-invoice in one click
 - Checked before you send
@@ -175,7 +175,7 @@ Then you simply leave. Free costs nothing and has no minimum term. You take your
 A real person replies, usually the next working day.
 Prefer email? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Invoice sent. Mind clear.
-[Start for free](https://saldwell.com/app/) [See pricing](https://saldwell.com/pricing/)
+[Start for free](https://app.saldwell.com/konto/registrieren.html) [See pricing](https://saldwell.com/pricing/)
 Make it easy, not hard.
 
 ---

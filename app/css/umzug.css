@@ -25,6 +25,16 @@ body {
 }
 [hidden] { display: none !important; }
 
+/* Solange sofort.js und umzug.js entscheiden (Weiterleitung oder Sicherung): nichts zeigen.
+   Sicherheitsnetz: lädt umzug.js nicht, erscheint die Seite nach 3 Sekunden trotzdem. */
+html.u-pruefen, html.u-pruefen body { animation: u-zeigen 0s 3s forwards; }
+html.u-pruefen body { visibility: hidden; }
+@keyframes u-zeigen { to { visibility: visible; background-color: #F9FAFB; } }
+/* Kein heller Blitz vor der Weiterleitung im Dunkelmodus (Farbe wie --bg dunkel in konto/css/konto.css) */
+@media (prefers-color-scheme: dark) {
+  html.u-pruefen, html.u-pruefen body { background-color: #0C0D0F; }
+}
+
 .u-seite { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; }
 .u-marke { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; font-weight: 600; color: var(--text); }
 .u-logo { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); }
@@ -87,3 +97,8 @@ p { margin: 0 0 12px; }
   .u-schritt::before { left: 16px; top: 16px; }
   .u-aktionen .u-knopf { flex: 1 1 100%; }
 }
+
+/* Rechtslinks (Impressum, Datenschutz, AGB) */
+.u-fuss { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; padding: 24px 16px 32px; font-size: 13px; }
+.u-fuss a { color: inherit; opacity: .7; }
+.u-fuss a:hover { opacity: 1; }

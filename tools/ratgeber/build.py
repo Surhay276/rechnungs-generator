@@ -32,7 +32,7 @@ L = {
     'theme': 'Dunkles Design einschalten', 'head_cta': 'Kostenlos starten', 'menu': 'Menü öffnen',
     'claim': 'Rechnungen nach deutschem Recht und EU-Norm. Gemacht in Berlin.',
     'f_pages': 'Seiten', 'f_legal': 'Rechtliches',
-    'f_links': [('Funktionen', '/de/#funktionen'), ('Preise', '/de/#preise'), ('Ratgeber', '/de/ratgeber/'), ('FAQ', '/de/#faq'), ('Kontakt', '/de/#kontakt'), ('Zur App', '/app/')],
+    'f_links': [('Funktionen', '/de/#funktionen'), ('Preise', '/de/#preise'), ('Ratgeber', '/de/ratgeber/'), ('FAQ', '/de/#faq'), ('Kontakt', '/de/#kontakt'), ('Zur App', 'https://app.saldwell.com/konto/anmelden.html')],
     'f_legal_links': [('Impressum', '/impressum.html'), ('Datenschutz', '/datenschutz.html')],
     'og_locale': 'de_DE', 'crumb_label': 'Brotkrumen', 'crumb_home': 'Startseite', 'hub_name': 'Ratgeber', 'hub': '/de/ratgeber/',
     'toc': 'Inhalt', 'stand': 'Stand: Dezember 2026', 'read': 'Lesezeit: {n} Min.', 'faq': 'Häufige Fragen', 'sources': 'Quellen',
@@ -50,7 +50,7 @@ L = {
     'theme': 'Switch to dark mode', 'head_cta': 'Start for free', 'menu': 'Open menu',
     'claim': 'Invoices under German law and EU standard. Made in Berlin.',
     'f_pages': 'Pages', 'f_legal': 'Legal',
-    'f_links': [('Features', '/#funktionen'), ('Pricing', '/#preise'), ('Guide', '/guide/'), ('FAQ', '/#faq'), ('Contact', '/#kontakt'), ('Open the app', '/app/')],
+    'f_links': [('Features', '/#funktionen'), ('Pricing', '/#preise'), ('Guide', '/guide/'), ('FAQ', '/#faq'), ('Contact', '/#kontakt'), ('Open the app', 'https://app.saldwell.com/konto/anmelden.html')],
     'f_legal_links': [('Legal notice (German)', '/impressum.html'), ('Privacy policy (German)', '/datenschutz.html')],
     'og_locale': 'en_GB', 'crumb_label': 'Breadcrumb', 'crumb_home': 'Home', 'hub_name': 'Guide', 'hub': '/guide/',
     'toc': 'Contents', 'stand': 'Last updated: December 2026', 'read': 'Reading time: {n} min', 'faq': 'Frequently asked questions', 'sources': 'Sources',
@@ -68,7 +68,7 @@ L = {
     'theme': 'Koyu temayı açın', 'head_cta': 'Ücretsiz başlayın', 'menu': 'Menüyü açın',
     'claim': 'Alman hukuku ve AB standardına uygun faturalar. Berlin’de yapıldı.',
     'f_pages': 'Sayfalar', 'f_legal': 'Yasal',
-    'f_links': [('Özellikler', '/tr/#funktionen'), ('Fiyatlar', '/tr/#preise'), ('Rehber', '/tr/rehber/'), ('FAQ', '/tr/#faq'), ('İletişim', '/tr/#kontakt'), ('Uygulamaya gidin', '/app/')],
+    'f_links': [('Özellikler', '/tr/#funktionen'), ('Fiyatlar', '/tr/#preise'), ('Rehber', '/tr/rehber/'), ('FAQ', '/tr/#faq'), ('İletişim', '/tr/#kontakt'), ('Uygulamaya gidin', 'https://app.saldwell.com/konto/anmelden.html')],
     'f_legal_links': [('Künye (Almanca)', '/impressum.html'), ('Gizlilik (Almanca)', '/datenschutz.html')],
     'og_locale': 'tr_TR', 'crumb_label': 'Sayfa yolu', 'crumb_home': 'Ana sayfa', 'hub_name': 'Rehber', 'hub': '/tr/rehber/',
     'toc': 'İçindekiler', 'stand': 'Güncelleme: Aralık 2026', 'read': 'Okuma süresi: {n} dk.', 'faq': 'Sık sorulan sorular', 'sources': 'Kaynaklar',
@@ -164,7 +164,7 @@ def header(lang: str, alts: dict) -> str:
       <nav class="main-nav" id="main-nav" aria-label="{esc(c['nav_label'])}" data-nav>
         <ul>
           {nav}
-          <li class="nav-cta"><a class="btn btn-primary" href="/app/">{esc(c['nav_cta'])}</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">{esc(c['nav_cta'])}</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -178,7 +178,7 @@ def header(lang: str, alts: dict) -> str:
           <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
           <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="/app/">{esc(c['head_cta'])}</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">{esc(c['head_cta'])}</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="{esc(c['menu'])}">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
         </button>
@@ -316,7 +316,7 @@ def cta(lang: str) -> str:
       <div class="wrap closing-inner">
         <h2 id="cta-h">{esc(c['cta_h']).replace('-', '\u2011')}</h2>
         <div class="closing-actions">
-          <a class="btn btn-light btn-lg" href="/app/">{esc(c['cta_btn'])} {ARROW}</a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">{esc(c['cta_btn'])} {ARROW}</a>
           <a class="btn btn-ghost-light btn-lg" href="{c['pricing']}">{esc(c['cta_2'])}</a>
         </div>
       </div>

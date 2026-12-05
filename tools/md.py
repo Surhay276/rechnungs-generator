@@ -108,7 +108,7 @@ def convert(src, dst, base):
         if line != last:
             body.append(line)
         last = line
-    md = [f'# {title}', '', f'> {desc}', '', f'Language: {lang} · Canonical: {canon} · App: {base}/app/', '']
+    md = [f'# {title}', '', f'> {desc}', '', f'Language: {lang} · Canonical: {canon} · App: https://app.saldwell.com/', '']
     for line in body:
         if line.startswith('#') or line.startswith('**'):
             md += ['', line.replace('# ', '## ', 1) if line.startswith('# ') else line, '']

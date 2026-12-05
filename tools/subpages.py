@@ -41,7 +41,7 @@ NAV = {
         "cta": "Kostenlos Rechnung schreiben",
         "claim": "Rechnungen in 5 Minuten. Gemacht in Berlin.",
         "pages_label": "Produkt", "info_label": "Info", "legal_label": "Rechtliches", "home_label": "Saldwell Startseite",
-        "pages": [("/app/", "Kostenlos starten"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
+        "pages": [("https://app.saldwell.com/konto/registrieren.html", "Kostenlos starten"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
                   ("/de/wechseln/", "Wechseln"), ("/de/warteliste/", "Warteliste")],
         "info": [("/de/ratgeber/", "Ratgeber"), ("/ueber-uns.html", "Über uns"), ("/kontakt.html", "Kontakt")],
         "legal": [("/impressum.html", "Impressum"), ("/datenschutz.html", "Datenschutz"),
@@ -55,7 +55,7 @@ NAV = {
         "cta": "Write an invoice for free",
         "claim": "Invoices in 5 minutes. Made in Berlin.",
         "pages_label": "Product", "info_label": "Info", "legal_label": "Legal", "home_label": "Saldwell home",
-        "pages": [("/app/", "Start for free"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
+        "pages": [("https://app.saldwell.com/konto/registrieren.html", "Start for free"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
                   ("/switch/", "Switch"), ("/waitlist/", "Waitlist")],
         "info": [("/guide/", "Guide"), ("/about/", "About us"), ("/contact/", "Contact")],
         "legal": [("/imprint/", "Legal notice"), ("/privacy/", "Privacy policy"),
@@ -69,7 +69,7 @@ NAV = {
         "cta": "Ücretsiz fatura oluşturun",
         "claim": "5 dakikada fatura. Berlin’de yapıldı.",
         "pages_label": "Ürün", "info_label": "Bilgi", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
-        "pages": [("/app/", "Ücretsiz başlayın"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
+        "pages": [("https://app.saldwell.com/konto/registrieren.html", "Ücretsiz başlayın"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
                   ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi")],
         "info": [("/tr/rehber/", "Rehber"), ("/tr/hakkimizda/", "Hakkımızda"), ("/tr/iletisim/", "İletişim")],
         "legal": [("/tr/kunye/", "Künye"), ("/tr/gizlilik/", "Gizlilik"),
@@ -84,7 +84,7 @@ def page_url(path: pathlib.Path) -> str:
 
 
 def current(url: str, href: str) -> str:
-    if href.startswith("/app/") or "#" in href or href in ("/", "/de/", "/tr/"):
+    if href.startswith("https://") or "#" in href or href in ("/", "/de/", "/tr/"):
         return ""
     return ' aria-current="page"' if url.startswith(href) else ""
 
@@ -95,7 +95,7 @@ def nav_ul(lang: str, url: str) -> str:
     wh, wt = n["wait"]
     return (f"<ul>\n{items}\n"
             f'          <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="{wh}"{current(url, wh)}>{wt}</a></li>\n'
-            f'          <li class="nav-cta"><a class="btn btn-primary" href="/app/">{n["cta"]}</a></li>\n'
+            f'          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">{n["cta"]}</a></li>\n'
             "        </ul>")
 
 

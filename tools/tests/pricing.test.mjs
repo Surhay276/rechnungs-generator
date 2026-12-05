@@ -21,7 +21,7 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     assert.doesNotMatch(html, /\sstyle=|<style|\son[a-z]+=/i, 'keine Inline-Styles oder Event-Handler');
     const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]);
     for (const attrs of scripts) assert.match(attrs, /src="\/js\/|type="application\/ld\+json"/, 'nur eigene Skripte oder JSON-LD');
-    assert.doesNotMatch(html, /https?:\/\/(?!saldwell\.com|saldwell\.de|schema\.org|lexware\.de|sevdesk\.de|www\.sumup\.com|www\.fastbill\.com|www\.billomat\.com)[^"\s]*"/, 'keine fremden Ressourcen');
+    assert.doesNotMatch(html, /https?:\/\/(?!saldwell\.com|saldwell\.de|app\.saldwell\.com|schema\.org|lexware\.de|sevdesk\.de|www\.sumup\.com|www\.fastbill\.com|www\.billomat\.com)[^"\s]*"/, 'keine fremden Ressourcen');
     assert.doesNotMatch(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ''), /[–—]/, 'keine Gedankenstriche');
     assert.match(html, new RegExp(`<html lang="${lang}">`));
     assert.equal((html.match(/<h1\b/g) || []).length, 1, 'genau eine h1');
@@ -56,14 +56,14 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     for (const p of [...cfg.plus, ...cfg.pro]) assert.ok(html.includes(p), `Preis ${p} vorhanden`);
     assert.ok(html.includes(`href="${cfg.waitlist}?plan=plus&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=plus"`));
     assert.ok(html.includes(`href="${cfg.waitlist}?plan=pro&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=pro"`));
-    assert.match(html, /<a class="btn btn-ghost" href="\/app\/">/, 'Free führt zur App');
+    assert.match(html, /<a class="btn btn-ghost" href="https:\/\/app\.saldwell\.com\/konto\/registrieren\.html">/, 'Free führt zur Registrierung');
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const product = ld.find((x) => x['@type'] === 'Product');
     const faq = ld.find((x) => x['@type'] === 'FAQPage');
     assert.deepEqual(product.offers.map((o) => o.price), ['0', '8.99', '71.99', '17.99', '143.99']);
     const shown = [...html.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1]);
     assert.deepEqual(faq.mainEntity.map((q) => q.name), shown, 'FAQ-JSON-LD passt zum sichtbaren FAQ');
-    for (const a of html.matchAll(/<a href="https:\/\/(?!saldwell)[^"]*"([^>]*)>/g)) assert.match(a[1], /rel="nofollow noopener"/);
+    for (const a of html.matchAll(/<a href="https:\/\/(?!(app\.)?saldwell)[^"]*"([^>]*)>/g)) assert.match(a[2], /rel="nofollow noopener"/);
   });
 }
 

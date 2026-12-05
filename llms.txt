@@ -9,7 +9,7 @@ Saldwell is run by Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Ber
 - [Home (English)](https://saldwell.com/): Overview, features, pricing and FAQ. Markdown: [index.md](https://saldwell.com/index.md)
 - [Startseite (Deutsch)](https://saldwell.de/): German homepage. Markdown: [de/index.md](https://saldwell.de/index.md)
 - [Ana sayfa (Türkçe)](https://saldwell.com/tr/): Turkish homepage. Markdown: [tr/index.md](https://saldwell.com/tr/index.md)
-- [Invoice app](https://saldwell.com/app/): The free web app. English UI on saldwell.com, German UI on saldwell.de.
+- [Invoice app](https://app.saldwell.com/): The web app (requires a free account). Sign up: https://app.saldwell.com/konto/registrieren.html. Sign in: https://app.saldwell.com/konto/anmelden.html
 
 ## Pricing
 

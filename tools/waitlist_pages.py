@@ -269,10 +269,10 @@ def head(lang, page, title, desc, index):
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=31">
+  <link rel="stylesheet" href="/css/site.css?v=32">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=7">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=19" defer></script>
+  <script src="/js/site.js?v=22" defer></script>
   <script src="/js/waitlist.js?v=7" defer></script>
 </head>
 """
@@ -297,7 +297,7 @@ def header(lang, page):
       <nav class="main-nav" id="main-nav" aria-label="{escape(u['mainnav'])}" data-nav>
         <ul>
 {nav}
-          <li class="nav-cta"><a class="btn btn-primary" href="/app/">{escape(u['navcta'])}</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">{escape(u['navcta'])}</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -311,7 +311,7 @@ def header(lang, page):
           <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
           <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="/app/">{escape(u['headcta'])}</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">{escape(u['headcta'])}</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="{escape(u['menu'])}">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
         </button>
@@ -338,7 +338,7 @@ def footer(lang):
       <nav aria-label="{escape(u['pages'])}">
         <ul>
 {links}
-          <li><a href="/app/">{escape(u['toapp'])}</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html">{escape(u['toapp'])}</a></li>
         </ul>
       </nav>
       <nav aria-label="{escape(u['legal'])}">
@@ -484,7 +484,7 @@ def form_page(lang):
           <div class="faq">
 {faq}
           </div>
-          <p class="section-more"><a class="text-link" href="/app/">{escape(t['free_cta'])}</a></p>
+          <p class="section-more"><a class="text-link" href="https://app.saldwell.com/konto/registrieren.html">{escape(t['free_cta'])}</a></p>
         </div>
       </div>
     </section>
@@ -509,7 +509,7 @@ def sub_page(lang, page):
         "error": '<path d="M12 7.5v6"/><path d="M12 16.6v.1"/><circle cx="12" cy="12" r="9"/>',
     }[page]
     if page in ("check", "confirmed"):
-        actions = f'<a class="btn btn-primary btn-lg" href="/app/">{escape(FORM[lang]["free_cta"])} {ARROW}</a><a class="btn btn-ghost btn-lg" href="{HOME[lang]}">{escape(s["back"])}</a>'
+        actions = f'<a class="btn btn-primary btn-lg" href="https://app.saldwell.com/konto/registrieren.html">{escape(FORM[lang]["free_cta"])} {ARROW}</a><a class="btn btn-ghost btn-lg" href="{HOME[lang]}">{escape(s["back"])}</a>'
     else:
         actions = f'<a class="btn btn-primary btn-lg" href="{PATHS[lang]["form"]}">{escape(s["again"])} {ARROW}</a><a class="btn btn-ghost btn-lg" href="{HOME[lang]}">{escape(s["back"])}</a>'
     body = f"""
