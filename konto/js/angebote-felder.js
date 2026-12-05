@@ -21,6 +21,8 @@ export const ROUTEN = Object.freeze({
   ampel: '/api/ampel',
   // Editor: Rechnung bzw. Angebot öffnen (wertet die Cloud-Brücke aus)
   editorRechnung: (id) => `/?rechnung=${e(id)}`,
+  // Nach „Zur Rechnung machen“: die Brücke zeigt im Editor kurz, woher Rechnung und Nummer kommen
+  editorRechnungAusAngebot: (id) => `/?rechnung=${e(id)}&aus=angebot`,
   editorAngebot: (id) => `/?angebot=${e(id)}`,
   seiteAngebote: '/konto/angebote.html',
   seiteSerien: '/konto/serien.html',

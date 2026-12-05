@@ -1247,6 +1247,25 @@ export const WOERTER = {
   "Änderung rückgängig machen": "Undo the change",
   "Änderung rückgängig machen · Saldwell": "Undo the change · Saldwell",
   "Deine alte Adresse gehört inzwischen zu einem anderen Konto. Bitte antworte auf die Hinweis-Mail, wir helfen dir.": "Your old address now belongs to another account. Please reply to the notification email and we will help you.",
+  // Abschluss im Editor, Senden und Storno (bruecke-abschluss.js, abschluss-logik.js)
+  'Monatsgrenze erreicht': 'Monthly limit reached',
+  'Nummer schon vergeben': 'Number already taken',
+  'Sie bleibt in deinem Browser gespeichert.': 'It stays saved in your browser.',
+  'Der Bezug auf die stornierte Rechnung passt nicht.': 'The reference to the cancelled invoice does not match.',
+  'Der Server hat sie abgelehnt.': 'The server rejected it.',
+  'Mit Saldwell senden': 'Send with Saldwell',
+  'Stornorechnung mit Saldwell senden': 'Send cancellation invoice with Saldwell',
+  'Die Rechnung ist in diesem Browser noch nicht da. Lade die Seite gleich noch einmal.': 'The invoice is not in this browser yet. Reload the page in a moment.',
+  'Nur abgeschlossene Rechnungen lassen sich stornieren. Einen Entwurf kannst du einfach ändern.': 'Only finalised invoices can be cancelled. You can simply edit a draft.',
+  'Eine Stornorechnung lässt sich nicht noch einmal stornieren.': 'A cancellation invoice cannot be cancelled again.',
+  'Die Prüfung findet noch Fehler. Mit diesen Lücken kannst du die Rechnung später nicht mit Saldwell senden, und abgeschlossen lässt sie sich nicht mehr ändern.': 'The check still finds errors. With these gaps you cannot send the invoice with Saldwell later, and once finalised it can no longer be changed.',
+  'Trotzdem abschließen': 'Finalise anyway',
+  'Zurück zum Bearbeiten': 'Back to editing',
+  'Storno geht so nicht': 'This cancellation is not possible',
+  'Nur so merkt sich Saldwell den Versand für Erinnerungen und Mahnungen.': 'Only this way Saldwell records the sending for reminders and dunning notices.',
+  'Der Storno konnte nicht starten. Öffne die Rechnung und tipp auf Stornieren.': 'The cancellation could not start. Open the invoice and tap Cancel invoice.',
+  'Stornieren': 'Cancel invoice',
+  'Stornieren und neu schreiben': 'Cancel and write a new one',
 };
 
 export const MUSTER = [
@@ -1458,4 +1477,17 @@ export const MUSTER = [
   ["{}, bis {}", "{1}, until {2}"],
   ["{}, inkl. USt.", "{1}, incl. VAT"],
   ["Ich möchte, dass Saldwell {} sofort startet. Mir ist bekannt, dass ich bei einem Widerruf für die Zeit bis dahin anteilig zahle.", "I want Saldwell {1} to start immediately. I understand that if I withdraw, I pay pro rata for the time until then."],
+  // Abschluss im Editor (abschluss-logik.js, bruecke-abschluss.js): erst die genauen, dann die allgemeinen Muster
+  ["Du hast diesen Monat schon {} Rechnungen abgeschlossen. Die Rechnung bleibt ein Entwurf, es entsteht kein PDF mit fester Nummer.", "You have already finalised {1} invoices this month. The invoice stays a draft, no PDF with a fixed number is created."],
+  ["{} Mit {} schließt du bis zu {} Rechnungen im Monat ab.", "{1} With {2} you can finalise up to {3} invoices per month."],
+  ["Die Rechnungsnummer {} hast du schon für eine andere Rechnung verwendet. Die nächste freie Nummer ist {}.", "You have already used the invoice number {1} for another invoice. The next free number is {2}."],
+  ["Die Rechnungsnummer {} hast du schon für eine andere Rechnung verwendet. Gib der Rechnung eine andere Nummer.", "You have already used the invoice number {1} for another invoice. Give the invoice a different number."],
+  ["Mit {} abschließen", "Finalise with {1}"],
+  ["Zu {} gibt es schon eine Stornorechnung. Du findest sie im Ordner.", "There is already a cancellation invoice for {1}. You will find it in the folder."],
+  ["Rechnung {} aus dem Angebot angelegt, die Nummer kommt aus deinem Nummernkreis. Prüf alles und schließ sie ab, dann kannst du sie mit Saldwell senden.", "Invoice {1} created from the quote, the number comes from your number range. Check everything and finalise it, then you can send it with Saldwell."],
+  ["{} ist nicht in der Cloud: Die Nummer ist dort schon vergeben. Leg im Ordner eine Kopie mit neuer Nummer an und schließ sie ab. {}", "{1} is not in the cloud: the number is already taken there. Create a copy with a new number in the folder and finalise it. {2}"],
+  ["{} ist nicht in der Cloud: Sie hat keine Rechnungsnummer. Leg im Ordner eine Kopie mit Nummer an und schließ sie ab. {}", "{1} is not in the cloud: it has no invoice number. Create a copy with a number in the folder and finalise it. {2}"],
+  ["{} ist nicht in der Cloud: Die Nummer hat mehr als 64 Zeichen. Leg im Ordner eine Kopie mit kürzerer Nummer an und schließ sie ab. {}", "{1} is not in the cloud: the number has more than 64 characters. Create a copy with a shorter number in the folder and finalise it. {2}"],
+  ["{} ist nicht in der Cloud. {} {}", "{1} is not in the cloud. {2} {3}"],
+  ["{} ist nicht in der Cloud: {} {}", "{1} is not in the cloud: {2} {3}"],
 ];

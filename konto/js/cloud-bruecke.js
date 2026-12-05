@@ -5,6 +5,9 @@
 // Phase F (bruecke-plus.js): Prüf-Ampel, „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und
 // Angebote im Editor (?angebot=<id>); Angebote gehen an /api/angebote, nie an /api/rechnungen.
 // Kundenseite: ?kunde=<id> legt eine neue Rechnung für diesen Kunden an (oder füllt einen leeren Entwurf).
+// Rechnungsliste: ?storno=<id> öffnet die Rechnung und startet den Storno der App (bruecke-abschluss.js).
+// Angebote: ?rechnung=<id>&aus=angebot zeigt nach „Zur Rechnung machen“ einen kurzen Hinweis.
+// Abschluss (bruecke-abschluss.js): Vorprüfung und Ampel vor dem Abschluss, „Mit Saldwell senden“ danach.
 // Übernahme der Gastdaten (konto/willkommen.html, localStorage 'saldwell:cloud:uebernahme'):
 //   'ja' oder nicht gesetzt: wie bisher, der Stand im Browser wird abgeglichen und hochgeladen.
 //   'nein': die Einrichtung hat den Gaststand vor dieser Wahl schon beiseitegelegt
@@ -14,10 +17,12 @@ import { api, ApiFehler } from './api.js';
 import { originaleHochladen } from './originale-upload.js';
 import {
   ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus, nimmNeuHinweis,
-  raeumeAngeboteNach, behalteAngeboteFuer,
+  raeumeAngeboteNach, behalteAngeboteFuer, zeigeMeldung,
 } from './bruecke-plus.js';
-import { angebotAenderungen, angebotIds } from './angebote-editor.js';
-import { STORE_KEY, brauchtDetails, mischeCloud, ermittleAenderungen, istLeererEntwurf } from './sync-logik.js';
+import { starteAbschluss, merkeAuftrag } from './bruecke-abschluss.js';
+import { ablehnungHinweis } from './abschluss-logik.js';
+import { angebotAenderungen, angebotIds, offenesAngebot } from './angebote-editor.js';
+import { STORE_KEY, ID_MUSTER, brauchtDetails, mischeCloud, ermittleAenderungen, istLeererEntwurf } from './sync-logik.js';
 import {
   leseStore as leseStoreAus, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
 } from './cloud-upload.js';
@@ -41,6 +46,10 @@ let gestoppt = false;
 let stopGrund = null;
 let konflikt = false;
 let pauseBis = 0;
+// Seit dem letzten Abgleich ist eine Rechnung in der Cloud abgeschlossen worden (Originale gleich hochladen)
+let neuAbgeschlossen = false;
+// Abgelehnte Abschlüsse, zu denen in dieser Sitzung schon ein Hinweis kam
+const ablehnungGezeigt = new Set();
 
 // ---------- kleine DOM-Hilfen (nur textContent, keine Inline-Handler) ----------
 function el(tag, eigenschaften = {}, kinder = []) {
@@ -258,7 +267,8 @@ async function warteAufStore() {
 }
 
 /** Steht noch ein Auftrag aus der Adresse (?rechnung=, ?angebot=, ?kunde=, ?neu=) in der URL? */
-const auftragInAdresse = () => ['rechnung', 'angebot', 'kunde', 'neu'].some((p) => new URL(location.href).searchParams.has(p));
+const AUFTRAEGE = ['rechnung', 'angebot', 'kunde', 'neu', 'storno', 'aus'];
+const auftragInAdresse = () => AUFTRAEGE.some((p) => new URL(location.href).searchParams.has(p));
 
 /**
  * Schutz gegen Neuladen in einer Schleife: höchstens zweimal in 30 Sekunden.
@@ -300,11 +310,13 @@ function markiereEditor() {
 
 function entferneParameter() {
   const url = new URL(location.href);
-  if (!['rechnung', 'angebot', 'kunde', 'neu'].some((p) => url.searchParams.has(p))) return;
+  if (!AUFTRAEGE.some((p) => url.searchParams.has(p))) return;
   url.searchParams.delete('rechnung');
   url.searchParams.delete('angebot');
   url.searchParams.delete('kunde');
   url.searchParams.delete('neu'); // räumt start.js schon ab; sicher ist sicher vor einem Neuladen
+  url.searchParams.delete('storno');
+  url.searchParams.delete('aus');
   history.replaceState(history.state, '', editorAdresse(url));
 }
 
@@ -339,8 +351,12 @@ async function ladeAusCloud(nutzer) {
   });
   if (plus.geaendert) { neu = plus.store; geaendert = true; }
 
-  // ?rechnung=<id>: diese Rechnung im Editor öffnen
-  const gewuenscht = new URL(location.href).searchParams.get('rechnung');
+  // ?rechnung=<id>: diese Rechnung im Editor öffnen; ?storno=<id>: öffnen und danach den Storno starten
+  const adresse = new URL(location.href).searchParams;
+  const stornoId = adresse.get('storno');
+  const gewuenscht = adresse.get('rechnung') ?? (stornoId && ID_MUSTER.test(stornoId) ? stornoId : null);
+  if (gewuenscht && stornoId === gewuenscht) merkeAuftrag({ art: 'storno', id: gewuenscht });
+  else if (gewuenscht && adresse.get('aus') === 'angebot') merkeAuftrag({ art: 'ausAngebot', id: gewuenscht });
   if (gewuenscht) {
     if (neu.invoices.some((i) => i.id === gewuenscht) && neu.currentId !== gewuenscht) {
       neu.currentId = gewuenscht;
@@ -405,7 +421,10 @@ async function rechnungFuerKundeAnlegen(store, kundeId) {
 // ---------- Hochladen ----------
 async function ladeRechnungHoch(r, zweiterVersuch = false) {
   try {
+    const vorher = gemerkt.rechnungen[r.id]?.status;
     await sendeRechnung(api, gemerkt, r);
+    // Eben abgeschlossen: Originale gleich danach hochladen, nicht erst im 30-Sekunden-Takt
+    if (r.data.status === 'erstellt' && vorher !== 'erstellt') neuAbgeschlossen = true;
     return true;
   } catch (err) {
     if (!(err instanceof ApiFehler)) throw err;
@@ -443,6 +462,13 @@ async function ladeRechnungHoch(r, zweiterVersuch = false) {
     if (voruebergehend(err)) return false;
     // Sonstige Ablehnung (z. B. ungültige Daten): nicht im Takt wiederholen
     gemerkt.rechnungen[r.id] = { ...alt, h: r.hash };
+    // Abschluss abgelehnt (Nummer vergeben, Storno-Bezug …): sichtbar machen und markieren,
+    // beim nächsten Öffnen des Editors versucht die Brücke es noch einmal (siehe start)
+    const hinweis = ablehnungHinweis({ status: err.status, code: err.code, meldung: err.message }, r.data);
+    if (hinweis) {
+      gemerkt.rechnungen[r.id].abgelehnt = err.code || String(err.status);
+      if (!ablehnungGezeigt.has(r.id)) { ablehnungGezeigt.add(r.id); zeigeMeldung(hinweis, null, 15000); }
+    }
     return true;
   }
 }
@@ -534,6 +560,7 @@ async function abgleich() {
     }
     merke();
     if (alles) letzterText = text;
+    if (neuAbgeschlossen) { neuAbgeschlossen = false; originaleAbgleich(); }
     if (gestoppt) zeigeStopp();
     else if (konflikt) zeigeAbzeichen('konflikt');
     else if (pausiert()) zeigeAbzeichen('wartet');
@@ -545,9 +572,20 @@ async function abgleich() {
   }
 }
 
+/**
+ * Sofort abgleichen (z. B. vor dem Wechsel zur Sende-Seite): wartet einen laufenden Abgleich ab
+ * und gleicht danach den aktuellen Stand ab.
+ */
+async function abgleichJetzt() {
+  const ende = Date.now() + 5000;
+  while (laeuft && Date.now() < ende) await new Promise((r) => { setTimeout(r, 100); });
+  return abgleich();
+}
+
 // ---------- Originale ins GoBD-Archiv ----------
 // PDF und XML entstehen oft erst nach dem Abschluss (beim Export). Deshalb eigener, ruhiger Takt,
 // unabhängig davon, ob sich der Store geändert hat. Nur Rechnungen, die der Server als abgeschlossen kennt.
+// Zusätzlich gleich nach einem Abschluss (abgleich) und beim Verlassen der Seite ein letzter Versuch.
 const ORIGINALE_TAKT_MS = 30_000;
 let laeuftUpload = false;
 
@@ -583,7 +621,11 @@ async function start() {
   if (!(await warteAufStore())) { zeigeAbzeichen('offline'); return; }
   gemerkt = leseGemerkt(localStorage, ich.user.id);
   // Wegen einer Grenze (Monat oder Entwürfe) abgelehnte Rechnungen bei jedem Seitenaufruf einmal neu versuchen
-  for (const g of Object.values(gemerkt.rechnungen)) if (g.limit) { g.h = null; delete g.limit; }
+  // Ebenso abgelehnte Abschlüsse (abgelehnt): der Hinweis erscheint dann noch einmal, die Rechnung bleibt markiert
+  for (const g of Object.values(gemerkt.rechnungen)) {
+    if (g.limit) { g.h = null; delete g.limit; }
+    if (g.abgelehnt) { g.h = null; delete g.abgelehnt; }
+  }
   // Angebote im Speicherstand kennen, bevor irgendetwas hochgeladen wird
   ladeAngebotsRegister(ich.user.id);
 
@@ -595,12 +637,20 @@ async function start() {
   }
   startePlus({ api, leseStore, gemerkt: () => gemerkt });
   menueKonto();
+  starteAbschluss({
+    api,
+    leseStore,
+    abgleichJetzt,
+    darfSenden: () => !gestoppt,
+    istAngebot: (store) => Boolean(offenesAngebot(store, aktuellesRegister())),
+    zeigeMeldung,
+  });
   await abgleich();
   setInterval(abgleich, TAKT_MS);
   originaleAbgleich();
   setInterval(originaleAbgleich, ORIGINALE_TAKT_MS);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') abgleich(); });
-  addEventListener('pagehide', () => { abgleich(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { abgleich(); originaleAbgleich(); } });
+  addEventListener('pagehide', () => { abgleich(); originaleAbgleich(); });
   // Letzter Abgleich vor dem Abmelden (navigation.js abmelden(), falls es auf dieser Seite läuft)
   globalThis.saldwellLetzterAbgleich = () => abgleich();
 }

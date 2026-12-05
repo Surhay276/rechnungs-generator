@@ -23,6 +23,8 @@ export const PFADE = Object.freeze({
   versand: (clientId) => `/api/versand/rechnung/${id(clientId)}`,
   // Kein API-Pfad: die Rechnung im Editor öffnen (dort PDF und XML)
   editor: (clientId) => `/?rechnung=${id(clientId)}`,
+  // Startet im Editor den vorhandenen Storno-Ablauf (cloud-bruecke.js, ?storno=)
+  storno: (clientId) => `/?storno=${id(clientId)}`,
 });
 
 // ---------- kleine Helfer ----------
@@ -48,6 +50,8 @@ export function mapRechnung(r) {
   const e = r?.erinnerungen ?? {};
   return {
     clientId: text(r?.clientId),
+    // Art der Rechnung (invoice, storno, …): Stornorechnungen lassen sich nicht noch einmal stornieren
+    art: text(r?.kind) || 'invoice',
     nummer: text(r?.number),
     kunde: text(r?.customerName),
     datum: text(r?.issueDate),

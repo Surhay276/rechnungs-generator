@@ -33,7 +33,8 @@ export function sendenUrl(clientId, zurueck) {
 export function leseAdresse(suche) {
   const p = new URLSearchParams(suche ?? '');
   const id = String(p.get('id') ?? '').trim();
-  return { id: id.length > 0 && id.length <= 100 ? id : '', zurueck: rueckZiel(p.get('zurueck')) };
+  // frisch=1: kommt direkt aus dem Editor nach dem Abschluss, der Abgleich kann noch einen Moment brauchen
+  return { id: id.length > 0 && id.length <= 100 ? id : '', zurueck: rueckZiel(p.get('zurueck')), frisch: p.get('frisch') === '1' };
 }
 
 // Wie das Feld type="email" im Browser, der Server prüft danach noch strenger
@@ -85,3 +86,9 @@ export function nimmHinweis(ablage) {
     return null;
   }
 }
+
+/** Wartezeiten, bis eine eben abgeschlossene Rechnung in der Cloud als abgeschlossen ankommt (Abgleich im Takt). */
+export const FRISCH_WARTEN_MS = Object.freeze([800, 1500, 2500, 3500]);
+
+/** Editor-Adresse, die den vorhandenen Storno-Ablauf für diese Rechnung startet (cloud-bruecke.js, ?storno=). */
+export const stornoEditorUrl = (clientId) => `/?storno=${encodeURIComponent(String(clientId ?? ''))}`;

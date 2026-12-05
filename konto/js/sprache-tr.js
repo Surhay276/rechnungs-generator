@@ -1248,6 +1248,25 @@ export const WOERTER = {
   "Änderung rückgängig machen": "Değişikliği geri al",
   "Änderung rückgängig machen · Saldwell": "Değişikliği geri al · Saldwell",
   "Deine alte Adresse gehört inzwischen zu einem anderen Konto. Bitte antworte auf die Hinweis-Mail, wir helfen dir.": "Eski adresin artık başka bir hesaba ait. Lütfen bilgilendirme e-postasını yanıtla, sana yardım edelim.",
+  // Abschluss im Editor, Senden und Storno (bruecke-abschluss.js, abschluss-logik.js)
+  'Monatsgrenze erreicht': 'Aylık sınıra ulaşıldı',
+  'Nummer schon vergeben': 'Numara zaten kullanılıyor',
+  'Sie bleibt in deinem Browser gespeichert.': 'Tarayıcında kayıtlı kalır.',
+  'Der Bezug auf die stornierte Rechnung passt nicht.': 'İptal edilen faturaya yapılan atıf uyuşmuyor.',
+  'Der Server hat sie abgelehnt.': 'Sunucu bunu reddetti.',
+  'Mit Saldwell senden': 'Saldwell ile gönder',
+  'Stornorechnung mit Saldwell senden': 'İptal faturasını Saldwell ile gönder',
+  'Die Rechnung ist in diesem Browser noch nicht da. Lade die Seite gleich noch einmal.': 'Fatura bu tarayıcıda henüz yok. Sayfayı birazdan yeniden yükle.',
+  'Nur abgeschlossene Rechnungen lassen sich stornieren. Einen Entwurf kannst du einfach ändern.': 'Yalnızca kesinleşmiş faturalar iptal edilebilir. Bir taslağı kolayca değiştirebilirsin.',
+  'Eine Stornorechnung lässt sich nicht noch einmal stornieren.': 'Bir iptal faturası tekrar iptal edilemez.',
+  'Die Prüfung findet noch Fehler. Mit diesen Lücken kannst du die Rechnung später nicht mit Saldwell senden, und abgeschlossen lässt sie sich nicht mehr ändern.': 'Kontrol hâlâ hata buluyor. Bu eksiklerle faturayı daha sonra Saldwell ile gönderemezsin ve kesinleştikten sonra artık değiştirilemez.',
+  'Trotzdem abschließen': 'Yine de kesinleştir',
+  'Zurück zum Bearbeiten': 'Düzenlemeye dön',
+  'Storno geht so nicht': 'Bu iptal bu şekilde olmaz',
+  'Nur so merkt sich Saldwell den Versand für Erinnerungen und Mahnungen.': 'Saldwell gönderimi hatırlatmalar ve ihtarlar için yalnızca bu şekilde kaydeder.',
+  'Der Storno konnte nicht starten. Öffne die Rechnung und tipp auf Stornieren.': 'İptal başlatılamadı. Faturayı aç ve İptal et’e dokun.',
+  'Stornieren': 'İptal et',
+  'Stornieren und neu schreiben': 'İptal et ve yenisini yaz',
 };
 
 export const MUSTER = [
@@ -1458,4 +1477,17 @@ export const MUSTER = [
   ["{}, bis {}", "{1}, {2} tarihine kadar"],
   ["{}, inkl. USt.", "{1}, KDV dahil"],
   ["Ich möchte, dass Saldwell {} sofort startet. Mir ist bekannt, dass ich bei einem Widerruf für die Zeit bis dahin anteilig zahle.", "Saldwell {1}’in hemen başlamasını istiyorum. Cayarsam o zamana kadarki süre için orantılı ödeme yapacağımı biliyorum."],
+  // Abschluss im Editor (abschluss-logik.js, bruecke-abschluss.js): erst die genauen, dann die allgemeinen Muster
+  ["Du hast diesen Monat schon {} Rechnungen abgeschlossen. Die Rechnung bleibt ein Entwurf, es entsteht kein PDF mit fester Nummer.", "Bu ay zaten {1} fatura kesinleştirdin. Fatura taslak olarak kalır, sabit numaralı PDF oluşturulmaz."],
+  ["{} Mit {} schließt du bis zu {} Rechnungen im Monat ab.", "{1} {2} ile ayda {3} faturaya kadar kesinleştirebilirsin."],
+  ["Die Rechnungsnummer {} hast du schon für eine andere Rechnung verwendet. Die nächste freie Nummer ist {}.", "{1} fatura numarasını zaten başka bir fatura için kullandın. Sıradaki boş numara {2}."],
+  ["Die Rechnungsnummer {} hast du schon für eine andere Rechnung verwendet. Gib der Rechnung eine andere Nummer.", "{1} fatura numarasını zaten başka bir fatura için kullandın. Faturaya başka bir numara ver."],
+  ["Mit {} abschließen", "{1} ile kesinleştir"],
+  ["Zu {} gibt es schon eine Stornorechnung. Du findest sie im Ordner.", "{1} için zaten bir iptal faturası var. Onu klasörde bulursun."],
+  ["Rechnung {} aus dem Angebot angelegt, die Nummer kommt aus deinem Nummernkreis. Prüf alles und schließ sie ab, dann kannst du sie mit Saldwell senden.", "{1} faturası tekliften oluşturuldu, numara numara aralığından geliyor. Her şeyi kontrol et ve kesinleştir, sonra Saldwell ile gönderebilirsin."],
+  ["{} ist nicht in der Cloud: Die Nummer ist dort schon vergeben. Leg im Ordner eine Kopie mit neuer Nummer an und schließ sie ab. {}", "{1} bulutta değil: numara orada zaten kullanılıyor. Klasörde yeni numaralı bir kopya oluştur ve kesinleştir. {2}"],
+  ["{} ist nicht in der Cloud: Sie hat keine Rechnungsnummer. Leg im Ordner eine Kopie mit Nummer an und schließ sie ab. {}", "{1} bulutta değil: fatura numarası yok. Klasörde numaralı bir kopya oluştur ve kesinleştir. {2}"],
+  ["{} ist nicht in der Cloud: Die Nummer hat mehr als 64 Zeichen. Leg im Ordner eine Kopie mit kürzerer Nummer an und schließ sie ab. {}", "{1} bulutta değil: numara 64 karakterden uzun. Klasörde daha kısa numaralı bir kopya oluştur ve kesinleştir. {2}"],
+  ["{} ist nicht in der Cloud. {} {}", "{1} bulutta değil. {2} {3}"],
+  ["{} ist nicht in der Cloud: {} {}", "{1} bulutta değil: {2} {3}"],
 ];
