@@ -164,8 +164,9 @@ function zeigeBackup(d, nurLesen, ruhig = false) {
 
   // Kartenkopf wie bei allen Karten: rechts „Alle anzeigen“ (Archiv). Gibt es einen größeren Tarif
   // (nie für Steuerberater), steht „Plan ansehen“ als kleiner Link in der Zeile unter dem Balken.
+  // Ist das Backup voll, steht der Hinweis schon unter „Als Nächstes“: höchstens ein Hinweis pro Bildschirm.
   const zeile = $('nutzung-hinweis');
-  if (t.upgrade && !nurLesen) {
+  if (t.upgrade && !nurLesen && !t.voll) {
     const plan = el('a', { klasse: 'k-link d-backup-plan', href: PREISE_URL, target: '_blank', rel: 'noopener', text: 'Plan ansehen' });
     zeile.replaceChildren(el('span', { text: t.zeile }), plan);
   }
