@@ -11,8 +11,10 @@ const KONTO = join(REPO_ROOT, 'konto');
 const WEB = join(REPO_ROOT, 'web');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
 const HTML = lies(join(KONTO, 'export.html'));
-const JS = ['export.js', 'export-logik.js'];
+const DATEV = lies(join(KONTO, 'datev.html'));
+const JS = ['export.js', 'export-logik.js', 'datev.js'];
 const jsText = (name) => lies(join(KONTO, 'js', name));
+const X0 = await import('../../konto/js/export-logik.js');
 const cspMeta = (html) => html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1] ?? null;
 
 function sichtbareTexte(html) {
@@ -34,7 +36,7 @@ test('export.html: CSP identisch zu web/index.html, Grundgerüst, nur Modul-Skri
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Export · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
-  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/export.js', '/konto/js/navigation.js', '/konto/js/dialog-fokus.js']);
+  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/export.js', '/konto/js/navigation.js']);
   for (const m of skripte) {
     assert.match(m[1], /type="module"/);
     assert.equal(m[2].trim(), '');
@@ -65,9 +67,9 @@ test('export.html: alle IDs aus export.js vorhanden und eindeutig, jedes Feld mi
   assert.equal(new Set(ids).size, ids.length, 'doppelte IDs');
   const set = new Set(ids);
   const feste = [...jsText('export.js').matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1]);
-  assert.ok(feste.length > 20);
+  assert.ok(feste.length > 15);
   for (const id of feste) assert.ok(set.has(id), `#${id} fehlt`);
-  for (const id of ['beraternummer', 'mandantennummer']) assert.ok(set.has(id));
+  for (const id of ['beraternummer', 'mandantennummer']) assert.ok(!set.has(id), `${id} gehört auf datev.html`);
   for (const m of HTML.matchAll(/<(?:input|select)\b[^>]*\sid="([^"]+)"[^>]*>/g)) {
     const imLabel = new RegExp(`<label[^>]*>\\s*<input[^>]*id="${m[1]}"`).test(HTML);
     assert.ok(HTML.includes(`for="${m[1]}"`) || imLabel, `#${m[1]} ohne Label`);
@@ -81,27 +83,107 @@ test('export.html: Zeitraum, Vorschau, Export-Knopf, DATEV-Daten im Dialog, letz
   assert.match(HTML, /id="bis" type="date"/);
   assert.match(HTML, /<a class="k-knopf" id="export-laden" href="\/api\/datev\/export" download>/);
   assert.match(HTML, />\s*DATEV-Export laden\s*</);
-  for (const v of ['SKR03', 'SKR04']) assert.match(HTML, new RegExp(`name="kontenrahmen" value="${v}"`));
-  for (const v of ['sammelkonto', 'jeKunde']) assert.match(HTML, new RegExp(`name="debitoren" value="${v}"`));
-  assert.match(HTML, /id="zahlungen" type="checkbox"/);
-  // Vereinfacht: DATEV-Daten als eine Zeile mit Knopf, das Formular im Dialog, Seltenes unter „Weitere Optionen“
-  assert.match(HTML, /<dialog class="r-dialog" id="dlg-datev"/);
-  assert.match(HTML, /id="ein-unter">Die Nummern bekommst du von deinem Steuerberater\.</);
-  assert.match(HTML, /<details class="x-mehr">\s*<summary class="x-mehr-kopf">Weitere Optionen<\/summary>/);
-  assert.ok(HTML.indexOf('name="kontenrahmen"') > HTML.indexOf('class="x-mehr"'), 'Kontenrahmen unter Weitere Optionen');
+
+  // DATEV-Daten: auf dem Export nur eine Zeile mit Link, das Formular ist eine eigene Seite (kein Pop-up mehr)
+  assert.doesNotMatch(HTML, /<dialog\b/, 'kein Pop-up');
+  assert.doesNotMatch(HTML, /dialog-fokus\.js/);
+  assert.match(HTML, /<a class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-oeffnen" href="\/konto\/datev\.html">/);
+  assert.doesNotMatch(HTML, /name="kontenrahmen"|id="beraternummer"/, 'Formular steht auf datev.html');
   assert.match(HTML, /href="\/konto\/archiv\.html"/);
   assert.match(HTML, /id="exporte"/);
   assert.match(HTML, /id="vorschau"[^>]*aria-live="polite"/);
   // Info-Knopf: gleiches Symbol wie in der App
-  assert.match(HTML, /class="r-info" aria-label="Info: Kontenrahmen" data-tip="[^"]+"><span class="k-ikon-platz" data-ikon="info"><\/span>/);
+  assert.match(DATEV, /class="r-info" aria-label="Info: Kontenrahmen" data-tip="[^"]+"><span class="k-ikon-platz" data-ikon="info"><\/span>/);
 });
 
 test('Rolle accountant: Einstellungen nur lesen, Export bleibt', () => {
-  assert.match(HTML, /id="ein-knopf" data-schreibt/);
+  assert.match(DATEV, /id="ein-knopf" data-schreibt/);
+  assert.match(DATEV, /<div class="dv-leiste" data-schreibt>/, 'ganze Aktionsleiste weg für Steuerberater');
   assert.doesNotMatch(HTML, /id="export-laden"[^>]*data-schreibt/, 'Export darf der Steuerberater');
-  const js = jsText('export.js');
+  assert.doesNotMatch(HTML, /id="ein-oeffnen"[^>]*data-schreibt/, 'Ansehen darf der Steuerberater');
+  assert.match(jsText('export.js'), /nurLesen\(ich\)/);
+  const js = jsText('datev.js');
   assert.match(js, /nurLesen\(ich\)/);
-  assert.match(js, /f\.disabled = nurL/);
+  assert.match(js, /feld\.disabled = zustand\.nurLesen/);
+  assert.match(js, /if \(zustand\.nurLesen\) return;/);
+});
+
+// ---------- DATEV-Daten als eigene Seite ----------
+test('datev.html: CSP, Konto-Seite mit Navigation, nur Modul-Skripte im head, kein Pop-up', () => {
+  assert.equal(cspMeta(DATEV), cspMeta(lies(join(WEB, 'index.html'))));
+  assert.match(DATEV, /<html lang="de">/);
+  assert.match(DATEV, /<meta name="robots" content="noindex">/);
+  assert.match(DATEV, /<title>DATEV-Daten · Saldwell<\/title>/);
+  assert.match(DATEV, /<body class="k-seite k-seite--nav">/);
+  assert.match(DATEV, /<\/header>\s*<nav class="k-nav" id="k-nav" aria-label="Bereiche"><\/nav>/);
+  const skripte = [...DATEV.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js'));
+  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/datev.js', '/konto/js/navigation.js']);
+  for (const m of skripte) { assert.match(m[1], /type="module"/); assert.equal(m[2].trim(), ''); }
+  assert.ok(DATEV.lastIndexOf('<script') < DATEV.indexOf('</head>'));
+  assert.equal(DATEV.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
+  assert.doesNotMatch(DATEV, /\sstyle="/i);
+  assert.doesNotMatch(DATEV, /<dialog\b/);
+  for (const url of [...DATEV.matchAll(/<link\b[^>]*\srel="(?:stylesheet|preload)"[^>]*\shref="([^"]+)"/gi)].map((m) => m[1])) {
+    assert.ok(existsSync(dateiZu(url)), `${url} fehlt`);
+  }
+  for (const css of ['konto.css', 'rechnungen.css', 'export.css', 'datev.css', 'navigation.css']) assert.match(DATEV, new RegExp(`href="/konto/css/${css}"`), css);
+});
+
+test('datev.html: Kopf mit Zurück, gleiches Formular wie vorher, Aktion unten', () => {
+  assert.match(DATEV, /<a class="dv-zurueck" id="zurueck" href="\/konto\/export\.html" aria-label="Zurück zum Export"><span class="k-ikon-platz" data-ikon="arrow-left"><\/span><\/a>/);
+  assert.ok(DATEV.indexOf('id="zurueck"') < DATEV.indexOf('<h1'), 'Zurück links vor dem Titel');
+  assert.match(DATEV, /<h1 class="k-titel" id="ein-titel">DATEV-Daten<\/h1>/);
+  assert.match(DATEV, /id="ein-unter">Die Nummern bekommst du von deinem Steuerberater\.</);
+  for (const v of ['SKR03', 'SKR04']) assert.match(DATEV, new RegExp(`name="kontenrahmen" value="${v}"`));
+  for (const v of ['sammelkonto', 'jeKunde']) assert.match(DATEV, new RegExp(`name="debitoren" value="${v}"`));
+  assert.match(DATEV, /id="zahlungen" type="checkbox"/);
+  assert.match(DATEV, /<details class="x-mehr">\s*<summary class="x-mehr-kopf">Weitere Optionen<\/summary>/);
+  assert.ok(DATEV.indexOf('name="kontenrahmen"') > DATEV.indexOf('class="x-mehr"'), 'Kontenrahmen unter Weitere Optionen');
+  assert.ok(DATEV.indexOf('class="dv-leiste"') > DATEV.indexOf('id="ein-fehler"'), 'Aktion unter dem Formular');
+  assert.match(DATEV, /<button type="submit" class="k-knopf dv-knopf" id="ein-knopf"/);
+  const ids = [...DATEV.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'doppelte IDs');
+  for (const id of [...jsText('datev.js').matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1])) assert.ok(ids.includes(id), `#${id} fehlt`);
+  for (const m of DATEV.matchAll(/<input\b[^>]*\sid="([^"]+)"[^>]*>/g)) {
+    const imLabel = new RegExp(`<label[^>]*>\\s*<input[^>]*id="${m[1]}"`).test(DATEV);
+    assert.ok(DATEV.includes(`for="${m[1]}"`) || imLabel, `#${m[1]} ohne Label`);
+  }
+  const css = lies(join(KONTO, 'css', 'datev.css'));
+  assert.match(css, /\.dv-haupt \{ max-width: calc\(680px \+ 2 \* var\(--rand\)\); \}/, 'Desktop: Spalte 680 px');
+  assert.match(css, /\.dv-zurueck \{[^}]*width: 44px; height: 44px;/, 'Zurück 44 px');
+  assert.match(css, /@media \(max-width: 899\.98px\) \{[\s\S]*?\.dv-leiste \{[^}]*position: fixed;[^}]*bottom: calc\(var\(--k-tab-hoehe/, 'Handy: Aktion fest über der Tab-Leiste');
+});
+
+test('datev.js: gleiche API und Prüfung, nach dem Speichern zurück zum Export, Export in der Navigation markiert', () => {
+  const js = jsText('datev.js');
+  assert.match(js, /import \{ api \} from '\.\/api\.js'/);
+  assert.match(js, /api\('PUT', PFADE\.einstellungen, einstellungenKoerper\(/);
+  assert.match(js, /pruefeNummern\(werte\)/);
+  assert.match(js, /location\.replace\(EXPORT_NACH_SPEICHERN\)/);
+  assert.match(js, /anmelden\.html\?weiter=\$\{SEITEN\.datev\}/);
+  assert.match(js, /a\[data-bereich="export"\]/);
+  assert.doesNotMatch(js, /showModal|'\/api\//);
+  const ex = jsText('export.js');
+  assert.match(ex, /location\.assign\(datevAdresse\(/, 'fehlende Nummer: zur Seite DATEV-Daten');
+  assert.match(ex, /gespeichertAusAdresse\(location\.search\)/);
+  assert.doesNotMatch(ex, /showModal|dlg-datev/);
+  assert.equal(X0.datevAdresse(), '/konto/datev.html');
+  assert.equal(X0.datevAdresse('mandantennummer'), '/konto/datev.html?feld=mandantennummer');
+  assert.equal(X0.datevAdresse('<x>'), '/konto/datev.html');
+  assert.equal(X0.feldAusAdresse('?feld=beraternummer'), 'beraternummer');
+  assert.equal(X0.feldAusAdresse('?feld=javascript:1'), null);
+  assert.equal(X0.feldAusAdresse(''), null);
+  assert.equal(X0.EXPORT_NACH_SPEICHERN, '/konto/export.html?gespeichert=1');
+  assert.ok(X0.gespeichertAusAdresse('?gespeichert=1'));
+  assert.ok(!X0.gespeichertAusAdresse('?gespeichert=0'));
+});
+
+test('Info-Knopf nach Kontrollkästchen: auf der ersten Textzeile ausgerichtet (gemeinsam in rechnungen.css)', () => {
+  assert.match(DATEV, /<div class="x-haken-zeile">\s*<label class="k-haken"><input id="zahlungen" type="checkbox"><span>Zahlungseingänge mitnehmen<\/span><\/label>\s*<button type="button" class="r-info"/);
+  const r = lies(join(KONTO, 'css', 'rechnungen.css'));
+  assert.match(r, /\n\.k-haken \+ \.r-info \{ align-self: flex-start; margin-top: 1px;/);
+  assert.match(r, /@media \(pointer: coarse\), \(max-width: 899\.98px\) \{[\s\S]*?\.k-haken \+ \.r-info \{ margin-top: -9px; \}/);
+  assert.match(lies(join(KONTO, 'css', 'export.css')), /\.x-haken-zeile \{ display: flex; align-items: flex-start;/);
 });
 
 test('Skripte: api.js, Pfade nur in export-logik.js, kein innerHTML, keine Gedankenstriche', () => {

@@ -47,6 +47,22 @@ Routen: `GET /api/ampel/rechnung/:clientId` (gespeicherte Rechnung), `POST /api/
 - Routen: `POST /api/versand/rechnung/:clientId`, `GET /api/versand/rechnung/:clientId` (Verlauf),
   `GET /api/versand/vorlage/:clientId` (Vorschlag für Empfänger, Betreff und Text).
 
+### Nachrichtenvorlagen (`server/versand/nachrichtenvorlagen.js`)
+Gespeicherte Betreffs und Texte für den Rechnungsversand (wie Qonto). Schema: `008_nachrichtenvorlagen.sql`
+(`message_templates`, je Firma, Name je Firma eindeutig ohne Groß und Klein). Plugin `nachrichtenvorlagenPlugin(app, { pool })`,
+registriert direkt nach dem Versand. Alle Routen: `requireKonto`, `pruefeFunktion(plan, 'versand')`, aktive Firma;
+schreibend zusätzlich `requireSchreiben` (Steuerberater 403 `read_only`, auch über den Rollen-Hook) und Drossel 60/Minute.
+- `GET /api/versand/vorlagen` → `{ vorlagen: [{ id, name, betreff, nachricht, angelegtAm, aktualisiertAm }], max: 20 }` (nach Name).
+- `POST /api/versand/vorlagen` `{ name, betreff?, nachricht? }` → 201 `{ vorlage }`. Name 1 bis 60 Zeichen, Betreff bis 200
+  (ohne Zeilenumbrüche), Nachricht bis 5000; Betreff oder Nachricht muss da sein (400 `empty_template`).
+  Mehr als 20 → 409 `limit_reached` (`{ grenze, anzahl }`), Name schon da → 409 `name_taken`.
+- `PUT /api/versand/vorlagen/:id` (nur gesetzte Felder) → `{ vorlage }`; `DELETE /api/versand/vorlagen/:id` → `{ ok: true }`.
+  Fremde oder unbekannte ID → 404 `not_found`.
+- Platzhalter `{nummer}`, `{kunde}`, `{betrag}`, `{faellig}`, `{firma}` bleiben gespeichert; ersetzt werden sie im Browser
+  (`konto/js/nachrichtenvorlagen-logik.js`: `einsetzen`, beim Speichern `zuPlatzhaltern` für exakt vorkommende Werte).
+- Oberfläche: `konto/js/nachrichtenvorlagen.js` mit `bindeVorlagen(platz, { betreff, nachricht, werte })` (hängt
+  `konto/css/nachrichtenvorlagen.css` selbst ein). Datenexport (DSGVO) enthält `nachrichtenvorlagen`.
+
 ### Zahlstatus und Erinnerungen (`server/zahlung/`)
 - Routen: `GET /api/zahlstatus` (alle abgeschlossenen Rechnungen mit Fälligkeit, bezahlt, offen, überfällig, Erinnerungen, Versand),
   `POST /api/zahlstatus/:clientId/zahlungen`, `DELETE /api/zahlstatus/:clientId/zahlungen/:id`,

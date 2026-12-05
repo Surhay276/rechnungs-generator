@@ -122,7 +122,7 @@ test('einladung.html: Passwort wie bei der Registrierung, Anmeldelink mit Rücks
 
 test('Firmenwahl: im Kopf aller angemeldeten Konto-Seiten, nicht auf Einladung und Anmelden', () => {
   const zeile = '<script type="module" src="/konto/js/firmenwahl.js"></script>';
-  for (const name of ['index.html', 'angebote.html', 'serien.html', 'archiv.html', 'team.html', 'rechnungen.html', 'export.html']) {
+  for (const name of ['index.html', 'angebote.html', 'serien.html', 'archiv.html', 'team.html', 'rechnungen.html', 'export.html', 'senden.html', 'datev.html']) {
     const H = html(name);
     assert.equal(H.split(zeile).length - 1, 1, name);
     assert.ok(H.indexOf(zeile) < H.indexOf('</head>'), name);

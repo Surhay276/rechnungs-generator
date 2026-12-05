@@ -22,7 +22,6 @@
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/export.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
-  <script type="module" src="/konto/js/dialog-fokus.js"></script>
 </head>
 <body class="k-seite k-seite--nav">
   <header class="k-kopf">
@@ -124,7 +123,7 @@
             <span class="k-klein" id="ein-kurz" aria-live="polite"></span>
             <div class="skelett" id="ein-laden" aria-hidden="true"><div class="skelett-zeile"></div></div>
           </div>
-          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-oeffnen" aria-haspopup="dialog">Ändern</button>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-oeffnen" href="/konto/datev.html">Ändern</a>
         </div>
         <div id="ein-fehler-laden" hidden></div>
         <p class="k-klein x-archiv">Alle Rechnungen als PDF findest du im <a class="k-link" href="/konto/archiv.html">Archiv</a>.</p>
@@ -153,66 +152,5 @@
   </footer>
 
   <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>
-  <!-- DATEV-Daten: Nummern vom Steuerberater, selten Geändertes unter „Weitere Optionen“ -->
-  <dialog class="r-dialog" id="dlg-datev" aria-labelledby="ein-titel">
-    <form class="r-dialog-form x-form" id="ein-form" novalidate>
-      <div class="r-dialog-kopf">
-        <div class="r-dialog-titel">
-          <h2 id="ein-titel">DATEV-Daten</h2>
-          <p class="k-klein" id="ein-unter">Die Nummern bekommst du von deinem Steuerberater.</p>
-          <p class="k-klein" id="ein-lesen" hidden>Nur lesen</p>
-        </div>
-        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
-      </div>
-      <div class="r-dialog-inhalt">
-        <div class="x-zwei">
-          <div class="k-feld">
-            <label class="k-label" for="beraternummer">Beraternummer</label>
-            <input class="k-eingabe x-nummer" id="beraternummer" type="text" inputmode="numeric" autocomplete="off" maxlength="7" spellcheck="false" placeholder="4 bis 7 Ziffern">
-          </div>
-          <div class="k-feld">
-            <label class="k-label" for="mandantennummer">Mandantennummer</label>
-            <input class="k-eingabe x-nummer" id="mandantennummer" type="text" inputmode="numeric" autocomplete="off" maxlength="5" spellcheck="false" placeholder="1 bis 5 Ziffern">
-          </div>
-        </div>
-
-        <details class="x-mehr">
-          <summary class="x-mehr-kopf">Weitere Optionen</summary>
-          <div class="x-mehr-inhalt">
-            <fieldset class="r-anhang">
-              <legend class="k-label">Kontenrahmen
-                <button type="button" class="r-info" aria-label="Info: Kontenrahmen" data-tip="SKR03 nutzen die meisten kleinen Firmen und Selbstständige, SKR04 eher Kapitalgesellschaften. Im Zweifel fragst du deinen Steuerberater."><span class="k-ikon-platz" data-ikon="info"></span></button>
-              </legend>
-              <div class="r-optionen">
-                <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR03" checked><span>SKR03</span></label>
-                <label class="r-option"><input type="radio" name="kontenrahmen" value="SKR04"><span>SKR04</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="r-anhang">
-              <legend class="k-label">Kundenkonten
-                <button type="button" class="r-info" aria-label="Info: Kundenkonten" data-tip="Ein Konto für alle: einfach und üblich bei vielen kleinen Kunden. Je Kunde: jeder Kunde bekommt ein eigenes Konto ab 10000."><span class="k-ikon-platz" data-ikon="info"></span></button>
-              </legend>
-              <div class="r-optionen">
-                <label class="r-option"><input type="radio" name="debitoren" value="sammelkonto" checked><span>Ein Konto für alle</span></label>
-                <label class="r-option"><input type="radio" name="debitoren" value="jeKunde"><span>Je Kunde</span></label>
-              </div>
-            </fieldset>
-
-            <div class="x-haken-zeile">
-              <label class="k-haken"><input id="zahlungen" type="checkbox"><span>Zahlungseingänge mitnehmen</span></label>
-              <button type="button" class="r-info" aria-label="Info: Zahlungseingänge" data-tip="Erfasste Zahlungen kommen mit in den Export. Lass das aus, wenn dein Steuerberater die Bank selbst bucht."><span class="k-ikon-platz" data-ikon="info"></span></button>
-            </div>
-          </div>
-        </details>
-        <p class="r-dialog-fehler" id="ein-fehler" role="alert" hidden></p>
-      </div>
-      <div class="r-dialog-fuss">
-        <p class="k-klein x-ein-status" id="ein-status" role="status" aria-live="polite"></p>
-        <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
-        <button type="submit" class="k-knopf" id="ein-knopf" data-schreibt>Speichern</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>

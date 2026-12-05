@@ -12,6 +12,7 @@ import { archivPlugin } from './archiv/index.js';
 import { kontoSeitenPlugin } from './konto-seiten.js';
 import { ampelPlugin, ampel } from './ampel/index.js';
 import { versandPlugin, versendeRechnung } from './versand/index.js';
+import { nachrichtenvorlagenPlugin } from './versand/nachrichtenvorlagen.js';
 import { zahlungPlugin } from './zahlung/index.js';
 import { angebotePlugin } from './angebote/index.js';
 import { serienPlugin } from './serien/index.js';
@@ -153,7 +154,7 @@ export async function buildApp(opts = {}) {
     // damit der Hook für alle danach registrierten Routen gilt.
     await app.register(rollenPlugin);
     // Konto-Seiten unter /konto/ und Cloud-Brücke im Editor (nur auf dem Server, web/ bleibt unverändert)
-    await app.register(kontoSeitenPlugin, { kontoRoot, webRoot });
+    await app.register(kontoSeitenPlugin, { kontoRoot, webRoot, pool });
     // Cloud-Daten (TP13) und Umzug (TP14) brauchen die Datenbank
     if (pool) {
       await app.register(datenPlugin, { pool });
@@ -166,6 +167,7 @@ export async function buildApp(opts = {}) {
       const mailer = opts.mailer ?? null;
       await app.register(ampelPlugin, { pool });
       await app.register(versandPlugin, { pool, mailer, ampel });
+      await app.register(nachrichtenvorlagenPlugin, { pool });
       await app.register(zahlungPlugin, { pool, mailer });
       await app.register(angebotePlugin, { pool, mailer });
       await app.register(serienPlugin, { pool, versenden: plusVersenden(pool, mailer) });

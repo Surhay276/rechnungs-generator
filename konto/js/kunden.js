@@ -131,6 +131,16 @@ function zeigeGrenze(err) {
 }
 
 // ---------- Löschen ----------
+// Nach dem Löschen ist der auslösende Knopf weg (Menü der Zeile oder „Löschen“ im Bearbeiten-Dialog):
+// Fokus auf die Zeile, die jetzt an derselben Stelle steht, sonst auf die Suche oder „Neuer Kunde“.
+function fokusNachLoeschen(index) {
+  const namen = [...$('liste').querySelectorAll('.ku-oeffnen')];
+  const ziel = namen[Math.min(index, namen.length - 1)]
+    ?? (!$('werkzeuge').hidden ? $('suche') : null)
+    ?? (!$('leer').hidden ? $('leer-neu') : $('neu'));
+  ziel?.focus();
+}
+
 async function loeschen(k) {
   const ok = await frage({
     titel: 'Kunden löschen?',
@@ -139,17 +149,30 @@ async function loeschen(k) {
     gefahr: true,
   });
   if (!ok) return;
-  if ($('bearbeiten').open) $('bearbeiten').close();
+  const index = filtereKunden(kunden, $('suche').value).findIndex((x) => x.id === k.id);
   try {
     await api('DELETE', ROUTEN.kunde(k.id));
-    kunden = kunden.filter((x) => x.id !== k.id);
-    zeige();
-    meldung('Kunde gelöscht.');
   } catch (err) {
     if (istAbgemeldet(err, SEITE)) return;
-    if (err instanceof ApiFehler && err.status === 404) { await lade(); meldung('Der Kunde war schon gelöscht.'); return; }
-    meldung(fehlerText(err), null, 7000);
+    if (err instanceof ApiFehler && err.status === 404) {
+      if ($('bearbeiten').open) $('bearbeiten').close();
+      await lade();
+      meldung('Der Kunde war schon gelöscht.');
+      fokusNachLoeschen(Math.max(index, 0));
+      return;
+    }
+    // Fehler: Bearbeiten bleibt offen, damit nichts verloren geht
+    if ($('bearbeiten').open) $('kunde-meldung').textContent = fehlerText(err);
+    else meldung(fehlerText(err), null, 7000);
+    return;
   }
+  // Erst nach dem Erfolg schließen: Rückfrage ist schon zu, jetzt auch der Kunde darunter
+  if ($('bearbeiten').open) $('bearbeiten').close();
+  aktuell = null;
+  kunden = kunden.filter((x) => x.id !== k.id);
+  zeige();
+  meldung('Kunde gelöscht.');
+  fokusNachLoeschen(Math.max(index, 0));
 }
 
 // ---------- Anlegen und Bearbeiten ----------

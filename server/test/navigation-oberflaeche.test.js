@@ -9,7 +9,7 @@ import { REPO_ROOT } from '../config.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
-const SEITEN = ['rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html'];
+const SEITEN = ['rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'senden.html', 'datev.html'];
 const NAV_JS = lies(join(KONTO, 'js', 'navigation.js'));
 const NAV_CSS = lies(join(KONTO, 'css', 'navigation.css'));
 const STIL = '<link rel="stylesheet" href="/konto/css/navigation.css">';
@@ -49,7 +49,8 @@ test('navigation.js: jedes Ziel gibt es unter konto/, Neue Rechnung führt in de
   const konto = hrefs.filter((h) => h.startsWith('/konto/'));
   assert.ok(konto.length >= 8, 'acht Bereiche');
   for (const h of konto) {
-    const datei = h === '/konto/' ? 'index.html' : h.slice('/konto/'.length);
+    const ohneAnker = h.split('#')[0];
+    const datei = ohneAnker === '/konto/' ? 'index.html' : ohneAnker.slice('/konto/'.length);
     assert.ok(existsSync(join(KONTO, datei)), `${h} fehlt`);
   }
   // Neue Rechnung: direkter Weg in einen frischen Entwurf (web/js/start.js wertet ?neu= aus)
@@ -93,7 +94,7 @@ test('navigation.css: Tokens, Breakpoint 900 px, ruhige Bewegung, Druck', () => 
 
 test('navigation.js: Kunden nach Rechnungen, Tabs Übersicht, Rechnungen, Kunden, Mehr; Angebote zuerst im Blatt', () => {
   const ids = [...NAV_JS.matchAll(/\{ id: '([a-z]+)', text: '[^']+', href:/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['uebersicht', 'rechnungen', 'kunden', 'angebote', 'serien', 'archiv', 'export', 'team', 'einstellungen']);
+  assert.deepEqual(ids, ['uebersicht', 'rechnungen', 'kunden', 'angebote', 'serien', 'archiv', 'export', 'backup', 'team', 'einstellungen']);
   assert.match(NAV_JS, /\{ id: 'kunden', text: 'Kunden', href: '\/konto\/kunden\.html', stb: true \}/);
   assert.match(NAV_JS, /const TABS = \['uebersicht', 'rechnungen', 'kunden'\];/);
   assert.match(NAV_JS, /const TABS_STB = \['uebersicht', 'rechnungen', 'archiv'\];/);
@@ -122,14 +123,44 @@ test('navigation.js: Symbole nur aus ikonen.js (Lucide), keine eigenen Pfade', (
 
 test('navigation.js: Blatt „Mehr“ als gruppierte Liste mit Pfeil, Abmelden unten; Seitenleiste mit Ablage und Konto', () => {
   assert.match(NAV_JS, /pfeil \? ikon\('chevron-right', 'k-ikon k-nav-pfeil'\) : null/);
-  assert.match(NAV_JS, /blattGruppe\(imBlatt\(ABLAGE\), aktiv, 'Ablage'/);
+  assert.match(NAV_JS, /blattGruppe\(\[\.\.\.imBlatt\(ABLAGE\), BACKUP\], aktiv, 'Ablage'/);
   assert.match(NAV_JS, /blattGruppe\(imBlatt\(KONTO\), aktiv, 'Konto'/);
   const blatt = NAV_JS.slice(NAV_JS.indexOf('function baueBlatt('));
   assert.ok(blatt.indexOf("'Konto'") < blatt.indexOf("kontoZeile('k-nav-abmelden-blatt')"), 'Abmelden ganz unten');
   assert.match(NAV_JS, /gruppe\('Ablage', 'k-nav-ablage'\)/);
   assert.match(NAV_JS, /gruppe\('Konto', 'k-nav-konto-titel'\)/);
-  // Ruhige aktive Markierung: grau hinterlegt statt Markenfarbe
-  assert.match(NAV_CSS, /\.k-nav-punkt\[aria-current="page"\] \{ background: var\(--surface-2\); color: var\(--text\); font-weight: 600; \}/);
+  // Aktive Markierung überall im Markengrün: Seitenleiste und Blatt mit zartem Grün, Tab mit grüner Pille
+  assert.match(NAV_CSS, /\.k-nav-punkt\[aria-current="page"\] \{ background: var\(--primary-soft\); color: var\(--primary\); font-weight: 600; \}/);
+  assert.match(NAV_CSS, /\.k-nav-tab\[aria-current="page"\], \.k-nav-tab\.ist-aktiv, \.k-nav-mehr\[aria-expanded="true"\] \{ color: var\(--primary\); font-weight: 600; \}/);
+  assert.match(NAV_CSS, /\.k-nav-tab\[aria-current="page"\] \.k-ikon[^{]*\{ background: var\(--primary-soft-2\); color: var\(--primary\); \}/);
+  assert.doesNotMatch(NAV_CSS, /aria-current="page"\][^{]*\{[^}]*color: var\(--text\)/, 'aktiv nie schwarz');
   // Eigene Hauptaktion der Seite blendet den runden Knopf aus
   assert.match(NAV_CSS, /\.k-seite--nav:has\(\.k-haupt \[data-hauptaktion\]:not\(\[hidden\]\)\) \.k-nav-fab \{ display: none; \}/);
+});
+
+test('navigation.js: Cloud-Backup im Blatt „Mehr“ mit Stand aus zeigeBackupMini, ohne eigene Anfrage', () => {
+  assert.match(NAV_JS, /\{ id: 'backup', text: 'Cloud-Backup', href: '\/konto\/#nutzung-karte', stb: true \}/);
+  assert.match(NAV_JS, /\n {2}backup: 'cloud',/);
+  assert.match(NAV_JS, /blattGruppe\(\[\.\.\.imBlatt\(ABLAGE\), BACKUP\], aktiv, 'Ablage'/);
+  // nicht in der Seitenleiste (dort steht die kleine Karte)
+  assert.doesNotMatch(NAV_JS.slice(NAV_JS.indexOf('function baueLeiste('), NAV_JS.indexOf('function baueTabs(')), /BACKUP/);
+  // Ziel gibt es auf der Übersicht
+  assert.match(lies(join(KONTO, 'index.html')), /id="nutzung-karte"/);
+  // Stand nur aus vorhandenen Zahlen: genau eine Anfrage an /api/nutzung (wie bisher für die Seitenleiste)
+  assert.equal(anzahl(NAV_JS, "'/api/nutzung'"), 1);
+  assert.match(NAV_JS, /z\.textContent = `\$\{zahl\(e\)\} von \$\{zahl\(g\)\}`/);
+});
+
+test('navigation.js: Blatt „Mehr“ per Runterwischen schließen, ruhig ohne Bewegung', () => {
+  assert.match(NAV_JS, /function verdrahteWischen\(blatt\)/);
+  assert.match(NAV_JS, /'touchmove'[\s\S]*?\{ passive: false \}/);
+  assert.match(NAV_JS, /blatt\.scrollTop > 0/);
+  assert.match(NAV_JS, /const WISCH_ANTEIL = 0\.25;/);
+  assert.match(NAV_JS, /klasse: 'k-nav-griff', 'aria-hidden': 'true'/);
+  // Escape und X bleiben
+  assert.match(NAV_JS, /'cancel', \(e\) => \{ e\.preventDefault\(\); schliesseBlatt\(\); \}/);
+  assert.match(NAV_JS, /zu\.addEventListener\('click', \(\) => schliesseBlatt\(\)\)/);
+  assert.match(NAV_CSS, /\.k-nav-blatt::backdrop \{[^}]*opacity: var\(--k-nav-zug, 1\)/);
+  assert.match(NAV_CSS, /\.k-nav-griff \{[^}]*touch-action: none/);
+  assert.match(NAV_CSS, /\.k-nav-blatt, \.k-nav-blatt::backdrop \{ animation: none !important; transition: none !important; \}/);
 });

@@ -36,7 +36,7 @@
 .x-archiv { margin: 0; }
 .x-archiv .k-link { font-weight: 500; }
 
-/* ---------- DATEV-Daten: ruhige Zeile mit Knopf, Formular im Dialog ---------- */
+/* ---------- DATEV-Daten: ruhige Zeile mit Knopf, Formular auf eigener Seite (datev.html, datev.css) ---------- */
 .x-daten {
   display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px 16px;
 }
@@ -63,7 +63,7 @@
 .x-mehr[open] > .x-mehr-kopf::after { rotate: 225deg; margin-top: 3px; }
 .x-mehr-kopf:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm, 6px); }
 .x-mehr-inhalt { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
-.x-haken-zeile { display: flex; align-items: center; gap: 2px; }
+.x-haken-zeile { display: flex; align-items: flex-start; gap: 2px; }
 .x-ein-status { margin-right: auto; align-self: center; }
 .x-ein-status:empty { display: none; }
 #ein-lesen { align-self: flex-start; margin-top: 4px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 99px; font-size: 12px; font-weight: 500; }
@@ -102,5 +102,5 @@
 }
 
 @media print {
-  .x-laden-zeile, #einstellungen-karte, .r-meldung, dialog { display: none; }
+  .x-laden-zeile, #einstellungen-karte, .r-meldung { display: none; }
 }

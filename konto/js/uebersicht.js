@@ -109,7 +109,7 @@ function zeigeSchritte(d, optionen) {
   const schritte = naechsteSchritte(d, optionen);
   const liste = $('schritte');
   if (!schritte.length) {
-    // Leer: kein Kasten, Häkchen im Kreis, Titel und eine Zeile (Platz für drei Zeilen bleibt reserviert)
+    // Leer: kein Kasten, Häkchen im Kreis, Titel und eine Zeile
     const leer = leereSchritte(d, optionen);
     liste.replaceChildren(el('li', { klasse: 'd-schritte-leer' }, [
       el('span', { klasse: `d-ikon d-ikon--${leer.ton}`, 'aria-hidden': 'true' }, [ikon(leer.ton === 'warnung' ? 'alert' : 'check')]),
@@ -148,18 +148,12 @@ function zeigeBackup(d, nurLesen) {
   // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
   requestAnimationFrame(() => { $('nutzung-fuellung').style.width = `${t.prozent}%`; });
 
-  // Rechts oben ein Link: „Plan ansehen“, wenn es einen größeren Tarif gibt (nie für Steuerberater), sonst das Archiv
-  const link = $('nutzung-link');
+  // Kartenkopf wie bei allen Karten: rechts „Alle anzeigen“ (Archiv). Gibt es einen größeren Tarif
+  // (nie für Steuerberater), steht „Plan ansehen“ als kleiner Link in der Zeile unter dem Balken.
+  const zeile = $('nutzung-hinweis');
   if (t.upgrade && !nurLesen) {
-    link.textContent = 'Plan ansehen';
-    link.href = PREISE_URL;
-    link.target = '_blank';
-    link.rel = 'noopener';
-  } else {
-    link.textContent = 'Archiv';
-    link.href = '/konto/archiv.html';
-    link.removeAttribute('target');
-    link.removeAttribute('rel');
+    const plan = el('a', { klasse: 'k-link d-backup-plan', href: PREISE_URL, target: '_blank', rel: 'noopener', text: 'Plan ansehen' });
+    zeile.replaceChildren(el('span', { text: t.zeile }), plan);
   }
 
   // Kleine Anzeige unten in der Navigation (am Handy oben im Mehr-Blatt)

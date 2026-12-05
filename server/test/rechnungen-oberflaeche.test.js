@@ -82,7 +82,7 @@ test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', 
     for (const id of feste) assert.ok(html.has(id), `${name}: #${id} fehlt im HTML`);
   }
   // zusammengesetzte IDs: Plan-Hinweise und Filterzahlen
-  for (const praefix of ['senden', 'frage', 'mahnung']) {
+  for (const praefix of ['frage', 'mahnung']) {
     for (const teil of ['plan', 'plan-text', 'plan-link', 'fehler']) assert.ok(html.has(`${praefix}-${teil}`), `${praefix}-${teil}`);
   }
   assert.ok(html.has('zahlung-fehler'));
@@ -90,20 +90,19 @@ test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', 
     assert.ok(html.has(`zahl-${f}`), `zahl-${f}`);
     assert.match(HTML, new RegExp(`name="filter" value="${f}"`));
   }
-  for (const a of ['pdf', 'xml', 'beide']) assert.match(HTML, new RegExp(`name="anhang" value="${a}"`));
-  assert.match(HTML, /value="pdf" id="anhang-pdf" checked/, 'Standard-Anhang ist das PDF mit E-Rechnung');
+  // Senden ist eine eigene Seite (konto/senden.html): hier kein Sende-Dialog mehr
+  assert.doesNotMatch(HTML, /id="dlg-senden"|name="anhang"/);
 });
 
 test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Link zum Editor', () => {
-  for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
+  for (const id of ['dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
   assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
-  assert.match(HTML, /id="ampel"[^>]*aria-live="polite"/);
   // Leerzustand nach gemeinsamem Muster: Icon, ein Satz, ein Knopf zum Editor
   assert.match(HTML, /<div class="k-leer" id="liste-leer" hidden>[\s\S]*?class="k-leer-titel">Noch keine Rechnung<[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/\?neu=rechnung" data-schreibt>Neue Rechnung schreiben<\/a>/);
   // Kein Treffer bei Filter oder Suche: ein Knopf setzt alles zurück
   assert.match(HTML, /<div class="k-leer" id="liste-keine" hidden>[\s\S]*?id="filter-zuruecksetzen">Alle zeigen<\/button>/);
   // Info-Knopf: Lucide-Symbol „info“ aus ikonen.js (Kreis mit i)
-  assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><span class="k-ikon-platz" data-ikon="info"><\/span>/);
+  assert.match(HTML, /class="r-info" aria-label="Info: Pauschale" data-tip="[^"]+"><span class="k-ikon-platz" data-ikon="info"><\/span>/);
   assert.match(jsText('rechnungen-tipp.js'), /return ikon\('info'\)/);
 });
 
@@ -355,7 +354,7 @@ test('Mahnungen: Dialog, Info zu § 288 BGB; Einstellungen nur noch unter Einste
 });
 
 test('Rolle accountant: schreibende Knöpfe tragen data-schreibt (statisch und dynamisch)', () => {
-  for (const id of ['senden-knopf', 'zahlung-knopf', 'frage-knopf', 'mahnung-knopf', 'er-aendern']) {
+  for (const id of ['zahlung-knopf', 'frage-knopf', 'mahnung-knopf', 'er-aendern']) {
     assert.match(HTML, new RegExp(`id="${id}"[^>]*\\sdata-schreibt`), id);
   }
   assert.match(HTML, /class="[^"]*r-neu"[^>]*data-schreibt/, 'Neue Rechnung');
@@ -540,8 +539,17 @@ test('Symbole nur aus ikonen.js: keine selbstgemalten SVG-Pfade (außer dem Logo
   assert.match(lies(join(KONTO, 'css', 'rechnungen.css')), /\.r-werkzeuge \.r-filter \{[^}]*flex-wrap: nowrap[^}]*overflow-x: auto/);
 });
 
-test('Senden: Anhang und Kopie eingeklappt unter „Weitere Optionen“, Standard PDF', () => {
-  assert.match(HTML, /<details class="r-weitere" id="senden-mehr">[\s\S]*?name="anhang" value="pdf" id="anhang-pdf" checked[\s\S]*?id="senden-kopie"[\s\S]*?<\/details>/);
-  assert.match(jsText('rechnungen-dialoge.js'), /\$\('senden-mehr'\)\.open = false;/);
+test('Senden: Einstiege der Liste führen auf die Sende-Seite statt in einen Dialog', () => {
+  const haupt = jsText('rechnungen.js');
+  assert.doesNotMatch(haupt, /oeffneSenden/);
+  assert.doesNotMatch(jsText('rechnungen-dialoge.js'), /oeffneSenden|senden-form/);
+  assert.match(haupt, /import \{ sendenUrl, nimmHinweis \} from '\.\/senden-logik\.js'/);
+  assert.match(haupt, /sendenUrl\(r\.clientId, location\.pathname \+ location\.search\)/);
+  // Symbol-Knopf in der Zeile ist ein Link, der Menüpunkt ebenso; beide schreibend markiert
+  assert.match(haupt, /schnell = el\('a', \{ href: sendenZiel\(r\), klasse: 'r-schnell'/);
+  assert.match(haupt, /text: r\.versendetAm \? 'Erneut senden' : 'Senden', href: sendenZiel\(r\), schreibt: true/);
+  assert.match(haupt, /el\('a', \{ href: a\.href, [^}]*'data-schreibt': a\.schreibt/);
+  // Nach dem Senden: Hinweis „Gesendet an …“ genau einmal zeigen
+  assert.match(haupt, /const hinweis = nimmHinweis\(ablage\);\s*if \(hinweis\) melde\(hinweis\);/);
   assert.equal(L.mapAmpel({ stufe: 'rot' }).titel, 'Senden geht noch nicht');
 });

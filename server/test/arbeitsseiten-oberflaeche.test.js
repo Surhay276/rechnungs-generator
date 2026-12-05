@@ -14,7 +14,7 @@ import { fehlerText as teamFehlerText } from '../../konto/js/team-logik.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
-const SEITEN = ['rechnungen', 'angebote', 'serien', 'archiv', 'team', 'export'];
+const SEITEN = ['rechnungen', 'angebote', 'serien', 'archiv', 'team', 'export', 'datev'];
 const SKRIPTE = { rechnungen: 'rechnungen.js', angebote: 'angebote.js', serien: 'serien.js', archiv: 'archiv.js', team: 'team.js', export: 'export.js' };
 
 test('jede Arbeitsseite bindet bewegung.css ein und zeigt beim Laden ein Skelett statt eines Ladetexts', () => {

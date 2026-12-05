@@ -319,3 +319,69 @@ test('rechnungFuerKunde: neue Rechnung mit Kunde, leerer Entwurf wird wiederverw
   assert.equal(rechnungFuerKunde(store, '../x', { neueRechnung }), null);
   assert.equal(rechnungFuerKunde(null, 'k1', { neueRechnung }), null);
 });
+
+// ---------- Löschen: Rückfrage schließt, Hinweis ohne „null“ ----------
+// Kleines Ersatz-DOM: append/replaceChildren machen aus null wie der Browser den Text „null“.
+function ersatzDom() {
+  const knoten = new Map();
+  const neu = (tag) => {
+    const e = {
+      tagName: tag.toUpperCase(), kinder: [], attribute: {}, className: '', _text: '', offsetWidth: 0,
+      classList: { add() {}, remove() {}, toggle() {} },
+      setAttribute(k, v) { this.attribute[k] = String(v); if (k === 'id') knoten.set(String(v), this); },
+      append(...k) { for (const x of k) this.kinder.push(typeof x === 'object' && x ? x : { _text: String(x), kinder: [] }); },
+      replaceChildren(...k) { this.kinder = []; this.append(...k); },
+      set textContent(v) { this._text = String(v); this.kinder = []; },
+      get textContent() { return this._text + this.kinder.map((x) => (x.kinder ? x.textContent ?? x._text : '')).join(''); },
+    };
+    return e;
+  };
+  return {
+    document: {
+      createElement: neu, getElementById: (id) => knoten.get(id) ?? null, body: neu('body'),
+      readyState: 'complete', querySelectorAll: () => [], addEventListener() {},
+    },
+  };
+}
+
+test('Meldung ohne Link: Text bleibt „Kunde gelöscht.“ ohne angehängtes „null“', async (t) => {
+  const dom = ersatzDom();
+  const altDoc = globalThis.document;
+  const altListener = globalThis.addEventListener;
+  globalThis.document = dom.document;
+  globalThis.addEventListener ??= () => {};
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  try {
+    const { meldung } = await import('../../konto/js/angebote-ui.js');
+    meldung('Kunde gelöscht.');
+    const m = dom.document.body.kinder.at(-1);
+    assert.equal(m.attribute.id, 'an-meldung');
+    assert.equal(m.textContent, 'Kunde gelöscht.');
+    assert.equal(m.kinder.length, 1);
+    meldung('Gespeichert.', { href: '/x', text: 'Rechnung schreiben' });
+    assert.equal(m.textContent, 'Gespeichert.Rechnung schreiben');
+    for (const [t, l] of [['A', null], ['B', undefined]]) {
+      meldung(t, l);
+      assert.doesNotMatch(m.textContent, /null|undefined/);
+    }
+  } finally {
+    globalThis.document = altDoc;
+    globalThis.addEventListener = altListener;
+  }
+});
+
+test('Rückfrage-Dialog: geschlossen unsichtbar, obwohl --klein display: flex setzt', () => {
+  const css = lies(join(KONTO, 'css', 'angebote.css'));
+  assert.match(css, /\.an-dialog--klein\s*\{[^}]*display:\s*flex/);
+  assert.match(css, /\.an-dialog:not\(\[open\]\)\s*\{\s*display:\s*none;?\s*\}/);
+});
+
+test('kunden.js: Löschen schließt Bearbeiten erst nach Erfolg, Hinweis nur „Kunde gelöscht.“, Fokus zurück', () => {
+  const fn = JS.slice(JS.indexOf('async function loeschen'), JS.indexOf('// ---------- Anlegen und Bearbeiten'));
+  const del = fn.indexOf("api('DELETE'");
+  const schliessen = fn.lastIndexOf("$('bearbeiten').close()");
+  assert.ok(del > 0 && schliessen > del, 'Bearbeiten erst nach dem DELETE schließen');
+  assert.match(fn, /meldung\('Kunde gelöscht\.'\);/);
+  assert.match(fn, /fokusNachLoeschen\(/);
+  assert.doesNotMatch(fn, /meldung\('Kunde gelöscht\.',/);
+});

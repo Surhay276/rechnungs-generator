@@ -24,6 +24,7 @@ const SYMBOL = {
   serien: 'repeat',
   archiv: 'archive',
   export: 'download',
+  backup: 'cloud',
   team: 'user-plus',
   einstellungen: 'settings',
 };
@@ -40,6 +41,10 @@ const ABLAGE = [
   { id: 'archiv', text: 'Archiv', href: '/konto/archiv.html', stb: true },
   { id: 'export', text: 'Export', href: '/konto/export.html', stb: true },
 ];
+// Nur im Blatt „Mehr“ (die Seitenleiste zeigt die Sicherung schon unten als kleine Karte): führt zur Karte
+// „Cloud-Backup“ der Übersicht (konto/index.html, section#nutzung-karte)
+const BACKUP = { id: 'backup', text: 'Cloud-Backup', href: '/konto/#nutzung-karte', stb: true };
+const BACKUP_ZIEL = 'nutzung-karte';
 const KONTO = [
   { id: 'team', text: 'Team', href: '/konto/team.html', stb: false },
   // Ein Ort für alles, was man selten braucht: Darstellung, Daten mitbringen, Daten herunterladen, Konto löschen
@@ -50,7 +55,7 @@ const ALLE = [...BEREICHE, ...ABLAGE, ...KONTO];
 const TABS = ['uebersicht', 'rechnungen', 'kunden'];
 const TABS_STB = ['uebersicht', 'rechnungen', 'archiv'];
 
-export const NAV_BEREICHE = ALLE.map(({ id, text, href, stb }) => ({ id, text, href, stb }));
+export const NAV_BEREICHE = [...ALLE, BACKUP].map(({ id, text, href, stb }) => ({ id, text, href, stb }));
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -92,19 +97,21 @@ export async function abmelden(knopf) {
 export function aktiverBereich(pfad = location.pathname) {
   const p = pfad.replace(/\/index\.html$/, '/').replace(/\/+$/, '/');
   if (p === '/konto/' || p === '/konto') return 'uebersicht';
+  if (p === '/konto/senden.html') return 'rechnungen'; // Senden gehört zu den Rechnungen
   return ALLE.find((b) => b.href === p)?.id ?? null;
 }
 
 // ---------- Aufbau ----------
 let teile = null;
 
-function punkt(b, aktiv, klasse, pfeil = false) {
+function punkt(b, aktiv, klasse, pfeil = false, zusatz = null) {
   const ist = b.id === aktiv;
   return el('a', {
     klasse, href: b.href, 'aria-current': ist ? 'page' : null, 'data-bereich': b.id, 'data-ohne-stb': b.stb ? null : true,
   }, [
     ikon(SYMBOL[b.id]),
     el('span', { klasse: `${klasse}-text`, text: b.text }),
+    zusatz,
     // Im Blatt „Mehr“ zeigt ein Pfeil rechts, dass die Zeile weiterführt (wie in Qonto und iOS-Listen)
     pfeil ? ikon('chevron-right', 'k-ikon k-nav-pfeil') : null,
   ]);
@@ -164,7 +171,9 @@ function baueTabs(aktiv) {
 
 function blattGruppe(bereiche, aktiv, titel, id) {
   const ul = el('ul', { klasse: 'k-nav-liste k-nav-blatt-liste', role: 'list', 'aria-labelledby': titel ? id : null }, bereiche.map((b) => {
-    const a = punkt(b, aktiv, 'k-nav-punkt', true);
+    // Cloud-Backup zeigt rechts den Stand „2 von 3“, sobald zeigeBackupMini die Zahlen hat (keine eigene Anfrage)
+    const zusatz = b.id === BACKUP.id ? el('span', { klasse: 'k-nav-zaehler', 'data-nav-backup-zahl': true, hidden: true }) : null;
+    const a = punkt(b, aktiv, 'k-nav-punkt', true, zusatz);
     // Archiv hat bei Steuerberatern einen eigenen Tab, Kunden bei allen anderen
     if (TABS_STB.includes(b.id)) a.setAttribute('data-ohne-stb', '');
     if (TABS.includes(b.id)) a.setAttribute('data-nur-stb', '');
@@ -178,9 +187,11 @@ function baueBlatt(aktiv) {
   const imBlatt = (liste) => liste.filter((b) => !(TABS.includes(b.id) && TABS_STB.includes(b.id)));
   const zu = el('button', { type: 'button', klasse: 'k-nav-zu', 'aria-label': 'Schließen' }, [ikon('x')]);
   const innen = el('div', { klasse: 'k-nav-blatt-innen' }, [
+    // Griff: zeigt, dass man das Blatt nach unten wegziehen kann (verdrahteWischen)
+    el('div', { klasse: 'k-nav-griff', 'aria-hidden': 'true' }),
     el('div', { klasse: 'k-nav-blatt-kopf' }, [el('h2', { klasse: 'k-nav-blatt-titel', id: 'k-nav-blatt-titel', text: 'Mehr' }), zu]),
     blattGruppe(imBlatt(BEREICHE), aktiv, null, null),
-    blattGruppe(imBlatt(ABLAGE), aktiv, 'Ablage', 'k-nav-blatt-ablage'),
+    blattGruppe([...imBlatt(ABLAGE), BACKUP], aktiv, 'Ablage', 'k-nav-blatt-ablage'),
     blattGruppe(imBlatt(KONTO), aktiv, 'Konto', 'k-nav-blatt-konto'),
     kontoZeile('k-nav-abmelden-blatt'),
   ]);
@@ -201,16 +212,26 @@ function oeffneBlatt() {
   blatt.querySelector('.k-nav-zu')?.focus();
 }
 
+// Lage beim Ziehen zurücksetzen (Blatt und Hintergrund)
+function zugZuruecksetzen(blatt) {
+  blatt.classList.remove('zieht', 'federt');
+  blatt.style.removeProperty('translate');
+  blatt.style.removeProperty('--k-nav-zug');
+}
+
 function schliesseBlatt() {
   const { blatt } = teile;
   if (!blatt.open || blatt.classList.contains('schliesst')) return;
-  if (ruhig()) { blatt.close(); return; }
+  if (ruhig()) { zugZuruecksetzen(blatt); blatt.close(); return; }
+  // Nach dem Ziehen läuft die Animation von der aktuellen Lage aus weiter nach unten (translate bleibt bis zum Ende)
+  blatt.classList.remove('zieht', 'federt');
   blatt.classList.add('schliesst');
   let fertig = false;
   const zu = () => {
     if (fertig) return;
     fertig = true;
     blatt.classList.remove('schliesst');
+    zugZuruecksetzen(blatt);
     if (blatt.open) blatt.close();
   };
   blatt.addEventListener('animationend', zu, { once: true });
@@ -227,10 +248,143 @@ function verdrahteBlatt() {
   blatt.addEventListener('click', (e) => { if (aussen && e.target === blatt) schliesseBlatt(); aussen = false; });
   blatt.addEventListener('close', () => {
     mehr.setAttribute('aria-expanded', 'false');
-    mehr.focus();
+    zugZuruecksetzen(blatt);
+    // Cloud-Backup auf der Übersicht selbst: zur Karte springen und den Fokus dorthin geben, sonst zurück auf „Mehr“
+    const ziel = sprungZiel && document.getElementById(sprungZiel);
+    sprungZiel = null;
+    if (ziel) {
+      if (!ziel.hasAttribute('tabindex')) ziel.setAttribute('tabindex', '-1');
+      ziel.scrollIntoView({ block: 'start', behavior: ruhig() ? 'auto' : 'smooth' });
+      ziel.focus({ preventScroll: true });
+      history.replaceState(null, '', `#${ziel.id}`);
+    } else {
+      mehr.focus();
+    }
   });
+  // Auf der Übersicht ist die Karte schon da: nicht neu laden, Blatt schließen und hinspringen
+  blatt.querySelector(`[data-bereich="${BACKUP.id}"]`)?.addEventListener('click', (e) => {
+    if (aktiverBereich() !== 'uebersicht' || !document.getElementById(BACKUP_ZIEL)) return;
+    e.preventDefault();
+    sprungZiel = BACKUP_ZIEL;
+    schliesseBlatt();
+  });
+  verdrahteWischen(blatt);
   // Wird der Bildschirm breit, braucht es das Blatt nicht mehr
   matchMedia(BREIT).addEventListener('change', (e) => { if (e.matches && blatt.open) blatt.close(); });
+}
+
+let sprungZiel = null;
+
+// ---------- Blatt per Runterwischen schließen ----------
+// Wie Bottom Sheets in iOS und Material 3: am Griff und Kopf immer, im Inhalt nur, wenn er ganz oben steht.
+// Das Blatt folgt dem Finger, der Hintergrund blendet mit. Losgelassen nach mehr als einem Viertel der Höhe
+// oder mit schnellem Wisch nach unten: schließen; sonst federt es zurück. Finger über Touch-Ereignisse
+// (preventDefault hält den Browser vom Scrollen ab), Maus und Stift über Pointer-Ereignisse nur an Griff und Kopf.
+const WISCH_SCHWELLE = 6; // px, ab hier gilt die Bewegung als Ziehen (ein Tipp auf X bleibt ein Tipp)
+const WISCH_ANTEIL = 0.25; // Anteil der Blatthöhe, ab dem das Blatt beim Loslassen schließt
+const WISCH_TEMPO = 0.5; // px pro ms, schneller Wisch schließt auch bei kurzem Weg
+
+function verdrahteWischen(blatt) {
+  let zug = null; // { start, zeit, vonInhalt, aktiv, dy, letzteY, letzteZeit, tempo }
+  const amGriff = (ziel) => ziel instanceof Element && !!ziel.closest('.k-nav-griff, .k-nav-blatt-kopf');
+
+  const beginne = (y, ziel) => {
+    if (!blatt.open || blatt.classList.contains('schliesst')) return;
+    const vonInhalt = !amGriff(ziel);
+    if (vonInhalt && blatt.scrollTop > 0) return;
+    const jetzt = performance.now();
+    zug = { start: y, zeit: jetzt, vonInhalt, aktiv: false, dy: 0, letzteY: y, letzteZeit: jetzt, tempo: 0 };
+  };
+
+  // true: Bewegung gehört dem Blatt (Aufrufer verhindert dann das Scrollen)
+  const bewege = (y) => {
+    if (!zug) return false;
+    const dy = y - zug.start;
+    if (!zug.aktiv) {
+      if (zug.vonInhalt && (dy < -WISCH_SCHWELLE || blatt.scrollTop > 0)) { zug = null; return false; }
+      if (dy < WISCH_SCHWELLE) return false;
+      zug.aktiv = true;
+      zug.start = y; // ab hier ohne Sprung um die Schwelle
+      blatt.classList.remove('federt');
+      blatt.classList.add('zieht');
+    }
+    const jetzt = performance.now();
+    const roh = y - zug.start;
+    // Nach oben nur mit viel Widerstand (das Blatt sitzt schon ganz oben)
+    zug.dy = roh >= 0 ? roh : -Math.min(24, Math.sqrt(-roh) * 2);
+    if (jetzt > zug.letzteZeit) zug.tempo = (y - zug.letzteY) / (jetzt - zug.letzteZeit);
+    zug.letzteY = y;
+    zug.letzteZeit = jetzt;
+    const hoehe = blatt.getBoundingClientRect().height || 1;
+    blatt.style.translate = `0 ${zug.dy}px`;
+    blatt.style.setProperty('--k-nav-zug', String(Math.max(0, Math.min(1, 1 - Math.max(0, zug.dy) / hoehe)).toFixed(3)));
+    return true;
+  };
+
+  const ende = () => {
+    if (!zug) return;
+    const { aktiv, dy, tempo } = zug;
+    zug = null;
+    if (!aktiv) return;
+    // Ein Klick nach dem Ziehen (Maus) soll keinen Eintrag öffnen
+    // (Finger lösen nach preventDefault meist keinen Klick aus: der Wächter räumt sich darum selbst weg)
+    const schlucke = (e) => { e.preventDefault(); e.stopPropagation(); };
+    blatt.addEventListener('click', schlucke, { capture: true, once: true });
+    setTimeout(() => blatt.removeEventListener('click', schlucke, { capture: true }), 300);
+    const hoehe = blatt.getBoundingClientRect().height || 1;
+    if (dy > hoehe * WISCH_ANTEIL || (tempo > WISCH_TEMPO && dy > 24)) {
+      schliesseBlatt();
+      return;
+    }
+    // Zurückfedern
+    blatt.classList.remove('zieht');
+    if (ruhig()) { zugZuruecksetzen(blatt); return; }
+    blatt.classList.add('federt');
+    blatt.style.translate = '0 0';
+    blatt.style.setProperty('--k-nav-zug', '1');
+    let fertig = false;
+    const zurueck = () => {
+      if (fertig) return;
+      fertig = true;
+      if (!blatt.classList.contains('schliesst')) zugZuruecksetzen(blatt);
+    };
+    blatt.addEventListener('transitionend', zurueck, { once: true });
+    setTimeout(zurueck, 400);
+  };
+
+  // Finger
+  blatt.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { zug = null; return; }
+    beginne(e.touches[0].clientY, e.target);
+  }, { passive: true });
+  blatt.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    if (bewege(e.touches[0].clientY) && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  blatt.addEventListener('touchend', ende);
+  blatt.addEventListener('touchcancel', ende);
+
+  // Maus und Stift: nur Griff und Kopf
+  blatt.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button !== 0 || !amGriff(e.target)) return;
+    beginne(e.clientY, e.target);
+    const id = e.pointerId;
+    const bei = (ev) => {
+      if (ev.pointerId !== id) return;
+      // Fangen erst beim echten Ziehen, sonst landet der Klick auf X beim Kopf statt beim Knopf
+      if (bewege(ev.clientY) && !blatt.hasPointerCapture(id)) blatt.setPointerCapture(id);
+    };
+    const los = (ev) => {
+      if (ev.pointerId !== id) return;
+      blatt.removeEventListener('pointermove', bei);
+      blatt.removeEventListener('pointerup', los);
+      blatt.removeEventListener('pointercancel', los);
+      ende();
+    };
+    blatt.addEventListener('pointermove', bei);
+    blatt.addEventListener('pointerup', los);
+    blatt.addEventListener('pointercancel', los);
+  });
 }
 
 // Die Sicherung steht nur in der Seitenleiste (Desktop). Auf dem Handy bleibt das Blatt „Mehr“ eine reine
@@ -362,6 +516,11 @@ export function zeigeBackupMini({ erstellt, grenze } = {}) {
     el('span', { klasse: 'k-nav-mini-balken' }, [fuellung]),
   ]));
   slot.hidden = false;
+  // Gleicher Stand rechts neben „Cloud-Backup“ im Blatt „Mehr“
+  for (const z of teile?.nav.querySelectorAll('[data-nav-backup-zahl]') ?? []) {
+    z.textContent = `${zahl(e)} von ${zahl(g)}`;
+    z.hidden = false;
+  }
 }
 
 baueNavigation();

@@ -150,16 +150,15 @@ function mitgliedZeile(m, index) {
   return el('li', { klasse: 't-eintrag' }, [
     el('span', { klasse: `t-avatar t-avatar--${m.rolle}`, 'aria-hidden': 'true', text: initiale(m.email) }),
     el('div', { klasse: 't-info' }, [
-      el('span', { klasse: 't-email' }, [
-        el('span', { text: m.email }),
-        m.ich ? el('span', { klasse: 't-du', text: 'Du' }) : null,
-      ]),
+      el('span', { klasse: 't-email', text: m.email }),
       seit ? el('span', { klasse: 'k-klein', text: `Seit ${seit}` }) : null,
     ]),
-    el('div', { klasse: 't-rechts' }, [
+    // Etiketten als eine Gruppe in einer Linie: „Du“ und die Rolle gleich hoch, gleicher Abstand
+    el('div', { klasse: 't-marken' }, [
+      m.ich ? el('span', { klasse: 'k-chip k-chip--ohne-punkt t-du', text: 'Du' }) : null,
       rollenChip(m.rolle),
-      menueFuer(m, index),
     ]),
+    el('div', { klasse: 't-aktion' }, [menueFuer(m, index)]),
   ]);
 }
 
@@ -173,13 +172,13 @@ function einladungZeile(e, index) {
   return el('li', { klasse: 't-eintrag t-eintrag--einladung' }, [
     el('span', { klasse: 't-avatar t-avatar--offen', 'aria-hidden': 'true', text: initiale(e.email) }),
     el('div', { klasse: 't-info' }, [
-      el('span', { klasse: 't-email' }, [el('span', { text: e.email })]),
+      el('span', { klasse: 't-email', text: e.email }),
       el('span', { klasse: 'k-klein', text: `${rollenName(e.rolle)}${ab ? `, Link gilt bis ${ab}` : ''}` }),
     ]),
-    el('div', { klasse: 't-rechts' }, [
+    el('div', { klasse: 't-marken' }, [
       el('span', { klasse: 'k-chip k-chip--ohne-punkt k-chip--rahmen t-chip-offen' }, [el('span', { text: 'Eingeladen' })]),
-      zustand.rolle === 'owner' ? menue : null,
     ]),
+    el('div', { klasse: 't-aktion' }, [zustand.rolle === 'owner' ? menue : null]),
   ]);
 }
 
@@ -198,7 +197,7 @@ function zeigeTeam() {
   $('mitglieder').replaceChildren(...t.mitglieder.map(mitgliedZeile), ...einladungen.map(einladungZeile));
   if (ersteMal) einblendenFolge($('mitglieder'));
   $('einladen').hidden = !r.verwalten;
-  // Allein in der Firma: Leerzustand mit einem klaren nächsten Schritt
+  // Allein in der Firma: Leerzustand ohne eigenen Knopf, „Einladen“ steht nur einmal oben im Seitenkopf
   $('einladungen-leer').hidden = !(r.verwalten && t.mitglieder.length <= 1 && t.einladungen.length === 0);
   $('verlassen-zeile').hidden = !(r.verlassen && t.mitglieder.some((m) => m.ich));
 }
@@ -235,7 +234,6 @@ function aktualisiereGrenzeImDialog() {
   $('einladen-grenze').textContent = t ? vollText(t.grenzen, gewaehlteRolle('einladen-rolle')) : '';
 }
 
-$('einladen-leer').addEventListener('click', () => $('einladen').click());
 $('einladen').addEventListener('click', () => {
   $('einladen-form').reset();
   $('einladen-email').removeAttribute('aria-invalid');
