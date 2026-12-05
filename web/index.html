@@ -531,20 +531,25 @@
     </form>
   </dialog>
 
-  <!-- Gast-Onboarding: nur beim allerersten Besuch (web/js/onboarding.js). Ablauf: Willkommen, Firma (1 von 2), Steuer (2 von 2), Fertig -->
-  <dialog id="willkommen" class="modal wk wk-seite" aria-labelledby="wk-start-titel">
+  <!-- Gast-Onboarding: nur beim allerersten Besuch (web/js/onboarding.js). Ablauf: Willkommen, Firma (1 von 2), Steuer (2 von 2), Fertig.
+       tabindex="-1": Chrome macht die scrollbare Seite sonst selbst zum unsichtbaren Tab-Halt -->
+  <dialog id="willkommen" class="modal wk wk-seite" aria-labelledby="wk-start-titel" tabindex="-1">
     <!-- Marke an derselben Stelle wie im Kopf der Website: der Wechsel von „Kostenlos starten“ in die App wirkt wie ein Schritt, nicht wie eine neue Seite -->
     <div class="wk-kopf"><span class="wk-marke"><span class="brand-mark" aria-hidden="true"><svg class="brand-logo" viewBox="0 0 32 32"><rect class="brand-logo-grund" width="32" height="32" rx="9"/><rect class="brand-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="brand-logo-balken" x="8" y="17.5" width="16" height="3.5" rx="1.75" opacity=".72"/></svg></span>Saldwell</span></div>
     <div class="modal-body wk-schritt" data-wk-schritt="start">
-      <div class="wk-oben"><span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span></div>
-      <h2 id="wk-start-titel" data-wk-text="titelWillkommen"></h2>
-      <p class="wk-lead" data-wk-text="nutzen"></p>
-      <ol class="wk-weg" aria-labelledby="wk-start-titel">
-        <li><span class="wk-weg-nr" aria-hidden="true">1</span><span data-wk-text="wegFirma"></span></li>
-        <li><span class="wk-weg-nr" aria-hidden="true">2</span><span data-wk-text="wegSteuer"></span></li>
-        <li><span class="wk-weg-nr" aria-hidden="true">3</span><span data-wk-text="wegRechnung"></span></li>
-      </ol>
-      <p class="wk-lokal" id="wk-lokal" data-wk-text="lokal" hidden></p>
+      <div class="wk-haupt">
+        <div class="wk-oben"><span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span></div>
+        <h2 id="wk-start-titel" data-wk-text="titelWillkommen"></h2>
+        <p class="wk-lead" data-wk-text="nutzen"></p>
+        <ol class="wk-weg" aria-labelledby="wk-start-titel">
+          <li><span class="wk-weg-nr" aria-hidden="true">1</span><span data-wk-text="wegFirma"></span></li>
+          <li><span class="wk-weg-nr" aria-hidden="true">2</span><span data-wk-text="wegSteuer"></span></li>
+          <li><span class="wk-weg-nr" aria-hidden="true">3</span><span data-wk-text="wegRechnung"></span></li>
+        </ol>
+        <p class="wk-lokal" id="wk-lokal" data-wk-text="lokal" hidden></p>
+      </div>
+      <!-- Am PC steht die Vorschau schon hier rechts: alle Schritte nutzen dasselbe Raster, der Titel bleibt an seiner Stelle -->
+      <div class="wk-vorschau-platz"></div>
       <div class="wk-aktionen">
         <div class="wk-zustimmung" id="wk-zustimmung">
           <label class="wk-haekchen"><input type="checkbox" id="wk-datenschutz" aria-describedby="wk-datenschutz-fehler"><span>Ich stimme der <a href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> zu.</span></label>
@@ -646,9 +651,13 @@
     </form>
 
     <div class="modal-body wk-schritt wk-fertig" data-wk-schritt="fertig" role="status" hidden>
-      <div class="wk-oben"><span class="modal-icon wk-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></div>
-      <h2 id="wk-fertig-titel" tabindex="-1" aria-describedby="wk-fertig-text" data-wk-text="titelFertig"></h2>
-      <p class="wk-lead" id="wk-fertig-text" data-wk-text="fertig"></p>
+      <div class="wk-haupt">
+        <div class="wk-oben"><span class="modal-icon wk-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span></div>
+        <h2 id="wk-fertig-titel" tabindex="-1" aria-describedby="wk-fertig-text" data-wk-text="titelFertig"></h2>
+        <p class="wk-lead" id="wk-fertig-text" data-wk-text="fertig"></p>
+      </div>
+      <!-- Zum Abschluss der fertige Rechnungskopf: zeigt, was der Satz darüber verspricht -->
+      <div class="wk-vorschau-platz"></div>
       <div class="wk-aktionen">
         <button type="button" class="btn btn-primary" id="wk-rechnung" data-wk-text="ersteRechnung"></button>
         <button type="button" class="wk-textknopf" id="wk-umsehen" data-wk-text="umsehen"></button>

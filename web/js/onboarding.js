@@ -331,6 +331,34 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
     }
   }
 
+  /**
+   * Öffnen und Schließen als sanfte Überblendung (View Transition) statt hartem Schnitt zwischen ganzer Seite und App.
+   * Mit Überblendung läuft die Änderung im nächsten Bild, ohne Unterstützung im Browser oder mit reduzierter Bewegung sofort.
+   */
+  function sanft(aenderung) {
+    const ruhig = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (ruhig || typeof document.startViewTransition !== 'function') { aenderung(); return; }
+    document.startViewTransition(aenderung);
+  }
+  let schonVerarbeitet = false; // schliessen() hat nachSchliessen() schon selbst aufgerufen
+  let schliesst = false; // Überblendung angestoßen, Änderung folgt im nächsten Bild (Doppeltipp abfangen)
+  /**
+   * Schließt die Seite mit Überblendung; wert landet wie bei dialog.close() in returnValue.
+   * Das close-Ereignis kommt erst später (als eigene Aufgabe): Damit die Überblendung schon die umgeschaltete App
+   * zeigt (Startseite oder Editor), läuft die Arbeit danach hier gleich mit.
+   */
+  function schliessen(wert) {
+    if (!dialog.open || schliesst) return;
+    schliesst = true;
+    sanft(() => {
+      schliesst = false;
+      if (!dialog.open) return; // inzwischen mit Escape geschlossen
+      dialog.close(wert);
+      schonVerarbeitet = true;
+      nachSchliessen();
+    });
+  }
+
   const eingaben = () => Object.fromEntries(FELDER.map((f) => [f.key, $(f.id).value]));
   const klein = () => formSteuer.elements['wk-ust'].value === 'klein';
   const entwurf = () => ({ ...settings(), kleinunternehmer: klein(), company: firmaAusEingaben(settings().company, eingaben(), angezeigt) });
@@ -357,7 +385,9 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
 
   /** Live-Vorschau des Rechnungskopfs, nur per textContent. */
   function zeichneVorschau() {
-    const kopf = vorschauKopf(eingaben(), { mitSteuer: aktuell === 'steuer', klein: aktuell === 'steuer' && klein() });
+    // Ab dem Steuer-Schritt mit Steuerzeile (im Abschluss der fertige Kopf)
+    const mitSteuer = aktuell === 'steuer' || aktuell === 'fertig';
+    const kopf = vorschauKopf(eingaben(), { mitSteuer, klein: mitSteuer && klein() });
     const setze = (id, teil) => {
       const node = $(id);
       node.hidden = !teil;
@@ -418,23 +448,28 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
     return true;
   }
 
-  function zeige(schritt) {
+  /** @param {{ weich?: boolean }} [optionen] weich: aus der laufenden App heraus geöffnet, dann mit Überblendung */
+  function zeige(schritt, { weich = false } = {}) {
     if (dialog.open) return;
     vorher = document.activeElement;
-    fuelle();
-    const zugestimmt = hatZustimmung();
-    $('wk-zustimmung').hidden = zugestimmt;
-    haken.checked = zugestimmt;
-    zeigeHakenFehler(false);
-    zeigeSchritt(schritt);
-    dialog.showModal();
-    // Fokus für Tastatur und Screenreader, aber ohne Ring beim Öffnen; bei den Firmendaten auf die Überschrift
-    if (schritt === 'start') ($('wk-konto').hidden ? $('wk-los') : $('wk-konto')).focus({ focusVisible: false });
-    else zeigeSchritt(schritt, true);
+    const auf = () => {
+      if (dialog.open) return; // zweimal schnell geöffnet
+      fuelle();
+      const zugestimmt = hatZustimmung();
+      $('wk-zustimmung').hidden = zugestimmt;
+      haken.checked = zugestimmt;
+      zeigeHakenFehler(false);
+      zeigeSchritt(schritt);
+      dialog.showModal();
+      // Fokus für Tastatur und Screenreader, aber ohne Ring beim Öffnen; bei den Firmendaten auf die Überschrift
+      if (schritt === 'start') ($('wk-konto').hidden ? $('wk-los') : $('wk-konto')).focus({ focusVisible: false });
+      else zeigeSchritt(schritt, true);
+    };
+    if (weich) sanft(auf); else auf();
   }
   const oeffnen = () => zeige('start');
   /** Gleich bei den Firmendaten öffnen; ohne Zustimmung zur Datenschutzerklärung erst die Willkommensseite. */
-  const oeffnenFirma = () => zeige(hatZustimmung() ? 'firma' : 'start');
+  const oeffnenFirma = () => zeige(hatZustimmung() ? 'firma' : 'start', { weich: true });
 
   $('wk-los').addEventListener('click', () => {
     if (!hatZustimmung()) {
@@ -442,13 +477,13 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
       schreibeGastFlag({ datenschutz: new Date().toISOString() });
     }
     // Firmendaten nur fragen, wenn sie noch fehlen
-    if (mindestangabenVollstaendig(settings())) dialog.close('weiter');
+    if (mindestangabenVollstaendig(settings())) schliessen('weiter');
     else zeigeSchritt('firma', true);
   });
   // Ohne Zustimmung lässt sich die Seite nicht mit Escape wegdrücken
   dialog.addEventListener('cancel', (e) => { if (!hatZustimmung()) e.preventDefault(); });
-  $('wk-spaeter').addEventListener('click', () => dialog.close('spaeter'));
-  $('wk-spaeter-steuer').addEventListener('click', () => dialog.close('spaeter'));
+  $('wk-spaeter').addEventListener('click', () => schliessen('spaeter'));
+  $('wk-spaeter-steuer').addEventListener('click', () => schliessen('spaeter'));
   for (const knopf of dialog.querySelectorAll('[data-wk-zurueck]')) {
     knopf.addEventListener('click', () => zeigeSchritt(knopf.dataset.wkZurueck, true));
   }
@@ -477,16 +512,21 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
     schreibeGastFlag({ erledigt: new Date().toISOString() });
     zeigeSchritt('fertig', true);
   });
-  $('wk-rechnung').addEventListener('click', () => dialog.close('rechnung'));
-  $('wk-umsehen').addEventListener('click', () => dialog.close('umsehen'));
+  $('wk-rechnung').addEventListener('click', () => schliessen('rechnung'));
+  $('wk-umsehen').addEventListener('click', () => schliessen('umsehen'));
 
-  dialog.addEventListener('close', () => {
+  /** Nach jedem Schließen (Knopf oder Escape): Seite zurücksetzen, App weiterführen, Startseite informieren. */
+  function nachSchliessen() {
     const wahl = dialog.returnValue;
     dialog.returnValue = '';
     zeigeSchritt('start');
     if (wahl === 'rechnung') neueRechnung();
     else fokusZurueck();
     document.dispatchEvent(new CustomEvent(FERTIG_EREIGNIS, { detail: { erledigt: mindestangabenVollstaendig(settings()) } }));
+  }
+  dialog.addEventListener('close', () => {
+    if (schonVerarbeitet) { schonVerarbeitet = false; return; }
+    nachSchliessen();
   });
   document.addEventListener(OEFFNEN_EREIGNIS, () => oeffnenFirma());
 

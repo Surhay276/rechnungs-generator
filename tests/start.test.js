@@ -215,6 +215,8 @@ test('Startseite: Onboarding-Ende und Einstellungen zeichnen die ersten Schritte
   assert.match(quelle, /new CustomEvent\('saldwell:onboarding-oeffnen'\)/);
   // Am Handy keine Tastatur beim Anlegen: Fokus auf die Überschrift
   assert.match(quelle, /fokus\(finger\(\) \? \$\('#doc-title'\) : kundenFeld\(\)\)/);
+  // Zurück aus „Firma eintragen“: Fokus nicht auf der jetzt erledigten Zeile lassen
+  assert.match(quelle, /matches\('#start-erste \.is-erledigt'\)\) fokus\(\$\('#start-erste \.is-naechster'\)/);
 });
 
 test('Angemeldet am Server: Zurück führt in die Übersicht /konto/, Gäste behalten die Startseite', async () => {

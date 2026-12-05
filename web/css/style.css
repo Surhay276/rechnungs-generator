@@ -1012,11 +1012,11 @@ a.wk-marke { min-height: 44px; }
 a.wk-marke:focus-visible { outline: none; box-shadow: var(--wk-ring); }
 /* Inhalt kommt ruhig herein: die Willkommensseite Zeile für Zeile, jeder weitere Schritt als Ganzes (gleiche Bewegung) */
 @media (prefers-reduced-motion: no-preference) {
-  .wk-seite[open] [data-wk-schritt="start"]:not([hidden]) > * { animation: wk-herein .42s cubic-bezier(.2, 0, 0, 1) both; }
-  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(2) { animation-delay: .04s; }
-  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(3) { animation-delay: .08s; }
-  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(4) { animation-delay: .12s; }
-  .wk-seite[open] [data-wk-schritt="start"] > :nth-child(n+5) { animation-delay: .16s; }
+  .wk-seite[open] [data-wk-schritt="start"]:not([hidden]) :is(.wk-haupt > *, .wk-vorschau-platz, .wk-aktionen) { animation: wk-herein .42s cubic-bezier(.2, 0, 0, 1) both; }
+  .wk-seite[open] [data-wk-schritt="start"] .wk-haupt > :nth-child(2) { animation-delay: .04s; }
+  .wk-seite[open] [data-wk-schritt="start"] .wk-haupt > :nth-child(3) { animation-delay: .08s; }
+  .wk-seite[open] [data-wk-schritt="start"] :is(.wk-haupt > :nth-child(4), .wk-vorschau-platz) { animation-delay: .12s; }
+  .wk-seite[open] [data-wk-schritt="start"] :is(.wk-haupt > :nth-child(n+5), .wk-aktionen) { animation-delay: .16s; }
   .wk-seite[open] .wk-schritt:not([data-wk-schritt="start"]):not([hidden]) { animation: wk-herein .32s cubic-bezier(.2, 0, 0, 1) both; }
   .wk-kopf { animation: ga-einblenden-ruhig .3s ease both; }
 }
@@ -1036,7 +1036,8 @@ dialog.wk-seite[open] { display: flex; flex-direction: column; animation: none; 
 dialog.wk-seite::backdrop { background: var(--bg); backdrop-filter: none; }
 dialog.wk-seite .wk-schritt {
   flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px;
-  width: 100%; max-width: 440px; margin: 0 auto; padding: 72px 20px 0;
+  --wk-rand: 20px;
+  width: 100%; max-width: 440px; margin: 0 auto; padding: 72px var(--wk-rand) 0;
 }
 .wk-seite .modal-body h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .wk-seite .modal-body h2 + .wk-lead { margin-top: -8px; }
@@ -1068,7 +1069,7 @@ dialog.wk-seite .wk-schritt {
 /* Knöpfe unten: klebt am unteren Rand, solange der Inhalt länger ist; weicher Übergang statt harter Kante */
 .wk-aktionen {
   position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 4px;
-  margin-top: auto; padding: 16px 0 max(20px, env(safe-area-inset-bottom)); background: var(--bg);
+  margin: auto calc(-1 * var(--wk-rand)) 0; padding: 16px var(--wk-rand) max(20px, env(safe-area-inset-bottom)); background: var(--bg);
 }
 .wk-aktionen::before { content: ""; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
 .wk-aktionen > .btn { width: 100%; min-height: 48px; justify-content: center; }
@@ -1079,6 +1080,18 @@ dialog.wk-seite .wk-schritt {
 @media (max-height: 480px) {
   .wk-aktionen { position: static; }
   .wk-aktionen::before { content: none; }
+}
+/* Wenig Höhe (z. B. Fold 280 × 653 am Server mit Konto, ohne Konto und Anmelden): Willkommen unter dem Titel enger,
+   damit alles ohne Scrollen passt. Der Titel bleibt an derselben Stelle wie in den anderen Schritten. */
+@media (max-height: 700px) and (max-width: 899px) {
+  .wk-weg { margin-top: 0; }
+  .wk-weg li { min-height: 34px; }
+  .wk-weg li:not(:last-child)::before { top: calc(50% + 13px); height: 8px; }
+  [data-wk-schritt="start"] .wk-aktionen { gap: 8px; padding-top: 8px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .wk-wahl { gap: 8px; }
+  .wk-haekchen { padding-top: 6px; }
+  /* Abschluss ohne Vorschau: sonst rutscht das helle Blatt halb unter die Knöpfe */
+  .wk-fertig .wk-vorschau-platz { display: none; }
 }
 .wk-textknopf {
   min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: none;
@@ -1151,9 +1164,8 @@ html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 21474830
 .wk-blatt-balken { display: block; width: 72%; height: 8px; margin-top: 10px; border-radius: 4px; background: var(--blatt-fuellung); }
 .wk-blatt .wk-blatt-balken-titel { width: 38%; height: 12px; margin-top: 18px; background: #E4E7EC; }
 .wk-blatt .wk-blatt-balken-kurz { width: 48%; }
-.wk-fertig { align-items: center; text-align: center; }
-.wk-fertig .wk-oben { align-items: center; }
-.wk-fertig .wk-aktionen { align-self: stretch; }
+/* Willkommen am Handy ohne Vorschau (dort zählt der Weg); ab 900 px steht sie rechts wie in den anderen Schritten */
+[data-wk-schritt="start"] .wk-vorschau-platz { display: none; }
 .wk h2:focus { outline: none; box-shadow: none; }
 .wk-fertig h2:focus { outline: none; box-shadow: none; }
 /* Nur für Screenreader (Frage zu den Auswahlkarten) */
@@ -1166,27 +1178,29 @@ html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 21474830
 .wk-haken { background: var(--success-soft); color: var(--success-text); box-shadow: 0 0 0 8px color-mix(in srgb, var(--success-soft) 50%, transparent); }
 .wk-seite .wk-haken { width: 64px; height: 64px; }
 .wk-seite .wk-haken .icon { width: 30px; height: 30px; }
-/* Ab 900 px: Formular links, Vorschau rechts (auf Höhe des Titels). Jeder Schritt ist gleich hoch und steht an derselben Stelle,
-   so liegen Titel und Knöpfe in allen Schritten gleich; die Knöpfe kleben hier nicht. */
+/* Ab 900 px: Inhalt links, Vorschau rechts (auf Höhe des Titels). Alle Schritte (auch Willkommen und Abschluss) nutzen
+   dasselbe Raster und sind gleich hoch: Titel, linke Kante und Knöpfe bleiben beim Weiterklicken an ihrer Stelle.
+   Die Knöpfe kleben hier nicht. */
 @media (min-width: 900px) {
-  dialog.wk-seite .wk-schritt { flex: 0 0 auto; min-height: 660px; margin: clamp(0px, calc((100dvh - 740px) / 2), 160px) auto 0; }
-  dialog.wk-seite .wk-formschritt {
+  dialog.wk-seite .wk-schritt {
+    flex: 0 0 auto; min-height: 660px; margin: clamp(0px, calc((100dvh - 740px) / 2), 160px) auto 0;
     display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 360px); grid-template-rows: auto 1fr;
     grid-template-areas: "haupt vorschau" "aktionen vorschau"; justify-content: center; gap: 0 80px;
     max-width: 920px;
   }
-  .wk-formschritt .wk-haupt { grid-area: haupt; }
-  .wk-formschritt .wk-vorschau-platz { grid-area: vorschau; padding-top: 112px; }
-  .wk-formschritt .wk-vorschau { margin: 0; }
-  .wk-formschritt .wk-aktionen { grid-area: aktionen; align-self: end; }
-  .wk-aktionen { position: static; }
+  .wk-schritt .wk-haupt { grid-area: haupt; }
+  .wk-schritt .wk-vorschau-platz { grid-area: vorschau; padding-top: 112px; }
+  [data-wk-schritt="start"] .wk-vorschau-platz { display: block; }
+  .wk-schritt .wk-vorschau { margin: 0; }
+  .wk-schritt .wk-aktionen { grid-area: aktionen; align-self: end; }
+  .wk-aktionen { position: static; margin-inline: 0; padding-inline: 0; }
   .wk-aktionen::before { content: none; }
   .wk-blatt { min-height: 240px; padding: 24px 28px; }
 }
 @media (max-width: 340px) {
   .wk-felder { grid-template-columns: minmax(0, 1fr); }
   .wk .modal-body { padding: 18px 14px; }
-  dialog.wk-seite .wk-schritt { padding-inline: 16px; }
+  dialog.wk-seite .wk-schritt { --wk-rand: 16px; }
   .wk-seite .modal-body h2 { font-size: 23px; }
   .wk-karte { padding-left: 14px; }
 }
@@ -1471,9 +1485,10 @@ html.view-start .footer { margin-top: 40px; font-size: 13px; }
 html:has(script[src*="cloud-bruecke"]) .profil-knopf { display: none; }
 /* Konto-Knopf der Cloud-Brücke sitzt rechts außen, wie das Profil in der statischen Kopie */
 .topbar-actions > .sw-konto { order: 1; }
-/* Editor am Handy: die Rechnungsnummer braucht den Platz (Fold 280 px: „RE-2026-0002“ ganz lesbar).
-   Das Profil bleibt auf der Startseite, ein Tipp auf „Zurück“ führt dorthin. */
-@media (max-width: 400px) { html:not(.view-start) .profil-knopf { display: none; } }
+/* Editor auf sehr schmalen Handys: die Rechnungsnummer braucht den Platz (Fold 280 px: „RE-2026-0002“ ganz lesbar).
+   Ab 341 px (übliche Handys mit 360 bis 430 px) passt das Profil daneben, ohne die Nummer zu kürzen.
+   Darunter bleibt es auf der Startseite, ein Tipp auf „Zurück“ führt dorthin. */
+@media (max-width: 340px) { html:not(.view-start) .profil-knopf { display: none; } }
 /* Sehr schmal (Fold 280 px): Titel, Rechnungen, Einstellungen und Profil in einer Zeile */
 @media (max-width: 320px) {
   html.view-start .topbar .start-marke { font-size: 17px; }

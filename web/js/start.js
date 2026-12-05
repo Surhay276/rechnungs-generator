@@ -281,7 +281,12 @@ export function initStart(app) {
   $('#settings').addEventListener('close', () => { if (root.classList.contains('view-start')) render(); });
   // Onboarding geschlossen (gespeichert oder „Später“): Haken bei „Firma eintragen“ sofort, ohne Neuladen.
   // Nur auf Ereignisse hin, nie aus einem MutationObserver: renderSchritte ändert selbst das DOM.
-  const nachOnboarding = () => { if (root.classList.contains('view-start')) renderSchritte(); };
+  const nachOnboarding = () => {
+    if (!root.classList.contains('view-start')) return;
+    renderSchritte();
+    // Zurück aus „Firma eintragen“: Die Zeile ist jetzt erledigt (tut nichts mehr), also weiter zur nächsten offenen
+    if (document.activeElement?.matches('#start-erste .is-erledigt')) fokus($('#start-erste .is-naechster') ?? $('#start-neu'));
+  };
   document.addEventListener('saldwell:onboarding-fertig', nachOnboarding);
   document.getElementById('willkommen')?.addEventListener('close', nachOnboarding);
   // Sicherung heruntergeladen oder eingespielt (auch direkt von der Startseite aus, ohne die Einstellungen):

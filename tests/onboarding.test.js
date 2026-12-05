@@ -190,3 +190,25 @@ test('index.html: jedes data-wk-text und data-wk-label im Willkommen hat einen T
   assert.doesNotMatch(block, /id="wk-klein"/);
   assert.equal((block.match(/name="wk-ust"/g) ?? []).length, 2);
 });
+
+test('index.html: alle Schritte im selben Aufbau (Inhalt, Platz für die Vorschau, Knöpfe), Titel springt nicht', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
+  const block = html.slice(html.indexOf('<dialog id="willkommen"'), html.indexOf('</dialog>', html.indexOf('<dialog id="willkommen"')));
+  // Scrollbare Seite ist kein eigener Tab-Halt
+  assert.match(block, /^<dialog id="willkommen"[^>]*tabindex="-1"/);
+  const teile = block.split(/(?=<(?:div|form)[^>]*data-wk-schritt=")/).slice(1);
+  assert.equal(teile.length, 4);
+  for (const teil of teile) {
+    const name = teil.match(/data-wk-schritt="(\w+)"/)[1];
+    for (const klasse of ['wk-haupt', 'wk-vorschau-platz', 'wk-aktionen']) assert.match(teil, new RegExp(`class="${klasse}"`), `${name}: ${klasse} fehlt`);
+  }
+});
+
+test('Vorschau im Abschluss mit Steuerzeile; Schließen mit Überblendung, ohne auf das close-Ereignis zu warten', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const quelle = await readFile(new URL('../web/js/onboarding.js', import.meta.url), 'utf8');
+  assert.match(quelle, /const mitSteuer = aktuell === 'steuer' \|\| aktuell === 'fertig';/);
+  assert.match(quelle, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(quelle, /dialog\.close\('(?:rechnung|umsehen|spaeter|weiter)'\)/, 'alle Knöpfe schließen über schliessen()');
+});
