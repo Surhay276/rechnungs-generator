@@ -555,7 +555,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <meta name="theme-color" content="#0F6E63">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/site.css?v=28">
   <link rel="stylesheet" href="/css/pages/warteliste.css?v=1">
   <script src="/js/theme.js?v=11"></script>
 </head>
@@ -588,6 +588,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
     <div class="wrap footer-bottom">
       <p><a href="' . wl_e($t['imprint_url']) . '">' . wl_e($t['imprint']) . '</a> · <a href="' . wl_e($t['privacy_url']) . '#warteliste">' . wl_e($t['privacy']) . '</a></p>
     </div>
+    <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>
 </body>
 </html>

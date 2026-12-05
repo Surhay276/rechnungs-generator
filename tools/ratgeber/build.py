@@ -22,7 +22,7 @@ SITE = 'https://saldwell.com'
 SITE_DE = 'https://saldwell.de'  # deutsche Seiten laufen unter saldwell.de ohne /de/
 PUBLISHED = '2026-12-04'
 DATE = '2026-12-05'  # zuletzt überarbeitet
-CSS_V = 8
+CSS_V = 9
 
 L = {
   'de': {
@@ -39,8 +39,8 @@ L = {
     'sources_note': 'Alle Links zuletzt geprüft am 4. Dezember 2026.',
     'disclaimer': '<strong>Keine Rechts- oder Steuerberatung.</strong> Dieser Ratgeber ist eine allgemeine Information nach bestem Wissen, Stand Dezember 2026. Gesetze und Schreiben der Finanzverwaltung können sich ändern. Für deinen Einzelfall frag bitte deine Steuerberatung oder dein Finanzamt.',
     'related': 'Weiterlesen', 'read_more': 'Lesen',
-    'cta_h': 'Deine nächste E-Rechnung in 5 Minuten.', 'cta_p': 'Kostenlos im Browser, ohne Anmeldung. XRechnung und ZUGFeRD, vor dem Versand geprüft.',
-    'cta_btn': 'Kostenlos Rechnung schreiben', 'cta_2': 'Preise ansehen', 'pricing': '/de/preise/', 'reader': '/de/e-rechnung-lesen/',
+    'cta_h': 'Deine nächste Rechnung. Ganz entspannt.', 'cta_p': 'Kostenlos im Browser, ohne Anmeldung.',
+    'cta_btn': 'Kostenlos starten', 'cta_2': 'Preise ansehen', 'pricing': '/de/preise/', 'reader': '/de/e-rechnung-lesen/',
     'author': 'Hüseyin Surhay Yilmaz',
   },
   'en': {
@@ -57,8 +57,8 @@ L = {
     'sources_note': 'All links last checked on 4 December 2026. Most sources are in German.',
     'disclaimer': '<strong>Not legal or tax advice.</strong> This guide is general information to the best of our knowledge, as of December 2026. Laws and tax authority guidance can change. For your own case, please ask a tax adviser or your tax office.',
     'related': 'Read next', 'read_more': 'Read',
-    'cta_h': 'Your next e-invoice in 5 minutes.', 'cta_p': 'Free in your browser, no sign-up. XRechnung and ZUGFeRD, checked before you send.',
-    'cta_btn': 'Write an invoice for free', 'cta_2': 'See pricing', 'pricing': '/pricing/', 'reader': '/e-invoice-viewer/',
+    'cta_h': 'Your next invoice. Totally relaxed.', 'cta_p': 'Free in your browser, no sign-up.',
+    'cta_btn': 'Start for free', 'cta_2': 'See pricing', 'pricing': '/pricing/', 'reader': '/e-invoice-viewer/',
     'author': 'Hüseyin Surhay Yilmaz',
   },
   'tr': {
@@ -75,8 +75,8 @@ L = {
     'sources_note': 'Tüm bağlantılar en son 4 Aralık 2026’da kontrol edildi. Kaynakların çoğu Almancadır.',
     'disclaimer': '<strong>Hukuki veya vergi danışmanlığı değildir.</strong> Bu rehber, Aralık 2026 itibarıyla bildiğimiz kadarıyla genel bilgi verir. Kanunlar ve maliye idaresinin açıklamaları değişebilir. Kendi durumun için lütfen vergi danışmanına veya vergi dairene sor.',
     'related': 'Devamını oku', 'read_more': 'Oku',
-    'cta_h': 'Bir sonraki e-faturan 5 dakikada hazır.', 'cta_p': 'Tarayıcıda ücretsiz, kayıt yok. XRechnung ve ZUGFeRD, göndermeden önce kontrol edilir.',
-    'cta_btn': 'Ücretsiz fatura oluştur', 'cta_2': 'Fiyatlara bak', 'pricing': '/tr/fiyatlar/', 'reader': '/tr/e-fatura-goruntule/',
+    'cta_h': 'Sıradaki faturan. Hiç stressiz.', 'cta_p': 'Tarayıcıda ücretsiz, kayıt yok.',
+    'cta_btn': 'Ücretsiz başla', 'cta_2': 'Fiyatları gör', 'pricing': '/tr/fiyatlar/', 'reader': '/tr/e-fatura-goruntule/',
     'author': 'Hüseyin Surhay Yilmaz',
   },
 }
@@ -260,7 +260,7 @@ def page(m: dict, body_main: str, ld: list) -> str:
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/site.css?v=28">
   <link rel="stylesheet" href="/css/pages/ratgeber.css?v={CSS_V}">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
@@ -311,14 +311,16 @@ def cards(lang: str, items: list[dict], heading_tag: str = 'h2') -> str:
 
 def cta(lang: str) -> str:
   c = L[lang]
-  return f'''<section class="g-cta" aria-labelledby="cta-h">
-        <h2 id="cta-h">{esc(c['cta_h'])}</h2>
-        <p>{esc(c['cta_p'])}</p>
-        <div class="g-cta-actions">
+  # Abschluss wie auf Startseite, Preise und Wechseln: grüne Leiste über die volle Breite, zwei Knöpfe
+  return f'''<section class="closing g-cta" aria-labelledby="cta-h">
+      <div class="wrap closing-inner">
+        <h2 id="cta-h">{esc(c['cta_h']).replace('-', '\u2011')}</h2>
+        <div class="closing-actions">
           <a class="btn btn-light btn-lg" href="/app/">{esc(c['cta_btn'])} {ARROW}</a>
-          <a class="g-cta-link" href="{c['pricing']}">{esc(c['cta_2'])}</a>
+          <a class="btn btn-ghost-light btn-lg" href="{c['pricing']}">{esc(c['cta_2'])}</a>
         </div>
-      </section>'''
+      </div>
+    </section>'''
 
 
 def publisher() -> dict:
@@ -380,9 +382,9 @@ def build_article(m: dict, by_slug: dict) -> str:
           </div>
         </div>
       </article>
-      {cta(lang)}
       {rel_html}
     </div>
+    {cta(lang)}
   </main>'''
   ld = [{
     '@context': 'https://schema.org', '@type': 'Article', 'headline': strip_tags(m['h1']), 'description': m['description'],
@@ -415,8 +417,8 @@ def build_hub(m: dict, articles: list[dict]) -> str:
       <div class="g-hub-more prose">
         <p class="g-disclaimer">{c['disclaimer']}</p>
       </div>
-      {cta(lang)}
     </div>
+    {cta(lang)}
   </main>'''
   ld = [{
     '@context': 'https://schema.org', '@type': 'CollectionPage', 'name': strip_tags(m['h1']), 'description': m['description'],
