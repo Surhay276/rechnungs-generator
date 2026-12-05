@@ -3,12 +3,12 @@
  */
 import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
-} from '../../shared/invoice.js?v=29';
-import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=29';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog } from './ui.js?v=29';
-import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=29';
-import { applyDesign } from './preview.js?v=29';
-import { exportBackup, importBackup } from './export.js?v=29';
+} from '../../shared/invoice.js?v=30';
+import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=30';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog } from './ui.js?v=30';
+import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=30';
+import { applyDesign } from './preview.js?v=30';
+import { exportBackup, importBackup } from './export.js?v=30';
 
 /**
  * @param app  Rückrufe in die Hauptansicht: update, renderItems, renderBankSummary, renderFieldErrors, touch,

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Willkommen · Saldwell</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/willkommen.css">
+  <script type="module" src="/konto/js/willkommen.js"></script>
+</head>
+<body class="k-seite">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+  </header>
+
+  <main class="k-haupt wk-haupt" id="inhalt" aria-busy="true">
+    <div class="wk-fortschritt" id="fortschritt" hidden>
+      <p class="wk-zaehler" id="zaehler">Schritt 1 von 3</p>
+      <div class="wk-balken" id="balken" role="progressbar" aria-labelledby="zaehler" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
+        <span class="wk-balken-fuellung" id="balken-fuellung"></span>
+      </div>
+    </div>
+
+    <section class="k-karte" id="ansicht-laden" aria-label="Einrichtung wird geladen">
+      <p class="k-laden" role="status">Einen Moment …</p>
+    </section>
+
+    <section class="k-karte wk-schritt" id="schritt-uebernahme" aria-labelledby="titel-uebernahme" hidden>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-uebernahme">Deine Daten aus diesem Browser</h1>
+        <p class="k-unter" id="fund-text"></p>
+      </div>
+      <p class="k-meldung" id="meldung-uebernahme" aria-live="polite"></p>
+      <div class="wk-wahl" id="wahl">
+        <button type="button" class="k-knopf k-knopf--block" id="uebernehmen">In mein Konto übernehmen</button>
+        <button type="button" class="k-knopf k-knopf--zweit k-knopf--block" id="neu-starten">Neu starten</button>
+      </div>
+      <div class="wk-sicher" id="neu-sicher" role="group" aria-labelledby="neu-sicher-text" hidden>
+        <p class="k-text" id="neu-sicher-text">Deine Daten bleiben dann nur in diesem Browser und kommen nicht in dein Konto. Der Editor startet leer.</p>
+        <div class="k-aktionen">
+          <button type="button" class="k-knopf" id="neu-ja">Ja, neu starten</button>
+          <button type="button" class="k-knopf k-knopf--geist" id="neu-abbrechen">Abbrechen</button>
+        </div>
+      </div>
+      <p class="k-klein" id="uebernahme-hinweis">Deine Daten werden dann in deinem Konto gespeichert. <a class="k-link" href="https://saldwell.de/datenschutz" target="_blank" rel="noopener">Datenschutz</a></p>
+    </section>
+
+    <section class="k-karte wk-schritt" id="schritt-firma" aria-labelledby="titel-firma" hidden>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-firma">Deine Firma</h1>
+        <p class="k-unter">Das steht auf jeder Rechnung.</p>
+      </div>
+      <p class="k-meldung" id="meldung-firma" aria-live="polite"></p>
+      <form class="k-formular" id="form-firma" novalidate>
+        <div class="k-feld" data-feld="name">
+          <label class="k-label" for="f-name">Name oder Firma</label>
+          <div class="wk-huelle">
+            <input class="k-eingabe" id="f-name" name="name" type="text" autocomplete="organization" maxlength="200" aria-describedby="f-name-hinweis">
+            <svg class="k-ikon wk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+          </div>
+          <p class="k-feld-hinweis ist-fehler" id="f-name-hinweis" aria-live="polite"></p>
+        </div>
+        <div class="k-feld" data-feld="street">
+          <label class="k-label" for="f-street">Straße und Hausnummer</label>
+          <div class="wk-huelle">
+            <input class="k-eingabe" id="f-street" name="street" type="text" autocomplete="address-line1" maxlength="200" aria-describedby="f-street-hinweis">
+            <svg class="k-ikon wk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+          </div>
+          <p class="k-feld-hinweis ist-fehler" id="f-street-hinweis" aria-live="polite"></p>
+        </div>
+        <div class="wk-zeile">
+          <div class="k-feld wk-plz" data-feld="zip">
+            <label class="k-label" for="f-zip">PLZ</label>
+            <div class="wk-huelle">
+              <input class="k-eingabe" id="f-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10" aria-describedby="f-zip-hinweis">
+              <svg class="k-ikon wk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+            </div>
+          </div>
+          <div class="k-feld wk-ort" data-feld="city">
+            <label class="k-label" for="f-city">Ort</label>
+            <div class="wk-huelle">
+              <input class="k-eingabe" id="f-city" name="city" type="text" autocomplete="address-level2" maxlength="100" aria-describedby="f-city-hinweis">
+              <svg class="k-ikon wk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+            </div>
+          </div>
+        </div>
+        <p class="k-feld-hinweis ist-fehler wk-zeilen-hinweis" id="f-zip-hinweis" aria-live="polite"></p>
+        <p class="k-feld-hinweis ist-fehler wk-zeilen-hinweis" id="f-city-hinweis" aria-live="polite"></p>
+        <div class="k-feld" data-feld="steuer">
+          <label class="k-label" for="f-steuer">Steuernummer oder USt-IdNr.</label>
+          <div class="wk-huelle">
+            <input class="k-eingabe" id="f-steuer" name="steuer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="12/345/67890 oder DE123456789" aria-describedby="f-steuer-info f-steuer-hinweis">
+            <svg class="k-ikon wk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+          </div>
+          <p class="k-feld-hinweis" id="f-steuer-info">Eine von beiden reicht.</p>
+          <p class="k-feld-hinweis ist-fehler" id="f-steuer-hinweis" aria-live="polite"></p>
+        </div>
+        <div class="wk-schalter-zeile">
+          <label class="wk-schalter">
+            <input type="checkbox" role="switch" id="f-klein" name="kleinunternehmer">
+            <span class="wk-schalter-bahn" aria-hidden="true"></span>
+            <span class="wk-schalter-text">Ich bin Kleinunternehmer</span>
+          </label>
+          <button type="button" class="wk-info" id="klein-info-knopf" aria-expanded="false" aria-controls="klein-info" aria-label="Was heißt Kleinunternehmer?">
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          </button>
+        </div>
+        <p class="wk-tipp" id="klein-info" hidden>Nach § 19 UStG: Umsatz im Vorjahr höchstens 25.000 €, in diesem Jahr höchstens 100.000 €. Dann steht keine Umsatzsteuer auf deinen Rechnungen.</p>
+        <div class="wk-navi">
+          <button type="button" class="k-knopf k-knopf--geist" data-zurueck>Zurück</button>
+          <button type="button" class="wk-spaeter" id="firma-spaeter">Später erledigen</button>
+          <button type="submit" class="k-knopf">Weiter</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="k-karte wk-schritt" id="schritt-bezahlung" aria-labelledby="titel-bezahlung" hidden>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-bezahlung">Bezahlt werden</h1>
+        <p class="k-unter">Damit deine Kunden schnell zahlen.</p>
+      </div>
+      <p class="k-meldung" id="meldung-bezahlung" aria-live="polite"></p>
+      <form class="k-formular" id="form-bezahlung" novalidate>
+        <div class="k-feld">
+          <label class="k-label" for="f-iban">IBAN <span class="k-optional">optional</span></label>
+          <div class="wk-huelle">
+            <input class="k-eingabe wk-mono" id="f-iban" name="iban" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42" placeholder="DE00 0000 0000 0000 0000 00" aria-describedby="f-iban-hinweis">
+            <svg class="k-ikon wk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+          </div>
+          <p class="k-feld-hinweis ist-fehler" id="f-iban-hinweis" aria-live="polite"></p>
+        </div>
+        <fieldset class="wk-gruppe">
+          <legend class="k-label">Zahlungsziel</legend>
+          <div class="wk-chips">
+            <label class="wk-chip"><input type="radio" name="ziel" value="0" id="ziel-0"><span>Sofort</span></label>
+            <label class="wk-chip"><input type="radio" name="ziel" value="14" id="ziel-14"><span>14 Tage</span></label>
+            <label class="wk-chip"><input type="radio" name="ziel" value="30" id="ziel-30"><span>30 Tage</span></label>
+          </div>
+        </fieldset>
+        <p class="k-klein">Dein Logo kannst du später in den Einstellungen hochladen.</p>
+        <div class="wk-navi">
+          <button type="button" class="k-knopf k-knopf--geist" data-zurueck>Zurück</button>
+          <button type="button" class="wk-spaeter" id="bezahlung-spaeter">Später erledigen</button>
+          <button type="submit" class="k-knopf">Weiter</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="k-karte k-karte--erfolg wk-fertig" id="schritt-fertig" aria-labelledby="titel-fertig" hidden>
+      <span class="k-symbol k-symbol--erfolg wk-haken" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-fertig">Alles bereit.</h1>
+        <p class="k-text" id="fertig-text">Deine Rechnungen haben jetzt alle Pflichtangaben.</p>
+      </div>
+      <div class="k-aktionen">
+        <a class="k-knopf" href="/konto/" id="zum-dashboard">Zum Dashboard</a>
+      </div>
+    </section>
+
+    <section class="k-karte k-karte--erfolg" id="ansicht-fehler" aria-labelledby="titel-fehler" hidden>
+      <span class="k-symbol k-symbol--fehler" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg></span>
+      <div class="k-kartenkopf">
+        <h1 class="k-titel" id="titel-fehler">Das hat nicht geklappt</h1>
+        <p class="k-text" id="fehler-text" role="alert"></p>
+      </div>
+      <div class="k-aktionen">
+        <a class="k-knopf" href="/konto/willkommen.html">Noch einmal</a>
+        <a class="k-knopf k-knopf--zweit" href="/konto/">Zum Dashboard</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.de/datenschutz" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.de/agb" rel="noopener">AGB</a>
+    <a href="https://saldwell.de/impressum" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>
