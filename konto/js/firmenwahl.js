@@ -6,6 +6,9 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
 import { ikon } from './ikonen.js';
+// Konto aus dem Lese-Zwischenspeicher (sofort beim Seitenwechsel). Der Import meldet auf jeder Konto-Seite
+// auch das Vorladen an ('saldwell:vorladen'). Der Firmenwechsel (PUT) leert den Speicher in api.js.
+import { ladeIchMitCache } from './zwischenspeicher.js';
 import {
   PFADE, mapFirmen, rollenName, firmaWechselKoerper, fehlerArt, fehlerText,
 } from './team-logik.js';
@@ -159,7 +162,7 @@ async function start() {
   const wurzel = document.querySelector('.k-kopf-aktionen');
   let ich;
   try {
-    ich = await api('GET', PFADE.ich);
+    ich = await ladeIchMitCache();
   } catch {
     return; // Die Seite selbst kümmert sich um Anmeldung und Fehler
   }

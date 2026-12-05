@@ -12,9 +12,11 @@ import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } fr
 import { zeigeEinrichtung } from './einrichtung-karte.js';
 import { gastFirmaOffen, uebernimmGastFirma } from './gast-uebernahme.js';
 import { ikon } from './ikonen.js';
+import { ladeMitCache, hatCache, kontoGewechselt } from './zwischenspeicher.js';
 
 const $ = (id) => document.getElementById(id);
 const PREISE_URL = 'https://saldwell.de/preise/';
+const DASHBOARD = '/api/dashboard';
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -76,12 +78,15 @@ $('erneut-senden').addEventListener('click', async () => {
 // ---------- Kennzahlen ----------
 const EURO = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
-function zeigeKachel(name, wert) {
+// ruhig: Stand aus dem Zwischenspeicher oder frisches Neuzeichnen. Dann ohne Hochzählen und Einblenden,
+// die Zahlen stehen sofort da (Wiederholte Bewegung beim Seitenwechsel wirkt unruhig).
+function zeigeKachel(name, wert, ruhig = false) {
   const betrag = $(`${name}-betrag`);
   const endText = summenText(wert?.summen);
   const cent = nurEuroCent(wert?.summen);
   // Nur reine Euro-Beträge zählen hoch (gemeinsames zaehleHoch, ganze Cent); der Endtext ist exakt summenText
   if (cent == null || cent === 0) { betrag.dataset.cent = '0'; betrag.textContent = endText; return zeigeAnzahl(name, wert); }
+  if (ruhig) { betrag.dataset.cent = String(cent); betrag.classList.add('zahl'); betrag.textContent = endText; return zeigeAnzahl(name, wert); }
   if (betrag.firstElementChild) betrag.replaceChildren(); // Platzhalter weg, Höhe hält min-height
   zaehleHoch(betrag, cent, (c) => (c === cent ? endText : EURO.format(c / 100)));
   zeigeAnzahl(name, wert);
@@ -91,21 +96,21 @@ function zeigeAnzahl(name, wert) {
   $(`${name}-anzahl`).textContent = rechnungenText(wert?.anzahl);
 }
 
-function zeigeKennzahlen(d) {
+function zeigeKennzahlen(d, ruhig = false) {
   const k = d.kennzahlen ?? {};
-  zeigeKachel('offen', k.offen);
-  zeigeKachel('ueberfaellig', k.ueberfaellig);
-  zeigeKachel('bezahlt', k.bezahltMonat);
+  zeigeKachel('offen', k.offen, ruhig);
+  zeigeKachel('ueberfaellig', k.ueberfaellig, ruhig);
+  zeigeKachel('bezahlt', k.bezahltMonat, ruhig);
   const monat = monatsName(d.monat);
   if (monat) $('bezahlt-titel').textContent = `Bezahlt im ${monat}`;
   // Nur "Überfällig" bekommt Farbe, und nur über 0
   $('kachel-ueberfaellig').classList.toggle('ist-warnung', (Number(k.ueberfaellig?.anzahl) || 0) > 0);
-  if (!$('kacheln').classList.contains('ist-geladen')) einblendenFolge($('kacheln'));
+  if (!ruhig && !$('kacheln').classList.contains('ist-geladen')) einblendenFolge($('kacheln'));
   $('kacheln').classList.add('ist-geladen');
 }
 
 // ---------- Nächste Schritte ----------
-function zeigeSchritte(d, optionen) {
+function zeigeSchritte(d, optionen, ruhig = false) {
   const schritte = naechsteSchritte(d, optionen);
   const liste = $('schritte');
   if (!schritte.length) {
@@ -116,7 +121,7 @@ function zeigeSchritte(d, optionen) {
       el('span', { klasse: 'd-schritte-leer-titel', text: leer.titel }),
       leer.text ? el('span', { klasse: 'd-schritte-leer-text', text: leer.text }) : null,
     ]));
-    einblendenFolge(liste);
+    if (!ruhig) einblendenFolge(liste);
     return;
   }
   // Eine Zeile je Hinweis: rundes Symbol, kurzer Satz, rechts das Verb als Link. Die ganze Zeile ist der Link.
@@ -131,11 +136,11 @@ function zeigeSchritte(d, optionen) {
     if (s.schreibt) link.setAttribute('data-schreibt', '');
     return el('li', {}, [link]);
   }));
-  einblendenFolge(liste);
+  if (!ruhig) einblendenFolge(liste);
 }
 
 // ---------- Backup ----------
-function zeigeBackup(d, nurLesen) {
+function zeigeBackup(d, nurLesen, ruhig = false) {
   const t = backupTexte(d.backup, d.naechsterReset);
   $('nutzung-text').textContent = t.zahl;
   $('nutzung-hinweis').textContent = t.zeile;
@@ -145,8 +150,17 @@ function zeigeBackup(d, nurLesen) {
   balken.setAttribute('aria-valuetext', `${t.kurz} gesichert`);
   balken.classList.toggle('ist-voll', t.voll);
   balken.title = t.hinweis;
-  // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
-  requestAnimationFrame(() => { $('nutzung-fuellung').style.width = `${t.prozent}%`; });
+  const fuellung = $('nutzung-fuellung');
+  if (ruhig) {
+    // Sofort auf die Breite, ohne Übergang
+    fuellung.style.transition = 'none';
+    fuellung.style.width = `${t.prozent}%`;
+    void fuellung.offsetWidth;
+    fuellung.style.transition = '';
+  } else {
+    // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
+    requestAnimationFrame(() => { fuellung.style.width = `${t.prozent}%`; });
+  }
 
   // Kartenkopf wie bei allen Karten: rechts „Alle anzeigen“ (Archiv). Gibt es einen größeren Tarif
   // (nie für Steuerberater), steht „Plan ansehen“ als kleiner Link in der Zeile unter dem Balken.
@@ -161,7 +175,7 @@ function zeigeBackup(d, nurLesen) {
 }
 
 // ---------- Letzte Rechnungen ----------
-function zeigeLetzte(liste) {
+function zeigeLetzte(liste, ruhig = false) {
   const ul = $('rechnungen-liste');
   if (!liste.length) {
     ul.replaceChildren();
@@ -187,22 +201,44 @@ function zeigeLetzte(liste) {
     if (ziel.schreibt) a.setAttribute('data-schreibt', '');
     return el('li', {}, [a]);
   }));
-  einblendenFolge(ul);
+  if (!ruhig) einblendenFolge(ul);
 }
 
 // ---------- Laden ----------
 let optionen = { emailBestaetigt: true, nurLesen: false };
 
+/**
+ * Fokus beim Neuzeichnen behalten: Stand der Fokus auf einem Link in container, bekommt ihn danach
+ * der Link an derselben Stelle (die Listen werden ersetzt, nicht umgebaut).
+ */
+function mitFokus(container, zeichne) {
+  const vorher = [...container.querySelectorAll('a')];
+  const i = vorher.indexOf(document.activeElement);
+  zeichne();
+  if (i < 0) return;
+  const nachher = [...container.querySelectorAll('a')];
+  nachher[Math.min(i, nachher.length - 1)]?.focus({ preventScroll: true });
+}
+
+function zeigeDashboard(d, ruhig = false) {
+  versteckeFehler($('fehler'));
+  zeigeDatenBereiche(true);
+  $('d-satz').textContent = statusSatz(d, optionen);
+  zeigeKennzahlen(d, ruhig);
+  mitFokus($('schritte'), () => zeigeSchritte(d, optionen, ruhig));
+  zeigeBackup(d, optionen.nurLesen, ruhig);
+  mitFokus($('rechnungen-liste'), () => zeigeLetzte(Array.isArray(d.letzte) ? d.letzte : [], ruhig));
+}
+
 async function ladeDashboard() {
   try {
-    const d = await api('GET', '/api/dashboard');
-    versteckeFehler($('fehler'));
-    zeigeDatenBereiche(true);
-    $('d-satz').textContent = statusSatz(d, optionen);
-    zeigeKennzahlen(d);
-    zeigeSchritte(d, optionen);
-    zeigeBackup(d, optionen.nurLesen);
-    zeigeLetzte(Array.isArray(d.letzte) ? d.letzte : []);
+    // Aus dem Zwischenspeicher: sofort und ohne Bewegung; weicht der frische Stand ab, ruhig neu zeichnen
+    const ausSpeicher = hatCache(DASHBOARD);
+    const d = await ladeMitCache(DASHBOARD, {
+      beiFrisch: (neu) => zeigeDashboard(neu, true),
+      beiFehler: (err) => { if (err instanceof ApiFehler && err.status === 401) zurAnmeldung(); },
+    });
+    zeigeDashboard(d, ausSpeicher);
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(); return; }
     $('d-satz').textContent = '';
@@ -248,6 +284,9 @@ async function zeigeEinrichtungKarte(konto) {
 }
 
 // ---------- Start ----------
+// Andere Firma oder anderes Konto als im Zwischenspeicher (z. B. Wechsel in einem anderen Tab): neu laden
+kontoGewechselt(() => location.reload());
+
 async function start() {
   let konto;
   try {

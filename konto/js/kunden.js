@@ -15,6 +15,7 @@ import {
 } from './angebote-ui.js';
 import { ikon } from './ikonen.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler } from './zustaende.js';
+import { ladeMitCache, hatCache, kontoGewechselt } from './zwischenspeicher.js';
 
 const SEITE = ROUTEN.seite;
 const FELDER = ['name', 'street', 'zip', 'city', 'country', 'email', 'phone', 'vatId', 'reference', 'isPublic'];
@@ -89,9 +90,31 @@ function zeige() {
   if (nurLesen && leer) $('leer-text').textContent = 'Hier sind noch keine Kunden gespeichert.';
 }
 
+// Frischer Stand nach der Anzeige aus dem Zwischenspeicher: Liste ersetzen, ohne zu springen.
+// Ist gerade ein Zeilenmenü offen, warten, bis es zu ist (sonst verschwände es unter dem Finger).
+function uebernimmFrisch(roh) {
+  if ($('liste').querySelector('.an-menue-liste:not([hidden])')) { setTimeout(() => uebernimmFrisch(roh), 400); return; }
+  kunden = mapKunden(roh);
+  const aktiv = document.activeElement;
+  const zeileAlt = $('liste').contains(aktiv) ? aktiv.closest('.ku-zeile[data-id]') : null;
+  const art = ['ku-oeffnen', 'an-menue-knopf'].find((k) => aktiv?.classList?.contains(k));
+  const scroll = window.scrollY;
+  zeige();
+  if (window.scrollY !== scroll) window.scrollTo(window.scrollX, scroll);
+  if (zeileAlt && art) {
+    const neu = [...$('liste').querySelectorAll('.ku-zeile[data-id]')].find((z) => z.dataset.id === zeileAlt.dataset.id);
+    neu?.querySelector(`.${art}`)?.focus({ preventScroll: true });
+  }
+}
+
 async function lade() {
   try {
-    kunden = mapKunden(await api('GET', ROUTEN.kunden));
+    // Stand aus dem Zwischenspeicher: sofort und ohne Einblenden; der frische kommt über uebernimmFrisch
+    if (hatCache(ROUTEN.kunden)) ersteAnzeige = false;
+    kunden = mapKunden(await ladeMitCache(ROUTEN.kunden, {
+      beiFrisch: uebernimmFrisch,
+      beiFehler: (err) => { istAbgemeldet(err, SEITE); },
+    }));
     zeige();
     return true;
   } catch (err) {
@@ -276,6 +299,9 @@ $('kunde-form').addEventListener('submit', async (e) => {
 });
 
 // ---------- Start ----------
+// Andere Firma oder anderes Konto als im Zwischenspeicher (z. B. Wechsel in einem anderen Tab): neu laden
+kontoGewechselt(() => location.reload());
+
 async function start() {
   let konto;
   try {

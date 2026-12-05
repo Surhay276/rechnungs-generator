@@ -16,6 +16,8 @@ import * as dialoge from './rechnungen-dialoge.js';
 import { einblendenFolge } from './bewegung.js';
 import { sendenUrl, nimmHinweis } from './senden-logik.js';
 import { ikon } from './ikonen.js';
+import { ich as ladeIch } from './navigation.js';
+import { ladeMitCache, hatCache, kontoGewechselt } from './zwischenspeicher.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
@@ -63,6 +65,8 @@ function schliesseMenue({ fokus = false } = {}) {
   knopf.setAttribute('aria-expanded', 'false');
   offenesMenue = null;
   if (fokus) knopf.focus();
+  // Kam während des offenen Menüs ein frischer Stand, jetzt zeichnen (siehe uebernimmFrisch)
+  if (ausstehend) { const d = ausstehend; ausstehend = null; uebernimmFrisch(d); }
 }
 
 function oeffneMenue(knopf, menue) {
@@ -188,7 +192,7 @@ function zeile(r, index) {
     el('span', { klasse: 'k-nur-sr', text: `, ${name}: Verlauf öffnen` }),
   ]);
   detail.addEventListener('click', () => oeffneDetail(r));
-  const tr = el('tr', { 'data-status': r.status }, [
+  const tr = el('tr', { 'data-status': r.status, 'data-id': r.clientId }, [
     el('td', { klasse: 'r-rechnung' }, [
       detail,
       el('span', { klasse: 'r-meta' }, [
@@ -244,18 +248,44 @@ function zeigeSummen(summen) {
   $('summen').classList.toggle('hat-ueberfaellige', summen.ueberfaellig.length > 0);
 }
 
+function uebernimm(roh, { ruhig = false } = {}) {
+  const daten = mapZahlstatus(roh);
+  zustand.rechnungen = daten.rechnungen;
+  versteckeFehler($('liste-fehler'));
+  $('liste-plan').hidden = true;
+  const ersteMal = !zustand.geladen;
+  zustand.geladen = true;
+  zeigeSummen(daten.summen);
+  zeigeListe();
+  // Beim ersten Laden gestaffelt einblenden, danach (Filter, Suche, Stand aus dem Zwischenspeicher) ohne Bewegung
+  if (ersteMal && !ruhig) einblendenFolge($('liste'));
+}
+
+// Frischer Stand nach der Anzeige aus dem Zwischenspeicher: Liste ersetzen, ohne zu springen.
+// Ein offenes Menü bleibt offen; gezeichnet wird, sobald es zu ist.
+let ausstehend = null;
+function uebernimmFrisch(roh) {
+  if (offenesMenue) { ausstehend = roh; return; }
+  const aktiv = document.activeElement;
+  const zeileAlt = $('liste').contains(aktiv) ? aktiv.closest('tr[data-id]') : null;
+  const art = ['r-zeile-knopf', 'r-schnell', 'r-mehr'].find((k) => aktiv?.classList?.contains(k));
+  const scroll = window.scrollY;
+  uebernimm(roh, { ruhig: true });
+  if (window.scrollY !== scroll) window.scrollTo(window.scrollX, scroll);
+  if (zeileAlt && art) {
+    const neu = [...$('liste').querySelectorAll('tr[data-id]')].find((z) => z.dataset.id === zeileAlt.dataset.id);
+    neu?.querySelector(`.${art}`)?.focus({ preventScroll: true });
+  }
+}
+
 async function ladeListe() {
   try {
-    const daten = mapZahlstatus(await api('GET', PFADE.zahlstatus));
-    zustand.rechnungen = daten.rechnungen;
-    versteckeFehler($('liste-fehler'));
-    $('liste-plan').hidden = true;
-    const ersteMal = !zustand.geladen;
-    zustand.geladen = true;
-    zeigeSummen(daten.summen);
-    zeigeListe();
-    // Beim ersten Laden gestaffelt einblenden, danach (Filter, Suche) ohne Bewegung
-    if (ersteMal) einblendenFolge($('liste'));
+    const ausSpeicher = hatCache(PFADE.zahlstatus);
+    const roh = await ladeMitCache(PFADE.zahlstatus, {
+      beiFrisch: uebernimmFrisch,
+      beiFehler: (err) => { if (fehlerArt(err) === 'abgemeldet') zurAnmeldung(); },
+    });
+    uebernimm(roh, { ruhig: ausSpeicher });
   } catch (err) {
     const art = fehlerArt(err);
     if (art === 'abgemeldet') { zurAnmeldung(); return; }
@@ -309,12 +339,16 @@ async function ladeAutoStand() {
 }
 
 // ---------- Start ----------
+// Andere Firma oder anderes Konto als im Zwischenspeicher (z. B. Wechsel in einem anderen Tab): neu laden
+kontoGewechselt(() => location.reload());
+
 async function start() {
   tippsAktivieren();
   dialoge.einrichten({ nachAenderung: ladeListe, melde, abgemeldet: zurAnmeldung });
   let ich;
   try {
-    ich = await api('GET', PFADE.ich);
+    // Einmal pro Seite (navigation.js), mit Zwischenspeicher sobald navigation.js ihn nutzt
+    ich = await ladeIch();
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     $('laden').hidden = true;
