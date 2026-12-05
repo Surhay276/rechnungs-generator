@@ -22,9 +22,9 @@
 }
 .an-eintrag:last-child { border-bottom: 0; padding-bottom: 0; }
 .an-eintrag-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
-.an-nummer { font-family: var(--mono); font-size: 14px; color: var(--text); white-space: nowrap; }
+.an-nummer { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .an-name { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
-.an-betrag { margin-left: auto; font-size: 17px; font-weight: 700; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.an-betrag { margin-left: auto; font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .an-kunde { font-size: 15px; font-weight: 500; color: var(--text-2); overflow-wrap: anywhere; }
 .an-meta { overflow-wrap: anywhere; }
 .an-meta-teil { white-space: nowrap; }
@@ -133,7 +133,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .an-dialog[open] { animation: an-auf .18s var(--ease); }
 }
-.an-dialog-titel { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.an-dialog-titel { font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
 .an-dialog-knoepfe { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .an-dialog-meldung { color: var(--error-text); }
 .an-dialog-meldung:empty { display: none; }
@@ -199,7 +199,7 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
   .an-kopfzeile { gap: 16px; }
   /* Ein Eintrag: Angaben, Betrag, dann die Knöpfe; nichts quetscht sich nebeneinander */
   .an-eintrag--zeile { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "betrag" "aktionen"; gap: 6px; }
-  .an-eintrag--zeile .an-betrag { justify-self: start; font-size: 18px; margin-top: 2px; }
+  .an-eintrag--zeile .an-betrag { justify-self: start; font-size: 16px; margin-top: 2px; }
   .an-eintrag--zeile .an-eintrag-aktionen { justify-content: flex-start; align-self: stretch; margin-top: 10px; }
   .an-eintrag { padding: 20px 0; }
   .an-eintrag-aktionen { gap: 8px; }

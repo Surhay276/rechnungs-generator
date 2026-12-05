@@ -13,6 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E9384' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z'/><path d='M8 8h8M8 12h8M8 16h5'/></svg>">
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
   <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/team.css">
   <script type="module" src="/konto/js/team.js"></script>
@@ -31,7 +32,11 @@
   </header>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Team wird geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Team wird geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <div class="r-raster" id="bereiche" hidden>
       <section class="k-karte r-kopf-karte" aria-labelledby="titel">
@@ -63,12 +68,12 @@
 
       <section class="k-karte" aria-labelledby="personen-titel">
         <h2 class="r-titel" id="personen-titel">Personen</h2>
-        <p class="k-laden" id="personen-laden">Wird geladen …</p>
+        <div class="skelett skelett--liste" id="personen-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
         <div class="r-plan" id="plan" hidden>
           <p id="plan-text">Team gibt es mit Saldwell Pro.</p>
           <a class="k-link" id="plan-link" href="https://saldwell.de/preise" target="_blank" rel="noopener">Pro ansehen</a>
         </div>
-        <p class="k-text" id="personen-fehler" hidden></p>
+        <div id="personen-fehler" hidden></div>
         <ul class="t-liste" id="mitglieder" aria-labelledby="personen-titel"></ul>
         <div class="t-verlassen" id="verlassen-zeile" hidden>
           <p class="k-klein">Du brauchst keinen Zugang mehr?</p>
@@ -81,10 +86,16 @@
           <button type="button" class="r-info" aria-label="Info: Offene Einladungen" data-tip="Der Link in der E-Mail gilt 7 Tage. Erneut senden schickt einen neuen Link, der alte gilt dann nicht mehr."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
         </h2>
         <ul class="t-liste" id="einladungen" aria-labelledby="einladungen-titel"></ul>
+        <div class="k-leer" id="einladungen-leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+          <p class="k-leer-titel">Noch niemand eingeladen</p>
+          <p class="k-leer-text">Hol dein Team oder deinen Steuerberater dazu. Steuerberater sehen alles, ändern aber nichts.</p>
+          <button type="button" class="k-knopf k-knopf--klein" id="einladen-leer">Person einladen</button>
+        </div>
       </section>
     </div>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <footer class="k-fuss">

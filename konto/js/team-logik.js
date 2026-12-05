@@ -182,7 +182,7 @@ export function upgradeUrl(daten) {
 const CODE_TEXTE = Object.freeze({
   already_member: 'Diese Person gehört schon zu deiner Firma.',
   owner_only: 'Das darf nur der Inhaber der Firma.',
-  read_only: 'Als Steuerberater kannst du hier nur lesen.',
+  read_only: 'Als Steuerberater siehst du hier alles, änderst aber nichts.',
   not_found: 'Das gibt es nicht mehr. Lade die Seite neu.',
   invite_invalid: 'Diese Einladung gilt nicht mehr. Bitte um eine neue.',
   invite_email_mismatch: 'Diese Einladung ging an eine andere E-Mail-Adresse.',

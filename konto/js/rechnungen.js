@@ -12,6 +12,8 @@ import { kannMahnen, stufeText } from './mahnung-logik.js';
 import * as mahnung from './rechnungen-mahnung.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import * as dialoge from './rechnungen-dialoge.js';
+import { einblendenFolge, bestaetige } from './bewegung.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -213,6 +215,16 @@ function zeigeListe() {
   $('liste').replaceChildren(...sichtbar.map(zeile));
 }
 
+$('filter-zuruecksetzen').addEventListener('click', () => {
+  zustand.filter = 'alle';
+  zustand.suche = '';
+  $('suche').value = '';
+  const alle = document.querySelector('input[name="filter"][value="alle"]');
+  if (alle) alle.checked = true;
+  zeigeListe();
+  $('suche').focus();
+});
+
 function zeigeSummen(summen) {
   $('summe-offen').textContent = summenText(summen.offen);
   $('summe-ueberfaellig').textContent = summenText(summen.ueberfaellig);
@@ -223,10 +235,14 @@ async function ladeListe() {
   try {
     const daten = mapZahlstatus(await api('GET', PFADE.zahlstatus));
     zustand.rechnungen = daten.rechnungen;
-    $('liste-fehler').hidden = true;
+    versteckeFehler($('liste-fehler'));
     $('liste-plan').hidden = true;
+    const ersteMal = !zustand.geladen;
+    zustand.geladen = true;
     zeigeSummen(daten.summen);
     zeigeListe();
+    // Beim ersten Laden gestaffelt einblenden, danach (Filter, Suche) ohne Bewegung
+    if (ersteMal) einblendenFolge($('liste'));
   } catch (err) {
     const art = fehlerArt(err);
     if (art === 'abgemeldet') { zurAnmeldung(); return; }
@@ -238,10 +254,12 @@ async function ladeListe() {
       $('liste-plan').hidden = false;
       return;
     }
-    $('liste-fehler').textContent = zustand.rechnungen.length
-      ? 'Die Liste konnte gerade nicht neu geladen werden.'
-      : 'Deine Rechnungen konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
-    $('liste-fehler').hidden = false;
+    zeigeFehler($('liste-fehler'), {
+      text: freundlicherFehler(err, zustand.rechnungen.length
+        ? 'Die Liste konnte gerade nicht neu geladen werden.'
+        : 'Deine Rechnungen konnten gerade nicht geladen werden.'),
+      nochmal: ladeListe,
+    });
   }
 }
 
@@ -272,7 +290,7 @@ const ER_FELDER = { 'er-erste': 'tageNachFaelligkeit', 'er-abstand': 'abstandTag
 function zeigeEinstellungen(e) {
   zustand.einstellungen = e;
   $('er-laden').hidden = true;
-  $('er-fehler').hidden = true;
+  versteckeFehler($('er-fehler'));
   if (!e.funktionen.erinnerungen) {
     $('er-plan').hidden = false;
     $('er-form').hidden = true;
@@ -306,8 +324,10 @@ async function ladeEinstellungen() {
       $('er-plan').hidden = false;
       return;
     }
-    $('er-fehler').textContent = 'Die Einstellungen konnten gerade nicht geladen werden.';
-    $('er-fehler').hidden = false;
+    zeigeFehler($('er-fehler'), {
+      text: freundlicherFehler(err, 'Die Einstellungen konnten gerade nicht geladen werden.'),
+      nochmal: ladeEinstellungen,
+    });
   }
 }
 
@@ -341,7 +361,7 @@ async function speichereEinstellungen(werte) {
     const antwort = await api('PUT', PFADE.einstellungen, einstellungenKoerper(werte));
     if (lauf !== speicherLauf) return;
     if (antwort?.erinnerungen) zustand.einstellungen = mapEinstellungen(antwort);
-    $('er-status').textContent = 'Gespeichert.';
+    bestaetige($('er-status'));
   } catch (err) {
     if (lauf !== speicherLauf) return;
     const art = fehlerArt(err);
@@ -352,7 +372,7 @@ async function speichereEinstellungen(werte) {
       $('er-form').hidden = true;
       return;
     }
-    $('er-status').textContent = fehlerText(err);
+    $('er-status').textContent = freundlicherFehler(err, fehlerText(err));
   }
 }
 
@@ -374,14 +394,14 @@ async function start() {
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
     $('laden').hidden = true;
-    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    zeigeFehler($('fehler'), { text: freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'), nochmal: () => location.reload() });
     return;
   }
   if (!ich?.user) { zurAnmeldung(); return; }
   $('email').textContent = ich.user.email ?? '';
   zustand.nurLesen = nurLesen(ich) || document.documentElement.dataset.rolle === 'accountant';
   mahnung.einrichten({ nachAenderung: ladeListe, melde, abgemeldet: zurAnmeldung, nurLesen: zustand.nurLesen });
+  if (zustand.nurLesen) zeigeNurLesenHinweis(); else nurLesenHinweisAutomatisch();
   $('laden').hidden = true;
   $('bereiche').hidden = false;
   $('inhalt').removeAttribute('aria-busy');

@@ -144,7 +144,9 @@ test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe si
   assert.match(html('index.html'), /href="\/konto\/export\.html"/);
   assert.match(html('angebote.html'), /an-neu" href="\/" data-schreibt>/);
   assert.ok((js('angebote.js').match(/schreibt/g) ?? []).length >= 8);
-  assert.ok((js('serien.js').match(/data-schreibt/g) ?? []).length >= 4);
+  // Serien: ein Hauptknopf je Eintrag plus Menü, die Menüpunkte schreiben alle
+  assert.ok((js('serien.js').match(/data-schreibt/g) ?? []).length >= 3);
+  assert.ok((js('serien.js').match(/schreibt: true/g) ?? []).length >= 4);
   assert.match(js('archiv.js'), /a-luecke-form', novalidate: '', 'data-schreibt'/);
   assert.match(js('uebersicht.js'), /'data-schreibt'/);
   // rechnungen.html und export.html markieren ihre schreibenden Knöpfe ebenfalls
@@ -269,7 +271,7 @@ test('Fehler: 401, 402 plan_required, 409 limit_reached, Codes und Netz', () => 
   const g = { nutzer: { belegt: 3, max: 3 }, steuerberater: { belegt: 0, max: 3 } };
   assert.match(L.fehlerText({ status: 409, code: 'limit_reached', message: 'x' }, { grenzen: g, rolle: 'member' }), /3 von 3 Personen/);
   assert.equal(L.fehlerText({ status: 409, code: 'already_member', message: 'x' }), 'Diese Person gehört schon zu deiner Firma.');
-  assert.equal(L.fehlerText({ status: 403, code: 'read_only', message: 'x' }), 'Als Steuerberater kannst du hier nur lesen.');
+  assert.equal(L.fehlerText({ status: 403, code: 'read_only', message: 'x' }), 'Als Steuerberater siehst du hier alles, änderst aber nichts.');
   assert.equal(L.fehlerText({ status: 400, code: 'etwas', message: 'Vom Server.' }), 'Vom Server.');
   assert.match(L.fehlerText({ status: 500, message: 'intern' }), /nicht geklappt/);
   assert.equal(L.firmaFehlerText({ status: 402, code: 'plan_required' }), 'Mehrere Firmen gibt es mit Saldwell Pro.');

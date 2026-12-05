@@ -394,6 +394,7 @@ export function fehlerText(err, standard = 'Das hat nicht geklappt. Bitte versuc
   if (!err) return standard;
   if (err.status === 0) return 'Keine Verbindung. Prüf dein Internet und versuch es noch einmal.';
   if (err.status === 402) return planHinweis(err).text;
+  if (err.status === 403 && err.code === 'read_only') return 'Als Steuerberater siehst du hier alles, änderst aber nichts.';
   if (err.status === 404) return 'Das gibt es nicht mehr. Lade die Seite neu.';
   if (err.status === 409 && err.code === 'conflict') return 'Inzwischen hat sich etwas geändert. Lade die Seite neu und versuch es noch einmal.';
   if (err.status === 429) return 'Kurz durchatmen: zu viele Anfragen. Versuch es in einer Minute noch einmal.';

@@ -11,6 +11,8 @@ import {
   $, el, ikon, IKON, datum, istAbgemeldet, zurAnmeldung, menue, frage, meldung, zeigeFehlerMeldung, planBlock,
   oeffneDialog, mitLadekreis,
 } from './angebote-ui.js';
+import { einblendenFolge } from './bewegung.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const SEITE = ROUTEN.seiteAngebote;
 let angebote = [];
@@ -26,7 +28,7 @@ function eintrag(a) {
   const nummer = a.nummer || 'Ohne Nummer';
   const betrag = a.bruttoCent == null ? '' : centZuText(a.bruttoCent, a.waehrung);
   // Teile einzeln, damit „gültig bis“ und das Datum auf dem Handy zusammen umbrechen
-  const metaTeile = [a.datum ? `vom ${datum(a.datum)}` : '', a.gueltigBis ? `gültig bis ${datum(a.gueltigBis)}` : ''].filter(Boolean);
+  const metaTeile = [nummer, a.datum ? `vom ${datum(a.datum)}` : '', a.gueltigBis ? `gültig bis ${datum(a.gueltigBis)}` : ''].filter(Boolean);
   const meta = metaTeile.flatMap((t, i) => [i ? ' · ' : null, el('span', { klasse: 'an-meta-teil', text: t })]).filter(Boolean);
 
   const knopf = {
@@ -58,8 +60,8 @@ function eintrag(a) {
 
   return el('li', { klasse: 'an-eintrag an-eintrag--zeile', 'data-id': a.id }, [
     el('div', { klasse: 'an-eintrag-info' }, [
-      el('div', { klasse: 'an-eintrag-kopf' }, [el('span', { klasse: 'an-nummer', text: nummer }), chip(a)]),
-      el('p', { klasse: 'an-kunde', text: a.kunde || 'Noch kein Kunde' }),
+      // Wie bei Rechnungen: Kunde als Titel, darunter Nummer und Daten, dann der Status
+      el('div', { klasse: 'an-eintrag-kopf' }, [el('span', { klasse: 'an-name', text: a.kunde || 'Noch kein Kunde' }), chip(a)]),
       meta.length ? el('p', { klasse: 'k-klein an-meta' }, meta) : null,
     ]),
     el('span', { klasse: 'an-betrag', text: betrag }),
@@ -68,6 +70,7 @@ function eintrag(a) {
 }
 
 function zeige() {
+  versteckeFehler($('liste-fehler'));
   const leer = angebote.length === 0;
   $('leer').hidden = !leer;
   $('liste').hidden = leer;
@@ -90,10 +93,12 @@ async function lade() {
       $('leer').hidden = true;
     } else if (err instanceof ApiFehler && err.status === 404) {
       $('leer').hidden = false;
-      $('leer-text').textContent = 'Angebote kommen bald. Sobald es so weit ist, findest du sie hier.';
+      $('leer-titel').textContent = 'Angebote kommen bald';
+      $('leer-text').textContent = 'Sobald es so weit ist, findest du sie hier.';
+      $('leer-knopf').hidden = true;
     } else {
-      $('leer').hidden = false;
-      $('leer-text').textContent = 'Deine Angebote konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
+      $('leer').hidden = true;
+      zeigeFehler($('liste-fehler'), { text: freundlicherFehler(err, 'Deine Angebote konnten gerade nicht geladen werden.'), nochmal: lade });
     }
   }
 }
@@ -218,15 +223,16 @@ async function start() {
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(SEITE); return; }
     $('laden').hidden = true;
-    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    zeigeFehler($('fehler'), { text: freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'), nochmal: () => location.reload() });
     return;
   }
   if (!ich?.user) { zurAnmeldung(SEITE); return; }
   $('email').textContent = ich.user.email ?? '';
   await lade();
+  nurLesenHinweisAutomatisch();
   $('laden').hidden = true;
   $('bereich').hidden = false;
+  einblendenFolge($('liste'));
   $('inhalt').removeAttribute('aria-busy');
 }
 
