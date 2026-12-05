@@ -843,6 +843,7 @@ export const WOERTER = {
   'Ich habe die': 'I have read the',
   'gelesen.': 'and understood it.',
   'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.': 'Please confirm that you have read the Privacy Policy.',
+  'Zu dieser E-Mail gibt es noch kein Konto.': "There's no account for this email yet.",
   'Schau auch im Spam-Ordner nach.': 'Also check your spam folder.',
   'Schau in dein Postfach': 'Check your inbox',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Finalise the invoice in the editor, then you can send it.',

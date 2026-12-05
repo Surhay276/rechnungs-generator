@@ -284,7 +284,7 @@ dbTest('E-Mail ändern: anstoßen, ich zeigt Ausstehend, bestätigen tauscht, al
   assert.equal(nachher.user.email, neu);
   assert.equal(nachher.user.emailAusstehend, null);
   assert.equal(nachher.user.emailVerified, true);
-  assert.equal((await h.anfrage('POST', '/api/konto/anmelden', { email: k.email, passwort: PW })).statusCode, 401);
+  assert.equal((await h.anfrage('POST', '/api/konto/anmelden', { email: k.email, passwort: PW })).statusCode, 404);
   await anmelden(h, neu, PW);
 
   // Link nur einmal
@@ -404,7 +404,7 @@ dbTest('Das war ich nicht: alte Adresse zurück, alle Sitzungen weg, Passwort un
   assert.equal((await h.anfrage('GET', '/api/konto/ich', undefined, k.cookie)).statusCode, 401);
   assert.equal((await h.anfrage('GET', '/api/konto/ich', undefined, angreifer.cookie)).statusCode, 401);
   assert.equal((await h.anfrage('POST', '/api/konto/anmelden', { email: k.email, passwort: PW })).statusCode, 401);
-  assert.equal((await h.anfrage('POST', '/api/konto/anmelden', { email: neu, passwort: PW })).statusCode, 401);
+  assert.equal((await h.anfrage('POST', '/api/konto/anmelden', { email: neu, passwort: PW })).statusCode, 404);
   // Nur einmal
   assert.equal((await h.anfrage('POST', '/api/konto/email-zuruecksetzen', { token: zurueck })).json().code, 'invalid_token');
   // Mit dem Reset-Token: neues Passwort, angemeldet mit der alten Adresse

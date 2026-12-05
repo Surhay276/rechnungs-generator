@@ -844,6 +844,7 @@ export const WOERTER = {
   'Ich habe die': 'Saldwell',
   'gelesen.': 'metnini okudum.',
   'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.': 'Lütfen Gizlilik Politikası’nı okuduğunu onayla.',
+  'Zu dieser E-Mail gibt es noch kein Konto.': "Bu e-posta ile henüz bir hesap yok.",
   'Schau auch im Spam-Ordner nach.': 'Spam klasörüne de bak.',
   'Schau in dein Postfach': 'Gelen kutuna bak',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Faturayı düzenleyicide kesinleştir, sonra gönderebilirsin.',

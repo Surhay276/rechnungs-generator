@@ -25,7 +25,10 @@ const params = new URLSearchParams(location.search);
 const weiter = sicheresZiel(params.get('weiter'), '');
 // Website-Merker ?plan=plus|pro und ?von=umzug (merker.js): gehen auch über den Bestätigungslink mit
 merkeAus(params);
-const vorgabe = (params.get('email') || '').trim();
+// E-Mail vorbefüllen: aus ?email= oder von der Anmeldeseite („Konto anlegen“, über sessionStorage)
+let mailVonAnmeldung = '';
+try { mailVonAnmeldung = sessionStorage.getItem('konto:email') || ''; sessionStorage.removeItem('konto:email'); } catch { /* egal */ }
+const vorgabe = (params.get('email') || mailVonAnmeldung).trim();
 if (vorgabe && siehtAusWieEmail(vorgabe)) email.value = vorgabe;
 
 // Weiterleitungsziel auch beim Wechsel zur Anmeldung behalten

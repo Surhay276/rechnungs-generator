@@ -2,6 +2,8 @@
 // ?email= füllt die E-Mail vor (Fokus dann aufs Passwort), ?bestaetigt=1 zeigt eine ruhige Erfolgszeile.
 // Ohne bestätigte E-Mail gibt es keine Sitzung (403 email_unverified): dann ein ruhiger Hinweis mit
 // „Mail erneut senden“ (POST /api/konto/bestaetigung-anfordern).
+// Unbekannte E-Mail (404 no_account): Hinweis „noch kein Konto“ mit Knopf zur Registrierung, die E-Mail
+// geht über sessionStorage mit (nicht über die Adresse).
 import { api } from './api.js';
 import {
   beimAbsenden, allePasswortUmschalter, markiere, siehtAusWieEmail, sicheresZiel, erneutSendenKnopf,
@@ -53,9 +55,25 @@ erneutSendenKnopf(document.getElementById('unbestaetigt-senden'), unbestaetigtSt
   return api('POST', '/api/konto/bestaetigung-anfordern', body);
 });
 
+// Hinweis „Zu dieser E-Mail gibt es noch kein Konto.“
+const keinKonto = document.getElementById('kein-konto');
+let keinKontoMail = '';
+const anlegen = document.getElementById('kein-konto-anlegen');
+if (ziel !== '/konto/') anlegen.search = `?weiter=${encodeURIComponent(ziel)}`;
+anlegen.addEventListener('click', () => {
+  try { sessionStorage.setItem('konto:email', keinKontoMail); } catch { /* egal */ }
+});
+function zeigeKeinKonto(mail) {
+  keinKontoMail = mail;
+  unbestaetigt.hidden = true;
+  keinKonto.hidden = false;
+  anlegen.focus();
+}
+
 for (const feld of [email, passwort]) feld.addEventListener('input', () => markiere(feld, false));
 email.addEventListener('input', () => {
   if (!unbestaetigt.hidden && email.value.trim().toLowerCase() !== unbestaetigtMail.toLowerCase()) unbestaetigt.hidden = true;
+  if (!keinKonto.hidden && email.value.trim().toLowerCase() !== keinKontoMail.toLowerCase()) keinKonto.hidden = true;
 });
 
 // "Passwort vergessen?" übernimmt die schon eingetippte E-Mail (über sessionStorage, nicht in der Adresse)
@@ -79,11 +97,14 @@ beimAbsenden(form, meldung, {
   },
   async senden() {
     const mail = email.value.trim();
+    keinKonto.hidden = true;
     try {
       await api('POST', '/api/konto/anmelden', { email: mail, passwort: passwort.value });
     } catch (e) {
       // Passwort stimmt, aber die E-Mail ist noch nicht bestätigt: keine Fehlerbox, ruhiger Hinweis
       if (e && e.code === 'email_unverified') { zeigeUnbestaetigt(mail); return; }
+      // Kein Konto zu dieser E-Mail: Hinweis mit „Konto anlegen“ statt Fehlerbox
+      if (e && e.code === 'no_account') { zeigeKeinKonto(mail); return; }
       throw e;
     }
     location.assign(ziel);
