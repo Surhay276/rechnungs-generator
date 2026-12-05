@@ -206,11 +206,11 @@ function zeigeGrenzeHinweis(daten, code) {
   const naechster = NAECHSTER[plan];
   if (naechster) {
     const n = TARIFE[naechster];
-    zeigeDialog('Deine Rechnung ist sicher',
+    zeigeDialog('Rechnung im Browser gespeichert',
       `${anfang} Mit ${n.name} speicherst du bis zu ${n.grenze} Rechnungen im Monat in der Cloud.`,
       el('a', { klasse: 'sw-cloud-dialog-plus', href: url, target: '_blank', rel: 'noopener', text: `${n.name} ansehen` }));
   } else {
-    zeigeDialog('Deine Rechnung ist sicher',
+    zeigeDialog('Rechnung im Browser gespeichert',
       `${anfang} Wenn du mehr brauchst, schreib uns an ${KONTAKT}.`,
       el('a', { klasse: 'sw-cloud-dialog-plus', href: `mailto:${KONTAKT}`, text: 'E-Mail schreiben' }));
   }
@@ -220,7 +220,7 @@ function zeigeGrenzeHinweis(daten, code) {
 function zeigeEntwurfHinweis(daten) {
   const grenze = Number.isInteger(daten?.grenze) ? daten.grenze : null;
   const zahl = grenze === null ? 'sehr viele' : String(grenze);
-  zeigeDialog('Deine Rechnung ist sicher',
+  zeigeDialog('Rechnung im Browser gespeichert',
     `In der Cloud liegen schon ${zahl} offene Entwürfe. Diese Rechnung bleibt in deinem Browser gespeichert. Schließe oder lösche ein paar Entwürfe, dann landet sie beim nächsten Öffnen des Editors in der Cloud.`,
     null);
 }

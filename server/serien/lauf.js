@@ -45,11 +45,14 @@ export function wunschtagVon(serie) {
 export async function rechnungFuerTermin(conn, { serie, termin, firma, jetzt }) {
   const roh = repo.jsonLesen(firma.settings) ?? {};
   const clientId = randomUUID();
+  // Nachgeholte Termine (Server war aus) bekommen das Datum des Laufs, nicht das vergangene Termindatum
+  const heute = heuteBerlin(jetzt);
+  const ausgestellt = heute > termin ? heute : termin;
   const nummer = await nummerVorschlag(conn, {
-    companyId: serie.company_id, numberFormat: roh.numberFormat ?? DEFAULT_NUMBER_FORMAT, isoDatum: termin,
+    companyId: serie.company_id, numberFormat: roh.numberFormat ?? DEFAULT_NUMBER_FORMAT, isoDatum: ausgestellt,
   });
   let data = rechnungAusVorlage(repo.jsonLesen(serie.data), {
-    termin, intervall: serie.interval_unit, anzahl: serie.interval_count, clientId, nummer, jetztMs: jetzt.getTime(),
+    termin, intervall: serie.interval_unit, anzahl: serie.interval_count, clientId, nummer, jetztMs: jetzt.getTime(), ausgestellt,
   });
   let entwurfGrund = null;
   if (serie.mode !== 'entwurf') {

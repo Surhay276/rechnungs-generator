@@ -50,7 +50,7 @@ export function tarifKarte(stand = {}, { rolle = null } = {}) {
   const ziel = rolle === STB ? null : NAECHSTER[tarif] ?? null;
   const upgrade = ziel
     ? (tarif === 'free'
-      ? { ziel, text: 'Upgrade', ton: 'normal', href: PREISE_URL }
+      ? { ziel, text: `${TARIFE[ziel].name} ansehen`, ton: 'normal', href: PREISE_URL }
       : { ziel, text: `${TARIFE[ziel].name} ansehen`, ton: 'dezent', href: PREISE_URL })
     : null;
   return {

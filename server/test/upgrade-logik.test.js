@@ -28,7 +28,7 @@ test('Free: Nutzung als Satz, Balken und ein Link „Upgrade“ zur Preisseite',
   assert.equal(k.zeile, '2 von 3 Sicherungen im Dezember');
   assert.equal(k.prozent, 67);
   assert.equal(k.voll, false);
-  assert.deepEqual(k.upgrade, { ziel: 'plus', text: 'Upgrade', ton: 'normal', href: PREISE_URL });
+  assert.deepEqual(k.upgrade, { ziel: 'plus', text: 'Plus ansehen', ton: 'normal', href: PREISE_URL });
   const voll = tarifKarte({ plan: 'free', erstellt: 5, grenze: 3, monat: '2026-01' });
   assert.equal(voll.prozent, 100);
   assert.equal(voll.voll, true);

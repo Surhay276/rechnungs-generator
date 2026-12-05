@@ -87,3 +87,8 @@ p { margin: 0 0 12px; }
   .u-schritt::before { left: 16px; top: 16px; }
   .u-aktionen .u-knopf { flex: 1 1 100%; }
 }
+
+/* Rechtslinks (Impressum, Datenschutz, AGB) */
+.u-fuss { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; padding: 24px 16px 32px; font-size: 13px; }
+.u-fuss a { color: inherit; opacity: .7; }
+.u-fuss a:hover { opacity: 1; }
