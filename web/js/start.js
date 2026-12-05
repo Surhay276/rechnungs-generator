@@ -6,13 +6,13 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=39';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=39';
-import { state, invoice, persist } from './store.js?v=39';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=40';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=40';
+import { state, invoice, persist } from './store.js?v=40';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
-} from './start-logik.js?v=39';
-import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=39';
+} from './start-logik.js?v=40';
+import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=40';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -165,6 +165,7 @@ export function initStart(app) {
     section.classList.add('is-animiert');
     section.hidden = false;
     root.classList.add('view-start');
+    root.classList.remove('start-laedt'); // boot.js: bis hierher unsichtbar, damit beim Laden nichts springt
     merke('start');
     $('#scroller').scrollTo?.({ top: 0 });
   }
@@ -173,7 +174,7 @@ export function initStart(app) {
   function zeigeEditor(ziel) {
     const warStart = root.classList.contains('view-start');
     section.hidden = true;
-    root.classList.remove('view-start');
+    root.classList.remove('view-start', 'start-laedt');
     merke('editor');
     $('#scroller').scrollTo?.({ top: 0 });
     if (warStart || ziel) fokus(ziel instanceof HTMLElement ? ziel : $('#doc-title'));

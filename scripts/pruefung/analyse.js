@@ -246,16 +246,26 @@ window.__pruefung = function pruefung(opt) {
     const umgebung = (p.textContent ?? '').trim().length;
     return umgebung > eigen + 15; // Link steht in einem Satz
   };
+  // Bezugsrahmen eines absolut positionierten ::before/::after: das Element selbst, wenn es positioniert ist,
+  // sonst der nächste positionierte Vorfahr (z. B. Name als Knopf, dessen Fläche die ganze Listenzeile abdeckt).
+  const bezugsRahmen = (el) => {
+    let a = el;
+    while (a && a !== document.body && getComputedStyle(a).position === 'static') a = a.parentElement;
+    return (a ?? el).getBoundingClientRect();
+  };
   const pseudoErweiterung = (el, r) => {
     let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
     for (const ps of ['::before', '::after']) {
       const cs = getComputedStyle(el, ps);
       if (!cs || cs.content === 'none' || cs.position !== 'absolute' || cs.pointerEvents === 'none') continue;
       const t = parseFloat(cs.top); const l = parseFloat(cs.left); const rr = parseFloat(cs.right); const b = parseFloat(cs.bottom);
-      if (!Number.isNaN(t) && t < 0) y0 = Math.min(y0, r.top + t);
-      if (!Number.isNaN(l) && l < 0) x0 = Math.min(x0, r.left + l);
-      if (!Number.isNaN(rr) && rr < 0) x1 = Math.max(x1, r.right - rr);
-      if (!Number.isNaN(b) && b < 0) y1 = Math.max(y1, r.bottom - b);
+      if ([t, l, rr, b].some(Number.isNaN)) continue;
+      const cb = bezugsRahmen(el);
+      const p = { x0: cb.left + l, y0: cb.top + t, x1: cb.right - rr, y1: cb.bottom - b };
+      // Nur zählen, wenn die Fläche über dem Element liegt (sonst ist es Schmuck an anderer Stelle)
+      const mx = (r.left + r.right) / 2; const my = (r.top + r.bottom) / 2;
+      if (p.x0 > mx || p.x1 < mx || p.y0 > my || p.y1 < my) continue;
+      x0 = Math.min(x0, p.x0); y0 = Math.min(y0, p.y0); x1 = Math.max(x1, p.x1); y1 = Math.max(y1, p.y1);
     }
     return { w: x1 - x0, h: y1 - y0 };
   };

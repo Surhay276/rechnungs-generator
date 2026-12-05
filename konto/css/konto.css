@@ -261,6 +261,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   content: ""; position: absolute;
   inset: min(0px, calc(50% - var(--k-ziel) / 2)) min(0px, calc(50% - var(--k-ziel) / 2));
 }
+/* Kleine Knöpfe (Mehr-Menü, Prüfsumme kopieren) und Schalter: gleiche unsichtbare Fläche, mindestens 36 px mit Maus,
+   auf Touch 44 px. Der Schalter nutzt ::before, weil ::after sein runder Griff ist. */
+.r-mehr, .a-kopieren, .r-schalter { --k-ziel: 36px; position: relative; }
+.r-mehr::after, .a-kopieren::after, .r-schalter::before {
+  content: ""; position: absolute;
+  inset: min(0px, calc(50% - var(--k-ziel) / 2)) min(0px, calc(50% - var(--k-ziel) / 2));
+}
 
 /* ---------- Karten und Texte ---------- */
 .k-karte {
@@ -415,7 +422,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-links > * { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Hell/Dunkel-Knopf im Kopf (wie Mond/Sonne in der App) */
-.k-thema-knopf { width: max(36px, var(--tap)); padding: 0; }
+.k-thema-knopf { width: max(36px, var(--tap)); padding: 0; flex: none; }
 .k-thema-knopf .k-thema-sonne { display: none; }
 :root[data-theme="dark"] .k-thema-knopf .k-thema-mond { display: none; }
 :root[data-theme="dark"] .k-thema-knopf .k-thema-sonne { display: block; }
@@ -543,6 +550,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-haken input:focus-visible::before { box-shadow: var(--ring); }
   .k-haken input:disabled::before { opacity: .6; }
   .k-fuss a, .k-label-zeile .k-link, .u-kopfzeile .k-link { --k-ziel: 44px; }
+  .r-mehr, .a-kopieren, .r-schalter { --k-ziel: 44px; }
   .k-marke { justify-content: center; }
 }
 

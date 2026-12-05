@@ -144,8 +144,11 @@
     background: var(--primary); color: var(--on-primary); text-decoration: none;
     box-shadow: 0 8px 20px -6px rgb(16 24 40 / .35), var(--shadow-sm);
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), transform var(--k-nav-dauer-kurz) var(--k-nav-kurve);
+    transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), transform var(--k-nav-dauer-mittel) var(--k-nav-kurve), opacity var(--k-nav-dauer-mittel) var(--k-nav-kurve);
   }
+  /* Beim Herunterscrollen weg (navigation.js), damit er keine Knöpfe am rechten Kartenrand verdeckt;
+     beim Hochscrollen, oben und am Seitenende wieder da. Mit Tastatur-Fokus immer sichtbar. */
+  .k-nav-fab.ist-weg:not(:focus-visible) { opacity: 0; transform: translateY(16px) scale(.6); pointer-events: none; }
   .k-nav-fab .k-ikon { width: 24px; height: 24px; }
   .k-nav-fab:hover { background: var(--primary-hover); }
   .k-nav-fab:active { transform: scale(.94); }

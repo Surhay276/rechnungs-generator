@@ -1,18 +1,18 @@
 /**
  * Dokumente erzeugen und ausliefern: PDF/A-3 mit eingebetteter E-Rechnung (ZUGFeRD), XRechnung, Sicherung.
  */
-import { toCII, toXRechnung } from '../../shared/invoice.js?v=39';
-import { buildInvoiceView } from '../../shared/view.js?v=39';
-import { el, toast, downloadBlob } from './ui.js?v=39';
-import { saveOriginal, getOriginal, allOriginals, verifyOriginal } from './originals.js?v=39';
-import { state, invSettings, totalsOf, design, validationContext, normalize } from './store.js?v=39';
+import { toCII, toXRechnung } from '../../shared/invoice.js?v=40';
+import { buildInvoiceView } from '../../shared/view.js?v=40';
+import { el, toast, downloadBlob } from './ui.js?v=40';
+import { saveOriginal, getOriginal, allOriginals, verifyOriginal } from './originals.js?v=40';
+import { state, invSettings, totalsOf, design, validationContext, normalize } from './store.js?v=40';
 
 
 // ---------- Ressourcen fürs PDF ----------
 let assets = null;
 /** Schriften (Inter, ca. 24 KB je Schnitt) und sRGB-Farbprofil einmalig laden. */
 function loadAssets() {
-  const get = (url) => fetch(`${url}?v=39`).then((r) => {
+  const get = (url) => fetch(`${url}?v=40`).then((r) => {
     if (!r.ok) throw new Error(`${url} nicht gefunden`);
     return r.arrayBuffer();
   });
@@ -66,7 +66,7 @@ export function viewOf(inv) {
  * @returns { pdf, pdfName, xml, xmlName, zugferd: boolean }
  */
 export async function buildDocuments(inv, s = invSettings(inv)) {
-  const { createInvoicePdf } = await import('../../shared/invoice-pdf.js?v=39');
+  const { createInvoicePdf } = await import('../../shared/invoice-pdf.js?v=40');
   const view = buildInvoiceView(inv, s, totalsOf(inv), design(s));
   const context = validationContext();
   let embedded = null;

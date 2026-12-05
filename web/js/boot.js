@@ -22,10 +22,11 @@ try {
 // Ausnahmen: Die Cloud-Brücke öffnet mit ?rechnung= oder ?angebot= (und ?kunde=) direkt den Editor, ?neu= (start.js)
 // legt einen frischen Entwurf an und zeigt ebenfalls gleich den Editor, und nach einem
 // Neuladen in diesem Tab bleibt man dort, wo man war (sessionStorage 'saldwell:ansicht').
+// start-laedt hält Startseite und Fußzeile unsichtbar, bis start.js sie einmal gezeichnet hat (kein Layout-Sprung).
 try {
   const p = new URLSearchParams(location.search);
   const ansicht = sessionStorage.getItem('saldwell:ansicht');
-  if (!p.has('rechnung') && !p.has('angebot') && !p.has('neu') && !p.has('kunde') && ansicht !== 'editor') document.documentElement.classList.add('view-start');
+  if (!p.has('rechnung') && !p.has('angebot') && !p.has('neu') && !p.has('kunde') && ansicht !== 'editor') document.documentElement.classList.add('view-start', 'start-laedt');
 } catch { /* ignorieren: dann eben der Editor */ }
 
 // Immer die aktuelle Version zeigen: GitHub Pages erlaubt keine eigenen Cache-Regeln, und manche

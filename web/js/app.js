@@ -6,22 +6,22 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=39';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=39';
+} from '../../shared/invoice.js?v=40';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=40';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=39';
-import { renderPreview, setupZoom } from './preview.js?v=39';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=39';
-import { saveOriginal } from './originals.js?v=39';
-import { initSettingsPanel } from './settings-panel.js?v=39';
-import { initArchivePanel } from './archive-panel.js?v=39';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=39';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=39';
-import { attachAddressLookup, locatePlace } from './address.js?v=39';
-import { fetchRate } from '../../shared/fx.js?v=39';
-import { initStart } from './start.js?v=39';
-import './barrierefrei.js?v=39'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=40';
+import { renderPreview, setupZoom } from './preview.js?v=40';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=40';
+import { saveOriginal } from './originals.js?v=40';
+import { initSettingsPanel } from './settings-panel.js?v=40';
+import { initArchivePanel } from './archive-panel.js?v=40';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=40';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=40';
+import { attachAddressLookup, locatePlace } from './address.js?v=40';
+import { fetchRate } from '../../shared/fx.js?v=40';
+import { initStart } from './start.js?v=40';
+import './barrierefrei.js?v=40'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
