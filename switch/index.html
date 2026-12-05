@@ -25,10 +25,10 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=31">
+  <link rel="stylesheet" href="/css/site.css?v=32">
   <link rel="stylesheet" href="/css/pages/wechseln.css?v=2">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=21" defer></script>
+  <script src="/js/site.js?v=22" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "HowTo", "name": "Switch to Saldwell", "description": "Move from another invoicing tool to Saldwell in 3 steps.", "inLanguage": "en", "url": "https://saldwell.com/switch/", "step": [{"@type": "HowToStep", "position": 1, "name": "Back up your data at your old provider", "text": "Download your customer list and all invoices. E-invoices in their original form, as an XML file or ZUGFeRD PDF. Write down your last invoice number."}, {"@type": "HowToStep", "position": 2, "name": "Set up Saldwell", "text": "Create a free account. Under Einstellungen (Settings), enter your company details, bank account and logo. Set the number format you used before. Enter each customer once and save them to your customer list."}, {"@type": "HowToStep", "position": 3, "name": "Write your first invoice", "text": "On your first invoice, enter the next free number of your old series. From then on Saldwell counts up by itself."}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I import my customers from my old tool?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet. Today Saldwell can only restore its own backups. You enter each customer once and save them to your customer list. After that you pick them with one click."}}, {"@type": "Question", "name": "Do I have to start my invoice numbers again?", "acceptedAnswer": {"@type": "Answer", "text": "No. The easiest way is to continue your existing series. Set the format in Saldwell and enter the next number on your first invoice. What matters: each number may only be used once (Section 14(4) no. 4 German VAT Act, UStG)."}}, {"@type": "Question", "name": "When should I cancel my old provider?", "acceptedAnswer": {"@type": "Answer", "text": "Only once all your data is backed up. Check the notice period in your contract first, and ask whether you can still read your data after cancelling."}}, {"@type": "Question", "name": "Is Saldwell really free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Unlimited invoices with a free account and no ads on your invoices. Plus and Pro with more features are coming soon."}}]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://saldwell.com/"}, {"@type": "ListItem", "position": 2, "name": "Switch", "item": "https://saldwell.com/switch/"}]}]</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
           <li><a href="/switch/" aria-current="page">Switch</a></li>
           <li><a href="/#kontakt">Contact</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/waitlist/">Waitlist</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="/app/">Write an invoice for free</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Write an invoice for free</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -64,7 +64,7 @@
           <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
           <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="/app/">Start for free</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Start for free</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Open menu">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
         </button>
@@ -79,7 +79,7 @@
           <h1 class="hero-title">Switch to Saldwell in 3 steps.</h1>
           <p class="hero-lead">Simply continue your invoice numbers. Customer import is coming soon. Write your next invoice for free in your browser.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="/app/">Start for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+            <a class="btn btn-primary btn-lg" href="https://app.saldwell.com/konto/registrieren.html">Start for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
             <a class="btn btn-ghost btn-lg" href="/pricing/">See pricing</a>
           </div>
           <ul class="hero-checks">
@@ -160,7 +160,7 @@
       <div class="wrap closing-inner reveal">
         <h2 id="closing-h">Your next invoice with Saldwell.</h2>
         <div class="sw-closing-actions">
-          <a class="btn btn-light btn-lg" href="/app/">Start for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">Start for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
           <a class="btn btn-ghost-light btn-lg" href="/pricing/">See pricing</a>
         </div>
       </div>
@@ -180,7 +180,7 @@
       <nav class="footer-col" aria-label="Product">
         <p class="footer-h">Product</p>
         <ul>
-          <li><a href="/app/">Start for free</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html">Start for free</a></li>
           <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
           <li><a href="/switch/" aria-current="page">Switch</a></li>

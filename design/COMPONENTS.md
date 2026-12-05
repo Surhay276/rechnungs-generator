@@ -62,7 +62,7 @@ Kleiner als der Startseiten-Hero. Eine `h1` pro Seite.
     <h1 class="page-hero-title" id="page-h">E-Rechnung erklärt</h1>
     <p class="page-hero-lead">Was ab 2025 gilt und was du jetzt tun musst.</p>
     <div class="page-hero-actions">
-      <a class="btn btn-primary" href="/app/">Kostenlos Rechnung schreiben</a>
+      <a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos Rechnung schreiben</a>
       <a class="btn btn-ghost" href="/de/e-rechnung-lesen/">E-Rechnung lesen</a>
     </div>
     <p class="page-hero-meta"><span>Stand: 04.12.2026</span><span>5 Minuten</span></p>

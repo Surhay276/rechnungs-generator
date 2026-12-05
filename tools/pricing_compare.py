@@ -282,7 +282,7 @@ def head(lang, t, plan, tag):
     out.append("</div>")
     if plan == "free":
         out.append(f'<div class="cmp-price"><p class="plan-price">{amount(lang, "0")}</p><p class="cmp-note">{e(t["free_note"])}</p></div>')
-        out.append(f'<a class="btn btn-ghost" href="/app/">{e(t["free_btn"])}</a>')
+        out.append(f'<a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">{e(t["free_btn"])}</a>')
     else:
         p = PRICE[plan]
         out.append('<div class="cmp-price">')
@@ -303,7 +303,7 @@ def head(lang, t, plan, tag):
 
 def button(lang, t, plan):
     if plan == "free":
-        return f'<a class="btn btn-ghost" href="/app/">{e(t["free_btn"])}</a>'
+        return f'<a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">{e(t["free_btn"])}</a>'
     cls = "btn-primary" if plan == "plus" else "btn-ghost"
     base = f'{t["wait"]}?plan={plan}'
     return f'<a class="btn {cls}" href="{base}&amp;billing=yearly" data-waitlist data-base="{base}">{e(t["wait_btn"])}</a>'
