@@ -39,7 +39,7 @@ const tag = (versatz) => new Date(heute.getTime() + versatz * 864e5).toISOString
 /** Beispielantworten; Formen wie in konto/js/*-logik.js erwartet. */
 export const STANDARD_STUBS = {
   'GET /api/konto/ich': {
-    user: { email: 'test@example.com', emailVerified: true },
+    user: { id: 'u1', email: 'test@example.com', emailVerified: true },
     company: { id: 1, name: 'Muster GmbH', plan: 'free', role: 'owner' },
     firmen: [],
     rechte: { schreiben: true, teamVerwalten: true, exportieren: true },

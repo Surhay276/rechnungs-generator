@@ -4,10 +4,10 @@
  */
 import {
   nextInvoiceNumber, DEFAULT_NUMBER_FORMAT, todayIso, isLocked, finalizeInvoice, settingsFor, invoiceTotals, serviceModeOf, taxKeyOf,
-} from '../../shared/invoice.js?v=36';
-import { DEFAULT_COLOR, normalizeHex } from '../../shared/color.js?v=36';
-import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs?v=36';
-import { STORE_KEY } from '../../shared/speicher-schluessel.js?v=36';
+} from '../../shared/invoice.js?v=37';
+import { DEFAULT_COLOR, normalizeHex } from '../../shared/color.js?v=37';
+import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs?v=37';
+import { STORE_KEY } from '../../shared/speicher-schluessel.js?v=37';
 
 /** Der gesamte Speicherstand: als Objekt, damit andere Module ihn austauschen können (Rückgängig, Import). */
 export const state = { store: null };

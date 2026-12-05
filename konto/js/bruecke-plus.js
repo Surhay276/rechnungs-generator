@@ -37,6 +37,34 @@ export function ladeAngebotsRegister(nutzer) {
   return register;
 }
 
+/**
+ * Nach einem Wechsel des offenen Eintrags (z. B. ?kunde= nach ?neu=angebot): das Angebot, das nun nicht mehr
+ * offen ist, gleich mit aufräumen, sonst bräuchte es ein zweites Neuladen.
+ * @returns {{ store, geaendert: boolean }}
+ */
+export function raeumeAngeboteNach(store) {
+  const auf = raeumeAngeboteAuf(store, register, null);
+  register = auf.register;
+  speichereRegister();
+  return { store: auf.geaendert ? auf.store : store, geaendert: auf.geaendert };
+}
+
+/**
+ * Konnte die Brücke ihren neuen Stand nicht laden (Schutz gegen Neuladen in einer Schleife), arbeitet die App
+ * mit dem alten Stand weiter. Angebote, die nur im neuen Stand aufgeräumt waren, bleiben dann im Register,
+ * damit sie nie als Rechnung hochgeladen werden.
+ * @param {object} alterStand Speicherstand, mit dem die App läuft
+ * @param {object} vorher Register vor dem Laden aus der Cloud
+ */
+export function behalteAngeboteFuer(alterStand, vorher) {
+  const ids = new Set((alterStand?.invoices ?? []).map((i) => i?.id));
+  let geaendert = false;
+  for (const [id, g] of Object.entries(vorher?.angebote ?? {})) {
+    if (ids.has(id) && !Object.hasOwn(register.angebote, id)) { register.angebote[id] = g; geaendert = true; }
+  }
+  if (geaendert) speichereRegister();
+}
+
 /** Speicherstand ohne Angebote: für den Abgleich der Rechnungen (cloud-bruecke.js). */
 export const nurRechnungen = (store) => ohneAngebote(store, register);
 
@@ -198,6 +226,7 @@ const PFAD = {
   mehr: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
   angebot: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z', 'M14 2v6h6', 'M9 13h6', 'M9 17h4'],
   serie: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
+  uebersicht: ['M3 3h7v7H3Z', 'M14 3h7v7h-7Z', 'M14 14h7v7h-7Z', 'M3 14h7v7H3Z'],
   liste: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
 };
 /** „i“-Knopf wie in der App: die Sprechblase zeigt web/js/ui.js (.info-btn[data-tip]). */
@@ -285,7 +314,8 @@ let menueAngebot = null;
 let menueSerie = null;
 function baueMenue() {
   const knopf = el('button', {
-    type: 'button', klasse: 'icon-btn sw-mehr', id: 'sw-mehr', title: 'Angebote und Serien', 'aria-label': 'Angebote und wiederkehrende Rechnungen',
+    type: 'button', klasse: 'icon-btn sw-mehr', id: 'sw-mehr', title: 'Mehr: Übersicht, Angebote und Serien',
+    'aria-label': 'Mehr: Übersicht, Angebote und wiederkehrende Rechnungen',
     'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'sw-mehr-menue',
   }, [ikon(PFAD.mehr)]);
   const punkt = (text, pfad, attr = {}) => el(attr.href ? 'a' : 'button', {
@@ -293,7 +323,10 @@ function baueMenue() {
   }, [ikon(pfad), el('span', { text })]);
   menueAngebot = punkt('Als Angebot speichern', PFAD.angebot);
   menueSerie = punkt('Als wiederkehrende Rechnung', PFAD.serie);
-  const fenster = el('div', { klasse: 'sw-fenster sw-menue', id: 'sw-mehr-menue', role: 'menu', 'aria-label': 'Angebote und Serien', hidden: true }, [
+  // Erster Punkt: zurück zur Übersicht im Konto (aus dem Editor sonst kaum zu finden)
+  const fenster = el('div', { klasse: 'sw-fenster sw-menue', id: 'sw-mehr-menue', role: 'menu', 'aria-label': 'Mehr', hidden: true }, [
+    punkt('Zur Übersicht', PFAD.uebersicht, { href: ROUTEN.seiteUebersicht }),
+    el('div', { klasse: 'sw-trenner', role: 'separator' }),
     menueAngebot,
     menueSerie,
     el('div', { klasse: 'sw-trenner', role: 'separator' }),
@@ -468,14 +501,17 @@ let ampelTimer;
 let ampelHash = null;
 let ampelLaeuft = 0;
 let ampelAus = false;
+let ampelAngebot = false; // offenes Angebot im Editor: Beschriftungen sagen „Angebot“
+let ampelStand = null; // [stufe, ergebnis] der letzten Anzeige
+const ampelDoku = () => (ampelAngebot ? 'des Angebots' : 'der Rechnung');
 
 function baueAmpel() {
   ampelText = el('span', { klasse: 'sw-ampel-text', text: 'Prüfung' });
   ampelKnopf = el('button', {
     type: 'button', klasse: 'icon-btn sw-ampel', id: 'sw-ampel', 'data-stufe': 'laeuft',
-    'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'sw-ampel-fenster', title: 'Prüfung der Rechnung',
+    'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'sw-ampel-fenster', title: `Prüfung ${ampelDoku()}`,
   }, [el('span', { klasse: 'sw-ampel-punkt', 'aria-hidden': 'true' }), ampelText]);
-  ampelKnopf.setAttribute('aria-label', 'Prüfung der Rechnung: wird geprüft');
+  ampelKnopf.setAttribute('aria-label', `Prüfung ${ampelDoku()}: wird geprüft`);
   ampelFenster = el('div', { klasse: 'sw-fenster sw-ampel-fenster', id: 'sw-ampel-fenster', role: 'dialog', 'aria-labelledby': 'sw-ampel-titel', hidden: true });
   pfeilTasten(ampelFenster);
   ampelKnopf.addEventListener('click', () => oeffneFenster(ampelKnopf, ampelFenster, ampelFenster.querySelector('.sw-ampel-punkt-knopf, .sw-ampel-schliessen')));
@@ -484,6 +520,7 @@ function baueAmpel() {
 }
 
 function zeigeAmpel(stufe, ergebnis = null) {
+  ampelStand = [stufe, ergebnis];
   const anzahl = ergebnis?.punkte.length ?? 0;
   const kurz = stufe === 'rot' ? (anzahl === 1 ? '1 Pflichtangabe' : `${anzahl} Punkte`)
     : stufe === 'gelb' ? (anzahl === 1 ? '1 Hinweis' : `${anzahl} Hinweise`)
@@ -491,7 +528,7 @@ function zeigeAmpel(stufe, ergebnis = null) {
   ampelKnopf.dataset.stufe = stufe;
   ampelText.textContent = kurz;
   const lang = ergebnis?.titel || AMPEL_TEXT[stufe] || 'wird geprüft';
-  ampelKnopf.setAttribute('aria-label', `Prüfung der Rechnung: ${lang}`);
+  ampelKnopf.setAttribute('aria-label', `Prüfung ${ampelDoku()}: ${lang}`);
   ampelKnopf.title = `Prüfung: ${lang}`;
 
   const schliessen = el('button', { type: 'button', klasse: 'icon-btn sw-ampel-schliessen', 'aria-label': 'Schließen', title: 'Schließen' }, [ikon('x')]);
@@ -502,10 +539,10 @@ function zeigeAmpel(stufe, ergebnis = null) {
     schliessen,
   ]);
   let inhalt;
-  if (stufe === 'leer') inhalt = el('p', { klasse: 'sw-ampel-leer', text: 'Sobald Kunde und Leistungen drin sind, prüft Saldwell die Rechnung hier mit.' });
+  if (stufe === 'leer') inhalt = el('p', { klasse: 'sw-ampel-leer', text: `Sobald Kunde und Leistungen drin sind, prüft Saldwell ${ampelAngebot ? 'das Angebot' : 'die Rechnung'} hier mit.` });
   else if (stufe === 'fehler') inhalt = el('p', { klasse: 'sw-ampel-leer', text: ampelAus ? 'Die Prüfung kommt bald.' : 'Gerade nicht erreichbar. Saldwell versucht es gleich noch einmal.' });
   else if (stufe === 'laeuft') inhalt = el('p', { klasse: 'sw-ampel-leer', text: 'Einen Moment …' });
-  else if (!anzahl) inhalt = el('p', { klasse: 'sw-ampel-leer', text: 'Alle Pflichtangaben sind da. Die E-Rechnung passt.' });
+  else if (!anzahl) inhalt = el('p', { klasse: 'sw-ampel-leer', text: ampelAngebot ? 'Alle Pflichtangaben sind da.' : 'Alle Pflichtangaben sind da. Die E-Rechnung passt.' });
   else {
     inhalt = el('ul', { klasse: 'sw-ampel-liste' }, ergebnis.punkte.map((p) => {
       const ziel = feldZiel(p.feld);
@@ -604,8 +641,35 @@ async function angebotAlsPdf(id) {
   }
 }
 
+/** Angebots-Modus an oder aus: Ampel und Ordner-Knopf der App sagen dann „Angebot“ bzw. „Dokumente“. */
+function beschrifteFuerAngebot(an) {
+  if (ampelAngebot !== an) {
+    ampelAngebot = an;
+    const offen = ampelKnopf?.getAttribute('aria-expanded') === 'true';
+    if (ampelStand && !offen) zeigeAmpel(...ampelStand);
+    else if (ampelKnopf) ampelKnopf.setAttribute('aria-label', `Prüfung ${ampelDoku()}: ${ampelText?.textContent ?? ''}`);
+  }
+  beschrifteArchiv(an);
+}
+
+// Ordner-Knopf der App (web/index.html): nur im Angebots-Modus andere Beschriftung, danach wieder wie vorher
+const ARCHIV_ANGEBOT = Object.freeze({ title: 'Dokumente', 'aria-label': 'Dokumente anzeigen' });
+let archivVorher = null;
+function beschrifteArchiv(an) {
+  const knopf = document.getElementById('open-archive');
+  if (!knopf) return;
+  if (an) {
+    if (!archivVorher) archivVorher = Object.fromEntries(Object.keys(ARCHIV_ANGEBOT).map((k) => [k, knopf.getAttribute(k)]));
+    for (const [k, v] of Object.entries(ARCHIV_ANGEBOT)) if (knopf.getAttribute(k) !== v) knopf.setAttribute(k, v);
+  } else if (archivVorher) {
+    for (const [k, v] of Object.entries(archivVorher)) { if (v == null) knopf.removeAttribute(k); else knopf.setAttribute(k, v); }
+    archivVorher = null;
+  }
+}
+
 function zeigeAngebotModus(id, inv) {
   document.documentElement.classList.toggle('sw-angebot-offen', Boolean(id));
+  beschrifteFuerAngebot(Boolean(id));
   setzeAngebotModus(id || null, { pdf: () => angebotAlsPdf(id) });
   if (menueAngebot) menueAngebot.hidden = Boolean(id);
   if (menueSerie) menueSerie.hidden = Boolean(id);

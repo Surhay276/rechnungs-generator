@@ -9,7 +9,8 @@
 .d-kopf-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 320px; }
 .d-gruss { font-size: 28px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
 .d-satz { font-size: 16px; color: var(--text-2); min-height: 1.5em; overflow-wrap: anywhere; }
-.d-firma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+/* Firmenzeile hat schon vor den Daten ihre Höhe (Etikett 22 px), sonst rutscht alles darunter */
+.d-firma { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 22px; }
 .d-kopf-knoepfe { margin: 0; }
 
 /* ---------- Kacheln: Offen, Überfällig, Bezahlt ---------- */
@@ -36,6 +37,10 @@
 .d-karte { padding: 24px; gap: 14px; }
 .u-raster > .d-karte + .d-karte, .d-spalten > .k-karte + .k-karte { margin-top: 0; }
 .d-klein-link { font-size: 14px; font-weight: 500; }
+/* Touch, Handy und Tablet: Textlink mit 44 px Trefferfläche, die Kopfzeile bleibt gleich hoch */
+@media (pointer: coarse), (max-width: 899.98px) {
+  .d-klein-link { display: inline-flex; align-items: center; min-height: 44px; margin: -11px 0; padding: 0 4px; }
+}
 
 /* Schritte */
 .d-schritte { list-style: none; margin: 0 -8px; padding: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -132,7 +137,7 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 }
 @media (max-width: 640px) {
   .d-gruss { font-size: 24px; }
-  .d-satz { font-size: 15px; }
+  .d-satz { font-size: 15px; min-height: 3em; }
   .d-kopf-knoepfe, .d-kopf-knoepfe > .k-knopf { width: 100%; }
   .d-kacheln { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .d-kachel { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 14px 16px; }
@@ -144,6 +149,7 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
   .d-zeile-rechts { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 360px) {
+  .d-satz { min-height: 4.5em; }
   .d-kachel-betrag { font-size: 18px; }
   .d-schritt-link { display: none; } /* ganze Zeile ist der Link */
 }
@@ -151,10 +157,12 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
   .d-kopf-knoepfe, .d-schritte, #nutzung-karte, .d-umzug { display: none !important; }
 }
 
-/* Ab 900 px steht „Neue Rechnung“ schon oben in der Seitenleiste: im Kopf nicht doppelt */
-@media (min-width: 900px) {
-  .k-seite--nav .d-kopf-knoepfe > .k-knopf[data-schreibt] { display: none; }
-}
+/* „Neue Rechnung“ steht schon in der Navigation (ab 900 px oben in der Seitenleiste, darunter als
+   runder Knopf): im Kopf nicht doppelt. Ohne sichtbaren Knopf fällt die Knopfzeile ganz weg. */
+.k-seite--nav .d-kopf-knoepfe > .k-knopf[data-schreibt] { display: none; }
+.k-seite--nav .d-kopf-knoepfe:not(:has(> .k-knopf:not([hidden]):not([data-schreibt]))) { display: none; }
 
 /* Nur eine Karte sichtbar (z. B. ganz neues Konto): volle Breite */
 .d-spalten:has(> .k-karte[hidden]) { grid-template-columns: minmax(0, 1fr); }
+/* Beide Karten aus (z. B. E-Mail noch nicht bestätigt): keine leere Rasterzeile mit Abstand */
+.d-spalten:not(:has(> .k-karte:not([hidden]))) { display: none; }
