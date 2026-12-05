@@ -20,15 +20,7 @@ jobs:
   pruefen:
     name: Prüfungen
     runs-on: ubuntu-latest
-    # Nur Testwerte für den Wegwerf-Container dieses Jobs, keine echten Zugangsdaten
     env:
-      DB_HOST: 127.0.0.1
-      DB_PORT: 3306
-      DB_USER: saldwell_ci
-      DB_PASSWORD: ci-nur-fuer-test
-      DB_NAME: saldwell_ci
-      # DB-Tests laufen sonst nur, wenn DB_NAME "test" enthält
-      DB_TEST_ALLOW: "1"
       VALIDATOR_URL: https://github.com/itplr-kosit/validator/releases/download/v1.5.0/validator-1.5.0-distribution.zip
       VALIDATOR_SHA256: ac78fb3e89d6daa81770049b004bd1408cad81100b885dd1d8da2cd169bd679f
       CONFIG_URL: https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/release-2024-06-20/validator-configuration-xrechnung_3.0.2_2024-06-20.zip
@@ -66,6 +58,7 @@ jobs:
       - name: Server-Tests
         run: npm run test:server
 
+      # DB_* nur für die Datenbank-Schritte: mit DB_HOST laufen die Server-Tests gegen die DB und bleiben hängen
       # MySQL mit Binärlog: ohne diese Einstellung dürfen nur SUPER-Nutzer Trigger anlegen (GoBD-Schutz, server/archiv/schutz.js)
       - name: Trigger für den Testnutzer erlauben
         run: mysql -h 127.0.0.1 -u root -pci-root-nur-fuer-test -e "SET GLOBAL log_bin_trust_function_creators = 1"
@@ -74,10 +67,21 @@ jobs:
         run: mysql -h 127.0.0.1 -u root -pci-root-nur-fuer-test -e "GRANT ALL PRIVILEGES ON \`saldwell_ci_zurueck\`.* TO 'saldwell_ci'@'%'"
       - name: Migrationen ausführen
         run: npm run db:migrate
+        env: &db
+          # Nur Testwerte für den Wegwerf-Container dieses Jobs, keine echten Zugangsdaten
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: saldwell_ci
+          DB_PASSWORD: ci-nur-fuer-test
+          DB_NAME: saldwell_ci
+          # DB-Tests laufen sonst nur, wenn DB_NAME "test" enthält
+          DB_TEST_ALLOW: "1"
       - name: Migrationen erneut ausführen (muss idempotent sein)
         run: npm run db:migrate
+        env: *db
       - name: Datenbank-Tests (MySQL 8)
         run: npm run test:db
+        env: *db
 
       - name: Statischer Build
         run: npm run build:static
