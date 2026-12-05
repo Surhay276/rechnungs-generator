@@ -89,18 +89,24 @@
       <p class="k-klein" id="gast-hinweis" hidden>Deine Rechnungen aus diesem Browser nimmst du mit.</p>
     </section>
 
-    <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
+    <section class="k-karte k-karte--erfolg k-postfach" id="ansicht-erfolg" aria-labelledby="titel-erfolg" hidden>
       <span class="k-symbol" aria-hidden="true"><span class="k-ikon-platz" data-ikon="mail"></span></span>
       <div class="k-kartenkopf">
-        <h1 class="k-titel" id="titel-erfolg">Schau in dein Postfach</h1>
-        <p class="k-text">Klick auf den Link in der Mail an <strong id="erfolg-email"></strong>.</p>
+        <h1 class="k-titel" id="titel-erfolg">Bestätige deine E-Mail</h1>
+        <p class="k-text">Wir haben dir einen Link an <strong class="k-postfach-adresse" id="erfolg-email"></strong> geschickt. Klick darauf, um dein Konto freizuschalten.</p>
       </div>
-      <p class="k-klein">Keine Mail da? Schau im Spam-Ordner nach.</p>
-      <div class="k-aktionen">
-        <a class="k-knopf k-knopf--zweit" id="erfolg-anmelden" href="/konto/anmelden.html">Zur Anmeldung</a>
-        <button type="button" class="k-knopf k-knopf--geist" id="erfolg-erneut">Mail erneut senden</button>
+      <div class="k-postfach-aktion">
+        <a class="k-knopf k-knopf--block" id="erfolg-anbieter" target="_blank" rel="noopener noreferrer" hidden><span id="erfolg-anbieter-text">Postfach öffnen</span><span class="k-ikon-platz" data-ikon="arrow-up-right"></span><span class="k-nur-sr">(öffnet in neuem Tab)</span></a>
+        <a class="k-knopf k-knopf--block" id="erfolg-anmelden" href="/konto/anmelden.html">Zur Anmeldung</a>
       </div>
-      <p class="k-klein" id="erfolg-status" role="status" aria-live="polite"></p>
+      <div class="k-postfach-hilfe">
+        <p class="k-postfach-zeile"><span>Keine Mail bekommen?</span> <button type="button" class="k-textknopf" id="erfolg-erneut">Erneut senden</button></p>
+        <p class="k-postfach-zeile"><span>Falsche Adresse?</span> <button type="button" class="k-textknopf" id="erfolg-aendern">Ändern</button></p>
+        <p class="k-klein">Schau auch im Spam-Ordner nach.</p>
+        <p class="k-klein k-postfach-status" id="erfolg-status" role="status" aria-live="polite"></p>
+        <p class="k-nur-sr" id="erfolg-ansage" aria-live="polite"></p>
+      </div>
+      <a class="k-link k-postfach-zurueck" id="erfolg-zurueck" href="/konto/anmelden.html" hidden><span class="k-ikon-platz k-ikon--sm" data-ikon="arrow-left"></span>Zurück zur Anmeldung</a>
     </section>
 
     <p class="k-links" id="links-unten"><span>Schon ein Konto?</span> <a class="k-link" id="link-anmelden" href="/konto/anmelden.html">Anmelden</a></p>
