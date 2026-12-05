@@ -484,3 +484,8 @@
 @media print {
   .r-aktionen-zelle, .r-werkzeuge, #erinnerungen-karte, .r-meldung { display: none; }
 }
+
+/* Erinnerungen und Mahnungen: nur der Stand, eingestellt wird unter Einstellungen */
+.r-auto-karte { padding-top: 16px; padding-bottom: 16px; }
+.r-auto-zeile { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.r-auto-zeile .r-schalter-titel { margin: 0; }

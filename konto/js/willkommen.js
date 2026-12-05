@@ -10,10 +10,11 @@ import { api, ApiFehler } from './api.js';
 import { fehlerText, zeigeMeldung, leereMeldung, markiere } from './formular.js';
 import {
   ablauf, schrittAusHash, schrittText, fundText, zaehleGastDaten, uebernahmeFragen, gespeicherteWahl, merkeWahl,
-  gastEinstellungen, einstellungenInGast, vollstaendig, mitFirma, firmaFelder, mitBezahlung, ibanKompakt, ibanLesbar,
+  gastEinstellungen, vollstaendig, mitFirma, firmaFelder, mitBezahlung, ibanKompakt, ibanLesbar,
   teileSteuerkennung, ZAHLUNGSZIELE, uebernahmeText, uebernahmeHinweis, hatAbgelegt, holeAbgelegtZurueck,
 } from './einrichtung-logik.js';
-import { uebernimmGastDaten, uebernimmGastFirma, merkeEinstellungen } from './gast-uebernahme.js';
+import { uebernimmGastDaten, uebernimmGastFirma } from './gast-uebernahme.js';
+import { speichereEinstellungen } from './firma-speichern.js';
 import { fehlendeMindestangaben, hatFirmenname, mindestangabenVollstaendig } from '../../shared/firma-minimum.js';
 import { isValidIBAN } from '../../shared/checks.js';
 import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js';
@@ -142,36 +143,11 @@ function zeigeFehler(text) {
 
 // ---------- Speichern der Einstellungen (mit optimistischer Sperre) ----------
 
-/**
- * Speichert die Einstellungen, die aendern(basis) liefert. Bei 409 (anderswo geändert):
- * aktuellen Stand holen, die Eingaben darauf anwenden und einmal neu versuchen.
- */
+/** Speichert die Einstellungen, die aendern(basis) liefert (gemeinsam mit der Seite Einstellungen). */
 async function speichere(aendern) {
-  let basis = zustand.settings;
-  let version = zustand.version;
-  for (let versuch = 0; ; versuch++) {
-    const settings = aendern(basis);
-    try {
-      const res = await api('PUT', '/api/firma/einstellungen', { settings, version });
-      zustand.settings = settings;
-      zustand.version = res?.settingsVersion ?? version + 1;
-      // Gratis-App in diesem Browser auf denselben Stand bringen (sonst schriebe die Brücke Altes zurück)
-      // und merken, dass beide gleich sind (sonst lüde die Brücke dieselben Einstellungen noch einmal hoch)
-      if (gespeicherteWahl(localStorage) !== 'nein' && einstellungenInGast(localStorage, settings)) {
-        merkeEinstellungen(localStorage, zustand.nutzer, settings, zustand.version);
-      }
-      return;
-    } catch (err) {
-      if (!(err instanceof ApiFehler) || err.status !== 409 || versuch > 0) throw err;
-      let aktuell = err.daten?.aktuell;
-      if (!aktuell) {
-        const firma = await api('GET', '/api/firma');
-        aktuell = { settings: firma?.settings, version: firma?.settingsVersion };
-      }
-      basis = vollstaendig(aktuell.settings);
-      version = aktuell.version ?? version;
-    }
-  }
+  const r = await speichereEinstellungen({ basis: zustand.settings, version: zustand.version, nutzer: zustand.nutzer, aendern });
+  zustand.settings = r.settings;
+  zustand.version = r.version;
 }
 
 function sperreKnoepfe(form, an) {

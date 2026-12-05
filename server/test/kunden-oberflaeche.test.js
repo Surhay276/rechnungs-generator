@@ -244,7 +244,7 @@ test('pruefeKunde: nur der Name ist Pflicht, Adresse wird vollständig geprüft,
 
 test('saeubere und kundeZuBody: neu ohne Version, bestehend mit Version, unbekannte Felder bleiben', () => {
   assert.deepEqual(saeubere({ name: '  Studio   Nord ', vatId: 'de 136.695.976', country: '', zip: ' ab1 ' }), {
-    name: 'Studio Nord', street: '', zip: 'AB1', city: '', country: 'DE', email: '', vatId: 'DE136695976', reference: '', isPublic: false,
+    name: 'Studio Nord', street: '', zip: 'AB1', city: '', country: 'DE', email: '', phone: '', vatId: 'DE136695976', reference: '', isPublic: false,
   });
   const neu = kundeZuBody({ name: 'Studio Nord' }, { id: 'n1' });
   assert.deepEqual(Object.keys(neu), ['data']);

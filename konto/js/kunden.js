@@ -15,8 +15,8 @@ import {
 import { zeigeFehler, versteckeFehler, freundlicherFehler } from './zustaende.js';
 
 const SEITE = ROUTEN.seite;
-const FELDER = ['name', 'street', 'zip', 'city', 'country', 'email', 'vatId', 'reference', 'isPublic'];
-const MIT_HINWEIS = ['name', 'street', 'zip', 'city', 'email', 'vatId', 'reference'];
+const FELDER = ['name', 'street', 'zip', 'city', 'country', 'email', 'phone', 'vatId', 'reference', 'isPublic'];
+const MIT_HINWEIS = ['name', 'street', 'zip', 'city', 'email', 'phone', 'vatId', 'reference'];
 
 let kunden = [];
 let ersteAnzeige = true;

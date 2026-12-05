@@ -6,23 +6,24 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=41';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=41';
+} from '../../shared/invoice.js?v=43';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=43';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=41';
-import { renderPreview, setupZoom } from './preview.js?v=41';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml } from './export.js?v=41';
-import { saveOriginal } from './originals.js?v=41';
-import { initSettingsPanel } from './settings-panel.js?v=41';
-import { initArchivePanel } from './archive-panel.js?v=41';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=41';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=41';
-import { attachAddressLookup, locatePlace } from './address.js?v=41';
-import { fetchRate } from '../../shared/fx.js?v=41';
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=41';
-import { initStart } from './start.js?v=41';
-import './barrierefrei.js?v=41'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=43';
+import { renderPreview, setupZoom } from './preview.js?v=43';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=43';
+import { initFertig } from './fertig.js?v=43';
+import { saveOriginal } from './originals.js?v=43';
+import { initSettingsPanel } from './settings-panel.js?v=43';
+import { initArchivePanel } from './archive-panel.js?v=43';
+import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=43';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=43';
+import { attachAddressLookup, locatePlace } from './address.js?v=43';
+import { fetchRate } from '../../shared/fx.js?v=43';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=43';
+import { initStart } from './start.js?v=43';
+import './barrierefrei.js?v=43'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -760,7 +761,7 @@ async function confirmFinalize(mode) {
 async function exportDocument(mode) {
   if (busy) return;
   const inv = invoice();
-  if (isLocked(inv)) { (mode === 'pdf' ? downloadPdf : downloadXml)(inv); return; }
+  if (isLocked(inv)) { (mode === 'pdf' ? downloadPdf : downloadXml)(inv, { fertig: true }); return; }
   exportMode = mode;
   const errors = currentIssues().filter(isError);
   // Fehlen Angaben zur eigenen Firma, genau die im kleinen Fenster abfragen und danach weitermachen.
@@ -791,8 +792,13 @@ async function exportDocument(mode) {
     fillForm();
     update();
     const note = stored ? '' : '. Bitte die Datei gut aufbewahren';
-    if (mode === 'pdf') deliverPdf(docs.pdf, docs.pdfName, tab, `${docs.zugferd ? ' (mit E-Rechnung)' : ''}${note}`);
-    else deliverXml(docs.xml, docs.xmlName);
+    if (mode === 'pdf') {
+      const pdf = deliverPdf(docs.pdf, docs.pdfName, tab, `${docs.zugferd ? ' (mit E-Rechnung)' : ''}${note}`, { leise: true });
+      setBusy(false);
+      await zeigeFertig(done, pdf);
+    } else {
+      deliverXml(docs.xml, docs.xmlName);
+    }
     erfolgsKarte.nachExport();
   } catch (err) {
     tab?.close();
@@ -803,17 +809,33 @@ async function exportDocument(mode) {
   }
 }
 
+/** Fenster „Deine Rechnung ist fertig“ mit Senden, Ansehen, Fertig. */
+const fertigFenster = initFertig();
+function zeigeFertig(inv, { file, url }) {
+  const s = invSettings(inv);
+  let betrag = '';
+  let faellig = '';
+  try { betrag = formatMoney(totalsOf(inv).payable, inv.currency || 'EUR'); } catch { /* ohne Betrag */ }
+  try { const d = dueDate(inv); faellig = d ? formatDate(d) : ''; } catch { /* ohne Datum */ }
+  return fertigFenster.zeigen({ inv, file, url, betrag, faellig, firma: s.company?.name ?? '', mobil: isMobileDevice() });
+}
+
 /** PDF einer abgeschlossenen Rechnung: das abgelegte Original, sonst (ältere Rechnungen) einmalig erzeugen und ablegen. */
-async function downloadPdf(inv) {
+async function downloadPdf(inv, { fertig = false } = {}) {
   if (busy) return;
   const tab = openPendingTab();
   setBusy(true);
   try {
     const original = await originalOf(inv);
-    if (original?.pdf) { deliverPdf(original.pdf, original.pdfName, tab, ' (Original)'); return; }
-    const docs = await buildDocuments(inv);
-    await saveOriginal({ id: inv.id, ...docs }).catch(() => {});
-    deliverPdf(docs.pdf, docs.pdfName, tab);
+    let pdf;
+    if (original?.pdf) {
+      pdf = deliverPdf(original.pdf, original.pdfName, tab, ' (Original)', { leise: fertig });
+    } else {
+      const docs = await buildDocuments(inv);
+      await saveOriginal({ id: inv.id, ...docs }).catch(() => {});
+      pdf = deliverPdf(docs.pdf, docs.pdfName, tab, '', { leise: fertig });
+    }
+    if (fertig) { setBusy(false); await zeigeFertig(inv, pdf); }
   } catch (err) {
     tab?.close();
     console.error(err);

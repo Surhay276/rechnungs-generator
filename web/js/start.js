@@ -6,13 +6,13 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=41';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=41';
-import { state, invoice, persist } from './store.js?v=41';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=43';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=43';
+import { state, invoice, persist } from './store.js?v=43';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
-} from './start-logik.js?v=41';
-import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=41';
+} from './start-logik.js?v=43';
+import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=43';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs

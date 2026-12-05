@@ -50,3 +50,100 @@
 .e-thema-hell { display: none; }
 :root[data-theme="dark"] .e-thema-dunkel { display: none; }
 :root[data-theme="dark"] .e-thema-hell { display: inline; }
+
+/* Reiter Firma, Rechnung, Konto (wie die unterstrichenen Reiter in Untitled UI) */
+.e-reiter {
+  display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
+  margin-bottom: 4px;
+}
+.e-reiter::-webkit-scrollbar { display: none; }
+.e-reiter-knopf {
+  position: relative; flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+  color: var(--text-3); font: inherit; font-size: 15px; font-weight: 600;
+}
+.e-reiter-knopf:hover { color: var(--text-2); }
+.e-reiter-knopf[aria-selected="true"] { color: var(--primary); }
+.e-reiter-knopf[aria-selected="true"]::after {
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--primary);
+}
+.e-reiter-knopf:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
+.e-bereich { display: flex; flex-direction: column; gap: 16px; }
+
+/* Formulare: Abschnitte mit Titel links (ab 760 px) und Feldern rechts */
+/* Etwas breiter als die schmalen Formularseiten, damit Titel und Felder nebeneinander passen */
+.e-haupt { max-width: calc(760px + 2 * var(--rand)); }
+.e-formular { --karte-innen: 32px; gap: 0; padding-top: 4px; padding-bottom: 0; container-type: inline-size; }
+.e-abschnitt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0; }
+.e-abschnitt + .e-abschnitt { border-top: 1px solid var(--border); }
+.e-abschnitt-kopf { display: flex; flex-direction: column; gap: 2px; }
+.e-felder { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 16px; align-items: start; }
+.e-felder > * { grid-column: span 6; }
+.e-felder > .e-halb { grid-column: span 3; }
+.e-felder > .e-plz { grid-column: span 2; }
+.e-felder > .e-ort { grid-column: span 4; }
+.e-felder .k-feld-hinweis:empty { display: none; }
+.e-felder [hidden] { display: none; }
+.e-optional { color: var(--text-3); font-weight: 400; }
+@container (min-width: 600px) {
+  .e-abschnitt { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; }
+}
+@container (max-width: 380px) {
+  .e-felder > .e-halb { grid-column: span 6; }
+}
+
+.e-fuss {
+  position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
+  margin: 0 calc(-1 * var(--karte-innen, 24px)); padding: 14px var(--karte-innen, 24px);
+  border-top: 1px solid var(--border); background: var(--surface);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+/* Nur mit ungespeicherten Änderungen bleibt die Leiste am unteren Rand stehen */
+.e-formular.ist-geaendert .e-fuss { position: sticky; bottom: 0; z-index: 2; }
+.e-status { margin-right: auto; color: var(--text-3); font-size: 14px; }
+.e-status:empty { display: none; }
+
+/* Logo */
+.e-logo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.e-logo-vorschau {
+  display: grid; place-items: center; width: 120px; height: 56px; padding: 6px; border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md); background: var(--surface-2);
+}
+.e-logo-vorschau img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.e-logo .k-feld-hinweis { flex-basis: 100%; }
+.e-logo .k-feld-hinweis:empty { display: none; }
+
+/* Farbe und Tabellenkopf */
+.e-gruppe-feld { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.e-farben { display: flex; flex-wrap: wrap; gap: 10px; }
+.e-farbe {
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--surface); cursor: pointer;
+  background: var(--farbe); box-shadow: 0 0 0 1px var(--border-strong);
+}
+.e-farbe[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--farbe); }
+.e-farbe:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.e-wahl { display: flex; gap: 20px; flex-wrap: wrap; }
+.e-wahl-punkt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; color: var(--text); cursor: pointer; }
+.e-wahl-punkt input { width: 18px; height: 18px; accent-color: var(--primary); margin: 0; }
+#nummer-beispiel { margin: 0; }
+@media (max-width: 600px) { .e-formular { --karte-innen: 20px; gap: 0; } }
+@media (max-width: 360px) { .e-formular { --karte-innen: 14px; } .e-fuss { border-radius: 0 0 var(--radius-lg) var(--radius-lg); } }
+/* Über der Tab-Leiste am Handy bleiben (navigation.css: Leiste unten) */
+@media (max-width: 899.98px) { .k-seite--nav .e-formular.ist-geaendert .e-fuss { bottom: calc(var(--k-tab-hoehe, 64px) + env(safe-area-inset-bottom)); } }
+
+/* Reiter Erinnerungen */
+.e-zahl { max-width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
+.e-eigen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.e-eigen[hidden] { display: none; }
+.e-eigen .e-zahl { max-width: none; }
+.e-mehr { display: flex; flex-direction: column; gap: 16px; }
+.e-mehr > summary {
+  display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--primary); font-weight: 600; font-size: 15px;
+  list-style: none;
+}
+.e-mehr > summary::-webkit-details-marker { display: none; }
+.e-mehr > summary::after { content: ""; width: 8px; height: 8px; margin-left: 10px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; transition: rotate .2s; }
+.e-mehr[open] > summary::after { rotate: -135deg; translate: 0 2px; }
+.e-mehr[open] { gap: 16px; }
+.e-mehr[open] > :not(summary) { margin-top: 12px; }
+.e-stufen .e-zahl { width: 84px; }
+.e-haken { display: flex; flex-direction: column; gap: 12px; }

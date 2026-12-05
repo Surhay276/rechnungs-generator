@@ -1,15 +1,16 @@
 /**
  * Seitenfenster „Einstellungen“: Firmendaten, Rechtsform, Steuer, Bank, Design, Nummernformat, E-Rechnung, Kunden,
  * Darstellung (hell/dunkel, verdrahtet in app.js) und Daten. Alle Einstellungen der Gratis-App liegen nur hier.
+ * Angemeldet öffnet open() stattdessen die Seite Einstellungen im Konto (ein Menü für alles).
  */
 import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
-} from '../../shared/invoice.js?v=41';
-import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=41';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=41';
-import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=41';
-import { applyDesign } from './preview.js?v=41';
-import { exportBackup, importBackup } from './export.js?v=41';
+} from '../../shared/invoice.js?v=43';
+import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=43';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=43';
+import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=43';
+import { applyDesign } from './preview.js?v=43';
+import { exportBackup, importBackup } from './export.js?v=43';
 
 /**
  * @param app  Rückrufe in die Hauptansicht: update, renderItems, renderBankSummary, renderFieldErrors, touch,
@@ -26,6 +27,10 @@ function renderLegalLinks() {
   const links = LEGAL_LINKS[lang] || LEGAL_LINKS.de;
   for (const a of $$('[data-legal-link]')) if (links[a.dataset.legalLink]) a.href = links[a.dataset.legalLink];
 }
+
+// Der Server setzt dieses Merkmal, wenn eine Sitzung besteht (server/konto-seiten.js)
+const KONTO_EINSTELLUNGEN = '/konto/einstellungen.html';
+const angemeldet = () => Boolean(document.querySelector('meta[name="saldwell-sitzung"]'));
 
 export function initSettingsPanel(app) {
   const form = $('#settings-form');
@@ -225,6 +230,7 @@ export function initSettingsPanel(app) {
     { key: 'city', label: 'Ort', half: true, check: (v) => (v.trim() ? cityError(v) : 'Bitte den Ort angeben.') },
     { key: 'country', label: 'Land', select: true },
     { key: 'email', label: 'E-Mail', type: 'email', check: (v) => (v.trim() && !isValidEmail(v) ? 'Diese E-Mail-Adresse ist ungültig.' : null) },
+    { key: 'phone', label: 'Telefon', type: 'tel' },
     { key: 'vatId', label: 'USt-IdNr.', check: (v) => (v.trim() ? vatIdError(v) : null) },
     { key: 'reference', label: 'Leitweg-ID oder Referenz', check: (v, c) => ((c.isPublic || /^\d{2,12}-/.test(v.trim())) && v.trim() ? leitwegIdError(v) : null) },
   ];
@@ -303,6 +309,7 @@ export function initSettingsPanel(app) {
 
   /** Einstellungen öffnen und direkt einen Kunden bearbeiten. */
   function openCustomer(id) {
+    if (angemeldet()) { persist(); location.assign('/konto/kunden.html'); return; } // Kunden pflegt das Konto
     editingCustomer = id;
     open();
     const row = $(`#customer-list li[data-customer="${CSS.escape(id)}"]`);
@@ -437,6 +444,12 @@ export function initSettingsPanel(app) {
   }
 
   function open(focusField) {
+    // Angemeldet gibt es nur ein Einstellungsmenü: die Seite Einstellungen im Konto
+    if (angemeldet()) {
+      persist();
+      location.assign(`${KONTO_EINSTELLUNGEN}${focusField ? `?feld=${encodeURIComponent(focusField)}` : ''}`);
+      return;
+    }
     fill();
     if (focusField) app.touch(focusField); // Fehler am Zielfeld sofort zeigen (z. B. ungültige IBAN)
     app.renderFieldErrors();
