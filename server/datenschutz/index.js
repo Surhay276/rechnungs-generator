@@ -12,6 +12,7 @@ import { cookieName } from '../auth/index.js';
 import { erstelleDrossel } from '../auth/drossel.js';
 import { sammleDaten, loeschPlan, kontoLoeschen, firmaPlan, firmaLoeschen, firmaStilllegen } from './daten.js';
 import { entferneAktiveFirma } from '../auth/sitzungen.js';
+import { aboBeenden as aboBeendenStandard } from '../abo/index.js';
 
 const MINUTE = 60 * 1000;
 export const DROSSEL_STANDARD = Object.freeze({
@@ -37,11 +38,15 @@ export const exportDateiname = (jetzt = new Date()) => `saldwell-meine-daten-${j
 
 /**
  * @param {import('fastify').FastifyInstance} app
- * @param {{ pool: import('mysql2/promise').Pool, production?: boolean, drossel?: object, uhr?: () => Date }} opts
+ * @param {{ pool: import('mysql2/promise').Pool, production?: boolean, drossel?: object, uhr?: () => Date,
+ *           aboBeenden?: (pool, userId) => Promise<unknown> }} opts
+ *   aboBeenden: beendet beim Löschen ein laufendes Stripe-Abo sofort (Standard: server/abo/index.js, ohne
+ *   STRIPE_SECRET_KEY ein No-op)
  */
 export async function datenschutzPlugin(app, opts = {}) {
   const { pool, production = false } = opts;
   const uhr = opts.uhr ?? (() => new Date());
+  const aboBeenden = opts.aboBeenden ?? ((p, userId) => aboBeendenStandard(p, userId));
   const COOKIE = cookieName(production);
   const konfig = { ...DROSSEL_STANDARD, ...(opts.drossel || {}) };
   const drosseln = Object.fromEntries(Object.entries(konfig).map(([k, v]) => [k, erstelleDrossel(v)]));
@@ -99,6 +104,9 @@ export async function datenschutzPlugin(app, opts = {}) {
           'Du musst deine Rechnungen aufbewahren. Lade zuerst dein Archiv herunter und bestätige das.',
           { firmen: plan.firmen.filter((f) => f.modus === 'aufbewahren').map((f) => ({ id: f.id, name: f.name, aufbewahrenBis: f.aufbewahrenBis })) });
       }
+      // Laufendes Abo bei Stripe sofort beenden, erst nach allen Prüfungen und vor dem Löschen. Schlägt Stripe fehl,
+      // bleibt das Konto (Rollback), damit nicht ein gelöschtes Konto weiter bezahlt.
+      await aboBeenden(pool, userId);
       ergebnis = await kontoLoeschen(conn, userId, { jetzt: uhr() });
       await conn.commit();
     } catch (err) {

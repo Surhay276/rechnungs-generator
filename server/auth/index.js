@@ -170,6 +170,8 @@ export async function kontoPlugin(app, opts = {}) {
     if (!SCHREIBEND.has(request.method) || !request.url.startsWith('/api/')) return;
     // Ausnahme: Zeitplan-Anstoß von außen (Cron), ohne Cookie, nur mit geheimem Token (server/app.js)
     if (request.method === 'POST' && request.url.split('?')[0] === '/api/intern/zeitplan') return;
+    // Ausnahme: Stripe-Webhook (ohne Cookie, geprüft über die Signatur im Kopf Stripe-Signature, server/abo/)
+    if (request.method === 'POST' && request.url.split('?')[0] === '/api/abo/webhook') return;
     let herkunft = request.headers.origin;
     if (!herkunft || herkunft === 'null') {
       const referer = request.headers.referer;
