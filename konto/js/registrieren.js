@@ -9,6 +9,7 @@ import {
 import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
 import { aktuelleSprache } from './sprache.js';
 import { zaehleGastDaten, gastEinstellungen } from './einrichtung-logik.js';
+import { mailAnbieter } from './mail-anbieter.js';
 
 const form = document.getElementById('formular');
 const meldung = document.getElementById('meldung');
@@ -52,13 +53,55 @@ function versteckeVorhanden() {
 gastVorbelegen();
 allePasswortUmschalter();
 
-// Erfolgsansicht: Bestätigungsmail an die eben registrierte Adresse erneut senden
+// Erfolgsansicht: Bestätigungsmail an die eben registrierte Adresse erneut senden (mit sichtbarem Countdown)
 let registriertMail = '';
 erneutSendenKnopf(document.getElementById('erfolg-erneut'), document.getElementById('erfolg-status'), () => {
   const body = { email: registriertMail };
   if (weiter) body.weiter = weiter;
   return api('POST', '/api/konto/bestaetigung-anfordern', body);
+}, {
+  statusText: 'Neue Mail ist unterwegs.',
+  countdown: (zeit) => `Erneut senden in ${zeit}`,
+  ansage: document.getElementById('erfolg-ansage'),
 });
+
+/**
+ * Postfach-Ansicht nach der Registrierung: Knopf zum passenden Mail-Anbieter (Gmail, Outlook, GMX …).
+ * Ohne bekannten Anbieter ist „Zur Anmeldung“ der Hauptknopf, sonst ein ruhiger Textlink ganz unten.
+ */
+function zeigePostfach(mail) {
+  const anbieter = mailAnbieter(mail);
+  const knopf = document.getElementById('erfolg-anbieter');
+  const anmelden = anmeldeAdresse({ email: mail, weiter });
+  document.getElementById('erfolg-email').textContent = mail;
+  document.getElementById('erfolg-anmelden').href = anmelden;
+  document.getElementById('erfolg-zurueck').href = anmelden;
+  if (anbieter) {
+    knopf.href = anbieter.url;
+    document.getElementById('erfolg-anbieter-text').textContent = `${anbieter.name} öffnen`;
+  } else {
+    knopf.removeAttribute('href');
+  }
+  knopf.hidden = !anbieter;
+  document.getElementById('erfolg-anmelden').hidden = Boolean(anbieter);
+  document.getElementById('erfolg-zurueck').hidden = !anbieter;
+  document.getElementById('erfolg-status').textContent = '';
+  document.getElementById('links-unten').hidden = true;
+  zeigeAnsicht(document.getElementById('ansicht-formular'), document.getElementById('ansicht-erfolg'));
+}
+
+// „Falsche Adresse? Ändern“: zurück zum Formular, E-Mail vorbefüllt und fokussiert, Passwörter leer
+document.getElementById('erfolg-aendern').addEventListener('click', () => {
+  email.value = registriertMail;
+  passwort.value = '';
+  passwort2.value = '';
+  staerke();
+  document.getElementById('links-unten').hidden = false;
+  zeigeAnsicht(document.getElementById('ansicht-erfolg'), document.getElementById('ansicht-formular'));
+  email.focus();
+  email.select();
+});
+
 const staerke = bindeStaerke(passwort, document.getElementById('passwort-staerke'), { email: () => email.value });
 const gleich = wiederholungBinden(passwort, passwort2, document.getElementById('passwort2-hinweis'));
 email.addEventListener('input', () => { markiere(email, false); versteckeVorhanden(); staerke(); });
@@ -96,11 +139,9 @@ beimAbsenden(form, meldung, {
       throw e;
     }
     registriertMail = mail;
-    document.getElementById('erfolg-email').textContent = mail;
-    document.getElementById('erfolg-anmelden').href = anmeldeAdresse({ email: mail, weiter });
     passwort.value = '';
     passwort2.value = '';
-    document.getElementById('links-unten').hidden = true;
-    zeigeAnsicht(document.getElementById('ansicht-formular'), document.getElementById('ansicht-erfolg'));
+    staerke();
+    zeigePostfach(mail);
   },
 });
