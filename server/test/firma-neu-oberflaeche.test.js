@@ -68,7 +68,8 @@ test('firma-neu.js: POST über api.js, sicherer Rücksprung, Plan-Hinweis, kein 
   assert.match(JS, /import \{ api \} from '\.\/api\.js'/);
   assert.match(JS, /api\('POST', PFADE\.firmen, firmaKoerper\(name\)\)/);
   assert.match(JS, /sicheresZiel\(/);
-  assert.match(JS, /location\.replace\(ziel\)/, 'nach Erfolg zurück zur Ausgangsseite (neue Firma aktiv)');
+  assert.match(JS, /location\.replace\(zielNachAnlegen\)/, 'nach Erfolg zurück zur Ausgangsseite (neue Firma aktiv)');
+  assert.match(JS, /zielNachFirmenwechsel\(ziel\) \?\? ziel/, 'Datensatz der alten Firma: zur Liste');
   assert.match(JS, /art === 'plan'/);
   assert.match(JS, /upgradeUrl\(err\.daten\)/);
   assert.match(JS, /aria-invalid/);

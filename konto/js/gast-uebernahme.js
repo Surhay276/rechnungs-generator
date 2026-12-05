@@ -95,10 +95,10 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
     }
   }
 
-  /** true = weiter, false = abbrechen (offline, abgemeldet, gedrosselt). */
+  /** true = weiter, false = abbrechen (offline, abgemeldet, nur lesen, gesperrt, gedrosselt). */
   function weiterNach(err) {
     const a2 = fehlerArt(err);
-    if (a2 === 'drossel' || a2 === 'abgemeldet' || a2 === 'voruebergehend') {
+    if (a2 === 'drossel' || a2 === 'abgemeldet' || a2 === 'nurLesen' || a2 === 'gesperrt' || a2 === 'voruebergehend') {
       ergebnis.unterbrochen = true;
       return false;
     }

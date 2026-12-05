@@ -4,6 +4,7 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
 import { sicheresZiel } from './formular.js';
+import { zurAnmeldung, zielNachFirmenwechsel } from './anmelde-weg.js';
 import { PFADE, firmaKoerper, firmaFehlerText, fehlerArt, upgradeUrl } from './team-logik.js';
 
 const SEITE = '/konto/firma-neu.html';
@@ -16,7 +17,9 @@ export function rueckZiel(suche) {
 
 const $ = (id) => document.getElementById(id);
 const ziel = rueckZiel(location.search);
-const anmelden = () => location.replace(`/konto/anmelden.html?weiter=${encodeURIComponent(location.pathname + location.search)}`);
+// Nach dem Anlegen ist die neue Firma aktiv: ein Datensatz der alten Firma (z. B. senden.html?id=) passt nicht mehr
+const zielNachAnlegen = zielNachFirmenwechsel(ziel) ?? ziel;
+const anmelden = () => zurAnmeldung();
 
 const form = $('form');
 const eingabe = $('name');
@@ -62,7 +65,7 @@ form.addEventListener('submit', async (e) => {
   try {
     await api('POST', PFADE.firmen, firmaKoerper(name));
     // Neue Firma ist jetzt aktiv: zurück, ohne dieses Formular im Verlauf zu behalten
-    location.replace(ziel);
+    location.replace(zielNachAnlegen);
     return;
   } catch (err) {
     const art = fehlerArt(err);

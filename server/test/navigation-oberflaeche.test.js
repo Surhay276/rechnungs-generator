@@ -72,8 +72,9 @@ test('navigation.js: Rollen, Blatt, Abmelden und Schnittstelle', () => {
   assert.match(NAV_JS, /'cancel'/);
   assert.match(NAV_JS, /'aria-current': ist \? 'page'/);
   assert.match(NAV_JS, /api\('POST', '\/api\/konto\/abmelden'\)/);
-  assert.match(NAV_JS, /localStorage\.removeItem\('saldwell:cloud:v1'\)/);
-  assert.match(NAV_JS, /localStorage\.removeItem\('saldwell-archiv-hochgeladen'\)/);
+  // Lokale Merker räumt die gemeinsame Funktion (auch nach der Kontolöschung genutzt)
+  assert.match(NAV_JS, /import \{ raeumeLokalAuf \} from '\.\/anmelde-weg\.js'/);
+  assert.match(NAV_JS, /raeumeLokalAuf\(\);/);
   assert.match(NAV_JS, /location\.replace\('\/konto\/anmelden\.html'\)/);
   assert.match(NAV_JS, /id: 'nav-backup'/);
   for (const name of ['ich', 'backupSlot', 'zeigeBackupMini', 'abmelden', 'aktiverBereich', 'baueNavigation']) {
