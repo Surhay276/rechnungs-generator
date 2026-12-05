@@ -26,6 +26,7 @@ import { dashboardPlugin } from './dashboard/index.js';
 import { aboPlugin } from './abo/index.js';
 import { timingSafeEqual } from 'node:crypto';
 import { kompressionHook } from './kompression.js';
+import { weiterleitungsZiel, STANDARD_ZWEITDOMAINS } from './lib/zweitdomain.js';
 
 // Identisch mit der Meta-Zeile in web/index.html (Test prüft die Gleichheit).
 export const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'";
@@ -57,6 +58,7 @@ export function leseVersion(kandidaten) {
  * @param {string} [opts.webRoot]    Standard: <repo>/web
  * @param {string} [opts.sharedRoot] Standard: <repo>/shared
  * @param {string} [opts.kontoRoot]  Standard: <repo>/konto (Konto-Seiten unter /konto/)
+ * @param {string[]} [opts.zweitdomains] Hosts, die per 301 auf appOrigin weiterleiten (Standard: app.saldwell.de)
  * @param {object} [opts.mailer]     E-Mail-Versand (server/mail), für das Konto
  * @param {string} [opts.appOrigin]  öffentliche Adresse, z. B. https://test.saldwell.com
  * @param {{aktiv: boolean}} [opts.archivSchutz] Ergebnis von schutzEinrichten (Trigger aktiv?)
@@ -96,6 +98,16 @@ export async function buildApp(opts = {}) {
     return reply.code(status).type('application/json; charset=utf-8').send(antwort);
   });
 
+
+  // Zweitdomains (app.saldwell.de) dauerhaft auf APP_ORIGIN, Pfad und Abfrage bleiben erhalten.
+  // GET/HEAD mit 301, alles andere mit 308 (Methode und Inhalt bleiben).
+  const zweitdomains = opts.zweitdomains ?? [...STANDARD_ZWEITDOMAINS];
+  app.addHook('onRequest', async (request, reply) => {
+    const ziel = weiterleitungsZiel({ host: request.host, url: request.url, appOrigin: opts.appOrigin ?? null, zweitdomains });
+    if (!ziel) return;
+    const methode = request.method === 'GET' || request.method === 'HEAD';
+    return reply.code(methode ? 301 : 308).header('Location', ziel).header('Cache-Control', 'public, max-age=3600').send();
+  });
 
   // Server-Timing für die API: nur die Dauer bis zum Senden (keine Daten), sichtbar in den Entwicklerwerkzeugen
   app.addHook('onRequest', async (request) => {

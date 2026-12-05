@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { zweitdomainsAusEnv } from './lib/zweitdomain.js';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -70,6 +71,8 @@ export function loadConfig(env = process.env) {
     port: zahl(env.PORT, 3000),
     host: env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
     appOrigin: env.APP_ORIGIN || null,
+    // Zweitdomains, die auf APP_ORIGIN weiterleiten (server/lib/zweitdomain.js)
+    zweitdomains: zweitdomainsAusEnv(env.WEITERLEITUNG_HOSTS),
     // Datenbank: nur durchgereicht, Verwendung in server/db/
     db: Object.freeze({
       host: env.DB_HOST || null,
