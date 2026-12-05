@@ -47,18 +47,22 @@
 .k-nav-punkt:focus-visible { outline: none; box-shadow: var(--ring); }
 .k-nav-punkt-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.k-nav-gruppe { margin: 16px 12px 6px; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--text-3); }
+.k-nav-trenner { margin: 8px 12px; border: 0; border-top: 1px solid var(--border); }
 /* Pfeil rechts im Blatt „Mehr“ */
 .k-nav-pfeil { width: 18px; height: 18px; color: var(--text-3); margin-left: auto; }
 
-/* ---------- Konto unten: E-Mail und Abmelden ---------- */
-.k-nav-konto { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
-.k-nav-email { padding: 0 12px; font-size: 13px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Zeile ist schon vor dem Laden da (leer), sonst schiebt die E-Mail Abmelden nach oben */
+/* ---------- Konto unten: Initiale, E-Mail und Abmelden in einer Zeile ---------- */
+.k-nav-konto { display: flex; align-items: center; gap: 8px; padding: 12px 0 0 4px; border-top: 1px solid var(--border); }
+.k-nav-avatar {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 600;
+}
+.k-nav-email { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 13px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Zeile ist schon vor dem Laden da (leer), sonst springt die Zeile, wenn die E-Mail kommt */
 .k-nav-email { min-height: 20px; }
 .k-nav-abmelden {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 8px 12px;
-  border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer;
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); cursor: pointer;
   transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), color var(--k-nav-dauer-kurz) var(--k-nav-kurve);
 }
 .k-nav-abmelden .k-ikon { color: var(--text-3); transition: color var(--k-nav-dauer-kurz) var(--k-nav-kurve), translate var(--k-nav-dauer-kurz) var(--k-nav-kurve); }
@@ -68,6 +72,7 @@
 @media (prefers-reduced-motion: no-preference) { .k-nav-abmelden:hover .k-ikon { translate: 2px 0; } }
 .k-nav-abmelden:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--error) 24%, transparent); }
 .k-nav-abmelden[aria-busy="true"] { cursor: progress; opacity: .7; }
+@media (pointer: coarse) { .k-nav-abmelden { width: 44px; height: 44px; } }
 
 /* Hell/Dunkel gehört zu den Einstellungen (konto/einstellungen.html), nicht in Kopf oder Navigation */
 .k-seite--nav .k-kopf-thema { display: none; }
@@ -107,6 +112,7 @@
   .k-nav-neu .k-ikon { transition: rotate var(--k-nav-dauer-mittel) var(--k-nav-kurve); }
   .k-nav-neu:hover .k-ikon { rotate: 90deg; }
   .k-nav-unten { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .k-nav-unten > .k-nav-liste { margin-bottom: 4px; }
 }
 
 /* ---------- Handy und Tablet: Tab-Leiste unten ---------- */
@@ -212,15 +218,14 @@
 }
 .k-nav-zu:hover { background: var(--surface-2); color: var(--text); }
 .k-nav-zu:focus-visible { outline: none; box-shadow: var(--ring); }
-/* Gruppen als ruhige Listen mit Trennlinien: Symbol links, Text, Pfeil rechts */
-.k-nav-blatt-gruppe .k-nav-gruppe { margin: 4px 12px 6px; }
+/* Gruppen als ruhige Listen mit Trennlinien, ohne Überschriften: Symbol links, Text, Pfeil rechts */
 .k-nav-blatt-liste { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
 .k-nav-blatt-liste > li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--border); }
 .k-nav-blatt .k-nav-blatt-liste .k-nav-punkt { border-radius: 0; padding: 10px 12px 10px 14px; }
-.k-nav-blatt .k-nav-punkt, .k-nav-blatt .k-nav-abmelden { min-height: 52px; }
+.k-nav-blatt .k-nav-punkt { min-height: 52px; }
 .k-nav-blatt .k-nav-punkt .k-ikon:first-child { color: var(--text-2); }
-.k-nav-blatt .k-nav-konto { border-top: 0; padding-top: 4px; }
-.k-nav-blatt .k-nav-abmelden { border: 1px solid var(--border); border-radius: var(--radius-lg); padding-left: 14px; }
+.k-nav-blatt .k-nav-konto { padding: 12px 0 0 12px; }
+.k-nav-blatt .k-nav-abmelden { width: 44px; height: 44px; }
 
 @keyframes k-nav-hoch { from { translate: 0 100%; } }
 @keyframes k-nav-runter { to { translate: 0 100%; } }
@@ -255,7 +260,7 @@
 }
 
 /* Tarif-Karte (Seitenleiste unten): Cloud-Backup mit Tarif-Chip, Nutzung und Balken. Darunter für Free und Plus
-   ein ruhiger Upgrade-Link mit kleinem X (14 Tage aus). Regeln: konto/js/upgrade-logik.js */
+   ein ruhiger Upgrade-Link, immer sichtbar (kein X). Regeln: konto/js/upgrade-logik.js */
 .k-tarif-karte { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-lg); transition: border-color var(--dauer-kurz) var(--kurve-raus); }
 .k-tarif-karte:hover { border-color: var(--border-strong); }
 .k-nav-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: var(--radius-lg); color: var(--text); text-decoration: none; }
@@ -279,11 +284,12 @@
 .k-tarif-link--dezent { color: var(--text-3); font-weight: 500; }
 .k-tarif-pfeil { width: 14px; height: 14px; }
 
-/* Blatt „Mehr“ (Handy): dieselbe Aussage knapp über dem Abmelden */
-.k-nav-blatt-tarif { margin: 4px 12px 0; padding: 12px 0 4px; border-top: 1px solid var(--border); }
+/* Blatt „Mehr“ (Handy): Tarif-Chip und Upgrade in einer Zeile über dem Abmelden */
+.k-nav-blatt-tarif { margin: 0 12px; }
 .k-nav-blatt-tarif[hidden] { display: none; }
+.k-tarif-zeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 .k-tarif-zeile-text { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.k-tarif-zeile .k-tarif-upgrade { margin: 4px 0 0; }
+.k-tarif-zeile .k-tarif-upgrade { margin: 0; }
 @media (pointer: coarse) {
   .k-tarif-link { min-height: 44px; }
   }

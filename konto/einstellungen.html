@@ -72,7 +72,7 @@
         <p class="k-hinweis" id="firma-nur-inhaber" hidden>Die Firmendaten kann nur der Inhaber ändern. Du siehst sie hier zum Nachlesen.</p>
         <form class="k-karte e-formular" id="form-firma" novalidate>
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name">Anschrift</h2><p class="e-unter">Steht auf jeder Rechnung.</p></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Anschrift</h2></div>
           <div class="e-felder">
             <div class="k-feld e-voll" data-feld="company.name">
               <label class="k-label" for="f-company-name">Name oder Firma</label>
@@ -119,7 +119,7 @@
           </div>
         </div>
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name">Bankverbindung</h2><p class="e-unter">Für Überweisungen und den QR-Code.</p></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Bankverbindung</h2></div>
           <div class="e-felder">
             <div class="k-feld e-voll" data-feld="company.iban">
               <label class="k-label" for="f-company-iban">IBAN</label>
@@ -162,7 +162,7 @@
           <div class="e-abschnitt-kopf"><h2 class="e-name">Rechtsform</h2></div>
           <div class="e-felder">
             <div class="k-feld e-voll" data-feld="company.legalForm">
-              <label class="k-label" for="f-company-legalForm">Rechtsform</label>
+              <label class="k-label k-nur-sr" for="f-company-legalForm">Rechtsform</label>
               <select class="k-eingabe" id="f-company-legalForm" data-setting="company.legalForm" aria-describedby="f-company-legalForm-fehler"></select>
               <p class="k-feld-hinweis ist-fehler" id="f-company-legalForm-fehler" aria-live="polite"></p>
             </div>
@@ -192,7 +192,7 @@
              als mitlaufende Spalte rechts daneben (farbrad.css), am Handy direkt unter dem Tabellenkopf. -->
         <div class="fr-raster">
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name">Logo</h2><p class="e-unter">Steht oben rechts auf jeder Rechnung.</p></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Logo</h2></div>
           <div class="e-felder">
             <div class="lf e-voll" id="logo-feld">
               <label for="logo-datei" class="k-nur-sr">Logodatei auswählen</label>
@@ -214,7 +214,7 @@
           </div>
         </div>
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name" id="farbe-titel">Farbe</h2><p class="e-unter">Für Titel, Tabellenkopf und Summe.</p></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name" id="farbe-titel">Farbe</h2></div>
           <div class="e-felder">
             <div class="e-voll fr-farbe">
               <div class="e-farben fr-farben" id="farben" role="group" aria-labelledby="farbe-titel"></div>
@@ -230,7 +230,7 @@
           </div>
         </div>
         <div class="e-abschnitt">
-          <div class="e-abschnitt-kopf"><h2 class="e-name" id="kopf-titel">Tabellenkopf</h2><p class="e-unter">Gefüllt in deiner Farbe oder hell mit farbiger Linie.</p></div>
+          <div class="e-abschnitt-kopf"><h2 class="e-name" id="kopf-titel">Tabellenkopf</h2></div>
           <div class="e-felder">
             <div class="fr-segment" role="radiogroup" aria-labelledby="kopf-titel">
               <label class="fr-segment-teil"><input type="radio" name="kopf" value="filled" data-kopf class="k-nur-sr">Gefüllt</label>
@@ -273,14 +273,12 @@
             <div class="r-schalter-zeile e-voll">
               <label class="r-schalter-text" for="f-zugferd">
                 <span class="r-schalter-titel">E-Rechnung im PDF</span>
-                <span class="k-klein">Für Firmenkunden Pflicht: ab 2027 bei über 800.000 € Umsatz, ab 2028 für alle</span>
               </label>
               <input class="r-schalter" id="f-zugferd" data-schalter="zugferd" type="checkbox" role="switch">
             </div>
             <div class="r-schalter-zeile e-voll">
               <label class="r-schalter-text" for="f-adressen">
                 <span class="r-schalter-titel">Adressvorschläge</span>
-                <span class="k-klein">Beim Tippen einer Anschrift</span>
               </label>
               <input class="r-schalter" id="f-adressen" data-schalter="addressLookup" type="checkbox" role="switch">
             </div>
@@ -292,7 +290,7 @@
       <section class="e-bereich" id="bereich-erinnerungen" role="tabpanel" aria-labelledby="tab-erinnerungen" data-schreibt hidden>
         <form class="k-karte e-formular" id="form-erinnerungen" novalidate>
           <div class="e-abschnitt">
-            <div class="e-abschnitt-kopf"><h2 class="e-name">Zahlungserinnerungen</h2><p class="e-unter">Freundlich und ohne Gebühren, wenn eine Rechnung überfällig ist.</p></div>
+            <div class="e-abschnitt-kopf"><h2 class="e-name">Zahlungserinnerungen</h2><p class="e-unter">Freundlich und ohne Gebühren.</p></div>
             <div class="e-felder">
               <div class="r-plan e-voll" id="er-plan" hidden>
                 <p>Automatische Erinnerungen gibt es mit Saldwell Plus.</p>
@@ -327,7 +325,7 @@
           </div>
 
           <div class="e-abschnitt">
-            <div class="e-abschnitt-kopf"><h2 class="e-name">Mahnungen</h2><p class="e-unter">Wenn nach den Erinnerungen nichts kommt. Mit Verzugszinsen.</p></div>
+            <div class="e-abschnitt-kopf"><h2 class="e-name">Mahnungen</h2><p class="e-unter">Mit Gebühren und Verzugszinsen.</p></div>
             <div class="e-felder">
               <div class="r-plan e-voll" id="me-plan" hidden>
                 <p>Mahnungen gibt es mit Saldwell Pro.</p>
@@ -388,11 +386,10 @@
       <section class="k-karte e-gruppe" id="persoenlich" aria-labelledby="persoenlich-titel">
         <div class="ek-kopf">
           <h2 class="e-name" id="persoenlich-titel">Persönliche Daten</h2>
-          <p class="e-unter">Deine Anmeldung und wie wir dich ansprechen.</p>
         </div>
         <div class="e-zeilen">
           <form class="e-zeile ek-zeile" id="form-name" novalidate>
-            <div><label class="e-name" for="konto-name">Name</label><span class="e-unter">Wie wir dich ansprechen</span></div>
+            <div><label class="e-name" for="konto-name">Name</label></div>
             <div class="e-aktion ek-name">
               <input class="k-eingabe" id="konto-name" type="text" autocomplete="name" maxlength="120" placeholder="Vor- und Nachname" aria-describedby="konto-name-fehler">
             </div>
@@ -419,7 +416,7 @@
             <div class="e-aktion"><a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/passwort-aendern.html" aria-label="Passwort ändern">Ändern</a></div>
           </div>
           <div class="e-zeile ek-zeile">
-            <div><span class="e-name" id="sprache-titel">Sprache</span><span class="e-unter">Für das Konto und E-Mails an dich</span></div>
+            <div><span class="e-name" id="sprache-titel">Sprache</span></div>
             <div class="e-aktion ek-sprache-aktion">
               <div class="ek-sprachen" id="konto-sprache" role="radiogroup" aria-labelledby="sprache-titel" aria-describedby="sprache-fehler">
                 <label class="ek-sprache" lang="de"><input type="radio" name="sprache" value="de"><img src="/konto/img/flagge-de.svg" alt="" width="20" height="14"><span>Deutsch</span></label>
@@ -430,7 +427,7 @@
             <p class="k-feld-hinweis ist-fehler ek-voll" id="sprache-fehler" aria-live="polite"></p>
           </div>
           <div class="e-zeile ek-zeile">
-            <div><span class="e-name">Darstellung</span><span class="e-unter">Hell oder dunkel</span></div>
+            <div><span class="e-name">Darstellung</span></div>
             <div class="e-aktion">
               <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein e-thema" data-thema-knopf>
                 <span class="e-thema-dunkel">Dunkles Design einschalten</span><span class="e-thema-hell">Helles Design einschalten</span>
@@ -442,16 +439,13 @@
 
       <details class="k-karte d-umzug" id="umzug-karte" data-schreibt hidden>
         <summary class="d-umzug-kopf">
-          <span>
-            <span class="u-titel" id="umzug-titel">Daten mitbringen</span>
-            <span class="k-klein d-umzug-unter">Sicherung der Gratis-App oder Kundenliste als CSV.</span>
-          </span>
+          <span class="u-titel" id="umzug-titel">Daten mitbringen</span>
           <span class="k-ikon-platz d-umzug-pfeil" data-ikon="chevron-down"></span>
         </summary>
         <div class="u-umzug">
           <div class="u-schritt">
             <h3 class="u-untertitel">Sicherung der Gratis-App</h3>
-            <p class="k-klein">Direkt aus der alten Saldwell-App in diesem Browser oder die Datei aus „Sicherung herunterladen“. Vorhandenes bleibt.</p>
+            <p class="k-klein">Vorhandenes bleibt.</p>
             <div class="u-knoepfe">
               <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="sicherung-holen">Aus der alten App holen</button>
               <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
@@ -462,8 +456,7 @@
             <div class="u-ergebnis" id="sicherung-ergebnis" aria-live="polite"></div>
           </div>
           <div class="u-schritt">
-            <h3 class="u-untertitel">Kunden als CSV</h3>
-            <p class="k-klein">Zum Beispiel aus sevdesk oder Lexware.</p>
+            <h3 class="u-untertitel">Kundenliste</h3>
             <label class="k-knopf k-knopf--zweit k-knopf--klein u-datei">
               <input type="file" id="csv-datei" accept=".csv,text/csv,text/plain" class="k-nur-sr">
               CSV wählen
@@ -475,54 +468,38 @@
 
       <section class="k-karte e-gruppe ef-karte" id="firmen" aria-labelledby="firmen-titel" hidden>
         <div class="ef-kopf">
-          <div>
-            <h2 class="e-name" id="firmen-titel">Deine Firmen</h2>
-            <p class="e-unter">Jede Firma hat eigene Rechnungen, Kunden und Einstellungen.</p>
-          </div>
+          <h2 class="e-name" id="firmen-titel">Deine Firmen</h2>
           <a class="k-knopf k-knopf--zweit k-knopf--klein ef-neu" id="firma-neu-link" href="/konto/firma-neu.html?zurueck=/konto/einstellungen.html%23firmen"><span class="k-ikon-platz" data-ikon="plus"></span>Neue Firma</a>
         </div>
         <ul class="ef-liste" id="firmen-liste" aria-labelledby="firmen-titel"></ul>
         <p class="k-feld-hinweis ist-fehler" id="firmen-fehler" aria-live="polite"></p>
       </section>
 
-      <section class="k-karte e-gruppe" id="abo" aria-labelledby="abo-titel" data-schreibt>
-        <div class="e-zeile e-zeile--allein">
-          <div>
-            <h2 class="e-name" id="abo-titel">Tarif und Abo</h2>
-            <p class="e-unter">Tarif wählen, Abo verwalten, Rechnungen laden.</p>
+      <section class="k-karte e-gruppe" aria-label="Daten und Konto">
+        <div class="e-zeilen">
+          <div class="e-zeile">
+            <div>
+              <h2 class="e-name" id="export-titel">Daten herunterladen</h2>
+              <p class="e-unter">Alles aus deinem Konto in einer Datei.</p>
+            </div>
+            <div class="e-aktion">
+              <a class="k-knopf k-knopf--zweit k-knopf--klein" id="export-knopf" href="/api/konto/datenexport" download>Herunterladen</a>
+              <span id="export-status" aria-live="polite"></span>
+            </div>
           </div>
-          <div class="e-aktion">
-            <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/abo.html" aria-label="Tarif und Abo öffnen">Öffnen</a>
+          <div class="e-zeile">
+            <div>
+              <h2 class="e-name" id="loeschen-titel">Konto löschen</h2>
+              <p class="e-unter" id="loeschen-unter">Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.</p>
+            </div>
+            <div class="e-aktion">
+              <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein e-loeschen" id="loeschen-knopf" disabled>Konto löschen …</button>
+            </div>
+            <div class="e-blockiert" id="plan-blockiert" hidden>
+              <p class="e-unter">Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
+              <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="alle-entfernen-knopf">Alle Personen entfernen …</button>
+            </div>
           </div>
-        </div>
-      </section>
-
-      <section class="k-karte e-gruppe" aria-labelledby="export-titel">
-        <div class="e-zeile e-zeile--allein">
-          <div>
-            <h2 class="e-name" id="export-titel">Daten herunterladen</h2>
-            <p class="e-unter">Alles aus deinem Konto in einer Datei. PDF und XML findest du im <a class="k-link" href="/konto/archiv.html">Archiv</a>.</p>
-          </div>
-          <div class="e-aktion">
-            <a class="k-knopf k-knopf--zweit k-knopf--klein" id="export-knopf" href="/api/konto/datenexport" download>Herunterladen</a>
-            <span id="export-status" aria-live="polite"></span>
-          </div>
-        </div>
-      </section>
-
-      <section class="k-karte e-gruppe e-gefahr" aria-labelledby="loeschen-titel">
-        <div class="e-zeile e-zeile--allein">
-          <div>
-            <h2 class="e-name" id="loeschen-titel">Konto löschen</h2>
-            <p class="e-unter" id="loeschen-unter">Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.</p>
-          </div>
-          <div class="e-aktion">
-            <button type="button" class="k-knopf k-knopf--gefahr k-knopf--klein" id="loeschen-knopf" disabled>Konto löschen …</button>
-          </div>
-        </div>
-        <div class="k-warnung e-blockiert" id="plan-blockiert" hidden>
-          <p>Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
-          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="alle-entfernen-knopf">Alle Personen entfernen …</button>
         </div>
       </section>
       </section>
