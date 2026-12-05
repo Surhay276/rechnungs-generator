@@ -64,6 +64,10 @@ Nur Namen und Bedeutung. Echte Werte stehen ausschließlich in hPanel, nie im Re
 | `SMTP_PASSWORD` | Passwort dieses Postfachs. Nur in hPanel eintragen, nie im Repository |
 | `MAIL_FROM` | Absender, Standard `Saldwell <kontakt@saldwell.com>`. Muss zum Postfach passen |
 | `SMTP_SECURE` | Optional: `1` oder `0` erzwingt den TLS-Modus, sonst ergibt er sich aus dem Port |
+| `STRIPE_SECRET_KEY` | Geheimer Stripe-Schlüssel, `sk_test_…` (Testmodus) bzw. `sk_live_…`. Ohne: kein Kauf möglich. Siehe „Bezahlung mit Stripe“ |
+| `STRIPE_WEBHOOK_SECRET` | Signatur-Secret `whsec_…` des Webhook-Endpunkts `/api/abo/webhook` |
+| `GRUENDER_MAX` | Optional: Zahl der Abos zum Gründerpreis, Standard `100` |
+| `TARIFE_DURCHSETZEN` | `1` = Sperren und Testphase an. Erst setzen, wenn Stripe fertig eingerichtet ist |
 
 Nach einer Änderung an den Variablen reicht ein **Restart**, ein neuer Build ist nicht nötig.
 
@@ -117,13 +121,32 @@ Ziel: Rechnungen gibt es nur noch mit Konto. Heute laufen Konten nur auf test.sa
    `APP_URL=https://app.saldwell.com npm run build:umzug` (oder `node scripts/build-umzug.mjs`) baut `dist-umzug/`. Den Inhalt im Website-Branch unter `app/` ablegen (alten Inhalt von `app/` vorher ersetzen) und veröffentlichen.
    Die Seite liest den localStorage von saldwell.com (dieselbe Herkunft wie die alte App). Liegen dort Rechnungen, Kunden oder Firmendaten, bietet sie „Sicherung herunterladen“ an: dieselbe JSON-Datei wie Einstellungen, Sicherung in der alten App (samt PDF-Originalen aus der IndexedDB; über 20 MB zwei Dateien, eine fürs Konto ohne Originale). Danach führt sie zur Registrierung, und im Konto liest Einstellungen, Daten mitbringen die Datei ein. Ohne Daten leitet sie direkt zur Registrierung weiter. Die Daten im Browser löscht sie nicht.
    Achtung: Free darf höchstens 100 Rechnungen importieren (`importRechnungen` in `server/daten/grenze.js`). Wer mehr hat, bekommt 402. Vor dem Umzug entscheiden, ob die Grenze für Umzügler höher sein soll.
-7. **Website-CTAs** auf saldwell.com (Website-Branch): alle Links „App öffnen“, „Kostenlos starten“ und Ähnliches auf `https://app.saldwell.com/konto/registrieren.html` bzw. `/konto/anmelden.html` umstellen, Texte von „ohne Anmeldung“ auf „kostenloses Konto“ ändern. Die Upgrade-Links des Servers zeigen auf `https://saldwell.de/preise/` (`UPGRADE_URL` in `server/plus/tarif.js` und `server/import/index.js`): prüfen, ob diese Seite existiert, sonst auf saldwell.com umstellen.
+7. **Website-CTAs** auf saldwell.com (Website-Branch): alle Links „App öffnen“, „Kostenlos starten“ und Ähnliches auf `https://app.saldwell.com/konto/registrieren.html` bzw. `/konto/anmelden.html` umstellen, Texte von „ohne Anmeldung“ auf „kostenloses Konto“ ändern. Die Upgrade-Links des Servers zeigen seit Phase H auf die Seite „Tarif und Abo“ im Konto (`/konto/abo.html?plan=…`, `UPGRADE_URL` in `server/plus/tarif.js`).
 8. **Prüfen**: `https://app.saldwell.com/` ohne Sitzung führt zur Anmeldung, `robots.txt` erlaubt Indexierung, Registrierung mit Bestätigungsmail, Umzug mit einer echten Sicherung aus saldwell.com/app/.
 
-### Tarife (Stand heute)
+### Tarife
 
-Es gibt noch keine Bezahlung und kein Abo (Stripe ist für Phase H vorgesehen, siehe `server/plus/tarif.js`). Der Tarif steht in der Spalte `companies.plan` (`free`, `plus`, `pro`, Standard `free`, Migration `002_konto_daten.sql`) und wird heute nur von Hand in der Datenbank gesetzt (z. B. phpMyAdmin in hPanel: `UPDATE companies SET plan = 'plus' WHERE id = …`). Es gibt keine Admin-Oberfläche und keine API dafür.
-Die Grenzen je Tarif (`server/daten/grenze.js`: abgeschlossene Rechnungen im Monat, Entwürfe, Kunden, Importe) gelten immer. Die Plus- und Pro-Funktionen (Erinnerungen, Angebote, Serien, Team, DATEV, Mahnungen) sind dagegen für alle offen, solange `TARIFE_DURCHSETZEN` nicht `1` ist.
+Seit Phase H gehört das Abo der Person (Inhaber) und gilt für alle ihre Firmen. `companies.plan` ist nur noch der wirksame Tarif, den `server/abo/plan.js` aus Abo (Stripe), Testphase (`users.trial_ends_at`, 30 Tage Plus) und festem Tarif (`users.plan_manual`) berechnet. **Nicht mehr `companies.plan` von Hand setzen**, das überschreibt die nächste Neuberechnung. Für Kulanz oder das eigene Konto: `UPDATE users SET plan_manual = 'pro' WHERE email = …`; der Job `testphase` (alle 15 Minuten) oder der nächste Webhook zieht `companies.plan` nach. Migration `012_abo_bestand.sql` hat vorher von Hand gesetzte Tarife einmalig in `plan_manual` übernommen.
+Die Grenzen je Tarif (`server/daten/grenze.js`) gelten immer. Plus- und Pro-Funktionen sind für alle offen und es startet keine Testphase, solange `TARIFE_DURCHSETZEN` nicht `1` ist. Kaufen geht, sobald `STRIPE_SECRET_KEY` gesetzt ist.
+
+## Bezahlung mit Stripe
+
+Abos (Plus, Pro; monatlich oder jährlich; Gründerpreis für die ersten `GRUENDER_MAX` Abos) laufen über Stripe. Saldwell spricht Stripe ohne SDK per `fetch` an (`server/abo/`), mit fester API-Version `2025-03-31.basil` (`STRIPE_API_VERSION` in `server/abo/konfig.js`). Schlüssel stehen nur in hPanel, nie im Repository, in Chats oder in Commits. Erst alles im **Testmodus** auf test.saldwell.com durchspielen, dann dasselbe im Live-Modus für app.saldwell.com.
+
+1. **Stripe-Konto** für Surhay.Design anlegen bzw. prüfen (Firmenangaben, Bankkonto, Steuernummer und USt-IdNr. hinterlegen). Oben rechts „Testmodus“ einschalten.
+2. **Produkte und Preise anlegen** (idempotent, ein zweiter Lauf schadet nicht):
+   `STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-einrichten.mjs --webhook https://test.saldwell.com`
+   Legt „Saldwell Plus“ und „Saldwell Pro“ mit den 8 Preisen aus `server/abo/preise.js` an (EUR, inkl. USt., `lookup_key` wie `saldwell_plus_monat_gruender`). Mit `--webhook` entsteht auch der Webhook-Endpunkt, das Secret wird **nur einmal** ausgegeben. `--pruefen` zeigt nur, was fehlt. Den Schlüssel nur für diesen Befehl in der Shell setzen, nicht in eine Datei schreiben, die ins Repository kommt.
+3. **Webhook** (falls nicht mit `--webhook` angelegt): Dashboard → Entwickler → Webhooks → Endpunkt hinzufügen. URL `https://<host>/api/abo/webhook`, API-Version `2025-03-31.basil`, Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`. Das Signatur-Secret `whsec_…` als `STRIPE_WEBHOOK_SECRET` eintragen.
+4. **Umgebungsvariablen in hPanel**: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, optional `GRUENDER_MAX`. `APP_ORIGIN` muss stimmen (Rücksprung aus Stripe und Links in Mails). Restart. Ab jetzt zeigt `/konto/abo.html` den Kauf an, unabhängig von `TARIFE_DURCHSETZEN`.
+5. **Zahlungsarten** im Dashboard unter Einstellungen → Zahlungen → Zahlungsmethoden einschalten: Karte, SEPA-Lastschrift, Apple Pay, Google Pay, PayPal, Klarna, Banküberweisung. Saldwell gibt keine Liste vor, Stripe Checkout zeigt die passenden an. Banküberweisung kann Stripe Checkout bei Abos nicht: Saldwell legt das **Jahresabo per Überweisung** deshalb selbst an (Rechnung mit Zahlungsziel 14 Tage, Kunde landet auf der Rechnungsseite von Stripe mit den Bankdaten). Unter Einstellungen → Billing → Abonnements einstellen, was mit unbezahlten Rechnungen passiert (Empfehlung: Abo nach 14 Tagen Verzug kündigen). Bis dahin gilt das Abo als aktiv.
+6. **Stripe-eigene Rechnungs-Mails ausschalten** (Einstellungen → Billing → Abonnements und E-Mails, Einstellungen → Kunden-E-Mails: „E-Mails zu erfolgreichen Zahlungen“ und „Rechnungen per E-Mail senden“ aus). Saldwell verschickt eigene E-Rechnungen (XRechnung und ZUGFeRD). Die Mails zu fehlgeschlagenen Zahlungen darf Stripe zusätzlich schicken, Saldwell schickt beim ersten Fehlversuch selbst eine. Für Überweisungen muss die Rechnungsseite von Stripe erreichbar bleiben (gehostete Rechnungsseite an).
+7. **Kundenportal** (Einstellungen → Billing → Kundenportal): Zahlungsart ändern an, Rechnungsverlauf aus (Saldwell zeigt die eigenen Rechnungen), Kündigung an mit „Am Ende des Abrechnungszeitraums kündigen“, Tarifwechsel an mit allen 8 Preisen der beiden Produkte (Anteilsberechnung nach Wunsch), Link zu AGB und Datenschutz eintragen. Speichern, sonst lehnt Stripe Portal-Sitzungen ab.
+8. **Durchspielen im Testmodus** auf test.saldwell.com: Kauf mit Testkarte, SEPA, Apple Pay, Google Pay, PayPal, Klarna (Testdaten von Stripe), Jahresabo per Überweisung (Zahlungseingang im Dashboard simulieren), Kundenportal (Zahlungsart, Wechsel, Kündigung), Kündigungsknopf `/konto/kuendigen.html`, Widerrufsknopf `/konto/widerrufen.html`, Erstattung im Dashboard (Saldwell schreibt die Stornorechnung), Ablauf des Abos (Lesemodus). Unter Entwickler → Webhooks muss jede Zustellung mit 200 beantwortet sein.
+9. **Erst danach** `TARIFE_DURCHSETZEN=1` setzen (Sperren und 30 Tage Testphase für alle Inhaber) und Restart.
+10. **Live gehen**: dieselben Schritte im Live-Modus mit `sk_live_…` für app.saldwell.com, eigener Webhook-Endpunkt mit eigenem Secret.
+
+Konto löschen beendet ein laufendes Abo sofort bei Stripe. Widerrufe innerhalb von 14 Tagen beendet Saldwell sofort, die **Erstattung** löst kontakt@saldwell.com von Hand im Dashboard aus (die Kopie jeder Kündigung und jedes Widerrufs geht an kontakt@saldwell.com).
 
 ## Rückweg (Rollback)
 

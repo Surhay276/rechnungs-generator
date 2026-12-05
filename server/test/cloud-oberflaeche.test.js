@@ -99,7 +99,7 @@ test('cloud.html: Inhalt (Kopf, Nutzung mit Balken, Liste, So funktioniert es), 
   assert.doesNotMatch(HTML, /id="bereiche" hidden/);
   // Upgrade-Hinweis ist anfangs aus und zeigt auf die Preise
   assert.match(HTML, /<p class="c-upgrade" id="nutzung-upgrade" hidden>/);
-  assert.match(HTML, /href="https:\/\/saldwell\.de\/preise\/"/);
+  assert.match(HTML, /href="\/konto\/abo\.html"/);
   // Symbole nur aus ikonen.js
   for (const m of HTML.matchAll(/data-ikon="([^"]+)"/g)) assert.ok(IKONEN[m[1]], `Symbol ${m[1]} fehlt in ikonen.js`);
   for (const m of JS.matchAll(/\bikon\('([^']+)'\)/g)) assert.ok(IKONEN[m[1]], `Symbol ${m[1]} fehlt in ikonen.js`);
@@ -144,7 +144,7 @@ test('nutzungKarte: voll mit ruhigem Hinweis auf die Preise, Steuerberatung ohne
   assert.equal(n.prozent, 100);
   assert.equal(n.zeile, 'Diesen Monat voll. Gesicherte Rechnungen bleiben erhalten. Ab 01.01.2027 geht es weiter.');
   assert.equal(n.gesamt, 'Insgesamt 1 Rechnung gesichert');
-  assert.deepEqual(n.hinweis, { text: 'Mit Plus sicherst du bis zu 200 Rechnungen im Monat.', link: 'Preise ansehen', href: 'https://saldwell.de/preise/' });
+  assert.deepEqual(n.hinweis, { text: 'Mit Plus sicherst du bis zu 200 Rechnungen im Monat.', link: 'Preise ansehen', href: '/konto/abo.html?plan=plus' });
   assert.equal(L.nutzungKarte(D({ plan: 'free', erstellt: 3, grenze: 3 }), { nurLesen: true }).hinweis, null);
 });
 

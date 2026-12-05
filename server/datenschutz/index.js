@@ -12,6 +12,7 @@ import { cookieName } from '../auth/index.js';
 import { erstelleDrossel } from '../auth/drossel.js';
 import { sammleDaten, loeschPlan, kontoLoeschen, firmaPlan, firmaLoeschen, firmaStilllegen } from './daten.js';
 import { entferneAktiveFirma } from '../auth/sitzungen.js';
+import { aboBeenden as aboBeendenStandard } from '../abo/index.js';
 import { sha256 } from '../lib/ids.js';
 import { randomInt } from 'node:crypto';
 import { kontoLoeschenCodeMail } from '../mail/vorlagen.js';
@@ -64,11 +65,15 @@ export const exportDateiname = (jetzt = new Date()) => `saldwell-meine-daten-${j
 
 /**
  * @param {import('fastify').FastifyInstance} app
- * @param {{ pool: import('mysql2/promise').Pool, production?: boolean, drossel?: object, uhr?: () => Date }} opts
+ * @param {{ pool: import('mysql2/promise').Pool, production?: boolean, drossel?: object, uhr?: () => Date,
+ *           aboBeenden?: (pool, userId) => Promise<unknown> }} opts
+ *   aboBeenden: beendet beim Löschen ein laufendes Stripe-Abo sofort (Standard: server/abo/index.js, ohne
+ *   STRIPE_SECRET_KEY ein No-op)
  */
 export async function datenschutzPlugin(app, opts = {}) {
   const { pool, production = false, mailer = null } = opts;
   const uhr = opts.uhr ?? (() => new Date());
+  const aboBeenden = opts.aboBeenden ?? ((p, userId) => aboBeendenStandard(p, userId));
   const COOKIE = cookieName(production);
   const konfig = { ...DROSSEL_STANDARD, ...(opts.drossel || {}) };
   const drosseln = Object.fromEntries(Object.entries(konfig).map(([k, v]) => [k, erstelleDrossel(v)]));
@@ -175,6 +180,9 @@ export async function datenschutzPlugin(app, opts = {}) {
         throw anfragefehler(400, 'invalid_code', 'Der Code stimmt nicht oder ist abgelaufen.');
       }
       pruefeLoeschPlan(await loeschPlan(conn, userId, { sperren: true }), request.body.archivExportiert);
+      // Laufendes Abo bei Stripe sofort beenden, erst nach allen Prüfungen und vor dem Löschen. Schlägt Stripe fehl,
+      // bleibt das Konto (Rollback), damit nicht ein gelöschtes Konto weiter bezahlt.
+      await aboBeenden(pool, userId);
       ergebnis = await kontoLoeschen(conn, userId, { jetzt: uhr() });
       await conn.commit();
     } catch (err) {

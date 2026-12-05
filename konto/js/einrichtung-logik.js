@@ -4,7 +4,7 @@
 import { STORE_KEY, istLeererEntwurf } from './sync-logik.js';
 import { leseStore, leseGemerkt } from './cloud-upload.js';
 import { angezeigteSteuerkennung, wendeSteuerkennungAn, mindestangabenVollstaendig, teileSteuerkennung as teileSteuerkennungIntern } from '../../shared/firma-minimum.js';
-import { TARIFE, NAECHSTER } from './tarife.js';
+import { TARIFE, NAECHSTER, aboUrl, sichereUpgradeUrl } from './tarife.js';
 
 // Steuernummer oder USt-IdNr. in einem Feld: gleiche Regeln wie im Gast-Onboarding der App
 export { teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
@@ -280,8 +280,6 @@ export function uebernahmeText({ rechnungen = 0, kunden = 0, einstellungen = fal
   return 'Nichts Neues zu übernehmen';
 }
 
-const PREISE_URL = 'https://saldwell.de/preise/';
-
 /**
  * Ruhiger Hinweis, wenn etwas im Browser geblieben ist (Grenze erreicht oder Verbindung weg).
  * @returns {{ text: string, link: { href: string, text: string }|null }|null}
@@ -304,7 +302,7 @@ export function uebernahmeHinweis({ imBrowser = { rechnungen: 0, kunden: 0 }, gr
     const n = TARIFE[naechster];
     return {
       text: `${anfang} Mit ${n.name} speicherst du bis zu ${n.grenze} Rechnungen im Monat in der Cloud.`,
-      link: { href: grenze.upgradeUrl ?? PREISE_URL, text: `${n.name} ansehen` },
+      link: { href: sichereUpgradeUrl(grenze.upgradeUrl, aboUrl(naechster)), text: `${n.name} ansehen` },
     };
   }
   if (grenze?.code === 'draft_limit' && r) {

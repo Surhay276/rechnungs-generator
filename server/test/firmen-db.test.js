@@ -407,12 +407,14 @@ dbTest('POST /api/firmen: ungültiger Name 400, Tarif wird geprüft ab der zweit
     const r = await a.anfrage('POST', '/api/firmen', { name: 'Zweite' });
     assert.equal(r.statusCode, 402);
     assert.equal(r.json().code, 'plan_required');
-    // Ohne eigene Firma (z. B. nur Mitglied) ist die erste eigene Firma frei
+    // Ohne eigene Firma (z. B. nur Mitglied) ist die erste eigene Firma frei und startet die Testphase (Phase H)
     const m = await neuePerson({ ohneFirma: true });
     await aufnehmen(a.companyId, m.userId, 'member');
     const r2 = await m.anfrage('POST', '/api/firmen', { name: 'Meine erste' });
     assert.equal(r2.statusCode, 201, r2.body);
-    assert.equal(r2.json().firma.plan, 'free');
+    assert.equal(r2.json().firma.plan, 'plus');
+    const [[u]] = await pool.query('SELECT trial_ends_at FROM users WHERE id = ?', [m.userId]);
+    assert.ok(u.trial_ends_at instanceof Date);
   } finally {
     if (vorher === undefined) delete process.env.TARIFE_DURCHSETZEN; else process.env.TARIFE_DURCHSETZEN = vorher;
   }

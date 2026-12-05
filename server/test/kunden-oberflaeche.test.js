@@ -283,11 +283,12 @@ test('saeubere und kundeZuBody: neu ohne Version, bestehend mit Version, unbekan
 });
 
 test('Grenze und Fehlertexte: ruhig, Link auf die Preise, nichts geht verloren', () => {
-  const g = grenzeHinweis({ status: 402, daten: { grenze: 200, upgradeUrl: 'https://saldwell.de/preise/' } });
+  const g = grenzeHinweis({ status: 402, daten: { grenze: 200, upgradeUrl: '/konto/abo.html?plan=plus' } });
   assert.match(g.text, /200 Kunden/);
   assert.match(g.text, /bleiben/);
-  assert.equal(g.url, 'https://saldwell.de/preise/');
-  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: 'javascript:alert(1)' } }).url, 'https://saldwell.de/preise/');
+  assert.equal(g.url, '/konto/abo.html?plan=plus');
+  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: 'javascript:alert(1)' } }).url, '/konto/abo.html');
+  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: '//evil.example/x' } }).url, '/konto/abo.html');
   assert.equal(grenzeHinweis({ status: 400 }), null);
   assert.match(fehlerText({ status: 0 }), /Verbindung/);
   assert.match(fehlerText({ status: 409 }), /geändert/);

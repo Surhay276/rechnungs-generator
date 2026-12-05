@@ -4,10 +4,14 @@
 //                                       dünner Balken, darunter (nur Free und Plus) ein Link, immer sichtbar (kein Wegklicken)
 //   tarifZeileElement(stand, kontext)  dieselbe Aussage knapp für das Blatt „Mehr“ auf dem Handy
 //   sperrenSchmuecken(wurzel)          Kästen gesperrter Funktionen (.r-plan) bekommen Schloss, Tarif-Chip und Knopf
-//   hinweiseAbgleichen()               blendet den Upgrade-Link aus, solange eine Sperre sichtbar ist (ein Hinweis pro Bildschirm)
+//   hinweiseAbgleichen()               blendet den Upgrade-Link aus, solange eine Sperre oder der Hinweis zur Testphase
+//                                       (abo-banner.js) sichtbar ist (ein Hinweis pro Bildschirm); eine sichtbare Sperre hat
+//                                       Vorrang vor dem Hinweis zur Testphase. Alte Links auf die Preisseite der Website führen
+//                                       auf die Abo-Seite im Konto (/konto/abo.html?plan=…, gleicher Tab).
 // Ausgabe ins DOM nur über createElement und textContent (strenge CSP).
 import { ikon } from './ikonen.js';
 import { tarifKarte, upgradeZeigen, sperreTexte } from './upgrade-logik.js';
+import { istPreisLink, aboLink, SEITE as ABO_SEITE } from './abo-logik.js';
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -30,10 +34,14 @@ function sperreSichtbar() {
 /** Upgrade-Link (ohne X, immer sichtbar); data-upgrade markiert, was hinweiseAbgleichen() abgleicht. */
 function upgradeZeile(karte, klasse) {
   const { upgrade } = karte;
+  // Ziel im Konto (Abo-Seite): gleicher Tab, mit dem vorgewählten Tarif
+  const intern = upgrade.href.startsWith('/') || istPreisLink(upgrade.href);
+  const href = intern ? aboLink(upgrade.text) : upgrade.href;
+  const extern = intern ? {} : { target: '_blank', rel: 'noopener' };
   const link = el('a', {
     klasse: `${klasse}-link${upgrade.ton === 'dezent' ? ` ${klasse}-link--dezent` : ''}`,
-    href: upgrade.href, target: '_blank', rel: 'noopener',
-  }, [el('span', { text: upgrade.text }), ikon('arrow-up-right', `k-ikon ${klasse}-pfeil`)]);
+    href, ...extern,
+  }, [el('span', { text: upgrade.text }), ikon(intern ? 'arrow-right' : 'arrow-up-right', `k-ikon ${klasse}-pfeil`)]);
   return el('div', { klasse: `${klasse}-upgrade`, 'data-upgrade': true, hidden: true }, [link]);
 }
 
@@ -79,11 +87,27 @@ export function karteGezeigt(stand, kontext = {}) {
   hinweiseAbgleichen();
 }
 
-/** Upgrade-Links zeigen oder verstecken: ruhige Seite, Wegklicken, sichtbare Sperre. */
+/** Links auf die alte Preisseite (saldwell.de/preise) zeigen auf die Abo-Seite im Konto, im gleichen Tab. */
+export function preisLinksUmbiegen(wurzel = document) {
+  for (const a of wurzel.querySelectorAll('a[href*="saldwell.de/preise"]')) {
+    if (!istPreisLink(a.getAttribute('href'))) continue;
+    a.setAttribute('href', aboLink(a.textContent, a.closest('.r-plan')?.textContent));
+    a.removeAttribute('target');
+    a.removeAttribute('rel');
+  }
+}
+
+/** Upgrade-Links zeigen oder verstecken: ruhige Seite, sichtbare Sperre, Hinweis zur Testphase. */
 export function hinweiseAbgleichen() {
+  preisLinksUmbiegen();
+  const sperre = sperreSichtbar();
+  // Hinweis zur Testphase (abo-banner.js): nur, solange keine Sperre zu sehen ist
+  const banner = document.querySelector('[data-test-banner]');
+  const bannerZeigen = Boolean(banner) && !sperre;
+  if (banner && banner.hidden === bannerZeigen) banner.hidden = !bannerZeigen;
   const zeigen = upgradeZeigen({
-    karte: letzteKarte, pfad: location.pathname, sperreSichtbar: sperreSichtbar(),
-  });
+    karte: letzteKarte, pfad: location.pathname, sperreSichtbar: sperre || bannerZeigen,
+  }) && location.pathname !== ABO_SEITE; // auf der Abo-Seite selbst wäre der Link doppelt
   // Nur bei Änderung setzen: sonst meldet der MutationObserver jedes Mal neu
   for (const z of document.querySelectorAll('[data-upgrade]')) if (z.hidden === zeigen) z.hidden = !zeigen;
 }
@@ -125,5 +149,5 @@ export function starteUpgradeHinweise() {
     if (geplant) return;
     geplant = true;
     requestAnimationFrame(() => { geplant = false; hinweiseAbgleichen(); });
-  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'open', 'href'] });
 }

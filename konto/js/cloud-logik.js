@@ -2,7 +2,7 @@
 // Zahlen der Nutzung aus GET /api/dashboard (backup, naechsterReset), Texte über backupTexte()
 // aus dashboard-logik.js (eine Quelle mit der Übersicht). Liste aus GET /api/rechnungen.
 import { backupTexte, datumText } from './dashboard-logik.js';
-import { TARIFE, NAECHSTER } from './tarife.js';
+import { TARIFE, NAECHSTER, ABO_URL, aboUrl } from './tarife.js';
 
 export const PFADE = Object.freeze({
   ich: '/api/konto/ich',
@@ -12,7 +12,7 @@ export const PFADE = Object.freeze({
   editor: (clientId) => `/?rechnung=${encodeURIComponent(String(clientId ?? ''))}`,
 });
 
-export const PREISE_URL = 'https://saldwell.de/preise/';
+export const PREISE_URL = ABO_URL;
 /** Ab diesem Anteil (in Prozent) erscheint ein Hinweis auf den nächsten Tarif. Vorher nie. */
 export const UPGRADE_AB_PROZENT = 80;
 /** So viele Zeilen zeigt die Liste auf einmal, „Weitere anzeigen“ holt die nächsten. */
@@ -43,7 +43,7 @@ export function nutzungKarte(d, { nurLesen = false } = {}) {
     hinweis = {
       text: `Mit ${naechster.name} sicherst du bis zu ${zahl(naechster.grenze)} Rechnungen im Monat.`,
       link: 'Preise ansehen',
-      href: PREISE_URL,
+      href: aboUrl(NAECHSTER[plan]),
     };
   }
   return {

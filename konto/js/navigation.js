@@ -20,6 +20,8 @@ import { ikon } from './ikonen.js';
 // Ruhige Tarif-Karte mit Upgrade-Link (nur Free und Plus) und einheitliche Sperr-Kästen: upgrade-ui.js
 import { tarifKarteElement, tarifZeileElement, karteGezeigt, starteUpgradeHinweise } from './upgrade-ui.js';
 import { raeumeLokalAuf } from './anmelde-weg.js';
+// Ruhiger Hinweis ab 7 Tagen vor dem Ende der Testphase (Regeln in abo-logik.js)
+import { starteTestBanner } from './abo-banner.js';
 
 const BREIT = '(min-width: 900px)';
 const STB = 'accountant';
@@ -35,6 +37,7 @@ const SYMBOL = {
   export: 'download',
   backup: 'cloud',
   team: 'user-plus',
+  abo: 'credit-card',
   einstellungen: 'settings',
 };
 
@@ -55,6 +58,8 @@ const ABLAGE = [
 const BACKUP = { id: 'backup', text: 'Cloud-Backup', href: '/konto/cloud.html', stb: true };
 const KONTO = [
   { id: 'team', text: 'Team', href: '/konto/team.html', stb: false },
+  // Tarif, Abo und eigene Rechnungen (Phase H); Mitarbeiter sehen dort den Tarif des Inhabers
+  { id: 'abo', text: 'Tarif und Abo', href: '/konto/abo.html', stb: false },
   // Ein Ort für alles, was man selten braucht: Darstellung, Daten mitbringen, Daten herunterladen, Konto löschen
   { id: 'einstellungen', text: 'Einstellungen', href: '/konto/einstellungen.html', stb: true },
 ];
@@ -509,6 +514,9 @@ export function baueNavigation() {
     ladeMitCache('/api/nutzung', { beiFrisch: (n) => { if (n) zeigeBackupMini(n); } })
       .then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
   }
+  // Erst nach der Rolle (firmenwahl.js): die Steuerberatung sieht keinen Hinweis
+  if (document.documentElement.dataset.rolle) starteTestBanner();
+  else document.addEventListener('konto:firma', () => starteTestBanner(), { once: true });
   return teile;
 }
 

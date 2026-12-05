@@ -20,6 +20,7 @@ import {
   SITZUNG_DAUER_MS,
 } from './sitzungen.js';
 import { bestaetigungsMail, resetMail, bereitsRegistriertMail } from '../mail/vorlagen.js';
+import { testphaseStarten } from '../abo/plan.js';
 
 export const BESTAETIGUNG_DAUER_MS = 48 * 60 * 60 * 1000;
 export const RESET_DAUER_MS = 60 * 60 * 1000;
@@ -168,6 +169,8 @@ export async function kontoPlugin(app, opts = {}) {
     if (!SCHREIBEND.has(request.method) || !request.url.startsWith('/api/')) return;
     // Ausnahme: Zeitplan-Anstoß von außen (Cron), ohne Cookie, nur mit geheimem Token (server/app.js)
     if (request.method === 'POST' && request.url.split('?')[0] === '/api/intern/zeitplan') return;
+    // Ausnahme: Stripe-Webhook (ohne Cookie, geprüft über die Signatur im Kopf Stripe-Signature, server/abo/)
+    if (request.method === 'POST' && request.url.split('?')[0] === '/api/abo/webhook') return;
     let herkunft = request.headers.origin;
     if (!herkunft || herkunft === 'null') {
       const referer = request.headers.referer;
@@ -312,6 +315,8 @@ export async function kontoPlugin(app, opts = {}) {
         [companyId, userId, [...firma].slice(0, 200).join('')]);
       await conn.query("INSERT INTO company_members (company_id, user_id, role) VALUES (?, ?, 'owner')",
         [companyId, userId]);
+      // 30 Tage Plus zum Testen (nur mit TARIFE_DURCHSETZEN=1), setzt companies.plan (server/abo/plan.js)
+      await testphaseStarten(conn, userId, new Date());
       const token = await neuerEmailToken(conn, userId, 'verify', BESTAETIGUNG_DAUER_MS);
       await protokoll(conn, { action: 'konto.registriert', userId, companyId, details: { locale, ...zustimmung } });
       return { token };

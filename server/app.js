@@ -23,6 +23,7 @@ import { mahnungPlugin } from './mahnung/index.js';
 import { einrichtungPlugin } from './einrichtung/index.js';
 import { datenschutzPlugin } from './datenschutz/index.js';
 import { dashboardPlugin } from './dashboard/index.js';
+import { aboPlugin } from './abo/index.js';
 import { timingSafeEqual } from 'node:crypto';
 import { kompressionHook } from './kompression.js';
 
@@ -192,6 +193,8 @@ export async function buildApp(opts = {}) {
       await app.register(datenschutzPlugin, { pool, production, mailer });
       // Dashboard: nur lesend, für alle Tarife
       await app.register(dashboardPlugin, { pool });
+      // Abo und Zahlung (Phase H): Stripe Checkout, Kundenportal, Webhook, Kündigungs- und Widerrufsknopf
+      await app.register(aboPlugin, { pool, mailer, appOrigin: opts.appOrigin ?? null });
     }
   }
 

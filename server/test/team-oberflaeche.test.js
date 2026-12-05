@@ -91,7 +91,7 @@ test('team.html: Dialoge nativ, Rollen als Auswahlkarten mit einem Satz, Meldung
   for (const id of ['dlg-einladen', 'dlg-rolle', 'dlg-frage']) assert.match(H, new RegExp(`<dialog\\b[^>]*id="${id}"`));
   assert.match(H, /id="meldung" role="status" aria-live="polite"/);
   assert.match(H, /type="email"[^>]*required/);
-  assert.match(H, /href="https:\/\/saldwell\.de\/preise\/" target="_blank" rel="noopener">Pro ansehen/);
+  assert.match(H, /href="\/konto\/abo\.html\?plan=pro" target="_blank" rel="noopener">Pro ansehen/);
   // Vereinfacht: Rollen im Dialog als Karten mit kurzem Satz statt i-Knöpfen; Text gleich wie in der Logik
   assert.doesNotMatch(H, /data-tip=/);
   for (const r of ['member', 'accountant']) {
@@ -296,7 +296,9 @@ test('Fehler: 401, 402 plan_required, 409 limit_reached, Codes und Netz', () => 
   assert.match(L.firmaFehlerText({ status: 409, code: 'limit_reached' }), /eigene Firmen/);
   assert.equal(L.upgradeUrl({ upgradeUrl: 'https://saldwell.de/preise?pro' }), 'https://saldwell.de/preise?pro');
   assert.equal(L.upgradeUrl({ upgradeUrl: 'javascript:alert(1)' }), L.UPGRADE_URL_STANDARD);
-  assert.equal(L.upgradeUrl(null), 'https://saldwell.de/preise/');
+  assert.equal(L.upgradeUrl(null), '/konto/abo.html');
+  assert.equal(L.upgradeUrl({ upgradeUrl: '/konto/abo.html?plan=pro' }), '/konto/abo.html?plan=pro');
+  assert.equal(L.upgradeUrl({ upgradeUrl: '//evil.example/konto/abo.html' }), '/konto/abo.html');
 });
 
 test('Einladung: Token, Mapping, Satz und Ansicht je Anmeldestand', () => {

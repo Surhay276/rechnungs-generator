@@ -209,7 +209,7 @@ test('Cloud-Brücke: Grenzen je Tarif, Entwürfe und Drosselung', () => {
   assert.match(js, /pausiert\(\)/);
   assert.doesNotMatch(js, /err\.status === 0 \|\| err\.status >= 500\) return false/, 'Netzfehler ohne 429-Behandlung');
   // Grenzen kommen aus tarife.js (Free 3, Plus 200, Pro 800); kein "unbegrenzt" mehr
-  assert.match(js, /import \{ TARIFE, NAECHSTER \} from '\.\/tarife\.js'/);
+  assert.match(js, /import \{ TARIFE, NAECHSTER(, [A-Za-z_, ]+)? \} from '\.\/tarife\.js'/);
   assert.match(js, /kontakt@saldwell\.com/);
   assert.doesNotMatch(js, /unbegrenzt/);
 });
@@ -230,7 +230,7 @@ test('Tarife: eine Quelle (tarife.js) mit Grenzen wie auf dem Server', async () 
   // Die drei Module holen die Tarife aus tarife.js und haben keine eigenen Grenzen mehr
   for (const datei of ['dashboard-logik.js', 'einrichtung-logik.js', 'cloud-bruecke.js']) {
     const text = lies(join(KONTO, 'js', datei));
-    assert.match(text, /import \{ TARIFE, NAECHSTER \} from '\.\/tarife\.js'/, `${datei}: Import aus tarife.js fehlt`);
+    assert.match(text, /import \{ TARIFE, NAECHSTER(, [A-Za-z_, ]+)? \} from '\.\/tarife\.js'/, `${datei}: Import aus tarife.js fehlt`);
     assert.doesNotMatch(text, /grenze: \d+/, `${datei}: eigene Tarifgrenze`);
     assert.doesNotMatch(text, /name: '(Free|Plus|Pro)'/, `${datei}: eigener Tarifname`);
   }

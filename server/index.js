@@ -11,6 +11,7 @@ import { erstelleZeitplan } from './plus/zeitplan.js';
 import { erinnerungenLauf } from './zahlung/index.js';
 import { serienLauf } from './serien/index.js';
 import { mahnungenLauf } from './mahnung/index.js';
+import { testphaseLauf } from './abo/testphase.js';
 
 async function main() {
   ladeEnvDatei();
@@ -47,6 +48,7 @@ async function main() {
         { name: 'serien', lauf: (pool, ctx) => serienLauf(pool, { ...ctx, versenden }) },
         { name: 'erinnerungen', lauf: (pool, ctx) => erinnerungenLauf(pool, { ...ctx, mailer }) },
         { name: 'mahnungen', lauf: (pool, ctx) => mahnungenLauf(pool, { ...ctx, mailer }) },
+        { name: 'testphase', lauf: (pool, ctx) => testphaseLauf(pool, { ...ctx, mailer, appOrigin: config.appOrigin }) },
       ],
     });
   }

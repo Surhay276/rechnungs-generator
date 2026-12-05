@@ -1,11 +1,17 @@
 // Welche Plus- und Pro-Funktion darf welcher Tarif (Phase F und G)? Laut Preistabelle:
 //   Versand per E-Mail und Zahlstatus: Free begrenzt, Plus und Pro unbegrenzt.
 //   Zahlungserinnerungen, Angebote, wiederkehrende Rechnungen: nur Plus und Pro.
-// Solange es noch kein Abo gibt (Stripe kommt in Phase H), sind alle Funktionen für alle
-// Konten offen, wie beim Archiv. Mit TARIFE_DURCHSETZEN=1 gilt die Tabelle unten.
+// Ohne TARIFE_DURCHSETZEN=1 sind alle Funktionen für alle Konten offen, wie beim Archiv.
+// Mit dem Schalter gilt die Tabelle unten (und die Testphase startet, server/abo/plan.js).
 import { anfragefehler } from '../lib/fehler.js';
 
-export const UPGRADE_URL = 'https://saldwell.de/preise/';
+/** Seite „Tarif und Abo“ im Konto (relativ; Mails setzen APP_ORIGIN davor). */
+export const UPGRADE_URL = '/konto/abo.html';
+
+/** Upgrade-Link mit vorgewähltem Tarif, z. B. /konto/abo.html?plan=pro. Ohne gültigen Tarif ohne Zusatz. */
+export function upgradeUrlFuer(plan) {
+  return plan === 'plus' || plan === 'pro' ? `${UPGRADE_URL}?plan=${plan}` : UPGRADE_URL;
+}
 
 /** Funktionen und ab welchem Tarif sie gelten. */
 export const FUNKTIONEN = Object.freeze({
@@ -35,7 +41,7 @@ export const FREE_VERSAND_MONAT = 3;
 const RANG = Object.freeze({ free: 0, plus: 1, pro: 2 });
 const NAME = Object.freeze({ free: 'Free', plus: 'Plus', pro: 'Pro' });
 
-/** true, wenn die Tarife geprüft werden (erst mit dem Abo in Phase H). */
+/** true, wenn die Tarife geprüft werden und die Testphase startet (Phase H). */
 export const tarifeAktiv = (env = process.env) => env.TARIFE_DURCHSETZEN === '1';
 
 /** Darf der Tarif die Funktion nutzen? Unbekannter Tarif zählt als Free. */
@@ -51,7 +57,7 @@ export function pruefeFunktion(plan, funktion, env = process.env) {
   if (erlaubt(plan, funktion, env)) return;
   const noetig = FUNKTIONEN[funktion];
   throw anfragefehler(402, 'plan_required', `Das geht mit Saldwell ${NAME[noetig]}.`,
-    { plan: plan ?? 'free', noetig, funktion, upgradeUrl: UPGRADE_URL });
+    { plan: plan ?? 'free', noetig, funktion, upgradeUrl: upgradeUrlFuer(noetig) });
 }
 
 /** Für die Oberfläche: welche Funktionen hat dieses Konto? */

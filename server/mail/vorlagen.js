@@ -100,7 +100,7 @@ const GRUSS = {
 };
 
 // Einfaches HTML mit Inline-Styles (viele Mailprogramme ignorieren <style>).
-function baueHtml(sprache, t, link) {
+export function baueHtml(sprache, t, link) {
   const l = link === null ? '' : escapeHtml(link);
   const absatz = (s) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#1f2933">${escapeHtml(s)}</p>`;
   const gruss = GRUSS[sprache].map(escapeHtml).join('<br>');
@@ -125,7 +125,7 @@ function baueHtml(sprache, t, link) {
   ].join('\n');
 }
 
-function baueText(sprache, t, link) {
+export function baueText(sprache, t, link) {
   return [...t.vor, ...(link === null ? [] : [link]), ...t.nach, GRUSS[sprache].join('\n'), `${FUSSZEILE}`].join('\n\n') + '\n';
 }
 

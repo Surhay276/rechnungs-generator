@@ -325,7 +325,7 @@ dbTest('Free-Grenze mit TARIFE_DURCHSETZEN=1: höchstens 3 im Monat, dann 402 pl
   await assert.rejects(versendeRechnung(pool, mailer, opts), (err) => {
     assert.equal(err.statusCode, 402);
     assert.equal(err.code, 'plan_limit');
-    assert.equal(err.extra.upgradeUrl, 'https://saldwell.de/preise/');
+    assert.equal(err.extra.upgradeUrl, '/konto/abo.html?plan=plus');
     assert.equal(err.extra.grenze, 3);
     return true;
   });

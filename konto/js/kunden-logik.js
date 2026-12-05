@@ -20,7 +20,7 @@ export const ROUTEN = Object.freeze({
   importieren: '/konto/kunden-import.html',
 });
 
-export const PREISE_URL = 'https://saldwell.de/preise/';
+export const PREISE_URL = '/konto/abo.html';
 // Wie CLIENT_ID_MUSTER in server/daten/spalten.js
 export const ID_MUSTER = /^[A-Za-z0-9_-]{1,64}$/;
 // Längen wie im Server (kundenSpalten) und im Editor
@@ -163,7 +163,8 @@ export function kundeZuBody(werte, { id, alt = null }) {
 /** Text bei erreichter Kundengrenze (402): ruhig, nichts geht verloren. */
 export function grenzeHinweis(err) {
   if (err?.status !== 402) return null;
-  const url = typeof err.daten?.upgradeUrl === 'string' && err.daten.upgradeUrl.startsWith('https://') ? err.daten.upgradeUrl : PREISE_URL;
+  const roh = typeof err.daten?.upgradeUrl === 'string' ? err.daten.upgradeUrl : '';
+  const url = /^\/konto\/abo\.html(\?plan=(plus|pro))?$/.test(roh) || roh.startsWith('https://') ? roh : PREISE_URL;
   const grenze = Number.isSafeInteger(err.daten?.grenze) ? err.daten.grenze : null;
   const anfang = grenze ? `In deinem Tarif passen ${grenze} Kunden ins Konto.` : 'In deinem Tarif ist die Kundenliste voll.';
   return {

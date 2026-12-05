@@ -48,7 +48,7 @@ test('firma-neu.html: Vollbild mit Zurück, Schließen, Titel, Feld, Fehler am F
   assert.match(H, /<input class="k-eingabe" id="name"[^>]*maxlength="200"[^>]*aria-describedby="name-fehler"/);
   assert.match(H, /id="name-fehler" role="alert" hidden/);
   assert.match(H, /id="plan"[^>]*hidden/);
-  assert.match(H, /id="plan-link" href="https:\/\/saldwell\.de\/preise\/" target="_blank" rel="noopener"/);
+  assert.match(H, /id="plan-link" href="\/konto\/abo\.html\?plan=pro" target="_blank" rel="noopener"/);
   assert.match(H, /<button type="submit" class="k-knopf fn-knopf" id="anlegen">Weiter<\/button>/);
   assert.doesNotMatch(H, /<dialog\b/, 'kein Pop-up');
   assert.doesNotMatch(H, /firmenwahl\.js|navigation\.js/, 'Vollbild ohne Firmenwahl und Navigation');

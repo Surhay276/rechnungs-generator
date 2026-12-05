@@ -5,7 +5,7 @@
 // Weicht der Server ab, wird nur dieser Teil angepasst; die Oberfläche nutzt die
 // gemappten Objekte mit festen deutschen Feldnamen.
 
-export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise/';
+export const UPGRADE_URL_STANDARD = '/konto/abo.html';
 
 // ---------- API-Pfade ----------
 const id = (clientId) => encodeURIComponent(String(clientId ?? ''));
@@ -237,9 +237,10 @@ export function fehlerArt(err) {
   return 'sonst';
 }
 
-/** Link zum Upgrade aus dem Fehlerkörper (nur https), sonst die Preisseite. */
+/** Link zum Upgrade aus dem Fehlerkörper (/konto/abo.html mit ?plan= oder https), sonst „Tarif und Abo“. */
 export function upgradeUrl(daten) {
   const u = text(daten?.upgradeUrl);
+  if (/^\/konto\/abo\.html(\?plan=(plus|pro))?$/.test(u)) return u;
   return /^https:\/\/[^\s/]+\.[^\s]+$/.test(u) ? u : UPGRADE_URL_STANDARD;
 }
 

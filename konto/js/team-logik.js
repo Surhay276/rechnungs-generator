@@ -1,7 +1,7 @@
 // Reine Logik für Team, Einladungen und Firmenwahl (konto/team.html, konto/einladung.html, firmenwahl.js).
 // Ohne DOM, damit sie in Node testbar ist. Feldnamen der API stehen nur hier.
 
-export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise/';
+export const UPGRADE_URL_STANDARD = '/konto/abo.html';
 
 // ---------- API-Pfade ----------
 const enc = (wert) => encodeURIComponent(String(wert ?? ''));
@@ -178,9 +178,10 @@ export function fehlerArt(err) {
   return 'sonst';
 }
 
-/** Link zum Upgrade aus dem Fehlerkörper (nur https), sonst die Preisseite. */
+/** Link zum Upgrade aus dem Fehlerkörper (/konto/abo.html mit ?plan= oder https), sonst „Tarif und Abo“. */
 export function upgradeUrl(daten) {
   const u = text(daten?.upgradeUrl);
+  if (/^\/konto\/abo\.html(\?plan=(plus|pro))?$/.test(u)) return u;
   return /^https:\/\/[^\s/]+\.[^\s]+$/.test(u) ? u : UPGRADE_URL_STANDARD;
 }
 

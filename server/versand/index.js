@@ -13,7 +13,7 @@ import { inTransaktion, jsonLesen, iso } from '../daten/repo.js';
 import { einsetzen, PFADE_EINSTELLUNGEN, PFADE_RECHNUNG } from '../daten/assets.js';
 import { CLIENT_ID_MUSTER } from '../daten/spalten.js';
 import { berlinerMonat } from '../daten/grenze.js';
-import { pruefeFunktion, tarifeAktiv, FREE_VERSAND_MONAT, UPGRADE_URL } from '../plus/tarif.js';
+import { pruefeFunktion, tarifeAktiv, FREE_VERSAND_MONAT, upgradeUrlFuer } from '../plus/tarif.js';
 import { dateiAblegen, dateiLesen, dateinameBereinigen } from '../archiv/dateien.js';
 import { sha256Hex } from '../archiv/kanonisch.js';
 import { anhaengen } from '../archiv/kette.js';
@@ -181,7 +181,7 @@ export async function versendeRechnung(pool, mailer, {
     if (gesendet >= FREE_VERSAND_MONAT) {
       throw anfragefehler(402, 'plan_limit',
         `Mit Saldwell Free kannst du ${FREE_VERSAND_MONAT} Rechnungen im Monat per E-Mail senden. Mit Saldwell Plus geht mehr.`,
-        { plan: 'free', grenze: FREE_VERSAND_MONAT, gesendet, upgradeUrl: UPGRADE_URL });
+        { plan: 'free', grenze: FREE_VERSAND_MONAT, gesendet, upgradeUrl: upgradeUrlFuer('plus') });
     }
   }
 
