@@ -14,6 +14,7 @@
 // Was schon in der Cloud liegt (409), überlassen wir der Brücke: Sie mischt beim nächsten Öffnen
 // nach ihren Regeln (sync-logik.js mischeCloud).
 import { STORE_KEY, ermittleAenderungen, inhaltsHash } from './sync-logik.js';
+import { hatFirmenname } from '../../shared/firma-minimum.js';
 import {
   leseStore, schreibeJson, leseGemerkt, schreibeGemerkt, fehlerArt, sendeEinstellungen, sendeKunde, sendeRechnung, merkeGrenze,
 } from './cloud-upload.js';
@@ -23,7 +24,6 @@ const MAX_PAUSEN = 3;
 const MAX_PAUSE_MS = 65_000;
 
 const istObjekt = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
-const hatName = (settings) => Boolean(String(settings?.company?.name ?? '').trim());
 const warteStandard = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Wartezeit nach 429 aus der Antwort (retryAfter in s) oder 30 s. */
@@ -60,7 +60,7 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
 
   // Hat das Konto schon eigene Firmendaten, gelten die (wie beim Vorbelegen in der Einrichtung).
   // Dann bekommt die App denselben Stand, sonst schriebe die Brücke die alten Gastdaten zurück.
-  if (hatName(cloudFirma?.settings)) {
+  if (hatFirmenname(cloudFirma?.settings)) {
     store.settings = structuredClone(cloudFirma.settings);
     if (schreibeJson(storage, STORE_KEY, store)) {
       gemerkt.einstellungen = { v: cloudFirma.settingsVersion ?? null, h: inhaltsHash(store.settings) };
@@ -70,7 +70,7 @@ export async function uebernimmGastDaten({ api, storage, nutzer, cloudFirma = nu
 
   const a = ermittleAenderungen(store, gemerkt);
   // Nur Neues: Löschungen und Änderungen an schon Abgeglichenem macht weiter die Brücke
-  const einstellungen = hatName(cloudFirma?.settings) ? null : a.einstellungen;
+  const einstellungen = hatFirmenname(cloudFirma?.settings) ? null : a.einstellungen;
   const kunden = a.kunden.filter((k) => !gemerkt.kunden[k.id]);
   const rechnungen = a.rechnungen.filter((r) => !gemerkt.rechnungen[r.id]);
   const gesamt = (einstellungen ? 1 : 0) + kunden.length + rechnungen.length;

@@ -8,7 +8,7 @@
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initERechnungAngaben.
  */
-import { validateXRechnungFields, isError } from '../../shared/validate.js?v=31';
+import { validateXRechnungFields, isError } from '../../shared/validate.js?v=32';
 
 /** Angaben des Verkäufers, die nur die E-Rechnung zusätzlich braucht (Reihenfolge = Reihenfolge im Fenster). */
 export const E_FELDER = Object.freeze([

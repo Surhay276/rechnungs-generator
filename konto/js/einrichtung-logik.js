@@ -3,6 +3,10 @@
 // Speicher (localStorage) wird als Parameter übergeben, damit die Tests ihn ersetzen können.
 import { STORE_KEY, istLeererEntwurf } from './sync-logik.js';
 import { leseStore, leseGemerkt } from './cloud-upload.js';
+import { angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
+
+// Steuernummer oder USt-IdNr. in einem Feld: gleiche Regeln wie im Gast-Onboarding der App
+export { teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn } from '../../shared/firma-minimum.js';
 
 /** Wahl "Daten aus diesem Browser übernehmen": 'ja' oder 'nein' (liest auch die Cloud-Brücke). */
 export const UEBERNAHME_KEY = 'saldwell:cloud:uebernahme';
@@ -38,41 +42,6 @@ export function vollstaendig(settings) {
   s.kleinunternehmer = s.kleinunternehmer === true;
   s.zugferd ??= BASIS.zugferd;
   return s;
-}
-
-// ---------- Steuernummer oder USt-IdNr. ----------
-
-/**
- * Ein Feld für beides: zwei Buchstaben und dann Ziffern = USt-IdNr. (z. B. DE123456789),
- * sonst Steuernummer (z. B. 12/345/67890).
- * @returns {{ feld: 'vatId'|'taxId'|null, wert: string }}
- */
-export function teileSteuerkennung(eingabe) {
-  const t = text(eingabe);
-  if (!t) return { feld: null, wert: '' };
-  const kompakt = t.replace(/[\s.-]/g, '').toUpperCase();
-  if (/^[A-Z]{2}\d/.test(kompakt)) return { feld: 'vatId', wert: kompakt };
-  return { feld: 'taxId', wert: t };
-}
-
-/** Welche Kennung zeigt das eine Feld an? Steuernummer zuerst, sonst USt-IdNr. */
-export function angezeigteSteuerkennung(company = {}) {
-  if (text(company.taxId)) return { feld: 'taxId', wert: text(company.taxId) };
-  if (text(company.vatId)) return { feld: 'vatId', wert: text(company.vatId) };
-  return { feld: null, wert: '' };
-}
-
-/**
- * Setzt die Eingabe ins passende Feld. Das andere Feld bleibt, außer es war das angezeigte
- * (dann hat die Person die Kennung ersetzt, z. B. Steuernummer gegen USt-IdNr.).
- */
-export function wendeSteuerkennungAn(company, eingabe) {
-  const c = { ...company };
-  const vorher = angezeigteSteuerkennung(company).feld;
-  const { feld, wert } = teileSteuerkennung(eingabe);
-  if (vorher) c[vorher] = '';
-  if (feld) c[feld] = wert;
-  return c;
 }
 
 // ---------- Formular "Deine Firma" ----------

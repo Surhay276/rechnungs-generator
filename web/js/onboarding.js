@@ -5,14 +5,17 @@
  * (Name, Anschrift, Steuernummer oder USt-IdNr., Kleinunternehmer ja/nein). Geprüft wird mit
  * shared/firma-minimum.js, also mit derselben Logik wie beim Export.
  *
- * Der Merker liegt bewusst in einem eigenen Schlüssel ('saldwell:onboarding:v1'), nicht in 'rechnungen:v3':
+ * Der Merker liegt bewusst in einem eigenen Schlüssel (ONBOARDING_KEY), nicht im Speicherstand der App:
  * Sonst landet er in Sicherungen, in der Cloud und wird beim Zurücksetzen ersetzt.
  * Technisch notwendig, daher ohne Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG).
  *
  * Die reinen Hilfsfunktionen oben laufen auch in Node (Tests); DOM nur innerhalb von initGuestOnboarding.
  */
-import { fehlendeMindestangaben, mindestangabenVollstaendig } from '../../shared/firma-minimum.js?v=31';
-import { isLocked } from '../../shared/lock.js?v=31';
+import {
+  fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, wendeSteuerkennungAn,
+} from '../../shared/firma-minimum.js?v=32';
+import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=32';
+import { isLocked } from '../../shared/lock.js?v=32';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({
@@ -45,8 +48,6 @@ export const TEXTE = Object.freeze({
   sicherungHinweis: 'Sichere deine Daten ab und zu: Einstellungen, Sicherung.',
 });
 
-export const FLAG_KEY = 'saldwell:onboarding:v1';
-
 const filled = (v) => String(v ?? '').trim() !== '';
 
 /**
@@ -68,47 +69,22 @@ export function gastSchritte(store = {}) {
 }
 
 /**
- * Ein Eingabefeld für Steuernummer oder USt-IdNr.: Zwei Buchstaben und Ziffern (z. B. „DE123456789“, „ATU12345678“)
- * gelten als USt-IdNr., alles andere als Steuernummer.
- * @returns {{ feld: 'company.vatId'|'company.taxId', wert: string }}
- */
-export function teileSteuerAngabe(text) {
-  const roh = String(text ?? '').trim();
-  const kompakt = roh.replace(/\s+/g, '').toUpperCase();
-  if (/^[A-Z]{2}[A-Z0-9+*]*\d/.test(kompakt)) return { feld: 'company.vatId', wert: kompakt };
-  return { feld: 'company.taxId', wert: roh };
-}
-
-/** Welches Feld zeigt das eine Steuerfeld beim Öffnen an? Bevorzugt die Steuernummer. */
-export function angezeigteSteuerAngabe(company = {}) {
-  if (filled(company.taxId)) return { feld: 'company.taxId', wert: company.taxId };
-  if (filled(company.vatId)) return { feld: 'company.vatId', wert: company.vatId };
-  return { feld: null, wert: '' };
-}
-
-/**
  * Firmendaten nach den Eingaben im Willkommensfenster (neues Objekt, Eingabe bleibt unverändert).
- * Das angezeigte Steuerfeld wird ersetzt: Wer die Steuernummer durch eine USt-IdNr. ersetzt, löscht die Steuernummer.
+ * Steuernummer oder USt-IdNr. wie in der Einrichtung im Konto (shared/firma-minimum.js wendeSteuerkennungAn).
  * @param {object} company bisherige Firmendaten
  * @param {{ name?: string, street?: string, zip?: string, city?: string, steuer?: string }} eingaben
- * @param {string|null} angezeigt Feld, das beim Öffnen im Steuerfeld stand
+ * @param {'taxId'|'vatId'|null} angezeigt Feld, das beim Öffnen im Steuerfeld stand
  */
 export function firmaAusEingaben(company = {}, eingaben = {}, angezeigt = null) {
   const next = { ...company };
   for (const key of ['name', 'street', 'zip', 'city']) if (key in eingaben) next[key] = String(eingaben[key] ?? '').trim();
-  if ('steuer' in eingaben) {
-    const { feld, wert } = teileSteuerAngabe(eingaben.steuer);
-    const kurz = (f) => f.slice('company.'.length);
-    if (angezeigt && (angezeigt !== feld || !wert)) next[kurz(angezeigt)] = '';
-    if (wert) next[kurz(feld)] = wert;
-  }
-  return next;
+  return 'steuer' in eingaben ? wendeSteuerkennungAn(next, eingaben.steuer, angezeigt) : next;
 }
 
 /** Merker lesen; fehlt oder kaputt → null. */
 export function leseFlag(storage = globalThis.localStorage) {
   try {
-    const data = JSON.parse(storage.getItem(FLAG_KEY));
+    const data = JSON.parse(storage.getItem(ONBOARDING_KEY));
     return data && typeof data === 'object' ? data : null;
   } catch {
     return null;
@@ -119,7 +95,7 @@ export function leseFlag(storage = globalThis.localStorage) {
 export function schreibeGastFlag(patch, storage = globalThis.localStorage) {
   const data = leseFlag(storage) ?? {};
   data.gast = { gesehen: null, erledigt: null, ...data.gast, ...patch };
-  try { storage.setItem(FLAG_KEY, JSON.stringify(data)); } catch { /* privater Modus oder Speicher voll */ }
+  try { storage.setItem(ONBOARDING_KEY, JSON.stringify(data)); } catch { /* privater Modus oder Speicher voll */ }
   return data;
 }
 
@@ -138,7 +114,7 @@ export function merkeErstenExport(storage = globalThis.localStorage, jetzt = new
 
 /** true, wenn in diesem Browser schon ein Konto angemeldet war (Merker der Cloud-Brücke). */
 export function kontoBekannt(storage = globalThis.localStorage) {
-  try { return storage?.getItem('saldwell:cloud:v1') != null; } catch { return false; }
+  try { return storage?.getItem(CLOUD_KEY) != null; } catch { return false; }
 }
 
 /**
@@ -226,7 +202,7 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   function fuelle() {
     const s = settings();
     const c = s.company ?? {};
-    const steuer = angezeigteSteuerAngabe(c);
+    const steuer = angezeigteSteuerkennung(c);
     angezeigt = steuer.feld;
     $('wk-name').value = c.name ?? '';
     $('wk-street').value = c.street ?? '';
