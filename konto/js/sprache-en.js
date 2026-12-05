@@ -821,6 +821,8 @@ export const WOERTER = {
   "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben. Wieder dabei bist du nur mit einer neuen Einladung.": "You will no longer have access. The company's data stays. You can only rejoin with a new invitation.",
   "Als Inhaber kannst du die Firma nicht verlassen, nur löschen.": "As the owner you can't leave the company, only delete it.",
   "Diese Firma gibt es nicht oder du gehörst nicht dazu.": "This company doesn't exist or you're not part of it.",
+  "Du bist schon angemeldet als": "You're already signed in as",
+  "Weiter ohne neue Anmeldung": "Continue without signing in again",
   'Schau auch im Spam-Ordner nach.': 'Also check your spam folder.',
   'Schau in dein Postfach': 'Check your inbox',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Finalise the invoice in the editor, then you can send it.',
