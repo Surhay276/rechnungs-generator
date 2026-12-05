@@ -25,7 +25,7 @@ export const ROUTEN = Object.freeze({
   seiteSerien: '/konto/serien.html',
 });
 
-export const PREISE_URL = 'https://saldwell.de/preise';
+export const PREISE_URL = 'https://saldwell.de/preise/';
 
 /** Erster vorhandener Wert unter mehreren möglichen Namen. */
 function feld(obj, ...namen) {

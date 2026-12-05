@@ -5,7 +5,7 @@
 // Konten offen, wie beim Archiv. Mit TARIFE_DURCHSETZEN=1 gilt die Tabelle unten.
 import { anfragefehler } from '../lib/fehler.js';
 
-export const UPGRADE_URL = 'https://saldwell.de/preise';
+export const UPGRADE_URL = 'https://saldwell.de/preise/';
 
 /** Funktionen und ab welchem Tarif sie gelten. */
 export const FUNKTIONEN = Object.freeze({

@@ -313,7 +313,7 @@ dbTest('Grenze: Free-Firma mit 101 Rechnungen in der Sicherung: Vorschau meldet 
   assert.equal(b.grenze, 100);
   assert.equal(b.anzahl, 0);
   assert.equal(b.neu, 101);
-  assert.equal(b.upgradeUrl, 'https://saldwell.de/preise');
+  assert.equal(b.upgradeUrl, 'https://saldwell.de/preise/');
   assert.match(b.error, /Saldwell Plus/);
   assert.doesNotMatch(b.error, /[–—]/);
   for (const t of ['invoices', 'customers', 'company_assets', 'audit_log']) assert.equal(await anzahl(t, companyId), 0, t);
@@ -371,7 +371,7 @@ dbTest('Grenze: Kunden-CSV über der Grenze: Vorschau meldet es, Import 402 cust
   const b = r.json();
   assert.equal(b.code, 'customer_limit');
   assert.deepEqual({ plan: b.plan, grenze: b.grenze, anzahl: b.anzahl, neu: b.neu, upgradeUrl: b.upgradeUrl },
-    { plan: 'free', grenze: 200, anzahl: 197, neu: 6, upgradeUrl: 'https://saldwell.de/preise' });
+    { plan: 'free', grenze: 200, anzahl: 197, neu: 6, upgradeUrl: 'https://saldwell.de/preise/' });
   assert.doesNotMatch(b.error, /[–—]/);
   assert.equal(await anzahl('customers', companyId), 198);
   assert.equal(await anzahl('audit_log', companyId), 0);

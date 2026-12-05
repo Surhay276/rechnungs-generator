@@ -26,6 +26,7 @@ test('einstellungen.html: CSP wie der Server, nur Modul-Skripte mit src, keine I
   const csp = H.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1];
   assert.equal(csp, CSP);
   for (const m of H.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (m[1].includes('/konto/js/thema.js')) continue; // Thema: klassisches Skript vor den Stylesheets
     assert.match(m[1], /type="module"/);
     assert.match(m[1], /src="\/konto\/js\/[a-z-]+\.js"/);
     assert.equal(m[2].trim(), '');
@@ -48,8 +49,8 @@ test('einstellungen.html: Elemente, die das Skript braucht', () => {
   const quelle = js('einstellungen.js');
   for (const m of quelle.matchAll(/\$\('([a-z-]+)'\)/g)) assert.ok(ids.has(m[1]), `#${m[1]} fehlt im HTML`);
   assert.match(H, /href="\/api\/konto\/datenexport" download/);
-  assert.match(H, /href="https:\/\/saldwell\.de\/impressum"/);
-  assert.match(H, /href="https:\/\/saldwell\.de\/datenschutz"/);
+  assert.match(H, /href="https:\/\/saldwell\.com\/impressum\.html"/);
+  assert.match(H, /href="https:\/\/saldwell\.com\/datenschutz\.html"/);
   // Kein vorangekreuztes Häkchen
   assert.doesNotMatch(H, /type="checkbox"[^>]*\bchecked\b/);
 });

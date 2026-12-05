@@ -106,7 +106,7 @@ async function lade() {
       $('leer').hidden = false;
       $('leer-titel').textContent = 'Wiederkehrende Rechnungen kommen bald';
       $('leer-text').textContent = 'Sobald es so weit ist, findest du sie hier.';
-      $('leer-knopf').hidden = true;
+      $('leer-neu').hidden = true;
     } else {
       $('leer').hidden = true;
       zeigeFehler($('liste-fehler'), { text: freundlicherFehler(err, 'Deine wiederkehrenden Rechnungen konnten gerade nicht geladen werden.'), nochmal: lade });

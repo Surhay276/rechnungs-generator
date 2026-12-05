@@ -22,7 +22,7 @@ import {
 import { rechnungFuerKunde } from './kunden-logik.js';
 
 const NEU_GELADEN_KEY = 'saldwell:cloud:neu-geladen';
-const PREISE_URL = 'https://saldwell.de/preise';
+const PREISE_URL = 'https://saldwell.de/preise/';
 const TAKT_MS = 3000;
 // Nach 429 (zu viele Schreibzugriffe) so lange nichts senden
 const DROSSEL_PAUSE_MS = 30000;

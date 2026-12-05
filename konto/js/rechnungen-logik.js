@@ -5,7 +5,7 @@
 // Weicht der Server ab, wird nur dieser Teil angepasst; die Oberfläche nutzt die
 // gemappten Objekte mit festen deutschen Feldnamen.
 
-export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise';
+export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise/';
 
 // ---------- API-Pfade ----------
 const id = (clientId) => encodeURIComponent(String(clientId ?? ''));

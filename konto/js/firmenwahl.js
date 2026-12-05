@@ -113,7 +113,7 @@ let dialog = null;
 function baueDialog() {
   const eingabe = el('input', { klasse: 'k-eingabe', id: 'fw-name', type: 'text', maxlength: '200', autocomplete: 'organization', required: true });
   const fehler = el('p', { klasse: 'k-fw-fehler', id: 'fw-fehler', role: 'alert', hidden: true });
-  const planLink = el('a', { klasse: 'k-link', href: 'https://saldwell.de/preise', target: '_blank', rel: 'noopener', text: 'Pro ansehen' });
+  const planLink = el('a', { klasse: 'k-link', href: 'https://saldwell.de/preise/', target: '_blank', rel: 'noopener', text: 'Pro ansehen' });
   const plan = el('p', { klasse: 'k-fw-plan', hidden: true }, [el('span', { text: 'Mehrere Firmen gibt es mit Saldwell Pro.' }), ' ', planLink]);
   const abbrechen = el('button', { type: 'button', klasse: 'k-knopf k-knopf--zweit', text: 'Abbrechen' });
   const anlegen = el('button', { type: 'submit', klasse: 'k-knopf', text: 'Anlegen' });

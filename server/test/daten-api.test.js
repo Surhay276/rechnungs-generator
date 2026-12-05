@@ -261,7 +261,7 @@ dbTest('Free-Grenze: 3 abschließen ok, 4. gibt 402; Import zählt nicht; Plus 2
   assert.equal(body.plan, 'free');
   assert.equal(body.grenze, 3);
   assert.equal(body.erstellt, 3);
-  assert.equal(body.upgradeUrl, 'https://saldwell.de/preise');
+  assert.equal(body.upgradeUrl, 'https://saldwell.de/preise/');
   assert.match(body.error, /Mit Saldwell Plus geht mehr\.$/);
   assert.doesNotMatch(body.error, /[–—]/);
   // Entwurf bleibt unverändert

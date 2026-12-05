@@ -260,7 +260,7 @@ export function uebernahmeText({ rechnungen = 0, kunden = 0, einstellungen = fal
 // Monatsgrenzen je Tarif wie server/daten/grenze.js (für den Hinweis, wie in cloud-bruecke.js)
 const TARIFE = Object.freeze({ free: { name: 'Free', grenze: 3 }, plus: { name: 'Plus', grenze: 200 }, pro: { name: 'Pro', grenze: 800 } });
 const NAECHSTER_TARIF = Object.freeze({ free: 'plus', plus: 'pro' });
-const PREISE_URL = 'https://saldwell.de/preise';
+const PREISE_URL = 'https://saldwell.de/preise/';
 
 /**
  * Ruhiger Hinweis, wenn etwas im Browser geblieben ist (Grenze erreicht oder Verbindung weg).

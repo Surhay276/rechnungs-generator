@@ -43,7 +43,7 @@ test('kunden.html: Grundgerüst, Navigation, keine Inline-Skripte, -Handler oder
   assert.match(HTML, /<html lang="de">/);
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.ok(HTML.includes('<title>Kunden · Saldwell</title>'));
-  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
   assert.equal(skripte.length, 3);
   assert.ok(skripte[0][1].includes('type="module" src="/konto/js/kunden.js"'));
   assert.ok(skripte[1][1].includes('type="module" src="/konto/js/firmenwahl.js"'));
@@ -256,11 +256,11 @@ test('saeubere und kundeZuBody: neu ohne Version, bestehend mit Version, unbekan
 });
 
 test('Grenze und Fehlertexte: ruhig, Link auf die Preise, nichts geht verloren', () => {
-  const g = grenzeHinweis({ status: 402, daten: { grenze: 200, upgradeUrl: 'https://saldwell.de/preise' } });
+  const g = grenzeHinweis({ status: 402, daten: { grenze: 200, upgradeUrl: 'https://saldwell.de/preise/' } });
   assert.match(g.text, /200 Kunden/);
   assert.match(g.text, /bleiben/);
-  assert.equal(g.url, 'https://saldwell.de/preise');
-  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: 'javascript:alert(1)' } }).url, 'https://saldwell.de/preise');
+  assert.equal(g.url, 'https://saldwell.de/preise/');
+  assert.equal(grenzeHinweis({ status: 402, daten: { upgradeUrl: 'javascript:alert(1)' } }).url, 'https://saldwell.de/preise/');
   assert.equal(grenzeHinweis({ status: 400 }), null);
   assert.match(fehlerText({ status: 0 }), /Verbindung/);
   assert.match(fehlerText({ status: 409 }), /geändert/);

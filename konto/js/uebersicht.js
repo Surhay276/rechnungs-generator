@@ -9,7 +9,7 @@ import {
 } from './dashboard-logik.js';
 
 const $ = (id) => document.getElementById(id);
-const PREISE_URL = 'https://saldwell.de/preise';
+const PREISE_URL = 'https://saldwell.de/preise/';
 const ruhig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function el(tag, eigenschaften = {}, kinder = []) {

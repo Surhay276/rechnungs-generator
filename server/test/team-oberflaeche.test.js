@@ -93,7 +93,7 @@ test('team.html: Dialoge nativ, Rollen mit i-Knopf, Meldung mit aria-live, Plan-
   assert.match(H, /aria-label="Info: Mitarbeiter" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/>/);
   assert.match(H, /aria-label="Info: Steuerberater" data-tip="[^"]+"/);
   assert.match(H, /type="email"[^>]*required/);
-  assert.match(H, /href="https:\/\/saldwell\.de\/preise" target="_blank" rel="noopener">Pro ansehen/);
+  assert.match(H, /href="https:\/\/saldwell\.de\/preise\/" target="_blank" rel="noopener">Pro ansehen/);
   // Texte der i-Knöpfe im HTML und in der Logik gleich
   for (const r of ['member', 'accountant']) assert.ok(H.includes(`data-tip="${L.ROLLEN_TIPP[r]}"`), r);
 });
@@ -283,7 +283,7 @@ test('Fehler: 401, 402 plan_required, 409 limit_reached, Codes und Netz', () => 
   assert.match(L.firmaFehlerText({ status: 409, code: 'limit_reached' }), /eigene Firmen/);
   assert.equal(L.upgradeUrl({ upgradeUrl: 'https://saldwell.de/preise?pro' }), 'https://saldwell.de/preise?pro');
   assert.equal(L.upgradeUrl({ upgradeUrl: 'javascript:alert(1)' }), L.UPGRADE_URL_STANDARD);
-  assert.equal(L.upgradeUrl(null), 'https://saldwell.de/preise');
+  assert.equal(L.upgradeUrl(null), 'https://saldwell.de/preise/');
 });
 
 test('Einladung: Token, Mapping, Satz und Ansicht je Anmeldestand', () => {

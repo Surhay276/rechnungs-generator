@@ -1,7 +1,7 @@
 // Reine Logik für Team, Einladungen und Firmenwahl (konto/team.html, konto/einladung.html, firmenwahl.js).
 // Ohne DOM, damit sie in Node testbar ist. Feldnamen der API stehen nur hier.
 
-export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise';
+export const UPGRADE_URL_STANDARD = 'https://saldwell.de/preise/';
 
 // ---------- API-Pfade ----------
 const enc = (wert) => encodeURIComponent(String(wert ?? ''));
