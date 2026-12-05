@@ -1,30 +1,31 @@
 /**
  * Hauptansicht: Formular in drei Schritten, Leistungen, Prüfmeldungen, Vorschau und Export.
  * Fachlogik liegt in invoice.js (ohne DOM), Datenhaltung in store.js, Seitenfenster in *-panel.js.
+ * Einstellungen und Kunden pflegt das Konto (konto-wege.js).
  */
 import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
-  validateXRechnungFields, validateInvoiceFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
+  validateXRechnungFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=50';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=50';
+} from '../../shared/invoice.js?v=51';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=51';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=50';
-import { renderPreview, setupZoom } from './preview.js?v=50';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=50';
-import { initFertig } from './fertig.js?v=50';
-import { saveOriginal } from './originals.js?v=50';
-import { initSettingsPanel } from './settings-panel.js?v=50';
-import { initArchivePanel } from './archive-panel.js?v=50';
-import { initGuestOnboarding, initErfolgsKarte } from './onboarding.js?v=50';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=50';
-import { attachAddressLookup, locatePlace } from './address.js?v=50';
-import { fetchRate } from '../../shared/fx.js?v=50';
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=50';
-import { initStart } from './start.js?v=50';
-import { initEntwurfFrage } from './entwurf-frage.js?v=50';
-import './barrierefrei.js?v=50'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=51';
+import { renderPreview, setupZoom } from './preview.js?v=51';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=51';
+import { initFertig } from './fertig.js?v=51';
+import { saveOriginal } from './originals.js?v=51';
+import { oeffneEinstellungen, oeffneKunden } from './konto-wege.js?v=51';
+import { initArchivePanel } from './archive-panel.js?v=51';
+import { initErfolgsKarte } from './erste-rechnung.js?v=51';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=51';
+import { attachAddressLookup, locatePlace } from './address.js?v=51';
+import { fetchRate } from '../../shared/fx.js?v=51';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=51';
+import { initStart } from './start.js?v=51';
+import { initEntwurfFrage } from './entwurf-frage.js?v=51';
+import './barrierefrei.js?v=51'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');
@@ -158,7 +159,7 @@ function renderCustomerLock() {
   $('#save-customer-switch').hidden = saved;
   $('#saved-customer').hidden = !saved || locked;
 }
-$('#edit-customer').addEventListener('click', () => settingsPanel.openCustomer(invoice().customer.id));
+$('#edit-customer').addEventListener('click', oeffneKunden);
 $('#locked-storno').addEventListener('click', () => archive.storno(invoice().id));
 
 form.addEventListener('input', (e) => {
@@ -233,7 +234,6 @@ $('#save-customer').addEventListener('change', (e) => {
   }
   renderCustomerSelect();
   renderCustomerLock();
-  settingsPanel.renderCustomerList();
   save(renderSaveState);
 });
 
@@ -360,7 +360,6 @@ function watchGeoPermission() {
         geoDenied = true;
         save(renderSaveState);
       }
-      settingsPanel.syncGeoSwitch();
     };
     status.addEventListener('change', apply);
     apply();
@@ -376,9 +375,9 @@ async function quietPosition() {
   return geoPosition;
 }
 /** Einwilligung einholen (Dialog), dann Browser-Freigabe. */
-async function requestGeo({ askFirst = true } = {}) {
+async function requestGeo() {
   if (!geoSupported) { toast('Dein Browser stellt keinen Standort bereit.'); return false; }
-  if (askFirst && !settings().geoBias && (await ask($('#geo-consent'))) !== 'confirm') return false;
+  if (!settings().geoBias && (await ask($('#geo-consent'))) !== 'confirm') return false;
   try {
     geoPosition = await readPosition();
     geoDenied = false;
@@ -392,14 +391,13 @@ async function requestGeo({ askFirst = true } = {}) {
     return false;
   } finally {
     save(renderSaveState);
-    settingsPanel.syncGeoSwitch();
   }
 }
+/** Einwilligung widerrufen: unter den Adressvorschlägen, so einfach wie das Einschalten (Art. 7 Abs. 3 DSGVO). */
 function revokeGeo() {
   settings().geoBias = false;
   geoPosition = null;
   save(renderSaveState);
-  settingsPanel.syncGeoSwitch();
   toast('Standort wird nicht mehr genutzt');
 }
 /** Ohne Standort: der eigene Firmensitz als Bezugspunkt: Kunden kommen meist aus der Umgebung. */
@@ -411,7 +409,7 @@ async function companyPlace(signal) {
   if (!placeCache.has(key)) placeCache.set(key, locatePlace(zip, city, signal).catch(() => { placeCache.delete(key); return null; }));
   return placeCache.get(key);
 }
-const nearby = { offer: () => geoSupported && !geoDenied, request: () => requestGeo({ askFirst: true }) };
+const nearby = { offer: () => geoSupported && !geoDenied, request: requestGeo, revoke: revokeGeo };
 const customerLookup = attachAddressLookup({
   street: $('[data-field="customer.street"]', form),
   zip: $('[data-field="customer.zip"]', form),
@@ -424,14 +422,6 @@ const customerLookup = attachAddressLookup({
     const home = await companyPlace(signal);
     return home ? { ...home, near: false } : null;
   },
-  nearby,
-});
-attachAddressLookup({
-  street: $('[data-setting="company.street"]'),
-  zip: $('[data-setting="company.zip"]'),
-  city: $('[data-setting="company.city"]'),
-  enabled: lookupEnabled,
-  getBias: async () => { const here = await quietPosition(); return here ? { ...here, near: true } : null; },
   nearby,
 });
 
@@ -618,7 +608,7 @@ function renderBankSummary() {
       el('span', { className: 'field-label', textContent: 'Bankverbindung' }),
       el('p', { className: c.iban ? 'bank-iban' : 'bank-missing', textContent: status }),
       c.bank && el('p', { className: 'field-hint', textContent: c.bank })),
-    el('button', { type: 'button', className: 'btn btn-secondary btn-sm', textContent: ok ? 'Ändern' : c.iban ? 'Korrigieren' : 'Eintragen', onclick: () => settingsPanel.open('company.iban') }),
+    el('button', { type: 'button', className: 'btn btn-secondary btn-sm', textContent: ok ? 'Ändern' : c.iban ? 'Korrigieren' : 'Eintragen', onclick: () => oeffneEinstellungen('company.iban') }),
   );
   // GiroCode braucht eine gültige IBAN; bei Fremdwährung zusätzlich einen Kurs (der QR-Code enthält den Euro-Betrag).
   const euro = (inv.currency || 'EUR') === 'EUR';
@@ -660,7 +650,6 @@ function currentIssues() {
   }
   return issues;
 }
-const companyMissing = () => validateInvoiceFields(invoice(), settings(), validationContext()).filter((e) => e.field.startsWith('company.'));
 
 function fieldKeyOf(input) {
   if (input.dataset.field) return input.dataset.field;
@@ -721,8 +710,8 @@ function renderFieldErrors(issues = currentIssues()) {
 
 function goToField(field) {
   const target = stepOf(field);
-  if (target === 'settings') { settingsPanel.open(field); return; }
-  if (field.startsWith('customer.') && isSavedCustomer(invoice().customer) && !isLocked(invoice())) { settingsPanel.openCustomer(invoice().customer.id); return; }
+  if (target === 'settings') { oeffneEinstellungen(field); return; }
+  if (field.startsWith('customer.') && isSavedCustomer(invoice().customer) && !isLocked(invoice())) { oeffneKunden(); return; }
   if (layout.dataset.view !== 'edit') switchView('edit');
   if (step !== target) setStep(target);
   const m = /^items\.(\d+)\./.exec(field);
@@ -891,7 +880,7 @@ function renderSaveState(saved) {
 function update() {
   const inv = invoice();
   const totals = totalsOf(inv);
-  renderPreview(paper, viewOf(inv), invSettings(inv), { onFixIban: () => settingsPanel.open('company.iban') });
+  renderPreview(paper, viewOf(inv), invSettings(inv), { onFixIban: () => oeffneEinstellungen('company.iban') });
   applyLock();
   renderFieldErrors();
   renderTitle();
@@ -901,7 +890,6 @@ function update() {
   // Anzeige mit echtem Minuszeichen (besser lesbar); PDF und XML bleiben unverändert
   $('#sumbar-total').textContent = totals ? formatMoney((storno ? -1 : 1) * totals.payable, inv.currency || 'EUR').replace(/^-/, '\u2212') : '-';
   renderOnboarding();
-  if ($('#settings').open) { settingsPanel.renderCompanyStatus(); settingsPanel.renderNumberPreview(); }
   save(renderSaveState);
 }
 
@@ -937,37 +925,15 @@ function resetEditor() {
   update();
 }
 
-const settingsPanel = initSettingsPanel({
-  update,
-  renderItems: () => { renderPriceMode(); renderItems(); },
-  renderBankSummary,
-  renderFieldErrors: () => renderFieldErrors(),
-  touch: (field) => touched.add(field),
-  requestGeo: () => requestGeo({ askFirst: false }),
-  revokeGeo,
-  openDrawer,
-  resetEditor,
-  companyMissing,
-  onCustomersChanged: () => {
-    const inv = invoice();
-    for (const input of $$('[data-field^="customer."]', form)) {
-      const value = getPath(inv, input.dataset.field);
-      if (input.type === 'checkbox') input.checked = Boolean(value); else input.value = value ?? '';
-    }
-    renderCustomerSelect();
-    renderCustomerLock();
-    update();
-  },
-});
 watchGeoPermission();
 const archive = initArchivePanel({ resetEditor, openDrawer, downloadPdf, downloadXml });
-initEntwurfFrage({ resetEditor }); // Zurück zum Start: angefangenen Entwurf behalten oder verwerfen
-$('#open-settings').addEventListener('click', () => settingsPanel.open());
+initEntwurfFrage(); // Zurück zur Übersicht: angefangenen Entwurf behalten oder verwerfen
+$('#open-settings').addEventListener('click', () => oeffneEinstellungen());
 
 // ---------- Hinweis: eigene Firmendaten eintragen ----------
-// Nur die Mindestangaben wie in der Willkommensseite und der Einrichtung auf der Startseite (shared/firma-minimum.js).
+// Nur die Mindestangaben wie in der Einrichtung im Konto (shared/firma-minimum.js).
 // Was erst für einen Export fehlt (Rechtsform, IBAN, USt-IdNr. bei EU-Kunden …), fragt das Fenster beim Export ab:
-// So erscheint nach der Willkommensseite nicht noch einmal „Firmendaten eintragen“.
+// So erscheint nach der Einrichtung nicht noch einmal „Firmendaten eintragen“.
 const mindestFehlt = () => fehlendeMindestangaben(settings());
 function renderOnboarding() {
   const missing = mindestFehlt().length > 0;
@@ -975,35 +941,13 @@ function renderOnboarding() {
   document.documentElement.classList.remove('first-run'); // ab jetzt entscheidet nur noch hidden (siehe boot.js)
   $('#open-settings').classList.toggle('needs-setup', missing);
 }
-$('#onboarding-btn').addEventListener('click', () => settingsPanel.open(mindestFehlt()[0]?.field ?? 'company.name'));
+$('#onboarding-btn').addEventListener('click', () => oeffneEinstellungen(mindestFehlt()[0]?.field ?? 'company.name'));
 
-// ---------- Hell / Dunkel: nur in den Einstellungen (Karte „Darstellung“) ----------
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  setChips($('#theme-chips'), (chip) => chip.dataset.themeWahl === theme);
-  $('meta[name="theme-color"]').content = theme === 'dark' ? '#0C0D0F' : '#FFFFFF';
-}
-applyTheme(document.documentElement.dataset.theme);
-$('#theme-chips').addEventListener('click', (e) => {
-  const nextTheme = e.target.closest('.chip')?.dataset.themeWahl;
-  if (!nextTheme || nextTheme === document.documentElement.dataset.theme) return;
-  // Beide Schlüssel: die Website (saldwell-theme) zeigt danach dieselbe Wahl
-  try { localStorage.setItem('rechnungen:theme', nextTheme); localStorage.setItem('saldwell-theme', nextTheme); } catch { /* ignorieren */ }
-  applyTheme(nextTheme);
-});
+// ---------- Hell / Dunkel ----------
+// Die Wahl trifft man in den Einstellungen im Konto (konto/js/thema.js, gleicher Schlüssel); boot.js setzt sie vor dem
+// ersten Zeichnen. Hier nur noch die Farbe der Browserleiste passend dazu.
+$('meta[name="theme-color"]').content = document.documentElement.dataset.theme === 'dark' ? '#0C0D0F' : '#FFFFFF';
 
-// ---------- Gast-Onboarding ----------
-// Vor dem ersten update(): renderOnboarding() entfernt .first-run, daran erkennt das Modul den ersten Besuch.
-// Daten speichert es wie die Einstellungen (setPath + update), Kleinunternehmer ändert die Steuerarten der Leistungen.
-// neueRechnung: derselbe Weg wie „Neue Rechnung“ auf der Startseite (#start-neu, web/js/start.js)
-initGuestOnboarding({
-  settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); },
-  // Gibt es schon einen angefangenen Entwurf („Weiter bearbeiten“ sichtbar), dorthin statt eine weitere Rechnung anzulegen
-  neueRechnung: () => {
-    const weiter = document.getElementById('start-weiter');
-    (weiter && !weiter.hidden ? weiter : document.getElementById('start-neu'))?.click();
-  },
-});
 const erfolgsKarte = initErfolgsKarte();
 const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
 
@@ -1011,4 +955,4 @@ const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validat
 fillForm();
 setStep(1);
 update();
-initStart({ open: archive.open, neueRechnung: archive.neueRechnung, renderArchive: archive.render, openDrawer, openSettings: (feld) => settingsPanel.open(feld) });
+initStart({ neueRechnung: archive.neueRechnung });

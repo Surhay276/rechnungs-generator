@@ -23,26 +23,6 @@ try {
   }
 } catch { /* ignorieren */ }
 
-// Ohne Zustimmung zur Datenschutzerklärung erscheint die Willkommensseite (onboarding.js). Bis dahin die App
-// abdecken, damit sie nicht kurz aufblitzt. onboarding.js nimmt die Klasse wieder weg.
-// Schlüssel wie in shared/speicher-schluessel.js (ONBOARDING_KEY, CLOUD_KEY); kein Modul, daher hier ausgeschrieben.
-try {
-  const merker = JSON.parse(localStorage.getItem('saldwell:onboarding:v1') || 'null');
-  const konto = localStorage.getItem('saldwell:cloud:v1') !== null || document.querySelector('meta[name="saldwell-sitzung"]');
-  if (!merker?.gast?.datenschutz && !konto) document.documentElement.classList.add('wk-vorab');
-} catch { /* ignorieren */ }
-
-// Startseite statt Editor (start.js): Klasse vor dem ersten Zeichnen setzen, damit der Editor nicht aufblitzt.
-// Ausnahmen: Die Cloud-Brücke öffnet mit ?rechnung= oder ?angebot= (und ?kunde=) direkt den Editor, ?neu= (start.js)
-// legt einen frischen Entwurf an und zeigt ebenfalls gleich den Editor, und nach einem
-// Neuladen in diesem Tab bleibt man dort, wo man war (sessionStorage 'saldwell:ansicht').
-// start-laedt hält Startseite und Fußzeile unsichtbar, bis start.js sie einmal gezeichnet hat (kein Layout-Sprung).
-try {
-  const p = new URLSearchParams(location.search);
-  const ansicht = sessionStorage.getItem('saldwell:ansicht');
-  if (!p.has('rechnung') && !p.has('angebot') && !p.has('neu') && !p.has('kunde') && ansicht !== 'editor') document.documentElement.classList.add('view-start', 'start-laedt');
-} catch { /* ignorieren: dann eben der Editor */ }
-
 // Immer die aktuelle Version zeigen: GitHub Pages erlaubt keine eigenen Cache-Regeln, und manche
 // Browser (z. B. In-App-Browser) halten alte Seiten lange vor. Daher: aktuelle Versionsnummer am
 // Cache vorbei abfragen und bei Abweichung die Seite einmal frisch laden.

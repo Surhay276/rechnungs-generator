@@ -69,14 +69,14 @@ test('Kontolöschung: Navigation weg und lokale Merker geräumt wie beim Abmelde
   assert.match(js, /await api\('POST', PFADE\.loeschen, body\);\s*dlg\.close\(\);\s*kontoWeg\(\);/);
 });
 
-test('Cloud-Brücke: 401 zeigt Anmelden mit Rücksprung, 403 read_only nur lesen, Bestätigen führt zur Übersicht', () => {
+test('Cloud-Brücke: 401 führt zur Anmeldung mit Rücksprung, 403 read_only nur lesen, Bestätigen führt zur Übersicht', () => {
   const js = lies('cloud-bruecke.js');
   assert.doesNotMatch(js, /\/konto\/bestaetigen\.html/, 'kein Link ohne Token');
   assert.doesNotMatch(js, /weiter=\//, 'keine feste Rücksprung-Adresse');
-  assert.match(js, /href: anmeldeUrl\(location\)/);
+  assert.match(js, /zurAnmeldungWeg\(location\)/);
   assert.doesNotMatch(js, /fehlerArt\(err\) === 'abgemeldet'\) \{ gestoppt = true/);
   assert.equal(js.split('if (stopptAbgleich(err)) return false;').length - 1, 4, 'Rechnung, Kunde, Löschen, Einstellungen');
-  assert.match(js, /if \(stopGrund === 'abgemeldet'\) zeigeAnmelden\(\{ ansagen: true \}\);/);
+  assert.match(js, /if \(stopGrund === 'abgemeldet'\) zurAnmeldung\(\);/);
   assert.match(js, /else if \(stopGrund === 'nurLesen'\) zeigeAbzeichen\('nurLesen'\);/);
   assert.match(js, /nurLesen: 'Cloud: nur lesen'/);
   assert.match(js, /if \(gestoppt\) zeigeStopp\(\);/);

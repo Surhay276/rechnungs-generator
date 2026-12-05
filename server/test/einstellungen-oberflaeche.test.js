@@ -193,10 +193,13 @@ test('Einstellungen: Ziel aus der Adresse', () => {
   assert.equal(F.geaendert({ a: '1' }, { a: '2' }), true);
 });
 
-test('Gratis-App: angemeldet führt das Zahnrad zur Seite Einstellungen', () => {
-  const q = readFileSync(join(WEB, 'js', 'settings-panel.js'), 'utf8');
-  assert.match(q, /meta\[name="saldwell-sitzung"\]/);
+test('App: das Zahnrad führt immer zur Seite Einstellungen, ein eigenes Seitenfenster gibt es nicht mehr', () => {
+  const q = readFileSync(join(WEB, 'js', 'konto-wege.js'), 'utf8');
   assert.match(q, /\/konto\/einstellungen\.html/);
+  assert.match(q, /\/konto\/kunden\.html/);
+  const app = readFileSync(join(WEB, 'js', 'app.js'), 'utf8');
+  assert.match(app, /\$\('#open-settings'\)\.addEventListener\('click', \(\) => oeffneEinstellungen\(\)\);/);
+  assert.doesNotMatch(readFileSync(join(WEB, 'index.html'), 'utf8'), /<dialog id="settings"/);
 });
 
 test('Erinnerungen: Rhythmus statt drei Zahlenfelder, kurzer Stand für die Rechnungen', async () => {

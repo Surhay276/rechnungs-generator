@@ -4,10 +4,9 @@
  */
 import {
   nextInvoiceNumber, DEFAULT_NUMBER_FORMAT, todayIso, isLocked, finalizeInvoice, settingsFor, invoiceTotals, serviceModeOf, taxKeyOf,
-} from '../../shared/invoice.js?v=50';
-import { DEFAULT_COLOR, normalizeHex } from '../../shared/color.js?v=50';
-import { sampleSettings, sampleInvoice } from '../../shared/samples.mjs?v=50';
-import { STORE_KEY } from '../../shared/speicher-schluessel.js?v=50';
+} from '../../shared/invoice.js?v=51';
+import { DEFAULT_COLOR, normalizeHex } from '../../shared/color.js?v=51';
+import { STORE_KEY } from '../../shared/speicher-schluessel.js?v=51';
 
 /** Der gesamte Speicherstand: als Objekt, damit andere Module ihn austauschen können (Rückgängig, Import). */
 export const state = { store: null };
@@ -91,18 +90,10 @@ export function emptySettings() {
 }
 
 /** Standard: leerer Start ohne Beispieldaten. */
-export function seed() {
+function seed() {
   const base = { settings: emptySettings(), customers: [], invoices: [] };
   const inv = newInvoice(base);
   return { ...base, invoices: [inv], currentId: inv.id };
-}
-
-/** Ausgefülltes Beispiel zum Ausprobieren (in den Einstellungen). */
-export function demo() {
-  const t = todayIso();
-  const base = { settings: { ...emptySettings(), ...sampleSettings() }, customers: [], invoices: [] };
-  const invoice = { ...sampleInvoice(t), id: newId(), number: nextNumber(base, t), serviceFrom: `${t.slice(0, 8)}01`, serviceTo: t, prepayments: [], updatedAt: Date.now() };
-  return { ...base, customers: [{ ...invoice.customer }], invoices: [invoice], currentId: invoice.id };
 }
 
 /**
