@@ -8,9 +8,19 @@ export function wenigBewegung() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Ankunft auf einer Seite: in den ersten ANKUNFT_MS nach dem Seitenaufruf kommt Inhalt ohne Bewegung.
+// Er stammt dann aus dem Zwischenspeicher oder war sofort da, der Seitenwechsel blendet schon über; ein
+// zweites Einblenden (oder Hochzählen ab 0 bei jedem Besuch) wirkt wie Ruckeln. Wer auf das Netz warten
+// musste und ein Skelett gesehen hat, bekommt das Einblenden weiter.
+const ANKUNFT_MS = 400;
+function ankunft() {
+  return typeof performance !== 'undefined' && performance.now() < ANKUNFT_MS;
+}
+
 // Element (erneut) einblenden. Nützlich nach dem Austausch von Inhalten.
 export function einblenden(el) {
   if (!el) return;
+  if (ankunft()) { el.classList.remove('einblenden'); return; }
   el.classList.remove('einblenden');
   void el.offsetWidth; // Animation neu starten
   el.classList.add('einblenden');
@@ -19,8 +29,9 @@ export function einblenden(el) {
 // Kinder eines Containers gestaffelt einblenden (setzt --i je Kind).
 export function einblendenFolge(container) {
   if (!container) return;
-  [...container.children].forEach((kind, i) => kind.style.setProperty('--i', String(i)));
   container.classList.remove('einblenden-folge');
+  if (ankunft()) return;
+  [...container.children].forEach((kind, i) => kind.style.setProperty('--i', String(i)));
   void container.offsetWidth;
   container.classList.add('einblenden-folge');
 }
@@ -33,7 +44,7 @@ export function zaehleHoch(el, zielCent, formatFn, { dauer = 480 } = {}) {
   const start = Math.round(Number(el.dataset.cent) || 0);
   el.dataset.cent = String(ziel);
   el.classList.add('zahl');
-  if (wenigBewegung() || start === ziel || typeof requestAnimationFrame !== 'function') {
+  if (wenigBewegung() || ankunft() || start === ziel || typeof requestAnimationFrame !== 'function') {
     el.textContent = formatFn(ziel);
     return;
   }

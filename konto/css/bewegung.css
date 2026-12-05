@@ -47,6 +47,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .einblenden { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus) both; }
   .einblenden-folge > * { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus) both; animation-delay: calc(min(var(--i, 0), 8) * 40ms); }
+  /* Lade-Skelett der Seite erst nach kurzer Wartezeit zeigen: kurze Ladezeiten sehen dann kein Aufblitzen */
+  .k-seiten-skelett { animation: bw-ein var(--dauer-mittel) var(--kurve-standard) 250ms both; }
   .skelett-zeile {
     background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 50%, var(--surface-3) 100%);
     background-size: 200% 100%;
@@ -91,7 +93,7 @@
   /* Navigation: Symbol rückt beim Zeigen, aktiver Punkt kommt weich */
   .k-nav-punkt .k-ikon { transition: transform var(--dauer-mittel) var(--kurve-raus), color var(--dauer-kurz) var(--kurve-standard); }
   @media (hover: hover) { .k-nav-punkt:hover .k-ikon { transform: translateX(1px); } }
-  .k-nav-punkt[aria-current="page"] { animation: bw-sanft var(--dauer-mittel) var(--kurve-raus); }
+  /* Kein Einblenden des aktiven Punkts: die Navigation steht bei jedem Seitenwechsel neu da und soll ruhig bleiben */
   .k-nav-tab:active .k-ikon { transform: scale(.92); }
 
   /* Schalter: Daumen federt nach, beim Drücken kurz breiter (wie iOS) */
@@ -115,7 +117,6 @@
   .d-kachel:hover, a.k-karte:hover { transform: none; }
 }
 
-@keyframes bw-sanft { from { opacity: .4; } }
 @keyframes bw-ein { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

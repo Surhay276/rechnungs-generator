@@ -9,7 +9,7 @@ import Fastify from 'fastify';
 import { buildApp } from '../app.js';
 import { REPO_ROOT } from '../config.js';
 import {
-  kontoAssetPfad, versioniereJs, versioniereHtml, statischeImports, waehleKodierung,
+  kontoAssetPfad, versioniereJs, versioniereHtml, statischeImports, waehleKodierung, renderBlockierend,
 } from '../konto-assets.js';
 import { kompressionHook } from '../kompression.js';
 
@@ -80,6 +80,19 @@ test('dynamischer Import bekommt dieselbe Query wie der statische (eine Modulins
   assert.equal(versioniereJs(js, v), js);
 });
 
+test('renderBlockierend: nur Konto-Module im Kopf, klassische Skripte und der Körper bleiben', () => {
+  const roh = '<head>\n<script src="/konto/js/thema.js"></script>\n<script type="module" src="/konto/js/a.js?v=1"></script>\n'
+    + '<script blocking="render" type="module" src="/konto/js/b.js"></script>\n<script type="module" src="/shared/c.js"></script>\n</head>\n'
+    + '<body><script type="module" src="/konto/js/d.js"></script></body>';
+  const html = renderBlockierend(roh);
+  assert.ok(html.includes('<script blocking="render" type="module" src="/konto/js/a.js?v=1">'));
+  assert.equal(html.match(/blocking=/g).length, 2);
+  assert.ok(html.includes('<script src="/konto/js/thema.js">'));
+  assert.ok(html.includes('<script type="module" src="/shared/c.js">'));
+  assert.ok(html.includes('<body><script type="module" src="/konto/js/d.js">'));
+  assert.equal(renderBlockierend('<p>ohne Kopf</p>'), '<p>ohne Kopf</p>');
+});
+
 test('statischeImports: nur statische, keine dynamischen', () => {
   const liste = statischeImports("import a from './a.js';\nimport {\n x\n} from './b.js';\nimport './c.js';\nexport * from './d.js';\nawait import('./e.js');");
   assert.deepEqual(liste, ['./a.js', './b.js', './c.js', './d.js']);
@@ -93,13 +106,17 @@ test('Konto-Seiten: alle Verweise versioniert, modulepreload vor den Modulen, Zi
     assert.equal(res.headers['cache-control'], 'no-cache', s);
     const html = res.body;
     // Datei ohne Versionen entspricht der Datei auf der Platte (bis auf das Vorladen)
-    const ohne = html.replace(/\?v=[0-9a-f]{12}/g, '').replace(/<link rel="modulepreload" href="[^"]+">\n {2}/g, '');
+    const ohne = html.replace(/\?v=[0-9a-f]{12}/g, '').replace(/<link rel="modulepreload" href="[^"]+">\n {2}/g, '')
+      .replace(/<script blocking="render"/g, '<script');
     assert.equal(ohne, readFileSync(join(KONTO, s), 'utf8'), s);
     for (const [, pfad] of html.matchAll(/\s(?:src|href)="(\/konto\/(?:js|css|img)\/[^"]+)"/g)) {
       assert.ok(pfad.endsWith(`?v=${version}`), `${s}: ${pfad}`);
     }
     const vorladen = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((m) => m[1]);
-    const erstesModul = html.search(/<script type="module"/);
+    const erstesModul = html.search(/<script (?:blocking="render" )?type="module"/);
+    // Modul-Skripte im Kopf halten das erste Bild an (Seitenwechsel ohne Skelett und Platzhalter)
+    const kopf = html.slice(0, html.search(/<\/head>/i));
+    for (const [tag] of kopf.matchAll(/<script\b[^>]*type="module"[^>]*>/g)) assert.match(tag, /blocking="render"/, `${s}: ${tag}`);
     if (vorladen.length) assert.ok(html.indexOf('modulepreload') < erstesModul, s);
     for (const a of vorladen) {
       const r = await app.inject(a);
