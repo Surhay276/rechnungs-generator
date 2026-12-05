@@ -76,10 +76,14 @@ function zeige() {
   $('neu').hidden = leer; // leer: nur der Knopf im Leerzustand
   $('liste').replaceChildren(...serien.map(eintrag));
   const aktiv = serien.filter((s) => s.aktiv).length;
+  const beendet = serien.filter((s) => istBeendet(s, heuteBerlin())).length;
+  const pausiert = serien.length - aktiv - beendet;
   if (serien.length) {
-    $('zusammenfassung').textContent = aktiv === serien.length
-      ? `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'}`
-      : `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'} · ${serien.length - aktiv} pausiert`;
+    $('zusammenfassung').textContent = [
+      `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'}`,
+      pausiert ? `${pausiert} pausiert` : '',
+      beendet ? `${beendet} beendet` : '',
+    ].filter(Boolean).join(' · ');
   }
 }
 
