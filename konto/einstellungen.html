@@ -500,6 +500,19 @@
               <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="alle-entfernen-knopf">Alle Personen entfernen …</button>
             </div>
           </div>
+          <!-- AVV (Art. 28 DSGVO): Stand aus GET /api/konto/avv, nur für Inhaber. Platzhalter hält die Höhe, unten auf der Seite -->
+          <div class="e-zeile" id="avv-zeile">
+            <div>
+              <h2 class="e-name" id="avv-titel">Auftragsverarbeitung</h2>
+              <p class="e-unter" id="avv-stand">&nbsp;</p>
+            </div>
+            <div class="e-aktion">
+              <a class="k-link" href="https://saldwell.com/avv.html" target="_blank" rel="noopener">AVV</a>
+              <a class="k-link" href="https://saldwell.com/toms.html" target="_blank" rel="noopener">TOMs</a>
+              <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="avv-knopf" hidden>AVV abschließen</button>
+              <span id="avv-status" aria-live="polite"></span>
+            </div>
+          </div>
         </div>
       </section>
       </section>

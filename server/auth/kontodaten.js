@@ -8,6 +8,8 @@
 //   DELETE /api/konto/email                                     angemeldet → { ok: true }
 //   POST   /api/konto/email-bestaetigen { token }               ohne Anmeldung → { ok: true, email }
 //   POST   /api/konto/email-zuruecksetzen { token }             ohne Anmeldung → { ok: true, email, resetToken }
+//   GET    /api/konto/avv                                       angemeldet → { inhaber, avv: { zeitpunkt, version } | null }
+//   POST   /api/konto/avv                                       Inhaber → wie GET (AVV für Altkonten nachträglich abschließen)
 //
 // Die neue E-Mail-Adresse gilt erst nach dem Link aus der Mail an die neue Adresse (users.pending_email,
 // email_tokens.purpose 'email_change', 24 h). Bis dahin meldet sich die Person mit der alten Adresse an.
@@ -21,6 +23,7 @@ import { hashPasswort, pruefePasswort, passwortLaengeOk, passwortZuBekannt, PASS
 import { erstelleDrossel } from './drossel.js';
 import { ladeKonto, loescheAndereSitzungen, loescheAlleSitzungen, PENDING_EMAIL_SQL } from './sitzungen.js';
 import { emailAendernMail, emailGeaendertMail, passwortGeaendertMail } from '../mail/vorlagen.js';
+import { avvEintrag } from './zustimmung.js';
 
 export const EMAIL_AENDERN_DAUER_MS = 24 * 60 * 60 * 1000;
 export const EMAIL_ZURUECK_DAUER_MS = 7 * 24 * 60 * 60 * 1000;
@@ -325,5 +328,36 @@ export function kontodatenRouten(app, h) {
       return { email: z.old_email, reset };
     });
     return { ok: true, email: ergebnis.email, resetToken: ergebnis.reset };
+  });
+
+  // AVV (Art. 28 DSGVO): steht als avv_akzeptiert im audit_log, bei der Registrierung (seit Fassung 2026-12-05)
+  // oder nachträglich per POST. Nur Inhaber einer Firma brauchen ihn; Team-Mitglieder ohne eigene Firma nicht.
+  const istInhaber = (request) => request.konto.firmen.some((f) => f.role === 'owner');
+  async function avvStand(db, userId) {
+    const [zeilen] = await db.query(
+      `SELECT JSON_UNQUOTE(JSON_EXTRACT(details, '$.avv_akzeptiert.zeitpunkt')) AS zeitpunkt,
+              JSON_UNQUOTE(JSON_EXTRACT(details, '$.avv_akzeptiert.version')) AS version
+         FROM audit_log WHERE user_id = ? AND JSON_EXTRACT(details, '$.avv_akzeptiert') IS NOT NULL
+        ORDER BY id DESC LIMIT 1`, [userId]);
+    return zeilen[0] ? { zeitpunkt: zeilen[0].zeitpunkt, version: zeilen[0].version } : null;
+  }
+
+  // GET /api/konto/avv
+  app.get('/api/konto/avv', { preHandler: requireAnmeldung }, async (request) => {
+    brauchtDb();
+    return { inhaber: istInhaber(request), avv: await avvStand(pool, request.konto.user.id) };
+  });
+
+  // POST /api/konto/avv
+  app.post('/api/konto/avv', { preHandler: requireAnmeldung, bodyLimit: 1024 }, async (request) => {
+    brauchtDb();
+    if (!istInhaber(request)) throw anfragefehler(403, 'owner_only', 'Den AVV schließt der Inhaber der Firma ab.');
+    const userId = request.konto.user.id;
+    let avv = await avvStand(pool, userId);
+    if (!avv) {
+      avv = avvEintrag();
+      await protokoll(pool, { action: 'konto.avv_akzeptiert', userId, companyId: firmaVon(request), details: { avv_akzeptiert: avv } });
+    }
+    return { inhaber: true, avv };
   });
 }

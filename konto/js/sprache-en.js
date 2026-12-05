@@ -1310,6 +1310,21 @@ export const WOERTER = {
   'Rabatt auf Gesamtbetrag': 'Discount on total',
   'Wähl eine Rechnung als Vorlage.': 'Choose an invoice as a template.',
   'Saldwell schreibt sie dann regelmäßig für dich.': 'Saldwell then writes them for you on a regular schedule.',
+  // AVV (Art. 28 DSGVO): Haken bei der Registrierung, Einstellungen; Link je Sprache (sprache.js tauscht href)
+  'mit': 'including the',
+  'Auftragsverarbeitungsvertrag': 'Data Processing Agreement',
+  'Auftragsverarbeitung': 'Data processing',
+  'AVV': 'DPA',
+  'TOMs': 'TOMs',
+  'AVV abschließen': 'Sign DPA',
+  'Noch nicht abgeschlossen.': 'Not signed yet.',
+  'Den AVV schließt der Inhaber der Firma ab.': 'The company owner signs the DPA.',
+  'https://saldwell.com/avv.html': 'https://saldwell.com/dpa/',
+  'https://saldwell.com/datenschutz.html': 'https://saldwell.com/privacy/',
+  'https://saldwell.com/impressum.html': 'https://saldwell.com/imprint/',
+  'https://saldwell.com/nutzungsbedingungen.html': 'https://saldwell.com/terms/',
+  'https://saldwell.com/toms.html': 'https://saldwell.com/toms/',
+  'https://saldwell.com/widerrufsbelehrung.html': 'https://saldwell.com/withdrawal/',
 };
 
 export const MUSTER = [
@@ -1553,4 +1568,5 @@ export const MUSTER = [
   ['Die E-Mail an {} ist unterwegs. Du kannst den Link auch selbst schicken.', 'The email to {1} is on its way. You can also send the link yourself.'],
   [/^(\d[\d.]*) (?:Person|Personen)$/, (m, n) => `${n} ${n === '1' ? 'person' : 'people'}`],
   [/^(.+): (\d[\d.]*) (?:Person|Personen)$/, (m, f, n) => `${f}: ${n} ${n === '1' ? 'person' : 'people'}`],
+  ['Abgeschlossen am {} (Fassung {})', 'Signed on {1} (version {2})'],
 ];

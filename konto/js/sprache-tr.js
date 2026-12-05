@@ -1311,6 +1311,21 @@ export const WOERTER = {
   'Rabatt auf Gesamtbetrag': 'Toplam tutara indirim',
   'Wähl eine Rechnung als Vorlage.': 'Şablon olarak bir fatura seç.',
   'Saldwell schreibt sie dann regelmäßig für dich.': 'Saldwell bunları senin için düzenli olarak yazar.',
+  // AVV (Art. 28 DSGVO): Haken bei der Registrierung, Einstellungen; Link je Sprache (sprache.js tauscht href)
+  'mit': 've',
+  'Auftragsverarbeitungsvertrag': 'Veri İşleme Sözleşmesi',
+  'Auftragsverarbeitung': 'Veri işleme',
+  'AVV': 'Sözleşme',
+  'TOMs': 'Teknik önlemler',
+  'AVV abschließen': 'Sözleşmeyi kabul et',
+  'Noch nicht abgeschlossen.': 'Henüz kabul edilmedi.',
+  'Den AVV schließt der Inhaber der Firma ab.': 'Sözleşmeyi firma sahibi kabul eder.',
+  'https://saldwell.com/avv.html': 'https://saldwell.com/tr/veri-isleme-sozlesmesi/',
+  'https://saldwell.com/datenschutz.html': 'https://saldwell.com/tr/gizlilik/',
+  'https://saldwell.com/impressum.html': 'https://saldwell.com/tr/kunye/',
+  'https://saldwell.com/nutzungsbedingungen.html': 'https://saldwell.com/tr/kullanim-kosullari/',
+  'https://saldwell.com/toms.html': 'https://saldwell.com/tr/teknik-tedbirler/',
+  'https://saldwell.com/widerrufsbelehrung.html': 'https://saldwell.com/tr/cayma-hakki/',
 };
 
 export const MUSTER = [
@@ -1553,4 +1568,5 @@ export const MUSTER = [
   ['Die E-Mail an {} ist unterwegs. Du kannst den Link auch selbst schicken.', '{1} adresine e-posta yolda. Bağlantıyı kendin de gönderebilirsin.'],
   [/^(\d[\d.]*) (?:Person|Personen)$/, (m, n) => `${n} kişi`],
   [/^(.+): (\d[\d.]*) (?:Person|Personen)$/, (m, f, n) => `${f}: ${n} kişi`],
+  ['Abgeschlossen am {} (Fassung {})', '{1} tarihinde kabul edildi (sürüm {2})'],
 ];

@@ -169,9 +169,11 @@ dbTest('Registrieren, Mail im Postfach, Bestätigen, ich', async (t) => {
   // Zustimmung mit Zeitpunkt und Version protokolliert
   const details = typeof eintraege[0].details === 'string' ? JSON.parse(eintraege[0].details) : eintraege[0].details;
   assert.equal(details.locale, 'en');
-  assert.equal(details.agb_akzeptiert.version, '2026-12');
+  assert.equal(details.agb_akzeptiert.version, '2026-12-05');
   assert.ok(Math.abs(Date.parse(details.agb_akzeptiert.zeitpunkt) - Date.now()) < 60_000);
-  assert.equal(details.datenschutz_gelesen.version, '2026-12');
+  assert.equal(details.avv_akzeptiert.version, '2026-12-05');
+  assert.ok(Math.abs(Date.parse(details.avv_akzeptiert.zeitpunkt) - Date.now()) < 60_000);
+  assert.equal(details.datenschutz_gelesen.version, '2026-12-05');
   assert.ok(Math.abs(Date.parse(details.datenschutz_gelesen.zeitpunkt) - Date.now()) < 60_000);
 });
 
@@ -705,4 +707,38 @@ dbTest('Registrieren mit Website-Merkern: plan und von gehen in den Bestätigung
   await h.app.kontoMailsAbwarten();
   const text = h.mailer.outbox.at(-1).text;
   assert.doesNotMatch(text, /plan=|von=/);
+});
+
+dbTest('AVV: Registrierung schließt ihn ab, Altkonten per POST /api/konto/avv (einmalig, CSRF, nur Inhaber)', async (t) => {
+  const h = await neueApp(t);
+  const email = neueEmail();
+  const { cookie } = await registriereUndBestaetige(h, email);
+  const stand = (await h.get('/api/konto/avv', cookie)).json();
+  assert.equal(stand.inhaber, true);
+  assert.equal(stand.avv.version, '2026-12-05');
+  assert.ok(Math.abs(Date.parse(stand.avv.zeitpunkt) - Date.now()) < 60_000);
+
+  // Altkonto nachstellen: Registrierung ohne avv_akzeptiert
+  const [[u]] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+  await pool.query("UPDATE audit_log SET details = JSON_REMOVE(details, '$.avv_akzeptiert') WHERE user_id = ?", [u.id]);
+  assert.deepEqual((await h.get('/api/konto/avv', cookie)).json(), { inhaber: true, avv: null });
+
+  const ohneOrigin = await h.app.inject({ method: 'POST', url: '/api/konto/avv', headers: { cookie } });
+  assert.equal(ohneOrigin.statusCode, 403);
+  assert.equal(ohneOrigin.json().code, 'csrf');
+  const r = await h.post('/api/konto/avv', undefined, { cookie });
+  assert.equal(r.statusCode, 200);
+  assert.equal(r.json().avv.version, '2026-12-05');
+  assert.deepEqual((await h.post('/api/konto/avv', undefined, { cookie })).json(), r.json());
+  assert.deepEqual((await h.get('/api/konto/avv', cookie)).json(), r.json());
+  const [n] = await pool.query("SELECT COUNT(*) AS n FROM audit_log WHERE user_id = ? AND action = 'konto.avv_akzeptiert'", [u.id]);
+  assert.equal(Number(n[0].n), 1);
+
+  // Ohne eigene Firma (nur Mitglied): kein AVV nötig
+  await pool.query("UPDATE company_members SET role = 'member' WHERE user_id = ?", [u.id]);
+  assert.equal((await h.get('/api/konto/avv', cookie)).json().inhaber, false);
+  const fremd = await h.post('/api/konto/avv', undefined, { cookie });
+  assert.equal(fremd.statusCode, 403);
+  assert.equal(fremd.json().code, 'owner_only');
+  assert.equal((await h.app.inject({ method: 'GET', url: '/api/konto/avv' })).statusCode, 401);
 });
