@@ -1,6 +1,6 @@
 # E-Rechnung in 5 Minuten, kostenlos im Browser | Saldwell
 
-> E-Rechnungen (XRechnung, ZUGFeRD) in 5 Minuten. Vor dem Versand geprüft, kostenlos im Browser, ohne Anmeldung.
+> E-Rechnungen (XRechnung, ZUGFeRD) in 5 Minuten. Vor dem Versand geprüft, im Browser, mit kostenlosem Konto.
 
 Language: de · Canonical: https://saldwell.de/ · App: https://saldwell.de/app/
 
@@ -8,14 +8,14 @@ Language: de · Canonical: https://saldwell.de/ · App: https://saldwell.de/app/
 
 Geprüft vor dem Versand, damit sie beim ersten Mal stimmt. Für Selbstständige und kleine Firmen.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
-- Ohne Anmeldung
+- Kostenloses Konto
 - Unbegrenzt kostenlos
 - Made in Germany
 - Getestet mit dem offiziellen Prüfprogramm
 - XRechnung 3.0
 - ZUGFeRD
 - PDF
-- Rechnungen bleiben auf Ihrem Gerät
+- Server in Deutschland
 - QR-Code zum Bezahlen
 - Ohne Werbung
 - Gemacht in Berlin
@@ -56,13 +56,13 @@ Ihr Kunde scannt den QR-Code mit der Banking-App und zahlt. Ohne Abtippen.
 
 ### Fertig heißt fertig
 
-Abgeschlossene Rechnungen sperrt Saldwell in Ihrem Browser. Korrigieren geht per Storno oder neuer Rechnung.
+Abgeschlossene Rechnungen sperrt Saldwell. Korrigieren geht per Storno oder neuer Rechnung.
 
-### Ihre Daten bleiben bei Ihnen
+### Ihre Daten gehören Ihnen
 
-Gespeichert wird nur auf Ihrem Gerät. Kein Konto, keine Werbung.
+Ihr Konto liegt auf Servern in Deutschland. Keine Werbung, Sicherung als Datei jederzeit.
 [Kostenlos Rechnung schreiben](https://saldwell.de/app/)
-Ohne Anmeldung. Unbegrenzt kostenlos.
+Kostenloses Konto. Unbegrenzt Rechnungen.
 
 ## Ihr Preis bleibt fest. Sie bleiben frei.
 
@@ -100,12 +100,13 @@ Plus und Pro kommen bald. Alle Preise inkl. USt.
 
 Rechnungen schreiben und selbst versenden.
 0 €
-Für immer. Ohne Anmeldung.
+Für immer. Mit kostenlosem Konto.
 [Kostenlos starten](https://saldwell.de/app/)
 - Unbegrenzt Rechnungen
 - E-Rechnung mit einem Klick
 - Vor dem Versand geprüft
 - QR-Code zum Bezahlen
+- Sicherung im Konto, 3 im Monat
 Unsere Empfehlung
 
 ### Plus
@@ -143,7 +144,7 @@ Noch etwas offen? [Schreiben Sie uns.](#kontakt)
 
 **Ist Saldwell wirklich kostenlos?**
 
-Ja. Im Browser unbegrenzt, ohne Anmeldung und ohne Werbung auf Ihren Rechnungen. Plus und Pro kommen dazu, Free bleibt.
+Ja. Unbegrenzt Rechnungen mit kostenlosem Konto und ohne Werbung auf Ihren Rechnungen. Plus und Pro kommen dazu, Free bleibt.
 
 **Ist das eine gültige E-Rechnung?**
 
@@ -155,7 +156,7 @@ Ja. Saldwell rechnet dann ohne Umsatzsteuer und setzt den Hinweis nach § 19 USt
 
 **Wo liegen meine Daten?**
 
-Nur in Ihrem Browser. Laden Sie ab und zu eine Sicherung als Datei herunter, dann bleibt alles sicher, auch beim Gerätewechsel.
+In Ihrem Browser und in Ihrem Konto auf Servern in Frankfurt am Main. Free sichert 3 Rechnungen im Monat im Konto, Plus 200, Pro 800. Eine Sicherung als Datei laden Sie jederzeit herunter.
 
 **Wann kommen Plus und Pro?**
 
@@ -167,7 +168,7 @@ So ist es geplant: monatlich mit einem Klick, ohne Brief. Ihr Archiv bleibt dana
 
 **Was, wenn Saldwell nicht zu mir passt?**
 
-Dann gehen Sie einfach. Ohne Konto, ohne Vertrag, ohne Kündigung. Ihre Daten nehmen Sie als Datei mit.
+Dann gehen Sie einfach. Free kostet nichts und hat keine Laufzeit. Ihre Daten nehmen Sie als Datei mit.
 
 ## Schreiben Sie uns.
 

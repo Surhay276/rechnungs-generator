@@ -1,6 +1,6 @@
 # E-invoices in 5 minutes, free in your browser | Saldwell
 
-> Create German e-invoices (XRechnung, ZUGFeRD) in 5 minutes. Checked before sending, free in your browser, no sign-up.
+> Create German e-invoices (XRechnung, ZUGFeRD) in 5 minutes. Checked before sending, in your browser, with a free account.
 
 Language: en · Canonical: https://saldwell.com/ · App: https://saldwell.com/app/
 
@@ -8,14 +8,14 @@ Language: en · Canonical: https://saldwell.com/ · App: https://saldwell.com/ap
 
 Checked before sending, so it is right the first time. For freelancers and small businesses.
 [Write an invoice for free](https://saldwell.com/app/)
-- No sign-up
+- Free account
 - Free without limits
 - Made in Germany
 - Tested with the official validator
 - XRechnung 3.0
 - ZUGFeRD
 - PDF
-- Invoices stay on your device
+- Servers in Germany
 - QR code for payment
 - No ads
 - Made in Berlin
@@ -56,13 +56,13 @@ Your customer scans the QR code with their banking app and pays. No typing.
 
 ### Done means done
 
-Saldwell locks finished invoices in your browser. Corrections work by cancellation or a new invoice.
+Saldwell locks finished invoices. Corrections work by cancellation or a new invoice.
 
-### Your data stays with you
+### Your data belongs to you
 
-Saved only on your device. No account, no ads.
+Your account is stored on servers in Germany. No ads, backup as a file at any time.
 [Write an invoice for free](https://saldwell.com/app/)
-No sign-up. Free without limits.
+Free account. Unlimited invoices.
 
 ## Your price stays fixed. You stay free.
 
@@ -100,12 +100,13 @@ Plus and Pro are coming soon. All prices incl. VAT.
 
 Write invoices and send them yourself.
 €0
-Forever. No sign-up.
+Forever. With a free account.
 [Start for free](https://saldwell.com/app/)
 - Unlimited invoices
 - E-invoice in one click
 - Checked before you send
 - QR code for payment
+- Account backup, 3 a month
 Our pick
 
 ### Plus
@@ -143,7 +144,7 @@ Anything else? [Write to us.](#kontakt)
 
 **Is Saldwell really free?**
 
-Yes. Unlimited in the browser, no sign-up and no ads on your invoices. Plus and Pro are added, Free stays.
+Yes. Unlimited invoices with a free account and no ads on your invoices. Plus and Pro are added, Free stays.
 
 **Is this a valid e-invoice?**
 
@@ -155,7 +156,7 @@ Yes. Saldwell then invoices without VAT and adds the note required by § 19 UStG
 
 **Where is my data stored?**
 
-Only in your browser. Download a backup file now and then, so everything stays safe, even when you switch devices.
+In your browser and in your account on servers in Frankfurt am Main. Free backs up 3 invoices a month in your account, Plus 200, Pro 800. You can download a backup file at any time.
 
 **When will Plus and Pro launch?**
 
@@ -167,7 +168,7 @@ That is the plan: monthly with one click, no letter. Your archive then stays rea
 
 **What if Saldwell is not right for me?**
 
-Then you simply leave. No account, no contract, no cancellation. You take your data with you as a file.
+Then you simply leave. Free costs nothing and has no minimum term. You take your data with you as a file.
 
 ## Write to us.
 

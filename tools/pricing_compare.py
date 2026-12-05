@@ -6,7 +6,8 @@ de/preise/index.html, pricing/index.html und tr/fiyatlar/index.html (vor dem FAQ
 Breite Bildschirme: eine Tabelle mit drei Spalten. Schmale: Plan-Umschalter (Free, Plus, Pro)
 und darunter nur der gewählte Plan (Muster wie Untitled UI); ohne JS alle Pläne untereinander.
 Preise nach Surhays Regel (Centpreise auf ,99). Plus und Pro sind als "bald" markiert,
-weil es sie noch nicht gibt. Nach Änderungen: python3 tools/pricing_compare.py
+weil es sie noch nicht gibt. Free braucht ein kostenloses Konto, die Sicherung im Konto
+(3 Rechnungen im Monat) gehört dazu und ist deshalb nicht als "bald" markiert. Nach Änderungen: python3 tools/pricing_compare.py
 """
 import html
 import pathlib
@@ -33,7 +34,7 @@ T = {
         "plus_for": "Für Selbstständige, die Zeit sparen wollen.",
         "pro_for": "Für Teams und mehrere Firmen.",
         "pick": "Unsere Empfehlung", "soon": "bald",
-        "free_note": "Für immer. Ohne Anmeldung.",
+        "free_note": "Für immer. Mit kostenlosem Konto.",
         "per": "/ Monat inkl. USt.", "normal": "Normalpreis", "founder": "Gründerpreis",
         "y_note": "Gründerpreis: {t} im Jahr", "m_note": "Gründerpreis. Jederzeit kündbar.",
         "free_btn": "Kostenlos starten", "wait_btn": "Gründerpreis sichern",
@@ -58,7 +59,7 @@ T = {
                 ("Mahnungen automatisch", 0, 0, 1),
             ]),
             ("Daten und Archiv", [
-                ("Sicherung im Konto", "b3*", "b200", "b800"),
+                ("Sicherung im Konto", "b3", "b200", "b800"),
                 ("Sicherung als Datei", 1, 1, 1),
                 ("Archiv für 8 Jahre", 0, 1, 1),
                 ("Keine Werbung", 1, 1, 1),
@@ -82,7 +83,7 @@ T = {
         "plus_for": "For freelancers who want to save time.",
         "pro_for": "For teams and several businesses.",
         "pick": "Our pick", "soon": "soon",
-        "free_note": "Forever. No sign-up.",
+        "free_note": "Forever. With a free account.",
         "per": "/ month incl. VAT", "normal": "Regular price", "founder": "founder price",
         "y_note": "Founder price: {t} a year", "m_note": "Founder price. Cancel any time.",
         "free_btn": "Start for free", "wait_btn": "Claim founder price",
@@ -107,7 +108,7 @@ T = {
                 ("Automatic dunning", 0, 0, 1),
             ]),
             ("Data and archive", [
-                ("Account backup", "b3*", "b200", "b800"),
+                ("Account backup", "b3", "b200", "b800"),
                 ("Backup as a file", 1, 1, 1),
                 ("8-year archive", 0, 1, 1),
                 ("No ads", 1, 1, 1),
@@ -131,7 +132,7 @@ T = {
         "plus_for": "Zaman kazanmak isteyen serbest çalışanlar için.",
         "pro_for": "Ekipler ve birden fazla firma için.",
         "pick": "Önerimiz", "soon": "yakında",
-        "free_note": "Süresiz. Kayıt gerekmez.",
+        "free_note": "Süresiz. Ücretsiz hesapla.",
         "per": "/ ay, KDV dahil", "normal": "Normal fiyat", "founder": "kurucu fiyatı",
         "y_note": "Kurucu fiyatı: yılda {t}", "m_note": "Kurucu fiyatı. İstediğiniz zaman iptal edilebilir.",
         "free_btn": "Ücretsiz başlayın", "wait_btn": "Kurucu fiyatını alın",
@@ -156,7 +157,7 @@ T = {
                 ("Otomatik ihtarlar", 0, 0, 1),
             ]),
             ("Veriler ve arşiv", [
-                ("Hesapta yedek", "b3*", "b200", "b800"),
+                ("Hesapta yedek", "b3", "b200", "b800"),
                 ("Dosya olarak yedek", 1, 1, 1),
                 ("8 yıllık arşiv", 0, 1, 1),
                 ("Reklam yok", 1, 1, 1),

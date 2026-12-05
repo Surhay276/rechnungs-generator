@@ -1,6 +1,6 @@
 # 5 dakikada e-fatura, tarayıcıda ücretsiz | Saldwell
 
-> Almanya için e-faturalar (XRechnung, ZUGFeRD) 5 dakikada. Göndermeden önce kontrol edilir, tarayıcıda ücretsiz, kayıt gerekmez.
+> Almanya için e-faturalar (XRechnung, ZUGFeRD) 5 dakikada. Göndermeden önce kontrol edilir, tarayıcıda, ücretsiz hesapla.
 
 Language: tr · Canonical: https://saldwell.com/tr/ · App: https://saldwell.com/app/
 
@@ -8,14 +8,14 @@ Language: tr · Canonical: https://saldwell.com/tr/ · App: https://saldwell.com
 
 Göndermeden önce kontrol edilir, ilk seferde doğru olur. Serbest çalışanlar ve küçük firmalar için.
 [Ücretsiz fatura oluşturun](https://saldwell.com/app/)
-- Kayıt gerekmez
+- Ücretsiz hesap
 - Sınırsız ücretsiz
 - Made in Germany
 - Resmi doğrulama aracıyla test edildi
 - XRechnung 3.0
 - ZUGFeRD
 - PDF
-- Faturalar cihazınızda kalır
+- Sunucular Almanya’da
 - Ödeme için QR kod
 - Reklamsız
 - Berlin’de yapıldı
@@ -56,13 +56,13 @@ Müşteriniz QR kodu banka uygulamasıyla tarar ve öder. Elle yazmadan.
 
 ### Bitti demek bitti
 
-Saldwell tamamlanan faturaları tarayıcınızda kilitler. Düzeltme iptal faturası veya yeni faturayla yapılır.
+Saldwell tamamlanan faturaları kilitler. Düzeltme iptal faturası veya yeni faturayla yapılır.
 
-### Verileriniz sizde kalır
+### Verileriniz size aittir
 
-Yalnızca cihazınıza kaydedilir. Hesap yok, reklam yok.
+Hesabınız Almanya’daki sunucularda durur. Reklam yok, istediğiniz zaman dosya olarak yedek.
 [Ücretsiz fatura oluşturun](https://saldwell.com/app/)
-Kayıt yok. Sınırsız ücretsiz.
+Ücretsiz hesap. Sınırsız fatura.
 
 ## Fiyatınız sabit kalır. Siz özgür kalırsınız.
 
@@ -100,12 +100,13 @@ Plus ve Pro yakında geliyor. Tüm fiyatlara KDV dahildir.
 
 Fatura yazın ve kendiniz gönderin.
 0 €
-Süresiz. Kayıt gerekmez.
+Süresiz. Ücretsiz hesapla.
 [Ücretsiz başlayın](https://saldwell.com/app/)
 - Sınırsız fatura
 - Tek tıkla e-fatura
 - Göndermeden önce kontrol edilir
 - Ödeme için QR kod
+- Hesapta yedek, ayda 3
 Önerimiz
 
 ### Plus
@@ -143,7 +144,7 @@ Başka sorunuz mu var? [Bize yazın.](#kontakt)
 
 **Saldwell gerçekten ücretsiz mi?**
 
-Evet. Tarayıcıda sınırsız, kayıt olmadan ve faturalarınızda reklam olmadan. Plus ve Pro eklenir, Free kalır.
+Evet. Ücretsiz hesapla sınırsız fatura, faturalarınızda reklam yok. Plus ve Pro eklenir, Free kalır.
 
 **Bu geçerli bir e-fatura mı?**
 
@@ -155,7 +156,7 @@ Evet. Saldwell bu durumda KDV’siz fatura keser ve § 19 UStG notunu ekler.
 
 **Verilerim nerede saklanıyor?**
 
-Sadece tarayıcınızda. Arada bir yedek dosyası indirin, böylece cihaz değiştirseniz bile her şey güvende kalır.
+Tarayıcınızda ve Frankfurt am Main’deki sunucularda bulunan hesabınızda. Free hesabınızda ayda 3 faturayı yedekler, Plus 200, Pro 800. Yedek dosyasını istediğiniz zaman indirebilirsiniz.
 
 **Plus ve Pro ne zaman geliyor?**
 
@@ -167,7 +168,7 @@ Plan şu: aylık, tek tıkla, mektup yok. Arşiviniz sonrasında 8 yıl ücretsi
 
 **Saldwell bana uymazsa ne olur?**
 
-O zaman gidersiniz. Hesap yok, sözleşme yok, iptal yok. Verilerinizi dosya olarak yanınıza alırsınız.
+O zaman gidersiniz. Free ücretsizdir ve süre taahhüdü yoktur. Verilerinizi dosya olarak yanınıza alırsınız.
 
 ## Bize yazın.
 
