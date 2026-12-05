@@ -64,6 +64,10 @@ Nur Namen und Bedeutung. Echte Werte stehen ausschließlich in hPanel, nie im Re
 | `SMTP_PASSWORD` | Passwort dieses Postfachs. Nur in hPanel eintragen, nie im Repository |
 | `MAIL_FROM` | Absender, Standard `Saldwell <kontakt@saldwell.com>`. Muss zum Postfach passen |
 | `SMTP_SECURE` | Optional: `1` oder `0` erzwingt den TLS-Modus, sonst ergibt er sich aus dem Port |
+| `STRIPE_SECRET_KEY` | Geheimer Stripe-Schlüssel, `sk_test_…` (Testmodus) bzw. `sk_live_…`. Ohne: kein Kauf möglich. Siehe „Bezahlung mit Stripe“ |
+| `STRIPE_WEBHOOK_SECRET` | Signatur-Secret `whsec_…` des Webhook-Endpunkts `/api/abo/webhook` |
+| `GRUENDER_MAX` | Optional: Zahl der Abos zum Gründerpreis, Standard `100` |
+| `TARIFE_DURCHSETZEN` | `1` = Sperren und Testphase an. Erst setzen, wenn Stripe fertig eingerichtet ist |
 
 Nach einer Änderung an den Variablen reicht ein **Restart**, ein neuer Build ist nicht nötig.
 
@@ -124,6 +128,25 @@ Ziel: Rechnungen gibt es nur noch mit Konto. Heute laufen Konten nur auf test.sa
 
 Es gibt noch keine Bezahlung und kein Abo (Stripe ist für Phase H vorgesehen, siehe `server/plus/tarif.js`). Der Tarif steht in der Spalte `companies.plan` (`free`, `plus`, `pro`, Standard `free`, Migration `002_konto_daten.sql`) und wird heute nur von Hand in der Datenbank gesetzt (z. B. phpMyAdmin in hPanel: `UPDATE companies SET plan = 'plus' WHERE id = …`). Es gibt keine Admin-Oberfläche und keine API dafür.
 Die Grenzen je Tarif (`server/daten/grenze.js`: abgeschlossene Rechnungen im Monat, Entwürfe, Kunden, Importe) gelten immer. Die Plus- und Pro-Funktionen (Erinnerungen, Angebote, Serien, Team, DATEV, Mahnungen) sind dagegen für alle offen, solange `TARIFE_DURCHSETZEN` nicht `1` ist.
+
+## Bezahlung mit Stripe
+
+Abos (Plus, Pro; monatlich oder jährlich; Gründerpreis für die ersten `GRUENDER_MAX` Abos) laufen über Stripe. Saldwell spricht Stripe ohne SDK per `fetch` an (`server/abo/`), mit fester API-Version `2025-03-31.basil` (`STRIPE_API_VERSION` in `server/abo/konfig.js`). Schlüssel stehen nur in hPanel, nie im Repository, in Chats oder in Commits. Erst alles im **Testmodus** auf test.saldwell.com durchspielen, dann dasselbe im Live-Modus für app.saldwell.com.
+
+1. **Stripe-Konto** für Surhay.Design anlegen bzw. prüfen (Firmenangaben, Bankkonto, Steuernummer und USt-IdNr. hinterlegen). Oben rechts „Testmodus“ einschalten.
+2. **Produkte und Preise anlegen** (idempotent, ein zweiter Lauf schadet nicht):
+   `STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-einrichten.mjs --webhook https://test.saldwell.com`
+   Legt „Saldwell Plus“ und „Saldwell Pro“ mit den 8 Preisen aus `server/abo/preise.js` an (EUR, inkl. USt., `lookup_key` wie `saldwell_plus_monat_gruender`). Mit `--webhook` entsteht auch der Webhook-Endpunkt, das Secret wird **nur einmal** ausgegeben. `--pruefen` zeigt nur, was fehlt. Den Schlüssel nur für diesen Befehl in der Shell setzen, nicht in eine Datei schreiben, die ins Repository kommt.
+3. **Webhook** (falls nicht mit `--webhook` angelegt): Dashboard → Entwickler → Webhooks → Endpunkt hinzufügen. URL `https://<host>/api/abo/webhook`, API-Version `2025-03-31.basil`, Events: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`. Das Signatur-Secret `whsec_…` als `STRIPE_WEBHOOK_SECRET` eintragen.
+4. **Umgebungsvariablen in hPanel**: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, optional `GRUENDER_MAX`. `APP_ORIGIN` muss stimmen (Rücksprung aus Stripe und Links in Mails). Restart. Ab jetzt zeigt `/konto/abo.html` den Kauf an, unabhängig von `TARIFE_DURCHSETZEN`.
+5. **Zahlungsarten** im Dashboard unter Einstellungen → Zahlungen → Zahlungsmethoden einschalten: Karte, SEPA-Lastschrift, Apple Pay, Google Pay, PayPal, Klarna, Banküberweisung. Saldwell gibt keine Liste vor, Stripe Checkout zeigt die passenden an. Banküberweisung kann Stripe Checkout bei Abos nicht: Saldwell legt das **Jahresabo per Überweisung** deshalb selbst an (Rechnung mit Zahlungsziel 14 Tage, Kunde landet auf der Rechnungsseite von Stripe mit den Bankdaten). Unter Einstellungen → Billing → Abonnements einstellen, was mit unbezahlten Rechnungen passiert (Empfehlung: Abo nach 14 Tagen Verzug kündigen). Bis dahin gilt das Abo als aktiv.
+6. **Stripe-eigene Rechnungs-Mails ausschalten** (Einstellungen → Billing → Abonnements und E-Mails, Einstellungen → Kunden-E-Mails: „E-Mails zu erfolgreichen Zahlungen“ und „Rechnungen per E-Mail senden“ aus). Saldwell verschickt eigene E-Rechnungen (XRechnung und ZUGFeRD). Die Mails zu fehlgeschlagenen Zahlungen darf Stripe zusätzlich schicken, Saldwell schickt beim ersten Fehlversuch selbst eine. Für Überweisungen muss die Rechnungsseite von Stripe erreichbar bleiben (gehostete Rechnungsseite an).
+7. **Kundenportal** (Einstellungen → Billing → Kundenportal): Zahlungsart ändern an, Rechnungsverlauf aus (Saldwell zeigt die eigenen Rechnungen), Kündigung an mit „Am Ende des Abrechnungszeitraums kündigen“, Tarifwechsel an mit allen 8 Preisen der beiden Produkte (Anteilsberechnung nach Wunsch), Link zu AGB und Datenschutz eintragen. Speichern, sonst lehnt Stripe Portal-Sitzungen ab.
+8. **Durchspielen im Testmodus** auf test.saldwell.com: Kauf mit Testkarte, SEPA, Apple Pay, Google Pay, PayPal, Klarna (Testdaten von Stripe), Jahresabo per Überweisung (Zahlungseingang im Dashboard simulieren), Kundenportal (Zahlungsart, Wechsel, Kündigung), Kündigungsknopf `/konto/kuendigen.html`, Widerrufsknopf `/konto/widerrufen.html`, Erstattung im Dashboard (Saldwell schreibt die Stornorechnung), Ablauf des Abos (Lesemodus). Unter Entwickler → Webhooks muss jede Zustellung mit 200 beantwortet sein.
+9. **Erst danach** `TARIFE_DURCHSETZEN=1` setzen (Sperren und 30 Tage Testphase für alle Inhaber) und Restart.
+10. **Live gehen**: dieselben Schritte im Live-Modus mit `sk_live_…` für app.saldwell.com, eigener Webhook-Endpunkt mit eigenem Secret.
+
+Konto löschen beendet ein laufendes Abo sofort bei Stripe. Widerrufe innerhalb von 14 Tagen beendet Saldwell sofort, die **Erstattung** löst kontakt@saldwell.com von Hand im Dashboard aus (die Kopie jeder Kündigung und jedes Widerrufs geht an kontakt@saldwell.com).
 
 ## Rückweg (Rollback)
 

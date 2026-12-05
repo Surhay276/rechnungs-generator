@@ -60,6 +60,21 @@ function istAppStart(request) {
   return pfad === '/' || pfad === '/index.html';
 }
 
+/**
+ * Konto-Seiten, die ausdrücklich ohne Anmeldung erreichbar bleiben müssen. Alle Seiten unter /konto/ liefert der
+ * Server ohne Sitzung aus (die Seiten prüfen die Anmeldung selbst über die API). Diese hier dürfen nie eine
+ * Umleitung bekommen: Kündigungsbutton (§ 312k BGB) und Widerrufsbutton (§ 356a BGB) müssen ohne Konto gehen.
+ */
+export const OEFFENTLICHE_KONTO_SEITEN = Object.freeze([
+  '/konto/anmelden.html', '/konto/registrieren.html', '/konto/bestaetigen.html', '/konto/passwort-vergessen.html',
+  '/konto/passwort-neu.html', '/konto/email-bestaetigen.html', '/konto/einladung.html', '/konto/kuendigen.html', '/konto/widerrufen.html',
+]);
+
+/** Ist das eine der öffentlichen Konto-Seiten (Pfad ohne Query)? */
+export function istOeffentlicheKontoSeite(url) {
+  return OEFFENTLICHE_KONTO_SEITEN.includes(String(url ?? '').split('?')[0].toLowerCase());
+}
+
 export const UEBERSICHT = '/konto/';
 export const ANMELDUNG = '/konto/anmelden.html';
 
@@ -165,6 +180,7 @@ export async function kontoSeitenPlugin(app, opts = {}) {
   // Einstieg der App: ohne Konto zur Anmeldung (Rechnungen nur noch mit Konto), Angemeldete von außen
   // gleich in die Übersicht. Läuft nach dem Sitzungs-Hook von server/auth/index.js (früher registriert).
   app.addHook('onRequest', async (request, reply) => {
+    if (istOeffentlicheKontoSeite(request.url)) return;
     const ziel = zielAnmeldung(request, { sitzungGeprueft })
       ?? (sitzungGeprueft && sollZurUebersicht(request) ? UEBERSICHT : null);
     if (!ziel) return;
