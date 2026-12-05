@@ -21,6 +21,7 @@ import { initERechnungAngaben, fehlendeEAngaben } from './erechnung-angaben.js?v
 import { attachAddressLookup, locatePlace } from './address.js?v=32';
 import { fetchRate } from '../../shared/fx.js?v=32';
 import { initStart } from './start.js?v=32';
+import './barrierefrei.js?v=32'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');

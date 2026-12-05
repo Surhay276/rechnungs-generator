@@ -10,7 +10,7 @@ import {
 } from './export-logik.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 
-import { zaehleHoch, einblendenFolge, bestaetige } from './bewegung.js';
+import { zaehleHoch, einblendenFolge, bestaetige, wenigBewegung } from './bewegung.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
@@ -148,7 +148,7 @@ function zuDenEinstellungen() {
   $('export-status').textContent = zustand.nurLesen
     ? 'Für den Export fehlen noch Berater- und Mandantennummer. Gib sie deinem Mandanten, er trägt sie hier ein.'
     : 'Trag zuerst Berater- und Mandantennummer ein.';
-  $('einstellungen-karte').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('einstellungen-karte').scrollIntoView({ behavior: wenigBewegung() ? 'auto' : 'smooth', block: 'start' }); // ruhige Bewegung
   const leer = ['beraternummer', 'mandantennummer'].find((id) => !$(id).value.trim());
   if (!zustand.nurLesen && leer) {
     $(leer).setAttribute('aria-invalid', 'true');
