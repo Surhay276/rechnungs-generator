@@ -102,7 +102,8 @@
 .r-chip--bezahlt .r-chip-punkt { background: var(--success-text); }
 .r-chip--ueberfaellig { background: var(--error-soft); color: var(--error-text); }
 .r-chip--ueberfaellig .r-chip-punkt { background: var(--error); }
-.r-chip--keiner { color: var(--text-3); }
+.r-chip--keiner,
+.r-chip--storniert { color: var(--text-3); }
 
 /* ---------- Aktionen ---------- */
 .r-aktionen-zelle { width: 1%; white-space: nowrap; }

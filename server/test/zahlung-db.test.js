@@ -395,6 +395,60 @@ dbTest('Job: bezahlt, pausiert, Storno, nicht versendet, ohne Adresse, inaktiv: 
   assert.match(t[0].text, /100,00/);
 });
 
+/** Stornorechnung per SQL, die auf die Nummer verweist (reference.number wie shared/lock.js createStorno). */
+async function stornoZu(companyId, nummer, { status = 'erstellt', geloescht = false } = {}) {
+  const clientId = randomUUID();
+  const data = { id: clientId, number: `ST-${nummer}`, kind: 'storno', status, date: '2026-11-25', currency: 'EUR', reference: { number: nummer, date: '2026-11-06' } };
+  await pool.query(
+    `INSERT INTO invoices (id, company_id, client_id, number, status, kind, issue_date, customer_name, total_gross_cents, data, finalized_at, deleted_at)
+     VALUES (?, ?, ?, ?, ?, 'storno', '2026-11-25', 'Kunde AG', -11900, ?, ?, ?)`,
+    [ulid(), companyId, clientId, `ST-${nummer}`, status, JSON.stringify(data), status === 'erstellt' ? new Date() : null, geloescht ? new Date() : null]);
+}
+
+dbTest('Storno: stornierte Rechnung ist nicht offen, keine Erinnerung, keine Zahlung; Entwurf und andere Firma ändern nichts', async () => {
+  const f = await neueFirma({ erinnerungen: AKTIV });
+  const andere = await neueFirma({ erinnerungen: AKTIV });
+  const an = (x) => `${x}-${f.companyId.toLowerCase()}@kunde.test`;
+  const storniert = await f.rechnung({ an: an('storniert') });
+  await stornoZu(f.companyId, storniert.nummer);
+  const entwurf = await f.rechnung({ an: an('entwurf') });
+  await stornoZu(f.companyId, entwurf.nummer, { status: 'entwurf' });
+  const geloescht = await f.rechnung({ an: an('geloescht') });
+  await stornoZu(f.companyId, geloescht.nummer, { geloescht: true });
+  const fremd = await f.rechnung({ an: an('fremd') });
+  await stornoZu(andere.companyId, fremd.nummer);
+
+  uhrZeit = new Date('2026-12-01T10:00:00Z');
+  const liste = (await f.anfrage('GET', '/api/zahlstatus')).json();
+  const s = liste.rechnungen.find((x) => x.clientId === storniert.clientId);
+  assert.equal(s.zahlstatus, 'storniert');
+  assert.equal(s.offenCents, 0);
+  assert.equal(s.tageUeberfaellig, 0);
+  assert.equal(s.erinnerungen.naechste, null);
+  for (const r of [entwurf, geloescht, fremd]) {
+    const x = liste.rechnungen.find((y) => y.clientId === r.clientId);
+    assert.equal(x.zahlstatus, 'ueberfaellig', r.nummer);
+    assert.equal(x.erinnerungen.naechste, '2026-12-01');
+  }
+  assert.deepEqual(liste.summen, { offen: { EUR: 3 * 11900 }, ueberfaellig: { EUR: 3 * 11900 } });
+
+  const z = await f.anfrage('POST', `/api/zahlstatus/${storniert.clientId}/zahlungen`, { betragCent: 100, datum: '2026-11-25' });
+  assert.equal(z.statusCode, 409);
+  assert.equal(z.json().code, 'invoice_cancelled');
+  const e = await f.anfrage('POST', `/api/zahlstatus/${storniert.clientId}/erinnerung`, {});
+  assert.equal(e.statusCode, 409);
+  assert.equal(e.json().code, 'invoice_cancelled');
+  // Eintrag nach einer Änderung (Pause) zeigt ebenfalls storniert
+  const pause = (await f.anfrage('PUT', `/api/zahlstatus/${storniert.clientId}/erinnerungen`, { pausiert: false })).json();
+  assert.equal(pause.rechnung.zahlstatus, 'storniert');
+
+  await erinnerungenLauf(pool, { jetzt: new Date('2026-12-01T10:00:00Z'), log: { warn() {}, error() {} }, mailer, nurFirmen: firmen });
+  assert.equal(outboxAn(an('storniert')).length, 0);
+  assert.equal((await f.erinnerungsMails(storniert.id)).length, 0);
+  assert.equal(Number((await f.zeile(storniert.id)).reminder_count), 0);
+  for (const x of ['entwurf', 'geloescht', 'fremd']) assert.equal(outboxAn(an(x)).length, 1, x);
+});
+
 dbTest('Job: Versandfehler wird protokolliert, Zähler bleibt, kein zweiter Versuch am selben Tag', async () => {
   const f = await neueFirma({ erinnerungen: AKTIV });
   const an = `fehler-${f.companyId.toLowerCase()}@kunde.test`;

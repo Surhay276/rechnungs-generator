@@ -94,6 +94,7 @@ export function zeilenStatus(r) {
     case 'teilweise': return { text: 'Teilweise bezahlt', art: 'teilweise' };
     case 'bezahlt': return { text: 'Bezahlt', art: 'bezahlt' };
     case 'offen': return { text: r.sentAt ? 'Offen' : 'Nicht versendet', art: 'offen' };
+    case 'storniert': return { text: 'Storniert', art: 'neutral' };
     default: return { text: 'Erstellt', art: 'neutral' };
   }
 }

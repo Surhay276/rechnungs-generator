@@ -57,4 +57,7 @@ Alle Beträge in Cent (ganze Zahlen), Summen je Währung getrennt (Schlüssel nu
 
 Storno: wie in `server/zahlung/` haben Stornorechnungen (`kind = 'storno'`) und Rechnungen mit Betrag ≤ 0
 keinen Zahlstatus (`keiner`). Sie zählen nie als offen, überfällig, ungesendet oder bezahlt. Die
-stornierte Originalrechnung behandelt `server/zahlung/` nicht gesondert, das Dashboard auch nicht.
+stornierte Originalrechnung (abgeschlossene Stornorechnung mit `reference.number` = ihre Nummer, siehe
+`server/zahlung/storno.js`) hat wie in `GET /api/zahlstatus` den Zahlstatus `storniert`: nichts offen, nie
+überfällig oder ungesendet, in `letzte` mit `zahlstatus: 'storniert'`. Bereits erfasste Zahlungen zählen weiter in
+`bezahltMonat`.

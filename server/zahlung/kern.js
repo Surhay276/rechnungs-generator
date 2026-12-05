@@ -10,6 +10,7 @@ import { anhaengen } from '../archiv/kette.js';
 import { erlaubt } from '../plus/tarif.js';
 import { isValidIsoDate } from '../../shared/dates.js';
 import { betragText } from './vorlagen.js';
+import { inStornierten, istStorniert, rechnungsNummer, stornierteNummern } from './storno.js';
 import {
   berlinerTag, erinnerungAbTag, erinnerungenLesen, faelligkeit, hatZahlstatus, istStorno,
   zahlstatusBerechnen, zahlungsStatus, zuZahlenCent,
@@ -20,6 +21,8 @@ const FRUEHESTES_DATUM = '2000-01-01';
 
 const nichtGefunden = () => anfragefehler(404, 'not_found', 'Diese Rechnung gibt es nicht.');
 const ungueltig = (meldung, extra) => anfragefehler(400, 'invalid_data', meldung, extra);
+/** Fehler für Zahlungen, Erinnerungen und Mahnungen zu einer stornierten Rechnung. */
+export const stornoFehler = (was) => anfragefehler(409, 'invoice_cancelled', `Diese Rechnung ist storniert. ${was}`);
 
 const SPALTEN = `id, client_id, number, final_number, kind, status, issue_date, due_date, customer_name, currency,
   total_gross_cents, paid_cents, payment_status, paid_at, sent_at, reminder_count, last_reminder_at, reminders_paused, dunning_level, dunning_paused`;
@@ -63,10 +66,12 @@ export function rechnungsWerte(z, data, firmenEinstellungen) {
 /** Braucht die Zeile data? (Fälligkeit fehlt oder Schlussrechnung mit Abschlägen) */
 const brauchtDaten = (z) => (z.kind !== 'storno' && !z.due_date) || z.kind === 'final';
 
-/** Eintrag für die Oberfläche (GET /api/zahlstatus). */
-export function eintrag(z, werte, { heute, einstellungen, tarifErinnerungen }) {
+/** Eintrag für die Oberfläche (GET /api/zahlstatus). ctx.stornierte: Nummern aus stornierteNummern(). */
+export function eintrag(z, werte, { heute, einstellungen, tarifErinnerungen, stornierte }) {
   const bezahltCent = zahl(z.paid_cents) ?? 0;
-  const s = zahlstatusBerechnen({ kind: werte.kind, betragCent: werte.betragCent, bezahltCent, dueDate: werte.dueDate, heute });
+  const s = zahlstatusBerechnen({
+    kind: werte.kind, betragCent: werte.betragCent, bezahltCent, dueDate: werte.dueDate, heute, storniert: inStornierten(stornierte, z),
+  });
   const anzahl = Number(z.reminder_count ?? 0);
   const pausiert = Boolean(Number(z.reminders_paused));
   const mahnstufe = Number(z.dunning_level ?? 0);
@@ -100,12 +105,13 @@ export function eintrag(z, werte, { heute, einstellungen, tarifErinnerungen }) {
   };
 }
 
-/** Kontext für eintrag(): heute (Berlin), Einstellungen, Tarif. */
-export function kontext(firma, jetzt) {
+/** Kontext für eintrag(): heute (Berlin), Einstellungen, Tarif, Nummern der stornierten Rechnungen. */
+export function kontext(firma, jetzt, stornierte = new Set()) {
   return {
     heute: berlinerTag(jetzt),
     einstellungen: erinnerungenLesen(firma.plusSettings),
     tarifErinnerungen: erlaubt(firma.plan, 'erinnerungen'),
+    stornierte,
   };
 }
 
@@ -116,7 +122,7 @@ export function kontext(firma, jetzt) {
 export async function zahlstatusListe(pool, companyId, { jetzt = new Date() } = {}) {
   const firma = await firmaLesen(pool, companyId);
   if (!firma) throw nichtGefunden();
-  const ctx = kontext(firma, jetzt);
+  const ctx = kontext(firma, jetzt, await stornierteNummern(pool, companyId));
   const [zeilen] = await pool.query(
     `SELECT ${SPALTEN} FROM invoices WHERE company_id = ? AND status = 'erstellt' AND deleted_at IS NULL
       ORDER BY issue_date DESC, finalized_at DESC, id DESC`, [companyId]);
@@ -147,7 +153,8 @@ export async function zahlstatusEintrag(conn, companyId, clientId, { jetzt = new
   const firma = await firmaLesen(conn, companyId);
   const z = await rechnungLesen(conn, companyId, clientId);
   if (!firma || !z || z.status !== 'erstellt') throw nichtGefunden();
-  return eintrag(z, rechnungsWerte(z, z.data, firma.settings), kontext(firma, jetzt));
+  const stornierte = new Set((await istStorniert(conn, companyId, z)) ? [String(rechnungsNummer(z))] : []);
+  return eintrag(z, rechnungsWerte(z, z.data, firma.settings), kontext(firma, jetzt, stornierte));
 }
 
 // ---------- Zahlungen ----------
@@ -219,6 +226,7 @@ export async function zahlungErfassen(pool, { companyId, userId = null, clientId
   }
   return inTransaktion(pool, async (conn) => {
     const { z, werte } = await sperrenUndPruefen(conn, companyId, clientId);
+    if (await istStorniert(conn, companyId, z)) throw stornoFehler('Zahlungen erfasst du dafür nicht mehr.');
     const [[s]] = await conn.query(
       'SELECT COALESCE(SUM(amount_cents), 0) AS summe FROM invoice_payments WHERE company_id = ? AND invoice_id = ? AND deleted_at IS NULL',
       [companyId, z.id]);

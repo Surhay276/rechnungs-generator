@@ -34,7 +34,8 @@ function ganz(v, ersatz = 0) {
 const ja = (v) => v === true || v === 1 || v === '1' || v === 'true';
 
 // ---------- Mapping: Zahlstatus ----------
-export const STATUS = Object.freeze(['offen', 'teilweise', 'bezahlt', 'ueberfaellig', 'keiner']);
+// storniert: eine abgeschlossene Stornorechnung verweist auf die Rechnung, nichts mehr zu zahlen
+export const STATUS = Object.freeze(['offen', 'teilweise', 'bezahlt', 'ueberfaellig', 'storniert', 'keiner']);
 
 /** Eine Rechnung aus GET /api/zahlstatus. */
 export function mapRechnung(r) {
@@ -399,6 +400,7 @@ export function statusText(r) {
     case 'teilweise': return 'Teilweise bezahlt';
     case 'bezahlt': return 'Bezahlt';
     case 'offen': return 'Offen';
+    case 'storniert': return 'Storniert';
     default: return 'Nichts zu zahlen';
   }
 }
@@ -411,7 +413,7 @@ export function erinnerungText(r) {
   const e = r.erinnerungen;
   const teile = [];
   if (e.anzahl > 0) teile.push(`${e.anzahl} ${e.anzahl === 1 ? 'Erinnerung' : 'Erinnerungen'}`);
-  if (r.status === 'bezahlt' || r.status === 'keiner') return teile.join('');
+  if (r.status === 'bezahlt' || r.status === 'storniert' || r.status === 'keiner') return teile.join('');
   if (e.pausiert) teile.push('Erinnerungen pausiert');
   else if (e.naechste) teile.push(teile.length ? `nächste am ${datumText(e.naechste)}` : `nächste Erinnerung am ${datumText(e.naechste)}`);
   const s = teile.join(', ');
@@ -419,7 +421,7 @@ export function erinnerungText(r) {
 }
 
 /** Kann man für diese Rechnung noch Zahlungen und Erinnerungen erfassen? */
-export const hatOffenes = (r) => r.offenCent > 0 && r.status !== 'bezahlt' && r.status !== 'keiner';
+export const hatOffenes = (r) => r.offenCent > 0 && ['offen', 'teilweise', 'ueberfaellig'].includes(r.status);
 
 /** „1 Rechnung“, „3 Rechnungen“. */
 export const anzahlText = (n) => `${n} ${n === 1 ? 'Rechnung' : 'Rechnungen'}`;

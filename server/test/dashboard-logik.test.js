@@ -55,6 +55,7 @@ test('Zeilenstatus immer mit Text, Ziel je Status', () => {
   assert.equal(zeilenStatus({ status: 'erstellt', zahlstatus: 'offen', sentAt: null }).text, 'Nicht versendet');
   assert.equal(zeilenStatus({ status: 'erstellt', zahlstatus: 'offen', sentAt: '2026-12-01' }).text, 'Offen');
   assert.equal(zeilenStatus({ status: 'erstellt', kind: 'storno', zahlstatus: 'keiner' }).text, 'Storno');
+  assert.deepEqual(zeilenStatus({ status: 'erstellt', zahlstatus: 'storniert', sentAt: '2026-12-01' }), { text: 'Storniert', art: 'neutral' });
   assert.equal(zeilenZiel({ status: 'entwurf', clientId: 'a b' }).href, '/?rechnung=a%20b');
   assert.equal(zeilenZiel({ status: 'erstellt' }).schreibt, false);
 });
