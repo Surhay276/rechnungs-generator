@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fehlendeMindestangaben, mindestangabenVollstaendig, MINDESTFELDER, hatFirmenname,
-  teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn,
+  teileSteuerkennung, angezeigteSteuerkennung, wendeSteuerkennungAn, firmaAusEingaben,
 } from '../shared/firma-minimum.js';
 
 const gueltig = { company: { name: 'Max Muster', street: 'Hauptstraße 5', zip: '10115', city: 'Berlin', country: 'DE', taxId: '12/345/67890' } };
@@ -61,4 +61,22 @@ test('wendeSteuerkennungAn: ersetzt nur das angezeigte Feld', () => {
   assert.deepEqual(wendeSteuerkennungAn(alt, ''), { taxId: '', vatId: 'DE136695976' });
   assert.deepEqual(wendeSteuerkennungAn(alt, 'DE811907980', null), { taxId: '12/345/67890', vatId: 'DE811907980' });
   assert.deepEqual(alt, { taxId: '12/345/67890', vatId: 'DE136695976' }, 'Eingabe bleibt unverändert');
+});
+
+test('firmaAusEingaben ersetzt nur das angezeigte Steuerfeld', () => {
+  const alt = { ...gueltig.company, name: 'Max Muster', vatId: 'DE136695976' };
+  const neu = firmaAusEingaben(alt, { name: ' Neu ', steuer: 'DE811907980' }, 'taxId');
+  assert.equal(neu.name, 'Neu');
+  assert.equal(neu.taxId, '');
+  assert.equal(neu.vatId, 'DE811907980');
+  assert.equal(alt.name, 'Max Muster'); // Eingabe bleibt unverändert
+  const leer = firmaAusEingaben(alt, { steuer: '' }, 'taxId');
+  assert.equal(leer.taxId, '');
+  assert.equal(leer.vatId, 'DE136695976');
+  assert.equal(firmaAusEingaben({}, { steuer: '12/345/67890' }, null).taxId, '12/345/67890');
+});
+
+test('firmaAusEingaben: Kontaktdaten und IBAN getrimmt, fehlende Schlüssel bleiben', () => {
+  const neu = firmaAusEingaben({ name: 'A', email: 'alt@a.de' }, { email: ' neu@a.de ', iban: ' DE89370400440532013000 ' });
+  assert.deepEqual(neu, { name: 'A', email: 'neu@a.de', iban: 'DE89370400440532013000' });
 });

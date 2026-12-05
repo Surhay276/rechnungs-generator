@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  gastSchritte, firmaAusEingaben, leseFlag, schreibeGastFlag, TEXTE,
+  gastSchritte, leseFlag, schreibeGastFlag, TEXTE,
   ersterExportOffen, merkeErstenExport, kontoBekannt, erfolgsZusatz, mitBruecke,
 } from '../web/js/onboarding.js';
 import { ONBOARDING_KEY as FLAG_KEY } from '../shared/speicher-schluessel.js';
@@ -33,19 +33,6 @@ test('gastSchritte: Kunde zählt gespeichert oder als Name im Entwurf', () => {
 
 test('gastSchritte: ungültige Steuernummer heißt Firma nicht erledigt', () => {
   assert.equal(status({ settings: { company: { ...firma, taxId: '123' } } }).firma, false);
-});
-
-test('firmaAusEingaben ersetzt nur das angezeigte Steuerfeld', () => {
-  const alt = { ...firma, vatId: 'DE136695976' };
-  const neu = firmaAusEingaben(alt, { name: ' Neu ', steuer: 'DE811907980' }, 'taxId');
-  assert.equal(neu.name, 'Neu');
-  assert.equal(neu.taxId, '');
-  assert.equal(neu.vatId, 'DE811907980');
-  assert.equal(alt.name, 'Max Muster'); // Eingabe bleibt unverändert
-  const leer = firmaAusEingaben(alt, { steuer: '' }, 'taxId');
-  assert.equal(leer.taxId, '');
-  assert.equal(leer.vatId, 'DE136695976');
-  assert.equal(firmaAusEingaben({}, { steuer: '12/345/67890' }, null).taxId, '12/345/67890');
 });
 
 test('Merker: eigener Schlüssel, Fehler beim Lesen und Schreiben abgefangen', () => {
