@@ -28,12 +28,16 @@ function kuerze(text, max) {
 export async function ladeSitzung(db, token, jetzt = new Date()) {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null;
   const hash = sha256(token);
-  const [zeilen] = await db.query(
-    `SELECT s.expires_at, s.last_seen_at, s.active_company_id, u.id, u.email, u.locale, u.email_verified_at, u.deleted_at
-       FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.id = ?`,
-    [hash],
-  );
+  // Sitzung und Firmen gleichzeitig lesen (eine Wartezeit auf die Datenbank statt zwei, bei jeder API-Anfrage)
+  const [[zeilen], firmen] = await Promise.all([
+    db.query(
+      `SELECT s.expires_at, s.last_seen_at, s.active_company_id, u.id, u.email, u.locale, u.email_verified_at, u.deleted_at
+         FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE s.id = ?`,
+      [hash],
+    ),
+    ladeFirmenZurSitzung(db, hash),
+  ]);
   const z = zeilen[0];
   if (!z) return null;
   if (z.deleted_at || new Date(z.expires_at).getTime() <= jetzt.getTime()) {
@@ -46,7 +50,7 @@ export async function ladeSitzung(db, token, jetzt = new Date()) {
       [jetzt, new Date(jetzt.getTime() + SITZUNG_DAUER_MS), hash]);
     erneuert = true;
   }
-  const konto = await ladeKonto(db, z, z.active_company_id);
+  const konto = await ladeKonto(db, z, z.active_company_id, firmen);
   // Gewählte Firma nicht mehr erreichbar (Person entfernt): Wahl vergessen, es gilt die erste
   if (z.active_company_id && konto.company?.id !== z.active_company_id) {
     await db.query('UPDATE sessions SET active_company_id = NULL WHERE id = ?', [hash]);
@@ -75,14 +79,29 @@ export async function ladeFirmen(db, userId) {
   return zeilen.map((f) => ({ id: f.id, name: f.name, plan: f.plan, role: f.role }));
 }
 
+/** Wie ladeFirmen, aber über den Hash der Sitzung (läuft parallel zum Lesen der Sitzung). */
+async function ladeFirmenZurSitzung(db, hash) {
+  const [zeilen] = await db.query(
+    `SELECT c.id, c.name, c.plan, m.role
+       FROM sessions s
+       JOIN company_members m ON m.user_id = s.user_id
+       JOIN companies c ON c.id = m.company_id
+      WHERE s.id = ?
+      ORDER BY (m.role = 'owner') DESC, m.created_at ASC, c.id ASC`,
+    [hash],
+  );
+  return zeilen.map((f) => ({ id: f.id, name: f.name, plan: f.plan, role: f.role }));
+}
+
 /**
  * Baut request.konto aus einer users-Zeile (id, email, locale, email_verified_at).
  * aktiveFirmaId: in der Sitzung gewählte Firma (sessions.active_company_id). Ist sie nicht
  * (mehr) unter den Firmen der Person, gilt die erste (Inhaber zuerst).
+ * vorgeladen: Firmen, wenn schon gelesen (ladeSitzung).
  * Ergebnis: { user, company: { id, name, plan, role } | null, firmen: [...], rechte: { schreiben, teamVerwalten, exportieren } }
  */
-export async function ladeKonto(db, user, aktiveFirmaId = null) {
-  const firmen = await ladeFirmen(db, user.id);
+export async function ladeKonto(db, user, aktiveFirmaId = null, vorgeladen = null) {
+  const firmen = vorgeladen ?? await ladeFirmen(db, user.id);
   const f = (aktiveFirmaId && firmen.find((x) => x.id === aktiveFirmaId)) || firmen[0] || null;
   return {
     user: { id: user.id, email: user.email, locale: user.locale, emailVerified: Boolean(user.email_verified_at) },
