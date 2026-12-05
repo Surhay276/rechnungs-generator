@@ -92,7 +92,7 @@
 .wk-zurueckholen { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 4px; }
 .wk-zurueckholen[hidden] { display: none; }
 .wk-zurueckholen .k-klein:empty { display: none; }
-.wk-erfolg-zeile--klein { font-size: 14px; }
+.wk-erfolg-zeile--klein { font-size: 14px; text-align: left; }
 .wk-erfolg-zeile--klein .wk-erfolg-haken { width: 20px; height: 20px; }
 .wk-erfolg-zeile--klein .wk-erfolg-haken .k-ikon { width: 12px; height: 12px; }
 .wk-textknopf {
