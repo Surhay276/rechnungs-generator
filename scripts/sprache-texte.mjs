@@ -25,6 +25,8 @@ export const IGNORIEREN = new Set([
   'DE00 0000 0000 0000 0000 00', 'DOMContentLoaded', 'Deutsch', 'English', 'Türkçe', 'End', 'Enter', 'Escape', 'Tab', 'Home',
   'Europe/Berlin', 'Files', 'Free', 'Plus', 'Pro', 'Hex', 'Lexware', 'Make it easy, not hard.', 'OK', 'PDF', 'SHA-256',
   'SKR03', 'SKR04', 'Saldwell', 'erklärung', '0 {}px',
+  // Mail-Anbieter (konto/js/mail-anbieter.js); „Gmail öffnen“ usw. deckt ein RegExp-Muster ab
+  'Gmail', 'Outlook', 'GMX', 'WEB.DE', 'Yahoo Mail', 'iCloud Mail', 'T-Online', '{} öffnen',
   'Du hast diesen Monat {} Rechnungen in der Cloud erstellt. {} {} sicher in deinem Browser.',
   'In der Cloud liegen schon {} offene Entwürfe. {} {} sicher in deinem Browser.',
   'seit {} {} fällig', '{} abgeschlossene {}', '{} gesperrt im Archiv', '{} {} auf Zahlung.', '{} {} gefunden. Geprüft: {}',

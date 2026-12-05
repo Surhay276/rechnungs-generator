@@ -646,3 +646,47 @@ button, input, select, textarea { font: inherit; color: inherit; }
    kurz im Klartext: Ist es ein Großbuchstabe, springen die Punkte daneben nach oben. Ohne calt bleiben
    alle Punkte auf gleicher Höhe. Im Klartext (Auge-Knopf, type=text) greift die Regel nicht. */
 input[type="password"] { font-feature-settings: "calt" 0; }
+
+/* Postfach-Ansicht nach Registrierung */
+/* „Bestätige deine E-Mail“ (konto/registrieren.html #ansicht-erfolg) nach Untitled UI „Check your email“,
+   Linear, Notion: Symbol, Titel, Adresse, ein Hauptknopf (passender Mail-Anbieter aus mail-anbieter.js oder
+   „Zur Anmeldung“), darunter ruhige Textknöpfe „Erneut senden“ (mit Countdown) und „Ändern“, ganz unten
+   „Zurück zur Anmeldung“ als Textlink. Abstände im 8er-Raster, Farben nur über Variablen (Dunkelmodus). */
+.k-postfach { gap: 24px; }
+.k-postfach .k-kartenkopf { gap: 8px; max-width: 360px; }
+.k-postfach .k-text { line-height: 1.5; }
+.k-postfach-adresse { overflow-wrap: anywhere; }
+.k-postfach-aktion { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.k-postfach-aktion .k-knopf .k-ikon, .k-postfach-aktion .k-knopf .k-ikon-platz { width: 16px; height: 16px; }
+.k-postfach-hilfe { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.k-postfach-hilfe > p { margin: 0; }
+.k-postfach-zeile { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 4px; font-size: 14px; line-height: 1.5; color: var(--text-3); }
+.k-postfach-status { font-weight: 500; color: var(--text-2); }
+.k-postfach-status:empty { margin-top: -8px; } /* leer: kein doppelter Abstand, Live-Bereich bleibt im Baum */
+/* Textknopf: sieht aus wie ein Link, ist aber eine Aktion (button). Unsichtbare Trefferfläche 24 px, Touch 44 px */
+.k-textknopf {
+  --k-ziel: 24px; position: relative; padding: 0 2px; margin: 0 -2px; border: 0; background: none;
+  font: inherit; font-weight: 600; color: var(--primary); cursor: pointer; border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent;
+}
+.k-textknopf::after { content: ""; position: absolute; inset: min(0px, calc(50% - var(--k-ziel) / 2)) min(0px, calc(50% - var(--k-ziel) / 2)); }
+.k-textknopf:hover { text-decoration: underline; }
+.k-textknopf:focus-visible { outline: none; box-shadow: var(--ring); }
+.k-textknopf[aria-busy="true"] { cursor: progress; opacity: .7; }
+.k-textknopf[aria-disabled="true"] { color: var(--text-3); font-weight: 500; cursor: default; text-decoration: none; }
+.k-postfach-zurueck { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; color: var(--text-3); }
+.k-postfach-zurueck:hover { color: var(--text); text-decoration: none; }
+.k-postfach-zurueck .k-ikon, .k-postfach-zurueck .k-ikon-platz { width: 16px; height: 16px; }
+@media (pointer: coarse), (max-width: 899.98px) {
+  /* Zeilen selbst 44 px hoch, damit sich die Trefferflächen von „Erneut senden“ und „Ändern“ nicht überlappen */
+  .k-postfach-hilfe { gap: 0; }
+  .k-postfach-zeile { min-height: 44px; align-items: center; }
+  .k-postfach-hilfe > .k-klein { margin-top: 4px; }
+  .k-postfach-status:empty { margin-top: 0; }
+  .k-textknopf { --k-ziel: 44px; }
+  .k-postfach-zurueck { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .k-postfach { gap: 20px; }
+  .k-postfach-zeile { font-size: 13px; }
+}

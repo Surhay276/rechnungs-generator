@@ -472,8 +472,8 @@ test('Anmelden ohne bestätigte E-Mail: ruhiger Hinweis am Formular mit „Mail 
   assert.match(js, /if \(ziel !== '\/konto\/'\) body\.weiter = ziel;/);
 
   const reg = lies(join(KONTO, 'registrieren.html'));
-  assert.match(reg, /id="erfolg-erneut">Mail erneut senden<\/button>/);
-  assert.match(reg, /<p class="k-klein" id="erfolg-status" role="status" aria-live="polite"><\/p>/);
+  assert.match(reg, /<button type="button" class="k-textknopf" id="erfolg-erneut">Erneut senden<\/button>/);
+  assert.match(reg, /<p class="k-klein k-postfach-status" id="erfolg-status" role="status" aria-live="polite"><\/p>/);
   const regJs = lies(join(KONTO, 'js', 'registrieren.js'));
   assert.match(regJs, /api\('POST', '\/api\/konto\/bestaetigung-anfordern', body\)/);
   assert.match(regJs, /registriertMail = mail;/);
@@ -481,6 +481,49 @@ test('Anmelden ohne bestätigte E-Mail: ruhiger Hinweis am Formular mit „Mail 
   const formular = lies(join(KONTO, 'js', 'formular.js'));
   assert.match(formular, /TEXT_MAIL_UNTERWEGS = 'Neue Mail ist unterwegs\. Schau auch im Spam-Ordner nach\.'/);
   assert.match(formular, /SPERRE_ERNEUT_MS = 60 \* 1000/);
+});
+
+test('Postfach-Ansicht nach der Registrierung: Anbieter-Knopf, Erneut senden, Ändern, Zurück zur Anmeldung', () => {
+  const html = lies(join(KONTO, 'registrieren.html'));
+  const a = html.indexOf('id="ansicht-erfolg"');
+  const ansicht = html.slice(a, html.indexOf('</section>', a));
+  assert.match(ansicht, /<span class="k-symbol" aria-hidden="true"><span class="k-ikon-platz" data-ikon="mail"><\/span><\/span>/);
+  assert.match(ansicht, /<h1 class="k-titel" id="titel-erfolg">Bestätige deine E-Mail<\/h1>/);
+  assert.match(ansicht, /Wir haben dir einen Link an <strong class="k-postfach-adresse" id="erfolg-email"><\/strong> geschickt\. Klick darauf, um dein Konto freizuschalten\./);
+  // Anbieter-Knopf: neuer Tab ohne Opener und Referrer, Hinweis für Screenreader, erst per Skript sichtbar
+  assert.match(ansicht, /<a class="k-knopf k-knopf--block" id="erfolg-anbieter" target="_blank" rel="noopener noreferrer" hidden>/);
+  assert.match(ansicht, /<span class="k-nur-sr">\(öffnet in neuem Tab\)<\/span>/);
+  assert.match(ansicht, /<a class="k-knopf k-knopf--block" id="erfolg-anmelden" href="\/konto\/anmelden\.html">Zur Anmeldung<\/a>/);
+  assert.match(ansicht, /<span>Keine Mail bekommen\?<\/span> <button type="button" class="k-textknopf" id="erfolg-erneut">Erneut senden<\/button>/);
+  assert.match(ansicht, /<span>Falsche Adresse\?<\/span> <button type="button" class="k-textknopf" id="erfolg-aendern">Ändern<\/button>/);
+  assert.match(ansicht, /<p class="k-klein">Schau auch im Spam-Ordner nach\.<\/p>/);
+  assert.match(ansicht, /<p class="k-nur-sr" id="erfolg-ansage" aria-live="polite"><\/p>/);
+  assert.match(ansicht, /<a class="k-link k-postfach-zurueck" id="erfolg-zurueck" href="\/konto\/anmelden\.html" hidden><span class="k-ikon-platz k-ikon--sm" data-ikon="arrow-left"><\/span>Zurück zur Anmeldung<\/a>/);
+  assert.ok(ansicht.indexOf('erfolg-anbieter') < ansicht.indexOf('erfolg-erneut'), 'Hauptknopf vor den Textknöpfen');
+  assert.ok(ansicht.indexOf('erfolg-erneut') < ansicht.indexOf('erfolg-zurueck'), 'Zurück ganz unten');
+  assert.doesNotMatch(ansicht, /k-knopf--zweit|k-knopf--geist/, 'kein zweiter großer Knopf');
+
+  const js = lies(join(KONTO, 'js', 'registrieren.js'));
+  assert.match(js, /import \{ mailAnbieter \} from '\.\/mail-anbieter\.js';/);
+  assert.match(js, /`\$\{anbieter\.name\} öffnen`/);
+  assert.match(js, /knopf\.hidden = !anbieter;/);
+  assert.match(js, /getElementById\('erfolg-anmelden'\)\.hidden = Boolean\(anbieter\);/);
+  assert.match(js, /getElementById\('erfolg-zurueck'\)\.hidden = !anbieter;/);
+  assert.match(js, /getElementById\('erfolg-email'\)\.textContent = mail;/);
+  assert.match(js, /countdown: \(zeit\) => `Erneut senden in \$\{zeit\}`/);
+  assert.match(js, /statusText: 'Neue Mail ist unterwegs\.'/);
+  assert.match(js, /ansage: document\.getElementById\('erfolg-ansage'\)/);
+  // Ändern: zurück zum Formular, E-Mail vorbefüllt und fokussiert, Passwörter leer
+  const aendern = js.slice(js.indexOf("getElementById('erfolg-aendern')"));
+  assert.match(aendern, /email\.value = registriertMail;/);
+  assert.match(aendern, /passwort\.value = '';\s*passwort2\.value = '';/);
+  assert.match(aendern, /zeigeAnsicht\(document\.getElementById\('ansicht-erfolg'\), document\.getElementById\('ansicht-formular'\)\);\s*email\.focus\(\);/);
+  assert.doesNotMatch(js, /innerHTML/);
+
+  const css = lies(join(KONTO, 'css', 'konto.css'));
+  assert.match(css, /\/\* Postfach-Ansicht nach Registrierung \*\//);
+  assert.match(css, /\.k-textknopf\[aria-disabled="true"\]/);
+  assert.match(css, /\.k-textknopf \{ --k-ziel: 44px; \}/);
 });
 
 test('erneutSendenKnopf: Statuszeile, Knopf gesperrt bis die Sperre abläuft, Fehler geben ihn sofort frei', async () => {
@@ -513,4 +556,48 @@ test('erneutSendenKnopf: Statuszeile, Knopf gesperrt bis die Sperre abläuft, Fe
   assert.equal(aufrufe, 2);
   assert.match(status.textContent, /Zu viele Versuche/);
   assert.equal(knopf.disabled, false);
+});
+
+test('erneutSendenKnopf mit Countdown: zählt sichtbar herunter, bleibt fokussierbar, sagt nur Start und Ende an', async () => {
+  const { erneutSendenKnopf, restZeit, TEXT_ERNEUT_FREI } = await import('../../konto/js/formular.js');
+  assert.equal(restZeit(60000), '1:00');
+  assert.equal(restZeit(59000), '0:59');
+  assert.equal(restZeit(58001), '0:59');
+  assert.equal(restZeit(5000), '0:05');
+  assert.equal(restZeit(-1), '0:00');
+  const element = (text = '') => {
+    const klassen = new Set();
+    return {
+      textContent: text, disabled: false, offsetWidth: 0, attribute: {}, hoerer: null,
+      classList: { add: (k) => klassen.add(k), remove: (...k) => k.forEach((x) => klassen.delete(x)) },
+      setAttribute(n, v) { this.attribute[n] = v; }, removeAttribute(n) { delete this.attribute[n]; },
+      addEventListener(_typ, fn) { this.hoerer = fn; },
+    };
+  };
+  const knopf = element('Erneut senden');
+  const status = element();
+  const ansage = element();
+  let aufrufe = 0;
+  erneutSendenKnopf(knopf, status, async () => { aufrufe += 1; }, {
+    sperreMs: 2500, statusText: 'Neue Mail ist unterwegs.', countdown: (z) => `Erneut senden in ${z}`, ansage,
+  });
+  await knopf.hoerer();
+  assert.equal(aufrufe, 1);
+  assert.equal(status.textContent, 'Neue Mail ist unterwegs.');
+  assert.equal(knopf.textContent, 'Erneut senden in 0:03');
+  assert.equal(knopf.disabled, false, 'nicht disabled: Fokus bleibt am Knopf');
+  assert.equal(knopf.attribute['aria-disabled'], 'true');
+  assert.equal(ansage.textContent, '', 'keine Ansage je Sekunde');
+  await knopf.hoerer(); // gesperrt: kein zweiter Aufruf
+  assert.equal(aufrufe, 1);
+  await new Promise((r) => setTimeout(r, 1100));
+  assert.match(knopf.textContent, /^Erneut senden in 0:0[12]$/);
+  assert.equal(ansage.textContent, '');
+  await new Promise((r) => setTimeout(r, 2100));
+  assert.equal(knopf.textContent, 'Erneut senden');
+  assert.equal(knopf.attribute['aria-disabled'], undefined);
+  assert.equal(ansage.textContent, TEXT_ERNEUT_FREI);
+  await knopf.hoerer();
+  assert.equal(aufrufe, 2);
+  assert.equal(ansage.textContent, '', 'Ansage beim neuen Start geleert');
 });
