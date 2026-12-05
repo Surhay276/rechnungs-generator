@@ -1,6 +1,6 @@
 // E-Rechnungs-Leser: Darstellung. Nutzerdaten kommen nur über textContent und createElement ins DOM,
 // nie über innerHTML. Downloads laufen über Blob-URLs mit neutralem Typ (application/octet-stream).
-import { ui, fill, ruleMessage, fieldName, formatter, RULE_TEXT, SIMPLE } from './i18n.js?v=2';
+import { ui, fill, ruleMessage, fieldName, formatter, RULE_TEXT, SIMPLE } from './i18n.js?v=3';
 import {
   unitName, vatCategoryName, paymentMeansName, typeCodeName, countryName, currencyName,
   allowanceReasonName, chargeReasonName, noteSubjectName,
@@ -9,6 +9,12 @@ import { checkLeitwegId, num } from './model.js?v=1';
 
 const RAW_LIMIT = 500000;
 const GROUP_ORDER = ['profile', 'en', 'vat', 'calc', 'dec', 'xr'];
+// Wege weiter: Registrierung in der Konto-App (mit Sprache), Ratgeber XRechnung/ZUGFeRD, Kontakt
+const NEXT = {
+  de: { app: 'https://app.saldwell.com/konto/registrieren.html?lang=de', guide: '/de/ratgeber/xrechnung-zugferd/', contact: '/kontakt.html' },
+  en: { app: 'https://app.saldwell.com/konto/registrieren.html?lang=en', guide: '/guide/xrechnung-vs-zugferd/', contact: '/contact/' },
+  tr: { app: 'https://app.saldwell.com/konto/registrieren.html?lang=tr', guide: '/tr/rehber/xrechnung-zugferd-farki/', contact: '/tr/iletisim/' },
+};
 
 /** Element bauen. Kinder: Strings werden Text-Knoten, null/false werden ausgelassen. */
 export function h(tag, attrs = {}, ...children) {
@@ -117,6 +123,10 @@ export class Renderer {
       box.append(h('details', { class: 'rd-error-detail' }, h('summary', {}, t.errorDetail), h('pre', {}, r.error.detail)));
     }
     if (r.pdf?.files?.length) box.append(this.pdfFiles(r));
+    const go = NEXT[this.lang] || NEXT.de;
+    box.append(h('p', { class: 'rd-error-help' },
+      h('a', { class: 'text-link', href: go.guide }, t.errorGuide),
+      h('a', { class: 'text-link', href: go.contact }, t.errorContact)));
     return box;
   }
 
@@ -138,7 +148,8 @@ export class Renderer {
     const s = this.s;
     return h('div', { class: 'rd-toolbar' },
       h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'report-txt' }, s.save),
-      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'print' }, s.print));
+      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', 'data-action': 'print' }, s.print),
+      h('a', { class: 'btn btn-primary btn-sm rd-write', href: (NEXT[this.lang] || NEXT.de).app }, s.writeOwn));
   }
 
   /** Großes Ergebnis oben: Ampel, ein Satz, welche Art Datei. */

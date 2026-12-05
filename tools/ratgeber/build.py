@@ -15,6 +15,10 @@ import html
 import json
 import re
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from applinks import with_lang  # noqa: E402  Links in die Konto-App bekommen ?lang= der Seite
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = Path(__file__).resolve().parent / 'content'
@@ -22,7 +26,7 @@ SITE = 'https://saldwell.com'
 SITE_DE = 'https://saldwell.de'  # deutsche Seiten laufen unter saldwell.de ohne /de/
 PUBLISHED = '2026-12-04'
 DATE = '2026-12-05'  # zuletzt überarbeitet
-CSS_V = 9
+CSS_V = 10
 
 L = {
   'de': {
@@ -309,6 +313,9 @@ def cards(lang: str, items: list[dict], heading_tag: str = 'h2') -> str:
   return '<ul class="g-cards">\n        ' + '\n        '.join(out) + '\n      </ul>'
 
 
+APP_REG = 'https://app.saldwell.com/konto/registrieren.html?lang={lang}'
+
+
 def cta(lang: str) -> str:
   c = L[lang]
   # Abschluss wie auf Startseite, Preise und Wechseln: grüne Leiste über die volle Breite, zwei Knöpfe
@@ -316,11 +323,27 @@ def cta(lang: str) -> str:
       <div class="wrap closing-inner">
         <h2 id="cta-h">{esc(c['cta_h']).replace('-', '\u2011')}</h2>
         <div class="closing-actions">
-          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">{esc(c['cta_btn'])} {ARROW}</a>
+          <a class="btn btn-light btn-lg" href="{APP_REG.format(lang=lang)}">{esc(c['cta_btn'])} {ARROW}</a>
           <a class="btn btn-ghost-light btn-lg" href="{c['pricing']}">{esc(c['cta_2'])}</a>
         </div>
       </div>
     </section>'''
+
+
+def next_step(m: dict) -> str:
+  """Themenbezogener nächster Schritt am Artikelende. Meta: "next": {"to": "reader" oder "app", "label": "..."}."""
+  n = m.get('next')
+  if not n:
+    return ''
+  lang = m['lang']
+  if n['to'] == 'reader':
+    href = L[lang]['reader']
+  elif n['to'] == 'app':
+    href = APP_REG.format(lang=lang)
+  else:
+    raise SystemExit(f'{m["file"]}: unbekanntes Ziel in next: {n["to"]}')
+  return f'''
+            <p class="g-next"><a class="btn btn-primary" href="{esc(href)}">{esc(n['label'])} {ARROW}</a></p>'''
 
 
 def publisher() -> dict:
@@ -371,7 +394,7 @@ def build_article(m: dict, by_slug: dict) -> str:
             <ol>{toc_html}</ol>
           </nav>
           <div class="prose g-short">
-{body}
+{body}{next_step(m)}
             {faq_html}
             <details class="g-sources" id="quellen">
               <summary>{esc(c['sources'])}</summary>
@@ -450,6 +473,7 @@ def main() -> None:
       raise SystemExit(f'{m["file"]}: Gedankenstrich gefunden: {bad[:3]}')
     target = ROOT / m['path'].strip('/') / 'index.html'
     target.parent.mkdir(parents=True, exist_ok=True)
+    out = with_lang(out, lang)
     target.write_text(out, encoding='utf-8')
     written.append((m['path'], len(out)))
   for p, n in written:

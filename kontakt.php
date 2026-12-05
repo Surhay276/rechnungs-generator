@@ -69,8 +69,12 @@ $cfgFile = __DIR__ . '/kontakt-config.php';
 $cfg = is_file($cfgFile) ? (include $cfgFile) : null;
 
 if (saldwell_mail_config() !== null) {
-  // Versand über die Hostinger Mail API aus dem Saldwell-Postfach (signiert, kein Passwort im Code)
-  $plain = saldwell_with_signature("Antworten bitte an: {$email}\n\n" . $body);
+  // Versand über die Hostinger Mail API aus dem Saldwell-Postfach (signiert, kein Passwort im Code).
+  // Die API kennt kein Reply-To (Felder laut SDK 1.20: to, cc, bcc, displayName, subject, text, html,
+  // attachments, inReplyTo, forwardOf). Daher oben ein Antwort-Link, der die Antwort an den Absender öffnet.
+  $re = ['de' => 'Re: Ihre Nachricht an Saldwell', 'en' => 'Re: Your message to Saldwell', 'tr' => 'Re: Saldwell’e mesajınız'][$lang];
+  $reply = 'mailto:' . str_replace('%40', '@', rawurlencode($email)) . '?subject=' . rawurlencode($re);
+  $plain = saldwell_with_signature("Antworten bitte an: {$email}\nAntwort schreiben: {$reply}\n\n" . $body);
   $sent = saldwell_mail_send(saldwell_inbox(), 'Kontaktformular saldwell.com: ' . mb_substr($name, 0, 60), $plain, null, 'Saldwell Kontaktformular');
 } elseif (is_array($cfg) && !empty($cfg['smtp_user']) && !empty($cfg['smtp_pass'])) {
   // Versand über das Hostinger-Postfach (SMTP mit Anmeldung, von Hostinger signiert)

@@ -14,6 +14,12 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   if (btn) btn.hidden = true;
 
+  // Während des Versands vor dem Schließen oder Verlassen warnen. Beim erneuten Öffnen geht es weiter (ohne Doppelversand).
+  const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+  const hint = box.querySelector('[data-mail-resume]');
+  const stop = () => window.removeEventListener('beforeunload', warn);
+  window.addEventListener('beforeunload', warn);
+
   const run = async () => {
     for (;;) {
       let data;
@@ -24,6 +30,7 @@
       } catch {
         state.textContent = 'Unterbrochen. Mit dem Knopf geht es weiter, niemand bekommt die Mail doppelt.';
         if (btn) btn.hidden = false;
+        stop();
         return;
       }
       out.sent.textContent = data.sent;
@@ -31,11 +38,14 @@
       if (data.open === 0) {
         state.textContent = 'Fertig. Alle Mails sind raus.';
         if (title) title.textContent = 'Rundmail gesendet';
+        if (hint) hint.hidden = true;
+        stop();
         return;
       }
       if (data.stopped) {
-        state.textContent = 'Der Mail-Dienst hat gerade abgelehnt. Versuch es in ein paar Minuten mit dem Knopf weiter, niemand bekommt die Mail doppelt.';
+        state.textContent = 'Der Mail-Dienst hat gerade abgelehnt. In ein paar Minuten geht es mit dem Knopf weiter, niemand bekommt die Mail doppelt.';
         if (btn) btn.hidden = false;
+        stop();
         return;
       }
       await wait(pause);

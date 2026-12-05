@@ -25,11 +25,11 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
-  <link rel="stylesheet" href="/css/pages/reader.css?v=4">
+  <link rel="stylesheet" href="/css/site.css?v=33">
+  <link rel="stylesheet" href="/css/pages/reader.css?v=5">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
-  <script type="module" src="/js/reader/main.js?v=2"></script>
+  <script src="/js/site.js?v=23" defer></script>
+  <script type="module" src="/js/reader/main.js?v=3"></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saldwell e-fatura görüntüleyici", "url": "https://saldwell.com/tr/e-fatura-goruntule/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "browserRequirements": "JavaScript destekli güncel tarayıcı", "inLanguage": "tr", "isAccessibleForFree": true, "description": "XRechnung (UBL, CII) ve ZUGFeRD/Factur-X dosyalarını tarayıcıda oku ve kontrol et. Dosya cihazında kalır.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz - Surhay", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "E-fatura görüntüleyici ücretsiz mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Kayıt yok, sınır yok, reklam yok."}}, {"@type": "Question", "name": "Faturam bir yere yükleniyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Okuma ve kontrol yalnızca tarayıcınızda çalışır. Dosya cihazınızdan çıkmaz ve hiçbir şey kaydetmeyiz."}}, {"@type": "Question", "name": "Hangi dosyaları açabilirim?", "acceptedAnswer": {"@type": "Answer", "text": "UBL veya CII olarak XRechnung, PDF veya XML olarak ZUGFeRD 2.x ve Factur-X. ZUGFeRD 1.0 gösterilir, ancak yalnızca hesaplamalar kontrol edilir. En fazla 20 MB."}}, {"@type": "Question", "name": "Her şey yeşilse faturam kesin geçerli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Kesin değil. En önemli kuralları kontrol ediyoruz. XRechnung için resmî kontrol KoSIT doğrulayıcısıdır."}}, {"@type": "Question", "name": "Hata bulunursa ne yapmalıyım?", "acceptedAnswer": {"@type": "Answer", "text": "Gönderene haber verin ve kontrol raporunu ekleyin. Fatura böylece düzeltilebilir."}}]}]</script>
 </head>
 <body>
@@ -48,8 +48,9 @@
           <li><a href="/tr/rehber/">Rehber</a></li>
           <li><a href="/tr/gecis/">Geçiş</a></li>
           <li><a href="/tr/#kontakt">İletişim</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=tr">Giriş yap</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/tr/bekleme-listesi/">Bekleme listesi</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Ücretsiz fatura oluşturun</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=tr">Ücretsiz fatura oluşturun</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -65,7 +66,8 @@
           <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
           <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Ücretsiz başlayın</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=tr">Giriş yap</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=tr">Ücretsiz başlayın</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menüyü açın">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
         </button>
@@ -89,6 +91,7 @@
             <p class="rd-drop-title">E-faturanızı buraya sürükleyin</p>
             <p class="rd-drop-hint">XML veya PDF, en fazla 20 MB.</p>
             <button type="button" class="btn btn-primary" data-pick>Dosya seçin</button>
+            <p class="rd-sample"><button type="button" class="rd-linkbtn" data-sample="pdf">Örnek dosyayla deneyin</button></p>
             <label class="sr-only" for="rd-file">E-fatura seçin</label>
             <input id="rd-file" class="rd-file" type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf" multiple data-file tabindex="-1">
           </div>
@@ -131,7 +134,7 @@
       <div class="wrap closing-inner">
         <h2 id="closing-h">Kendiniz e&#8209;fatura mı yazmak istiyorsunuz?</h2>
         <div class="rd-closing-actions">
-          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">Ücretsiz başlayın <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html?lang=tr">Ücretsiz başlayın <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
           <a class="btn btn-ghost-light btn-lg" href="/tr/rehber/">E-fatura rehberine gidin</a>
         </div>
       </div>
@@ -151,7 +154,8 @@
       <nav class="footer-col" aria-label="Ürün">
         <p class="footer-h">Ürün</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Ücretsiz başlayın</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=tr">Ücretsiz başlayın</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=tr">Giriş yap</a></li>
           <li><a href="/tr/fiyatlar/">Fiyatlar</a></li>
           <li><a href="/tr/e-fatura-goruntule/" aria-current="page">E-fatura kontrol</a></li>
           <li><a href="/tr/gecis/">Geçiş</a></li>

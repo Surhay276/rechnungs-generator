@@ -1,7 +1,8 @@
 /**
  * Umzugsseite: Vorab-Prüfung im <head>, klassisches Skript (kein Modul, kein defer), damit es
  * vor dem ersten Bild läuft. Liegen in diesem Browser keine Saldwell-Daten, geht es sofort zur
- * Registrierung (location.replace, also ohne Eintrag in der Historie). Liegen Daten da, bleibt die
+ * Registrierung (location.replace, also ohne Eintrag in der Historie), mit ?lang=..&von=altapp, damit
+ * die Konto-App erklären kann, warum man dort landet. Liegen Daten da, bleibt die
  * Seite verdeckt, bis umzug.js sie aufgebaut hat (Klasse u-pruefen, siehe umzug.css).
  *
  * Die Regel ist dieselbe wie hatDaten(leseStand(...)) in umzug-logik.js. Ein Modul kann dieses
@@ -52,6 +53,24 @@
     return url.origin + url.pathname.replace(/\/+$/, '') + '/konto/registrieren.html';
   }
 
+  /** Wie waehleSprache in umzug-logik.js. */
+  function waehleSprache(suche, gemerkt, host, browser) {
+    var q = null;
+    try { q = new URLSearchParams(String(suche || '')).get('lang'); } catch (e) { q = null; }
+    var sprachen = ['de', 'en', 'tr'];
+    if (sprachen.indexOf(q) >= 0) return q;
+    if (sprachen.indexOf(gemerkt) >= 0) return gemerkt;
+    if (/^tr(-|$)/i.test(String(browser || ''))) return 'tr';
+    if (/(^|\.)saldwell\.de$/i.test(String(host || ''))) return 'de';
+    if (/(^|\.)saldwell\.com$/i.test(String(host || ''))) return 'en';
+    return 'de';
+  }
+
+  var gemerkt = null;
+  try { gemerkt = window.localStorage.getItem('saldwell:app-lang'); } catch (e) { gemerkt = null; }
+  var sprache = waehleSprache(location.search, gemerkt, location.hostname, navigator.language);
+  document.documentElement.lang = sprache;
+
   var meta = document.querySelector('meta[name="saldwell-app-url"]');
   var ziel = registrierenUrl(meta && meta.content);
   if (!ziel) return;
@@ -60,5 +79,5 @@
   try { roh = window.localStorage.getItem(STORE_KEY); } catch (e) { return; }
 
   document.documentElement.classList.add('u-pruefen');
-  if (!hatDaten(roh)) location.replace(ziel);
+  if (!hatDaten(roh)) location.replace(ziel + '?lang=' + sprache + '&von=altapp');
 })();

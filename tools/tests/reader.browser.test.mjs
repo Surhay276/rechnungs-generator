@@ -82,7 +82,7 @@ test('Leser im Browser', { skip, timeout: 240000 }, async (t) => {
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.getAttribute('html', 'lang'), pg.lang);
 
-      // Beispieldateien nacheinander öffnen (die Beispiel-Knöpfe gibt es nicht mehr, Surhay-Vorgabe 04.12.2026)
+      // Beispieldateien nacheinander öffnen (statt drei Beispiel-Knöpfen gibt es seit 05.12.2026 nur einen dezenten Link, siehe unten)
       const SAMPLE = { ubl: 'muster-xrechnung-ubl.xml', cii: 'muster-xrechnung-cii.xml', pdf: 'muster-zugferd.pdf' };
       for (const s of ['ubl', 'cii', 'pdf']) {
         await page.setInputFiles('[data-file]', path.join(ROOT, 'assets/samples', SAMPLE[s]));
@@ -121,6 +121,39 @@ test('Leser im Browser', { skip, timeout: 240000 }, async (t) => {
       await page.click('.rd-more > summary');
       assert.equal(await page.locator('.rd-doc').isVisible(), true);
 
+      assert.deepEqual(problems, []);
+      await ctx.close();
+    });
+  }
+
+  for (const pg of PAGES) {
+    await t.test(`${pg.lang}: Beispiel-Link, Weg weiter nach Ergebnis und Fehler, Verlauf übersteht Neuladen`, async () => {
+      const { ctx, page, problems } = await open(browser, pg.url);
+      // Dezenter Beispiel-Link lädt die ZUGFeRD-Musterdatei
+      await page.click('[data-sample="pdf"]');
+      await page.waitForSelector('.rd-status');
+      assert.match(await page.textContent('.rd-status-title'), pg.ok);
+      // Nach dem Ergebnis: eigene E-Rechnung schreiben, Registrierung mit Sprache
+      assert.equal(await page.getAttribute('.rd-write', 'href'), `https://app.saldwell.com/konto/registrieren.html?lang=${pg.lang}`);
+      // Fehlerkarte mit Ratgeber und Kontakt
+      await page.setInputFiles('[data-file]', { name: 'kaputt.xml', mimeType: 'application/xml', buffer: Buffer.from('<Invoice><a></Invoice>') });
+      await page.waitForSelector('.rd-fail .rd-error-help');
+      const hrefs = await page.$$eval('.rd-error-help a', (as) => as.map((a) => a.getAttribute('href')));
+      assert.equal(hrefs.length, 2);
+      assert.match(hrefs[0], /xrechnung/);
+      assert.match(hrefs[1], /kontakt|contact|iletisim/);
+      // Verlauf im sessionStorage: nur Name, Art, Ergebnis
+      const roh = JSON.parse(await page.evaluate(() => sessionStorage.getItem('saldwell-reader-verlauf')));
+      assert.deepEqual(roh, [{ name: 'kaputt.xml', kind: 'xml', status: 'error' }, { name: 'muster-zugferd.pdf', kind: 'pdf', status: 'ok' }]);
+      await page.reload();
+      await page.waitForSelector('.rd-hist-past');
+      assert.equal(await page.locator('.rd-hist-past').count(), 2);
+      assert.ok(await page.locator('.rd-hist-note').isVisible());
+      assert.equal(await page.locator('[data-output]').isHidden(), true);
+      // Liste leeren löscht auch den Speicher
+      await page.click('[data-clear]');
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('saldwell-reader-verlauf')), null);
+      assert.equal(await page.locator('[data-history]').isHidden(), true);
       assert.deepEqual(problems, []);
       await ctx.close();
     });

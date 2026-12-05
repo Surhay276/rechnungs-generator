@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGES = {
-  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: 'bis zu 4 Monate gratis', vat: '/ Monat inkl. USt.', b2b: 'nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Bisher 1 bestätigte Anmeldung auf der Warteliste.' },
-  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€5.99', '€8.99'], pro: ['€11.99', '€17.99'], save: 'up to 4 months free', vat: '/ month incl. VAT', b2b: 'businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '1 confirmed sign-up on the waitlist so far.' },
-  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '4 aya kadar bedava', vat: '/ ay, KDV dahil', b2b: 'yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: 'Bekleme listesinde şimdiye kadar 1 onaylı kayıt var.' },
+  de: { path: '/de/preise/', waitlist: '/de/warteliste/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: 'bis zu 4 Monate gratis', vat: '/ Monat inkl. USt.', b2b: 'nur für Unternehmen', founder: 'Die ersten 100 bestätigten Anmeldungen auf der Warteliste', live: /Monatliche Zahlung/, one: 'Noch 99 von 100 Gründerplätzen frei.', seats: 'Noch 88 von 100 Gründerplätzen frei.' },
+  en: { path: '/pricing/', waitlist: '/waitlist/', plus: ['€5.99', '€8.99'], pro: ['€11.99', '€17.99'], save: 'up to 4 months free', vat: '/ month incl. VAT', b2b: 'businesses only', founder: 'The first 100 confirmed sign-ups on the waitlist', live: /Billed monthly/, one: '99 of 100 founder spots left.', seats: '88 of 100 founder spots left.' },
+  tr: { path: '/tr/fiyatlar/', waitlist: '/tr/bekleme-listesi/', plus: ['5,99 €', '8,99 €'], pro: ['11,99 €', '17,99 €'], save: '4 aya kadar bedava', vat: '/ ay, KDV dahil', b2b: 'yalnızca işletmeler için', founder: 'Bekleme listesindeki ilk 100 onaylı kayıt', live: /Aylık ödeme/, one: '100 kurucu yerinden 99 tanesi boş.', seats: '100 kurucu yerinden 88 tanesi boş.' },
 };
 const read = (p) => readFileSync(join(ROOT, p, 'index.html'), 'utf8');
 
@@ -56,7 +56,11 @@ for (const [lang, cfg] of Object.entries(PAGES)) {
     for (const p of [...cfg.plus, ...cfg.pro]) assert.ok(html.includes(p), `Preis ${p} vorhanden`);
     assert.ok(html.includes(`href="${cfg.waitlist}?plan=plus&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=plus"`));
     assert.ok(html.includes(`href="${cfg.waitlist}?plan=pro&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=pro"`));
-    assert.match(html, /<a class="btn btn-ghost" href="https:\/\/app\.saldwell\.com\/konto\/registrieren\.html">/, 'Free führt zur Registrierung');
+    assert.ok(html.includes(`<a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html?lang=${lang}&amp;plan=free">`), 'Free führt zur Registrierung mit Sprache und Plan');
+    assert.doesNotMatch(html, /href="https:\/\/app\.saldwell\.com\/konto\/[^"?]*"/, 'jeder Link in die Konto-App trägt ?lang=');
+    // Gründer-Box und Abschluss-Knopf folgen dem Umschalter wie die Plan-Karten
+    assert.ok(html.includes(`<a class="btn btn-ghost" href="${cfg.waitlist}?plan=plus&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=plus">`), 'Gründer-Box');
+    assert.ok(html.includes(`<a class="btn btn-ghost-light btn-lg" href="${cfg.waitlist}?plan=plus&amp;billing=yearly" data-waitlist data-base="${cfg.waitlist}?plan=plus">`), 'Abschluss-Knopf');
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     const product = ld.find((x) => x['@type'] === 'Product');
     const faq = ld.find((x) => x['@type'] === 'FAQPage');
@@ -79,7 +83,7 @@ try { chromium = createRequire(import.meta.url)('playwright').chromium; } catch 
 const csp = readFileSync(join(ROOT, '.htaccess'), 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
 
-async function open(browser, path, { width = 390, js = true, count = '{"confirmed":12,"limit":100}' } = {}) {
+async function open(browser, path, { width = 390, js = true, count = '{"confirmed":12,"limit":100,"remaining":88}' } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: js });
   await ctx.route('https://saldwell.test/**', (route) => {
     const u = new URL(route.request().url());
@@ -119,10 +123,18 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
       assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'yearly');
       assert.equal(await page.getAttribute('#plan-plus-h ~ a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=yearly`);
       assert.ok(await page.locator('[data-founder-count]').isVisible(), `${lang}: Zähler sichtbar`);
+      assert.equal((await page.locator('[data-founder-count]').textContent()).trim(), cfg.seats, `${lang}: freie Plätze wie auf der Startseite`);
+      assert.equal(await page.getAttribute('.pr-founder a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=yearly`);
       // Vergleich folgt dem oberen Umschalter
       await page.locator('input[name="period"][value="monthly"]').check();
       assert.equal(await page.getAttribute('#vergleich', 'data-period'), 'monthly', `${lang}: Vergleich folgt dem Umschalter`);
       assert.equal(await page.locator('#vergleich .cmp-table a[data-waitlist]').first().getAttribute('href'), `${cfg.waitlist}?plan=plus&billing=monthly`);
+      assert.equal(await page.getAttribute('.pr-founder a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=monthly`, `${lang}: Gründer-Box folgt`);
+      assert.equal(await page.getAttribute('.closing a[data-waitlist]', 'href'), `${cfg.waitlist}?plan=plus&billing=monthly`, `${lang}: Abschluss-Knopf folgt`);
+      // Gewählte Zahlweise bleibt beim nächsten Aufruf erhalten
+      await page.reload({ waitUntil: 'networkidle' });
+      assert.equal(await page.getAttribute('[data-pricing]', 'data-period'), 'monthly', `${lang}: Zahlweise gemerkt`);
+      assert.ok(await page.locator('.pr-hero input[name="period"][value="monthly"]').isChecked());
       // Handy: Plan-Umschalter zeigt genau einen Plan, Standard Plus
       assert.ok(await page.locator('[data-plan-switch]').isVisible(), `${lang}: Plan-Umschalter sichtbar`);
       const shown = () => page.locator('#vergleich .cmp-card:visible').evaluateAll((els) => els.map((el) => el.dataset.plan));
@@ -160,13 +172,17 @@ test('Browser: Umschalter, Links, Zähler, kein Querscrollen', { skip: !chromium
     await nojs.ctx.close();
     // Zähler bei genau einer Anmeldung: Einzahl
     for (const [lang, cfg] of Object.entries(PAGES)) {
-      const one = await open(browser, cfg.path, { count: '{"confirmed":1,"limit":100}' });
-      assert.equal((await one.page.locator('[data-founder-count]').textContent()).trim(), cfg.one, `${lang}: Einzahl`);
+      const one = await open(browser, cfg.path, { count: '{"confirmed":1,"limit":100,"remaining":99}' });
+      assert.equal((await one.page.locator('[data-founder-count]').textContent()).trim(), cfg.one, `${lang}: eine Anmeldung`);
       await one.ctx.close();
     }
     // Zähler-Fehler: nichts anzeigen
     const fail = await open(browser, '/de/preise/', { count: '' });
     assert.ok(!(await fail.page.locator('[data-founder-count]').isVisible()));
+    // Keine freien Plätze mehr: nichts Falsches zeigen
+    const full = await open(browser, '/de/preise/', { count: '{"confirmed":100,"limit":100,"remaining":0}' });
+    assert.ok(!(await full.page.locator('[data-founder-count]').isVisible()));
+    await full.ctx.close();
     assert.deepEqual(fail.errors, []);
     await fail.ctx.close();
     // Breiten

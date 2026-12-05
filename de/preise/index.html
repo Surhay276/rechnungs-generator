@@ -25,11 +25,11 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=32">
+  <link rel="stylesheet" href="/css/site.css?v=33">
   <link rel="stylesheet" href="/css/pages/preise.css?v=10">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=22" defer></script>
-  <script src="/js/pricing.js?v=8" defer></script>
+  <script src="/js/site.js?v=23" defer></script>
+  <script src="/js/pricing.js?v=9" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Product", "name": "Saldwell", "description": "Rechnungen und E-Rechnungen (XRechnung, ZUGFeRD) nach deutschem Recht und EU-Norm. Free kostenlos im Browser, Plus und Pro kommen bald.", "url": "https://saldwell.de/preise/", "image": "https://saldwell.com/assets/img/og.png", "brand": {"@type": "Brand", "name": "Saldwell"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://app.saldwell.com/konto/registrieren.html"}, {"@type": "Offer", "name": "Plus, monatliche Zahlung", "price": "8.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "8.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": true}, "url": "https://saldwell.de/warteliste/?plan=plus&billing=monthly"}, {"@type": "Offer", "name": "Plus, jährliche Zahlung", "price": "71.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "71.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": true}, "url": "https://saldwell.de/warteliste/?plan=plus&billing=yearly"}, {"@type": "Offer", "name": "Pro, monatliche Zahlung", "price": "17.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "17.99", "priceCurrency": "EUR", "billingDuration": "P1M", "valueAddedTaxIncluded": true}, "url": "https://saldwell.de/warteliste/?plan=pro&billing=monthly"}, {"@type": "Offer", "name": "Pro, jährliche Zahlung", "price": "143.99", "priceCurrency": "EUR", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "143.99", "priceCurrency": "EUR", "billingDuration": "P1Y", "valueAddedTaxIncluded": true}, "url": "https://saldwell.de/warteliste/?plan=pro&billing=yearly"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Bleibt Free wirklich kostenlos?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Unbegrenzt Rechnungen mit kostenlosem Konto und ohne Werbung auf Ihren Rechnungen. Plus und Pro kommen dazu, Free bleibt."}}, {"@type": "Question", "name": "Kann ich Plus und Pro jederzeit kündigen?", "acceptedAnswer": {"@type": "Answer", "text": "So ist es geplant: monatlich mit einem Klick, ohne Brief. Ihr Archiv bleibt danach 8 Jahre kostenlos lesbar. Alle Bedingungen sehen Sie, bevor Sie etwas buchen."}}, {"@type": "Question", "name": "Ist die Umsatzsteuer schon drin?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Alle Preise sind Endpreise inklusive 19 % Umsatzsteuer. Sie zahlen genau den Betrag, den Sie hier sehen."}}, {"@type": "Question", "name": "Was passiert, wenn ich mich auf die Warteliste setze?", "acceptedAnswer": {"@type": "Answer", "text": "Nichts kostet etwas. Sobald Plus oder Pro startet, bekommen Sie eine E-Mail. Erst dann entscheiden Sie, ob Sie buchen. Abmelden geht jederzeit."}}]}]</script>
 </head>
 <body>
@@ -48,8 +48,9 @@
           <li><a href="/de/ratgeber/">Ratgeber</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>
           <li><a href="/de/#kontakt">Kontakt</a></li>
+          <li class="nav-login"><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li class="nav-wait"><a class="btn btn-ghost btn-sm" href="/de/warteliste/">Warteliste</a></li>
-          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos Rechnung schreiben</a></li>
+          <li class="nav-cta"><a class="btn btn-primary" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos Rechnung schreiben</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -65,7 +66,8 @@
           <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
           <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
         </button>
-        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a>
+        <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a>
+        <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Menü öffnen">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
         </button>
@@ -74,7 +76,7 @@
   </header>
 
   <main id="main">
-    <section class="pr-hero" aria-labelledby="pr-h1" data-pricing data-founder-text="Bisher {n} bestätigte Anmeldungen auf der Warteliste." data-founder-text-one="Bisher 1 bestätigte Anmeldung auf der Warteliste." data-live-yearly="Jährliche Zahlung: Plus 2,99 €, Pro 3,99 € im Monat zum Gründerpreis." data-live-monthly="Monatliche Zahlung: Plus 3,99 €, Pro 4,99 € im Monat zum Gründerpreis.">
+    <section class="pr-hero" aria-labelledby="pr-h1" data-pricing data-founder-text="Noch {n} von 100 Gründerplätzen frei." data-live-yearly="Jährliche Zahlung: Plus 2,99 €, Pro 3,99 € im Monat zum Gründerpreis." data-live-monthly="Monatliche Zahlung: Plus 3,99 €, Pro 4,99 € im Monat zum Gründerpreis.">
       <div class="wrap">
         <div class="pr-intro">
           <h1 id="pr-h1">Kostenlos anfangen. Fair bleiben.</h1>
@@ -100,7 +102,7 @@
                 <p class="pr-opt-note">Für immer. Mit kostenlosem Konto.</p>
               </div>
             </div>
-            <a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a>
+            <a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html?lang=de&amp;plan=free">Kostenlos starten</a>
             <ul class="plan-list">
               <li>Unbegrenzt Rechnungen</li>
               <li>E-Rechnung mit einem Klick</li>
@@ -167,7 +169,7 @@
             <p>Die ersten 100 bestätigten Anmeldungen auf der Warteliste zahlen dauerhaft nur 2,99 € statt <s>5,99 €</s> (Plus) oder 3,99 € statt <s>11,99 €</s> (Pro) im Monat, jährlich bezahlt. Monatlich bezahlt sind es 3,99 € oder 4,99 €. Für alle anderen gilt: Ihr Preis bleibt 24 Monate fest.</p>
             <p class="pr-founder-count" data-founder-count hidden></p>
           </div>
-          <a class="btn btn-ghost" href="/de/warteliste/?plan=plus&amp;billing=yearly">Gründerpreis sichern</a>
+          <a class="btn btn-ghost" href="/de/warteliste/?plan=plus&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=plus">Gründerpreis sichern</a>
         </section>
       </div>
     </section>
@@ -187,7 +189,7 @@
             <caption class="sr-only">Funktionen von Free, Plus und Pro im Vergleich</caption>
             <colgroup><col class="cmp-col-label"><col><col class="cmp-col-main"><col></colgroup>
             <thead>
-              <tr><td class="cmp-corner"></td><th scope="col" class="cmp-head"><div class="cmp-name"><span class="cmp-plan">Free</span></div><div class="cmp-price"><p class="plan-price"><span class="amount">0</span><span class="cur">€</span></p><p class="cmp-note">Für immer. Mit kostenlosem Konto.</p></div><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></th><th scope="col" class="cmp-head is-main"><div class="cmp-name"><span class="cmp-plan">Plus</span> <span class="cmp-pick">Unsere Empfehlung</span> <span class="soon">bald</span></div><div class="cmp-price"><div class="pr-opt" data-for="yearly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">5,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">2,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis: 35,99 € im Jahr</p></div><div class="pr-opt" data-for="monthly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">8,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">3,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis. Jederzeit kündbar.</p></div></div><a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=plus">Gründerpreis sichern</a></th><th scope="col" class="cmp-head"><div class="cmp-name"><span class="cmp-plan">Pro</span> <span class="soon">bald</span></div><div class="cmp-price"><div class="pr-opt" data-for="yearly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">11,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">3,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis: 47,99 € im Jahr</p></div><div class="pr-opt" data-for="monthly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">17,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">4,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis. Jederzeit kündbar.</p></div></div><a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=pro">Gründerpreis sichern</a></th></tr>
+              <tr><td class="cmp-corner"></td><th scope="col" class="cmp-head"><div class="cmp-name"><span class="cmp-plan">Free</span></div><div class="cmp-price"><p class="plan-price"><span class="amount">0</span><span class="cur">€</span></p><p class="cmp-note">Für immer. Mit kostenlosem Konto.</p></div><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html?lang=de&amp;plan=free">Kostenlos starten</a></th><th scope="col" class="cmp-head is-main"><div class="cmp-name"><span class="cmp-plan">Plus</span> <span class="cmp-pick">Unsere Empfehlung</span> <span class="soon">bald</span></div><div class="cmp-price"><div class="pr-opt" data-for="yearly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">5,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">2,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis: 35,99 € im Jahr</p></div><div class="pr-opt" data-for="monthly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">8,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">3,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis. Jederzeit kündbar.</p></div></div><a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=plus">Gründerpreis sichern</a></th><th scope="col" class="cmp-head"><div class="cmp-name"><span class="cmp-plan">Pro</span> <span class="soon">bald</span></div><div class="cmp-price"><div class="pr-opt" data-for="yearly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">11,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">3,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis: 47,99 € im Jahr</p></div><div class="pr-opt" data-for="monthly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">17,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">4,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis. Jederzeit kündbar.</p></div></div><a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=pro">Gründerpreis sichern</a></th></tr>
             </thead>
             <tbody>
               <tr class="cmp-group"><th scope="rowgroup">Rechnungen schreiben</th><td></td><td class="is-main"></td><td></td></tr>
@@ -222,7 +224,7 @@
               <tr class="cmp-row cmp-alt"><th scope="row"><span class="cmp-label">Umzug durch <span class="cmp-keep">uns<button type="button" class="cmp-info" aria-expanded="false" aria-label="Erklärung: Umzug durch uns" aria-describedby="tip-3-4" data-info><svg class="cmp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button><span class="cmp-tip" id="tip-3-4" role="tooltip">Sie kommen von einem anderen Programm? Wir übertragen Ihre Kunden und Rechnungen für Sie.</span></span></span></th><td><span class="cmp-no"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 12h8"/></svg><span class="sr-only">Nicht enthalten</span></span></td><td class="is-main"><span class="cmp-no"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 12h8"/></svg><span class="sr-only">Nicht enthalten</span></span></td><td><span class="cmp-yes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="m8 12.4 2.7 2.6L16 9.6"/></svg><span class="sr-only">Enthalten</span></span></td></tr>
             </tbody>
             <tfoot>
-              <tr><td></td><td class="cmp-foot"><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></td><td class="cmp-foot is-main"><a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=plus">Gründerpreis sichern</a></td><td class="cmp-foot"><a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=pro">Gründerpreis sichern</a></td></tr>
+              <tr><td></td><td class="cmp-foot"><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html?lang=de&amp;plan=free">Kostenlos starten</a></td><td class="cmp-foot is-main"><a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=plus">Gründerpreis sichern</a></td><td class="cmp-foot"><a class="btn btn-ghost" href="/de/warteliste/?plan=pro&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=pro">Gründerpreis sichern</a></td></tr>
             </tfoot>
           </table>
         </div>
@@ -238,7 +240,7 @@
           </div>
         <div class="cmp-stack" data-plan-stack>
           <article class="cmp-card" data-plan="free" aria-label="Free">
-            <div class="cmp-card-head"><div class="cmp-name"><h3 class="cmp-plan">Free</h3></div><div class="cmp-price"><p class="plan-price"><span class="amount">0</span><span class="cur">€</span></p><p class="cmp-note">Für immer. Mit kostenlosem Konto.</p></div><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></div>
+            <div class="cmp-card-head"><div class="cmp-name"><h3 class="cmp-plan">Free</h3></div><div class="cmp-price"><p class="plan-price"><span class="amount">0</span><span class="cur">€</span></p><p class="cmp-note">Für immer. Mit kostenlosem Konto.</p></div><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html?lang=de&amp;plan=free">Kostenlos starten</a></div>
             <h4 class="cmp-card-group">Rechnungen schreiben</h4>
             <dl class="cmp-list">
               <div class="cmp-item cmp-alt"><dt><span class="cmp-label">Rechnungen</span></dt><dd><span class="cmp-txt">Unbegrenzt</span></dd></div>
@@ -271,7 +273,7 @@
               <div class="cmp-item"><dt><span class="cmp-label">Hilfe</span></dt><dd><span class="cmp-txt">Per E-Mail</span></dd></div>
               <div class="cmp-item cmp-alt is-off"><dt><span class="cmp-label">Umzug durch <span class="cmp-keep">uns<button type="button" class="cmp-info" aria-expanded="false" aria-label="Erklärung: Umzug durch uns" aria-describedby="tip-free-3-4" data-info><svg class="cmp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button><span class="cmp-tip" id="tip-free-3-4" role="tooltip">Sie kommen von einem anderen Programm? Wir übertragen Ihre Kunden und Rechnungen für Sie.</span></span></span></dt><dd><span class="cmp-no"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 12h8"/></svg><span class="sr-only">Nicht enthalten</span></span></dd></div>
             </dl>
-            <div class="cmp-card-foot"><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></div>
+            <div class="cmp-card-foot"><a class="btn btn-ghost" href="https://app.saldwell.com/konto/registrieren.html?lang=de&amp;plan=free">Kostenlos starten</a></div>
           </article>
           <article class="cmp-card is-main" data-plan="plus" aria-label="Plus">
             <div class="cmp-card-head"><div class="cmp-name"><h3 class="cmp-plan">Plus</h3> <span class="cmp-pick">Unsere Empfehlung</span> <span class="soon">bald</span></div><div class="cmp-price"><div class="pr-opt" data-for="yearly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">5,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">2,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis: 35,99 € im Jahr</p></div><div class="pr-opt" data-for="monthly"><p class="plan-price"><span class="sr-only">Normalpreis</span><s class="anchor">8,99 €</s><span class="sr-only">, Gründerpreis</span><span class="amount">3,99</span><span class="cur">€</span><span class="per">/ Monat inkl. USt.</span></p><p class="cmp-note">Gründerpreis. Jederzeit kündbar.</p></div></div><a class="btn btn-primary" href="/de/warteliste/?plan=plus&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=plus">Gründerpreis sichern</a></div>
@@ -382,8 +384,8 @@
       <div class="wrap closing-inner">
         <h2 id="closing-h">Heute kostenlos. Morgen fair.</h2>
         <div class="pr-closing-actions">
-          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
-          <a class="btn btn-ghost-light btn-lg" href="/de/warteliste/?plan=plus&amp;billing=yearly">Gründerpreis sichern</a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-ghost-light btn-lg" href="/de/warteliste/?plan=plus&amp;billing=yearly" data-waitlist data-base="/de/warteliste/?plan=plus">Gründerpreis sichern</a>
         </div>
       </div>
     </section>
@@ -402,7 +404,8 @@
       <nav class="footer-col" aria-label="Produkt">
         <p class="footer-h">Produkt</p>
         <ul>
-          <li><a href="https://app.saldwell.com/konto/registrieren.html">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/registrieren.html?lang=de">Kostenlos starten</a></li>
+          <li><a href="https://app.saldwell.com/konto/anmelden.html?lang=de">Anmelden</a></li>
           <li><a href="/de/preise/" aria-current="page">Preise</a></li>
           <li><a href="/de/e-rechnung-lesen/">E-Rechnung prüfen</a></li>
           <li><a href="/de/wechseln/">Wechseln</a></li>

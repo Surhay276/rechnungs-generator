@@ -1,18 +1,29 @@
 # Saldwell Website (Hostinger, LiteSpeed/Apache)
 Options -Indexes
-ErrorDocument 404 /404.html
+# Fehlerseite je Sprache: 404.php liefert 404.html (Englisch), de/404.html (saldwell.de, /de/) oder tr/404.html (/tr/)
+ErrorDocument 404 /404.php
 DirectoryIndex index.html
 
 # HTTPS erzwingen, www entfernen. Sprachen: saldwell.com = Englisch (/), Deutsch (/de/), Türkisch (/tr/).
 # saldwell.de (Alias) zeigt Deutsch.
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Weiterleitungen mit festem Ziel zuerst, damit jede Adresse mit einem Sprung ankommt (Schema und www egal):
+  # /de/... (vom Browser angefragt) gehört nach saldwell.de/... (kein doppelter Inhalt)
+  RewriteCond %{HTTP_HOST} ^(www\.)?saldwell\.(com|de|eu)$ [NC]
+  RewriteCond %{THE_REQUEST} \s/de(/[^\s?]*)?[\s?]
+  RewriteRule ^de/?(.*)$ https://saldwell.de/$1 [L,R=301]
+  # saldwell.de/tr/... liegt auf saldwell.com/tr/...
+  RewriteCond %{HTTP_HOST} ^(www\.)?saldwell\.de$ [NC]
+  RewriteRule ^(tr/?.*)$ https://saldwell.com/$1 [L,R=301]
+  # saldwell.eu zeigt saldwell.com
+  RewriteCond %{HTTP_HOST} ^(www\.)?saldwell\.eu$ [NC]
+  RewriteRule ^(.*)$ https://saldwell.com/$1 [L,R=301]
+  # Danach: www entfernen, HTTPS erzwingen
   RewriteCond %{HTTP_HOST} ^www\.(saldwell\.(com|de))$ [NC]
   RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
-  RewriteCond %{HTTP_HOST} ^(www\.)?saldwell\.eu$ [NC]
-  RewriteRule ^(.*)$ https://saldwell.com/$1 [L,R=301]
   # KI-Agenten: Markdown-Fassung der Startseiten bei Accept: text/markdown
   RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
@@ -22,22 +33,12 @@ DirectoryIndex index.html
   # saldwell.de: Startseite auf Deutsch, Englisch und Türkisch liegen auf saldwell.com
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteRule ^$ /de/index.html [L]
-  # saldwell.de/de/... (vom Browser angefragt) auf saldwell.de/... umleiten
-  RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
-  RewriteCond %{THE_REQUEST} \s/de(/[^\s?]*)?[\s?]
-  RewriteRule ^de/?(.*)$ https://saldwell.de/$1 [L,R=301]
-  # saldwell.com/de/... gehört nach saldwell.de/... (kein doppelter Inhalt)
-  RewriteCond %{HTTP_HOST} ^saldwell\.com$ [NC]
-  RewriteCond %{THE_REQUEST} \s/de(/[^\s?]*)?[\s?]
-  RewriteRule ^de/?(.*)$ https://saldwell.de/$1 [L,R=301]
   # saldwell.de/X zeigt die deutsche Seite /de/X, wenn es sie gibt (z. B. saldwell.de/preise/)
   RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
   RewriteCond %{REQUEST_URI} !^/de/
   RewriteCond %{DOCUMENT_ROOT}/de/$1 -d [OR]
   RewriteCond %{DOCUMENT_ROOT}/de/$1 -f
   RewriteRule ^(.+)$ /de/$1 [L]
-  RewriteCond %{HTTP_HOST} ^saldwell\.de$ [NC]
-  RewriteRule ^(tr/?.*)$ https://saldwell.com/$1 [L,R=301]
   # Kurzadressen: /legal zeigt auf das Impressum (EN-Seiten liegen in /about/, /contact/, /terms/, /imprint/, /privacy/)
   RewriteRule ^legal/?$ /imprint/ [L,R=301]
   # Interne Dateien nicht ausliefern

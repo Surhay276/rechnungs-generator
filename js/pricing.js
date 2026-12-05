@@ -1,5 +1,6 @@
-// Saldwell Preisseite: Umschalter monatlich / jährlich und Zahl der Wartelisten-Anmeldungen.
-// Ohne JS zeigt die Seite beide Preise. Die Wahl wird nicht gespeichert, Standard ist jährlich.
+// Saldwell Preisseite: Umschalter monatlich / jährlich und freie Gründerplätze.
+// Ohne JS zeigt die Seite beide Preise. Die Wahl merkt sich der Browser (localStorage "saldwell-billing",
+// gemeinsam mit der Startseite), Standard ist jährlich.
 (() => {
   const boxes = document.querySelectorAll('[data-pricing]');
   const box = boxes[0];
@@ -10,8 +11,11 @@
   const radios = document.querySelectorAll('[data-period-switch] input[type="radio"]');
   const links = document.querySelectorAll('a[data-waitlist][data-base]');
 
+  const KEY = 'saldwell-billing';
+  const stored = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const setPeriod = (period, from) => {
     const mode = period === 'monthly' ? 'monthly' : 'yearly';
+    if (from) { try { localStorage.setItem(KEY, mode); } catch (e) { /* egal */ } }
     boxes.forEach((b) => b.setAttribute('data-period', mode));
     radios.forEach((r) => { r.checked = r.value === mode; });
     links.forEach((a) => { a.href = `${a.dataset.base}&billing=${mode}`; });
@@ -23,7 +27,7 @@
   if (switches.length && radios.length) {
     switches.forEach((sw) => { sw.hidden = false; });
     radios.forEach((r) => r.addEventListener('change', () => { if (r.checked) setPeriod(r.value, r.closest('[data-period-switch]')); }));
-    setPeriod('yearly');
+    setPeriod(stored());
   }
 
   // Vergleich am Handy: Plan-Umschalter zeigt nur einen Plan (Standard Plus)
@@ -99,20 +103,20 @@
     });
   }
 
-  // Bestätigte Anmeldungen auf der Warteliste (von /warteliste.php). Bei Fehler bleibt alles unsichtbar.
+  // Freie Gründerplätze (von /warteliste.php), gleiche Zählweise wie die Startseite.
+  // Bei Fehler, ohne Anmeldungen oder ohne freie Plätze bleibt alles unsichtbar.
   const out = box.querySelector('[data-founder-count]');
   const tpl = box.dataset.founderText;
-  const tplOne = box.dataset.founderTextOne || tpl;
   if (!out || !tpl || !('fetch' in window)) return;
   const ctrl = 'AbortController' in window ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : 0;
   fetch('/warteliste.php?action=count', { headers: { Accept: 'application/json' }, signal: ctrl?.signal, credentials: 'same-origin' })
     .then((r) => (r.ok ? r.json() : null))
     .then((j) => {
-      const n = j && Number.isInteger(j.confirmed) ? j.confirmed : -1;
-      if (n < 1) return;
-      const fmt = new Intl.NumberFormat(document.documentElement.lang || 'de').format(n);
-      out.textContent = (n === 1 ? tplOne : tpl).replace('{n}', fmt);
+      if (!j || !Number.isInteger(j.confirmed) || !Number.isInteger(j.remaining)) return;
+      if (j.confirmed < 1 || j.remaining < 1) return;
+      const fmt = new Intl.NumberFormat(document.documentElement.lang || 'de').format(j.remaining);
+      out.textContent = tpl.replace('{n}', fmt);
       out.hidden = false;
     })
     .catch(() => {})

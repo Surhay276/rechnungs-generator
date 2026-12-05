@@ -80,7 +80,7 @@ TEXT = {
       <p>The website and the app are delivered exclusively over an encrypted connection (TLS/HTTPS). We never store passwords in plain text, only as a hash (scrypt).</p>
 
       <h2>4. Cookies and browser storage</h2>
-      <p><strong>Website:</strong> On the public pages of the website we set no cookies and use no analytics or marketing tools and no social media plugins. Fonts, images and scripts are loaded from our own server. If you switch the design to light or dark, we store this choice in your browser’s local storage (key “saldwell-theme”). It is not sent to us.</p>
+      <p><strong>Website:</strong> On the public pages of the website we set no cookies and use no analytics or marketing tools and no social media plugins. Fonts, images and scripts are loaded from our own server. If you switch the design to light or dark or choose monthly or yearly billing on the pricing pages, we store this choice in your browser’s local storage (keys “saldwell-theme” and “saldwell-billing”). It is not sent to us.</p>
       <p><strong>App and account:</strong> After you sign in, the server sets a single, strictly necessary session cookie (“__Host-sw_sitzung”) that keeps you signed in. It only contains a random identifier, expires 30 days after your last visit and is deleted when you sign out. What else the app stores in your browser is described in <a href="#browser">section 12</a>.</p>
       <p><strong>Internal area:</strong> In the password-protected area under /intern/, used only by the operator, the server sets a session cookie (sw_admin) at sign-in. It is deleted when you close the browser.</p>
       <p>This storage is strictly necessary for the function you requested (§ 25 (2) no. 2 TDDDG). That is why there is no cookie banner. You can delete cookies and site data at any time in your browser settings; you will then be signed out.</p>
@@ -155,7 +155,7 @@ TEXT = {
       <p><strong>Withdrawal:</strong> You can withdraw your consent at any time with effect for the future: via the unsubscribe link in each of our emails or with a short message to {MAIL}. Signing up is voluntary. Without a name and email address we cannot put you on the list.</p>
 
       <h2 id="e-rechnung-lesen">15. E-invoice viewer</h2>
-      <p>With the free e-invoice viewer (<a href="/e-invoice-viewer/">saldwell.com/e-invoice-viewer</a>, in German at /de/e-rechnung-lesen/ and in Turkish at /tr/e-fatura-goruntule/) you can view XRechnung and ZUGFeRD files. The file you select is processed only locally in your browser. It is not uploaded to us or to third parties and is not stored anywhere, not even in your browser's storage. As soon as you close or reload the page, it is gone.</p>
+      <p>With the free e-invoice viewer (<a href="/e-invoice-viewer/">saldwell.com/e-invoice-viewer</a>, in German at /de/e-rechnung-lesen/ and in Turkish at /tr/e-fatura-goruntule/) you can view XRechnung and ZUGFeRD files. The file you select is processed only locally in your browser. It is not uploaded to us or to third parties and is not stored anywhere, not even in your browser's storage. As soon as you close or reload the page, it is gone. So that the list of opened files survives a reload, the page only keeps the file name, file type and check result in your browser's session storage (sessionStorage). This information does not leave your device and is deleted as soon as you close the tab.</p>
       <p>Opening the page only produces the usual connection data in the server log files (see section 2).</p>
 
       <h2 id="rechte">16. Your rights</h2>
@@ -250,10 +250,9 @@ TEXT = {
 "contact": ("Contact", "How to reach Saldwell: email kontakt@saldwell.com, phone, address in Berlin and a link to the contact form. Usually an answer on the next working day.", f"""
       <h1>Contact</h1>
       <p class="lead">Questions about Saldwell or e-invoicing? Write to us. Answers come from a person, usually on the next working day.</p>
+      <p><a class="btn btn-primary" href="/#kontakt">Go to the contact form</a></p>
       <h2>Email</h2>
       <p>{MAIL}</p>
-      <h2>Contact form</h2>
-      <p>The quickest way is the <a href="/#kontakt">contact form on the home page</a>.</p>
       <h2>Phone</h2>
       <p>{TEL}</p>
       <h2>Address</h2>
@@ -301,7 +300,7 @@ TEXT = {
       <p>Web sitesi ve uygulama yalnızca şifreli bir bağlantı (TLS/HTTPS) üzerinden sunulur. Parolaları asla düz metin olarak değil, yalnızca karma değer (scrypt) olarak saklarız.</p>
 
       <h2>4. Çerezler ve tarayıcıda saklama</h2>
-      <p><strong>Web sitesi:</strong> Web sitesinin herkese açık sayfalarında çerez kullanmayız; analiz veya pazarlama araçları ve sosyal medya eklentileri de kullanmayız. Yazı tipleri, görseller ve betikler kendi sunucumuzdan yüklenir. Tasarımı açık veya koyu olarak değiştirirseniz bu seçimi tarayıcınızın yerel depolamasında (Local Storage, anahtar “saldwell-theme”) saklarız. Bize gönderilmez.</p>
+      <p><strong>Web sitesi:</strong> Web sitesinin herkese açık sayfalarında çerez kullanmayız; analiz veya pazarlama araçları ve sosyal medya eklentileri de kullanmayız. Yazı tipleri, görseller ve betikler kendi sunucumuzdan yüklenir. Tasarımı açık veya koyu olarak değiştirirseniz ya da fiyatlarda aylık veya yıllık ödemeyi seçerseniz bu seçimi tarayıcınızın yerel depolamasında (Local Storage, anahtarlar “saldwell-theme” ve “saldwell-billing”) saklarız. Bize gönderilmez.</p>
       <p><strong>Uygulama ve hesap:</strong> Giriş yaptıktan sonra sunucu, oturumunuzu açık tutan, teknik olarak zorunlu tek bir oturum çerezi (“__Host-sw_sitzung”) yerleştirir. Yalnızca rastgele bir kimlik içerir, son ziyaretinizden 30 gün sonra sona erer ve çıkış yaptığınızda silinir. Uygulamanın tarayıcınızda ayrıca neleri sakladığı <a href="#browser">bölüm 12</a>’de açıklanmıştır.</p>
       <p><strong>Dahili alan:</strong> Yalnızca işletmecinin kullandığı, parolayla korunan /intern/ alanında sunucu girişte bir oturum çerezi (sw_admin) yerleştirir. Tarayıcı kapatıldığında silinir.</p>
       <p>Bu saklamalar, istediğiniz işlev için kesinlikle gereklidir (TDDDG § 25 (2) no. 2). Bu yüzden çerez bildirimi (cookie banner) yoktur. Çerezleri ve site verilerini istediğiniz zaman tarayıcı ayarlarından silebilirsiniz; ardından oturumunuz kapanır.</p>
@@ -376,7 +375,7 @@ TEXT = {
       <p><strong>Geri alma:</strong> Rızanızı istediğiniz zaman gelecekte geçerli olmak üzere geri alabilirsiniz: e-postalarımızın her birindeki abonelikten çıkış bağlantısıyla veya {MAIL} adresine kısa bir mesajla. Kayıt isteğe bağlıdır. Ad ve e-posta adresi olmadan sizi listeye ekleyemeyiz.</p>
 
       <h2 id="e-rechnung-lesen">15. E-fatura görüntüleyici</h2>
-      <p>Ücretsiz e-fatura görüntüleyiciyle (<a href="/tr/e-fatura-goruntule/">saldwell.com/tr/e-fatura-goruntule</a>, Almanca olarak /de/e-rechnung-lesen/ ve İngilizce olarak /e-invoice-viewer/ adresinde) XRechnung ve ZUGFeRD dosyalarını görüntüleyebilirsiniz. Seçtiğiniz dosya yalnızca tarayıcınızda yerel olarak işlenir. Bize veya üçüncü taraflara yüklenmez ve hiçbir yerde, tarayıcınızın depolamasında bile saklanmaz. Sayfayı kapattığınız veya yenilediğiniz anda dosya oradan kaybolur.</p>
+      <p>Ücretsiz e-fatura görüntüleyiciyle (<a href="/tr/e-fatura-goruntule/">saldwell.com/tr/e-fatura-goruntule</a>, Almanca olarak /de/e-rechnung-lesen/ ve İngilizce olarak /e-invoice-viewer/ adresinde) XRechnung ve ZUGFeRD dosyalarını görüntüleyebilirsiniz. Seçtiğiniz dosya yalnızca tarayıcınızda yerel olarak işlenir. Bize veya üçüncü taraflara yüklenmez ve hiçbir yerde, tarayıcınızın depolamasında bile saklanmaz. Sayfayı kapattığınız veya yenilediğiniz anda dosya oradan kaybolur. Açılan dosyalar listesinin sayfa yenilendiğinde kaybolmaması için sayfa, tarayıcınızın oturum depolamasında (sessionStorage) yalnızca dosya adını, dosya türünü ve kontrol sonucunu tutar. Bu bilgiler cihazınızdan çıkmaz ve sekmeyi kapattığınız anda silinir.</p>
       <p>Sayfa açıldığında yalnızca sunucu günlük dosyalarındaki olağan bağlantı verileri oluşur (bkz. bölüm 2).</p>
 
       <h2 id="rechte">16. Haklarınız</h2>
@@ -471,10 +470,9 @@ TEXT = {
 "contact": ("İletişim", "Saldwell’e nasıl ulaşırsınız: e-posta kontakt@saldwell.com, telefon, Berlin’deki adres ve iletişim formuna bağlantı. Genellikle bir sonraki iş günü yanıt.", f"""
       <h1>İletişim</h1>
       <p class="lead">Saldwell veya e-fatura hakkında sorularınız mı var? Bize yazın. Yanıtları bir insan verir, genellikle bir sonraki iş günü.</p>
+      <p><a class="btn btn-primary" href="/tr/#kontakt">İletişim formuna gidin</a></p>
       <h2>E-posta</h2>
       <p>{MAIL}</p>
-      <h2>İletişim formu</h2>
-      <p>En hızlı yol <a href="/tr/#kontakt">ana sayfadaki iletişim formudur</a>.</p>
       <h2>Telefon</h2>
       <p>{TEL}</p>
       <h2>Adres</h2>
