@@ -258,4 +258,4 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 }
 
 /* Ab 900 px steht „Neue Rechnung“ oben in der Seitenleiste: im Kopf nicht doppelt */
-@media (min-width: 900px) { .d-kopf-neu { display: none; } }
+@media (min-width: 900px) { #d-kopf-neu { display: none; } }
