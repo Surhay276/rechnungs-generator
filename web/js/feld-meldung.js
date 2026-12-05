@@ -1,5 +1,5 @@
 /**
- * Meldungen an Eingabefeldern der kleinen Fenster (Willkommen in onboarding.js, E-Rechnung-Angaben).
+ * Meldungen an Eingabefeldern der kleinen Fenster (Willkommen in onboarding.js, fehlende Angaben beim Export in fehlende-angaben.js).
  * Aufbau im HTML: .wk-feld > .wk-eingabe > input (+ Haken .wk-ok), darunter p.field-error mit id „<input-id>-fehler“.
  * DOM nur innerhalb der Funktionen, damit die aufrufenden Module in Node (Tests) ladbar bleiben.
  */
