@@ -274,6 +274,19 @@ function zeigeEmail(email) {
 }
 
 /** Baut die Navigation einmal auf (mehrfacher Aufruf ist harmlos). */
+/** Sprunglink „Zum Inhalt“ (WCAG 2.4.1) vor Kopf und Navigation, sichtbar erst mit Tastaturfokus */
+function baueSprunglink() {
+  const inhalt = document.getElementById('inhalt');
+  if (!inhalt || document.querySelector('.k-sprunglink')) return;
+  const sprung = el('a', { klasse: 'k-sprunglink', href: '#inhalt', text: 'Zum Inhalt' });
+  sprung.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!inhalt.hasAttribute('tabindex')) inhalt.setAttribute('tabindex', '-1');
+    inhalt.focus();
+  });
+  document.body.prepend(sprung);
+}
+
 export function baueNavigation() {
   if (teile) return teile;
   let nav = document.getElementById('k-nav');
@@ -283,6 +296,7 @@ export function baueNavigation() {
     if (kopf) kopf.after(nav); else document.body.prepend(nav);
   }
   document.body.classList.add('k-seite--nav');
+  baueSprunglink();
   const aktiv = aktiverBereich();
   const slot = document.getElementById('nav-backup') ?? el('div', { id: 'nav-backup', klasse: 'k-nav-backup', hidden: true });
   slot.classList.add('k-nav-backup');

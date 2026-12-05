@@ -209,7 +209,7 @@ function zeigeLetzte(liste) {
         el('span', { klasse: `k-chip k-chip--${status.art}`, text: status.text }),
       ]),
     ]);
-    a.setAttribute('aria-label', `${r.customerName || 'Kein Kunde'}, ${r.number || 'ohne Nummer'}, ${status.text}`);
+    // Kein aria-label: der Name kommt aus dem sichtbaren Text (Kunde, Nummer, Datum, Betrag, Status), WCAG 2.5.3
     if (ziel.schreibt) a.setAttribute('data-schreibt', '');
     return el('li', {}, [a]);
   }));

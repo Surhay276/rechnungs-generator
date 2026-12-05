@@ -96,9 +96,11 @@ test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dia
   assert.match(CSS, /\.ku-oeffnen:focus-visible::after \{ box-shadow: var\(--ring\)/);
   assert.match(CSS, /\.ku-zeile\.ist-klickbar:hover \{ background: var\(--surface-2\); \}/);
   // Steuerberater: Name nur als Text, kein Knopf
-  assert.match(JS, /if \(nurLesen\) \{\s*nameEl = el\('span', \{ klasse: 'ku-name', text: name \}\);/);
+  assert.match(JS, /if \(nurLesen\) \{\s*nameEl = el\('span', \{ klasse: 'ku-name', text: name, title: name \}\);/);
   // Rechnung schreiben als Textlink über der Tippfläche, Adresse unverändert
   assert.match(JS, /klasse: 'k-link ku-schreiben', href: ROUTEN\.rechnungSchreiben\(k\.id\)/);
+  // WCAG 2.5.3: der Name beginnt mit dem sichtbaren Text „Rechnung schreiben“
+  assert.match(JS, /'aria-label': `Rechnung schreiben an \$\{name\}`/);
   assert.match(CSS, /\.ku-schreiben \{\s*position: relative; z-index: 1;/);
   // Löschen leise im Dialog, nur bei bestehenden Kunden, mit Rückfrage
   assert.match(HTML, /<button type="button" class="ku-loeschen" id="kunde-loeschen">/);

@@ -103,6 +103,8 @@
   .k-seite--nav { padding-bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom)); }
   /* Platz, damit der runde Knopf nichts am Seitenende verdeckt */
   .k-seite--nav .k-fuss { padding-bottom: 84px; }
+  /* Fokus und Sprungziele nie unter Tab-Leiste und rundem Knopf (WCAG 2.4.11): beim Scrollen frei halten */
+  html:has(.k-seite--nav) { scroll-padding-bottom: calc(var(--k-tab-hoehe) + env(safe-area-inset-bottom) + 88px); }
   .k-nav-leiste { display: none; }
 
   .k-nav-tabs {

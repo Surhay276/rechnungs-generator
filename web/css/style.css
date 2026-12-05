@@ -768,6 +768,12 @@ h1 { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.
   .topbar { column-gap: 4px; }
   .topbar-actions .icon-btn { width: var(--tap); }
 }
+/* Fold zugeklappt (280 px): fünf Symbolknöpfe lassen dem Titel („RE-2026-0002“) nur 40 px.
+   Im Editor darum Titel oben, Knöpfe in einer eigenen Zeile darunter (Startseite bleibt einzeilig) */
+@media (max-width: 320px) {
+  html:not(.view-start) .topbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "actions" "steps"; }
+  html:not(.view-start) .topbar-actions { justify-content: space-between; }
+}
 /* Touch: Trefferflächen 44 px auch für Zoom und Toast */
 @media (pointer: coarse) {
   .zoom-btn, .zoom-level { height: 44px; }
@@ -1048,7 +1054,8 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-zeile:active { transform: scale(.99); }
 .start-zeile-haupt { display: flex; flex-direction: column; min-width: 0; }
 .start-zeile-nummer { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.start-zeile-kunde { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Kundenname nicht kürzen: lange Namen dürfen umbrechen */
+.start-zeile-kunde { font-size: 13px; color: var(--text-3); overflow-wrap: break-word; }
 .start-zeile-datum { font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .start-zeile-betrag { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
 .start-pill {
@@ -1068,7 +1075,9 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-hinweis { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: var(--radius-xl); background: var(--surface-2); color: var(--text-2); font-size: 14px; }
 .start-hinweis-icon { color: var(--text-3); margin-top: 1px; }
 .start-hinweis p { margin: 0; }
-.start-hinweis .link-btn { display: inline; min-height: 0; padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+.start-hinweis .link-btn { display: inline; position: relative; min-height: 0; padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
+/* Link im Satz: unsichtbare Trefferfläche ohne Layout-Änderung (24 px, Touch 44 px) wie im Konto */
+.start-hinweis .link-btn::after { --ziel: 24px; content: ""; position: absolute; inset: min(0px, calc(50% - var(--ziel) / 2)) 0; }
 .start-hinweis a { font-weight: 600; }
 
 /* Mikroanimationen: Kacheln und Zeilen nacheinander einblenden (Tokens wie im Konto: 200 ms, 40 ms Abstand) */
@@ -1123,7 +1132,8 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 @media (pointer: coarse) {
   .start-zeile { min-height: 56px; }
   .start-schritt { min-height: 44px; }
-  .start-hinweis .link-btn, .start-karte-kopf .link-btn { min-height: 44px; }
+  .start-karte-kopf .link-btn { min-height: 44px; }
+  .start-hinweis .link-btn::after { --ziel: 44px; }
 }
 
 /* ==========================================================================
@@ -1163,7 +1173,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .nur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Sprunglink „Zum Inhalt“: erst beim ersten Tab sichtbar */
 .sprunglink {
-  position: fixed; z-index: 1100; top: 12px; left: 12px; padding: 10px 16px; border-radius: var(--radius-md);
+  position: fixed; z-index: 1100; top: 12px; left: 12px; padding: 12px 16px; border-radius: var(--radius-md);
   background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
   box-shadow: var(--shadow-lg); translate: 0 calc(-100% - 24px);
 }
