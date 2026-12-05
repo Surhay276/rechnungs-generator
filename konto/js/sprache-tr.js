@@ -1302,6 +1302,12 @@ export const WOERTER = {
   'Freundlich und ohne Gebühren.': 'Nazikçe ve ücretsiz.',
   'Mit Gebühren und Verzugszinsen.': 'Ücret ve gecikme faiziyle.',
   'Daten und Konto': 'Veriler ve hesap',
+  'Jede abgeschlossene Rechnung wird automatisch und unveränderbar gesichert.': 'Kesinleşen her fatura otomatik olarak ve değiştirilemez şekilde yedeklenir.',
+  'Schreib kurz dazu, warum die Nummer fehlt.': 'Numaranın neden eksik olduğunu kısaca yaz.',
+  'Noch keine Vorlagen.': 'Henüz şablon yok.',
+  'Rabatt auf Gesamtbetrag': 'Toplam tutara indirim',
+  'Wähl eine Rechnung als Vorlage.': 'Şablon olarak bir fatura seç.',
+  'Saldwell schreibt sie dann regelmäßig für dich.': 'Saldwell bunları senin için düzenli olarak yazar.',
 };
 
 export const MUSTER = [

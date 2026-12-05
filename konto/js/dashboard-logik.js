@@ -13,9 +13,6 @@ export { TARIFE, NAECHSTER };
 const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
 
-/** Anzeigename des Tarifs, leer bei unbekanntem Tarif. */
-export const planName = (plan) => TARIFE[plan]?.name ?? '';
-
 /**
  * Gruß nach Tageszeit und Wochentag (Ortszeit des Geräts), über den Tag stabil (shared/begruessung.js).
  * Einen Vornamen liefert /api/konto/ich nicht; den Firmennamen nehmen wir bewusst nicht.
@@ -61,23 +58,6 @@ export function rechnungenText(anzahl) {
   const n = Number(anzahl) || 0;
   if (n === 0) return 'Keine Rechnung';
   return `${zahl(n)} ${n === 1 ? 'Rechnung' : 'Rechnungen'}`;
-}
-
-/**
- * Ein ruhiger Satz unter dem Gruß: was gerade wichtig ist.
- * Nur Tatsachen, ein kurzer Satz. nurLesen (Steuerberatung): keine Aufforderung zu etwas, das die Rolle nicht darf.
- */
-export function statusSatz(d, { nurLesen = false } = {}) {
-  const k = d?.kennzahlen ?? {};
-  const offen = Number(k.offen?.anzahl) || 0;
-  const ueber = Number(k.ueberfaellig?.anzahl) || 0;
-  const letzte = Array.isArray(d?.letzte) ? d.letzte.length : 0;
-  if (!letzte && !offen && !ueber) {
-    return nurLesen ? 'In dieser Firma gibt es noch keine Rechnungen.' : 'Schreib jetzt deine erste Rechnung.';
-  }
-  if (ueber) return `${rechnungenText(ueber)} ${ueber === 1 ? 'ist' : 'sind'} überfällig.`;
-  if (offen) return `${rechnungenText(offen)} ${offen === 1 ? 'wartet' : 'warten'} auf Zahlung.`;
-  return 'Alles bezahlt.';
 }
 
 /**

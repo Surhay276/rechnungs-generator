@@ -550,7 +550,6 @@ function zeigeAngebotModus(id, inv) {
       el('p', { klasse: 'sw-leiste-text' }, [
         el('strong', { text: 'Du bearbeitest ein Angebot' }),
         el('span', { klasse: 'sw-leiste-nummer' }),
-        el('span', { klasse: 'sw-leiste-erklaerung', text: 'Änderungen landen automatisch in deinen Angeboten.' }),
       ]),
       fertig,
     ]);

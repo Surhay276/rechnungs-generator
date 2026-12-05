@@ -3,7 +3,9 @@
    (Rechnung schreiben, Bearbeiten, Löschen). Die ganze Zeile öffnet den Kunden. Hauptaktion „Neuer Kunde“ im Kopf.
    Präfix ku-. Hell und dunkel über die Tokens aus konto.css. */
 
-.ku-karte { gap: 20px; }
+/* Seitenkopf wie bei Angeboten (Titel, Anzahl, Hauptaktion), darunter eine Karte mit Suche und Liste */
+.an-seite > .ku-karte { padding: 24px 24px 8px; gap: 16px; }
+.an-seite > .ku-karte > .k-leer { margin: 0; }
 
 /* ---------- Suche ---------- */
 .ku-werkzeuge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
@@ -26,7 +28,7 @@
 
 /* ---------- Kopf: Titel links, Hauptaktion „Neuer Kunde“ rechts (auch am Handy in einer Zeile) ---------- */
 .ku-kopf { flex-wrap: nowrap; align-items: center; }
-.ku-kopf .k-kartenkopf { flex: 1 1 auto; }
+.ku-anzahl:empty { display: none; }
 
 /* ---------- Liste wie Kontakte in Qonto: Initialen, Name, darunter Ort und E-Mail, rechts das Menü ---------- */
 .ku-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
@@ -110,6 +112,7 @@
 
 /* ---------- Handy: Kontaktliste über die volle Breite ---------- */
 @media (max-width: 640px) {
+  .an-seite > .ku-karte { padding: 16px 16px 4px; }
   .ku-suche { flex: 1 1 100%; }
   .ku-suche .k-eingabe { min-height: 44px; font-size: 16px; }
   /* Hauptaktion bleibt neben dem Titel statt als breiter Balken darunter */
@@ -124,6 +127,8 @@
 
 /* Galaxy Fold zugeklappt (280 px): Knopf im Kopf nur mit Symbol */
 @media (max-width: 360px) {
+  .an-seite > .ku-karte { padding: 14px 14px 4px; }
+  .ku-kopf { flex-wrap: nowrap; }
   .ku-zeile { grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 10px; }
   .ku-zeichen { width: 36px; height: 36px; font-size: 13px; }
   .ku-kopf .an-neu { width: 44px; padding: 0; justify-content: center; }

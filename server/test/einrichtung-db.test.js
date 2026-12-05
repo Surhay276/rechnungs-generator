@@ -288,9 +288,11 @@ dbTest('Ansicht: ungültige Bereiche 400; Steuerberater darf die eigene Ansicht 
   assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['quatsch'] })).statusCode, 400);
   // Tarif-Hinweis lässt sich nicht ausblenden
   assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['upgrade'] })).statusCode, 400);
+  // Cloud-Backup steht nur noch in der Seitenleiste: kein Bereich der Übersicht mehr
+  assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', { aus: ['backup'] })).statusCode, 400);
   assert.equal((await p.anfrage('PUT', '/api/konto/ansicht', {})).statusCode, 400);
   const stb = await neuePerson({ role: 'accountant', firmaVon: p.companyId });
-  const r = await stb.anfrage('PUT', '/api/konto/ansicht', { aus: ['backup'] });
+  const r = await stb.anfrage('PUT', '/api/konto/ansicht', { aus: ['schritte'] });
   assert.equal(r.statusCode, 200, r.body);
-  assert.deepEqual(r.json(), { aus: ['backup'], einrichtung: false });
+  assert.deepEqual(r.json(), { aus: ['schritte'], einrichtung: false });
 });

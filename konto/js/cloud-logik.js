@@ -25,7 +25,7 @@ const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
  * @param {object} d Antwort von GET /api/dashboard (nur backup und naechsterReset werden gelesen)
  * @param {{ nurLesen?: boolean }} [o] Steuerberatung: kein Tarif-Hinweis (sie bucht keinen Tarif)
  * @returns {{ titel: string, zeile: string, prozent: number, genutzt: number, grenze: number, voll: boolean,
- *   tarif: string, gesamt: string, hinweis: null | { text: string, link: string, href: string } }}
+ *   tarif: string, hinweis: null | { text: string, link: string, href: string } }}
  */
 export function nutzungKarte(d, { nurLesen = false } = {}) {
   const b = d?.backup ?? {};
@@ -35,8 +35,6 @@ export function nutzungKarte(d, { nurLesen = false } = {}) {
   const zeile = t.voll
     ? `Diesen Monat voll. Gesicherte Rechnungen bleiben erhalten.${reset ? ` Ab ${reset} geht es weiter.` : ''}`
     : t.hinweis;
-  const gesichert = Math.max(0, Number(b.gesichert) || 0);
-  const gesamt = gesichert === 1 ? 'Insgesamt 1 Rechnung gesichert' : `Insgesamt ${zahl(gesichert)} Rechnungen gesichert`;
   let hinweis = null;
   const naechster = TARIFE[NAECHSTER[plan]];
   if (!nurLesen && naechster && t.genutzt * 100 >= UPGRADE_AB_PROZENT * t.grenze) {
@@ -48,7 +46,7 @@ export function nutzungKarte(d, { nurLesen = false } = {}) {
   }
   return {
     titel: t.titel, zeile, prozent: t.prozent, genutzt: t.genutzt, grenze: t.grenze, voll: t.voll,
-    tarif: TARIFE[plan].name, gesamt, hinweis,
+    tarif: TARIFE[plan].name, hinweis,
   };
 }
 

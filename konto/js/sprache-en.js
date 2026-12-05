@@ -1301,6 +1301,12 @@ export const WOERTER = {
   'Freundlich und ohne Gebühren.': 'Friendly and without fees.',
   'Mit Gebühren und Verzugszinsen.': 'With fees and default interest.',
   'Daten und Konto': 'Data and account',
+  'Jede abgeschlossene Rechnung wird automatisch und unveränderbar gesichert.': 'Every finalised invoice is backed up automatically and can no longer be changed.',
+  'Schreib kurz dazu, warum die Nummer fehlt.': 'Briefly note why the number is missing.',
+  'Noch keine Vorlagen.': 'No templates yet.',
+  'Rabatt auf Gesamtbetrag': 'Discount on total',
+  'Wähl eine Rechnung als Vorlage.': 'Choose an invoice as a template.',
+  'Saldwell schreibt sie dann regelmäßig für dich.': 'Saldwell then writes them for you on a regular schedule.',
 };
 
 export const MUSTER = [
