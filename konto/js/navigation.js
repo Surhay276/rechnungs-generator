@@ -17,6 +17,7 @@
 import { api } from './api.js';
 import { ladeIchMitCache } from './zwischenspeicher.js';
 import { ikon } from './ikonen.js';
+import { raeumeLokalAuf } from './anmelde-weg.js';
 
 const BREIT = '(min-width: 900px)';
 const STB = 'accountant';
@@ -92,11 +93,7 @@ export function ich() {
 export async function abmelden(knopf) {
   knopf?.setAttribute('aria-busy', 'true');
   try { await api('POST', '/api/konto/abmelden'); } catch { /* trotzdem weiter */ }
-  try {
-    localStorage.removeItem('saldwell:cloud:v1');
-    localStorage.removeItem('saldwell-archiv-hochgeladen');
-    localStorage.removeItem('saldwell:einrichtung:aus');
-  } catch { /* egal */ }
+  raeumeLokalAuf();
   location.replace('/konto/anmelden.html');
 }
 

@@ -108,7 +108,7 @@ test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Li
 
 test('Skripte: Anmeldung, API über api.js, Berliner Zeit', () => {
   const haupt = jsText('rechnungen.js');
-  assert.match(haupt, /anmelden\.html\?weiter=\/konto\/rechnungen\.html/);
+  assert.match(haupt, /import \{ zurAnmeldung as geheZurAnmeldung \} from '\.\/anmelde-weg\.js'/, 'Rücksprung mit Query über anmelde-weg.js');
   for (const name of ['rechnungen.js', 'rechnungen-dialoge.js', 'rechnungen-mahnung.js']) {
     assert.match(jsText(name), /import \{ api \} from '\.\/api\.js'/, `${name}: schreibt nicht über api.js`);
     assert.doesNotMatch(jsText(name), /\bfetch\(/, `${name}: fetch direkt statt api.js`);

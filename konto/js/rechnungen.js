@@ -3,6 +3,7 @@
 // Schreibende Knöpfe tragen data-schreibt: für die Rolle accountant blendet konto.css sie aus.
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in rechnungen-logik.js.
 import { api } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import {
   PFADE, mapZahlstatus, mapEinstellungen, pausierenKoerper,
   filtere, zaehle, FILTER, statusText, badgeText, faelligText, zeilenHinweis, hauptAktion, hatOffenes, geld, datumText,
@@ -37,9 +38,8 @@ function el(tag, eigenschaften = {}, kinder = []) {
 // ---------- Zustand ----------
 const zustand = { rechnungen: [], filter: 'alle', suche: '', einstellungen: null, nurLesen: false };
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/rechnungen.html');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 // ---------- kurze Meldung unten (ruhig, kein farbiger Balken) ----------
 let meldungZeit;

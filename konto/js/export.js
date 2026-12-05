@@ -3,6 +3,7 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in export-logik.js.
 // Rolle accountant: Vorschau und Export ja, Einstellungen nur lesen (schreibende Knöpfe mit data-schreibt).
 import { api, ApiFehler } from './api.js';
+import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import { geld, fehlerArt, fehlerText, upgradeUrl, heuteBerlin, nurLesen } from './rechnungen-logik.js';
 import {
   PFADE, MONATE, zeitraumAus, zeitraumText, letzterMonat, quartalVon, jahreFuer, mapVorschau,
@@ -30,9 +31,8 @@ function el(tag, eigenschaften = {}, kinder = []) {
 
 const zustand = { zeitraum: null, einstellungen: null, nurLesen: false, vorschauLauf: 0 };
 
-function zurAnmeldung() {
-  location.replace('/konto/anmelden.html?weiter=/konto/export.html');
-}
+// Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
+const zurAnmeldung = () => geheZurAnmeldung();
 
 let meldungZeit;
 function melde(textInhalt) {
