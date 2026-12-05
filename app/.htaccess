@@ -3,6 +3,9 @@
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'; frame-ancestors 'none'"
   Header always set Referrer-Policy "no-referrer"
+  # Das Konto (app.saldwell.com) öffnet diese Seite mit ?an=konto als Fenster und holt die Daten per postMessage.
+  # Dafür muss das Fenster seinen Opener behalten: die strengere Regel der Website (same-origin) hier aufheben.
+  Header always set Cross-Origin-Opener-Policy "unsafe-none"
   # Standort nur für „Treffer in meiner Nähe zuerst“ (fragt erst nach Klick und Einwilligung).
   # Die Website sperrt geolocation sonst für alle Seiten (/.htaccess), hier nur für die App selbst erlauben.
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self), interest-cohort=()"

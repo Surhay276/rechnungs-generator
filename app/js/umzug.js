@@ -5,6 +5,7 @@
 import {
   leseStand, hatDaten, zaehle, beschreibe, baueSicherung, sicherungsDateien,
   registrierenUrl, anmeldenUrl, leseMerker, merkeGesichert, waehleSprache, mitHerkunft, SPRACH_KEY,
+  istKontoModus, appOrigin, istKontoAnfrage, uebergabeSicherung, NACHRICHT,
 } from './umzug-logik.js';
 import { TEXTE, fuelle } from './umzug-texte.js';
 
@@ -94,6 +95,60 @@ function rueckfrageOhneSicherung(storage, sichernKnopf) {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 }
 
+/**
+ * Vom Konto geöffnet (?an=konto): Stand per postMessage an genau die Konto-App übergeben.
+ * Nachrichten gehen nur an den Origin aus APP_URL, angenommen wird nur eine Anfrage von dort und nur
+ * vom Fenster, das diese Seite geöffnet hat (window.opener). Ohne Opener bleibt es beim Hinweis.
+ */
+function starteUebergabe(appUrl, storage, t, sprache) {
+  $('ohne-daten').hidden = true;
+  $('mit-daten').hidden = true;
+  $('an-konto').hidden = false;
+  const status = $('an-konto-status');
+  const knopf = $('uebergeben');
+  let origin;
+  try { origin = appOrigin(appUrl); } catch { status.textContent = t.kEinrichtung; return; }
+  const opener = window.opener;
+  if (!opener) {
+    status.textContent = t.kOhneOpener;
+    return;
+  }
+  const stand = leseStand(storage);
+  if (!hatDaten(stand)) {
+    $('an-konto-gefunden').textContent = t.kKeineDaten;
+    status.textContent = t.kSchliessen;
+    try { opener.postMessage({ typ: NACHRICHT.leer }, origin); } catch { /* Konto schon zu */ }
+    return;
+  }
+  $('an-konto-gefunden').textContent = fuelle(t.gefunden, { was: beschreibe(zaehle(stand), sprache) });
+  let konto = null;
+  addEventListener('message', (e) => {
+    if (istKontoAnfrage(e, { origin, opener })) {
+      konto = e.source;
+      knopf.disabled = false;
+      status.textContent = t.kBereit;
+      return;
+    }
+    if (e.origin === origin && e.source === opener && e.data?.typ === NACHRICHT.erhalten) {
+      status.textContent = t.kErhalten;
+      knopf.disabled = true;
+      setTimeout(() => { try { window.close(); } catch { /* bleibt offen */ } }, 1200);
+    }
+  });
+  knopf.addEventListener('click', () => {
+    if (!konto) return;
+    knopf.disabled = true;
+    status.textContent = t.kLaeuft;
+    try {
+      konto.postMessage({ typ: NACHRICHT.sicherung, sicherung: uebergabeSicherung(leseStand(storage) ?? stand) }, origin);
+    } catch {
+      knopf.disabled = false;
+      status.textContent = t.kFehler;
+    }
+  });
+  try { opener.postMessage({ typ: NACHRICHT.bereit }, origin); } catch { /* Konto schon zu */ }
+}
+
 /** Gibt 'weiter' zurück, wenn die Seite zur Registrierung geht und verdeckt bleiben soll. */
 function start() {
   const storage = speicher();
@@ -108,6 +163,7 @@ function start() {
     return; // Seite falsch gebaut: die Links im HTML bleiben, wie sie sind
   }
 
+  if (istKontoModus(location.search)) { starteUebergabe(appUrl, storage, t, sprache); return; }
   const stand = leseStand(storage);
   if (storage && !hatDaten(stand)) {
     // Nichts zu sichern: direkt weiter zur Registrierung (wie sofort.js)

@@ -184,6 +184,49 @@ export function pruefeAppUrl(roh) {
 export const registrierenUrl = (appUrl) => `${pruefeAppUrl(appUrl)}/konto/registrieren.html`;
 export const anmeldenUrl = (appUrl) => `${pruefeAppUrl(appUrl)}/konto/anmelden.html`;
 
+// ---------- Übergabe an das Konto (ohne Datei) ----------
+// Einstellungen > Daten mitbringen im Konto öffnet diese Seite mit ?an=konto als Fenster (window.open).
+// Ablauf (postMessage, nur zwischen dieser Seite und genau der Konto-App aus APP_URL):
+//   Seite → Konto  { typ: bereit } oder { typ: leer }   (Ziel-Origin = Origin von APP_URL)
+//   Konto → Seite  { typ: anfrage }                      (geprüft: Origin = APP_URL, Absender = window.opener)
+//   Seite → Konto  { typ: sicherung, sicherung }         erst nach Klick auf „Übergeben“
+//   Konto → Seite  { typ: erhalten }
+// Gleiche Typen in konto/js/umzug-empfang-logik.js (tests/umzug.test.js gleicht beide ab).
+export const NACHRICHT = Object.freeze({
+  bereit: 'saldwell-umzug-bereit',
+  leer: 'saldwell-umzug-leer',
+  anfrage: 'saldwell-umzug-anfrage',
+  sicherung: 'saldwell-umzug-sicherung',
+  erhalten: 'saldwell-umzug-erhalten',
+});
+
+/** Wurde diese Seite vom Konto zum Übergeben geöffnet (?an=konto)? */
+export function istKontoModus(suche = '') {
+  try { return new URLSearchParams(String(suche ?? '')).get('an') === 'konto'; } catch { return false; }
+}
+
+/** Origin der Konto-App (Ziel und erlaubter Absender aller Nachrichten). Wirft bei falscher APP_URL. */
+export const appOrigin = (appUrl) => new URL(pruefeAppUrl(appUrl)).origin;
+
+/**
+ * Ist das eine Anfrage genau der Konto-App, die diese Seite geöffnet hat?
+ * @param {{ origin: string, source: unknown, data: unknown }} ereignis MessageEvent
+ * @param {{ origin: string, opener: unknown }} erwartet
+ */
+export function istKontoAnfrage(ereignis, { origin, opener }) {
+  if (!ereignis || !opener || ereignis.source !== opener) return false;
+  if (typeof origin !== 'string' || ereignis.origin !== origin) return false;
+  return istObjekt(ereignis.data) && ereignis.data.typ === NACHRICHT.anfrage;
+}
+
+/**
+ * Sicherung für die Übergabe: ohne PDF-Originale (das Konto liest sie ohnehin nicht ein, und so bleibt die
+ * Nachricht klein). Wer die Originale aufbewahren will, lädt die Sicherung zusätzlich herunter.
+ */
+export function uebergabeSicherung(stand, jetzt = new Date()) {
+  return { ...baueSicherung(stand, [], jetzt), originals: [] };
+}
+
 /** Merker lesen: { gesichertAm: ISO } oder null. */
 export function leseMerker(storage) {
   try {
