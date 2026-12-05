@@ -63,3 +63,30 @@ export function passwortLaengeOk(passwort) {
   const laenge = [...passwort].length;
   return laenge >= PASSWORT_MIN && laenge <= PASSWORT_MAX;
 }
+
+// Sehr häufige Passwörter (gleiche Liste wie konto/js/passwort-staerke.js, ein Test hält beide gleich).
+// Abgelehnt wird, was nach Kleinschreibung, ohne Sonderzeichen und ohne angehängte Ziffern auf der Liste steht
+// (z. B. „Passwort2026!“), sowie ein einziges wiederholtes Zeichen oder eine reine Tastatur-/Zahlenfolge.
+export const HAEUFIGE_PASSWOERTER = Object.freeze([
+  'passwort', 'password', 'kennwort', 'saldwell', 'qwertz', 'qwerty', 'asdfgh', 'yxcvbn', 'letmein', 'iloveyou',
+  'hallo', 'hallihallo', 'willkommen', 'welcome', 'geheim', 'admin', 'administrator', 'login', 'test', 'master',
+  'sommer', 'winter', 'fruehling', 'herbst', 'schatz', 'schatzi', 'fussball', 'football', 'baseball', 'dragon',
+  'monkey', 'sunshine', 'princess', 'abc', 'abcdef', 'rechnung', 'deutschland', 'berlin', 'hamburg', 'muenchen',
+  '123456', '1234567', '12345678', '123456789', '1234567890', '0123456789', '987654321', '111111', '000000', '666666',
+]);
+const HAEUFIG_SET = new Set(HAEUFIGE_PASSWOERTER);
+const FOLGEN = ['01234567890123456789', '98765432109876543210', 'abcdefghijklmnopqrstuvwxyz', 'qwertzuiopasdfghjklyxcvbnm', 'qwertyuiopasdfghjklzxcvbnm'];
+
+/** true, wenn das Passwort zu bekannt oder zu einfach ist (unabhängig von der Länge). */
+export function passwortZuBekannt(passwort) {
+  if (typeof passwort !== 'string') return false;
+  const kern = passwort.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^\p{L}\p{Nd}]/gu, '');
+  if (!kern) return true;
+  if (HAEUFIG_SET.has(kern)) return true;
+  const ohneZiffern = kern.replace(/\d+$/u, '');
+  if (ohneZiffern && HAEUFIG_SET.has(ohneZiffern)) return true;
+  if (/^(.)\1*$/u.test(kern)) return true;
+  if ([kern, ohneZiffern].some((k) => k.length >= 4 && FOLGEN.some((f) => f.includes(k)))) return true;
+  return false;
+}

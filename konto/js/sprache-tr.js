@@ -1056,6 +1056,9 @@ export const WOERTER = {
   "Willkommen bei Saldwell": "Saldwell'e hoş geldin",
   "zzgl. 19 % USt.": "artı %19 KDV",
   "Überspringen": "Atla",
+  "Bitte akzeptiere die AGB.": "Lütfen Kullanım Koşulları’nı kabul et.",
+  "Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.": "Bu şifre çok yaygın. Lütfen başka bir şifre seç.",
+  "Wie wir deine Daten verarbeiten, steht in der": "Verilerini nasıl işlediğimizi şurada anlatıyoruz:",
 };
 
 export const MUSTER = [

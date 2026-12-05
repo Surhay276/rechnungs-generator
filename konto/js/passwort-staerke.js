@@ -8,13 +8,14 @@ export const MAX_LAENGE = 200;
 export const WOERTER = Object.freeze(['zu kurz', 'schwach', 'mittel', 'gut', 'stark']);
 
 // Sehr häufige Passwörter und Bestandteile (klein geschrieben). Ganz gleich → höchstens „schwach“.
-const HAEUFIG = new Set([
+export const HAEUFIGE_PASSWOERTER = Object.freeze([
   'passwort', 'password', 'kennwort', 'saldwell', 'qwertz', 'qwerty', 'asdfgh', 'yxcvbn', 'letmein', 'iloveyou',
   'hallo', 'hallihallo', 'willkommen', 'welcome', 'geheim', 'admin', 'administrator', 'login', 'test', 'master',
   'sommer', 'winter', 'fruehling', 'herbst', 'schatz', 'schatzi', 'fussball', 'football', 'baseball', 'dragon',
   'monkey', 'sunshine', 'princess', 'abc', 'abcdef', 'rechnung', 'deutschland', 'berlin', 'hamburg', 'muenchen',
   '123456', '1234567', '12345678', '123456789', '1234567890', '0123456789', '987654321', '111111', '000000', '666666',
 ]);
+const HAEUFIG = new Set(HAEUFIGE_PASSWOERTER);
 // Bestandteile, die auch innerhalb eines längeren Passworts deutlich abwerten
 const TEILE = ['passwort', 'password', 'kennwort', 'saldwell', 'qwertz', 'qwerty', '123456', 'letmein', 'iloveyou'];
 
@@ -137,3 +138,21 @@ export function bindeStaerke(input, anzeige, { email } = {}) {
   aktualisieren();
   return aktualisieren;
 }
+
+const FOLGEN = ['01234567890123456789', '98765432109876543210', 'abcdefghijklmnopqrstuvwxyz', 'qwertzuiopasdfghjklyxcvbnm', 'qwertyuiopasdfghjklzxcvbnm'];
+
+/** Gleiche Regel wie der Server (server/auth/passwort.js passwortZuBekannt): zu bekannt oder zu einfach. */
+export function passwortZuBekannt(pw) {
+  if (typeof pw !== 'string') return false;
+  const kern = pw.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^\p{L}\p{Nd}]/gu, '');
+  if (!kern) return true;
+  if (HAEUFIG.has(kern)) return true;
+  const ohneZiffern = kern.replace(/\d+$/u, '');
+  if (ohneZiffern && HAEUFIG.has(ohneZiffern)) return true;
+  if (/^(.)\1*$/u.test(kern)) return true;
+  if ([kern, ohneZiffern].some((k) => k.length >= 4 && FOLGEN.some((f) => f.includes(k)))) return true;
+  return false;
+}
+
+export const TEXT_ZU_BEKANNT = 'Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.';

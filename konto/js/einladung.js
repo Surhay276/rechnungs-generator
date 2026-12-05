@@ -2,7 +2,7 @@
 // Adresse entfernen. Für den Umweg über die Anmeldung bleibt er nur im sessionStorage dieses Tabs,
 // nie in einer Adresse. Danach geht es zur Übersicht.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
-import { bindeStaerke } from './passwort-staerke.js';
+import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
 import { aktuelleSprache } from './sprache.js';
 import { api } from './api.js';
 import {
@@ -126,8 +126,9 @@ beimAbsenden($('formular'), $('meldung'), {
     const gleichOk = gleich();
     if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
     if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
+    if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
     if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
-    if (!zustimmung.checked) return 'Bitte akzeptiere AGB und Datenschutzerklärung.';
+    if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
     return '';
   },
   async senden() {

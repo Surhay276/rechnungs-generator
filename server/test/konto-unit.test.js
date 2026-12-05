@@ -107,7 +107,7 @@ test('Ohne Datenbank: Konto-Routen antworten 503, ich ohne Sitzung 401', async (
   t.after(() => app.close());
   const res = await app.inject({
     method: 'POST', url: '/api/konto/anmelden', headers: { origin: 'http://localhost:3101' },
-    payload: { email: 'a@b.de', passwort: '1234567890' },
+    payload: { email: 'a@b.de', passwort: 'zehn-zeichen-ok' },
   });
   assert.equal(res.statusCode, 503);
   const ich = await app.inject({ url: '/api/konto/ich', headers: { cookie: 'sw_sitzung=irgendwas-langes-token-123' } });
@@ -121,10 +121,10 @@ test('Schema: Zusatzfelder und zu lange Werte werden abgelehnt', async (t) => {
   const post = (payload) => app.inject({
     method: 'POST', url: '/api/konto/anmelden', headers: { origin: 'http://localhost:3101' }, payload,
   });
-  let res = await post({ email: 'a@b.de', passwort: '1234567890', admin: true });
+  let res = await post({ email: 'a@b.de', passwort: 'zehn-zeichen-ok', admin: true });
   assert.equal(res.statusCode, 400);
   assert.equal(res.json().code, 'invalid_request');
-  res = await post({ email: 'a'.repeat(400), passwort: '1234567890' });
+  res = await post({ email: 'a'.repeat(400), passwort: 'zehn-zeichen-ok' });
   assert.equal(res.json().code, 'invalid_request');
   res = await post({ email: 'a@b.de' });
   assert.equal(res.json().code, 'invalid_request');

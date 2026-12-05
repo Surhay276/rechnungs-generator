@@ -1,5 +1,6 @@
 // Logik für die eigenen Kontodaten (Reiter „Konto“ in den Einstellungen, E-Mail und Passwort ändern),
 // ohne DOM und testbar. Texte: Deutsch, Du-Form, keine Gedankenstriche.
+import { passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
 
 export const KONTO_PFADE = Object.freeze({
   profil: '/api/konto/profil',
@@ -74,6 +75,7 @@ export function pruefePasswortAenderung({ aktuell, neu, wiederholen }) {
   if (!aktuell) fehler.push({ feld: 'aktuell', text: 'Bitte gib dein aktuelles Passwort ein.' });
   if (laenge < PASSWORT_MIN) fehler.push({ feld: 'neu', text: `Mindestens ${PASSWORT_MIN} Zeichen.` });
   else if (laenge > PASSWORT_MAX) fehler.push({ feld: 'neu', text: `Höchstens ${PASSWORT_MAX} Zeichen.` });
+  else if (passwortZuBekannt(String(neu ?? ''))) fehler.push({ feld: 'neu', text: TEXT_ZU_BEKANNT });
   else if (aktuell && neu === aktuell) fehler.push({ feld: 'neu', text: 'Das neue Passwort muss anders sein als das alte.' });
   if (laenge >= PASSWORT_MIN && wiederholen !== neu) fehler.push({ feld: 'wiederholen', text: 'Die Passwörter stimmen nicht überein.' });
   return fehler;
@@ -98,6 +100,7 @@ export function passwortFehler(err) {
   switch (err?.code) {
     case 'wrong_password': return { feld: 'aktuell', text: 'Das Passwort stimmt nicht.' };
     case 'weak_password': return { feld: 'neu', text: `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.` };
+    case 'common_password': return { feld: 'neu', text: TEXT_ZU_BEKANNT };
     case 'same_password': return { feld: 'neu', text: 'Das neue Passwort muss anders sein als das alte.' };
     default: return { feld: null, text: '' };
   }

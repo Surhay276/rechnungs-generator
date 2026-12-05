@@ -46,7 +46,7 @@ test('Vorlagen: Bestätigungslink mit weiter-Ziel bleibt gültig, bereitsRegistr
   const anmelden = 'https://test.saldwell.com/konto/anmelden.html';
   const m = bereitsRegistriertMail({ locale: 'de', link: anmelden });
   assert.ok(m.text.includes(anmelden));
-  assert.match(m.text, /Melde dich einfach an/);
+  assert.match(m.text, /melde dich einfach an/i);
   assert.equal(m.html.includes('Zur Anmeldung'), true);
 });
 

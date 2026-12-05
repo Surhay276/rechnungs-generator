@@ -11,7 +11,7 @@ import { ulid, neuerToken, sha256, ULID_MUSTER } from '../lib/ids.js';
 import { inTransaktion, protokoll as protokollSchreiben, iso } from '../daten/repo.js';
 import { requireKonto, requireAnmeldung } from '../auth/guard.js';
 import { normalisiereEmail, cookieName } from '../auth/index.js';
-import { hashPasswort, passwortLaengeOk, PASSWORT_MAX } from '../auth/passwort.js';
+import { hashPasswort, passwortLaengeOk, passwortZuBekannt, PASSWORT_MAX } from '../auth/passwort.js';
 import { leseCookies, baueCookie } from '../auth/cookies.js';
 import { erstelleDrossel } from '../auth/drossel.js';
 import { erstelleSitzung, ladeSitzung, SITZUNG_DAUER_MS } from '../auth/sitzungen.js';
@@ -421,6 +421,9 @@ export async function teamPlugin(app, opts = {}) {
     drossle('registrieren', `ip:${request.ip}`);
     if (!passwortLaengeOk(request.body.passwort)) {
       throw anfragefehler(400, 'weak_password', `Das Passwort muss mindestens 10 und höchstens ${PASSWORT_MAX} Zeichen lang sein.`);
+    }
+    if (passwortZuBekannt(request.body.passwort)) {
+      throw anfragefehler(400, 'common_password', 'Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.');
     }
     // Token vor dem teuren Hash prüfen (ohne Sperre); in der Transaktion noch einmal
     const vorab = await offeneEinladung(pool, request.body.token);

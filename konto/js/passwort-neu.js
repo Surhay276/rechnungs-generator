@@ -5,7 +5,7 @@ import {
   beimAbsenden, allePasswortUmschalter, markiere, tokenAusHash, zeigeAnsicht, wiederholungBinden,
   PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
-import { bindeStaerke } from './passwort-staerke.js';
+import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
 
 const formAnsicht = document.getElementById('ansicht-formular');
 const fehlerAnsicht = document.getElementById('ansicht-fehler');
@@ -32,6 +32,7 @@ if (!token) {
       markiere(passwort, !ok);
       if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
       if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
+      if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
       if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
       return '';
     },

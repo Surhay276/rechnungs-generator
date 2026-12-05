@@ -157,8 +157,8 @@ dbTest('Registrieren, Mail im Postfach, Bestätigen, ich', async (t) => {
   // Zustimmung mit Zeitpunkt und Version protokolliert
   const details = typeof eintraege[0].details === 'string' ? JSON.parse(eintraege[0].details) : eintraege[0].details;
   assert.equal(details.locale, 'en');
-  assert.equal(details.zustimmung.version, '2026-12');
-  assert.ok(Math.abs(Date.parse(details.zustimmung.zeitpunkt) - Date.now()) < 60_000);
+  assert.equal(details.agb_akzeptiert.version, '2026-12');
+  assert.ok(Math.abs(Date.parse(details.agb_akzeptiert.zeitpunkt) - Date.now()) < 60_000);
 });
 
 dbTest('Registrierung ohne Zustimmung: 400 consent_required, kein Konto, keine Mail', async (t) => {
@@ -211,7 +211,7 @@ dbTest('Firmenname ohne Angabe: Teil vor dem @', async (t) => {
   assert.equal(body.company.name, email.split('@')[0]);
 });
 
-dbTest('Vorhandene E-Mail: 409 email_taken, kein zweites Konto, keine Mail', async (t) => {
+dbTest('Vorhandene E-Mail: 409 email_taken, kein zweites Konto, Hinweis-Mail an den Inhaber', async (t) => {
   const h = await neueApp(t);
   const email = neueEmail();
   await registriereUndBestaetige(h, email);
@@ -223,7 +223,11 @@ dbTest('Vorhandene E-Mail: 409 email_taken, kein zweites Konto, keine Mail', asy
   assert.equal(r.json().error, 'Mit dieser E-Mail gibt es schon ein Konto.');
   assert.equal(r.headers['set-cookie'], undefined);
   await h.app.kontoMailsAbwarten();
-  assert.equal(h.mailer.outbox.length, vorher);
+  assert.equal(h.mailer.outbox.length, vorher + 1);
+  const hinweis = h.mailer.outbox.at(-1);
+  assert.equal(hinweis.to, email);
+  assert.match(hinweis.text, /\/konto\/anmelden\.html\?email=/);
+  assert.doesNotMatch(hinweis.text, /passwort-vergessen\.html/);
   const [n] = await pool.query('SELECT COUNT(*) AS n FROM users WHERE email = ?', [email]);
   assert.equal(Number(n[0].n), 1);
   // Auch ein noch unbestätigtes Konto zählt als vergeben
@@ -486,4 +490,13 @@ dbTest('Production: Cookie __Host- mit Secure, User-Agent gekürzt', async (t) =
   assert.equal((await h.get('/api/konto/ich', cookie.replace('__Host-', ''))).statusCode, 401);
   const [[s]] = await pool.query('SELECT user_agent FROM sessions WHERE id = ?', [sha256(cookie.split('=')[1])]);
   assert.equal(s.user_agent.length, 255);
+});
+
+dbTest('Sehr häufige Passwörter lehnt die Registrierung ab (common_password)', async (t) => {
+  const h = await neueApp(t);
+  for (const passwort of ['Passwort2026!', '1234567890', 'deutschland']) {
+    const r = await h.post('/api/konto/registrieren', { email: neueEmail(), passwort, zustimmung: true });
+    assert.equal(r.statusCode, 400, passwort);
+    assert.equal(r.json().code, 'common_password');
+  }
 });

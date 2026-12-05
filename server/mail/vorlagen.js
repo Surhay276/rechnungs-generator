@@ -74,19 +74,19 @@ const TEXTE = {
   bereitsRegistriert: {
     de: {
       subject: 'Du hast schon ein Saldwell-Konto',
-      vor: ['Hallo,', 'mit dieser E-Mail-Adresse gibt es schon ein Konto. Melde dich einfach an:'],
+      vor: ['Hallo,', 'gerade wollte sich jemand mit deiner E-Mail-Adresse bei Saldwell registrieren. Dafür gibt es schon dein Konto. Warst du das? Dann melde dich einfach an:'],
       knopf: 'Zur Anmeldung',
       nach: ['Passwort vergessen? Auf der Anmeldeseite legst du ein neues fest. Warst du das nicht? Dann ignoriere diese E-Mail.'],
     },
     en: {
       subject: 'You already have a Saldwell account',
-      vor: ['Hello,', 'there is already an account with this email address. Simply sign in:'],
+      vor: ['Hello,', 'someone just tried to sign up for Saldwell with your email address. You already have an account. Was it you? Then simply sign in:'],
       knopf: 'Go to sign in',
       nach: ['Forgot your password? You can set a new one on the sign in page. Was this not you? Then ignore this email.'],
     },
     tr: {
       subject: 'Zaten bir Saldwell hesabın var',
-      vor: ['Merhaba,', 'bu e-posta adresiyle zaten bir hesap var. Giriş yapman yeterli:'],
+      vor: ['Merhaba,', 'az önce biri e-posta adresinle Saldwell’e kaydolmak istedi. Bu adresle zaten hesabın var. Sen miydin? O zaman giriş yapman yeterli:'],
       knopf: 'Girişe git',
       nach: ['Şifreni mi unuttun? Giriş sayfasında yenisini belirleyebilirsin. Bu sen değil miydin? O zaman bu e-postayı görmezden gel.'],
     },
@@ -148,8 +148,8 @@ export function resetMail(opts) {
 
 /**
  * Hinweis, dass zu dieser Adresse schon ein Konto existiert. Der Link zeigt auf die Anmeldung
- * (/konto/anmelden.html), nicht auf passwort-vergessen. Die Registrierung antwortet inzwischen
- * direkt mit 409 email_taken und schickt diese Mail nicht mehr; die Vorlage bleibt für spätere Fälle.
+ * (/konto/anmelden.html), nicht auf passwort-vergessen. Geht raus, wenn sich jemand mit einer schon
+ * registrierten Adresse anmelden wollte (Registrierung antwortet 409 email_taken).
  */
 export function bereitsRegistriertMail(opts) {
   return vorlage('bereitsRegistriert', opts);

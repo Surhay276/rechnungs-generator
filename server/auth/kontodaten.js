@@ -13,7 +13,7 @@
 import { anfragefehler } from '../lib/fehler.js';
 import { neuerToken, sha256 } from '../lib/ids.js';
 import { requireAnmeldung } from './guard.js';
-import { hashPasswort, pruefePasswort, passwortLaengeOk, PASSWORT_MAX } from './passwort.js';
+import { hashPasswort, pruefePasswort, passwortLaengeOk, passwortZuBekannt, PASSWORT_MAX } from './passwort.js';
 import { erstelleDrossel } from './drossel.js';
 import { ladeKonto, loescheAndereSitzungen } from './sitzungen.js';
 import { emailAendernMail, emailGeaendertMail, passwortGeaendertMail } from '../mail/vorlagen.js';
@@ -142,6 +142,9 @@ export function kontodatenRouten(app, h) {
     if (!passwortLaengeOk(neu)) {
       throw anfragefehler(400, 'weak_password',
         `Das neue Passwort muss mindestens 10 und höchstens ${PASSWORT_MAX} Zeichen lang sein.`);
+    }
+    if (passwortZuBekannt(neu)) {
+      throw anfragefehler(400, 'common_password', 'Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.');
     }
     if (neu.normalize('NFC') === aktuell.normalize('NFC')) {
       throw anfragefehler(400, 'same_password', 'Das neue Passwort ist dasselbe wie das aktuelle.');

@@ -6,7 +6,7 @@ import {
   beimAbsenden, allePasswortUmschalter, markiere, siehtAusWieEmail, zeigeAnsicht, sicheresZiel,
   wiederholungBinden, anmeldeAdresse, PASSWORT_MIN, PASSWORT_MAX,
 } from './formular.js';
-import { bindeStaerke } from './passwort-staerke.js';
+import { bindeStaerke, passwortZuBekannt, TEXT_ZU_BEKANNT } from './passwort-staerke.js';
 import { aktuelleSprache } from './sprache.js';
 import { zaehleGastDaten, gastEinstellungen } from './einrichtung-logik.js';
 
@@ -70,8 +70,9 @@ beimAbsenden(form, meldung, {
     if (!mailOk) return 'Bitte gib eine gültige E-Mail-Adresse ein.';
     if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
     if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
+    if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
     if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
-    if (!zustimmung.checked) return 'Bitte akzeptiere AGB und Datenschutzerklärung.';
+    if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
     return '';
   },
   async senden() {
