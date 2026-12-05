@@ -1066,20 +1066,25 @@ dialog.wk-seite .wk-schritt {
   border: 1.5px solid var(--border-strong); font-size: 12px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums;
 }
 .wk-seite .wk-lokal { font-size: 13px; color: var(--text-3); }
-/* Knöpfe unten: klebt am unteren Rand, solange der Inhalt länger ist; weicher Übergang statt harter Kante */
+/* Knöpfe unten: klebt am unteren Rand, solange der Inhalt länger ist. Fläche in Seitenfarbe, darüber eine feine Linie,
+   nur solange noch Inhalt darunter liegt (Scroll-Zeitleiste des Fensters; ohne Überlauf oder ganz unten keine Linie).
+   Kein Verlauf: der legte sich im Dunkelmodus als dunkler Rand über das helle Vorschau-Blatt. */
 .wk-aktionen {
   position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 4px;
-  margin: auto calc(-1 * var(--wk-rand)) 0; padding: 16px var(--wk-rand) max(20px, env(safe-area-inset-bottom)); background: var(--bg);
+  margin: auto calc(-1 * var(--wk-rand)) 0; padding: 16px var(--wk-rand) max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid transparent; background: var(--bg);
 }
-.wk-aktionen::before { content: ""; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  .wk-aktionen { animation: wk-kante linear both; animation-timeline: scroll(nearest block); }
+}
+@keyframes wk-kante { from, 98% { border-top-color: var(--border); } to { border-top-color: transparent; } }
 .wk-aktionen > .btn { width: 100%; min-height: 48px; justify-content: center; }
 /* Willkommen: Zustimmung und Wahl stehen unten, kleben aber nicht (sonst decken sie auf kleinen Bildschirmen den Weg zu).
    Bei sehr wenig Höhe (Bildschirmtastatur unter Android) klebt auch sonst nichts. */
 [data-wk-schritt="start"] .wk-aktionen { position: static; gap: 12px; }
-[data-wk-schritt="start"] .wk-aktionen::before { content: none; }
+[data-wk-schritt="start"] .wk-aktionen { animation: none; }
 @media (max-height: 480px) {
-  .wk-aktionen { position: static; }
-  .wk-aktionen::before { content: none; }
+  .wk-aktionen { position: static; animation: none; }
 }
 /* Wenig Höhe (z. B. Fold 280 × 653 am Server mit Konto, ohne Konto und Anmelden): Willkommen unter dem Titel enger,
    damit alles ohne Scrollen passt. Der Titel bleibt an derselben Stelle wie in den anderen Schritten. */
@@ -1092,6 +1097,17 @@ dialog.wk-seite .wk-schritt {
   .wk-haekchen { padding-top: 6px; }
   /* Abschluss ohne Vorschau: sonst rutscht das helle Blatt halb unter die Knöpfe */
   .wk-fertig .wk-vorschau-platz { display: none; }
+}
+/* Noch weniger Höhe (z. B. 320 × 568 am Server mit Konto, Anmelden und Zustimmung): Abstände in allen Schritten
+   gleich etwas enger, damit Willkommen ohne Scrollen passt. Titel bleiben beim Weiterklicken an derselben Stelle. */
+@media (max-height: 600px) and (max-width: 899px) {
+  dialog.wk-seite .wk-schritt { gap: 12px; padding-top: 64px; }
+  .wk-seite .wk-haupt { gap: 12px; }
+  .wk-seite .modal-body h2 + .wk-lead { margin-top: -4px; }
+  .wk-oben { min-height: 84px; gap: 8px; padding-bottom: 0; }
+  .wk-weg li { min-height: 32px; }
+  .wk-weg li:not(:last-child)::before { height: 6px; }
+  [data-wk-schritt="start"] .wk-aktionen { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 .wk-textknopf {
   min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: none;
@@ -1145,11 +1161,12 @@ html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 21474830
 .wk-karte-satz { font-size: 14px; color: var(--text-2); }
 .wk-karte-rahmen .wk-karte-info { position: absolute; top: 15px; right: 14px; margin: 0; }
 /* Live-Vorschau: Ausschnitt eines Rechnungsblatts. Das Blatt bleibt wie Papier auch im Dunkelmodus hell,
-   daher hier feste Farben (nur für das Blatt und seine Schrift). */
+   daher hier feste Farben (nur für das Blatt und seine Schrift). Platzhalter gedämpft, aber mit 3,3 : 1 lesbar
+   (vorher 2,6 : 1); echte Angaben stehen mit 7,7 : 1 deutlich kräftiger. */
 .wk-vorschau { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
 .wk-vorschau-titel { font-size: 13px; font-weight: 500; color: var(--text-3); }
 .wk-blatt {
-  --blatt-text: #101828; --blatt-text-2: #475467; --blatt-leer: #98A2B3; --blatt-fuellung: #F2F4F7;
+  --blatt-text: #101828; --blatt-text-2: #475467; --blatt-leer: #858E9F; --blatt-fuellung: #F2F4F7;
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 196px; padding: 18px 20px;
   border: 1px solid var(--border); border-radius: var(--radius-lg); background: #fff;
   box-shadow: var(--shadow-sm); color: var(--blatt-text); overflow: hidden;
@@ -1193,8 +1210,7 @@ html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 21474830
   [data-wk-schritt="start"] .wk-vorschau-platz { display: block; }
   .wk-schritt .wk-vorschau { margin: 0; }
   .wk-schritt .wk-aktionen { grid-area: aktionen; align-self: end; }
-  .wk-aktionen { position: static; margin-inline: 0; padding-inline: 0; }
-  .wk-aktionen::before { content: none; }
+  .wk-aktionen { position: static; margin-inline: 0; padding-inline: 0; animation: none; }
   .wk-blatt { min-height: 240px; padding: 24px 28px; }
 }
 @media (max-width: 340px) {
@@ -1489,10 +1505,12 @@ html:has(script[src*="cloud-bruecke"]) .profil-knopf { display: none; }
    Ab 341 px (übliche Handys mit 360 bis 430 px) passt das Profil daneben, ohne die Nummer zu kürzen.
    Darunter bleibt es auf der Startseite, ein Tipp auf „Zurück“ führt dorthin. */
 @media (max-width: 340px) { html:not(.view-start) .profil-knopf { display: none; } }
-/* Sehr schmal (Fold 280 px): Titel, Rechnungen, Einstellungen und Profil in einer Zeile */
+/* Sehr schmal (Fold 280 px): Titel, Rechnungen, Einstellungen und Profil in einer Zeile.
+   Die Knöpfe behalten ihre volle Trefferfläche (44 × 44 px mit Touch), auch der Konto-Knopf der Cloud-Brücke
+   (dort sonst 36 px). Platz ist genug, auch mit vier Knöpfen: keine waagerechte Scrollleiste. */
 @media (max-width: 320px) {
   html.view-start .topbar .start-marke { font-size: 17px; }
-  html.view-start .topbar-actions .icon-btn { width: 40px; }
+  html.view-start .topbar-actions .icon-btn { width: var(--tap); }
 }
 
 /* Fenster „Dein Konto“: am Handy Blatt von unten (.blatt), am PC kleines Fenster unter dem Knopf */
