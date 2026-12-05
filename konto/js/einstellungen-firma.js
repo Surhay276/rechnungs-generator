@@ -8,6 +8,7 @@ import { ich } from './navigation.js';
 import { bestaetige } from './bewegung.js';
 import { vollstaendig } from './einrichtung-logik.js';
 import { speichereEinstellungen } from './firma-speichern.js';
+import { gliedereSteuernummer, beispielSteuernummer, markeNachGliedern } from '../../shared/steuernummer.js';
 import { logoFeld } from './logo-feld.js';
 import { erstelleFarbrad } from './farbrad.js';
 import { istVorgabe, vorschauFarben, normalizeHex } from './farbrad-logik.js';
@@ -159,6 +160,24 @@ function markiere(name, fehler, { fokus = false } = {}) {
     erstes?.focus();
     erstes?.scrollIntoView({ block: 'center' });
   }
+}
+
+// Steuernummer: Schrägstriche setzt das Programm beim Tippen (Gliederung nach Bundesland aus der PLZ)
+{
+  const steuer = document.getElementById('f-company-taxId');
+  const plz = document.getElementById('f-company-zip');
+  const platzhalter = () => { steuer.placeholder = beispielSteuernummer(plz.value); };
+  steuer?.addEventListener('input', () => {
+    const marke = steuer.selectionStart ?? steuer.value.length;
+    const ziffernDavor = (steuer.value.slice(0, marke).match(/\d/g) ?? []).length;
+    const neu = gliedereSteuernummer(steuer.value, plz.value);
+    if (neu === steuer.value) return;
+    steuer.value = neu;
+    const pos = markeNachGliedern(neu, ziffernDavor);
+    steuer.setSelectionRange(pos, pos);
+  });
+  plz?.addEventListener('input', platzhalter);
+  if (steuer && plz) platzhalter();
 }
 
 for (const name of Object.keys(formulare)) {
