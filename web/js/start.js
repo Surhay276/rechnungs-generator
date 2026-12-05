@@ -6,13 +6,13 @@
  * merkt sich der Tab in sessionStorage 'saldwell:ansicht', damit ein Neuladen (z. B. durch die
  * Cloud-Brücke) im Editor bleibt.
  */
-import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=38';
-import { $, el, icon, prefersReducedMotion } from './ui.js?v=38';
-import { state, invoice, persist } from './store.js?v=38';
+import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=39';
+import { $, el, icon, prefersReducedMotion } from './ui.js?v=39';
+import { state, invoice, persist } from './store.js?v=39';
 import {
   kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu,
-} from './start-logik.js?v=38';
-import { gastSchritte } from './onboarding.js?v=38';
+} from './start-logik.js?v=39';
+import { gastSchritte, sitzungAngekuendigt } from './onboarding.js?v=39';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
 // Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
@@ -41,8 +41,14 @@ function hochzaehlen(node, ziel) {
   requestAnimationFrame(schritt);
 }
 
-/** Mit Konto angemeldet? Die Cloud-Brücke zeigt dann ein Abzeichen ohne „Anmelden“. */
-const angemeldet = () => Boolean(document.querySelector('.sw-cloud:not(.sw-cloud--anmelden)'));
+/**
+ * Mit Konto angemeldet? Die Cloud-Brücke zeigt dann ein Abzeichen ohne „Anmelden“.
+ * Bis die Brücke geladen ist, gilt der Sitzungs-Hinweis des Servers (kein Gast-Text, der gleich wieder verschwindet).
+ */
+const angemeldet = () => {
+  const knopf = document.getElementById('sw-konto');
+  return knopf ? !knopf.classList.contains('sw-konto--anmelden') : sitzungAngekuendigt();
+};
 /** Läuft die App am Server (mit Cloud-Brücke)? Nur dort gibt es /konto/. */
 const mitServer = () => Boolean(document.querySelector('script[src*="cloud-bruecke"]'));
 

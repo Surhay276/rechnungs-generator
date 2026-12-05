@@ -345,12 +345,37 @@ export function baueNavigation() {
   }
 
   ich().then((daten) => { if (daten?.user?.email) zeigeEmail(daten.user.email); }).catch(() => { /* Seite kümmert sich */ });
+  // Backup-Stand auf jeder Seite; die Übersicht hat ihn schon aus /api/dashboard
+  if (aktiv !== 'uebersicht') {
+    api('GET', '/api/nutzung').then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
+  }
   return teile;
 }
 
-/** Platz für die Sicherungs-Anzeige (Übersicht füllt ihn, entfernt hidden). */
+/** Platz für die Sicherungs-Anzeige (zeigeBackupMini füllt ihn, entfernt hidden). */
 export function backupSlot() {
   return baueNavigation().slot;
+}
+
+const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
+
+/**
+ * Kleine Cloud-Backup-Anzeige in der Navigation: „2 von 3 diesen Monat“ mit Balken.
+ * Die Übersicht ruft sie mit ihren Zahlen auf, alle anderen Seiten holen /api/nutzung.
+ * @param {{ erstellt: number, grenze: number }} stand
+ */
+export function zeigeBackupMini({ erstellt, grenze } = {}) {
+  const g = Math.max(1, Number(grenze) || 1);
+  const e = Math.min(Math.max(0, Number(erstellt) || 0), g);
+  const fuellung = el('span', { klasse: 'k-nav-mini-fuellung' });
+  fuellung.style.width = `${Math.round((e * 100) / g)}%`;
+  const slot = backupSlot();
+  slot.replaceChildren(el('a', { klasse: 'k-nav-mini', href: '/konto/archiv.html' }, [
+    el('span', { klasse: 'k-nav-mini-titel', text: 'Cloud-Backup' }),
+    el('span', { klasse: 'k-nav-mini-zahl', text: `${zahl(e)} von ${zahl(g)} diesen Monat` }),
+    el('span', { klasse: 'k-nav-mini-balken' }, [fuellung]),
+  ]));
+  slot.hidden = false;
 }
 
 baueNavigation();

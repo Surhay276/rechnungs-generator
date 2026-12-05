@@ -1203,7 +1203,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .sprunglink {
   position: fixed; z-index: 1100; top: 12px; left: 12px; padding: 12px 16px; border-radius: var(--radius-md);
   background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
-  box-shadow: var(--shadow-lg); translate: 0 calc(-100% - 24px);
+  translate: 0 calc(-100% - 24px); /* Schatten erst mit Fokus, sonst ragt er oben in die Seite */
 }
 .sprunglink:focus, .sprunglink:focus-visible { translate: 0 0; box-shadow: var(--shadow-lg), var(--ring); }
 /* Fokusring mit 3 : 1 zum Hintergrund (1.4.11), wie im Konto: Lücke in Flächenfarbe, dann Primärfarbe.

@@ -50,7 +50,7 @@ async function beispiel(p) {
 // Läuft im Browser: sammelt alle Befunde für den aktuellen Zustand
 function messen(minTap) {
   // Cloud-Brücke („Anmelden“, nur am Server eingefügt) gehört nicht zur Gratis-App: eigener Bereich, hier nicht bewertet
-  const FREMD = '[class*="sw-cloud"]';
+  const FREMD = '[class*="sw-konto"]';
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
   const befunde = { ueberlauf: [], ausserhalb: [], verdeckt: [], klein: [], kontrast: [] };

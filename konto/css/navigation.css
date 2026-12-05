@@ -215,3 +215,12 @@
   .k-nav { display: none !important; }
   .k-seite--nav { padding: 0 !important; }
 }
+
+/* Cloud-Backup klein (Seitenleiste unten, am Handy oben im Blatt „Mehr“) */
+.k-nav-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; transition: border-color var(--dauer-kurz) var(--kurve-raus); }
+.k-nav-mini:hover { border-color: var(--border-strong); }
+.k-nav-mini:focus-visible { outline: none; box-shadow: var(--ring); }
+.k-nav-mini-titel { font-size: 13px; font-weight: 600; }
+.k-nav-mini-zahl { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.k-nav-mini-balken { display: block; height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.k-nav-mini-fuellung { display: block; height: 100%; border-radius: inherit; background: var(--primary); }

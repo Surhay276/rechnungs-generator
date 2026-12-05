@@ -7,12 +7,23 @@ import { REPO_ROOT } from './config.js';
 
 export const BRUECKE_ZEILE = '<script type="module" src="/konto/js/cloud-bruecke.js"></script>';
 
-/** Fügt die Skriptzeile vor </head> ein (nur einmal, nur wenn </head> vorkommt). */
-export function fuegeBrueckeEin(html) {
+// Hinweis für die App, dass ein Sitzungs-Cookie mitkam (nur ein Hinweis, keine Prüfung der Sitzung).
+// Die App blendet damit Gast-Willkommen und Gast-Hinweise aus, bevor die Brücke /api/konto/ich kennt.
+// Läuft die Sitzung ab, zeigt die Brücke „Anmelden“ und die App fällt auf den Gast-Zustand zurück.
+export const SITZUNG_ZEILE = '<meta name="saldwell-sitzung" content="1">';
+
+/** Kam ein (nicht leeres) Sitzungs-Cookie mit? Name in Test und Produktion siehe server/auth/index.js. */
+export function hatSitzungsCookie(cookieKopf) {
+  return /(?:^|;\s*)(?:__Host-)?sw_sitzung=[^;\s]/.test(String(cookieKopf ?? ''));
+}
+
+/** Fügt die Skriptzeile (und bei Sitzung den Hinweis) vor </head> ein (nur einmal, nur wenn </head> vorkommt). */
+export function fuegeBrueckeEin(html, { sitzung = false } = {}) {
   if (html.includes(BRUECKE_ZEILE)) return html;
   const i = html.search(/<\/head>/i);
   if (i < 0) return html;
-  return `${html.slice(0, i)}  ${BRUECKE_ZEILE}\n${html.slice(i)}`;
+  const zeilen = sitzung ? `  ${SITZUNG_ZEILE}\n  ${BRUECKE_ZEILE}\n` : `  ${BRUECKE_ZEILE}\n`;
+  return `${html.slice(0, i)}${zeilen}${html.slice(i)}`;
 }
 
 /** Liest einen Stream, Buffer oder String vollständig als Text. */
@@ -73,7 +84,9 @@ export async function kontoSeitenPlugin(app, opts = {}) {
     reply.removeHeader('content-length');
     reply.removeHeader('etag');
     reply.removeHeader('last-modified');
-    return fuegeBrueckeEin(html);
+    // Die Antwort hängt vom Sitzungs-Cookie ab
+    reply.header('Vary', 'Cookie');
+    return fuegeBrueckeEin(html, { sitzung: hatSitzungsCookie(request.headers.cookie) });
   });
 }
 
