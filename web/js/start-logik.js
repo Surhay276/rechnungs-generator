@@ -5,7 +5,7 @@
  * Wichtig: Lokal gibt es keinen Status „bezahlt“. Die Startseite zeigt daher nur, was sicher feststeht:
  * erstellte Rechnungen je Monat und Jahr und die Zahl der Entwürfe. Nichts über Fälligkeit oder Verzug.
  */
-import { isLocked, settingsFor, invoiceTotals, kindOf } from '../../shared/invoice.js?v=33';
+import { isLocked, settingsFor, invoiceTotals, kindOf } from '../../shared/invoice.js?v=34';
 
 const WAEHRUNG = 'EUR';
 
@@ -106,9 +106,12 @@ export const istLeer = (invoices) => !invoices.some((inv) => isLocked(inv) || ha
 /** „1 Rechnung“ / „2 Rechnungen“ */
 export const anzahlRechnungen = (n) => `${n} ${n === 1 ? 'Rechnung' : 'Rechnungen'}`;
 
-/** Ein Satz unter „Hallo“. */
-export function statusSatz(zahlen, leer) {
-  if (leer) return 'Schreib deine erste Rechnung in 5 Minuten.';
+/**
+ * Ein Satz unter „Hallo“. Angemeldet ist das Konto schon eingerichtet: dann keine Aufforderung zur „ersten“ Rechnung.
+ * @param {boolean} [angemeldet]
+ */
+export function statusSatz(zahlen, leer, angemeldet = false) {
+  if (leer) return angemeldet ? 'Leg hier eine neue Rechnung an.' : 'Schreib deine erste Rechnung in 5 Minuten.';
   const n = zahlen.monat.anzahl;
   if (!n) return 'Diesen Monat noch keine Rechnung.';
   return `Diesen Monat hast du ${anzahlRechnungen(n)} erstellt.`;
