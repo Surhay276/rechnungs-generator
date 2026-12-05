@@ -1,17 +1,7 @@
-// Saldwell Startseite: Laufband antippen zum Anhalten, Wartelisten-Links folgen dem Preis-Umschalter,
+// Saldwell Startseite: Wartelisten-Links folgen dem Preis-Umschalter,
 // echte Zahl freier Gründerplätze und die "heute"-Marke im Zeitstrahl. Ausgabe nur per textContent (CSP).
 (() => {
-  // Laufband (WCAG 2.2.2): hält bei Hover und Tastaturfokus per CSS an, Tippen hält es an oder lässt es weiterlaufen
-  const ticker = document.querySelector('.ticker');
-  if (ticker) {
-    ticker.addEventListener('click', () => ticker.classList.toggle('paused'));
-    // Tastatur wie Tippen: Enter oder Leertaste hält das Laufband dauerhaft an (auch nach Verlassen des Fokus)
-    ticker.addEventListener('keydown', (e) => {
-      if (e.target !== ticker || (e.key !== 'Enter' && e.key !== ' ')) return;
-      e.preventDefault();
-      ticker.classList.toggle('paused');
-    });
-  }
+  // Laufband läuft immer durch (Surhay 05.12.2026): kein Anhalten per Hover, Tippen oder Tastatur
 
   // Handy: Button "Kostenlos starten" oben einblenden, sobald der Hero-Button aus dem Bild ist
   const header = document.querySelector('[data-header]');
