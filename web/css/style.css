@@ -894,6 +894,7 @@ a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: unde
   .erfolg { transition: translate .25s var(--ease), opacity .2s var(--ease); }
   .erfolg.is-offen .erfolg-haken { animation: erfolg-haken .3s var(--ease) .08s both; }
   @keyframes erfolg-haken { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
+}
 
 /* ---------- Startseite ---------- */
 /* boot.js setzt html.view-start vor dem ersten Zeichnen: Editor, Schritte und Summenleiste ausblenden */
