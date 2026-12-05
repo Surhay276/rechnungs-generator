@@ -16,10 +16,6 @@
 .u-bestaetigen strong { color: var(--text); }
 
 /* Nutzung: ruhiger Balken, kein Rot */
-/* Zahl, Balken und Hinweise gehören zusammen: enger als die übrigen Karten */
-#nutzung-karte { gap: 8px; }
-#nutzung-karte .u-titel { margin-bottom: 4px; }
-#nutzung-karte .u-upgrade { margin-top: 12px; }
 .u-nutzung { font-size: 20px; font-weight: 600; letter-spacing: -.015em; color: var(--text); font-variant-numeric: tabular-nums; }
 .u-balken { height: 8px; margin: 4px 0 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .u-balken-fuellung { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width .4s var(--ease); }

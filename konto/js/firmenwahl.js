@@ -134,9 +134,8 @@ function baue(wurzel, { aktiv, firmen }) {
   knopf.title = name;
 
   const menue = el('div', { klasse: 'k-fw-menue', id: menueId, role: 'menu', 'aria-label': 'Firma wählen', hidden: true });
-  if (firmen.length) {
-    menue.append(el('p', { klasse: 'k-fw-gruppe', 'aria-hidden': 'true', text: firmen.length > 1 ? 'Deine Firmen' : 'Deine Firma' }));
-  }
+  // Überschrift nur, wenn es etwas zu wählen gibt (eine Firma erklärt sich selbst)
+  if (firmen.length > 1) menue.append(el('p', { klasse: 'k-fw-gruppe', 'aria-hidden': 'true', text: 'Deine Firmen' }));
   for (const f of firmen) {
     const ist = f.id === aktiv?.id;
     const punkt = el('button', {

@@ -20,9 +20,9 @@
 .an-seitenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .an-seitenkopf-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; min-width: 0; }
 .an-seitenkopf .an-neu { flex: none; }
-.an-seitenkopf .an-meta-teil { white-space: normal; }
 .an-seite > .an-karte { padding-top: 8px; padding-bottom: 8px; gap: 0; }
-.an-seite > .an-karte > .k-leer { margin: 16px 0; }
+.an-seite > .an-karte > .k-leer { margin: 16px 0; border: 0; padding: 32px 16px; } /* keine gestrichelte Box in der Karte */
+.an-seitenkopf-text > .k-unter:empty { display: none; }
 .an-seite > .an-karte > #liste-fehler:not([hidden]), .an-seite > .an-karte > #plan:not([hidden]) { margin: 16px 0; }
 
 /* ---------- Liste: eine Zeile je Eintrag ---------- */

@@ -1,7 +1,7 @@
 // Neue Firma als Vollbild-Seite (konto/firma-neu.html), erreichbar über die Firmenwahl im Kopf
 // (/konto/firma-neu.html?zurueck=<Pfad>). POST /api/firmen macht die neue Firma serverseitig aktiv;
 // danach führt die Einrichtung (konto/willkommen.html?firma=neu) durch die Angaben der neuen Firma.
-// Zurück und Schließen führen ohne Anlegen auf die Seite, von der man kam.
+// Schließen (und Escape) führt ohne Anlegen auf die Seite, von der man kam.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
 import { sicheresZiel } from './formular.js';
@@ -28,7 +28,7 @@ const plan = $('plan');
 const planLink = $('plan-link');
 const knopf = $('anlegen');
 
-for (const id of ['zurueck', 'schliessen']) $(id).href = ziel;
+$('schliessen').href = ziel;
 
 // Escape schließt wie der Knopf oben rechts
 document.addEventListener('keydown', (e) => {

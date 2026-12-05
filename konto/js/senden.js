@@ -94,7 +94,6 @@ function zeigeAmpel(ampel) {
   }));
   liste.hidden = punkte.length === 0;
   const gesperrt = ampel.stufe === 'rot';
-  $('ampel-sperre').hidden = !gesperrt;
   // Abgeschlossen und rot: der Weg ist Storno und eine neue Rechnung (startet den Storno im Editor)
   const storno = $('ampel-storno');
   if (storno) {

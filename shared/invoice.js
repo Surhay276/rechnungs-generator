@@ -13,18 +13,18 @@
  *   girocode.js   GiroCode (EPC-QR)
  *   lock.js       Festschreibung, Kopie, Stornorechnung
  */
-import { countryName } from './tax.js?v=54';
+import { countryName } from './tax.js?v=55';
 
-export * from './money.js?v=54';
-export * from './tax.js?v=54';
-export * from './calc.js?v=54';
-export * from './dates.js?v=54';
-export * from './numbering.js?v=54';
-export * from './checks.js?v=54';
-export * from './validate.js?v=54';
-export * from './einvoice.js?v=54';
-export * from './girocode.js?v=54';
-export * from './lock.js?v=54';
+export * from './money.js?v=55';
+export * from './tax.js?v=55';
+export * from './calc.js?v=55';
+export * from './dates.js?v=55';
+export * from './numbering.js?v=55';
+export * from './checks.js?v=55';
+export * from './validate.js?v=55';
+export * from './einvoice.js?v=55';
+export * from './girocode.js?v=55';
+export * from './lock.js?v=55';
 
 /** Einheiten mit UN/ECE-Codes (Rec. 20): nötig für die E-Rechnung. */
 export const UNITS = Object.freeze([

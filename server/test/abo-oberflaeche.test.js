@@ -99,24 +99,26 @@ test('Widerruf fragt keinen Grund ab, Kündigung nur bei außerordentlich', () =
   assert.match(html('kuendigen.html'), /id="grund-feld" hidden/);
 });
 
-test('Fuß jeder Konto-Seite: „Verträge hier kündigen“ und „Vertrag widerrufen“; auch auf abo.html im Inhalt', () => {
+test('Fuß jeder Konto-Seite: „Verträge hier kündigen“ und „Vertrag widerrufen“; auf abo.html nur dort, nicht doppelt', () => {
   for (const name of readdirSync(KONTO).filter((n) => n.endsWith('.html'))) {
     const H = html(name);
     const fuss = H.slice(H.indexOf('<footer'), H.indexOf('</footer>'));
     assert.match(fuss, /<a href="\/konto\/kuendigen\.html">Verträge hier kündigen<\/a>/, name);
     assert.match(fuss, /<a href="\/konto\/widerrufen\.html">Vertrag widerrufen<\/a>/, name);
   }
+  // § 312k BGB: leicht erreichbar genügt einmal; der Fuß steht auf jeder Seite, der Inhalt wiederholt ihn nicht
   const main = html('abo.html').slice(0, html('abo.html').indexOf('<footer'));
-  assert.match(main, /href="\/konto\/kuendigen\.html">Verträge hier kündigen</);
-  assert.match(main, /href="\/konto\/widerrufen\.html">Vertrag widerrufen</);
+  assert.doesNotMatch(main, /href="\/konto\/kuendigen\.html"/);
+  assert.doesNotMatch(main, /href="\/konto\/widerrufen\.html"/);
 });
 
-test('Navigation und Einstellungen verlinken „Tarif und Abo“, Banner startet aus navigation.js', () => {
+test('Navigation verlinkt „Tarif und Abo“ (Einstellungen nicht doppelt), Banner startet aus navigation.js', () => {
   const nav = js('navigation.js');
   assert.match(nav, /\{ id: 'abo', text: 'Tarif und Abo', href: '\/konto\/abo\.html', stb: false \}/);
   assert.match(nav, /abo: 'credit-card'/);
   assert.match(nav, /starteTestBanner\(\)/);
-  assert.match(html('einstellungen.html'), /href="\/konto\/abo\.html"/);
+  // Die Einstellungen verlinken das Abo nicht noch einmal (steht schon in der Navigation)
+  assert.doesNotMatch(html('einstellungen.html'), /href="\/konto\/abo\.html"/);
   // Ein Hinweis pro Bildschirm: Sperre hat Vorrang vor dem Banner, Banner vor dem Upgrade-Link
   const ui = js('upgrade-ui.js');
   assert.match(ui, /const bannerZeigen = Boolean\(banner\) && !sperre;/);

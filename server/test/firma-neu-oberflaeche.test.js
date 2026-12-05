@@ -41,7 +41,8 @@ test('firma-neu.html: keine Inline-Skripte, keine Inline-Handler, nur Skripte mi
 });
 
 test('firma-neu.html: Vollbild mit Zurück, Schließen, Titel, Feld, Fehler am Feld, Plan-Hinweis und Hauptknopf', () => {
-  assert.match(H, /<a class="fn-rund" id="zurueck" href="\/konto\/" aria-label="Zurück"><span class="k-ikon-platz" data-ikon="arrow-left"><\/span><\/a>/);
+  // Nur Schließen oben rechts (Zurück wäre derselbe Weg doppelt)
+  assert.doesNotMatch(H, /id="zurueck"/);
   assert.match(H, /<a class="fn-rund" id="schliessen" href="\/konto\/" aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"><\/span><\/a>/);
   assert.match(H, /<h1 class="fn-titel" id="titel">Neue Firma<\/h1>/);
   assert.match(H, /<label class="k-label" for="name">Name der Firma<\/label>/);
