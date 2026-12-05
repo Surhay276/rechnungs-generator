@@ -1,6 +1,6 @@
 // Eigene Abo-Rechnungen von Saldwell (TP24): Rechnung bei bezahlter Stripe-Rechnung (invoice.paid),
 // Stornorechnung bzw. Rechnungskorrektur bei Erstattung (charge.refunded), Versand per Mail, Download.
-// Vertrag: server/abo/README.md (Teil D). Schema: billing_invoices, billing_counters (Migration 010).
+// Vertrag: server/abo/README.md (Teil D). Schema: billing_invoices, billing_counters (Migration 011).
 //
 // Rechnet und erzeugt die Dateien mit denselben Modulen aus shared/ wie die App: Bruttopreise
 // (pricesGross), Zerlegung in Netto und Steuer mit splitGross. Geht ein Bruttobetrag rechnerisch nicht

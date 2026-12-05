@@ -14,6 +14,7 @@ import { datenschutzPlugin } from '../datenschutz/index.js';
 import { aboPlugin, aboBeenden } from '../abo/index.js';
 import { PREISE } from '../abo/preise.js';
 import { fakeStripe, fakePlan, fakeRechnung, TEST_ENV } from './abo-hilfen.js';
+import { createMemoryMailer } from '../mail/index.js';
 
 const env = process.env;
 const SKIP = !env.DB_HOST
@@ -59,16 +60,25 @@ async function neueApp({ envExtra = {}, stripe = stripeStandard(), datenschutz =
     pool, env: { ...TEST_ENV, ...envExtra }, fetch: stripe.fetch, plan, rechnung: fakeRechnung(),
     drossel: { kaufen: { limit: 1000, fensterMs: 60_000 } },
   });
+  const mailer = createMemoryMailer();
   if (datenschutz) {
     const hoch = { limit: 1000, fensterMs: 60_000 };
     await app.register(datenschutzPlugin, {
-      pool, drossel: { export: hoch, loeschen: hoch, firmaLoeschen: hoch },
+      pool, mailer, drossel: { export: hoch, loeschen: hoch, loeschCode: hoch, firmaLoeschen: hoch },
       aboBeenden: (p, userId) => aboBeenden(p, userId, { env: TEST_ENV, fetch: stripe.fetch }),
     });
   }
   await app.ready();
   apps.push(app);
-  return { app, stripe, plan };
+  return { app, stripe, plan, mailer };
+}
+
+/** Konto löschen in zwei Schritten: Code per Mail anfordern, dann mit dem Code löschen. */
+async function kontoLoeschen(p, mailer) {
+  const c = await p.anfrage('POST', '/api/konto/loeschen/code', { passwort: PW });
+  if (c.statusCode !== 200) return c;
+  const code = /\b(\d{6})\b/.exec(mailer.outbox.at(-1).text)[1];
+  return p.anfrage('POST', '/api/konto/loeschen', { code });
 }
 
 before(async () => {
@@ -367,18 +377,18 @@ dbTest('aboBeenden: laufendes Abo sofort beenden, schon gelöschtes gilt als bee
 
 dbTest('Konto löschen beendet das laufende Abo bei Stripe, bei Stripe-Fehler bleibt das Konto', async () => {
   const kaputt = fakeStripe({ 'DELETE /v1/subscriptions/:id': { status: 500, body: { error: { type: 'api_error' } } } });
-  const { app: app1 } = await neueApp({ stripe: kaputt, datenschutz: true });
+  const { app: app1, mailer: m1 } = await neueApp({ stripe: kaputt, datenschutz: true });
   const p1 = await neuePerson(app1);
   await pool.query('INSERT INTO subscriptions (user_id, stripe_customer_id, stripe_subscription_id, status) VALUES (?, ?, ?, ?)',
     [p1.userId, `cus_l_${p1.userId}`, `sub_l_${p1.userId}`, 'active']);
-  const r1 = await p1.anfrage('POST', '/api/konto/loeschen', { passwort: PW });
+  const r1 = await kontoLoeschen(p1, m1);
   assert.equal(r1.statusCode, 502);
   const [[noch]] = await pool.query('SELECT id FROM users WHERE id = ?', [p1.userId]);
   assert.ok(noch, 'Konto bleibt, wenn Stripe nicht erreichbar ist');
 
-  const { app: app2, stripe } = await neueApp({ datenschutz: true });
+  const { app: app2, stripe, mailer: m2 } = await neueApp({ datenschutz: true });
   const p2 = await mitSitzung(app2, { userId: p1.userId });
-  const r2 = await p2.anfrage('POST', '/api/konto/loeschen', { passwort: PW });
+  const r2 = await kontoLoeschen(p2, m2);
   assert.equal(r2.statusCode, 200, r2.body);
   assert.ok(stripe.aufrufe.some((a) => a.method === 'DELETE' && a.pfad === `/v1/subscriptions/sub_l_${p1.userId}`));
   const [[weg]] = await pool.query('SELECT id FROM users WHERE id = ?', [p1.userId]);

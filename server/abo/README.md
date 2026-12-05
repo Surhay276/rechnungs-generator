@@ -1,6 +1,6 @@
 # Abo und Zahlung (Phase H: TP22, TP23, TP24)
 
-Vertrag für alle Teile von Phase H. Schema: `server/db/migrations/010_abo.sql` (lesen, nicht ändern; fehlt
+Vertrag für alle Teile von Phase H. Schema: `server/db/migrations/011_abo.sql` (lesen, nicht ändern; fehlt
 etwas, Absprache mit der Integration). Konventionen wie in `server/plus/README.md` und `server/pro/README.md`:
 IDs per `ulid()` (`server/lib/ids.js`), Fehler per `anfragefehler(status, code, meldung, extra)`
 (`server/lib/fehler.js`), Transaktionen per `inTransaktion` (`server/daten/repo.js`), Zeiten als `Date` (UTC),
@@ -49,7 +49,7 @@ Lesemodus). TP24 „eigene Abo-Rechnungen bestehen KoSIT“.
 
 - `server/abo/preise.js`: `PREISE` (Cent, brutto), `lookupKey(plan, intervall, gruender)`, `ausLookupKey`,
   `preisCent`, `nettoAusBrutto`, `TESTPHASE_TAGE` (30), `TESTPHASE_HINWEIS_TAGE` (7), `GRUENDER_MAX_STANDARD`.
-- Migration `010_abo.sql`: `users.trial_ends_at|trial_reminded_at|plan_manual`, `subscriptions` (je Person),
+- Migration `011_abo.sql`: `users.trial_ends_at|trial_reminded_at|plan_manual`, `subscriptions` (je Person),
   `stripe_events`, `billing_invoices`, `billing_counters`, `contract_notices`.
 
 ## Teile und Zuständigkeit
@@ -151,7 +151,7 @@ Lesemodus). TP24 „eigene Abo-Rechnungen bestehen KoSIT“.
 - Mails zu Abo und Vertrag: `server/abo/mails.js` (Testphase) und `server/abo/vorlagen.js` (Zahlung, Vertrag).
 - Beispiel-Abo-Rechnungen für KoSIT/veraPDF: `scripts/abo-rechnung-samples.mjs` (eigenes Skript, damit `check:app`
   byte-gleich bleibt).
-- Migration `011_abo_bestand.sql`: von Hand gesetzte Tarife werden einmalig `users.plan_manual`.
+- Migration `012_abo_bestand.sql`: von Hand gesetzte Tarife werden einmalig `users.plan_manual`.
 
 ### D Abo-Rechnungen (`server/abo/rechnung.js`)
 

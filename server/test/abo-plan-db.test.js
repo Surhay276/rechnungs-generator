@@ -256,7 +256,7 @@ async function registrieren(t, schalter) {
   const email = `abo-reg-${randomBytes(6).toString('hex')}@example.test`;
   const r = await app.inject({
     method: 'POST', url: '/api/konto/registrieren', headers: { origin: ORIGIN },
-    payload: { email, passwort: 'sehr-geheimes-passwort-1', zustimmung: true },
+    payload: { email, passwort: 'sehr-geheimes-passwort-1', zustimmung: true, datenschutz: true },
   });
   assert.equal(r.statusCode, 201, r.body);
   const [[u]] = await pool.query('SELECT id, trial_ends_at FROM users WHERE email = ?', [email]);

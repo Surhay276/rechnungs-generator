@@ -1,4 +1,4 @@
--- 010_abo: Abo und Zahlung (Phase H: TP22 Planlogik, TP23 Stripe, TP24 eigene Abo-Rechnungen).
+-- 011_abo: Abo und Zahlung (Phase H: TP22 Planlogik, TP23 Stripe, TP24 eigene Abo-Rechnungen).
 -- Läuft auf MySQL 8.0 und MariaDB 10.6+. Aufbau und Zuständigkeiten: server/abo/README.md.
 --
 -- Das Abo gehört der Person (Inhaber), nicht einer Firma: Pro deckt bis zu 3 eigene Firmen ab.

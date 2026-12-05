@@ -183,12 +183,6 @@
           </div>
         </div>
         </form>
-        <div class="e-fuss" role="group" aria-label="Änderungen speichern">
-          <span class="e-status" id="status-firma" aria-live="polite"></span>
-          <span class="e-fuss-hinweis">Änderungen nicht gespeichert</span>
-          <button type="button" class="k-knopf k-knopf--zweit" form="form-firma" data-verwerfen hidden>Verwerfen</button>
-          <button type="submit" class="k-knopf" form="form-firma" data-speichern disabled>Speichern</button>
-        </div>
       </section>
 
       <section class="e-bereich" id="bereich-rechnung" role="tabpanel" aria-labelledby="tab-rechnung" data-schreibt hidden>
@@ -292,12 +286,6 @@
           </div>
         </div>
         </form>
-        <div class="e-fuss" role="group" aria-label="Änderungen speichern">
-          <span class="e-status" id="status-rechnung" aria-live="polite"></span>
-          <span class="e-fuss-hinweis">Änderungen nicht gespeichert</span>
-          <button type="button" class="k-knopf k-knopf--zweit" form="form-rechnung" data-verwerfen hidden>Verwerfen</button>
-          <button type="submit" class="k-knopf" form="form-rechnung" data-speichern disabled>Speichern</button>
-        </div>
       </section>
 
       <section class="e-bereich" id="bereich-erinnerungen" role="tabpanel" aria-labelledby="tab-erinnerungen" data-schreibt hidden>
@@ -393,12 +381,6 @@
             </div>
           </div>
         </form>
-        <div class="e-fuss" role="group" aria-label="Änderungen speichern">
-          <span class="e-status" id="status-erinnerungen" aria-live="polite"></span>
-          <span class="e-fuss-hinweis">Änderungen nicht gespeichert</span>
-          <button type="button" class="k-knopf k-knopf--zweit" form="form-erinnerungen" data-verwerfen hidden>Verwerfen</button>
-          <button type="submit" class="k-knopf" form="form-erinnerungen" data-speichern disabled>Speichern</button>
-        </div>
       </section>
 
       <section class="e-bereich" id="bereich-konto" role="tabpanel" aria-labelledby="tab-konto" hidden>
@@ -411,9 +393,7 @@
           <form class="e-zeile ek-zeile" id="form-name" novalidate>
             <div><label class="e-name" for="konto-name">Name</label><span class="e-unter">Wie wir dich ansprechen</span></div>
             <div class="e-aktion ek-name">
-              <span class="ek-status" id="name-status" aria-live="polite"></span>
               <input class="k-eingabe" id="konto-name" type="text" autocomplete="name" maxlength="120" placeholder="Vor- und Nachname" aria-describedby="konto-name-fehler">
-              <button type="submit" class="k-knopf k-knopf--klein" id="konto-name-speichern" disabled>Speichern</button>
             </div>
             <p class="k-feld-hinweis ist-fehler ek-voll" id="konto-name-fehler" aria-live="polite"></p>
           </form>
@@ -440,7 +420,6 @@
           <div class="e-zeile ek-zeile">
             <div><span class="e-name" id="sprache-titel">Sprache</span><span class="e-unter">Für das Konto und E-Mails an dich</span></div>
             <div class="e-aktion ek-sprache-aktion">
-              <span class="ek-status" id="sprache-status" aria-live="polite"></span>
               <div class="ek-sprachen" id="konto-sprache" role="radiogroup" aria-labelledby="sprache-titel" aria-describedby="sprache-fehler">
                 <label class="ek-sprache" lang="de"><input type="radio" name="sprache" value="de"><img src="/konto/img/flagge-de.svg" alt="" width="20" height="14"><span>Deutsch</span></label>
                 <label class="ek-sprache" lang="en"><input type="radio" name="sprache" value="en"><img src="/konto/img/flagge-en.svg" alt="" width="20" height="14"><span>English</span></label>
@@ -531,16 +510,22 @@
         <div class="e-zeile e-zeile--allein">
           <div>
             <h2 class="e-name" id="loeschen-titel">Konto löschen</h2>
-            <p class="e-unter">Lässt sich nicht rückgängig machen.</p>
+            <p class="e-unter" id="loeschen-unter">Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.</p>
           </div>
           <div class="e-aktion">
             <button type="button" class="k-knopf k-knopf--gefahr k-knopf--klein" id="loeschen-knopf" disabled>Konto löschen …</button>
           </div>
         </div>
-        <div id="plan-huelle"><ul class="e-plan" id="plan" aria-label="Was mit deinen Firmen passiert"></ul></div>
         <p class="k-warnung" id="plan-blockiert" hidden>Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
       </section>
       </section>
+      <!-- Eine Leiste für die ganze Seite: Änderungen aus allen Reitern zusammen speichern (einstellungen-sammeln.js) -->
+      <div class="e-fuss" id="e-fuss" role="group" aria-label="Änderungen speichern">
+        <span class="e-status" id="status-einstellungen" aria-live="polite"></span>
+        <span class="e-fuss-hinweis">Änderungen nicht gespeichert</span>
+        <button type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</button>
+        <button type="button" class="k-knopf" data-speichern disabled>Speichern</button>
+      </div>
     </div>
 
     <section class="k-karte k-karte--erfolg" id="ansicht-erfolg" aria-labelledby="erfolg-titel" hidden>
@@ -566,40 +551,62 @@
     <span class="k-fuss-slogan" lang="en">Make it easy, not hard.</span>
   </footer>
 
-  <!-- Konto löschen -->
+  <!-- Seite mit ungespeicherten Änderungen verlassen (einstellungen-sammeln.js) -->
+  <dialog class="r-dialog e-ungespeichert" id="dlg-ungespeichert" aria-labelledby="dlg-ungespeichert-titel" aria-describedby="dlg-ungespeichert-text">
+    <div class="r-dialog-form">
+      <div class="r-dialog-kopf">
+        <div class="r-dialog-titel">
+          <h2 id="dlg-ungespeichert-titel">Änderungen speichern?</h2>
+          <p class="k-klein" id="dlg-ungespeichert-text">Du hast Änderungen, die noch nicht gespeichert sind.</p>
+        </div>
+      </div>
+      <div class="r-dialog-fuss">
+        <button type="button" class="k-knopf k-knopf--geist" data-verlassen="abbrechen">Abbrechen</button>
+        <button type="button" class="k-knopf k-knopf--zweit" data-verlassen="verwerfen">Verwerfen</button>
+        <button type="button" class="k-knopf" data-verlassen="speichern">Speichern</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Konto löschen: Schritt 1 Passwort, Schritt 2 Code aus der E-Mail -->
   <dialog class="r-dialog" id="dlg-loeschen" aria-labelledby="dlg-titel" aria-describedby="dlg-text">
     <form class="r-dialog-form" id="loeschen-form" novalidate>
       <div class="r-dialog-kopf">
         <div class="r-dialog-titel">
-          <h2 id="dlg-titel">Konto wirklich löschen?</h2>
-          <p class="k-klein" id="dlg-text">Gib zur Sicherheit dein Passwort ein.</p>
+          <h2 id="dlg-titel">Konto löschen?</h2>
+          <p class="k-klein" id="dlg-text">Alle deine Firmen werden mitgelöscht. Bestätige mit deinem Passwort, danach schicken wir dir einen Code per E-Mail.</p>
         </div>
         <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
       </div>
       <div class="r-dialog-inhalt">
-        <div class="e-archiv" id="dlg-archiv" hidden>
-          <p class="k-klein">Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade dein Archiv vorher herunter.</p>
-          <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/archiv.html" target="_blank" rel="noopener">Archiv öffnen</a>
-          <label class="k-haken">
-            <input type="checkbox" id="archiv-exportiert">
-            <span>Ich habe mein Archiv heruntergeladen und bewahre es selbst auf.</span>
-          </label>
-        </div>
-        <div class="k-feld">
-          <label class="k-label" for="loeschen-passwort">Passwort</label>
-          <div class="k-passwort">
-            <input class="k-eingabe" id="loeschen-passwort" type="password" autocomplete="current-password" maxlength="200" required>
+        <div id="schritt-passwort">
+          <div class="e-archiv" id="dlg-archiv" hidden>
+            <p class="k-klein">Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt. Lade dein Archiv vorher herunter.</p>
+            <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/archiv.html" target="_blank" rel="noopener">Archiv öffnen</a>
+            <label class="k-haken">
+              <input type="checkbox" id="archiv-exportiert">
+              <span>Ich habe mein Archiv heruntergeladen und bewahre es selbst auf.</span>
+            </label>
+          </div>
+          <div class="k-feld">
+            <label class="k-label" for="loeschen-passwort">Passwort</label>
+            <div class="k-passwort">
+              <input class="k-eingabe" id="loeschen-passwort" type="password" autocomplete="current-password" maxlength="200" required>
+            </div>
           </div>
         </div>
-        <label class="k-haken">
-          <input type="checkbox" id="endgueltig">
-          <span>Ich will mein Konto endgültig löschen.</span>
-        </label>
+        <div id="schritt-code" hidden>
+          <div class="k-feld">
+            <label class="k-label" for="loeschen-code">Code aus der E-Mail</label>
+            <input class="k-eingabe e-code" id="loeschen-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" spellcheck="false" aria-describedby="code-hinweis">
+            <p class="k-feld-hinweis" id="code-hinweis">Der Code gilt 15 Minuten. <button type="button" class="k-textknopf" id="code-erneut">Neuen Code senden</button></p>
+          </div>
+        </div>
         <p class="r-dialog-fehler" id="dlg-fehler" role="alert" hidden></p>
       </div>
       <div class="r-dialog-fuss">
         <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
-        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-knopf">Endgültig löschen</button>
+        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-knopf">Code senden</button>
       </div>
     </form>
   </dialog>

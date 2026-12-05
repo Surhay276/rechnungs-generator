@@ -13,15 +13,42 @@ import { erstelleDrossel } from '../auth/drossel.js';
 import { sammleDaten, loeschPlan, kontoLoeschen, firmaPlan, firmaLoeschen, firmaStilllegen } from './daten.js';
 import { entferneAktiveFirma } from '../auth/sitzungen.js';
 import { aboBeenden as aboBeendenStandard } from '../abo/index.js';
+import { sha256 } from '../lib/ids.js';
+import { randomInt } from 'node:crypto';
+import { kontoLoeschenCodeMail } from '../mail/vorlagen.js';
 
 const MINUTE = 60 * 1000;
 export const DROSSEL_STANDARD = Object.freeze({
   export: { limit: 10, fensterMs: 60 * MINUTE },
   loeschen: { limit: 5, fensterMs: 15 * MINUTE },
+  loeschCode: { limit: 5, fensterMs: 60 * MINUTE },
   firmaLoeschen: { limit: 10, fensterMs: 15 * MINUTE },
 });
 
 const FIRMA_ID = /^[0-9A-Za-z]{1,64}$/;
+
+/** Konto löschen, Schritt 1: Passwort prüfen, Code per E-Mail. */
+const SCHEMA_LOESCH_CODE = {
+  body: {
+    type: 'object',
+    additionalProperties: false,
+    propertyNames: { enum: ['passwort', 'archivExportiert'] },
+    properties: { passwort: { type: 'string', maxLength: 1024 }, archivExportiert: { type: 'boolean' } },
+    required: ['passwort'],
+  },
+};
+/** Konto löschen, Schritt 2: Code aus der E-Mail. */
+const SCHEMA_KONTO_LOESCHEN = {
+  body: {
+    type: 'object',
+    additionalProperties: false,
+    propertyNames: { enum: ['code', 'archivExportiert'] },
+    properties: { code: { type: 'string', maxLength: 16 }, archivExportiert: { type: 'boolean' } },
+    required: ['code'],
+  },
+};
+export const LOESCH_CODE_DAUER_MS = 15 * 60 * 1000;
+const codeHash = (userId, code) => sha256(`${userId}:${code}`);
 
 const SCHEMA_LOESCHEN = {
   body: {
@@ -44,7 +71,7 @@ export const exportDateiname = (jetzt = new Date()) => `saldwell-meine-daten-${j
  *   STRIPE_SECRET_KEY ein No-op)
  */
 export async function datenschutzPlugin(app, opts = {}) {
-  const { pool, production = false } = opts;
+  const { pool, production = false, mailer = null } = opts;
   const uhr = opts.uhr ?? (() => new Date());
   const aboBeenden = opts.aboBeenden ?? ((p, userId) => aboBeendenStandard(p, userId));
   const COOKIE = cookieName(production);
@@ -77,33 +104,82 @@ export async function datenschutzPlugin(app, opts = {}) {
     return plan;
   });
 
-  // POST /api/konto/loeschen: { passwort, archivExportiert? }
+  /** Prüft, ob gelöscht werden darf (Team, Archiv); wirft sonst 409. */
+  function pruefeLoeschPlan(plan, archivExportiert) {
+    if (plan.blockiert) {
+      throw anfragefehler(409, 'team_active',
+        'In deiner Firma arbeiten noch andere Personen. Entferne sie zuerst unter Team, dann kannst du dein Konto löschen.',
+        { firmen: plan.firmen.filter((f) => f.modus === 'blockiert').map((f) => ({ id: f.id, name: f.name, mitglieder: f.mitglieder })) });
+    }
+    if (plan.archiv && archivExportiert !== true) {
+      throw anfragefehler(409, 'archive_export_required',
+        'Du musst deine Rechnungen aufbewahren. Lade zuerst dein Archiv herunter und bestätige das.',
+        { firmen: plan.firmen.filter((f) => f.modus === 'aufbewahren').map((f) => ({ id: f.id, name: f.name, aufbewahrenBis: f.aufbewahrenBis })) });
+    }
+  }
+
+  // POST /api/konto/loeschen/code: { passwort, archivExportiert? } → { ok, email }
+  // Schritt 1: Passwort prüfen, dann einen sechsstelligen Code an die Konto-Adresse schicken (15 min).
+  app.post('/api/konto/loeschen/code', {
+    preHandler: requireAnmeldung, schema: SCHEMA_LOESCH_CODE, attachValidation: true, bodyLimit: 4 * 1024,
+  }, async (request) => {
+    if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
+    const userId = request.konto.user.id;
+    drossle('loeschen', `user:${userId}`);
+    const [z] = await pool.query('SELECT email, locale, password_hash FROM users WHERE id = ? AND deleted_at IS NULL', [userId]);
+    if (!z[0] || !(await pruefePasswort(request.body.passwort, z[0].password_hash))) {
+      throw anfragefehler(401, 'wrong_password', 'Das Passwort stimmt nicht.');
+    }
+    pruefeLoeschPlan(await loeschPlan(pool, userId), request.body.archivExportiert);
+    if (!mailer) throw anfragefehler(503, 'mail_unavailable', 'Der E-Mail-Versand ist gerade nicht möglich. Bitte versuche es später.');
+    drossle('loeschCode', `user:${userId}`);
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    const jetzt = uhr();
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      // Nur der neueste Code gilt
+      await conn.query("UPDATE email_tokens SET used_at = ? WHERE user_id = ? AND purpose = 'account_delete' AND used_at IS NULL",
+        [jetzt, userId]);
+      await conn.query("INSERT INTO email_tokens (token_hash, user_id, purpose, created_at, expires_at) VALUES (?, ?, 'account_delete', ?, ?)",
+        [codeHash(userId, code), userId, jetzt, new Date(jetzt.getTime() + LOESCH_CODE_DAUER_MS)]);
+      await conn.commit();
+    } catch (err) {
+      try { await conn.rollback(); } catch { /* egal */ }
+      throw err;
+    } finally {
+      conn.release();
+    }
+    try {
+      await mailer.send({ to: z[0].email, ...kontoLoeschenCodeMail({ locale: z[0].locale, code }) });
+    } catch (err) {
+      request.log.error({ err }, 'Lösch-Code: E-Mail-Versand fehlgeschlagen');
+      throw anfragefehler(503, 'mail_failed', 'Die E-Mail mit dem Code konnte nicht gesendet werden. Bitte versuche es gleich noch einmal.');
+    }
+    return { ok: true, email: z[0].email };
+  });
+
+  // POST /api/konto/loeschen: { code, archivExportiert? }
+  // Schritt 2: Code aus der E-Mail prüfen, dann endgültig löschen.
   app.post('/api/konto/loeschen', {
-    preHandler: requireAnmeldung, schema: SCHEMA_LOESCHEN, attachValidation: true, bodyLimit: 4 * 1024,
+    preHandler: requireAnmeldung, schema: SCHEMA_KONTO_LOESCHEN, attachValidation: true, bodyLimit: 4 * 1024,
   }, async (request, reply) => {
     if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
     const userId = request.konto.user.id;
     drossle('loeschen', `user:${userId}`);
-    const [z] = await pool.query('SELECT password_hash FROM users WHERE id = ? AND deleted_at IS NULL', [userId]);
-    if (!z[0] || !(await pruefePasswort(request.body.passwort, z[0].password_hash))) {
-      throw anfragefehler(401, 'wrong_password', 'Das Passwort stimmt nicht.');
-    }
+    const code = String(request.body.code).replace(/\s/g, '');
 
     const conn = await pool.getConnection();
     let ergebnis;
     try {
       await conn.beginTransaction();
-      const plan = await loeschPlan(conn, userId, { sperren: true });
-      if (plan.blockiert) {
-        throw anfragefehler(409, 'team_active',
-          'In deiner Firma arbeiten noch andere Personen. Entferne sie zuerst unter Team, dann kannst du dein Konto löschen.',
-          { firmen: plan.firmen.filter((f) => f.modus === 'blockiert').map((f) => ({ id: f.id, name: f.name, mitglieder: f.mitglieder })) });
+      const [[t]] = await conn.query(
+        "SELECT expires_at, used_at FROM email_tokens WHERE token_hash = ? AND user_id = ? AND purpose = 'account_delete' FOR UPDATE",
+        [codeHash(userId, code), userId]);
+      if (!/^\d{6}$/.test(code) || !t || t.used_at || new Date(t.expires_at).getTime() <= uhr().getTime()) {
+        throw anfragefehler(400, 'invalid_code', 'Der Code stimmt nicht oder ist abgelaufen.');
       }
-      if (plan.archiv && request.body.archivExportiert !== true) {
-        throw anfragefehler(409, 'archive_export_required',
-          'Du musst deine Rechnungen aufbewahren. Lade zuerst dein Archiv herunter und bestätige das.',
-          { firmen: plan.firmen.filter((f) => f.modus === 'aufbewahren').map((f) => ({ id: f.id, name: f.name, aufbewahrenBis: f.aufbewahrenBis })) });
-      }
+      pruefeLoeschPlan(await loeschPlan(conn, userId, { sperren: true }), request.body.archivExportiert);
       // Laufendes Abo bei Stripe sofort beenden, erst nach allen Prüfungen und vor dem Löschen. Schlägt Stripe fehl,
       // bleibt das Konto (Rollback), damit nicht ein gelöschtes Konto weiter bezahlt.
       await aboBeenden(pool, userId);

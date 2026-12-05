@@ -2,9 +2,9 @@
  * Vorschau der Rechnung als A4-Blatt (HTML) und Zoom am Desktop.
  * Inhalt kommt aus demselben Modell wie das PDF (view.js).
  */
-import { $, el, icon, svgEl, multiline } from './ui.js?v=52';
-import { invoiceTheme } from '../../shared/color.js?v=52';
-import { design } from './store.js?v=52';
+import { $, el, icon, svgEl, multiline } from './ui.js?v=53';
+import { invoiceTheme } from '../../shared/color.js?v=53';
+import { design } from './store.js?v=53';
 
 /** Überträgt die abgeleiteten Farbtöne als CSS-Variablen auf ein Element (Blatt oder Muster). */
 export function applyDesign(target, source) {

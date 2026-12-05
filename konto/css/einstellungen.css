@@ -94,32 +94,37 @@
   .e-felder > .e-halb { grid-column: span 6; }
 }
 
-/* Leiste „Verwerfen | Speichern“. Sie steht hinter dem Formular (Knöpfe mit form="…"), weil die Karte
-   eine Container-Abfrage ist und position: fixed darin an der Karte hinge.
-   Desktop: als Fuß der Karte angesetzt, bei Änderungen sticky am unteren Rand.
-   Handy und Tablet: eigene Leiste über der Tab-Leiste (Media Query weiter unten). */
-.e-formular:has(+ .e-fuss) { border-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: none; }
-/* Nur lesend (Mitarbeiter im Bereich Firma): ohne Fußleiste wieder eine ganze Karte */
-.e-formular:has(+ .e-fuss[hidden]) { border-bottom: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+/* Eine Leiste „Verwerfen | Speichern“ für die ganze Seite (#e-fuss, einstellungen-sammeln.js). Sie steht am
+   Ende von #bereiche außerhalb aller Formulare und gilt für alle Reiter zusammen.
+   Desktop: immer im Fluss (Platz ist reserviert, kein Layout-Sprung), sticky am unteren Rand und nur sichtbar,
+   solange etwas ungespeichert ist oder eine Meldung dasteht.
+   Handy und Tablet: fest über der Tab-Leiste (Media Query weiter unten). */
 .e-fuss {
-  --karte-innen: 32px;
-  position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
-  margin-top: -16px; /* Abstand von .e-bereich aufheben: Fuß gehört optisch zur Karte */
-  padding: 16px var(--karte-innen);
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl); box-shadow: var(--shadow-sm);
+  --karte-innen: 24px;
+  position: sticky; bottom: 16px; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
+  padding: 14px var(--karte-innen);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+  box-shadow: 0 12px 24px -12px rgb(16 24 40 / .22), var(--shadow-sm);
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .18s var(--ease, ease), transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .22s;
+}
+.e-bereiche.ist-geaendert > .e-fuss, .e-fuss:has(.e-status:not(:empty)) {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .18s var(--ease, ease), transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s;
 }
 .e-fuss .k-knopf { min-width: 120px; }
-/* Einblenden (bewegung.css) hält sonst translate: 0 fest, das machte den Bereich zum Bezug für position: fixed */
-.einblenden-folge > .e-bereich:has(> .e-fuss) { animation-fill-mode: backwards; }
-/* Nur mit ungespeicherten Änderungen bleibt die Leiste am unteren Rand stehen */
-.e-formular.ist-geaendert + .e-fuss { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 16px -12px rgb(16 24 40 / .2), var(--shadow-sm); }
+/* Einblenden der Seite (bewegung.css) setzte sonst ein eigenes transform auf die Leiste */
+.einblenden-folge > .e-fuss { animation: none; }
 .e-status, .e-fuss-hinweis { margin-right: auto; min-width: 0; color: var(--text-3); font-size: 14px; }
 .e-status:empty { display: none; }
 /* Kurzer Hinweis links, solange nichts anderes im Status steht */
 .e-fuss-hinweis { display: none; align-items: center; gap: 8px; color: var(--text-2); font-weight: 500; }
-.e-fuss-hinweis::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-text); }
-.e-formular.ist-geaendert + .e-fuss .e-status:empty + .e-fuss-hinweis { display: inline-flex; }
+.e-fuss-hinweis::before, .e-reiter-knopf[data-geaendert]::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warning-text);
+}
+.e-bereiche.ist-geaendert > .e-fuss .e-status:empty + .e-fuss-hinweis { display: inline-flex; }
+/* Reiter mit ungespeicherten Änderungen bekommen denselben Punkt, absolut gesetzt: die Reiter springen nicht */
+.e-reiter-knopf[data-geaendert]::before { position: absolute; top: 9px; right: 3px; width: 6px; height: 6px; }
 
 /* Logo: Upload-Zone in logo-feld.css */
 
@@ -142,34 +147,33 @@
    Sie liegt immer außerhalb des Flusses und wird nur per transform eingeblendet: kein Layout-Sprung.
    Unten ist dauerhaft Platz reserviert, damit am Seitenende nichts verdeckt bleibt. */
 @media (max-width: 899.98px) {
-  .e-bereich:has(> .e-fuss) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .e-formular:has(+ .e-fuss) { border-bottom: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
-  .e-fuss, .e-formular.ist-geaendert + .e-fuss {
+  .e-bereiche:has(> .e-fuss) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .e-fuss {
     position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; margin: 0;
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
     padding: 10px var(--rand, 16px) calc(10px + env(safe-area-inset-bottom));
     border: 0; border-top: 1px solid var(--border); border-radius: 0;
     box-shadow: 0 -6px 16px -8px rgb(16 24 40 / .16);
-    transform: translateY(calc(100% + 16px)); visibility: hidden;
+    opacity: 1; transform: translateY(calc(100% + 16px)); visibility: hidden;
     transition: transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .22s;
   }
   /* Mit Tab-Leiste: direkt darüber, gleitet unter ihr hervor (z-index knapp unter navigation.css) */
-  .k-seite--nav .e-fuss, .k-seite--nav .e-formular.ist-geaendert + .e-fuss {
+  .k-seite--nav .e-fuss {
     bottom: calc(var(--k-tab-hoehe, 60px) + env(safe-area-inset-bottom)); padding-bottom: 10px; z-index: 49;
   }
-  .e-formular.ist-geaendert + .e-fuss, .e-fuss:has(.e-status:not(:empty)) {
+  .e-bereiche.ist-geaendert > .e-fuss, .e-fuss:has(.e-status:not(:empty)) {
     transform: none; visibility: visible; transition: transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s;
   }
   .e-fuss .k-knopf { min-width: 0; width: 100%; min-height: 44px; }
   /* Beim Ausblenden behält Verwerfen seinen Platz, sonst springt Speichern auf volle Breite */
   .e-fuss [data-verwerfen][hidden] { display: inline-flex; }
   /* Nach dem Speichern zeigt die Leiste kurz nur den Status */
-  .e-formular:not(.ist-geaendert) + .e-fuss:has(.e-status:not(:empty)) .k-knopf { display: none; }
+  .e-bereiche:not(.ist-geaendert) > .e-fuss:has(.e-status:not(:empty)) .k-knopf { display: none; }
   .e-status, .e-fuss-hinweis { grid-column: 1 / -1; margin: 0; font-size: 13px; }
-  .e-formular.ist-geaendert + .e-fuss .e-status:empty + .e-fuss-hinweis { display: none; }
+  .e-bereiche.ist-geaendert > .e-fuss .e-status:empty + .e-fuss-hinweis { display: none; }
 }
-@media (max-width: 899.98px) and (prefers-reduced-motion: reduce) {
-  .e-fuss, .e-formular.ist-geaendert + .e-fuss, .e-fuss:has(.e-status:not(:empty)) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .e-fuss, .e-bereiche.ist-geaendert > .e-fuss, .e-fuss:has(.e-status:not(:empty)) { transition: none; }
 }
 
 /* Reiter Erinnerungen */
@@ -201,8 +205,6 @@
 .ek-voll:empty { display: none; }
 .ek-name .k-eingabe { width: min(260px, 100%); }
 .ek-auswahl { width: auto; min-width: 160px; }
-.ek-status { display: inline-flex; align-items: center; min-height: 24px; font-size: 14px; color: var(--text-3); }
-.ek-status:empty { display: none; }
 .ek-ausstehend {
   display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 6px 0 0;
   color: var(--text-2); font-size: 14px; line-height: 1.45;
@@ -220,8 +222,6 @@
 @media (max-width: 480px) {
   .ek-name { flex-wrap: wrap; }
   .ek-name .k-eingabe { flex: 1; width: auto; min-width: 0; }
-  /* „Gespeichert“ in eigener Zeile unter dem Feld, damit das Feld nicht schrumpft */
-  .ek-name .ek-status { order: 1; flex-basis: 100%; }
   .ek-auswahl { width: 100%; }
 }
 
@@ -305,3 +305,6 @@
   .ef-zeile > .k-featured { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; }
   .ef-aktionen .k-knopf { padding-inline: 12px; }
 }
+
+/* Code aus der E-Mail beim Konto löschen: große, gut lesbare Ziffern */
+.e-code { font-size: 20px; letter-spacing: .3em; font-variant-numeric: tabular-nums; max-width: 12ch; }

@@ -6,6 +6,7 @@ export const PFADE = Object.freeze({
   export: '/api/konto/datenexport',
   plan: '/api/konto/loeschen',
   loeschen: '/api/konto/loeschen',
+  loeschCode: '/api/konto/loeschen/code',
   archiv: '/konto/archiv.html',
   team: '/konto/team.html',
 });
@@ -49,18 +50,33 @@ export function planPunkte(plan) {
   return { punkte, blockiert: Boolean(plan?.blockiert), archiv: Boolean(plan?.archiv) };
 }
 
-/** Prüft die Eingaben im Lösch-Dialog. Liefert eine Meldung oder null. */
-export function pruefeLoeschEingaben({ passwort, endgueltig, archivExportiert, archiv }) {
-  if (!passwort) return 'Bitte gib dein Passwort ein.';
+/** Prüft Schritt 1 im Lösch-Dialog (Passwort, ggf. Archiv). Liefert eine Meldung oder null. */
+export function pruefeLoeschEingaben({ passwort, archivExportiert, archiv }) {
   if (archiv && !archivExportiert) return 'Bitte lade zuerst dein Archiv herunter und bestätige das.';
-  if (!endgueltig) return 'Bitte bestätige, dass du dein Konto löschen willst.';
+  if (!passwort) return 'Bitte gib dein Passwort ein.';
   return null;
+}
+
+/** Code aus der E-Mail: sechs Ziffern, Leerzeichen egal. Liefert { code } oder { fehler }. */
+export function pruefeLoeschCode(eingabe) {
+  const code = String(eingabe ?? '').replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) return { fehler: 'Bitte gib den sechsstelligen Code aus der E-Mail ein.' };
+  return { code };
+}
+
+/** Ein Satz unter „Konto löschen“: alle Firmen gehen mit, Archiv bleibt gesperrt, falls vorhanden. */
+export function loeschUnterText(plan) {
+  const archiv = Boolean(plan?.archiv);
+  return archiv
+    ? 'Alle deine Firmen werden mitgelöscht. Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt.'
+    : 'Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.';
 }
 
 /** Text zu einem Fehler der API. */
 export function fehlerText(err) {
   switch (err?.code) {
     case 'wrong_password': return 'Das Passwort stimmt nicht.';
+    case 'invalid_code': return 'Der Code stimmt nicht oder ist abgelaufen.';
     case 'team_active': return 'In deiner Firma arbeiten noch andere Personen. Entferne sie zuerst unter Team.';
     case 'archive_export_required': return 'Bitte lade zuerst dein Archiv herunter und bestätige das.';
     case 'rate_limited': return 'Zu viele Versuche. Bitte warte etwas und versuche es erneut.';

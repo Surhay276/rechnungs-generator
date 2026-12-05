@@ -1,4 +1,4 @@
--- 011_abo_bestand: Tarife, die vor Phase H von Hand in companies.plan gesetzt wurden, bleiben erhalten.
+-- 012_abo_bestand: Tarife, die vor Phase H von Hand in companies.plan gesetzt wurden, bleiben erhalten.
 -- Ab Phase H berechnet server/abo/plan.js companies.plan aus Abo, Testphase und users.plan_manual
 -- des Inhabers. Damit ein von Hand gesetztes Plus/Pro nicht beim ersten Neuberechnen verloren geht,
 -- wird es hier einmalig als fester Tarif des Inhabers übernommen (höchster Tarif seiner Firmen).

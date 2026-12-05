@@ -61,9 +61,12 @@
   border: 0; border-radius: var(--radius-md); background: none; color: var(--text-2); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer;
   transition: background-color var(--k-nav-dauer-kurz) var(--k-nav-kurve), color var(--k-nav-dauer-kurz) var(--k-nav-kurve);
 }
-.k-nav-abmelden .k-ikon { color: var(--text-3); }
-.k-nav-abmelden:hover { background: var(--surface-2); color: var(--text); }
-.k-nav-abmelden:focus-visible { outline: none; box-shadow: var(--ring); }
+.k-nav-abmelden .k-ikon { color: var(--text-3); transition: color var(--k-nav-dauer-kurz) var(--k-nav-kurve), translate var(--k-nav-dauer-kurz) var(--k-nav-kurve); }
+/* Abmelden ist eine „gefährliche“ Aktion: beim Zeigen und mit Tastaturfokus im Fehlerton (Design-System) */
+.k-nav-abmelden:hover, .k-nav-abmelden:focus-visible { background: var(--error-soft); color: var(--error-text); }
+.k-nav-abmelden:hover .k-ikon, .k-nav-abmelden:focus-visible .k-ikon { color: var(--error-text); }
+@media (prefers-reduced-motion: no-preference) { .k-nav-abmelden:hover .k-ikon { translate: 2px 0; } }
+.k-nav-abmelden:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--error) 24%, transparent); }
 .k-nav-abmelden[aria-busy="true"] { cursor: progress; opacity: .7; }
 
 /* Hell/Dunkel gehört zu den Einstellungen (konto/einstellungen.html), nicht in Kopf oder Navigation */
@@ -272,12 +275,9 @@
 .k-tarif-karte .k-tarif-upgrade { padding-top: 6px; border-top: 1px solid var(--border); margin-top: -2px; }
 .k-tarif-link { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: none; border-radius: var(--radius-sm); }
 .k-tarif-link:hover { text-decoration: underline; }
-.k-tarif-link:focus-visible, .k-tarif-zu:focus-visible { outline: none; box-shadow: var(--ring); }
+.k-tarif-link:focus-visible { outline: none; box-shadow: var(--ring); }
 .k-tarif-link--dezent { color: var(--text-3); font-weight: 500; }
 .k-tarif-pfeil { width: 14px; height: 14px; }
-.k-tarif-zu { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-3); cursor: pointer; }
-.k-tarif-zu:hover { background: var(--surface-2); color: var(--text-2); }
-.k-tarif-zu .k-ikon { width: 16px; height: 16px; }
 
 /* Blatt „Mehr“ (Handy): dieselbe Aussage knapp über dem Abmelden */
 .k-nav-blatt-tarif { margin: 4px 12px 0; padding: 12px 0 4px; border-top: 1px solid var(--border); }
@@ -286,8 +286,7 @@
 .k-tarif-zeile .k-tarif-upgrade { margin: 4px 0 0; }
 @media (pointer: coarse) {
   .k-tarif-link { min-height: 44px; }
-  .k-tarif-zu { width: 44px; height: 44px; }
-}
+  }
 
 /* Gesperrte Funktion (Kasten .r-plan, geschmückt von upgrade-ui.js): ruhige Erklärung mit einem Knopf statt Fehler */
 .r-plan.k-sperre { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-2); font-size: 14px; }

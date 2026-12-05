@@ -16,8 +16,8 @@ export const ROUTEN = Object.freeze({
   seite: '/konto/kunden.html',
   // Editor mit neuer Rechnung für diesen Kunden (wertet die Cloud-Brücke aus)
   rechnungSchreiben: (id) => `/?kunde=${e(id)}`,
-  // Übersicht mit geöffnetem Umzug (CSV-Import)
-  importieren: '/konto/einstellungen.html#umzug-karte',
+  // Eigene Seite für den CSV-Import (kunden-import.html)
+  importieren: '/konto/kunden-import.html',
 });
 
 export const PREISE_URL = '/konto/abo.html';

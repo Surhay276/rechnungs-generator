@@ -7,6 +7,7 @@
 // Mit Datenbank räumt das Plugin regelmäßig auf (siehe aufraeumen.js); abschalten mit
 // aufraeumen: false, einstellen mit aufraeumen: { ersterLaufMs, intervallMs, aelterAlsTage }.
 import { anfragefehler } from '../lib/fehler.js';
+import { pruefeZustimmung, ZUSTIMMUNG_FELDER } from './zustimmung.js';
 import { ulid, neuerToken, sha256 } from '../lib/ids.js';
 import { requireAnmeldung } from './guard.js';
 import { hashPasswort, pruefePasswort, passwortLaengeOk, passwortZuBekannt, PASSWORT_MAX } from './passwort.js';
@@ -24,8 +25,7 @@ import { testphaseStarten } from '../abo/plan.js';
 export const BESTAETIGUNG_DAUER_MS = 48 * 60 * 60 * 1000;
 export const RESET_DAUER_MS = 60 * 60 * 1000;
 export const EMAIL_MAX = 254;
-// Version der AGB/Datenschutzhinweise, denen bei der Registrierung zugestimmt wird (im audit_log)
-export const ZUSTIMMUNG_VERSION = '2026-12';
+export { ZUSTIMMUNG_VERSION } from './zustimmung.js';
 export const WEITER_MAX = 300;
 const LOCALES = ['de', 'en', 'tr'];
 const SCHREIBEND = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -84,7 +84,7 @@ const SCHEMAS = {
     email: S_EMAIL, passwort: S_PASSWORT,
     firma: { type: 'string', maxLength: 200 }, locale: { type: 'string', maxLength: 10 },
     // ohne type: Ajv wandelt sonst "true" (Text) still in true um; geprüft wird im Handler auf === true
-    zustimmung: {}, weiter: { type: 'string', maxLength: WEITER_MAX },
+    ...ZUSTIMMUNG_FELDER, weiter: { type: 'string', maxLength: WEITER_MAX },
   }, ['email', 'passwort']),
   bestaetigen: schema({ token: S_TOKEN }, ['token']),
   anmelden: schema({ email: S_EMAIL, passwort: S_PASSWORT }, ['email', 'passwort']),
@@ -97,8 +97,6 @@ function pruefeValidierung(request) {
   if (request.validationError) throw anfragefehler(400, 'invalid_request', 'Die Anfrage ist ungültig.');
 }
 
-const ZUSTIMMUNG_FEHLER = () => anfragefehler(400, 'consent_required',
-  'Bitte akzeptiere die AGB.');
 const VERGEBEN_FEHLER = () => anfragefehler(409, 'email_taken', 'Mit dieser E-Mail gibt es schon ein Konto.');
 // Konto existiert, ist aber noch nicht bestätigt: Der Bestätigungslink wurde neu verschickt.
 const AUSSTEHEND_FEHLER = () => anfragefehler(409, 'email_pending',
@@ -283,14 +281,12 @@ export async function kontoPlugin(app, opts = {}) {
     if (!email) throw anfragefehler(400, 'invalid_email', 'Bitte gib eine gültige E-Mail-Adresse ein.');
     if (!passwortLaengeOk(request.body.passwort)) throw SCHWACH_FEHLER();
     if (passwortZuBekannt(request.body.passwort)) throw BEKANNT_FEHLER();
-    if (request.body.zustimmung !== true) throw ZUSTIMMUNG_FEHLER();
+    const zustimmung = pruefeZustimmung(request.body);
     // Erst nach der Prüfung zählen, damit kaputte Anfragen die gemeinsame Grenze nicht aufbrauchen
     drossle('registrierenGesamt', 'gesamt');
     const locale = LOCALES.includes(request.body.locale) ? request.body.locale : 'de';
     const firma = (request.body.firma ?? '').trim() || email.split('@')[0];
     const weiter = sichererWeiterPfad(request.body.weiter);
-    // Annahme der AGB (Vertrag). Der Datenschutz ist nur Information (Art. 13 DSGVO), keine Einwilligung.
-    const agbAkzeptiert = { zeitpunkt: new Date().toISOString(), version: ZUSTIMMUNG_VERSION };
     const hash = await hashPasswort(request.body.passwort);
 
     const ergebnis = await inTransaktion(async (conn) => {
@@ -322,7 +318,7 @@ export async function kontoPlugin(app, opts = {}) {
       // 30 Tage Plus zum Testen (nur mit TARIFE_DURCHSETZEN=1), setzt companies.plan (server/abo/plan.js)
       await testphaseStarten(conn, userId, new Date());
       const token = await neuerEmailToken(conn, userId, 'verify', BESTAETIGUNG_DAUER_MS);
-      await protokoll(conn, { action: 'konto.registriert', userId, companyId, details: { locale, agb_akzeptiert: agbAkzeptiert } });
+      await protokoll(conn, { action: 'konto.registriert', userId, companyId, details: { locale, ...zustimmung } });
       return { token };
     });
 

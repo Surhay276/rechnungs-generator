@@ -126,7 +126,7 @@ Ziel: Rechnungen gibt es nur noch mit Konto. Heute laufen Konten nur auf test.sa
 
 ### Tarife
 
-Seit Phase H gehört das Abo der Person (Inhaber) und gilt für alle ihre Firmen. `companies.plan` ist nur noch der wirksame Tarif, den `server/abo/plan.js` aus Abo (Stripe), Testphase (`users.trial_ends_at`, 30 Tage Plus) und festem Tarif (`users.plan_manual`) berechnet. **Nicht mehr `companies.plan` von Hand setzen**, das überschreibt die nächste Neuberechnung. Für Kulanz oder das eigene Konto: `UPDATE users SET plan_manual = 'pro' WHERE email = …`; der Job `testphase` (alle 15 Minuten) oder der nächste Webhook zieht `companies.plan` nach. Migration `011_abo_bestand.sql` hat vorher von Hand gesetzte Tarife einmalig in `plan_manual` übernommen.
+Seit Phase H gehört das Abo der Person (Inhaber) und gilt für alle ihre Firmen. `companies.plan` ist nur noch der wirksame Tarif, den `server/abo/plan.js` aus Abo (Stripe), Testphase (`users.trial_ends_at`, 30 Tage Plus) und festem Tarif (`users.plan_manual`) berechnet. **Nicht mehr `companies.plan` von Hand setzen**, das überschreibt die nächste Neuberechnung. Für Kulanz oder das eigene Konto: `UPDATE users SET plan_manual = 'pro' WHERE email = …`; der Job `testphase` (alle 15 Minuten) oder der nächste Webhook zieht `companies.plan` nach. Migration `012_abo_bestand.sql` hat vorher von Hand gesetzte Tarife einmalig in `plan_manual` übernommen.
 Die Grenzen je Tarif (`server/daten/grenze.js`) gelten immer. Plus- und Pro-Funktionen sind für alle offen und es startet keine Testphase, solange `TARIFE_DURCHSETZEN` nicht `1` ist. Kaufen geht, sobald `STRIPE_SECRET_KEY` gesetzt ist.
 
 ## Bezahlung mit Stripe

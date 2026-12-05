@@ -507,10 +507,13 @@ export function baueNavigation() {
   }
 
   ich().then((daten) => { if (daten?.user?.email) zeigeEmail(daten.user.email); }).catch(() => { /* Seite kümmert sich */ });
-  // Tarif-Karte mit Backup-Stand auf jeder Seite, auch auf der Übersicht (überall gleich, Surhay 05.12.)
-  // Aus dem Zwischenspeicher sofort, frische Zahlen zeichnen die Karte neu
-  ladeMitCache('/api/nutzung', { beiFrisch: (n) => { if (n) zeigeBackupMini(n); } })
-    .then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
+  // Tarif-Karte mit Backup-Stand auf jeder Seite, auch auf der Übersicht (überall gleich, Surhay 05.12.).
+  // Die Übersicht hat dieselben Zahlen schon aus /api/dashboard und ruft zeigeBackupMini selbst auf (eine Anfrage weniger).
+  if (aktiv !== 'uebersicht') {
+    // Aus dem Zwischenspeicher sofort, frische Zahlen zeichnen die Karte neu
+    ladeMitCache('/api/nutzung', { beiFrisch: (n) => { if (n) zeigeBackupMini(n); } })
+      .then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
+  }
   // Erst nach der Rolle (firmenwahl.js): die Steuerberatung sieht keinen Hinweis
   if (document.documentElement.dataset.rolle) starteTestBanner();
   else document.addEventListener('konto:firma', () => starteTestBanner(), { once: true });
@@ -653,7 +656,7 @@ let letzterStand = null;
 /**
  * Kleine Tarif-Karte in der Navigation: Cloud-Backup mit Tarif-Chip, „2 von 3 Sicherungen im Dezember“ und
  * Balken, für Free darunter ein ruhiger Link „Upgrade“ (Plus: dezent „Pro ansehen“, Pro: nichts; Regeln in
- * upgrade-logik.js). Alle Seiten holen dafür /api/nutzung.
+ * upgrade-logik.js). Die Seiten holen dafür /api/nutzung, die Übersicht gibt die Zahlen aus /api/dashboard weiter.
  * @param {{ erstellt: number, grenze: number, plan?: string, monat?: string }} stand
  */
 export function zeigeBackupMini(stand = {}) {

@@ -8,13 +8,14 @@ import { REPO_ROOT } from '../config.js';
 import { CSP } from '../app.js';
 import * as L from '../../konto/js/einstellungen-logik.js';
 import * as F from '../../konto/js/einstellungen-firma-logik.js';
+import * as S from '../../konto/js/einstellungen-sammeln-logik.js';
 import { aufbewahrenBis, geschlosseneEmail, AUFBEWAHRUNG_JAHRE } from '../datenschutz/daten.js';
 import { exportDateiname } from '../datenschutz/index.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
 const WEB = join(REPO_ROOT, 'web');
 const H = readFileSync(join(KONTO, 'einstellungen.html'), 'utf8');
-const SKRIPTE = ['einstellungen.js', 'einstellungen-logik.js', 'einstellungen-firma.js', 'einstellungen-firma-logik.js', 'firma-speichern.js', 'einstellungen-erinnerungen.js', 'erinnerungen-logik.js'];
+const SKRIPTE = ['einstellungen.js', 'einstellungen-logik.js', 'einstellungen-sammeln.js', 'einstellungen-sammeln-logik.js', 'einstellungen-firma.js', 'einstellungen-firma-logik.js', 'firma-speichern.js', 'einstellungen-erinnerungen.js', 'erinnerungen-logik.js'];
 const js = (name) => readFileSync(join(KONTO, 'js', name), 'utf8');
 
 function sichtbareTexte(h) {
@@ -71,22 +72,40 @@ test('einstellungen.html: Elemente, die das Skript braucht', () => {
   assert.doesNotMatch(H, /type="checkbox"[^>]*\bchecked\b/);
 });
 
-test('Leiste Verwerfen/Speichern: hinter dem Formular, Knöpfe mit form, am Handy fest über der Tab-Leiste', () => {
+test('Eine Leiste für die ganze Seite: außerhalb der Formulare, am Handy fest über der Tab-Leiste', () => {
   const css = readFileSync(join(KONTO, 'css', 'einstellungen.css'), 'utf8');
-  for (const name of ['firma', 'rechnung', 'erinnerungen']) {
-    // Direkt nach </form>: sonst hielte die Container-Abfrage der Karte die feste Leiste in der Karte
-    const m = H.match(new RegExp(`<form[^>]*id="form-${name}"[\\s\\S]*?</form>\\s*<div class="e-fuss"[^>]*>([\\s\\S]*?)</div>`));
-    assert.ok(m, `${name}: .e-fuss folgt direkt auf das Formular`);
-    assert.match(m[1], new RegExp(`id="status-${name}" aria-live="polite"`));
-    assert.match(m[1], /class="e-fuss-hinweis">Änderungen nicht gespeichert</);
-    assert.match(m[1], new RegExp(`type="button"[^>]*form="form-${name}" data-verwerfen hidden>Verwerfen<`));
-    assert.match(m[1], new RegExp(`type="submit"[^>]*form="form-${name}" data-speichern disabled>Speichern<`));
+  // Genau eine Leiste, keine Speichern-Knöpfe mehr in den Reitern
+  assert.equal(H.match(/class="e-fuss"/g)?.length, 1);
+  assert.equal(H.match(/data-speichern/g)?.length, 1);
+  assert.doesNotMatch(H, /form="form-/);
+  assert.doesNotMatch(H, /id="konto-name-speichern"|id="(name|sprache)-status"|id="status-(firma|rechnung|erinnerungen)"/);
+  const m = H.match(/<div class="e-fuss" id="e-fuss" role="group" aria-label="Änderungen speichern">([\s\S]*?)<\/div>\s*<\/div>\s*<section class="k-karte k-karte--erfolg"/);
+  assert.ok(m, '.e-fuss ist das letzte Kind von #bereiche');
+  assert.match(m[1], /id="status-einstellungen" aria-live="polite"/);
+  assert.match(m[1], /class="e-fuss-hinweis">Änderungen nicht gespeichert</);
+  assert.match(m[1], /type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</);
+  assert.match(m[1], /type="button" class="k-knopf" data-speichern disabled>Speichern</);
+  // Kein Formular umschließt die Leiste
+  const vorher = H.slice(0, H.indexOf('id="e-fuss"'));
+  assert.equal((vorher.match(/<form\b/g) ?? []).length, (vorher.match(/<\/form>/g) ?? []).length);
+  // Dialog beim Verlassen: Abbrechen, Verwerfen, Speichern
+  const dlg = H.slice(H.indexOf('id="dlg-ungespeichert"'), H.indexOf('</dialog>', H.indexOf('id="dlg-ungespeichert"')));
+  assert.match(dlg, /<h2 id="dlg-ungespeichert-titel">Änderungen speichern\?<\/h2>/);
+  assert.deepEqual([...dlg.matchAll(/data-verlassen="([a-z]+)"/g)].map((x) => x[1]), ['abbrechen', 'verwerfen', 'speichern']);
+  assert.equal(H.match(/id="dlg-ungespeichert"/g).length, 1);
+
+  for (const datei of ['einstellungen.js', 'einstellungen-firma.js', 'einstellungen-erinnerungen.js']) {
+    assert.match(js(datei), /from '\.\/einstellungen-sammeln\.js'/, datei);
+    assert.match(js(datei), /registriere\(\{/, datei);
+    assert.doesNotMatch(js(datei), /fussVon|data-speichern|beforeunload/, datei);
   }
-  for (const datei of ['einstellungen-firma.js', 'einstellungen-erinnerungen.js']) {
-    assert.doesNotMatch(js(datei), /form\.querySelector\('\[data-(speichern|verwerfen)\]'\)/, datei);
-    assert.match(js(datei), /function fussVon\(form\) \{ return form\.nextElementSibling; \}/, datei);
-  }
-  const handy = css.slice(css.indexOf('@media (max-width: 899.98px) {\n  .e-bereich:has(> .e-fuss)'));
+  const sammeln = js('einstellungen-sammeln.js');
+  assert.match(sammeln, /addEventListener\('beforeunload'/);
+  assert.match(sammeln, /document\.addEventListener\('click', \(e\) => \{\n  if \(e\.defaultPrevented \|\| !hatAenderungen\(\)\) return;/);
+  // Firma und Rechnung in einem PUT
+  assert.equal(js('einstellungen-firma.js').match(/speichereEinstellungen\(\{/g).length, 1);
+
+  const handy = css.slice(css.indexOf('@media (max-width: 899.98px) {\n  .e-bereiche:has(> .e-fuss)'));
   assert.ok(handy.length < css.length, 'Media Query für Handy fehlt');
   assert.match(handy, /position: fixed; z-index: 40; left: 0; right: 0;/);
   assert.match(handy, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/); // zwei gleich breite Knöpfe
@@ -94,7 +113,31 @@ test('Leiste Verwerfen/Speichern: hinter dem Formular, Knöpfe mit form, am Hand
   assert.match(handy, /padding-bottom: calc\(76px \+ env\(safe-area-inset-bottom\)\)/); // Platz am Seitenende
   assert.match(handy, /transform: translateY/); // Einblenden ohne Layout-Sprung
   assert.match(css, /prefers-reduced-motion: reduce\) \{\n  \.e-fuss[^}]*transition: none/);
-  assert.match(css, /\.einblenden-folge > \.e-bereich:has\(> \.e-fuss\) \{ animation-fill-mode: backwards; \}/);
+  assert.match(css, /\.einblenden-folge > \.e-fuss \{ animation: none; \}/);
+  // Desktop: im Fluss und sticky, nur ein- und ausgeblendet (kein Sprung)
+  assert.match(css, /\.e-fuss \{\n  --karte-innen: 24px;\n  position: sticky; bottom: 16px;/);
+});
+
+test('Logik: geänderte Reiter in Reihenfolge, Nachfrage nur beim Verlassen der Seite', () => {
+  const teil = (b) => ({ geaendert: () => b });
+  assert.deepEqual(S.geaenderteBereiche([teil(['konto']), teil(['rechnung', 'firma']), teil([])], F.BEREICHE), ['firma', 'rechnung', 'konto']);
+  assert.deepEqual(S.geaenderteBereiche([teil(['firma']), teil(['firma'])], F.BEREICHE), ['firma']);
+  const hier = 'https://app.saldwell.com/konto/einstellungen.html#firma';
+  const v = (href, mehr = {}) => S.verlaesstSeite({ href, aktuell: hier, ...mehr });
+  assert.equal(v('/konto/rechnungen.html'), true);
+  assert.equal(v('/konto/email-aendern.html'), true);
+  assert.equal(v('https://saldwell.com/impressum.html'), true);
+  assert.equal(v('#firmen'), false); // nur Anker
+  assert.equal(v('/konto/einstellungen.html#konto'), false);
+  assert.equal(v('/konto/einstellungen.html?x=1'), true);
+  assert.equal(v('/konto/archiv.html', { target: '_blank' }), false);
+  assert.equal(v('/api/konto/datenexport', { download: true }), false);
+  assert.equal(v('/konto/', { strg: true }), false);
+  assert.equal(v('/konto/', { meta: true }), false);
+  assert.equal(v('/konto/', { button: 1 }), false);
+  assert.equal(v('mailto:kontakt@saldwell.com'), false);
+  assert.equal(v(''), false);
+  for (const t of Object.values(S.TEXTE)) assert.doesNotMatch(t, /[–—]/);
 });
 
 test('Skripte: kein innerHTML, keine HTML-Strings, keine Gedankenstriche', () => {
@@ -127,10 +170,14 @@ test('Logik: Plan in Sätzen je Firma', () => {
 });
 
 test('Logik: Eingaben im Lösch-Dialog', () => {
-  assert.match(L.pruefeLoeschEingaben({ passwort: '', endgueltig: true }), /Passwort/);
-  assert.match(L.pruefeLoeschEingaben({ passwort: 'x', endgueltig: true, archiv: true, archivExportiert: false }), /Archiv/);
-  assert.match(L.pruefeLoeschEingaben({ passwort: 'x', endgueltig: false }), /bestätige/);
-  assert.equal(L.pruefeLoeschEingaben({ passwort: 'x', endgueltig: true, archiv: true, archivExportiert: true }), null);
+  assert.match(L.pruefeLoeschEingaben({ passwort: '' }), /Passwort/);
+  assert.match(L.pruefeLoeschEingaben({ passwort: 'x', archiv: true, archivExportiert: false }), /Archiv/);
+  assert.equal(L.pruefeLoeschEingaben({ passwort: 'x', archiv: true, archivExportiert: true }), null);
+  assert.equal(L.pruefeLoeschEingaben({ passwort: 'x' }), null);
+  assert.deepEqual(L.pruefeLoeschCode(' 123 456 '), { code: '123456' });
+  assert.match(L.pruefeLoeschCode('12345').fehler, /sechsstelligen/);
+  assert.match(L.loeschUnterText({ archiv: false }), /mitgelöscht/);
+  assert.match(L.loeschUnterText({ archiv: true }), /Archiv/);
 });
 
 test('Logik: Fehler- und Erfolgstexte', () => {
@@ -223,10 +270,10 @@ const seite = (name) => readFileSync(join(KONTO, name), 'utf8');
 test('Reiter Konto: Persönliche Daten mit Name, E-Mail, Passwort, Sprache und Darstellung', () => {
   const konto = H.slice(H.indexOf('id="bereich-konto"'), H.indexOf('id="umzug-karte"'));
   assert.match(konto, /aria-labelledby="persoenlich-titel"/);
-  assert.match(konto, /<form class="e-zeile ek-zeile" id="form-name" novalidate>/);
+  assert.match(konto, /<form class="e-zeile ek-zeile" id="form-name" novalidate>/); // Enter speichert die ganze Seite
   assert.match(konto, /<label class="e-name" for="konto-name">Name<\/label>/);
   assert.match(konto, /id="konto-name" type="text" autocomplete="name" maxlength="120"[^>]*aria-describedby="konto-name-fehler"/);
-  assert.match(konto, /type="submit"[^>]*id="konto-name-speichern" disabled>Speichern</);
+  assert.doesNotMatch(konto, /Speichern</, 'Name und Sprache speichert die Leiste der Seite');
   assert.match(konto, /href="\/konto\/email-aendern\.html" aria-label="E-Mail ändern">Ändern</);
   assert.match(konto, /href="\/konto\/passwort-aendern\.html" aria-label="Passwort ändern">Ändern</);
   assert.match(konto, /id="email-ausstehend" hidden/);
@@ -246,13 +293,15 @@ test('einstellungen.js: Konto über ich(), Profil per PUT, Abbrechen per DELETE,
   const q = js('einstellungen.js');
   assert.match(q, /import \{ ich \} from '\.\/navigation\.js';/);
   assert.doesNotMatch(q, /api\('GET', PFADE\.ich\)/, '/api/konto/ich nur über ich()');
-  assert.match(q, /api\('PUT', KONTO_PFADE\.profil, \{ name: nameAusEingabe\(feld\.value\) \}\)/);
-  assert.match(q, /api\('PUT', KONTO_PFADE\.profil, \{ locale \}\)/);
+  // Name und Sprache zusammen in einem PUT, nur was sich geändert hat
+  assert.match(q, /if \(nameAnders\(\)\) koerper\.name = nameAusEingabe\(\$\('konto-name'\)\.value\);/);
+  assert.match(q, /if \(spracheAnders\(\)\) koerper\.locale = locale;/);
+  assert.match(q, /api\('PUT', KONTO_PFADE\.profil, koerper\)/);
   assert.match(q, /api\('DELETE', KONTO_PFADE\.email\)/);
   assert.match(q, /import\('\.\/sprache\.js'\)/);
   assert.match(q, /typeof m\.setzeSprache === 'function'/);
   assert.match(q, /\.catch\(\(\) => \{/, 'fehlende sprache.js bricht nichts');
-  assert.match(q, /setzeSprachwahl\(vorher\);/, 'bei Fehler alte Sprache zurück');
+  assert.match(q, /verwerfe\(\) \{ zeigeKonto\(zustand\.user, \{ eingaben: true \}\); \}/, 'Verwerfen setzt Name und Sprache zurück');
 });
 
 test('Neue Seiten: Gerüst, CSP, Fuß, keine Inline-Skripte, Texte ohne Gedankenstriche', () => {

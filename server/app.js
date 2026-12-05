@@ -190,7 +190,7 @@ export async function buildApp(opts = {}) {
       await app.register(datevPlugin, { pool });
       await app.register(mahnungPlugin, { pool, mailer });
       // Datenschutz (DSGVO): Datenexport und Konto löschen unter /api/konto/
-      await app.register(datenschutzPlugin, { pool, production });
+      await app.register(datenschutzPlugin, { pool, production, mailer });
       // Dashboard: nur lesend, für alle Tarife
       await app.register(dashboardPlugin, { pool });
       // Abo und Zahlung (Phase H): Stripe Checkout, Kundenportal, Webhook, Kündigungs- und Widerrufsknopf

@@ -7,8 +7,8 @@
 // - Höchstens ein Hinweis pro Bildschirm: ist eine gesperrte Funktion sichtbar (Kasten .r-plan) oder hat die
 //   Seite selbst einen Tarif-Hinweis (Cloud-Backup), schweigt die Karte.
 // - Nie beim Arbeiten (Editor, Senden), nie als Pop-up, kein Countdown, keine erfundene Knappheit.
-// - Wegklicken gilt 14 Tage (localStorage, Schlüssel PAUSE_SCHLUESSEL). Ganz abschalten und wieder
-//   einschalten geht auf der Übersicht unter „Anpassen“ (Schalter „Tarif-Hinweis“, ansicht-logik.js).
+// - Kein Wegklicken (Surhay 05.12.): die Karte ist ruhig und bleibt, ein alter Pausen-Merker (PAUSE_SCHLUESSEL)
+//   zählt nicht mehr.
 import { TARIFE, NAECHSTER, ABO_URL, aboUrl } from './tarife.js';
 
 export const PREISE_URL = ABO_URL;
@@ -81,14 +81,12 @@ export function ruhigeSeite(pfad = '') {
 
 /**
  * Darf die Karte ihren Upgrade-Link zeigen? Höchstens ein Hinweis pro Bildschirm.
- * @param {{ karte: ReturnType<typeof tarifKarte>|null, pfad?: string, pause?: unknown, sperreSichtbar?: boolean, abgeschaltet?: boolean, jetzt?: number }} p
+ * @param {{ karte: ReturnType<typeof tarifKarte>|null, pfad?: string, sperreSichtbar?: boolean }} p
  */
-export function upgradeZeigen({ karte, pfad = '', pause = null, sperreSichtbar = false, abgeschaltet = false, jetzt = Date.now() }) {
+export function upgradeZeigen({ karte, pfad = '', sperreSichtbar = false }) {
   if (!karte?.upgrade) return false;
-  if (abgeschaltet) return false;
   if (ruhigeSeite(pfad)) return false;
-  if (sperreSichtbar) return false;
-  return !pausiert(pause, jetzt);
+  return !sperreSichtbar;
 }
 
 /**

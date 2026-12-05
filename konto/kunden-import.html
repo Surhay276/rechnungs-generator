@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Kunden importieren · Saldwell</title>
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
+  <script type="module" src="/konto/js/sprache.js"></script>
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <link rel="stylesheet" href="/konto/css/uebersicht.css">
+  <link rel="stylesheet" href="/konto/css/datev.css">
+  <link rel="stylesheet" href="/konto/css/logo-feld.css">
+  <link rel="stylesheet" href="/konto/css/kunden-import.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
+  <script type="module" src="/konto/js/firmenwahl.js"></script>
+  <script type="module" src="/konto/js/kunden-import.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
+</head>
+<body class="k-seite k-seite--nav">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="r-email" id="email"></span>
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
+        <span class="k-ikon-platz k-thema-mond" data-ikon="moon"></span>
+        <span class="k-ikon-platz k-thema-sonne" data-ikon="sun"></span>
+      </button>
+    </div>
+  </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
+
+  <!-- Kunden importieren als eigene Seite (früher in Einstellungen, „Daten mitbringen“). Aufbau wie DATEV-Daten:
+       Kopf mit Zurück zu den Kunden, eine Spalte, Upload-Zone wie das Logo-Feld (Untitled UI „File upload“) -->
+  <main class="k-haupt dv-haupt ki-haupt" id="inhalt">
+    <div class="dv-form">
+      <div class="dv-kopf">
+        <a class="dv-zurueck" id="zurueck" href="/konto/kunden.html" aria-label="Zurück zu den Kunden" title="Zurück zu den Kunden"><span class="k-ikon-platz" data-ikon="arrow-left"></span></a>
+        <div class="dv-kopf-text">
+          <h1 class="k-titel">Kunden importieren</h1>
+          <p class="k-unter">Aus sevdesk, Lexware oder einer eigenen Tabelle.</p>
+        </div>
+      </div>
+
+      <div class="k-karte dv-karte ki-karte">
+        <div class="lf ki-feld" id="ki-feld" data-schreibt>
+          <label class="lf-zone ki-zone" for="csv-datei">
+            <input type="file" id="csv-datei" accept=".csv,text/csv,text/plain" class="k-nur-sr">
+            <span class="lf-leer">
+              <span class="lf-kreis" aria-hidden="true"><span class="k-ikon-platz" data-ikon="upload"></span></span>
+              <span class="lf-text"><span class="lf-tippen">CSV-Datei wählen</span><span class="lf-nur-maus"> oder hierher ziehen</span></span>
+              <span class="lf-formate">CSV, bis 5 MB</span>
+            </span>
+          </label>
+        </div>
+        <p class="k-klein ki-lesen" id="ki-lesen" hidden>Nur lesen</p>
+        <div class="u-ergebnis ki-ergebnis" id="csv-ergebnis" aria-live="polite"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
+    <a href="/konto/kuendigen.html">Verträge hier kündigen</a>
+    <a href="/konto/widerrufen.html">Vertrag widerrufen</a>
+    <span class="k-fuss-slogan" lang="en">Make it easy, not hard.</span>
+  </footer>
+
+  <div class="r-meldung" id="meldung" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
