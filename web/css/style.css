@@ -1010,13 +1010,14 @@ html { scroll-padding-top: calc(var(--header-h, 65px) + 12px); scroll-padding-bo
 .wk-marke .brand-mark { width: 28px; height: 28px; }
 a.wk-marke { min-height: 44px; }
 a.wk-marke:focus-visible { outline: none; box-shadow: var(--wk-ring); }
-/* Inhalt der Willkommensseite kommt ruhig nacheinander herein (kein harter Schnitt nach dem Seitenwechsel) */
+/* Inhalt kommt ruhig herein: die Willkommensseite Zeile für Zeile, jeder weitere Schritt als Ganzes (gleiche Bewegung) */
 @media (prefers-reduced-motion: no-preference) {
   .wk-seite[open] [data-wk-schritt="start"]:not([hidden]) > * { animation: wk-herein .42s cubic-bezier(.2, 0, 0, 1) both; }
   .wk-seite[open] [data-wk-schritt="start"] > :nth-child(2) { animation-delay: .04s; }
   .wk-seite[open] [data-wk-schritt="start"] > :nth-child(3) { animation-delay: .08s; }
   .wk-seite[open] [data-wk-schritt="start"] > :nth-child(4) { animation-delay: .12s; }
   .wk-seite[open] [data-wk-schritt="start"] > :nth-child(n+5) { animation-delay: .16s; }
+  .wk-seite[open] .wk-schritt:not([data-wk-schritt="start"]):not([hidden]) { animation: wk-herein .32s cubic-bezier(.2, 0, 0, 1) both; }
   .wk-kopf { animation: ga-einblenden-ruhig .3s ease both; }
 }
 @keyframes wk-herein { from { opacity: 0; translate: 0 10px; } }
@@ -1024,17 +1025,68 @@ a.wk-marke:focus-visible { outline: none; box-shadow: var(--wk-ring); }
 dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
 .wk .modal-body { gap: 14px; }
 .wk .wk-lead { font-size: 15px; color: var(--text-2); }
-/* Willkommen als ganze Seite statt Fenster: füllt den Bildschirm, Inhalt mittig und schmal */
+/* Willkommen als ganze Seite statt Fenster: füllt den Bildschirm, Inhalt schmal.
+   Jeder Schritt füllt die Höhe; Titel stehen immer an derselben Stelle (gleich hoher Bereich .wk-oben darüber),
+   die Knöpfe am unteren Rand (.wk-aktionen klebt am Ende des Inhalts, nicht fest: mit Bildschirmtastatur erreichbar). */
 dialog.wk-seite {
   width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
-  border-radius: 0; box-shadow: none; background: var(--bg);
+  border-radius: 0; box-shadow: none; background: var(--bg); overflow-x: hidden;
 }
-dialog.wk-seite[open] { display: flex; animation: none; }
+dialog.wk-seite[open] { display: flex; flex-direction: column; animation: none; }
 dialog.wk-seite::backdrop { background: var(--bg); backdrop-filter: none; }
-.wk-seite .modal-body { width: 100%; max-width: 400px; margin: auto; padding: 40px 20px max(40px, env(safe-area-inset-bottom)); gap: 16px; }
-.wk-seite .modal-body h2 { font-size: 26px; letter-spacing: -.02em; }
-.wk-seite .modal-icon { width: 56px; height: 56px; }
-.wk-wahl { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+dialog.wk-seite .wk-schritt {
+  flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px;
+  width: 100%; max-width: 440px; margin: 0 auto; padding: 72px 20px 0;
+}
+.wk-seite .modal-body h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.wk-seite .modal-body h2 + .wk-lead { margin-top: -8px; }
+.wk-seite .modal-icon { width: 56px; height: 56px; margin: 0 0 0 8px; }
+.wk-oben { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; min-height: 96px; padding-bottom: 8px; }
+/* Zurück-Pfeil links oben, Trefferfläche 44 × 44 px, Pfeil bündig mit dem Inhalt */
+.wk-zurueck {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; padding: 0;
+  border: 0; border-radius: 10px; background: none; color: var(--text-2); cursor: pointer;
+}
+.wk-zurueck .icon { width: 20px; height: 20px; }
+.wk-zurueck:hover { background: var(--surface-2); color: var(--text); }
+.wk-zurueck:focus-visible { outline: none; box-shadow: var(--wk-ring); }
+/* Schrittanzeige (Untitled UI „Text with line“): je Schritt ein dünner Balken, aktiv und erledigt in Akzentfarbe */
+.wk-fortschritt { display: flex; flex-direction: column; gap: 8px; }
+.wk-segmente { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wk-segment { height: 4px; border-radius: 2px; background: var(--border); }
+.wk-segment[data-stand="aktiv"], .wk-segment[data-stand="erledigt"] { background: var(--primary); }
+.wk-schrittzahl { font-size: 13px; font-weight: 500; color: var(--text-3); }
+/* Der Weg auf der Willkommensseite: drei Zeilen mit kleinen Nummernkreisen, verbunden durch eine feine Linie */
+.wk-weg { display: flex; flex-direction: column; margin: 4px 0 0; padding: 0; list-style: none; }
+.wk-weg li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 15px; font-weight: 500; color: var(--text); }
+.wk-weg li:not(:last-child)::before { content: ""; position: absolute; left: 11.5px; top: calc(50% + 15px); height: 10px; width: 1px; background: var(--border-strong); }
+.wk-weg-nr {
+  flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--border-strong); font-size: 12px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums;
+}
+.wk-seite .wk-lokal { font-size: 13px; color: var(--text-3); }
+/* Knöpfe unten: klebt am unteren Rand, solange der Inhalt länger ist; weicher Übergang statt harter Kante */
+.wk-aktionen {
+  position: sticky; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 4px;
+  margin-top: auto; padding: 16px 0 max(20px, env(safe-area-inset-bottom)); background: var(--bg);
+}
+.wk-aktionen::before { content: ""; position: absolute; inset: auto 0 100%; height: 16px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+.wk-aktionen > .btn { width: 100%; min-height: 48px; justify-content: center; }
+/* Willkommen: Zustimmung und Wahl stehen unten, kleben aber nicht (sonst decken sie auf kleinen Bildschirmen den Weg zu).
+   Bei sehr wenig Höhe (Bildschirmtastatur unter Android) klebt auch sonst nichts. */
+[data-wk-schritt="start"] .wk-aktionen { position: static; gap: 12px; }
+[data-wk-schritt="start"] .wk-aktionen::before { content: none; }
+@media (max-height: 480px) {
+  .wk-aktionen { position: static; }
+  .wk-aktionen::before { content: none; }
+}
+.wk-textknopf {
+  min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: none;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--text-2); cursor: pointer;
+}
+@media (hover: hover) { .wk-textknopf:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; } }
+.wk-textknopf:focus-visible { outline: none; box-shadow: var(--wk-ring); }
+.wk-wahl { display: flex; flex-direction: column; gap: 12px; }
 .wk-wahl .btn { width: 100%; min-height: 48px; justify-content: center; text-decoration: none; }
 .wk-anmelden { text-align: center; font-size: 14px; }
 .wk-anmelden a, .wk-haekchen a { color: var(--primary); font-weight: 600; }
@@ -1048,6 +1100,7 @@ dialog.wk-seite::backdrop { background: var(--bg); backdrop-filter: none; }
    Sicherheitsnetz: nach 3 s verschwindet die Abdeckung von selbst, falls ein Skript nicht lädt. */
 html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: var(--bg); animation: wk-vorab-weg 0s 3s forwards; }
 @keyframes wk-vorab-weg { to { visibility: hidden; } }
+/* Felder: auch im Fenster „fehlende Angaben“ (web/js/fehlende-angaben.js) */
 .wk-felder { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
 .wk-voll { grid-column: 1 / -1; }
 .wk-eingabe { position: relative; }
@@ -1057,29 +1110,91 @@ html.wk-vorab::after { content: ""; position: fixed; inset: 0; z-index: 21474830
   color: var(--success-text); opacity: 0; transform: scale(.6);
 }
 .wk-feld.is-valid .wk-ok { opacity: 1; transform: none; }
-.wk-klein { display: flex; align-items: center; gap: 6px; min-height: 44px; }
-.wk-klein .switch { align-items: center; min-height: 44px; color: var(--text); }
-.wk-klein .switch input { top: 50%; margin-top: -10px; }
-.wk-klein .switch-track { margin-top: 0; }
-.wk-fertig { align-items: center; text-align: center; padding-block: 32px; }
+.wk-haupt { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* Umsatzsteuer: zwei große Auswahlkarten statt Schalter */
+.wk-karten { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 4px 0 0; padding: 0; border: 0; }
+.wk-karte-rahmen { position: relative; }
+.wk-karte {
+  display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 14px 48px 14px 16px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); cursor: pointer;
+}
+.wk-karte:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border-strong)); }
+.wk-karte:has(input:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: color-mix(in srgb, var(--primary-soft) 60%, var(--surface)); }
+.wk-karte:has(input:focus-visible) { box-shadow: inset 0 0 0 1px var(--primary), var(--wk-ring); }
+.wk-karte input {
+  flex: none; appearance: none; width: 20px; height: 20px; margin: 1px 0 0; border: 1.5px solid var(--border-strong);
+  border-radius: 50%; background: var(--surface); cursor: pointer;
+}
+.wk-karte input:checked { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 4px var(--surface); }
+.wk-karte input:focus-visible { outline: none; }
+.wk-karte-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wk-karte-titel { font-size: 15px; font-weight: 600; color: var(--text); }
+.wk-karte-satz { font-size: 14px; color: var(--text-2); }
+.wk-karte-rahmen .wk-karte-info { position: absolute; top: 15px; right: 14px; margin: 0; }
+/* Live-Vorschau: Ausschnitt eines Rechnungsblatts. Das Blatt bleibt wie Papier auch im Dunkelmodus hell,
+   daher hier feste Farben (nur für das Blatt und seine Schrift). */
+.wk-vorschau { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
+.wk-vorschau-titel { font-size: 13px; font-weight: 500; color: var(--text-3); }
+.wk-blatt {
+  --blatt-text: #101828; --blatt-text-2: #475467; --blatt-leer: #98A2B3; --blatt-fuellung: #F2F4F7;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 196px; padding: 18px 20px;
+  border: 1px solid var(--border); border-radius: var(--radius-lg); background: #fff;
+  box-shadow: var(--shadow-sm); color: var(--blatt-text); overflow: hidden;
+}
+.wk-blatt p { max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+.wk-blatt .wk-blatt-absender { margin-bottom: 12px; padding-bottom: 3px; border-bottom: 1px solid #D0D5DD; font-size: 10px; line-height: 1.4; color: var(--blatt-text-2); }
+.wk-blatt .wk-blatt-name { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--blatt-text); }
+.wk-blatt .wk-blatt-zeile { font-size: 13px; line-height: 1.45; color: var(--blatt-text-2); }
+.wk-blatt .wk-blatt-steuer { margin-top: 6px; font-size: 12px; }
+.wk-blatt .wk-blatt-hinweis { order: 10; margin-top: 10px; font-size: 11px; color: var(--blatt-text-2); }
+.wk-blatt .is-leer { color: var(--blatt-leer); }
+.wk-blatt-balken { display: block; width: 72%; height: 8px; margin-top: 10px; border-radius: 4px; background: var(--blatt-fuellung); }
+.wk-blatt .wk-blatt-balken-titel { width: 38%; height: 12px; margin-top: 18px; background: #E4E7EC; }
+.wk-blatt .wk-blatt-balken-kurz { width: 48%; }
+.wk-fertig { align-items: center; text-align: center; }
+.wk-fertig .wk-oben { align-items: center; }
+.wk-fertig .wk-aktionen { align-self: stretch; }
 .wk h2:focus { outline: none; box-shadow: none; }
 .wk-fertig h2:focus { outline: none; box-shadow: none; }
+/* Nur für Screenreader (Frage zu den Auswahlkarten) */
+.wk-unsichtbar { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* Fokusring der Knöpfe in den kleinen Fenstern und der Erfolgskarte: Teal mit Abstand, Kontrast mindestens 3 : 1 (hell und dunkel).
    .btn-primary und .btn-secondary überschreiben sonst den Ring mit ihrem Schatten. */
 .wk, .erfolg { --wk-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
 .wk :is(.btn, .info-btn):focus-visible, .erfolg :is(a, button):focus-visible { outline: none; box-shadow: var(--wk-ring); }
 .wk .switch input:focus-visible + .switch-track { box-shadow: var(--wk-ring); }
 .wk-haken { background: var(--success-soft); color: var(--success-text); box-shadow: 0 0 0 8px color-mix(in srgb, var(--success-soft) 50%, transparent); }
+.wk-seite .wk-haken { width: 64px; height: 64px; }
+.wk-seite .wk-haken .icon { width: 30px; height: 30px; }
+/* Ab 900 px: Formular links, Vorschau rechts (auf Höhe des Titels). Jeder Schritt ist gleich hoch und steht an derselben Stelle,
+   so liegen Titel und Knöpfe in allen Schritten gleich; die Knöpfe kleben hier nicht. */
+@media (min-width: 900px) {
+  dialog.wk-seite .wk-schritt { flex: 0 0 auto; min-height: 660px; margin: clamp(0px, calc((100dvh - 740px) / 2), 160px) auto 0; }
+  dialog.wk-seite .wk-formschritt {
+    display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 360px); grid-template-rows: auto 1fr;
+    grid-template-areas: "haupt vorschau" "aktionen vorschau"; justify-content: center; gap: 0 80px;
+    max-width: 920px;
+  }
+  .wk-formschritt .wk-haupt { grid-area: haupt; }
+  .wk-formschritt .wk-vorschau-platz { grid-area: vorschau; padding-top: 112px; }
+  .wk-formschritt .wk-vorschau { margin: 0; }
+  .wk-formschritt .wk-aktionen { grid-area: aktionen; align-self: end; }
+  .wk-aktionen { position: static; }
+  .wk-aktionen::before { content: none; }
+  .wk-blatt { min-height: 240px; padding: 24px 28px; }
+}
 @media (max-width: 340px) {
   .wk-felder { grid-template-columns: minmax(0, 1fr); }
   .wk .modal-body { padding: 18px 14px; }
+  dialog.wk-seite .wk-schritt { padding-inline: 16px; }
+  .wk-seite .modal-body h2 { font-size: 23px; }
+  .wk-karte { padding-left: 14px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wk-schritt:not([hidden]) { animation: wk-rein var(--dauer-mittel) var(--kurve-raus); }
   .wk-ok { transition: opacity var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus); }
+  .wk-karte { transition: border-color var(--dauer-kurz) var(--kurve-raus), background-color var(--dauer-kurz) var(--kurve-raus); }
   .wk-haken { animation: wk-puls var(--dauer-lang) var(--kurve-raus) 60ms both; }
   .wk-haken .icon { stroke-dasharray: 24; stroke-dashoffset: 24; animation: wk-strich var(--dauer-lang) var(--kurve-raus) 120ms forwards; }
-  @keyframes wk-rein { from { opacity: 0; translate: 12px 0; } }
   @keyframes wk-puls { from { opacity: 0; scale: .6; } 70% { scale: 1.06; } }
   @keyframes wk-strich { to { stroke-dashoffset: 0; } }
 }

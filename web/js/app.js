@@ -995,7 +995,11 @@ $('#theme-chips').addEventListener('click', (e) => {
 // ---------- Gast-Onboarding ----------
 // Vor dem ersten update(): renderOnboarding() entfernt .first-run, daran erkennt das Modul den ersten Besuch.
 // Daten speichert es wie die Einstellungen (setPath + update), Kleinunternehmer ändert die Steuerarten der Leistungen.
-initGuestOnboarding({ settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); } });
+// neueRechnung: derselbe Weg wie „Neue Rechnung“ auf der Startseite (#start-neu, web/js/start.js)
+initGuestOnboarding({
+  settings, setPath, update, renderItems: () => { renderPriceMode(); renderItems(); },
+  neueRechnung: () => document.getElementById('start-neu')?.click(),
+});
 const erfolgsKarte = initErfolgsKarte();
 const angabenFenster = initFehlendeAngaben({ settings, invoice, context: validationContext, setPath, update, nachSpeichern: renderBankSummary });
 

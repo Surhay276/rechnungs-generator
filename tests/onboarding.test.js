@@ -134,3 +134,59 @@ test('Zustimmung zur Datenschutzerklärung steht im Merker', () => {
   schreibeGastFlag({ datenschutz: '2026-12-05T06:00:00.000Z' }, s);
   assert.equal(hatZustimmung(s), true);
 });
+
+test('fortschrittStaende: Firma aktiv, bei Steuer ist Firma erledigt', async () => {
+  const { fortschrittStaende, ABLAUF } = await import('../web/js/onboarding.js');
+  assert.deepEqual(ABLAUF, ['firma', 'steuer']);
+  assert.deepEqual(fortschrittStaende('firma'), ['aktiv', 'offen']);
+  assert.deepEqual(fortschrittStaende('steuer'), ['erledigt', 'aktiv']);
+  assert.deepEqual(fortschrittStaende('start'), ['offen', 'offen']);
+});
+
+test('vorschauKopf: leer nur Platzhalter, beim Tippen Absenderzeile wie auf der Rechnung', async () => {
+  const { vorschauKopf } = await import('../web/js/onboarding.js');
+  const leer = vorschauKopf({});
+  assert.equal(leer.absender.leer, true);
+  assert.deepEqual(leer.name, { text: TEXTE.name, leer: true });
+  assert.deepEqual(leer.ort, { text: TEXTE.vorschauOrt, leer: true });
+  assert.equal(leer.steuer, null, 'Steuerzeile im Firmen-Schritt nur, wenn schon etwas drinsteht');
+  assert.equal(leer.hinweis, null);
+
+  const teil = vorschauKopf({ name: ' Max Muster ', street: '', zip: '10115', city: '' });
+  assert.deepEqual(teil.absender, { text: 'Max Muster · 10115', leer: false });
+  assert.deepEqual(teil.name, { text: 'Max Muster', leer: false });
+  assert.equal(teil.strasse.leer, true);
+  assert.deepEqual(teil.ort, { text: '10115', leer: false });
+
+  const voll = vorschauKopf({ name: 'Max Muster', street: 'Hauptstraße 5', zip: '10115', city: 'Berlin' });
+  assert.equal(voll.absender.text, 'Max Muster · Hauptstraße 5 · 10115 Berlin');
+});
+
+test('vorschauKopf: Steuerzeile und Hinweis § 19 im Steuer-Schritt', async () => {
+  const { vorschauKopf } = await import('../web/js/onboarding.js');
+  const { KLEINUNTERNEHMER_HINWEIS } = await import('../shared/tax.js');
+  assert.deepEqual(vorschauKopf({}, { mitSteuer: true }).steuer, { text: TEXTE.vorschauSteuer, leer: true });
+  assert.deepEqual(vorschauKopf({ steuer: '12/345/67890' }).steuer, { text: 'Steuernummer: 12/345/67890', leer: false });
+  assert.deepEqual(vorschauKopf({ steuer: 'de 123 456 789' }).steuer, { text: 'USt-IdNr.: DE123456789', leer: false });
+  assert.equal(vorschauKopf({}, { mitSteuer: true, klein: true }).hinweis, KLEINUNTERNEHMER_HINWEIS);
+});
+
+test('Neue Texte vorhanden und ohne Gedankenstriche', () => {
+  for (const key of ['wegFirma', 'wegSteuer', 'wegRechnung', 'lokal', 'schrittFirma', 'schrittSteuer', 'titelFirma', 'firmaSatz',
+    'weiter', 'titelSteuer', 'steuerSatz', 'mitUst', 'mitUstSatz', 'klein', 'kleinSatz', 'titelFertig', 'fertig', 'ersteRechnung', 'umsehen']) {
+    assert.ok(typeof TEXTE[key] === 'string' && TEXTE[key].trim(), `TEXTE.${key} fehlt`);
+    assert.doesNotMatch(TEXTE[key], /[–—]/);
+  }
+});
+
+test('index.html: jedes data-wk-text und data-wk-label im Willkommen hat einen Text, alter Schalter ist weg', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
+  const block = html.slice(html.indexOf('<dialog id="willkommen"'), html.indexOf('</dialog>', html.indexOf('<dialog id="willkommen"')));
+  const schluessel = [...block.matchAll(/data-wk-(?:text|label)="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(schluessel.length > 20);
+  for (const k of schluessel) assert.ok(TEXTE[k], `TEXTE.${k} fehlt`);
+  for (const schritt of ['start', 'firma', 'steuer', 'fertig']) assert.match(block, new RegExp(`data-wk-schritt="${schritt}"`));
+  assert.doesNotMatch(block, /id="wk-klein"/);
+  assert.equal((block.match(/name="wk-ust"/g) ?? []).length, 2);
+});

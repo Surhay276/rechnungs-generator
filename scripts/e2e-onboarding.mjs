@@ -219,24 +219,31 @@ async function ablaufGast(browser, baseURL) {
       erwarte(await dialog.getByRole('heading', { name: 'Willkommen bei Saldwell' }).isVisible(), 'Firmendaten ohne Zustimmung erreicht');
       return (await page.locator('#wk-datenschutz-fehler').textContent())?.trim();
     });
-    await schritt('Zustimmung anklicken, „Ohne Konto weiter“ öffnet die Firmendaten', async () => {
+    await schritt('Zustimmung anklicken, „Ohne Konto weiter“ öffnet Schritt 1 „Deine Firma“', async () => {
       await zustimmen(page);
       await dialog.getByRole('button', { name: 'Ohne Konto weiter' }).click();
-      await dialog.getByRole('heading', { name: 'Deine Firmendaten' }).waitFor();
+      await dialog.getByRole('heading', { name: 'Deine Firma' }).waitFor();
       erwarte(await page.locator('#wk-datenschutz-fehler').isHidden(), 'Fehlermeldung zur Zustimmung bleibt stehen');
     });
-    await schritt('Pflichtangaben eintragen und speichern', async () => {
+    await schritt('Name und Anschrift eintragen, „Weiter“ zu Schritt 2 „Deine Steuer“', async () => {
       await dialog.getByLabel('Name oder Firma').fill('E2E Gastfirma');
       await dialog.getByLabel('Straße und Hausnummer').fill('Teststraße 1');
       await dialog.getByLabel('PLZ').fill('10115');
       await dialog.getByLabel('Ort').fill('Berlin');
+      await dialog.getByRole('button', { name: 'Weiter' }).click();
+      await dialog.getByRole('heading', { name: 'Deine Steuer' }).waitFor();
+    });
+    await schritt('Steuernummer eintragen und speichern', async () => {
       await dialog.getByLabel('Steuernummer oder USt-IdNr.').fill(STEUERNUMMER);
       await dialog.getByRole('button', { name: 'Speichern' }).click();
     });
-    await schritt('Erfolgsmoment „Fertig.“ erscheint', async () => {
-      await dialog.getByRole('heading', { name: 'Fertig.' }).waitFor();
+    await schritt('Abschluss „Alles bereit.“ bleibt stehen, bis jemand wählt', async () => {
+      await dialog.getByRole('heading', { name: 'Alles bereit.' }).waitFor();
+      await pause(1500);
+      erwarte(await page.evaluate(() => document.getElementById('willkommen').open), 'Abschluss hat sich von selbst geschlossen');
     });
-    await schritt('Fenster schließt sich von selbst', async () => {
+    await schritt('„Erst umsehen“ schließt die Seite', async () => {
+      await dialog.getByRole('button', { name: 'Erst umsehen' }).click();
       await dialog.waitFor({ state: 'hidden' });
     });
     await schritt('Fokus landet danach nicht auf body', async () => {
