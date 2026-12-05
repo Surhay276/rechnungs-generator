@@ -150,6 +150,13 @@ export function periodenEnde(sub) {
   return Number.isInteger(sub?.current_period_end) ? sub.current_period_end : null;
 }
 
+/** Beginn der laufenden Abrechnungsperiode (Unix-Sekunden), wie periodenEnde. */
+export function periodenBeginn(sub) {
+  const werte = (sub?.items?.data ?? []).map((it) => it?.current_period_start).filter((v) => Number.isInteger(v));
+  if (werte.length) return Math.min(...werte);
+  return Number.isInteger(sub?.current_period_start) ? sub.current_period_start : null;
+}
+
 /** Abo-ID einer Rechnung: ab basil unter parent.subscription_details, früher invoice.subscription. */
 export function rechnungAbo(invoice) {
   return id(invoice?.parent?.subscription_details?.subscription) ?? id(invoice?.subscription) ?? null;

@@ -36,7 +36,12 @@ before(async () => {
   pool = createPool(env, { connectionLimit: 6 });
   stripe = fakeStripe({
     'GET /v1/subscriptions/:id': (a) => abos.get(a.pfad.split('/').pop()),
-    'GET /v1/invoice_payments': (a) => ({ data: [{ id: 'inpay_1', invoice: `in_von_${a.params['payment[payment_intent]']}` }] }),
+    'GET /v1/invoice_payments': (a) => (a.params.invoice
+      ? { data: [{ id: 'inpay_2', status: 'paid', payment: { type: 'payment_intent', payment_intent: `pi_von_${a.params.invoice}` } }] }
+      : { data: [{ id: 'inpay_1', invoice: `in_von_${a.params['payment[payment_intent]']}` }] }),
+    'POST /v1/subscriptions/:id': (a) => ({ ...abos.get(a.pfad.split('/').pop()), cancel_at: Number(a.params.cancel_at) }),
+    'GET /v1/invoices': (a) => ({ data: [{ id: `in_jahr_${a.params.subscription}`, amount_paid: 3599 }] }),
+    'POST /v1/refunds': (a) => ({ id: `re_309_${ulid()}`, amount: Number(a.params.amount) }),
     'GET /v1/refunds': (a) => ({ data: [{ id: `re_${a.params.charge}`, amount: 399, created: 1_765_000_000 }] }),
   });
   plan = fakePlan(pool);
@@ -54,6 +59,7 @@ after(async () => {
   await app.close();
   if (nutzer.length) {
     await pool.query('DELETE FROM billing_invoices WHERE user_id IN (?)', [nutzer]);
+    await pool.query("DELETE FROM audit_log WHERE action = 'abo.bestaetigung' AND user_id IN (?)", [nutzer]);
     await pool.query('DELETE FROM subscriptions WHERE user_id IN (?)', [nutzer]);
     await pool.query('DELETE FROM users WHERE id IN (?)', [nutzer]);
   }
@@ -285,4 +291,105 @@ dbTest('Unbekannter Event-Typ wird bestätigt und gemerkt', async () => {
   assert.equal(r.statusCode, 200);
   assert.equal(r.json().ergebnis, 'ignoriert');
   assert.equal((await webhookSenden(app, ev)).json().ergebnis, 'doppelt');
+});
+
+// ---------- Phase I (TP25): Vertragsbestätigung (§ 312f BGB) und Kündigung mit Monatsfrist (§ 309 Nr. 9 BGB) ----------
+
+const mailsAn = async (userId) => {
+  const [[u]] = await pool.query('SELECT email FROM users WHERE id = ?', [userId]);
+  return mailer.outbox.filter((m) => m.to === u.email);
+};
+
+dbTest('Vertragsbestätigung: einmal je Abo, Verbraucher mit Belehrung und AGB-Anhang, auch bei neuem Event', async () => {
+  const { userId, sub } = await abschluss({ key: 'saldwell_plus_jahr_gruender', metadata: { unternehmer: 'false', sofortBeginn: 'true' } });
+  let mails = (await mailsAn(userId)).filter((m) => /Vertragsbestätigung/.test(m.subject));
+  assert.equal(mails.length, 1);
+  const [m] = mails;
+  assert.ok(m.text.includes('Bestellt als: Verbraucher'));
+  assert.ok(m.text.includes('Preis: 35,99 € pro Jahr inkl. 19 % USt.'));
+  assert.ok(m.text.includes(`${TEST_ENV.APP_ORIGIN}/konto/kuendigen.html`));
+  assert.ok(m.text.includes(`${TEST_ENV.APP_ORIGIN}/konto/widerrufen.html`));
+  assert.ok(m.text.includes('Muster-Widerrufsformular'));
+  assert.ok(m.text.includes('sofort beginnen'));
+  assert.equal(m.attachments?.length, 1);
+  assert.match(m.attachments[0].filename, /Nutzungsbedingungen.*\.txt$/);
+  // Stripe schickt die Session erneut mit neuer Event-ID: keine zweite Mail
+  const session = { id: `cs_${ulid()}`, object: 'checkout.session', mode: 'subscription', client_reference_id: userId, customer: sub.customer, subscription: sub.id };
+  assert.equal((await senden(stripeEvent('checkout.session.completed', session))).statusCode, 200);
+  mails = (await mailsAn(userId)).filter((m2) => /Vertragsbestätigung/.test(m2.subject));
+  assert.equal(mails.length, 1);
+  const [[log]] = await pool.query("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'abo.bestaetigung' AND entity_id = ?", [sub.id]);
+  assert.equal(Number(log.n), 1);
+});
+
+dbTest('Vertragsbestätigung: Unternehmer ohne Belehrung; Überweisung beim Anlegen des Abos', async () => {
+  const { userId } = await abschluss();
+  const [m] = (await mailsAn(userId)).filter((x) => /Vertragsbestätigung/.test(x.subject));
+  assert.ok(m.text.includes('Bestellt als: Unternehmer'));
+  assert.ok(!m.text.includes('Muster-Widerrufsformular'));
+
+  const zweite = await neuePerson('en');
+  const sub = { ...stripeAbo({ key: 'saldwell_pro_jahr', metadata: { userId: zweite, unternehmer: 'false' } }), collection_method: 'send_invoice' };
+  abos.set(sub.id, sub);
+  assert.equal((await senden(stripeEvent('customer.subscription.created', sub))).statusCode, 200);
+  const en = (await mailsAn(zweite)).filter((x) => /contract confirmation/.test(x.subject));
+  assert.equal(en.length, 1);
+  assert.ok(en[0].text.includes('143,99 €'));
+  assert.ok(en[0].text.includes('Model withdrawal form'));
+  // updated danach (z. B. Rechnung finalisiert): keine zweite Mail
+  await senden(stripeEvent('customer.subscription.updated', sub));
+  assert.equal((await mailsAn(zweite)).filter((x) => /contract confirmation/.test(x.subject)).length, 1);
+});
+
+/** Verbraucher mit verlängertem Jahresabo (Beginn vor gut einem Jahr, laufende Periode seit 60 Tagen). */
+async function verlaengert({ unternehmer = 'false', key = 'saldwell_plus_jahr_gruender' } = {}) {
+  const jetzt = Math.floor(Date.now() / 1000);
+  const beginn = jetzt - 60 * 86400;
+  const { userId, sub, event } = await abschluss({ key, metadata: { unternehmer } });
+  const jahr = stripeAbo({ id: sub.id, customer: sub.customer, key, metadata: sub.metadata, startDate: beginn - 365 * 86400, beginn, ende: beginn + 365 * 86400 });
+  abos.set(sub.id, jahr);
+  return { userId, sub: jahr, t0: event.created };
+}
+
+dbTest('Kündigung im Portal: verlängertes Verbraucher-Jahresabo endet in einem Monat, anteilige Erstattung, Mail', async () => {
+  const { userId, sub, t0 } = await verlaengert();
+  const vorher = stripe.aufrufe.length;
+  const erklaert = Math.floor(Date.now() / 1000);
+  const gekuendigt = { ...sub, cancel_at_period_end: true, canceled_at: erklaert };
+  assert.equal((await senden(stripeEvent('customer.subscription.updated', gekuendigt, { created: t0 + 10 }))).statusCode, 200);
+  const neu = stripe.aufrufe.slice(vorher);
+  const post = neu.find((a) => a.method === 'POST' && a.pfad === `/v1/subscriptions/${sub.id}`);
+  const ende = Math.floor(new Date(new Date(erklaert * 1000).setUTCMonth(new Date(erklaert * 1000).getUTCMonth() + 1)).getTime() / 1000);
+  assert.ok(Math.abs(Number(post.params.cancel_at) - ende) <= 3 * 86400, 'etwa ein Monat');
+  assert.equal(post.params.proration_behavior, 'none');
+  const refund = neu.find((a) => a.pfad === '/v1/refunds');
+  assert.equal(refund.params.payment_intent, `pi_von_in_jahr_${sub.id}`);
+  const betrag = Number(refund.params.amount);
+  assert.ok(betrag > 2500 && betrag < 3000, String(betrag)); // rund 10 von 12 Monaten von 35,99 €
+  const z = await aboZeile(userId);
+  assert.equal(z.cancel_at_period_end, 1);
+  assert.equal(Math.floor(new Date(z.current_period_end).getTime() / 1000), Number(post.params.cancel_at));
+  const m = (await mailsAn(userId)).at(-1);
+  assert.match(m.subject, /Ende in einem Monat/);
+  assert.ok(m.text.includes(`${String(Math.floor(betrag / 100))},${String(betrag % 100).padStart(2, '0')} €`));
+
+  // Stripe meldet das eigene Update (cancel_at gesetzt): keine zweite Erstattung
+  const danach = stripe.aufrufe.length;
+  const aktualisiert = { ...gekuendigt, cancel_at_period_end: false, cancel_at: Number(post.params.cancel_at) };
+  assert.equal((await senden(stripeEvent('customer.subscription.updated', aktualisiert, { created: t0 + 20 }))).statusCode, 200);
+  assert.equal(stripe.aufrufe.slice(danach).filter((a) => a.method === 'POST').length, 0);
+  assert.equal(Math.floor(new Date((await aboZeile(userId)).current_period_end).getTime() / 1000), Number(post.params.cancel_at));
+});
+
+dbTest('Kündigung im Portal: Unternehmer und Jahresabo im ersten Jahr bleiben beim Laufzeitende', async () => {
+  const u = await verlaengert({ unternehmer: 'true' });
+  const vorher = stripe.aufrufe.length;
+  await senden(stripeEvent('customer.subscription.updated', { ...u.sub, cancel_at_period_end: true }, { created: u.t0 + 10 }));
+  const erst = await abschluss({ key: 'saldwell_plus_jahr_gruender', metadata: { unternehmer: 'false' } });
+  const jetzt = Math.floor(Date.now() / 1000) - 30 * 86400; // erstes Jahr: Periode beginnt mit dem Abo
+  const sub = { ...stripeAbo({ id: erst.sub.id, customer: erst.sub.customer, key: 'saldwell_plus_jahr_gruender', metadata: erst.sub.metadata,
+    startDate: jetzt, beginn: jetzt, ende: jetzt + 365 * 86400 }), cancel_at_period_end: true };
+  await senden(stripeEvent('customer.subscription.updated', sub, { created: erst.event.created + 10 }));
+  assert.equal(stripe.aufrufe.slice(vorher).filter((a) => a.method === 'POST' || a.pfad === '/v1/invoices').length, 0);
+  assert.equal(new Date((await aboZeile(u.userId)).current_period_end).getTime(), u.sub.items.data[0].current_period_end * 1000);
 });

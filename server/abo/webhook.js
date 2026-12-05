@@ -7,12 +7,17 @@
 // - Reihenfolge: subscriptions.stripe_event_created hält den Zeitstempel des zuletzt angewandten Events.
 //   Ältere Events ändern den Abo-Spiegel nicht mehr.
 // - Danach immer planAktualisieren (server/abo/plan.js), damit companies.plan stimmt.
+// - Vertragsbestätigung (§ 312f BGB) einmal je Abo nach checkout.session.completed (bzw. beim Anlegen eines
+//   Abos per Überweisung): gemerkt in audit_log (action 'abo.bestaetigung', entity_id = Stripe-Abo-ID).
+// - Kündigung im Kundenportal: verlängertes Jahresabo eines Verbrauchers endet nach einem Monat mit
+//   anteiliger Erstattung (§ 309 Nr. 9 BGB, server/abo/kuendigung.js).
 import { inTransaktion, jsonLesen } from '../daten/repo.js';
 import {
   stripeAnfrage, stripeId, periodenEnde, rechnungAbo, rechnungAboMetadaten, aboLookupKey,
 } from './stripe.js';
-import { ausLookupKey, PLAENE, INTERVALLE } from './preise.js';
-import { zahlungFehlgeschlagenMail } from './vorlagen.js';
+import { ausLookupKey, PLAENE, INTERVALLE, preisCent } from './preise.js';
+import { zahlungFehlgeschlagenMail, bestellBestaetigungMail, monatsKuendigungMail } from './vorlagen.js';
+import { verbraucherKuendigen } from './kuendigung.js';
 
 export const WEBHOOK_EVENTS = Object.freeze([
   'checkout.session.completed',
@@ -109,7 +114,8 @@ export async function aboAnwenden(pool, userId, sub, eventCreated, { billing = u
     intervall: tarif?.intervall ?? null,
     founder: tarif?.gruender ? 1 : 0,
     status: typeof sub.status === 'string' ? sub.status.slice(0, 32) : null,
-    current_period_end: ausSek(periodenEnde(sub)),
+    // Laufzeitende; mit cancel_at davor (Kündigung mit Monatsfrist) das tatsächliche Ende
+    current_period_end: ausSek(Number.isInteger(sub.cancel_at) && sub.cancel_at < (periodenEnde(sub) ?? Infinity) ? sub.cancel_at : periodenEnde(sub)),
     // Kündigung zum Laufzeitende: cancel_at_period_end, in neueren Portalen auch cancel_at (Zeitpunkt)
     cancel_at_period_end: sub.cancel_at_period_end === true || (Number.isInteger(sub.cancel_at) && !ENDGUELTIG.has(sub.status)) ? 1 : 0,
     canceled_at: ausSek(sub.ended_at) ?? ausSek(sub.canceled_at),
@@ -154,7 +160,7 @@ export async function verarbeiteEvent(pool, event, deps) {
   const jetzt = deps.jetzt?.() ?? new Date();
   const created = Number.isInteger(event.created) ? event.created : Math.floor(jetzt.getTime() / 1000);
   const obj = event.data?.object ?? {};
-  const stripe = (methode, pfad, params) => stripeAnfrage(deps.konfig, methode, pfad, params, { fetch: deps.fetch });
+  const stripe = (methode, pfad, params, extra = {}) => stripeAnfrage(deps.konfig, methode, pfad, params, { fetch: deps.fetch, ...extra });
   let userId = null;
 
   switch (event.type) {
@@ -169,6 +175,7 @@ export async function verarbeiteEvent(pool, event, deps) {
       const sub = typeof obj.subscription === 'object' && obj.subscription?.status
         ? obj.subscription : await stripe('GET', `/v1/subscriptions/${encodeURIComponent(subId)}`);
       await aboAnwenden(pool, userId, sub, created, { billing: billingAusCheckout(obj) ?? undefined });
+      await bestaetigungSenden(pool, deps, userId, sub);
       break;
     }
     case 'customer.subscription.created':
@@ -176,7 +183,14 @@ export async function verarbeiteEvent(pool, event, deps) {
     case 'customer.subscription.deleted': {
       userId = await nutzerZumAbo(pool, { subId: obj.id, customerId: stripeId(obj.customer), metaUserId: obj.metadata?.userId });
       if (!userId) break; // kein Saldwell-Abo oder Konto gelöscht
-      await aboAnwenden(pool, userId, obj, created);
+      const angewandt = await aboAnwenden(pool, userId, obj, created);
+      // Überweisung (send_invoice): kein Checkout, die Bestellung ist mit dem Anlegen des Abos abgeschlossen
+      if (event.type === 'customer.subscription.created' && obj.collection_method === 'send_invoice') {
+        await bestaetigungSenden(pool, deps, userId, obj);
+      }
+      if (angewandt && event.type === 'customer.subscription.updated' && (obj.cancel_at_period_end === true || Number.isInteger(obj.cancel_at))) {
+        await portalKuendigungPruefen(pool, deps, stripe, userId, obj, created);
+      }
       break;
     }
     case 'invoice.paid': {
@@ -263,4 +277,65 @@ async function sendenFallsOffen(pool, r, mailer, id) {
   if (!id || !mailer) return;
   const [z] = await pool.query('SELECT sent_at FROM billing_invoices WHERE id = ?', [id]);
   if (z[0] && !z[0].sent_at) await r.aboRechnungSenden(pool, mailer, id);
+}
+
+/**
+ * Vertragsbestätigung (§ 312f BGB) an die Person, einmal je Abo. Ohne Mailer oder APP_ORIGIN nur ein Fehler im
+ * Log (das Event gilt trotzdem als verarbeitet). Schlägt der Versand fehl, wirft die Funktion: Stripe stellt
+ * das Event erneut zu, und weil der Eintrag in audit_log erst nach dem Versand entsteht, kommt die Mail dann.
+ */
+export async function bestaetigungSenden(pool, deps, userId, sub) {
+  if (!sub?.id) return false;
+  const [schon] = await pool.query(
+    "SELECT id FROM audit_log WHERE action = 'abo.bestaetigung' AND entity = 'subscription' AND entity_id = ? LIMIT 1", [sub.id]);
+  if (schon[0]) return false;
+  if (!deps.mailer || !deps.appOrigin) {
+    deps.log?.error?.({ userId }, 'abo: Vertragsbestätigung nicht gesendet (kein Mailer oder APP_ORIGIN)');
+    return false;
+  }
+  const [[u]] = await pool.query('SELECT email, locale FROM users WHERE id = ? AND deleted_at IS NULL', [userId]);
+  const [[abo]] = await pool.query('SELECT business, immediate_start FROM subscriptions WHERE user_id = ?', [userId]);
+  const tarif = aboTarif(sub);
+  if (!u || !tarif) return false;
+  const betrag = sub.items?.data?.[0]?.price?.unit_amount;
+  const verbraucher = Number(abo?.business) !== 1;
+  const ende = periodenEnde(sub);
+  await deps.mailer.send({
+    to: u.email,
+    ...bestellBestaetigungMail({
+      locale: u.locale,
+      appOrigin: deps.appOrigin,
+      plan: tarif.plan,
+      intervall: tarif.intervall,
+      preisCent: Number.isSafeInteger(betrag) && betrag > 0 ? betrag : preisCent(tarif.plan, tarif.intervall, tarif.gruender),
+      beginn: ausSek(sub.start_date) ?? deps.jetzt?.() ?? new Date(),
+      verlaengerung: ausSek(ende),
+      verbraucher,
+      sofortBeginn: Number(abo?.immediate_start) === 1,
+    }),
+  });
+  await pool.query(
+    "INSERT INTO audit_log (company_id, user_id, action, entity, entity_id, details) VALUES (NULL, ?, 'abo.bestaetigung', 'subscription', ?, ?)",
+    [userId, sub.id, JSON.stringify({ an: u.email, verbraucher, plan: tarif.plan, intervall: tarif.intervall })]);
+  return true;
+}
+
+/**
+ * Kündigung im Kundenportal: greift § 309 Nr. 9 BGB, endet das Abo einen Monat nach der Erklärung
+ * (Stripe setzt canceled_at, sonst Zeitpunkt des Events) statt zum Laufzeitende, mit anteiliger Erstattung.
+ */
+async function portalKuendigungPruefen(pool, deps, stripe, userId, sub, created) {
+  const [[abo]] = await pool.query('SELECT business FROM subscriptions WHERE user_id = ?', [userId]);
+  const erklaertAm = new Date((Number.isInteger(sub.canceled_at) ? sub.canceled_at : created) * 1000);
+  const kurz = await verbraucherKuendigen(stripe, sub, erklaertAm,
+    { business: abo?.business ?? null, intervall: aboTarif(sub)?.intervall ?? null }, { log: deps.log });
+  if (!kurz) return;
+  await pool.query('UPDATE subscriptions SET cancel_at_period_end = 1, current_period_end = ? WHERE user_id = ?', [kurz.endetAm, userId]);
+  const [[u]] = await pool.query('SELECT email, locale FROM users WHERE id = ? AND deleted_at IS NULL', [userId]);
+  if (u && deps.mailer && deps.appOrigin) {
+    await deps.mailer.send({
+      to: u.email,
+      ...monatsKuendigungMail({ locale: u.locale, endetAm: kurz.endetAm, erstattetCent: kurz.erstattetCent, link: `${deps.appOrigin}/konto/abo.html` }),
+    });
+  }
 }
