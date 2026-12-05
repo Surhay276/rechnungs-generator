@@ -109,6 +109,8 @@
   --error-text: #B42318;
   --error-soft: #FEF3F2;
   --error-border: #FDA29B;
+  --error-ring: #FEE4E2;
+  --error-feldtext: #D92D20;
   --success-text: #067647;
   --success-soft: #ECFDF3;
   --success-border: #ABEFC6;
@@ -154,6 +156,8 @@
     --error-text: #FDA29B;
     --error-soft: rgb(240 68 56 / .1);
     --error-border: rgb(249 112 102 / .55);
+    --error-ring: rgb(240 68 56 / .24);
+    --error-feldtext: #FDA29B;
     --success-text: #75E0A7;
     --success-soft: rgb(18 183 106 / .12);
     --success-border: rgb(117 224 167 / .35);
@@ -188,6 +192,8 @@
   --error-text: #FDA29B;
   --error-soft: rgb(240 68 56 / .1);
   --error-border: rgb(249 112 102 / .55);
+  --error-ring: rgb(240 68 56 / .24);
+  --error-feldtext: #FDA29B;
   --success-text: #75E0A7;
   --success-soft: rgb(18 183 106 / .12);
   --success-border: rgb(117 224 167 / .35);
@@ -359,11 +365,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-eingabe:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), var(--ring-weich); }
 .k-eingabe::placeholder { color: var(--text-3); opacity: 1; } /* Barrierefreiheit: 4,8 : 1 statt 3,3 : 1 (WCAG 1.4.3) */
 .k-eingabe:disabled { background: var(--surface-2); color: var(--text-3); }
-.k-eingabe[aria-invalid="true"] { border-color: var(--error-border); background: var(--error-soft); }
-.k-eingabe[aria-invalid="true"]:focus-visible { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
-.k-feld-hinweis { font-size: 13px; color: var(--text-3); transition: color .15s; }
+.k-eingabe[readonly] { background: var(--surface-2); }
+/* Fehler nach Untitled UI: roter Rand (error-300), Fokus-Ring rot, KEINE Füllung, Kreis-Symbol rechts im Feld.
+   Passwort (Auge), Auswahl (Pfeil) und Textfeld haben kein Symbol, nur den Rand. */
+.k-eingabe[aria-invalid="true"] { border-color: var(--error-border); }
+.k-eingabe[aria-invalid="true"]:focus-visible { border-color: var(--error); box-shadow: 0 0 0 1px var(--error), 0 0 0 4px var(--error-ring); }
+input.k-eingabe[aria-invalid="true"]:not([type="checkbox"], [type="radio"]) {
+  padding-right: 40px; background-image: var(--k-fehler-symbol); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+}
+.k-passwort input.k-eingabe[aria-invalid="true"] { padding-right: 48px; background-image: none; }
+/* Hilfetext und Fehlertext direkt unter dem Feld (14 px). Der Fehlertext ersetzt den Hilfetext. */
+.k-feld-hinweis { font-size: 14px; color: var(--text-3); transition: color .15s; }
 .k-feld-hinweis.ist-ok { color: var(--success-text); }
-.k-feld-hinweis.ist-fehler { color: var(--error-text); }
+.k-feld-hinweis.ist-fehler, .k-feld-fehler { font-size: 14px; color: var(--error-feldtext); }
+.k-feld-fehler:empty, .k-feld-fehler[hidden] { display: none; }
+.k-feld:has(.k-feld-fehler:not(:empty, [hidden])) .k-feld-hinweis:not(.k-feld-fehler) { display: none; }
+.k-haken + .k-feld-fehler { margin: -10px 0 0 30px; }
 
 /* Passwort mit Knopf zum Anzeigen */
 .k-passwort { position: relative; display: flex; }
@@ -393,9 +410,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .k-haken input:checked { background: var(--primary); border-color: var(--primary); }
 .k-haken input:checked::after { scale: 1; }
-.k-haken input[aria-invalid="true"] { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
+.k-haken input[aria-invalid="true"] { border-color: var(--error); }
 .k-haken input:focus-visible { box-shadow: var(--ring); }
-.k-haken:has(input[aria-invalid="true"]) { color: var(--error-text); }
 .k-haken a { font-weight: 500; }
 
 /* ---------- Knöpfe und Links ---------- */
@@ -459,6 +475,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :root {
   --k-maske-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
   --k-maske-warnung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+  /* Fehler-Symbol im Feld (Kreis mit !, error-500), als Hintergrundbild, da input kein ::after kennt */
+  --k-fehler-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F04438' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
   --k-maske-fehler: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
   --k-maske-erfolg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
 }
@@ -547,6 +565,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-auge { right: 0; width: 44px; height: 44px; }
   /* Kontrollkästchen: ganze Zeile antippbar, mindestens 44 px hoch */
   .k-haken { min-height: 44px; padding-top: 2px; }
+  .k-haken:has(+ .k-feld-fehler:not(:empty, [hidden])) { min-height: 0; } /* Fehlertext rückt direkt unter den Haken, Tippfläche bleibt 44 px */
   /* Textlinks in Linkzeilen bekommen etwas Luft zum Antippen */
   .k-label-zeile .k-link { display: inline-flex; align-items: center; min-height: 44px; }
   .k-thema-knopf { width: 44px; }
@@ -564,7 +583,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .k-haken input:checked { background: none; }
   .k-haken input:checked::before { background: var(--primary); border-color: var(--primary); }
   .k-haken input[aria-invalid="true"] { box-shadow: none; }
-  .k-haken input[aria-invalid="true"]::before { border-color: var(--error); box-shadow: 0 0 0 4px var(--error-soft); }
+  .k-haken input[aria-invalid="true"]::before { border-color: var(--error); }
   .k-haken input:focus-visible { box-shadow: none; }
   .k-haken input:focus-visible::before { box-shadow: var(--ring); }
   .k-haken input:disabled::before { opacity: .6; }
