@@ -40,7 +40,6 @@ NAV = {
         "wait": ("/de/warteliste/", "Warteliste"),
         "cta": "Kostenlos Rechnung schreiben",
         "claim": "Rechnungen in 5 Minuten. Gemacht in Berlin.",
-        "reply": "Wir antworten auf Deutsch, Englisch und Türkisch.",
         "pages_label": "Produkt", "info_label": "Info", "legal_label": "Rechtliches", "home_label": "Saldwell Startseite",
         "pages": [("/app/", "Kostenlos starten"), ("/de/preise/", "Preise"), ("/de/e-rechnung-lesen/", "E-Rechnung prüfen"),
                   ("/de/wechseln/", "Wechseln"), ("/de/warteliste/", "Warteliste")],
@@ -55,7 +54,6 @@ NAV = {
         "wait": ("/waitlist/", "Waitlist"),
         "cta": "Write an invoice for free",
         "claim": "Invoices in 5 minutes. Made in Berlin.",
-        "reply": "We reply in German, English and Turkish.",
         "pages_label": "Product", "info_label": "Info", "legal_label": "Legal", "home_label": "Saldwell home",
         "pages": [("/app/", "Start for free"), ("/pricing/", "Pricing"), ("/e-invoice-viewer/", "Check e-invoice"),
                   ("/switch/", "Switch"), ("/waitlist/", "Waitlist")],
@@ -70,7 +68,6 @@ NAV = {
         "wait": ("/tr/bekleme-listesi/", "Bekleme listesi"),
         "cta": "Ücretsiz fatura oluşturun",
         "claim": "5 dakikada fatura. Berlin’de yapıldı.",
-        "reply": "Almanca, İngilizce ve Türkçe yanıt veriyoruz.",
         "pages_label": "Ürün", "info_label": "Bilgi", "legal_label": "Yasal", "home_label": "Saldwell ana sayfa",
         "pages": [("/app/", "Ücretsiz başlayın"), ("/tr/fiyatlar/", "Fiyatlar"), ("/tr/e-fatura-goruntule/", "E-fatura kontrol"),
                   ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi")],
@@ -150,7 +147,7 @@ def footer(lang: str, url: str = "", alt: dict[str, str] | None = None) -> str:
           <span>Saldwell</span>
         </a>
         <p class="footer-claim">{n["claim"]}</p>
-        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>{n["reply"]}</p>
+        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a></p>
       </div>
 {col(n["pages_label"], n["pages"])}
 {col(n["info_label"], n["info"])}

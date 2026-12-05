@@ -544,7 +544,6 @@ p.price-foot { display: block; }
 .ticker-list li::after { margin-left: 3rem; }
 @media (prefers-reduced-motion: no-preference) {
   .ticker-track { animation: ticker 60s linear 2s infinite; }
-  .ticker:hover .ticker-track, .ticker:focus-within .ticker-track, .ticker.paused .ticker-track { animation-play-state: paused; }
 }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
@@ -689,7 +688,6 @@ p.price-foot { display: block; }
 
 /* Psychologische Analyse (12/2026): Laufband anhaltbar, Kommendes markiert, Sicherheit am CTA, echte Gründerplätze */
 .ticker { position: relative; cursor: default; }
-.ticker:focus-visible { outline-offset: -3px; }
 .vs-note { margin-top: 1.25rem; font-size: var(--fs-small); color: var(--muted); }
 .plan .btn:has(+ .plan-btn-note) { margin-bottom: .5rem; }
 .plan-btn-note { margin: 0 0 1.5rem; text-align: center; font-size: var(--fs-small); color: var(--muted); }
