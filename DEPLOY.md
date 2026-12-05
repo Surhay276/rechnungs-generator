@@ -69,6 +69,10 @@ Nur Namen und Bedeutung. Echte Werte stehen ausschließlich in hPanel, nie im Re
 | `STRIPE_WEBHOOK_SECRET` | Signatur-Secret `whsec_…` des Webhook-Endpunkts `/api/abo/webhook` |
 | `GRUENDER_MAX` | Optional: Zahl der Abos zum Gründerpreis, Standard `100` |
 | `TARIFE_DURCHSETZEN` | `1` = Sperren und Testphase an. Erst setzen, wenn Stripe fertig eingerichtet ist |
+| `SICHERUNG_SCHLUESSEL` | 32 Byte, base64 (`openssl rand -base64 32`). Verschlüsselt die tägliche Datenbank-Sicherung. Fehlt er, macht der Server keine Sicherung (Warnung im Log). Ohne diesen Schlüssel lässt sich keine Sicherung wiederherstellen. Siehe „Sicherung und Überwachung“ |
+| `SICHERUNG_ORDNER` | Optional. Zielordner der Sicherungen. Standard: `../saldwell-sicherungen` neben dem App-Ordner (nicht im App-Ordner, damit ein Deploy sie nicht löscht) |
+| `SICHERUNG_AUS` | Optional. `1` schaltet den Sicherungsjob ab |
+| `BETRIEB_TOKEN` | Mindestens 32 Zeichen. Bearer-Token für `/api/intern/betrieb/status` und `/api/intern/betrieb/sicherung`. Ohne oder mit falschem Token antworten beide mit 404 |
 
 Nach einer Änderung an den Variablen reicht ein **Restart**, ein neuer Build ist nicht nötig.
 
@@ -116,6 +120,7 @@ Ziel: Rechnungen gibt es nur noch mit Konto. Heute laufen Konten nur auf test.sa
    - E-Mail: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, optional `SMTP_SECURE`. Ohne `SMTP_HOST` kommen keine Bestätigungsmails an, dann kann sich niemand registrieren.
    - Migrationen: `DB_MIGRATE_ON_START=1` (oder per SSH, siehe unten)
    - Optional: `PORT`, `HOST`, `DB_POOL_SIZE`, `DB_SSL`, `DB_ALLOW_PUBLIC_KEY_RETRIEVAL`, `ZEITPLAN_TOKEN` (Cron von außen für `POST /api/intern/zeitplan`), `ZEITPLAN_AUS`, `TARIFE_DURCHSETZEN` (siehe Tarife unten)
+   - Sicherung: `SICHERUNG_SCHLUESSEL` (eigener, nicht der von Test), `BETRIEB_TOKEN`, optional `SICHERUNG_ORDNER`. Siehe „Sicherung und Überwachung“
 4. **Migrationen** ausführen (`DB_MIGRATE_ON_START=1` oder `npm run db:migrate`), danach Restart.
 5. **Mail-Absender**: Postfach `kontakt@saldwell.com` in hPanel prüfen, `MAIL_FROM` passend zum Postfach. SPF, DKIM und DMARC für saldwell.com in der DNS-Zone prüfen, sonst landen Bestätigungsmails im Spam. Danach ein echtes Testkonto registrieren, bestätigen, abmelden, Passwort zurücksetzen.
 6. **saldwell.com/app/ durch die Umzugsseite ersetzen**, erst wenn app.saldwell.com läuft:
@@ -150,11 +155,51 @@ Abos (Plus, Pro; monatlich oder jährlich; Gründerpreis für die ersten `GRUEND
 
 Konto löschen beendet ein laufendes Abo sofort bei Stripe. Widerrufe innerhalb von 14 Tagen beendet Saldwell sofort, die **Erstattung** löst kontakt@saldwell.com von Hand im Dashboard aus (die Kopie jeder Kündigung und jedes Widerrufs geht an kontakt@saldwell.com).
 
+## Sicherung und Überwachung
+
+Der Server sichert seine Datenbank selbst (`server/betrieb/sicherung.js`, Job im Zeitplan alle 15 Minuten). Ist die neueste Sicherung älter als 24 Stunden, schreibt er eine neue: alle Tabellen, Trigger und Views als SQL, mit gzip gepackt und mit AES-256-GCM verschlüsselt. Datei `saldwell-JJJJMMTT-HHMMSS.sql.gz.enc` (Zeit in UTC, Rechte `600`) in `SICHERUNG_ORDNER`.
+
+**Aufbewahrung:** die 14 neuesten Sicherungen, dazu die jeweils älteste Sicherung jedes Kalendermonats der letzten 12 Monate. Ältere löscht der Job.
+
+**Überwachung** (`.github/workflows/betrieb.yml` in diesem öffentlichen Repository, auch von Hand startbar unter Actions → Run workflow):
+
+- Alle 30 Minuten: `https://app.saldwell.com/api/ready` und `https://test.saldwell.com/api/ready`. Antwortet eine Adresse auch nach Wiederholung nicht, schlägt der Lauf fehl und GitHub schickt dir eine Mail.
+- Je Umgebung mit gesetztem Secret `BETRIEB_TOKEN_APP` bzw. `BETRIEB_TOKEN_TEST`: `GET /api/intern/betrieb/status`. Alarm, wenn die Datenbank nicht antwortet oder die neueste Sicherung älter als 26 Stunden ist oder fehlt (dann auch 503).
+
+**Abholung und Wiederherstellungsprobe** laufen nicht hier: Das Repository ist öffentlich, Sicherungen gehören nicht dorthin. Die Vorlage `betrieb/sicherung-abholen.yml` läuft in einem eigenen **privaten** Repository (z. B. `saldwell-sicherungen`), täglich um 03:40 UTC:
+
+- Je Umgebung: neueste Sicherung über `GET /api/intern/betrieb/sicherung` holen, Dateikopf `SALDSICH1` prüfen, als Artefakt ablegen (30 Tage). So liegt jeden Tag eine Kopie außerhalb von Hostinger.
+- Wiederherstellungsprobe, nur für test.saldwell.com (Secret `SICHERUNG_SCHLUESSEL_TEST`): die Sicherung mit `scripts/sicherung-zurueckspielen.mjs` in eine leere MySQL-8.0-Datenbank zurückspielen und prüfen, dass `users` Zeilen hat und `schema_migrations` da ist.
+
+Fehlt ein Secret, überspringen beide Workflows den Schritt, ohne zu scheitern.
+
+### Einrichten (einmalig, je Umgebung)
+
+1. **Schlüssel erzeugen:** `openssl rand -base64 32`. Für Test und Produktion je einen eigenen.
+2. **Schlüssel sichern:** sofort im Passwort-Manager ablegen, zusammen mit der Umgebung. **Ohne Schlüssel ist jede Sicherung wertlos**, auch die Artefakte bei GitHub. Der Passwort-Manager ist für die Produktion der einzige Ort außerhalb von hPanel.
+3. **In hPanel** als `SICHERUNG_SCHLUESSEL` eintragen, dazu ein `BETRIEB_TOKEN` (z. B. `openssl rand -base64 48`). Restart. Nach spätestens 15 Minuten liegt die erste Sicherung im Ordner `saldwell-sicherungen` (Dateimanager, eine Ebene über dem App-Ordner).
+4. **GitHub-Secrets im öffentlichen Repository** (Settings → Secrets and variables → Actions): nur `BETRIEB_TOKEN_TEST` und `BETRIEB_TOKEN_APP` (gleiche Werte wie `BETRIEB_TOKEN` in hPanel). Hier **nie** einen Sicherungsschlüssel hinterlegen.
+5. **Privates Repository** `saldwell-sicherungen` anlegen (Sichtbarkeit: Private). `betrieb/sicherung-abholen.yml` dort als `.github/workflows/sicherung-abholen.yml` ablegen. Secrets dort: `BETRIEB_TOKEN_APP`, `BETRIEB_TOKEN_TEST` und `SICHERUNG_SCHLUESSEL_TEST` (gleiche Werte wie in hPanel). Den Produktionsschlüssel **nie** bei GitHub hinterlegen, er liegt nur in hPanel und im Passwort-Manager.
+6. **Prüfen:** in beiden Repositories Actions → Run workflow. Alle Schritte grün, im privaten Repository liegt unter dem Lauf das Artefakt.
+7. **Hostinger-Sicherungen** zusätzlich prüfen: hPanel → Dateien → Sicherungen. Dort muss die tägliche bzw. wöchentliche Sicherung der Datenbank aktiv sein. Sie ist der zweite Weg, wenn der Server selbst nicht mehr sichert.
+
+Kein Secret und kein Schlüssel gehört in Code, Commits, Chats oder Logs.
+
+### Wiederherstellen im Notfall
+
+1. **Sicherung holen:** neueste Datei aus `saldwell-sicherungen` (Dateimanager) oder das Artefakt des letzten Laufs im privaten Repository `saldwell-sicherungen`. Notfalls die Sicherung von Hostinger.
+2. **Leere Datenbank anlegen** in hPanel, mit eigenem Benutzer (nie `u351395996_surhay_admin`). Das Skript verweigert eine Datenbank, in der schon Tabellen liegen.
+3. **Zurückspielen** per SSH im App-Ordner, Variablen nur für diesen Befehl:
+   `DB_HOST=127.0.0.1 DB_USER=… DB_PASSWORD=… DB_NAME=<neue DB> SICHERUNG_SCHLUESSEL=… node scripts/sicherung-zurueckspielen.mjs <datei>`
+   Für eine sofortige Sicherung vorher (z. B. vor riskanten Arbeiten) gibt es `node scripts/sicherung-erstellen.mjs` mit denselben Variablen.
+4. **Umstellen:** in hPanel `DB_NAME`, `DB_USER` und `DB_PASSWORD` auf die neue Datenbank setzen, Restart.
+5. **Prüfen:** anmelden, Rechnungen und Archiv ansehen, Überwachung von Hand starten.
+
 ## Rückweg (Rollback)
 
 - **Code:** hPanel → Website → **Deployments** → früheren, funktionierenden Build wählen → wiederherstellen. Alternativ den fehlerhaften Commit auf dem Branch per `git revert` zurücknehmen und pushen; Auto-Deploy baut dann neu.
 - **Auto-Deploy anhalten:** Dashboard → **Auto-deployment** → ausschalten, damit weitere Pushes nichts überschreiben.
-- **Datenbank:** Migrationen nur vorwärts. Vor riskanten Migrationen in hPanel eine Sicherung anlegen und im Notfall diese einspielen. Test-Datenbank darf jederzeit gelöscht und neu migriert werden.
+- **Datenbank:** Migrationen nur vorwärts. Vor riskanten Migrationen eine Sicherung anlegen (`scripts/sicherung-erstellen.mjs` oder hPanel) und im Notfall diese einspielen, siehe „Wiederherstellen im Notfall“. Test-Datenbank darf jederzeit gelöscht und neu migriert werden.
 - **Hängt die App:** Restart; hilft das nicht, unter Ressourcennutzung „Laufende Prozesse beenden“.
 
 ## Quellen

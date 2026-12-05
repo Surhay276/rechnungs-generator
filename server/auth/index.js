@@ -191,11 +191,13 @@ export async function kontoPlugin(app, opts = {}) {
 
   // CSRF: schreibende API-Anfragen nur vom eigenen Origin
   app.addHook('onRequest', async (request) => {
-    if (!SCHREIBEND.has(request.method) || !request.url.startsWith('/api/')) return;
+    // Muster der gefundenen Route statt Rohpfad: sonst käme /%61pi/… am Router an, aber an dieser Prüfung vorbei
+    const pfad = request.routeOptions?.url || request.url.split('?')[0];
+    if (!SCHREIBEND.has(request.method) || !pfad.startsWith('/api/')) return;
     // Ausnahme: Zeitplan-Anstoß von außen (Cron), ohne Cookie, nur mit geheimem Token (server/app.js)
-    if (request.method === 'POST' && request.url.split('?')[0] === '/api/intern/zeitplan') return;
+    if (request.method === 'POST' && pfad === '/api/intern/zeitplan') return;
     // Ausnahme: Stripe-Webhook (ohne Cookie, geprüft über die Signatur im Kopf Stripe-Signature, server/abo/)
-    if (request.method === 'POST' && request.url.split('?')[0] === '/api/abo/webhook') return;
+    if (request.method === 'POST' && pfad === '/api/abo/webhook') return;
     let herkunft = request.headers.origin;
     if (!herkunft || herkunft === 'null') {
       const referer = request.headers.referer;
