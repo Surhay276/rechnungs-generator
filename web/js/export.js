@@ -1,19 +1,19 @@
 /**
  * Dokumente erzeugen und ausliefern: PDF/A-3 mit eingebetteter E-Rechnung (ZUGFeRD), XRechnung, Sicherung.
  */
-import { toCII, toXRechnung } from '../../shared/invoice.js?v=42';
-import { buildInvoiceView } from '../../shared/view.js?v=42';
-import { el, toast, downloadBlob } from './ui.js?v=42';
-import { saveOriginal, getOriginal, allOriginals, verifyOriginal } from './originals.js?v=42';
-import { state, invSettings, totalsOf, design, validationContext, normalize } from './store.js?v=42';
-import { istMobil, istInAppBrowser, ausgabeWeg } from './geraet.js?v=42';
+import { toCII, toXRechnung } from '../../shared/invoice.js?v=43';
+import { buildInvoiceView } from '../../shared/view.js?v=43';
+import { el, toast, downloadBlob } from './ui.js?v=43';
+import { saveOriginal, getOriginal, allOriginals, verifyOriginal } from './originals.js?v=43';
+import { state, invSettings, totalsOf, design, validationContext, normalize } from './store.js?v=43';
+import { istMobil, istInAppBrowser, ausgabeWeg } from './geraet.js?v=43';
 
 
 // ---------- Ressourcen fürs PDF ----------
 let assets = null;
 /** Schriften (Inter, ca. 24 KB je Schnitt) und sRGB-Farbprofil einmalig laden. */
 function loadAssets() {
-  const get = (url) => fetch(`${url}?v=42`).then((r) => {
+  const get = (url) => fetch(`${url}?v=43`).then((r) => {
     if (!r.ok) throw new Error(`${url} nicht gefunden`);
     return r.arrayBuffer();
   });
@@ -67,7 +67,7 @@ export function viewOf(inv) {
  * @returns { pdf, pdfName, xml, xmlName, zugferd: boolean }
  */
 export async function buildDocuments(inv, s = invSettings(inv)) {
-  const { createInvoicePdf } = await import('../../shared/invoice-pdf.js?v=42');
+  const { createInvoicePdf } = await import('../../shared/invoice-pdf.js?v=43');
   const view = buildInvoiceView(inv, s, totalsOf(inv), design(s));
   const context = validationContext();
   let embedded = null;
@@ -119,31 +119,38 @@ export function openPendingTab() {
   return tab;
 }
 
-/** PDF speichern und öffnen (Desktop) bzw. Teilen anbieten (Handy). */
-export function deliverPdf(bytes, name, tab = null, note = '') {
+/**
+ * PDF speichern und öffnen (Desktop) bzw. Teilen anbieten (Handy).
+ * leise: keine Meldung, weil danach das Fenster „Deine Rechnung ist fertig“ kommt (fertig.js);
+ * nur der Hinweis für In-App-Browser bleibt, weil dort oft gar nichts gespeichert wird.
+ * @returns {{ file: File, url: string }}
+ */
+export function deliverPdf(bytes, name, tab = null, note = '', { leise = false } = {}) {
   const file = new File([bytes], name, { type: 'application/pdf' });
   const url = downloadBlob(file, name);
   const message = `${name} gespeichert${note}`;
   const teilen = { label: 'Teilen', run: () => navigator.share({ files: [file], title: name }).catch(() => {}) };
   const teilenMoeglich = Boolean(navigator.canShare?.({ files: [file] }));
+  const melde = (...a) => { if (!leise) toast(...a); };
   switch (ausgabeWeg({ mobil: isMobileDevice(), inApp: istInAppBrowser(navigator.userAgent), tabOffen: Boolean(tab && !tab.closed), teilenMoeglich })) {
     case 'tab':
       tab.location.href = url;
-      toast(message);
+      melde(message);
       break;
     case 'oeffnen':
-      toast(message, { label: 'Öffnen', run: () => window.open(url, '_blank') }); // Pop-up war blockiert
+      melde(message, { label: 'Öffnen', run: () => window.open(url, '_blank') }); // Pop-up war blockiert
       break;
     case 'in-app':
       tab?.close();
       toast('Falls kein PDF gespeichert wurde: Öffne die Seite in Chrome oder Safari.', teilenMoeglich ? teilen : undefined);
       break;
     case 'teilen':
-      toast(message, teilen);
+      melde(message, teilen);
       break;
     default:
-      toast(`${message}. Du findest es in deinen Downloads.`);
+      melde(`${message}. Du findest es in deinen Downloads.`);
   }
+  return { file, url };
 }
 
 export function deliverXml(xml, name) {

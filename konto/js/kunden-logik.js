@@ -1,6 +1,6 @@
 // Reine Logik der Kundenseite (konto/kunden.html) ohne DOM: läuft im Browser und in Node (Tests).
 // Ein Kunde hat dieselbe Form wie in der Gratis-App (emptyCustomer in web/js/store.js):
-//   { id, name, street, zip, city, country, email, vatId, reference, isPublic }
+//   { id, name, street, zip, city, country, email, phone, vatId, reference, isPublic }
 // Die API speichert ihn als data unter /api/kunden/:clientId (data.id muss gleich clientId sein).
 // Prüfungen wie im Editor: shared/checks.js (ohne Abhängigkeiten, gleicher Pfad im Browser und in Node).
 import {
@@ -24,10 +24,10 @@ export const PREISE_URL = 'https://saldwell.de/preise/';
 // Wie CLIENT_ID_MUSTER in server/daten/spalten.js
 export const ID_MUSTER = /^[A-Za-z0-9_-]{1,64}$/;
 // Längen wie im Server (kundenSpalten) und im Editor
-export const MAX = Object.freeze({ name: 200, street: 150, zip: 10, city: 100, email: 254, vatId: 20, reference: 80 });
+export const MAX = Object.freeze({ name: 200, street: 150, zip: 10, city: 100, email: 254, phone: 40, vatId: 20, reference: 80 });
 
 /** Leerer Kunde, gleiche Felder wie emptyCustomer() der Gratis-App. */
-export const leererKunde = () => ({ id: null, name: '', street: '', zip: '', city: '', country: 'DE', email: '', vatId: '', reference: '', isPublic: false });
+export const leererKunde = () => ({ id: null, name: '', street: '', zip: '', city: '', country: 'DE', email: '', phone: '', vatId: '', reference: '', isPublic: false });
 
 const text = (w) => (w == null ? '' : String(w));
 
@@ -35,7 +35,7 @@ const text = (w) => (w == null ? '' : String(w));
 export function normalisiereKunde(data, id = null) {
   const d = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   const k = { ...leererKunde(), ...d };
-  for (const f of ['name', 'street', 'zip', 'city', 'email', 'vatId', 'reference']) k[f] = text(k[f]);
+  for (const f of ['name', 'street', 'zip', 'city', 'email', 'phone', 'vatId', 'reference']) k[f] = text(k[f]);
   k.country = text(k.country).toUpperCase() || 'DE';
   k.isPublic = Boolean(k.isPublic);
   k.id = id ?? (d.id == null ? null : String(d.id));
@@ -66,7 +66,7 @@ export function filtereKunden(liste, suchtext) {
   const woerter = suchform(suchtext).split(/\s+/).filter(Boolean);
   if (!woerter.length) return liste;
   return liste.filter(({ data: k }) => {
-    const heu = suchform([k.name, k.city, k.zip, k.street, k.email, k.vatId, k.reference].join(' '));
+    const heu = suchform([k.name, k.city, k.zip, k.street, k.email, k.phone, k.vatId, k.reference].join(' '));
     return woerter.every((w) => heu.includes(w));
   });
 }
@@ -104,6 +104,7 @@ export function saeubere(werte) {
     city: t('city'),
     country: (t('country') || 'DE').toUpperCase(),
     email: t('email'),
+    phone: t('phone'),
     vatId: vatId ? cleanVatId(vatId) : '',
     reference: t('reference'),
     isPublic: Boolean(werte?.isPublic),
@@ -126,6 +127,7 @@ export function pruefeKunde(werte) {
   if (k.city) f.city = cityError(k.city) ?? undefined;
   else if (k.street || k.zip) f.city = 'Bitte gib den Ort an.';
   if (k.email && (!isValidEmail(k.email) || k.email.length > MAX.email)) f.email = 'Diese E-Mail-Adresse ist ungültig, z. B. „name@firma.de“.';
+  if (k.phone && (k.phone.length > MAX.phone || !/^[+\d][\d\s/()-]{3,}$/.test(k.phone))) f.phone = 'Diese Telefonnummer stimmt nicht, z. B. „0171 1234567“.';
   if (k.vatId) f.vatId = vatIdError(k.vatId) ?? undefined;
   if (k.reference && (k.isPublic || looksLikeLeitwegId(k.reference))) f.reference = leitwegIdError(k.reference) ?? undefined;
   if (k.isPublic && !k.reference) f.reference = 'Behörden brauchen eine Leitweg-ID, z. B. 04011000-1234512345-06.';

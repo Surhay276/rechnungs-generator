@@ -5,12 +5,12 @@
  */
 import {
   LEGAL_FORMS, guessLegalForm, numberPatternError, isLocked, countryOptions, nameError, streetError, checkZip, cityError, isValidEmail, vatIdError, leitwegIdError,
-} from '../../shared/invoice.js?v=42';
-import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=42';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=42';
-import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=42';
-import { applyDesign } from './preview.js?v=42';
-import { exportBackup, importBackup } from './export.js?v=42';
+} from '../../shared/invoice.js?v=43';
+import { DEFAULT_COLOR, PRESET_COLORS, normalizeHex, hsvToHex, hexToHsv } from '../../shared/color.js?v=43';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, confirmDialog, prefersReducedMotion } from './ui.js?v=43';
+import { state, settings, design, nextNumber, seed, demo, normalize, persist, save, newInvoice } from './store.js?v=43';
+import { applyDesign } from './preview.js?v=43';
+import { exportBackup, importBackup } from './export.js?v=43';
 
 /**
  * @param app  Rückrufe in die Hauptansicht: update, renderItems, renderBankSummary, renderFieldErrors, touch,
@@ -230,6 +230,7 @@ export function initSettingsPanel(app) {
     { key: 'city', label: 'Ort', half: true, check: (v) => (v.trim() ? cityError(v) : 'Bitte den Ort angeben.') },
     { key: 'country', label: 'Land', select: true },
     { key: 'email', label: 'E-Mail', type: 'email', check: (v) => (v.trim() && !isValidEmail(v) ? 'Diese E-Mail-Adresse ist ungültig.' : null) },
+    { key: 'phone', label: 'Telefon', type: 'tel' },
     { key: 'vatId', label: 'USt-IdNr.', check: (v) => (v.trim() ? vatIdError(v) : null) },
     { key: 'reference', label: 'Leitweg-ID oder Referenz', check: (v, c) => ((c.isPublic || /^\d{2,12}-/.test(v.trim())) && v.trim() ? leitwegIdError(v) : null) },
   ];
@@ -308,6 +309,7 @@ export function initSettingsPanel(app) {
 
   /** Einstellungen öffnen und direkt einen Kunden bearbeiten. */
   function openCustomer(id) {
+    if (angemeldet()) { persist(); location.assign('/konto/kunden.html'); return; } // Kunden pflegt das Konto
     editingCustomer = id;
     open();
     const row = $(`#customer-list li[data-customer="${CSS.escape(id)}"]`);
