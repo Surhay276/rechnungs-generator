@@ -7,9 +7,9 @@
  * Der Klick wird in der Capture-Phase am Dokument abgefangen, also vor start.js und barrierefrei.js.
  * Nach der Wahl löst das Modul denselben Knopf noch einmal aus und lässt diesen Klick durch.
  */
-import { $, toast } from './ui.js?v=45';
-import { state, invoice, settings, newInvoice, persist } from './store.js?v=45';
-import { frageNoetig, ohneEntwurf } from './entwurf-frage-logik.js?v=45';
+import { $, toast } from './ui.js?v=46';
+import { state, invoice, settings, newInvoice, persist } from './store.js?v=46';
+import { frageNoetig, ohneEntwurf } from './entwurf-frage-logik.js?v=46';
 
 /** @param app { resetEditor() } */
 export function initEntwurfFrage(app) {

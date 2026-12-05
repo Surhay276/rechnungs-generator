@@ -97,6 +97,7 @@ export async function abmelden(knopf) {
 export function aktiverBereich(pfad = location.pathname) {
   const p = pfad.replace(/\/index\.html$/, '/').replace(/\/+$/, '/');
   if (p === '/konto/' || p === '/konto') return 'uebersicht';
+  if (p === '/konto/senden.html') return 'rechnungen'; // Senden gehört zu den Rechnungen
   return ALLE.find((b) => b.href === p)?.id ?? null;
 }
 
