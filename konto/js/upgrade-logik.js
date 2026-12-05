@@ -38,7 +38,7 @@ export function monatAus(monat) {
  * Inhalt der Tarif-Karte unten in der Navigation.
  * @param {{ plan?: string, erstellt?: number, grenze?: number, monat?: string }} stand  aus GET /api/nutzung
  * @param {{ rolle?: string|null }} [kontext]
- * @returns {{ tarif: string, tarifName: string, zeile: string, prozent: number, voll: boolean,
+ * @returns {{ tarif: string, tarifName: string, zeile: string, kurz: string, prozent: number, voll: boolean,
  *   upgrade: { ziel: string, text: string, ton: 'normal'|'dezent', href: string } | null }}
  */
 export function tarifKarte(stand = {}, { rolle = null } = {}) {
@@ -48,6 +48,8 @@ export function tarifKarte(stand = {}, { rolle = null } = {}) {
   const genutzt = Math.min(erstellt, grenze);
   const monat = monatAus(stand?.monat);
   const zeile = `${zahl(erstellt)} von ${zahl(grenze)} Sicherungen ${monat ? `im ${monat}` : 'diesen Monat'}`;
+  // Knapp für die Tarif-Karte der Seitenleiste (eine Zeile, der Titel sagt schon „Cloud-Backup“)
+  const kurz = `${zahl(erstellt)} von ${zahl(grenze)} diesen Monat`;
   const ziel = rolle === STB ? null : NAECHSTER[tarif] ?? null;
   const upgrade = ziel
     ? (tarif === 'free'
@@ -55,7 +57,7 @@ export function tarifKarte(stand = {}, { rolle = null } = {}) {
       : { ziel, text: `${TARIFE[ziel].name} ansehen`, ton: 'dezent', href: aboUrl(ziel) })
     : null;
   return {
-    tarif, tarifName: TARIFE[tarif].name, zeile,
+    tarif, tarifName: TARIFE[tarif].name, zeile, kurz,
     prozent: Math.round((genutzt * 100) / grenze), voll: erstellt >= grenze, upgrade,
   };
 }

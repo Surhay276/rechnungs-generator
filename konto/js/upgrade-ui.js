@@ -1,8 +1,8 @@
 // Ruhige Upgrade-Hinweise im Konto (Oberfläche). Regeln und Texte: upgrade-logik.js.
 //
-//   tarifKarteElement(stand, kontext)  Karte unten in der Seitenleiste: Tarif-Chip, „2 von 3 Sicherungen im Dezember“,
+//   tarifKarteElement(stand, kontext)  Karte unten in der Seitenleiste: Tarif-Chip, „2 von 3 diesen Monat“,
 //                                       dünner Balken, darunter (nur Free und Plus) ein Link, immer sichtbar (kein Wegklicken)
-//   tarifZeileElement(stand, kontext)  dieselbe Aussage knapp für das Blatt „Mehr“ auf dem Handy
+//   tarifZeileElement(stand, kontext)  Tarif-Chip und Upgrade-Link für das Blatt „Mehr“ auf dem Handy (die Zahl steht dort bei Cloud-Backup)
 //   sperrenSchmuecken(wurzel)          Kästen gesperrter Funktionen (.r-plan) bekommen Schloss, Tarif-Chip und Knopf
 //   hinweiseAbgleichen()               blendet den Upgrade-Link aus, solange eine Sperre oder der Hinweis zur Testphase
 //                                       (abo-banner.js) sichtbar ist (ein Hinweis pro Bildschirm); eine sichtbare Sperre hat
@@ -60,19 +60,18 @@ export function tarifKarteElement(stand, kontext = {}) {
       el('span', { klasse: 'k-nav-mini-titel', text: 'Cloud-Backup' }),
       el('span', { klasse: 'k-tarif-chip', 'data-tarif': karte.tarif, text: karte.tarifName }),
     ]),
-    el('span', { klasse: 'k-nav-mini-zahl', text: karte.zeile }),
+    el('span', { klasse: 'k-nav-mini-zahl', text: karte.kurz }),
     el('span', { klasse: 'k-nav-mini-balken' }, [fuellung]),
   ]);
   return el('div', { klasse: 'k-tarif-karte', 'data-tarif-karte': true }, [kopf, karte.upgrade ? upgradeZeile(karte, 'k-tarif') : null]);
 }
 
-/** Knappe Tarif-Zeile für das Blatt „Mehr“ (Handy): Chip, Nutzung und derselbe Upgrade-Link. */
+/** Knappe Tarif-Zeile für das Blatt „Mehr“ (Handy): Chip und derselbe Upgrade-Link in einer Zeile. */
 export function tarifZeileElement(stand, kontext = {}) {
   const karte = tarifKarte(stand, kontext);
   return el('div', { klasse: 'k-tarif-zeile', 'data-tarif-karte': true }, [
     el('p', { klasse: 'k-tarif-zeile-text' }, [
       el('span', { klasse: 'k-tarif-chip', 'data-tarif': karte.tarif, text: karte.tarifName }),
-      el('span', { text: karte.zeile }),
     ]),
     karte.upgrade ? upgradeZeile(karte, 'k-tarif') : null,
   ]);

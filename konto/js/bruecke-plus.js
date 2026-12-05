@@ -16,6 +16,7 @@ import {
   NEU_KEY, SERIE_KEY, leseNeuHinweis, neuesAngebotAusEntwurf,
 } from './angebote-editor.js';
 import { setzeAngebotModus, ladeAngebotPdf } from './angebot-modus.js';
+import { ikon as lucide } from './ikonen.js';
 
 const BLICK_MS = 700;
 
@@ -202,34 +203,25 @@ function el(tag, eigenschaften = {}, kinder = []) {
   for (const kind of kinder) if (kind != null && kind !== false) e.append(kind);
   return e;
 }
-/** Symbol aus dem Sprite der App (#i-…) oder aus eigenen Pfaden. */
+/** Symbol aus dem Sprite der App (#i-…). */
 function ikon(name) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'icon');
   svg.setAttribute('aria-hidden', 'true');
-  if (Array.isArray(name)) {
-    svg.setAttribute('viewBox', '0 0 24 24');
-    for (const d of name) {
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', d);
-      svg.append(p);
-    }
-  } else {
-    const use = document.createElementNS(SVG_NS, 'use');
-    use.setAttribute('href', `#i-${name}`);
-    svg.append(use);
-  }
+  const use = document.createElementNS(SVG_NS, 'use');
+  use.setAttribute('href', `#i-${name}`);
+  svg.append(use);
   return svg;
 }
-// Lucide-Formen wie in konto/js/ikonen.js (gleiche Bedeutung: Angebot file-check, Serie repeat,
-// Übersicht home, Mehr more-horizontal). Hier als Pfade, weil die App kein ikonen.js lädt.
-const PFAD = {
-  mehr: ['M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0', 'M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0', 'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0'],
-  angebot: ['M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z', 'M14 2v4a2 2 0 0 0 2 2h4', 'm9 15 2 2 4-4'],
-  serie: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'm7 22-4-4 4-4', 'M21 13v1a4 4 0 0 1-4 4H3'],
-  uebersicht: ['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8', 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
-  liste: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01'],
+// Symbole, die das Sprite der App nicht hat: aus dem Lucide-Satz der Konto-Seiten (konto/js/ikonen.js),
+// gleiche Bedeutung wie dort (Angebot file-pen-line, Serie repeat, Übersicht house, Mehr ellipsis).
+const SYMBOL = {
+  mehr: 'ellipsis',
+  angebot: 'file-pen-line',
+  serie: 'repeat',
+  uebersicht: 'house',
 };
+const symbol = (name) => lucide(name, 'icon');
 /** „i“-Knopf wie in der App: die Sprechblase zeigt web/js/ui.js (.info-btn[data-tip]). */
 const infoKnopf = (thema, tipp) => el('button', { type: 'button', klasse: 'info-btn', 'aria-label': `Info: ${thema}`, 'data-tip': tipp }, [ikon('info')]);
 
@@ -318,21 +310,21 @@ function baueMenue() {
     type: 'button', klasse: 'icon-btn sw-mehr', id: 'sw-mehr', title: 'Mehr: Übersicht, Angebote und Serien',
     'aria-label': 'Mehr: Übersicht, Angebote und wiederkehrende Rechnungen',
     'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'sw-mehr-menue',
-  }, [ikon(PFAD.mehr)]);
-  const punkt = (text, pfad, attr = {}) => el(attr.href ? 'a' : 'button', {
+  }, [symbol(SYMBOL.mehr)]);
+  const punkt = (text, name, attr = {}) => el(attr.href ? 'a' : 'button', {
     klasse: 'sw-menue-punkt', role: 'menuitem', tabindex: '-1', type: attr.href ? null : 'button', ...attr,
-  }, [ikon(pfad), el('span', { text })]);
-  menueAngebot = punkt('Als Angebot speichern', PFAD.angebot);
-  menueSerie = punkt('Als wiederkehrende Rechnung', PFAD.serie);
+  }, [symbol(name), el('span', { text })]);
+  menueAngebot = punkt('Als Angebot speichern', SYMBOL.angebot);
+  menueSerie = punkt('Als wiederkehrende Rechnung', SYMBOL.serie);
   // Erster Punkt: zurück zur Übersicht im Konto (aus dem Editor sonst kaum zu finden)
   const fenster = el('div', { klasse: 'sw-fenster sw-menue', id: 'sw-mehr-menue', role: 'menu', 'aria-label': 'Mehr', hidden: true }, [
-    punkt('Zur Übersicht', PFAD.uebersicht, { href: ROUTEN.seiteUebersicht }),
+    punkt('Zur Übersicht', SYMBOL.uebersicht, { href: ROUTEN.seiteUebersicht }),
     el('div', { klasse: 'sw-trenner', role: 'separator' }),
     menueAngebot,
     menueSerie,
     el('div', { klasse: 'sw-trenner', role: 'separator' }),
-    punkt('Zu den Angeboten', PFAD.liste, { href: ROUTEN.seiteAngebote }),
-    punkt('Wiederkehrende Rechnungen', PFAD.liste, { href: ROUTEN.seiteSerien }),
+    punkt('Zu den Angeboten', SYMBOL.angebot, { href: ROUTEN.seiteAngebote }),
+    punkt('Wiederkehrende Rechnungen', SYMBOL.serie, { href: ROUTEN.seiteSerien }),
   ]);
   menueAngebot.addEventListener('click', () => { schliesseFenster(); alsAngebotSpeichern(); });
   menueSerie.addEventListener('click', () => { schliesseFenster(); oeffneSerienDialog(); });
@@ -546,11 +538,10 @@ function zeigeAngebotModus(id, inv) {
     const fertig = el('button', { type: 'button', klasse: 'btn btn-secondary btn-sm sw-leiste-fertig', text: 'Fertig' });
     fertig.addEventListener('click', () => angebotSchliessen(fertig));
     modusLeiste = el('div', { klasse: 'sw-leiste no-print', role: 'status' }, [
-      el('span', { klasse: 'sw-leiste-zeichen', 'aria-hidden': 'true' }, [ikon(PFAD.angebot)]),
+      el('span', { klasse: 'sw-leiste-zeichen', 'aria-hidden': 'true' }, [symbol(SYMBOL.angebot)]),
       el('p', { klasse: 'sw-leiste-text' }, [
         el('strong', { text: 'Du bearbeitest ein Angebot' }),
         el('span', { klasse: 'sw-leiste-nummer' }),
-        el('span', { klasse: 'sw-leiste-erklaerung', text: 'Änderungen landen automatisch in deinen Angeboten.' }),
       ]),
       fertig,
     ]);
@@ -577,7 +568,7 @@ function zeigeSerienModus(an) {
     const los = el('button', { type: 'button', klasse: 'btn btn-primary btn-sm sw-leiste-fertig', text: 'Serie anlegen' });
     los.addEventListener('click', oeffneSerienDialog);
     serienLeiste = el('div', { klasse: 'sw-leiste sw-leiste--serie no-print', role: 'status' }, [
-      el('span', { klasse: 'sw-leiste-zeichen', 'aria-hidden': 'true' }, [ikon(PFAD.serie)]),
+      el('span', { klasse: 'sw-leiste-zeichen', 'aria-hidden': 'true' }, [symbol(SYMBOL.serie)]),
       el('p', { klasse: 'sw-leiste-text' }, [
         el('strong', { text: 'Neue wiederkehrende Rechnung' }),
         el('span', { klasse: 'sw-leiste-erklaerung', text: 'Schreib die erste Rechnung wie gewohnt. Danach legst du fest, wie oft sie kommt.' }),

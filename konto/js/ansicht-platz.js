@@ -1,8 +1,8 @@
 // Läuft im <head> der Übersicht (konto/index.html), bevor etwas gezeichnet wird: ausgeblendete Bereiche
-// (Merker von ansicht.js, Liste wie ansicht-logik.js PER_CSS) kommen als <html data-d-aus="kacheln backup">
+// (Merker von ansicht.js, Liste wie ansicht-logik.js PER_CSS) kommen als <html data-d-aus="kacheln rechnungen">
 // an, dashboard.css lässt sie weg. So springt beim Laden nichts. Bewusst ein kleines, klassisches Skript.
 (function () {
-  var erlaubt = ['kacheln', 'schritte', 'backup', 'rechnungen'];
+  var erlaubt = ['kacheln', 'schritte', 'rechnungen'];
   var aus = [];
   try {
     aus = String(localStorage.getItem('saldwell:ansicht:aus') || '').split(/\s+/)

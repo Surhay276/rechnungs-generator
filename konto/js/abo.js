@@ -1,4 +1,4 @@
-// Seite „Tarif und Abo“ (konto/abo.html), Aufbau nach dem Billing-Muster von Untitled UI: aktueller Tarif, Monat oder Jahr, drei Karten Free / Plus / Pro,
+// Seite „Tarif und Abo“ (konto/abo.html), Aufbau nach dem Billing-Muster von Untitled UI: aktueller Tarif, Monat oder Jahr, drei Karten Free, Plus, Pro,
 // Bestellübersicht mit dem Knopf „zahlungspflichtig bestellen“ (Button-Lösung § 312j BGB), danach weiter zur
 // Zahlung (URL aus POST /api/abo/checkout). Mit Abo: Status, nächste Zahlung, „Abo verwalten“ (Kundenportal)
 // und „Deine Rechnungen“ mit PDF und XML. Logik und Texte: abo-logik.js. Ausgabe nur über textContent (CSP).
@@ -64,6 +64,8 @@ function zeichneStatus() {
   $('plan-chip').hidden = !p.chip;
   $('plan-preis').textContent = p.preis;
   $('plan-zeitraum').textContent = p.zeitraum;
+  // Mitarbeiter sehen den Preis des Inhabers nicht; „0 €“ wäre dort irreführend
+  $('plan-preis').parentElement.hidden = !zustand.stand.darfVerwalten || !p.preis;
   $('plan-unter').textContent = p.titel === 'Dein Tarif' || p.titel === 'Testphase' ? p.unter : p.titel;
   $('plan-hinweis').textContent = p.hinweis ?? '';
   $('plan-hinweis').hidden = !p.hinweis;
@@ -80,17 +82,20 @@ function zeichneStatus() {
     // Breite über eine CSS-Variable (CSSOM, kein style-Attribut im HTML)
     $('plan-balken-wert').style.setProperty('--wert', String(f.wert / f.max));
   }
-  $('plan-fuss').hidden = !p.link;
-  $('plan-link-text').textContent = p.link ?? '';
 
+  // Ohne Abo zeigt die Karte Zahlung nichts Eigenes (keine Zahlungsart, kein Portal): dann ganz weglassen.
+  // Den Link „Tarif wählen“ gibt es nicht mehr, die Tarifkarten stehen direkt darunter.
   const z = zahlungKarte(zustand.stand);
-  $('zahlung-karte').hidden = !z;
-  if (!z) return;
+  const zeigen = Boolean(z && (z.portal || z.zeilen.length > 0));
+  $('zahlung-karte').hidden = !zeigen;
+  if (!zeigen) return;
   $('zahlung-zeilen').replaceChildren(...z.zeilen.map((zeile) => el('div', { klasse: 'ab-zahlung-zeile' }, [
     el('dt', { text: zeile.name }), el('dd', { text: zeile.wert }),
   ])));
   $('zahlung-zeilen').hidden = z.zeilen.length === 0;
-  $('zahlung-text').textContent = z.text;
+  // Der Erklärsatz zum Kundenportal steckt schon im Knopf „Abo verwalten“; Text nur bei einer Warnung
+  $('zahlung-text').textContent = z.warnung ? z.text : '';
+  $('zahlung-text').hidden = !z.warnung;
   $('zahlung-text').classList.toggle('ab-status-warnung', z.warnung);
   $('status-aktion').hidden = !z.portal;
 }
@@ -286,10 +291,6 @@ function verdrahte() {
   $('bestellen').addEventListener('submit', bestellen);
   $('zurueck').addEventListener('click', () => { if (history.state?.bestellen) history.back(); else zeigeUebersicht(); });
   $('portal').addEventListener('click', () => zumPortal($('portal')));
-  $('plan-link').addEventListener('click', (e) => {
-    e.preventDefault();
-    $('tarife').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  });
   addEventListener('popstate', (e) => {
     if (e.state?.bestellen && zustand.stand) zeigeBestellung(e.state.bestellen, { verlauf: false });
     else zeigeUebersicht();

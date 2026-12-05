@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz, zeilenStatus, zeilenZiel,
+  gruss, monatsName, summenText, nurEuroCent, rechnungenText, zeilenStatus, zeilenZiel,
   naechsteSchritte, backupTexte, datumText, ohneSchritteText, leereSchritte,
 } from '../../konto/js/dashboard-logik.js';
 
@@ -36,22 +36,6 @@ test('Summen je Währung, leer ist 0,00 €', () => {
   assert.equal(nurEuroCent({ EUR: 123 }), 123);
   assert.equal(nurEuroCent({}), 0);
   assert.equal(nurEuroCent({ EUR: 1, USD: 2 }), null);
-});
-
-test('Statussatz', () => {
-  assert.match(statusSatz({ kennzahlen: {}, letzte: [] }), /erste Rechnung/);
-  assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 1 } }, letzte: [{}] }), /^1 Rechnung ist überfällig/);
-  assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 0 } }, letzte: [{}] }), /^2 Rechnungen warten/);
-  assert.equal(statusSatz({ kennzahlen: { offen: { anzahl: 0 } }, letzte: [{}] }), 'Alles bezahlt.');
-});
-
-test('Statussatz Steuerberatung: nur Tatsachen, keine Aufforderung zum Erinnern', () => {
-  const nurLesen = { nurLesen: true };
-  assert.equal(statusSatz({ kennzahlen: { offen: { anzahl: 2 }, ueberfaellig: { anzahl: 1 } }, letzte: [{}] }, nurLesen), '1 Rechnung ist überfällig.');
-  assert.equal(statusSatz({ kennzahlen: { ueberfaellig: { anzahl: 3 } }, letzte: [{}] }, nurLesen), '3 Rechnungen sind überfällig.');
-  assert.match(statusSatz({ kennzahlen: { offen: { anzahl: 2 } }, letzte: [{}] }, nurLesen), /^2 Rechnungen warten/);
-  assert.equal(statusSatz({ kennzahlen: {}, letzte: [] }, nurLesen), 'In dieser Firma gibt es noch keine Rechnungen.');
-  assert.doesNotMatch(statusSatz({ kennzahlen: {}, letzte: [{}] }, nurLesen), /Gut gemacht/);
 });
 
 test('Zeilenstatus immer mit Text, Ziel je Status', () => {

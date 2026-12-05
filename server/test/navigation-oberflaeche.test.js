@@ -121,22 +121,31 @@ test('navigation.js: Symbole nur aus ikonen.js (Lucide), keine eigenen Pfade', (
   const symbole = [...NAV_JS.matchAll(/ikon\('([a-z-]+)'/g)].map((m) => m[1]);
   const block = NAV_JS.match(/const SYMBOL = \{([\s\S]*?)\};/)[1];
   symbole.push(...[...block.matchAll(/: '([a-z-]+)'/g)].map((m) => m[1]));
-  for (const name of ['home', 'file-text', 'users', 'file-check', 'repeat', 'archive', 'download', 'settings', 'plus', 'more-horizontal', 'log-out', 'x', 'chevron-right']) {
+  for (const name of ['house', 'file-text', 'users', 'file-pen-line', 'repeat', 'archive', 'download', 'settings', 'plus', 'ellipsis', 'log-out', 'x', 'chevron-right']) {
     assert.ok(symbole.includes(name), `${name} wird genutzt`);
   }
   for (const name of new Set(symbole)) assert.match(ikonen, new RegExp(`\\n {2}'?${name}'?: \\[`), `${name} fehlt in ikonen.js`);
-  // Gleiche Strichstärke überall: Navigation übernimmt Strich 2 aus .k-ikon und überschreibt ihn nicht
-  assert.doesNotMatch(NAV_CSS, /stroke-width|vector-effect/);
+  // Strich nach Größe überall gleich: die 20-px-Symbole der Navigation übernehmen den Strich aus .k-ikon (1,75);
+  // eigenen Strich haben nur der runde Knopf (24 px: 1,5) und das Schloss (16 px: 2)
+  assert.doesNotMatch(NAV_CSS, /vector-effect/);
+  const striche = [...NAV_CSS.matchAll(/([^{}\n]+)\{[^{}]*stroke-width: ([\d.]+)/g)].map((m) => `${m[1].trim()} ${m[2]}`);
+  assert.deepEqual(striche, ['.k-nav-fab .k-ikon 1.5', '.k-sperre-zeichen .k-ikon 2']);
 });
 
-test('navigation.js: Blatt „Mehr“ als gruppierte Liste mit Pfeil, Abmelden unten; Seitenleiste mit Ablage und Konto', () => {
+test('navigation.js: Blatt „Mehr“ als Listen ohne Überschriften mit Pfeil, Abmelden unten; Seitenleiste mit Trennlinie, Konto unten', () => {
   assert.match(NAV_JS, /pfeil \? ikon\('chevron-right', 'k-ikon k-nav-pfeil'\) : null/);
-  assert.match(NAV_JS, /blattGruppe\(\[\.\.\.imBlatt\(ABLAGE\), BACKUP\], aktiv, 'Ablage'/);
-  assert.match(NAV_JS, /blattGruppe\(imBlatt\(KONTO\), aktiv, 'Konto'/);
+  assert.match(NAV_JS, /blattGruppe\(\[\.\.\.imBlatt\(ABLAGE\), BACKUP\], aktiv\)/);
+  assert.match(NAV_JS, /blattGruppe\(imBlatt\(KONTO\), aktiv\)/);
   const blatt = NAV_JS.slice(NAV_JS.indexOf('function baueBlatt('));
-  assert.ok(blatt.indexOf("'Konto'") < blatt.indexOf("kontoZeile('k-nav-abmelden-blatt')"), 'Abmelden ganz unten');
-  assert.match(NAV_JS, /gruppe\('Ablage', 'k-nav-ablage'\)/);
-  assert.match(NAV_JS, /gruppe\('Konto', 'k-nav-konto-titel'\)/);
+  assert.ok(blatt.indexOf('imBlatt(KONTO)') < blatt.indexOf("kontoZeile('k-nav-abmelden-blatt')"), 'Abmelden ganz unten');
+  // Untitled UI: keine Gruppenüberschriften in der Seitenleiste, Ablage nach einer Linie, Team/Tarif/Einstellungen unten
+  const leiste = NAV_JS.slice(NAV_JS.indexOf('function baueLeiste('), NAV_JS.indexOf('function baueTabs('));
+  assert.doesNotMatch(NAV_JS, /k-nav-gruppe/);
+  assert.match(leiste, /trenner\(\),\s*liste\(ABLAGE/);
+  assert.match(leiste, /klasse: 'k-nav-unten' \}, \[liste\(KONTO, aktiv, 'k-nav-punkt'\), slot, kontoZeile\('k-nav-abmelden'\)\]/);
+  // Nutzerbereich in einer Zeile: Initiale, E-Mail, Abmelden als Symbol mit Namen
+  assert.match(NAV_JS, /klasse: 'k-nav-avatar', 'data-nav-avatar': true, 'aria-hidden': 'true'/);
+  assert.match(NAV_JS, /klasse: 'k-nav-abmelden', id, 'aria-label': 'Abmelden', title: 'Abmelden' \}, \[ikon\('log-out'\)\]/);
   // Aktive Markierung überall im Markengrün: Seitenleiste und Blatt mit zartem Grün, Tab mit grüner Pille
   assert.match(NAV_CSS, /\.k-nav-punkt\[aria-current="page"\] \{ background: var\(--primary-soft\); color: var\(--primary\); font-weight: 600; \}/);
   assert.match(NAV_CSS, /\.k-nav-tab\[aria-current="page"\], \.k-nav-tab\.ist-aktiv, \.k-nav-mehr\[aria-expanded="true"\] \{ color: var\(--primary\); font-weight: 600; \}/);
@@ -149,7 +158,7 @@ test('navigation.js: Blatt „Mehr“ als gruppierte Liste mit Pfeil, Abmelden u
 test('navigation.js: Cloud-Backup im Blatt „Mehr“ mit Stand aus zeigeBackupMini, ohne eigene Anfrage', () => {
   assert.match(NAV_JS, /\{ id: 'backup', text: 'Cloud-Backup', href: '\/konto\/cloud\.html', stb: true \}/);
   assert.match(NAV_JS, /\n {2}backup: 'cloud',/);
-  assert.match(NAV_JS, /blattGruppe\(\[\.\.\.imBlatt\(ABLAGE\), BACKUP\], aktiv, 'Ablage'/);
+  assert.match(NAV_JS, /blattGruppe\(\[\.\.\.imBlatt\(ABLAGE\), BACKUP\], aktiv\)/);
   // nicht in der Seitenleiste (dort steht die kleine Karte)
   assert.doesNotMatch(NAV_JS.slice(NAV_JS.indexOf('function baueLeiste('), NAV_JS.indexOf('function baueTabs(')), /BACKUP/);
   // eigene Seite: konto/cloud.html

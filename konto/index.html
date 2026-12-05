@@ -49,9 +49,9 @@
         <div class="d-kopf-text">
           <div class="d-titelzeile">
             <h1 class="d-gruss" id="titel">Hallo</h1>
+            <!-- Nur für die Steuerberatung („Nur lesen“); den Tarif zeigt die Seitenleiste -->
             <span class="k-marke-plan d-plan" id="plan" hidden></span>
           </div>
-          <p class="d-satz" id="d-satz"><span class="skelett-zeile d-skelett--text" aria-hidden="true"></span></p>
           <span id="firma" hidden></span>
         </div>
         <div class="k-aktionen d-kopf-knoepfe">
@@ -90,32 +90,27 @@
         <p class="k-klein" id="erneut-meldung" aria-live="polite"></p>
       </section>
 
-      <!-- Kennzahlen zuerst: drei Karten mit rundem Symbol (am Handy eine Karte mit drei Zeilen) -->
+      <!-- Kennzahlen zuerst: drei Karten mit Titel und Betrag (am Handy eine Karte mit drei Zeilen) -->
       <section class="d-kacheln" id="kacheln" aria-label="Kennzahlen">
         <a class="d-kachel" id="kachel-offen" href="/konto/rechnungen.html?filter=offen">
-          <span class="d-ikon" aria-hidden="true"><span class="k-ikon-platz" data-ikon="file-text"></span></span>
-          <span class="k-ikon-platz d-kachel-pfeil" data-ikon="arrow-up-right" aria-hidden="true"></span>
+          <span class="k-ikon-platz d-kachel-pfeil" data-ikon="chevron-right" aria-hidden="true"></span>
           <span class="d-kachel-titel">Offen</span>
           <span class="d-kachel-betrag" id="offen-betrag"><span class="skelett-zeile d-skelett--zahl" aria-hidden="true"></span></span>
-          <span class="d-kachel-unter" id="offen-anzahl">&nbsp;</span>
         </a>
         <a class="d-kachel" id="kachel-ueberfaellig" href="/konto/rechnungen.html?filter=ueberfaellig">
-          <span class="d-ikon" aria-hidden="true"><span class="k-ikon-platz" data-ikon="clock"></span></span>
-          <span class="k-ikon-platz d-kachel-pfeil" data-ikon="arrow-up-right" aria-hidden="true"></span>
+          <span class="k-ikon-platz d-kachel-pfeil" data-ikon="chevron-right" aria-hidden="true"></span>
           <span class="d-kachel-titel">Überfällig</span>
           <span class="d-kachel-betrag" id="ueberfaellig-betrag"><span class="skelett-zeile d-skelett--zahl" aria-hidden="true"></span></span>
-          <span class="d-kachel-unter" id="ueberfaellig-anzahl">&nbsp;</span>
         </a>
         <a class="d-kachel" id="kachel-bezahlt" href="/konto/rechnungen.html?filter=bezahlt">
-          <span class="d-ikon" aria-hidden="true"><span class="k-ikon-platz" data-ikon="banknote"></span></span>
-          <span class="k-ikon-platz d-kachel-pfeil" data-ikon="arrow-up-right" aria-hidden="true"></span>
+          <span class="k-ikon-platz d-kachel-pfeil" data-ikon="chevron-right" aria-hidden="true"></span>
           <span class="d-kachel-titel" id="bezahlt-titel">Bezahlt im Monat</span>
           <span class="d-kachel-betrag" id="bezahlt-betrag"><span class="skelett-zeile d-skelett--zahl" aria-hidden="true"></span></span>
-          <span class="d-kachel-unter" id="bezahlt-anzahl">&nbsp;</span>
         </a>
       </section>
 
-      <!-- Zweispaltig 2 : 1: links „Als Nächstes“, rechts Einrichtung (solange offen) und Cloud-Backup.
+      <!-- Zweispaltig 2 : 1: links „Als Nächstes“, rechts die Einrichtung (solange offen); sonst „Als Nächstes“ allein.
+           Cloud-Backup steht nur in der Seitenleiste (navigation.js), hier nicht doppelt.
            Am Handy lösen sich beide Spalten auf (display: contents), Reihenfolge per CSS. -->
       <div class="d-zweispaltig">
         <section class="d-karte d-schritte-karte" id="schritte-karte" aria-labelledby="schritte-titel">
@@ -136,30 +131,16 @@
             <div class="k-karte ei-karte ei-laedt" aria-hidden="true" inert>
               <div class="ei-kopf">
                 <p class="ei-titel">Einrichtung</p>
-                <span class="ei-fortschritt"><svg class="ei-ring" viewBox="0 0 32 32"><circle class="ei-ring-spur" cx="16" cy="16" r="13"/></svg><span class="ei-zahl">0/3</span></span>
+                <span class="ei-fortschritt"><svg class="ei-ring" viewBox="0 0 32 32"><circle class="ei-ring-spur" cx="16" cy="16" r="13"/></svg><span class="ei-zahl">1/3</span></span>
                 <span class="k-knopf k-knopf--geist k-knopf--klein ei-ausblenden"><span class="k-ikon-platz" data-ikon="x"></span></span>
               </div>
               <ol class="ei-liste">
-                <li class="ei-punkt"><span class="ei-link"><span class="ei-kreis"></span><span class="ei-text">Deine Firmendaten</span><span class="k-ikon-platz ei-pfeil" data-ikon="chevron-right"></span></span></li>
                 <li class="ei-punkt"><span class="ei-link"><span class="ei-kreis"></span><span class="ei-text">Bankverbindung</span><span class="k-ikon-platz ei-pfeil" data-ikon="chevron-right"></span></span></li>
                 <li class="ei-punkt"><span class="ei-link"><span class="ei-kreis"></span><span class="ei-text">Erste Rechnung schreiben</span><span class="k-ikon-platz ei-pfeil" data-ikon="chevron-right"></span></span></li>
               </ol>
             </div>
           </section>
           <script src="/konto/js/einrichtung-platz.js"></script>
-
-          <!-- Cloud-Backup: kompakt, Zahl und Balken -->
-          <section class="d-karte d-backup" id="nutzung-karte" aria-labelledby="nutzung-titel">
-            <div class="d-karte-kopf">
-              <h2 class="d-karte-titel" id="nutzung-titel">Cloud-Backup</h2>
-              <a class="k-link d-klein-link" id="nutzung-link" href="/konto/cloud.html">Alle anzeigen</a>
-            </div>
-            <p class="d-backup-zahl" id="nutzung-text"><span class="skelett-zeile d-skelett--kurz" aria-hidden="true"></span></p>
-            <span class="u-balken d-backup-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-titel nutzung-text" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
-              <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
-            </span>
-            <p class="d-backup-zeile" id="nutzung-hinweis">&nbsp;</p>
-          </section>
         </div>
       </div>
 

@@ -168,7 +168,7 @@ function einladungZeile(e, index) {
   const ab = datumText(e.laeuftAb);
   const menue = menueMit([
     { text: 'Erneut senden', ikon: 'send', los: () => sendeErneut(e) },
-    { text: 'Zurückziehen', ikon: 'x', los: () => frageZurueckziehen(e), gefahr: true },
+    { text: 'Zurückziehen', ikon: 'user-x', los: () => frageZurueckziehen(e), gefahr: true },
   ], `einladung-menue-${index}`, `Einladung an ${e.email}`);
   return el('li', { klasse: 't-eintrag t-eintrag--einladung' }, [
     el('span', { klasse: 't-avatar t-avatar--offen', 'aria-hidden': 'true', text: initiale(e.email) }),

@@ -1,6 +1,6 @@
 // Einrichtung nach der Registrierung (konto/willkommen.html), Aufbau nach Mobbin/Untitled UI
 // (Vorgabe: /mnt/project-files/saldwell/onboarding-konto/vorbilder.md):
-//   0. Willkommen: der Weg in drei Punkten, "Los geht's" oder "Später einrichten" (zählt nicht als Schritt)
+//   0. Willkommen: Titel, eine Zeile, "Los geht’s" oder "Später einrichten" (zählt nicht als Schritt)
 //   1. Daten aus diesem Browser übernehmen? (nur wenn die Gratis-App hier Daten hat)
 //      "Übernehmen" lädt sofort hoch (gast-uebernahme.js), nicht erst beim nächsten Öffnen des Editors.
 //   2. Wie rechnest du ab? Kleinunternehmer oder mit Umsatzsteuer (Auswahlkarten, sofort gespeichert)
@@ -46,7 +46,7 @@ const TEXTE = Object.freeze({
   fertigOhneSteuer: 'Deine Steuernummer trägst du vor der ersten Rechnung nach. Wir fragen beim Erstellen danach.',
   emailFalsch: 'Diese E-Mail-Adresse stimmt nicht. Prüf sie bitte noch einmal.',
   neuTitel: 'Neue Firma einrichten',
-  neuUnter: (name) => `Drei kurze Schritte für ${name}. Deine Anmeldung bleibt gleich.`,
+  neuUnter: (name) => `Drei kurze Schritte für ${name}.`,
   neuFertig: 'Deine neue Firma ist bereit.',
 });
 

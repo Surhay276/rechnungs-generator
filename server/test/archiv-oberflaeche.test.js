@@ -267,10 +267,15 @@ test('archiv.html: Seitenkopf mit Export rechts, Liste statt Tabelle, Symbole au
   assert.match(js, /\$\('pruefung'\)\.hidden = ok;/);
   assert.match(js, /from '\.\/ikonen\.js'/);
   assert.doesNotMatch(js, /createElementNS/, 'keine eigenen SVG-Pfade mehr');
-  // Zeile in einer Zeile: Dateisymbol (lädt PDF), Nummer und Kunde, Betrag und Datum, ⋮-Menü mit den Downloads
+  // Zeile in einer Zeile: Dateisymbol (lädt PDF), Nummer und Kunde, Betrag und Datum, Mehr-Menü (ellipsis, waagrecht) mit den Downloads
   assert.match(js, /ikon\('file-text'\)/);
   assert.match(js, /ikon\('download'\)/);
-  assert.match(js, /ikon\('more-vertical'\)/);
+  assert.match(js, /ikon\('ellipsis'\)/);
+  assert.doesNotMatch(js, /more-vertical/, 'Mehr ist überall waagrecht');
+  // CSV-Downloads mit Tabellen-Symbol, ZIP mit Archiv-Symbol
+  assert.match(exportMenue, /data-ikon="file-archive"><\/span><span>Alles als ZIP/);
+  assert.match(exportMenue, /data-ikon="file-spreadsheet"><\/span><span>Rechnungen als CSV/);
+  assert.match(exportMenue, /data-ikon="file-spreadsheet"><\/span><span>Protokoll als CSV/);
   assert.match(js, /'aria-haspopup': 'menu'/);
   assert.match(js, /\[symbol, text, rechts, aktion\]/);
   assert.doesNotMatch(js, /a-zeile-aktionen|a-datei/, 'keine zweite Aktionszeile');

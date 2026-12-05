@@ -21,10 +21,10 @@ let serien = [];
 
 // ---------- Liste ----------
 function verlauf(s) {
-  if (!s.laeufe.length && !s.anzahlLaeufe) return null;
+  // Nur mit einzelnen Läufen: aufklappbarer Verlauf; die bloße Anzahl wäre eine dritte Zeile ohne Nutzen
+  if (!s.laeufe.length) return null;
   const zusammen = s.anzahlLaeufe === 1 ? '1 Rechnung erstellt' : `${s.anzahlLaeufe} Rechnungen erstellt`;
   const zuletzt = s.letzterLauf ? `, zuletzt am ${zeit(s.letzterLauf).slice(0, 10)}` : '';
-  if (!s.laeufe.length) return el('p', { klasse: 'k-klein an-meta', text: `${zusammen}${zuletzt}` });
   return el('details', { klasse: 'an-verlauf' }, [
     el('summary', { klasse: 'an-verlauf-kopf' }, [el('span', { text: `${zusammen}${zuletzt}` })]),
     el('ol', { klasse: 'an-laeufe' }, s.laeufe.slice(0, 24).map((l) => el('li', { klasse: 'an-lauf' }, [
@@ -59,7 +59,7 @@ function eintrag(s) {
       // Teile einzeln, damit „nächste am“ und das Datum auf dem Handy zusammen umbrechen
       el('p', { klasse: 'k-klein an-meta' }, metaTeile(unter)),
       verlauf(s),
-      s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.hinweis), el('span', { text: `Letztes Mal nicht geklappt: ${s.letzterFehler}` })]) : null,
+      s.letzterFehler ? el('p', { klasse: 'an-ruhig-fehler' }, [ikon(IKON.fehler), el('span', { text: `Letztes Mal nicht geklappt: ${s.letzterFehler}` })]) : null,
     ]),
     el('div', { klasse: 'an-zeile-rechts' }, [
       el('span', { klasse: `k-chip k-chip--${s.aktiv ? 'aktiv' : 'pausiert'}`, text: s.aktiv ? 'Läuft' : beendet ? 'Beendet' : 'Pausiert' }),
@@ -78,13 +78,11 @@ function zeige() {
   const aktiv = serien.filter((s) => s.aktiv).length;
   const beendet = serien.filter((s) => istBeendet(s, heuteBerlin())).length;
   const pausiert = serien.length - aktiv - beendet;
-  if (serien.length) {
-    $('zusammenfassung').textContent = [
-      `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'}`,
-      pausiert ? `${pausiert} pausiert` : '',
-      beendet ? `${beendet} beendet` : '',
-    ].filter(Boolean).join(' · ');
-  }
+  $('zusammenfassung').textContent = !serien.length ? '' : [
+    `${aktiv} ${aktiv === 1 ? 'läuft' : 'laufen'}`,
+    pausiert ? `${pausiert} pausiert` : '',
+    beendet ? `${beendet} beendet` : '',
+  ].filter(Boolean).join(' · ');
 }
 
 async function lade() {
@@ -203,7 +201,7 @@ for (const id of ['serie-intervall', 'serie-naechstes']) $(id).addEventListener(
 $('serie-modi').addEventListener('change', aktualisiereFormular);
 
 const HINWEISE = { name: 'serie-name', naechstesDatum: 'serie-naechstes', endDatum: 'serie-ende', empfaenger: 'serie-empfaenger' };
-const STANDARD_HINWEIS = { endDatum: 'Leer lassen, wenn sie einfach weiterläuft.' };
+const STANDARD_HINWEIS = {};
 
 function oeffneBearbeiten(s, { neu = null } = {}) {
   aktuelle = neu ? null : s;

@@ -75,7 +75,6 @@
         </div>
         <p class="k-klein t-grenzen" id="grenzen" hidden></p>
         <div class="t-verlassen" id="verlassen-zeile" hidden>
-          <p class="k-klein">Du brauchst keinen Zugang mehr?</p>
           <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="verlassen">Firma verlassen</button>
         </div>
       </section>
@@ -101,7 +100,6 @@
       <div class="r-dialog-kopf">
         <div class="r-dialog-titel">
           <h2 id="einladen-titel">Person einladen</h2>
-          <p class="k-klein">Sie bekommt eine E-Mail mit einem Link.</p>
         </div>
         <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
       </div>
@@ -112,8 +110,8 @@
         </div>
         <fieldset class="t-rollen">
           <legend class="k-label">Rolle</legend>
-          <label class="t-rolle-karte"><input type="radio" name="einladen-rolle" id="einladen-member" value="member" checked><span class="t-rolle-text"><span class="t-rolle-name">Mitarbeiter</span><span class="t-rolle-was" data-rolle-tipp="member">Schreibt und sendet Rechnungen und Angebote.</span></span></label>
-          <label class="t-rolle-karte"><input type="radio" name="einladen-rolle" id="einladen-accountant" value="accountant"><span class="t-rolle-text"><span class="t-rolle-name">Steuerberater</span><span class="t-rolle-was" data-rolle-tipp="accountant">Sieht alles nur lesend und lädt Exporte.</span></span></label>
+          <label class="t-rolle-karte"><input type="radio" name="einladen-rolle" id="einladen-member" value="member" checked><span class="t-rolle-text"><span class="t-rolle-name">Mitarbeiter</span><span class="t-rolle-was" data-rolle-tipp="member">Schreibt und sendet Rechnungen.</span></span></label>
+          <label class="t-rolle-karte"><input type="radio" name="einladen-rolle" id="einladen-accountant" value="accountant"><span class="t-rolle-text"><span class="t-rolle-name">Steuerberater</span><span class="t-rolle-was" data-rolle-tipp="accountant">Nur lesend, lädt Exporte.</span></span></label>
         </fieldset>
         <p class="k-klein" id="einladen-grenze" aria-live="polite"></p>
         <div class="r-plan" id="einladen-plan" hidden>
@@ -146,7 +144,7 @@
         <div class="k-feld">
           <label class="k-label" for="link-feld">Einladungslink</label>
           <input class="k-eingabe" id="link-feld" type="text" readonly spellcheck="false" autocomplete="off">
-          <p class="k-feld-hinweis" id="link-hinweis">Gilt 7 Tage und nur für diese E-Mail-Adresse. Später bekommst du ihn nur neu über „Erneut senden“.</p>
+          <p class="k-feld-hinweis" id="link-hinweis">Gilt 7 Tage, nur für diese Adresse.</p>
         </div>
         <p class="k-klein" id="link-status" role="status" aria-live="polite"></p>
       </div>
@@ -170,8 +168,8 @@
       <div class="r-dialog-inhalt">
         <fieldset class="t-rollen">
           <legend class="k-nur-sr">Rolle</legend>
-          <label class="t-rolle-karte"><input type="radio" name="rolle-wahl" id="rolle-member" value="member"><span class="t-rolle-text"><span class="t-rolle-name">Mitarbeiter</span><span class="t-rolle-was" data-rolle-tipp="member">Schreibt und sendet Rechnungen und Angebote.</span></span></label>
-          <label class="t-rolle-karte"><input type="radio" name="rolle-wahl" id="rolle-accountant" value="accountant"><span class="t-rolle-text"><span class="t-rolle-name">Steuerberater</span><span class="t-rolle-was" data-rolle-tipp="accountant">Sieht alles nur lesend und lädt Exporte.</span></span></label>
+          <label class="t-rolle-karte"><input type="radio" name="rolle-wahl" id="rolle-member" value="member"><span class="t-rolle-text"><span class="t-rolle-name">Mitarbeiter</span><span class="t-rolle-was" data-rolle-tipp="member">Schreibt und sendet Rechnungen.</span></span></label>
+          <label class="t-rolle-karte"><input type="radio" name="rolle-wahl" id="rolle-accountant" value="accountant"><span class="t-rolle-text"><span class="t-rolle-name">Steuerberater</span><span class="t-rolle-was" data-rolle-tipp="accountant">Nur lesend, lädt Exporte.</span></span></label>
         </fieldset>
         <div class="r-plan" id="rolle-plan" hidden>
           <p id="rolle-plan-text">Das geht mit Saldwell Pro.</p>

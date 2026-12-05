@@ -49,7 +49,7 @@
     </div>
 
     <div class="r-raster" id="bereiche" hidden>
-      <!-- Kopf: Titel und zwei kleine Kennzahlen, keine Kacheln -->
+      <!-- Kopf: nur Titel und Hauptaktion. Summen stehen auf der Übersicht, die Filter zeigen die Anzahl -->
       <section class="r-kopf" aria-labelledby="titel">
         <div class="r-kopfzeile">
           <h1 class="k-titel" id="titel">Rechnungen</h1>
@@ -58,16 +58,6 @@
             Neue Rechnung
           </a>
         </div>
-        <dl class="r-summen" id="summen">
-          <div class="r-summe">
-            <dt>Offen</dt>
-            <dd id="summe-offen">…</dd>
-          </div>
-          <div class="r-summe r-summe--ueberfaellig">
-            <dt>Überfällig</dt>
-            <dd id="summe-ueberfaellig">…</dd>
-          </div>
-        </dl>
       </section>
 
       <section class="k-karte r-liste-karte" aria-labelledby="liste-titel">
@@ -121,16 +111,6 @@
         </table>
       </section>
 
-      <section class="k-karte r-auto-karte" id="erinnerungen-karte" aria-labelledby="er-titel">
-        <div class="r-auto-zeile">
-          <span class="r-auto-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="bell"></span></span>
-          <div class="r-schalter-text">
-            <h2 class="r-schalter-titel" id="er-titel">Erinnerungen und Mahnungen</h2>
-            <span class="k-klein" id="er-kurz"></span>
-          </div>
-          <a class="k-knopf k-knopf--geist k-knopf--klein r-auto-link" id="er-aendern" href="/konto/einstellungen.html#erinnerungen" data-schreibt>Ändern<span class="k-ikon-platz" data-ikon="chevron-right"></span></a>
-        </div>
-      </section>
     </div>
 
     <div id="fehler" hidden></div>

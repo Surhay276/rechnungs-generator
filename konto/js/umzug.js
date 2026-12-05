@@ -237,7 +237,7 @@ function richteSicherungEin(nachImport) {
     try {
       sicherung = JSON.parse(await datei.text());
     } catch {
-      ziel.replaceChildren(meldungsBox('fehler', 'Die Datei ist keine lesbare Sicherung. Wähle die JSON-Datei aus der Gratis-App.'));
+      ziel.replaceChildren(meldungsBox('fehler', 'Die Datei ist keine lesbare Sicherung.'));
       return;
     }
     await zeigeSicherungVorschau(sicherung, ziel, nachImport);
@@ -284,7 +284,7 @@ export async function pruefeKundenCsv(datei, ziel, { nachImport = () => {}, gros
       setzeBeschaeftigt([ja, nein], true);
       try {
         const r = await sendeCsv(roh, false, ueber);
-        const saetze = [`Fertig. ${zahl(r.neu ?? 0)} Kunden sind jetzt in deinem Konto und im Editor auswählbar.`];
+        const saetze = [`Fertig. ${zahl(r.neu ?? 0)} Kunden sind jetzt in deinem Konto.`];
         if (r.ausgelassen) saetze.push(`Nicht übernommen, weil dein Tarif voll ist: ${zahl(r.ausgelassen)}.`);
         ziel.replaceChildren(saetzeBox('erfolg', saetze));
         nachImport(r);

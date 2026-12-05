@@ -19,8 +19,12 @@
 .e-unter { margin: 0; color: var(--text-3); font-size: 14px; line-height: 1.45; }
 .e-aktion { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
 
-.e-gefahr { border-color: var(--error-border); }
-.e-gefahr .e-name { color: var(--error-text); }
+/* Daten mitbringen: Titel so groß wie die übrigen Zeilen */
+.d-umzug-kopf .u-titel { font-size: 15px; font-weight: 600; line-height: 1.4; }
+
+/* Konto löschen: schlichter Zweitknopf mit roter Schrift, kein roter Kasten */
+.e-loeschen { color: var(--error-text); }
+.e-loeschen:hover:not(:disabled) { background: var(--error-soft); color: var(--error-text); }
 
 #export-status { display: inline-flex; align-items: center; min-height: 24px; }
 #export-status:empty { display: none; }
@@ -35,7 +39,6 @@
 }
 .e-punkt-firma { color: var(--text); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .e-punkt-text { color: var(--text-2); font-size: 14px; line-height: 1.45; }
-#plan-blockiert { margin: 0 0 12px; }
 
 .e-archiv { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .e-archiv .k-klein { margin: 0; }
@@ -211,7 +214,7 @@
   color: var(--text-2); font-size: 14px; line-height: 1.45;
 }
 .ek-ausstehend[hidden] { display: none; }
-.ek-ausstehend-ikon { width: 16px; height: 16px; flex: none; color: var(--warning-text); }
+.ek-ausstehend-ikon { width: 16px; height: 16px; flex: none; color: var(--warning-text); stroke-width: 2; }
 .ek-textknopf {
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; margin: 0 -4px;
   border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
@@ -221,6 +224,8 @@
 .ek-textknopf:focus-visible { outline: none; box-shadow: var(--ring); }
 .ek-textknopf:disabled { opacity: .6; cursor: default; }
 @media (max-width: 480px) {
+  /* E-Mail und Passwort: kleiner Knopf „Ändern“ bleibt rechts neben dem Wert */
+  .ek-zeile:not(:has(.ek-name, .ek-sprache-aktion, .e-thema)) { grid-template-columns: minmax(0, 1fr) auto; }
   .ek-name { flex-wrap: wrap; }
   .ek-name .k-eingabe { flex: 1; width: auto; min-width: 0; }
   .ek-auswahl { width: 100%; }
@@ -303,7 +308,7 @@
 @media (max-width: 480px) {
   /* Eine Zeile bleibt eine Zeile: Symbol klein, Name kürzt, Aktionen rechts */
   .ef-zeile { gap: 10px; }
-  .ef-zeile > .k-featured { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; }
+  .ef-zeile > .k-featured { --kf-groesse: 32px; --kf-ikon: 16px; --kf-ring: 4px; --kf-strich: 2; }
   .ef-aktionen .k-knopf { padding-inline: 12px; }
 }
 
@@ -311,7 +316,8 @@
 .e-code { font-size: 20px; letter-spacing: .3em; font-variant-numeric: tabular-nums; max-width: 12ch; }
 
 /* Konto löschen blockiert durch Teammitglieder: Hinweis mit Knopf „Alle Personen entfernen“ */
-.e-blockiert { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.e-blockiert { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.e-blockiert[hidden] { display: none; }
 .e-blockiert p { margin: 0; }
 .e-alle-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .e-alle-liste:empty { display: none; }

@@ -12,6 +12,7 @@ import {
   ROUTEN_ABSCHLUSS, VORAB_MS, vorpruefungBody, bewerteVorab, grenzeHinweis, nummerHinweis, sendenNachAbschluss,
   sendenKnopfText, kannMitSaldwellSenden, stornoLage,
 } from './abschluss-logik.js';
+import { ikon as lucide } from './ikonen.js';
 
 // Auftrag aus der Adresse (?storno=, ?aus=angebot), der ein Neuladen der Brücke überstehen muss
 export const AUFTRAG_KEY = 'saldwell:editor:auftrag';
@@ -204,9 +205,8 @@ function bindeFertig() {
   const mail = document.getElementById('fertig-senden');
   if (!dialog || !aktionen || document.getElementById('sw-fertig-senden')) return;
   const text = el('span', { text: 'Mit Saldwell senden' });
-  const link = el('a', { klasse: 'btn btn-primary sw-fertig-senden', id: 'sw-fertig-senden', href: '/konto/senden.html', hidden: true }, [ikon('mail'), text]);
-  const hinweis = el('p', { klasse: 'field-hint sw-fertig-hinweis', hidden: true, text: 'Nur so merkt sich Saldwell den Versand für Erinnerungen und Mahnungen.' });
-  aktionen.prepend(link, hinweis);
+  const link = el('a', { klasse: 'btn btn-primary sw-fertig-senden', id: 'sw-fertig-senden', href: '/konto/senden.html', hidden: true }, [lucide('send', 'icon'), text]);
+  aktionen.prepend(link);
 
   // Vor dem Öffnen (Mikroaufgabe vor dem Zeichnen) entscheiden, ob der Weg passt: kein Sprung im Fenster
   const richteEin = () => {
@@ -214,7 +214,6 @@ function bindeFertig() {
     const { store, inv } = aktuelleRechnung();
     const an = Boolean(store) && opts.darfSenden() && !opts.istAngebot(store) && kannMitSaldwellSenden(inv);
     link.hidden = !an;
-    hinweis.hidden = !an;
     // Mit Saldwell senden ist dann der Hauptweg, die E-Mail aus dem eigenen Programm der zweite
     mail?.classList.toggle('btn-primary', !an);
     mail?.classList.toggle('btn-secondary', an);

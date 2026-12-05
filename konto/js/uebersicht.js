@@ -1,13 +1,14 @@
 // Konto-Übersicht (Dashboard), gleiche Bausteine wie die Gast-Startseite: Gruß mit Hauptaktion, drei Kennzahlen
-// mit rundem Symbol, darunter 2 : 1 „Als Nächstes“ und Einrichtung bzw. Cloud-Backup, letzte Rechnungen.
+// (Titel und Betrag), darunter 2 : 1 „Als Nächstes“ und Einrichtung, letzte Rechnungen. Cloud-Backup steht
+// nur in der Seitenleiste (navigation.js, zeigeBackupMini) und bekommt die Zahlen von hier.
 // Welche Bereiche zu sehen sind, stellt die Person unter „Anpassen“ ein (ansicht.js). Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { zurAnmeldung as geheZurAnmeldung } from './anmelde-weg.js';
 import { ich, zeigeBackupMini } from './navigation.js';
 import {
-  planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
-  zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText, leereSchritte,
+  gruss, monatsName, summenText, nurEuroCent,
+  zeilenStatus, zeilenZiel, naechsteSchritte, datumText, leereSchritte,
 } from './dashboard-logik.js';
 import { einblendenFolge, zaehleHoch } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } from './zustaende.js';
@@ -37,8 +38,8 @@ const SCHRITT_IKONEN = {
   email: 'mail',
   ueberfaellig: 'clock',
   ungesendet: 'send',
-  entwuerfe: 'pencil',
-  angebote: 'file-check', // Angebot wie in der Navigation
+  entwuerfe: 'file-pen',
+  angebote: 'file-pen-line', // Angebot wie in der Navigation
   backup: 'cloud',
   serien: 'repeat',
   erinnerungen: 'bell',
@@ -55,7 +56,7 @@ function zeigeFehler(text, nochmal = () => location.reload()) {
 }
 
 /** Bereiche, die nur mit geladenen Zahlen Sinn ergeben: bei einem Fehler weg statt endloser Platzhalter. */
-const DATEN_BEREICHE = ['kacheln', 'schritte-karte', 'nutzung-karte', 'rechnungen-karte'];
+const DATEN_BEREICHE = ['kacheln', 'schritte-karte', 'rechnungen-karte'];
 function zeigeDatenBereiche(an) {
   for (const id of DATEN_BEREICHE) $(id).classList.toggle('d-weg', !an);
 }
@@ -89,15 +90,10 @@ function zeigeKachel(name, wert, ruhig = false) {
   const endText = summenText(wert?.summen);
   const cent = nurEuroCent(wert?.summen);
   // Nur reine Euro-Beträge zählen hoch (gemeinsames zaehleHoch, ganze Cent); der Endtext ist exakt summenText
-  if (cent == null || cent === 0) { betrag.dataset.cent = '0'; betrag.textContent = endText; return zeigeAnzahl(name, wert); }
-  if (ruhig) { betrag.dataset.cent = String(cent); betrag.classList.add('zahl'); betrag.textContent = endText; return zeigeAnzahl(name, wert); }
+  if (cent == null || cent === 0) { betrag.dataset.cent = '0'; betrag.textContent = endText; return; }
+  if (ruhig) { betrag.dataset.cent = String(cent); betrag.classList.add('zahl'); betrag.textContent = endText; return; }
   if (betrag.firstElementChild) betrag.replaceChildren(); // Platzhalter weg, Höhe hält min-height
   zaehleHoch(betrag, cent, (c) => (c === cent ? endText : EURO.format(c / 100)));
-  zeigeAnzahl(name, wert);
-}
-
-function zeigeAnzahl(name, wert) {
-  $(`${name}-anzahl`).textContent = rechnungenText(wert?.anzahl);
 }
 
 function zeigeKennzahlen(d, ruhig = false) {
@@ -121,7 +117,7 @@ function zeigeSchritte(d, optionen, ruhig = false) {
     // Leer: kein Kasten, Häkchen im Kreis, Titel und eine Zeile
     const leer = leereSchritte(d, optionen);
     liste.replaceChildren(el('li', { klasse: 'd-schritte-leer' }, [
-      el('span', { klasse: `d-ikon d-ikon--${leer.ton}`, 'aria-hidden': 'true' }, [ikon(leer.ton === 'warnung' ? 'alert' : 'check')]),
+      el('span', { klasse: `d-ikon d-ikon--${leer.ton}`, 'aria-hidden': 'true' }, [ikon(leer.ton === 'warnung' ? 'triangle-alert' : 'check')]),
       el('span', { klasse: 'd-schritte-leer-titel', text: leer.titel }),
       leer.text ? el('span', { klasse: 'd-schritte-leer-text', text: leer.text }) : null,
     ]));
@@ -143,32 +139,10 @@ function zeigeSchritte(d, optionen, ruhig = false) {
   if (!ruhig) einblendenFolge(liste);
 }
 
-// ---------- Backup ----------
-function zeigeBackup(d, ruhig = false) {
-  const t = backupTexte(d.backup, d.naechsterReset);
-  $('nutzung-text').textContent = t.zahl;
-  $('nutzung-hinweis').textContent = t.zeile;
-  const balken = $('nutzung-balken');
-  balken.setAttribute('aria-valuemax', String(t.grenze));
-  balken.setAttribute('aria-valuenow', String(t.genutzt));
-  balken.setAttribute('aria-valuetext', `${t.kurz} gesichert`);
-  balken.classList.toggle('ist-voll', t.voll);
-  balken.title = t.hinweis;
-  const fuellung = $('nutzung-fuellung');
-  if (ruhig) {
-    // Sofort auf die Breite, ohne Übergang
-    fuellung.style.transition = 'none';
-    fuellung.style.width = `${t.prozent}%`;
-    void fuellung.offsetWidth;
-    fuellung.style.transition = '';
-  } else {
-    // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
-    requestAnimationFrame(() => { fuellung.style.width = `${t.prozent}%`; });
-  }
-
-  // Der Tarif-Hinweis steht wie auf allen Seiten nur in der Tarif-Karte der Navigation (upgrade-ui.js):
-  // höchstens ein Hinweis pro Bildschirm, hier also kein zweiter Link. Die Zahlen sind dieselben wie
-  // GET /api/nutzung (server/dashboard/README.md), daher keine eigene Anfrage der Navigation.
+// ---------- Backup (nur Seitenleiste) ----------
+// Cloud-Backup steht wie auf allen Seiten nur in der Seitenleiste (navigation.js), hier keine zweite Karte.
+// Die Zahlen sind dieselben wie GET /api/nutzung (server/dashboard/README.md), daher keine eigene Anfrage der Navigation.
+function zeigeBackup(d) {
   if (d.backup) zeigeBackupMini({ ...d.backup, monat: d.monat });
 }
 
@@ -186,7 +160,8 @@ function zeigeLetzte(liste, ruhig = false) {
   ul.replaceChildren(...liste.map((r) => {
     const status = zeilenStatus(r);
     const ziel = zeilenZiel(r);
-    const datum = r.status === 'erstellt' && r.dueDate ? `fällig ${datumText(r.dueDate)}` : datumText(r.issueDate);
+    // Abgeschlossen: Fälligkeit, Entwurf: Rechnungsdatum. Kein „fällig“ davor, der Status sagt den Rest
+    const datum = r.status === 'erstellt' && r.dueDate ? datumText(r.dueDate) : datumText(r.issueDate);
     // Raster: Kunde und Nummer links, Datum, Betrag, Status (am Handy zweizeilig, Datum entfällt)
     const a = el('a', { klasse: 'd-zeile', href: ziel.href }, [
       el('span', { klasse: 'd-zeile-kunde', text: r.customerName || 'Kein Kunde' }),
@@ -223,10 +198,9 @@ function zeigeDashboard(d, ruhig = false) {
   // Ansicht kommt mit dem Dashboard (keine eigene Anfrage mehr, ansicht.js)
   if (d?.ansicht) uebernimmAnsicht(d.ansicht);
   zeigeDatenBereiche(true);
-  $('d-satz').textContent = statusSatz(d, optionen);
   zeigeKennzahlen(d, ruhig);
   mitFokus($('schritte'), () => zeigeSchritte(d, optionen, ruhig));
-  zeigeBackup(d, ruhig);
+  zeigeBackup(d);
   mitFokus($('rechnungen-liste'), () => zeigeLetzte(Array.isArray(d.letzte) ? d.letzte : [], ruhig));
 }
 
@@ -241,7 +215,6 @@ async function ladeDashboard() {
     zeigeDashboard(d, ausSpeicher);
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(); return; }
-    $('d-satz').textContent = '';
     zeigeDatenBereiche(false);
     zeigeFehler(freundlicherFehler(err, 'Die Übersicht konnte gerade nicht geladen werden.'), ladeDashboard);
   }
@@ -250,14 +223,9 @@ async function ladeDashboard() {
 /** Ohne bestätigte E-Mail gibt es keine Cloud-Zahlen: ruhiger Zustand statt Skeletten. */
 function zeigeUnbestaetigt() {
   $('bestaetigen').hidden = false;
-  $('d-satz').textContent = 'Bestätige noch deine E-Mail-Adresse.';
-  for (const name of ['offen', 'ueberfaellig', 'bezahlt']) {
-    $(`${name}-betrag`).textContent = summenText({});
-    $(`${name}-anzahl`).textContent = rechnungenText(0);
-  }
+  for (const name of ['offen', 'ueberfaellig', 'bezahlt']) $(`${name}-betrag`).textContent = summenText({});
   // Der Bestätigungskasten sagt schon, was zu tun ist: keine zweite Karte mit demselben Hinweis
   $('schritte-karte').hidden = true;
-  $('nutzung-karte').hidden = true;
   zeigeLetzte([]);
 }
 
@@ -295,7 +263,6 @@ async function start() {
     konto = await ich();
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(); return; }
-    $('d-satz').textContent = '';
     zeigeDatenBereiche(false);
     $('inhalt').removeAttribute('aria-busy');
     zeigeFehler(freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'));
@@ -307,9 +274,9 @@ async function start() {
   $('email').textContent = konto.user?.email ?? '';
   $('firma').textContent = konto.company?.name || 'Deine Firma';
   const nurLesen = konto.company?.role === 'accountant';
-  // Steuerberatung: statt des Tarifs kurz die Rolle
-  $('plan').textContent = nurLesen ? 'Nur lesen' : planName(konto.company?.plan);
-  $('plan').hidden = !$('plan').textContent;
+  // Steuerberatung: kurz die Rolle. Den Tarif zeigt die Seitenleiste, hier nicht doppelt
+  $('plan').textContent = nurLesen ? 'Nur lesen' : '';
+  $('plan').hidden = !nurLesen;
   // Steuerberater: Export ist der Hauptweg (schreibende Knöpfe blendet konto.css über data-schreibt aus)
   $('export-link').hidden = !nurLesen;
   optionen = { emailBestaetigt: Boolean(konto.user?.emailVerified), nurLesen };

@@ -50,7 +50,7 @@ function eintrag(a) {
     ...reihenfolge.filter((name) => ak[name]).map((name) => punkt[name]()),
     { text: 'PDF herunterladen', ikon: IKON.pdf, href: ROUTEN.angebotPdf(a.id), download: true },
     ak.angenommen ? { text: 'Als angenommen markieren', ikon: IKON.haken, aktion: () => setzeStatus(a, 'angenommen'), schreibt: true } : null,
-    ak.abgelehnt ? { text: 'Als abgelehnt markieren', ikon: IKON.x, aktion: () => setzeStatus(a, 'abgelehnt'), schreibt: true } : null,
+    ak.abgelehnt ? { text: 'Als abgelehnt markieren', ikon: IKON.abgelehnt, aktion: () => setzeStatus(a, 'abgelehnt'), schreibt: true } : null,
     ak.loeschen ? { text: 'Löschen', ikon: IKON.muell, gefahr: true, aktion: () => loeschen(a), schreibt: true } : null,
   ]);
 
@@ -77,7 +77,7 @@ function zeige() {
   $('liste').replaceChildren(...angebote.map(eintrag));
   const zus = angebotZusammenfassung(angebote, heuteBerlin());
   // Teile einzeln, damit „1 abgelaufen“ auf dem Handy nicht auseinanderbricht
-  if (zus) $('zusammenfassung').replaceChildren(...metaTeile(zus.split(' · ')));
+  $('zusammenfassung').replaceChildren(...(zus ? metaTeile(zus.split(' · ')) : []));
 }
 
 async function lade() {

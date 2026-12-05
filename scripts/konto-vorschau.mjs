@@ -115,16 +115,65 @@ export const STANDARD_STUBS = {
       updatedAt: `${tag(-i)}T08:00:00Z`,
     })),
   },
-  'GET /api/angebote': { angebote: [] },
-  'GET /api/serien': { serien: [] },
-  'GET /api/archiv': { eintraege: [], rechnungen: [], anzahl: 0 },
-  'GET /api/archiv/luecken': { luecken: [] },
-  'GET /api/archiv/protokoll': { eintraege: [], mehr: false },
+  'GET /api/angebote': {
+    angebote: [
+      { clientId: 'a1', number: 'AN-2026-014', status: 'gesendet', issueDate: tag(-3), validUntil: tag(27), customerName: 'Bäckerei Sonnenschein', customerEmail: 'buchhaltung@baeckerei-sonnenschein.de', totalGrossCents: 249900, currency: 'EUR', updatedAt: `${tag(-3)}T09:00:00Z`, version: 2 },
+      { clientId: 'a2', number: 'AN-2026-013', status: 'entwurf', issueDate: tag(-5), validUntil: tag(25), customerName: 'Kanzlei Weber & Partner', customerEmail: 'rechnungen@weber-partner.de', totalGrossCents: 119000, currency: 'EUR', updatedAt: `${tag(-5)}T09:00:00Z`, version: 1 },
+      { clientId: 'a3', number: 'AN-2026-012', status: 'angenommen', issueDate: tag(-12), validUntil: tag(18), customerName: 'Atelier Huber', customerEmail: 'office@atelier-huber.at', totalGrossCents: 480000, currency: 'EUR', updatedAt: `${tag(-8)}T09:00:00Z`, version: 3 },
+      { clientId: 'a4', number: 'AN-2026-011', status: 'umgewandelt', issueDate: tag(-30), validUntil: tag(0), customerName: 'Gärtnerei Lindenhof', customerEmail: 'info@lindenhof-gaertnerei.de', totalGrossCents: 89250, currency: 'EUR', invoiceClientId: 'r1', updatedAt: `${tag(-20)}T09:00:00Z`, version: 4 },
+      { clientId: 'a5', number: 'AN-2026-010', status: 'gesendet', issueDate: tag(-45), validUntil: tag(-15), customerName: 'Studio Nord', totalGrossCents: 35700, currency: 'EUR', updatedAt: `${tag(-45)}T09:00:00Z`, version: 2 },
+    ],
+  },
+  'GET /api/serien': {
+    serien: [
+      { id: 's1', name: 'Wartungsvertrag Website', customerName: 'Kanzlei Weber & Partner', intervall: 'monat', naechstesDatum: tag(26), modus: 'senden', empfaenger: 'rechnungen@weber-partner.de', aktiv: true, runCount: 7, lastRunAt: `${tag(-4)}T06:00:00Z`, laeufe: [{ datum: tag(-4), status: 'gesendet', invoiceClientId: 'r1' }], version: 7 },
+      { id: 's2', name: 'Hosting Quartal', customerName: 'Bäckerei Sonnenschein', intervall: 'quartal', naechstesDatum: tag(40), modus: 'entwurf', aktiv: true, runCount: 2, lastRunAt: `${tag(-50)}T06:00:00Z`, version: 2 },
+      { id: 's3', name: 'Lizenz Jahresabo', customerName: 'Atelier Huber', intervall: 'jahr', naechstesDatum: tag(120), endDatum: tag(500), modus: 'abschliessen', aktiv: false, runCount: 1, lastRunAt: `${tag(-245)}T06:00:00Z`, version: 3 },
+    ],
+  },
+  // Archiv: Form wie archivListe() in server/archiv/index.js
+  'GET /api/archiv': {
+    rechnungen: [
+      ['r3', 'RE-2026-016', 'Studio Nord', -5, 59500],
+      ['r2', 'RE-2026-015', 'Kanzlei Weber & Partner', -12, 249900],
+      ['r1', 'RE-2026-014', 'Bäckerei Sonnenschein', -40, 119000],
+      ['r0', 'RE-2026-013', 'Gärtnerei Lindenhof', -60, 35700],
+      ['r9', 'RE-2026-011', 'Stadtverwaltung Musterstadt', -75, 714000],
+    ].map(([clientId, number, customerName, t, totalGrossCents]) => ({
+      clientId, number, finalNumber: number, kind: 'invoice', issueDate: tag(t), customerName, totalGrossCents, currency: 'EUR',
+      finalizedAt: `${tag(t)}T09:00:00Z`, source: 'konto',
+      dokumente: [{ art: 'json' }, { art: 'pdf' }, { art: 'xml' }],
+    })),
+  },
+  'GET /api/archiv/luecken': { luecken: [{ serie: 'RE-2026-{NR}', fehlend: [{ seq: 12, nummer: 'RE-2026-012', begruendung: null }] }] },
+  'GET /api/archiv/protokoll': {
+    eintraege: [
+      { seq: 3, action: 'rechnung.festgeschrieben', createdAt: `${tag(-5)}T09:00:00Z`, details: { nummer: 'RE-2026-016' } },
+      { seq: 2, action: 'dokument.abgelegt', createdAt: `${tag(-5)}T09:00:01Z`, details: { nummer: 'RE-2026-016', art: 'pdf' } },
+      { seq: 1, action: 'rechnung.festgeschrieben', createdAt: `${tag(-12)}T09:00:00Z`, details: { nummer: 'RE-2026-015' } },
+    ],
+    mehr: false,
+  },
   'GET /api/archiv/pruefung': { ok: true, punkte: [] },
   'GET /api/team': { mitglieder: [{ userId: 'u1', email: 'test@example.com', role: 'owner', seit: '2026-01-01T10:00:00Z', ich: true }], einladungen: [] },
   'GET /api/datev/einstellungen': { datev: {}, einstellungen: {} },
   'GET /api/datev/exporte': { exporte: [] },
   'GET /api/firmen': { firmen: [] },
+  // Senden-Seite (konto/senden.html?id=r1): Mailvorlage, stille Prüfung, gespeicherte Nachrichtenvorlagen
+  'GET /api/versand/vorlage/r1': {
+    abgeschlossen: true,
+    an: 'buchhaltung@baeckerei-sonnenschein.de',
+    betreff: 'Rechnung RE-2026-014 von Muster GmbH',
+    nachricht: 'Hallo,\n\nanbei die Rechnung RE-2026-014 über 1.190,00 €, fällig am ' + tag(-26).split('-').reverse().join('.') + '.\n\nViele Grüße\nMuster GmbH',
+  },
+  'GET /api/ampel/rechnung/r1': { stufe: 'gruen', punkte: [] },
+  'GET /api/versand/vorlagen': {
+    vorlagen: [
+      { id: 'v1', name: 'Standard', betreff: 'Rechnung {nummer} von {firma}', nachricht: 'Hallo,\n\nanbei die Rechnung {nummer} über {betrag}.\n\nViele Grüße\n{firma}' },
+      { id: 'v2', name: 'Erinnerung', betreff: 'Erinnerung: Rechnung {nummer}', nachricht: 'Hallo,\n\nkurze Erinnerung an die Rechnung {nummer} über {betrag}, fällig am {faellig}.\n\nViele Grüße\n{firma}' },
+    ],
+    max: 20,
+  },
 };
 
 function stubFuer(stubs, methode, pfad) {

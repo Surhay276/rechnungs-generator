@@ -3,12 +3,14 @@
    (Rechnung schreiben, Bearbeiten, Löschen). Die ganze Zeile öffnet den Kunden. Hauptaktion „Neuer Kunde“ im Kopf.
    Präfix ku-. Hell und dunkel über die Tokens aus konto.css. */
 
-.ku-karte { gap: 20px; }
+/* Seitenkopf wie bei Angeboten (Titel, Anzahl, Hauptaktion), darunter eine Karte mit Suche und Liste */
+.an-seite > .ku-karte { padding: 24px 24px 8px; gap: 16px; }
+.an-seite > .ku-karte > .k-leer { margin: 0; }
 
 /* ---------- Suche ---------- */
 .ku-werkzeuge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .ku-suche { position: relative; flex: 0 1 320px; min-width: 0; }
-.ku-suche .k-ikon { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
+.ku-suche .k-ikon { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--text-3); pointer-events: none; stroke-width: 2; }
 .ku-suche .k-eingabe { min-height: 38px; padding: 6px 12px 6px 34px; font-size: 15px; }
 .ku-suche .k-eingabe::-webkit-search-cancel-button { cursor: pointer; }
 .ku-anzahl { font-variant-numeric: tabular-nums; }
@@ -26,7 +28,7 @@
 
 /* ---------- Kopf: Titel links, Hauptaktion „Neuer Kunde“ rechts (auch am Handy in einer Zeile) ---------- */
 .ku-kopf { flex-wrap: nowrap; align-items: center; }
-.ku-kopf .k-kartenkopf { flex: 1 1 auto; }
+.ku-anzahl:empty { display: none; }
 
 /* ---------- Liste wie Kontakte in Qonto: Initialen, Name, darunter Ort und E-Mail, rechts das Menü ---------- */
 .ku-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
@@ -67,7 +69,7 @@
 .ku-aktionen:has([aria-expanded="true"]), .ku-zeile:has([aria-expanded="true"]) { z-index: 5; }
 .ku-aktionen .an-menue-knopf { width: 40px; height: 40px; }
 .ku-aktionen .an-menue-knopf .k-ikon { width: 20px; height: 20px; }
-.ku-aktionen .an-menue-punkt .k-ikon { width: 16px; height: 16px; }
+.ku-aktionen .an-menue-punkt .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .ku-zeile.ist-neu { animation: an-hervor 1.6s var(--ease); }
 
 /* Neue Zeilen nacheinander einblenden: Keyframes und Tokens aus bewegung.css (40 ms Abstand, je 200 ms) */
@@ -97,7 +99,7 @@
   border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 14px; font-weight: 600;
   color: var(--error-text); cursor: pointer; transition: background-color var(--dauer-kurz) var(--kurve-raus);
 }
-.ku-loeschen .k-ikon { width: 16px; height: 16px; }
+.ku-loeschen .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .ku-loeschen:hover { background: var(--error-soft); }
 .ku-loeschen:focus-visible { outline: none; box-shadow: var(--ring); }
 
@@ -110,6 +112,7 @@
 
 /* ---------- Handy: Kontaktliste über die volle Breite ---------- */
 @media (max-width: 640px) {
+  .an-seite > .ku-karte { padding: 16px 16px 4px; }
   .ku-suche { flex: 1 1 100%; }
   .ku-suche .k-eingabe { min-height: 44px; font-size: 16px; }
   /* Hauptaktion bleibt neben dem Titel statt als breiter Balken darunter */
@@ -124,6 +127,8 @@
 
 /* Galaxy Fold zugeklappt (280 px): Knopf im Kopf nur mit Symbol */
 @media (max-width: 360px) {
+  .an-seite > .ku-karte { padding: 14px 14px 4px; }
+  .ku-kopf { flex-wrap: nowrap; }
   .ku-zeile { grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 10px; }
   .ku-zeichen { width: 36px; height: 36px; font-size: 13px; }
   .ku-kopf .an-neu { width: 44px; padding: 0; justify-content: center; }

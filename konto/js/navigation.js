@@ -28,10 +28,10 @@ const STB = 'accountant';
 
 // Symbole aus dem gemeinsamen Lucide-Satz (konto/js/ikonen.js), je Bereich eins
 const SYMBOL = {
-  uebersicht: 'home',
+  uebersicht: 'house',
   rechnungen: 'file-text',
   kunden: 'users',
-  angebote: 'file-check',
+  angebote: 'file-pen-line',
   serien: 'repeat',
   archiv: 'archive',
   export: 'download',
@@ -185,27 +185,29 @@ function liste(bereiche, aktiv, klasse) {
   return el('ul', { klasse: 'k-nav-liste', role: 'list' }, bereiche.map((b) => el('li', {}, [punkt(b, aktiv, klasse)])));
 }
 
-function gruppe(text, id) {
-  return el('p', { klasse: 'k-nav-gruppe', id, 'aria-hidden': 'true', text });
+// Ruhige Trennlinie statt Gruppenüberschrift (Untitled UI: Überschriften nur, wo nötig)
+function trenner() {
+  return el('hr', { klasse: 'k-nav-trenner' });
 }
 
+// Nutzerbereich in einer Zeile: Initiale, E-Mail, Abmelden als Symbol (Name per aria-label und title)
 function kontoZeile(id) {
+  const avatar = el('span', { klasse: 'k-nav-avatar', 'data-nav-avatar': true, 'aria-hidden': 'true' });
   const email = el('p', { klasse: 'k-nav-email', 'data-nav-email': true, text: '' });
-  const knopf = el('button', { type: 'button', klasse: 'k-nav-abmelden', id }, [ikon('log-out'), el('span', { text: 'Abmelden' })]);
+  const knopf = el('button', { type: 'button', klasse: 'k-nav-abmelden', id, 'aria-label': 'Abmelden', title: 'Abmelden' }, [ikon('log-out')]);
   knopf.addEventListener('click', () => abmelden(knopf));
-  return el('div', { klasse: 'k-nav-konto' }, [email, knopf]);
+  return el('div', { klasse: 'k-nav-konto' }, [avatar, email, knopf]);
 }
 
 function baueLeiste(aktiv, slot) {
   const neu = el('a', { klasse: 'k-knopf k-knopf--block k-nav-neu', href: '/?neu=rechnung', 'data-schreibt': true }, [ikon('plus'), el('span', { text: 'Neue Rechnung' })]);
+  // Arbeitsbereiche oben, Ablage nach einer Linie; Team, Tarif und Einstellungen unten über der Tarif-Karte
   return el('div', { klasse: 'k-nav-leiste' }, [
     neu,
     liste(BEREICHE, aktiv, 'k-nav-punkt'),
-    gruppe('Ablage', 'k-nav-ablage'),
+    trenner(),
     liste(ABLAGE, aktiv, 'k-nav-punkt'),
-    gruppe('Konto', 'k-nav-konto-titel'),
-    liste(KONTO, aktiv, 'k-nav-punkt'),
-    el('div', { klasse: 'k-nav-unten' }, [slot, kontoZeile('k-nav-abmelden')]),
+    el('div', { klasse: 'k-nav-unten' }, [liste(KONTO, aktiv, 'k-nav-punkt'), slot, kontoZeile('k-nav-abmelden')]),
   ]);
 }
 
@@ -222,7 +224,7 @@ function baueTabs(aktiv) {
   const mehr = el('button', {
     type: 'button', klasse: `k-nav-tab k-nav-mehr${imBlatt ? ' ist-aktiv' : ''}`, id: 'k-nav-mehr',
     'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'k-nav-blatt',
-  }, [ikon('more-horizontal'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
+  }, [ikon('ellipsis'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
   tabs.push(el('li', {}, [mehr]));
   const leiste = el('div', { klasse: 'k-nav-tabs' }, [el('ul', { klasse: 'k-nav-tab-liste', role: 'list' }, tabs)]);
   // Runder Knopf nur dort, wo man arbeitet; auf Ablage- und Konto-Seiten (Archiv, Export, Team, Einstellungen) läge er nur im Weg
@@ -233,8 +235,8 @@ function baueTabs(aktiv) {
   return { leiste, mehr, fab };
 }
 
-function blattGruppe(bereiche, aktiv, titel, id) {
-  const ul = el('ul', { klasse: 'k-nav-liste k-nav-blatt-liste', role: 'list', 'aria-labelledby': titel ? id : null }, bereiche.map((b) => {
+function blattGruppe(bereiche, aktiv) {
+  const ul = el('ul', { klasse: 'k-nav-liste k-nav-blatt-liste', role: 'list' }, bereiche.map((b) => {
     // Cloud-Backup zeigt rechts den Stand „2 von 3“, sobald zeigeBackupMini die Zahlen hat (keine eigene Anfrage)
     const zusatz = b.id === BACKUP.id ? el('span', { klasse: 'k-nav-zaehler', 'data-nav-backup-zahl': true, hidden: true }) : null;
     const a = punkt(b, aktiv, 'k-nav-punkt', true, zusatz);
@@ -243,21 +245,21 @@ function blattGruppe(bereiche, aktiv, titel, id) {
     if (TABS.includes(b.id)) a.setAttribute('data-nur-stb', '');
     return el('li', {}, [a]);
   }));
-  return el('div', { klasse: 'k-nav-blatt-gruppe' }, [titel ? el('p', { klasse: 'k-nav-gruppe', id, text: titel }) : null, ul]);
+  return el('div', { klasse: 'k-nav-blatt-gruppe' }, [ul]);
 }
 
 function baueBlatt(aktiv) {
-  // Alles, was nicht für beide Rollen ein Tab ist, gruppiert wie in der Seitenleiste; Abmelden ganz unten
+  // Alles, was nicht für beide Rollen ein Tab ist, in drei Listen ohne Überschriften; Abmelden ganz unten
   const imBlatt = (liste) => liste.filter((b) => !(TABS.includes(b.id) && TABS_STB.includes(b.id)));
   const zu = el('button', { type: 'button', klasse: 'k-nav-zu', 'aria-label': 'Schließen' }, [ikon('x')]);
   const innen = el('div', { klasse: 'k-nav-blatt-innen' }, [
     // Griff: zeigt, dass man das Blatt nach unten wegziehen kann (verdrahteWischen)
     el('div', { klasse: 'k-nav-griff', 'aria-hidden': 'true' }),
     el('div', { klasse: 'k-nav-blatt-kopf' }, [el('h2', { klasse: 'k-nav-blatt-titel', id: 'k-nav-blatt-titel', text: 'Mehr' }), zu]),
-    blattGruppe(imBlatt(BEREICHE), aktiv, null, null),
-    blattGruppe([...imBlatt(ABLAGE), BACKUP], aktiv, 'Ablage', 'k-nav-blatt-ablage'),
-    blattGruppe(imBlatt(KONTO), aktiv, 'Konto', 'k-nav-blatt-konto'),
-    // Tarif und Nutzung knapp über dem Abmelden (füllt zeigeBackupMini)
+    blattGruppe(imBlatt(BEREICHE), aktiv),
+    blattGruppe([...imBlatt(ABLAGE), BACKUP], aktiv),
+    blattGruppe(imBlatt(KONTO), aktiv),
+    // Tarif-Chip und Upgrade knapp über dem Abmelden (füllt zeigeBackupMini; die Zahl steht schon bei Cloud-Backup)
     el('div', { klasse: 'k-nav-blatt-tarif', 'data-nav-tarif': true, hidden: true }),
     kontoZeile('k-nav-abmelden-blatt'),
   ]);
@@ -451,7 +453,7 @@ function verdrahteWischen(blatt) {
 function platziereSlot() {
   const { slot, leiste } = teile;
   const ziel = leiste.querySelector('.k-nav-unten');
-  if (slot.parentElement !== ziel) ziel.prepend(slot);
+  if (slot.parentElement !== ziel) ziel.querySelector('.k-nav-konto').before(slot);
 }
 
 // ---------- Rollen ----------
@@ -462,7 +464,6 @@ function rolleAnwenden(rolle) {
   // „Mehr“ leuchtet, wenn die aktuelle Seite für diese Rolle im Blatt steckt
   const aktiv = aktiverBereich();
   teile.mehr.classList.toggle('ist-aktiv', aktiv != null && !(stb ? TABS_STB : TABS).includes(aktiv));
-  // Überschriften bleiben (Archiv, Export und Einstellungen sind auch für Steuerberater da)
 }
 
 function zeigeEmail(email) {
@@ -470,6 +471,7 @@ function zeigeEmail(email) {
     p.textContent = email;
     p.title = email;
   });
+  teile.nav.querySelectorAll('[data-nav-avatar]').forEach((a) => { a.textContent = email.trim().charAt(0).toUpperCase(); });
 }
 
 /** Baut die Navigation einmal auf (mehrfacher Aufruf ist harmlos). */
@@ -711,7 +713,7 @@ const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
 let letzterStand = null;
 
 /**
- * Kleine Tarif-Karte in der Navigation: Cloud-Backup mit Tarif-Chip, „2 von 3 Sicherungen im Dezember“ und
+ * Kleine Tarif-Karte in der Navigation: Cloud-Backup mit Tarif-Chip, „2 von 3 diesen Monat“ und
  * Balken, für Free darunter ein ruhiger Link „Upgrade“ (Plus: dezent „Pro ansehen“, Pro: nichts; Regeln in
  * upgrade-logik.js). Die Seiten holen dafür /api/nutzung, die Übersicht gibt die Zahlen aus /api/dashboard weiter.
  * @param {{ erstellt: number, grenze: number, plan?: string, monat?: string }} stand

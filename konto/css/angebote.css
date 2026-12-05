@@ -20,9 +20,9 @@
 .an-seitenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .an-seitenkopf-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; min-width: 0; }
 .an-seitenkopf .an-neu { flex: none; }
-.an-seitenkopf .an-meta-teil { white-space: normal; }
 .an-seite > .an-karte { padding-top: 8px; padding-bottom: 8px; gap: 0; }
-.an-seite > .an-karte > .k-leer { margin: 16px 0; }
+.an-seite > .an-karte > .k-leer { margin: 16px 0; border: 0; padding: 32px 16px; } /* keine gestrichelte Box in der Karte */
+.an-seitenkopf-text > .k-unter:empty { display: none; }
 .an-seite > .an-karte > #liste-fehler:not([hidden]), .an-seite > .an-karte > #plan:not([hidden]) { margin: 16px 0; }
 
 /* ---------- Liste: eine Zeile je Eintrag ---------- */
@@ -65,7 +65,7 @@
 
 /* ---------- Ruhiger Fehler (kein Balken) ---------- */
 .an-ruhig-fehler { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
-.an-ruhig-fehler .k-ikon { width: 16px; height: 16px; margin-top: 2px; color: var(--warning-text); }
+.an-ruhig-fehler .k-ikon { width: 16px; height: 16px; margin-top: 2px; color: var(--warning-text); stroke-width: 2; }
 
 /* ---------- Verlauf einer Serie ---------- */
 .an-verlauf { font-size: 13px; color: var(--text-3); }
@@ -86,7 +86,7 @@
   position: relative; flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0;
   margin: 0 0 0 4px; border: 0; border-radius: 50%; background: none; color: var(--text-3); cursor: help; vertical-align: -4px;
 }
-.an-info .k-ikon { width: 16px; height: 16px; }
+.an-info .k-ikon { width: 16px; height: 16px; stroke-width: 2; }
 .an-info:hover, .an-info[aria-describedby] { color: var(--primary); }
 .an-info::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
 .an-tipp {
@@ -126,7 +126,7 @@
   display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-sm);
   background: none; color: var(--text-2); font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.an-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); }
+.an-menue-punkt .k-ikon { width: 16px; height: 16px; color: var(--text-3); stroke-width: 2; }
 .an-menue-punkt:hover, .an-menue-punkt:focus-visible { background: var(--surface-2); color: var(--text); }
 .an-menue-punkt.ist-gefahr, .an-menue-punkt.ist-gefahr .k-ikon { color: var(--error-text); }
 .an-menue-punkt.ist-gefahr:hover { background: var(--error-soft); }

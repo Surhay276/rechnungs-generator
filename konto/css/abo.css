@@ -1,5 +1,5 @@
 /* Seite „Tarif und Abo“ (konto/abo.html). Ergänzt konto.css und rechnungen.css (r-optionen, r-meldung).
-   Aufbau nach dem Billing-Muster von Untitled UI: Seitenkopf, zwei Karten (Tarif mit Testbalken, Zahlung mit
+   Aufbau nach dem Billing-Muster von Untitled UI: Seitenkopf, Karte Tarif mit Testbalken (mit Abo daneben Zahlung mit
    Kundenportal), Bereich Tarife mit Umschalter Monat/Jahr und drei Karten, Rechnungen als Tabelle. Bestellübersicht als eigene Ansicht mit Zurück wie datev.html.
    Ruhig nach Untitled UI: keine farbigen Balken, Hervorhebung nur über Rahmen und Chip. */
 
@@ -12,17 +12,19 @@
 /* ---------- Seitenkopf (Untitled UI: Titel + eine Zeile) ---------- */
 .ab-seitenkopf { display: flex; flex-direction: column; gap: 4px; }
 .ab-seitenkopf .k-titel { margin: 0; }
-.ab-seitenkopf-text { margin: 0; color: var(--text-3); font-size: 15px; line-height: 1.5; }
 
 /* ---------- Oben: Karte Tarif und Karte Zahlung nebeneinander ---------- */
 .ab-oben { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .ab-oben > .k-karte + .k-karte { margin-top: 0; }
+/* Ohne Abo steht nur die Karte Tarif da: dann über die ganze Breite */
+.ab-oben:not(:has(> .ab-zahlung:not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
 .ab-plan, .ab-zahlung { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
 .ab-plan-inhalt { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 20px 24px; min-width: 0; text-align: left; }
 .ab-plan-kopf { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
 .ab-plan-name-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .ab-plan-name { margin: 0; color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.4; }
 .ab-plan-preis { display: flex; align-items: baseline; gap: 4px; margin: 0; white-space: nowrap; }
+.ab-plan-preis[hidden] { display: none; }
 .ab-plan-betrag { color: var(--text); font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ab-plan-zeitraum { color: var(--text-3); font-size: 14px; font-weight: 500; }
 .ab-plan-unter, .ab-plan-hinweis { margin: 0; }
@@ -42,8 +44,6 @@
 
 .ab-karten-fuss { display: flex; justify-content: flex-end; align-items: center; padding: 12px 24px; border-top: 1px solid var(--border); }
 .ab-karten-fuss[hidden] { display: none; }
-.ab-fuss-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.ab-fuss-link .k-ikon { width: 16px; height: 16px; }
 
 .ab-zahlung-kopf { display: flex; align-items: center; gap: 12px; }
 .ab-zahlung-zeilen { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; }
@@ -52,6 +52,7 @@
 .ab-zahlung-zeile dt { color: var(--text-3); }
 .ab-zahlung-zeile dd { margin: 0; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .ab-zahlung-text { margin: 0; }
+.ab-zahlung-text[hidden] { display: none; }
 .ab-zahlung > .ab-plan-inhalt > .ab-fehler { margin-top: 4px; }
 
 /* ---------- Bereiche mit Kopf (Tarife, Rechnungen) ---------- */
@@ -113,8 +114,6 @@
 .ab-tabelle thead .ab-spalte-betrag { color: var(--text-3); }
 .ab-zelle-dateien { white-space: nowrap; text-align: right !important; }
 .ab-zelle-dateien .k-knopf + .k-knopf { margin-left: 4px; }
-
-.ab-vertrag { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 0; }
 
 /* ---------- Bestellübersicht ---------- */
 .ab-bestellen { max-width: 560px; width: 100%; margin: 0 auto; }
