@@ -225,7 +225,7 @@ dbTest('Löschen ohne Archiv: alles weg, Cookie gelöscht, E-Mail wieder frei', 
   assert.equal(await zaehle("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'konto.geloescht' AND entity_id = ? AND user_id IS NULL", [p.userId]), 1);
   // Alte Sitzung gilt nicht mehr, Anmeldung scheitert
   assert.equal((await p.get('/api/konto/ich')).statusCode, 401);
-  assert.equal((await anmelden(p.email)).statusCode, 401);
+  assert.equal((await anmelden(p.email)).statusCode, 404);
   // Dieselbe Adresse kann sich neu registrieren
   const neu = await app.inject({ method: 'POST', url: '/api/konto/registrieren', payload: { email: p.email, passwort: PW, zustimmung: true, datenschutz: true }, headers: { origin: ORIGIN } });
   assert.equal(neu.statusCode, 201);
@@ -315,7 +315,7 @@ dbTest('Löschen mit Archiv: erst Export bestätigen, dann Zugang weg und Archiv
   assert.equal(u[0].email, geschlosseneEmail(p.userId));
   assert.ok(u[0].deleted_at);
   assert.equal(await zaehle('SELECT COUNT(*) AS n FROM sessions WHERE user_id = ?', [p.userId]), 0);
-  assert.equal((await anmelden(p.email)).statusCode, 401);
+  assert.equal((await anmelden(p.email)).statusCode, 404);
   assert.equal((await p.get('/api/konto/ich')).statusCode, 401);
 });
 

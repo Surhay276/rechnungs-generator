@@ -34,6 +34,8 @@ const MINUTE = 60 * 1000;
 // Standard-Drosselung je Route (pro IP und, wo vorhanden, pro E-Mail)
 export const DROSSEL_STANDARD = Object.freeze({
   anmelden: { limit: 10, fensterMs: 15 * MINUTE },
+  // Anmeldeversuche mit unbekannter E-Mail (Antwort no_account verrät, ob es ein Konto gibt)
+  anmeldenUnbekannt: { limit: 5, fensterMs: 60 * MINUTE },
   registrieren: { limit: 5, fensterMs: 60 * MINUTE },
   // Obergrenze für alle Registrierungen zusammen (gegen verteilte Bots mit vielen IPs)
   registrierenGesamt: { limit: 200, fensterMs: 60 * MINUTE },
@@ -123,6 +125,8 @@ const VERGEBEN_FEHLER = () => anfragefehler(409, 'email_taken', 'Mit dieser E-Ma
 const AUSSTEHEND_FEHLER = () => anfragefehler(409, 'email_pending',
   'Mit dieser E-Mail gibt es schon ein Konto. Wir haben dir den Bestätigungslink noch einmal geschickt.');
 const LOGIN_FEHLER = () => anfragefehler(401, 'login_failed', 'E-Mail oder Passwort ist falsch.');
+// Surhay 05.12.: Ohne Konto klar sagen, dass es keins gibt (wie bei der Registrierung bewusst in Kauf genommen)
+const KEIN_KONTO_FEHLER = () => anfragefehler(404, 'no_account', 'Zu dieser E-Mail gibt es noch kein Konto.');
 // Nur nach richtigem Passwort: verrät also nichts, was der Absender nicht schon weiß
 const UNBESTAETIGT_FEHLER = () => anfragefehler(403, 'email_unverified',
   'Bestätige zuerst deine E-Mail. Den Link findest du in deinem Postfach.');
@@ -453,9 +457,14 @@ export async function kontoPlugin(app, opts = {}) {
       );
       user = zeilen[0] ?? null;
     }
-    // Immer einen Hash prüfen, auch ohne Konto (keine Aufzählung über die Laufzeit)
+    // Immer einen Hash prüfen, auch ohne Konto (gleiche Kosten je Versuch)
     const ok = await pruefePasswort(request.body.passwort, user ? user.password_hash : dummyHash);
-    if (!user || !ok) throw LOGIN_FEHLER();
+    if (!user) {
+      // Eigene, strengere Drossel, damit sich die Antwort nicht zum Abfragen vieler Adressen eignet
+      drossle('anmeldenUnbekannt', `ip:${request.ip}`, email && `mail:${email}`);
+      throw KEIN_KONTO_FEHLER();
+    }
+    if (!ok) throw LOGIN_FEHLER();
     // Ohne bestätigte E-Mail keine Sitzung (neue Mail: POST /api/konto/bestaetigung-anfordern)
     if (!user.email_verified_at) throw UNBESTAETIGT_FEHLER();
     const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));

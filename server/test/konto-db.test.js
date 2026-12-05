@@ -322,9 +322,10 @@ dbTest('Anmelden: falsch und richtig, Abmelden', async (t) => {
   const falsch = await h.post('/api/konto/anmelden', { email, passwort: 'falsches-passwort' });
   assert.equal(falsch.statusCode, 401);
   assert.equal(falsch.json().code, 'login_failed');
+  // Unbekannte E-Mail: klarer Hinweis „kein Konto“ (Surhay 05.12.)
   const unbekannt = await h.post('/api/konto/anmelden', { email: neueEmail(), passwort: PW });
-  assert.equal(unbekannt.statusCode, 401);
-  assert.deepEqual(unbekannt.json(), falsch.json()); // gleiche Antwort
+  assert.equal(unbekannt.statusCode, 404);
+  assert.equal(unbekannt.json().code, 'no_account');
 
   const ok = await h.post('/api/konto/anmelden', { email: email.toUpperCase(), passwort: PW, });
   assert.equal(ok.statusCode, 200);
@@ -557,14 +558,28 @@ dbTest('Passwort-Reset: alte Sitzungen ungültig, neues Passwort gilt, ältere R
   assert.ok(aktionen.includes('konto.passwort_neu'));
 });
 
+dbTest('Anmelden mit unbekannter E-Mail: no_account, gedrosselt (5 je Stunde)', async (t) => {
+  const h = await neueApp(t, { drossel: { anmelden: { limit: 1000, fensterMs: 60_000 } } });
+  for (let i = 0; i < 5; i++) {
+    const r = await h.post('/api/konto/anmelden', { email: neueEmail(), passwort: PW });
+    assert.equal(r.statusCode, 404);
+  }
+  const zuViel = await h.post('/api/konto/anmelden', { email: neueEmail(), passwort: PW });
+  assert.equal(zuViel.statusCode, 429);
+  // Bestehende Konten melden sich weiter normal an (Drossel zählt nur unbekannte Adressen)
+  const email = neueEmail();
+  await registriereUndBestaetige(h, email);
+  assert.equal((await h.post('/api/konto/anmelden', { email, passwort: PW })).statusCode, 200);
+});
+
 dbTest('Gelöschte Nutzer können sich nicht anmelden, Sitzung endet', async (t) => {
   const h = await neueApp(t);
   const email = neueEmail();
   const { cookie, body } = await registriereUndBestaetige(h, email);
   await pool.query('UPDATE users SET deleted_at = ? WHERE id = ?', [new Date(), body.user.id]);
   const r = await h.post('/api/konto/anmelden', { email, passwort: PW });
-  assert.equal(r.statusCode, 401);
-  assert.equal(r.json().code, 'login_failed');
+  assert.equal(r.statusCode, 404);
+  assert.equal(r.json().code, 'no_account');
   const ich = await h.get('/api/konto/ich', cookie);
   assert.equal(ich.statusCode, 401);
   assert.match(ich.headers['set-cookie'], /Max-Age=0/);
@@ -615,7 +630,7 @@ dbTest('Drosselung: 429 rate_limited', async (t) => {
   const klein = { limit: 2, fensterMs: 60_000 };
   const h = await neueApp(t, { drossel: { anmelden: klein, passwortVergessen: klein, registrieren: klein } });
   const email = neueEmail();
-  for (let i = 0; i < 2; i++) assert.equal((await h.post('/api/konto/anmelden', { email, passwort: 'falsch-falsch' })).statusCode, 401);
+  for (let i = 0; i < 2; i++) assert.equal((await h.post('/api/konto/anmelden', { email, passwort: 'falsch-falsch' })).statusCode, 404);
   const r = await h.post('/api/konto/anmelden', { email, passwort: 'falsch-falsch' });
   assert.equal(r.statusCode, 429);
   assert.equal(r.json().code, 'rate_limited');
