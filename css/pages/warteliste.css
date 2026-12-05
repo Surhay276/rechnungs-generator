@@ -75,6 +75,13 @@
 .wl-rank { padding: 1rem 1.25rem; border-left: 3px solid var(--accent); border-radius: var(--radius-s); background: var(--accent-soft); color: var(--ink); font-weight: 600; max-width: 38rem; }
 .wl-rank[hidden], .wl-server[hidden] { display: none; }
 .wl-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+/* "Mail prüfen": Hinweise per Anker sichtbar (#schon-gesendet, #neuer-link), auch ohne JavaScript */
+.wl-note { display: none; }
+.wl-note:target { display: block; }
+/* Fehlerseite: neuen Link anfordern, nur E-Mail-Feld */
+.wl-resend { width: 100%; max-width: 28rem; margin-top: .5rem; }
+.wl-resend .btn { justify-self: start; }
+.wl-resend .form-status { overflow-wrap: anywhere; }
 
 @media (max-width: 880px) {
   .wl-grid { grid-template-columns: minmax(0, 1fr); }

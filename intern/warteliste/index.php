@@ -119,8 +119,14 @@ try {
     }
 
     if ($do === 'delete') {
-      wla_delete($pdo, (int)wl_str($_POST['id'] ?? '0'));
-      wla_go('m=deleted');
+      $id = (int)wl_str($_POST['id'] ?? '0');
+      $entry = wla_entry($pdo, $id); // vor dem Löschen, für die optionale Info-Mail
+      $deleted = wla_delete($pdo, $id);
+      $mail = $deleted && $entry !== null && wl_str($_POST['notify'] ?? '') === '1' ? wla_delete_mail($entry) : null;
+      if ($mail === null) { wla_go('m=deleted'); }
+      $ok = false;
+      try { $ok = wl_send_mail($cfg, ...$mail); } catch (Throwable $e) { error_log('warteliste intern: Lösch-Mail ' . $e->getMessage()); }
+      wla_go($ok ? 'm=deleted-mailed' : 'm=deleted-mail-failed');
     }
 
     if (in_array($do, ['mail-preview', 'mail-edit', 'mail-test', 'mail-start'], true)) {
@@ -203,7 +209,7 @@ try {
     echo wla_csv($rows);
     exit;
   }
-  echo wla_list_html($rows, $csrf, in_array($m, ['deleted'], true) ? $m : '');
+  echo wla_list_html($rows, $csrf, in_array($m, ['deleted', 'deleted-mailed', 'deleted-mail-failed'], true) ? $m : '');
 } catch (Throwable $e) {
   error_log('warteliste intern: ' . get_class($e) . ': ' . $e->getMessage());
   http_response_code(503);

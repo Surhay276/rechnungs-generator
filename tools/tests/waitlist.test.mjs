@@ -59,14 +59,16 @@ async function newContext(opts = {}, api = { count: 'ok', confirmed: 17, posts: 
         api.posts.push({ form: Object.fromEntries(form), accept: req.headers()['accept'] || '' });
         const json = (req.headers()['accept'] || '').includes('application/json');
         const lang = form.get('lang') || 'de';
-        const code = api.reply || 'pending';
-        if (json) return route.fulfill({ status: code === 'pending' ? 200 : 422, contentType: 'application/json', body: JSON.stringify({ ok: code === 'pending', code }) });
+        const code = api.reply || (action === 'resend' ? 'resent' : 'pending');
+        const ok = ['pending', 'recent', 'resent'].includes(code);
+        if (json) return route.fulfill({ status: ok ? 200 : 422, contentType: 'application/json', body: JSON.stringify({ ok, code }) });
         // Der echte Server antwortet mit 303 (siehe waitlist.test.php). Playwright folgt Weiterleitungen aus route.fulfill
         // nicht über die Route, daher liefern wir hier direkt die Zielseite aus und merken uns das Ziel.
         const act = form.get('action');
         if (act === 'confirm') api.redirect = PAGES[lang].confirmed;
         else if (act === 'unsubscribe') api.redirect = PAGES[lang].unsubscribed;
-        else api.redirect = code === 'pending' ? PAGES[lang].check : `${PAGES[lang].form}#fehler-${code}`;
+        else if (action === 'resend') api.redirect = ok ? PAGES[lang].check + (code === 'recent' ? '#schon-gesendet' : '#neuer-link') : `${PAGES[lang].error}#fehler-${code}`;
+        else api.redirect = ok ? PAGES[lang].check + (code === 'recent' ? '#schon-gesendet' : '') : `${PAGES[lang].form}#fehler-${code}`;
         const target = path.join(ROOT, api.redirect.split('#')[0], 'index.html');
         return route.fulfill({ status: 200, headers: { 'Content-Type': TYPES['.html'], 'Content-Security-Policy': CSP }, body: await readFile(target) });
       }
@@ -239,6 +241,70 @@ test('Ohne JavaScript: Weiterleitung auf "Mail prüfen" und Fehleranker', async 
   assert.equal(await page.locator('#fehler-consent').isVisible(), true);
   assert.equal(await page.locator('#fehler-email').isVisible(), false);
   await ctx.close();
+});
+
+test('Rückmeldungen gleich mit und ohne JavaScript: Mail prüfen, schon gesendet, neuer Link', async () => {
+  const api = { count: 'ok', confirmed: 3, posts: [] };
+  const ctx = await newContext({ viewport: { width: 390, height: 900 } }, api);
+  const page = await ctx.newPage();
+  const problems = watch(page);
+  // Statuszeile nach dem Senden sagt dasselbe wie die Seite "Mail prüfen"
+  await page.goto(`${BASE}/de/warteliste/pruefen/`, { waitUntil: 'networkidle' });
+  const checkText = await page.evaluate(() => [document.querySelector('h1'), ...document.querySelectorAll('.wl-done-inner > p.lead:not(.wl-note)')].map((e) => e.textContent.trim()).join(' '));
+  assert.equal(await page.locator('#schon-gesendet').isVisible(), false);
+  assert.equal(await page.locator('#neuer-link').isVisible(), false);
+  await page.goto(`${BASE}/de/warteliste/`, { waitUntil: 'networkidle' });
+  await page.fill('#wl-name', 'Anna');
+  await page.fill('#wl-mail', 'anna@example.org');
+  await page.check('input[name=consent]');
+  await page.click('button[type=submit]');
+  await page.waitForFunction(() => document.querySelector('[data-status]').classList.contains('ok') && !/…/.test(document.querySelector('[data-status]').textContent));
+  assert.equal(await page.locator('[data-status]').textContent(), checkText);
+  assert.match(checkText, /Spam-Ordner/);
+  // Adresse hat heute schon genug Mails: ehrlicher Hinweis statt stillem Erfolg
+  api.reply = 'recent';
+  await page.click('button[type=submit]');
+  await page.waitForFunction(() => /gerade schon eine Mail/.test(document.querySelector('[data-status]').textContent));
+  const recentJs = await page.locator('[data-status]').textContent();
+  await page.goto(`${BASE}/de/warteliste/pruefen/#schon-gesendet`, { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('#schon-gesendet').isVisible(), true);
+  assert.equal(await page.locator('#schon-gesendet').textContent(), recentJs);
+  // Fehlerseite: neuen Link nur mit E-Mail anfordern
+  api.reply = undefined;
+  api.posts.length = 0;
+  await page.goto(`${BASE}/waitlist/error/?r=expired`, { waitUntil: 'networkidle' });
+  await page.click('[data-wl-resend] button[type=submit]');
+  assert.equal(await page.locator('#wl-mail').getAttribute('aria-invalid'), 'true');
+  assert.equal(api.posts.length, 0);
+  await page.fill('#wl-mail', 'anna@example.org');
+  await page.click('[data-wl-resend] button[type=submit]');
+  await page.waitForFunction(() => /new email is on its way/.test(document.querySelector('[data-wl-resend] [data-status]').textContent));
+  assert.deepEqual(api.posts[0].form, { lang: 'en', website: '', email: 'anna@example.org' });
+  assert.match(api.posts[0].accept, /application\/json/);
+  const resentJs = await page.locator('[data-wl-resend] [data-status]').textContent();
+  await page.goto(`${BASE}/waitlist/check/#neuer-link`, { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('#neuer-link').textContent(), resentJs);
+  await page.goto(`${BASE}/tr/bekleme-listesi/hata/#fehler-email`, { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('#fehler-email').isVisible(), false);
+  assert.match(await page.locator('[data-wl-resend] [data-status]').textContent(), /geçerli bir e-posta/);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+  // Ohne JavaScript: Weiterleitung auf "Mail prüfen" mit Anker, Fehler per Anker auf der Fehlerseite
+  const api2 = { count: 'ok', confirmed: 3, posts: [] };
+  const ctx2 = await newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 900 } }, api2);
+  const p2 = await ctx2.newPage();
+  await p2.goto(`${BASE}/tr/bekleme-listesi/hata/`);
+  await p2.fill('#wl-mail', 'x@example.org');
+  await Promise.all([p2.waitForNavigation(), p2.click('[data-wl-resend] button[type=submit]')]);
+  assert.equal(api2.redirect, '/tr/bekleme-listesi/kontrol/#neuer-link');
+  assert.equal(api2.posts[0].form.lang, 'tr');
+  await p2.goto(`${BASE}/de/warteliste/fehler/#fehler-rate`);
+  assert.equal(await p2.locator('#fehler-rate').isVisible(), true);
+  assert.equal(await p2.locator('#fehler-email').isVisible(), false);
+  await p2.goto(`${BASE}/waitlist/check/#schon-gesendet`);
+  assert.equal(await p2.locator('#schon-gesendet').isVisible(), true);
+  assert.equal(await p2.locator('#neuer-link').isVisible(), false);
+  await ctx2.close();
 });
 
 test('Unterseiten: Platz, Fehlerart', async () => {
