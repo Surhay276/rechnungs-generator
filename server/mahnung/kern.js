@@ -22,6 +22,7 @@ import {
 } from '../zahlung/faelligkeit.js';
 import { faelligkeitSetzen, rechnungsWerte } from '../zahlung/kern.js';
 import { absenderName, empfaengerErmitteln, firmenDaten, versandSprache } from '../zahlung/erinnerung.js';
+import { inStornierten, istStorniert, stornierteNummern } from '../zahlung/storno.js';
 import { settingsFor } from '../../shared/lock.js';
 import { isValidIsoDate } from '../../shared/dates.js';
 import { kundenart } from './zinsen.js';
@@ -92,10 +93,12 @@ export function mahnungAus(d) {
 
 /**
  * Mahnstand einer Rechnung zum Zeitpunkt jetzt: Werte, Kundenart, verschickte Mahnungen,
- * Termin und Beträge der nächsten Stufe (null ab Stufe 3 oder ohne offenen Betrag).
+ * Termin und Beträge der nächsten Stufe (null ab Stufe 3, ohne offenen Betrag oder wenn storniert).
+ * storniert: schon bekannt (z. B. aus stornierteNummern), sonst wird nachgesehen.
  */
-export async function mahnstand(conn, firma, z, { jetzt = new Date() } = {}) {
+export async function mahnstand(conn, firma, z, { jetzt = new Date(), storniert } = {}) {
   const heute = berlinerTag(jetzt);
+  const storniertJetzt = typeof storniert === 'boolean' ? storniert : await istStorniert(conn, firma.id, z);
   const werte = rechnungsWerte(z, z.data, firma.settings);
   const einstellungen = mahnungenLesen(firma.proSettings);
   const erinnerungen = erinnerungenLesen(firma.plusSettings);
@@ -106,7 +109,7 @@ export async function mahnstand(conn, firma, z, { jetzt = new Date() } = {}) {
   const letzteMahnungTag = z.last_dunning_at ? berlinerTag(z.last_dunning_at) : null;
   const ersteMahnungTag = verlauf.length ? berlinerTag(verlauf[0].created_at) : null;
   const status = zahlstatusBerechnen({
-    kind: werte.kind, betragCent: werte.betragCent, bezahltCent: Number(z.paid_cents ?? 0), dueDate: werte.dueDate, heute,
+    kind: werte.kind, betragCent: werte.betragCent, bezahltCent: Number(z.paid_cents ?? 0), dueDate: werte.dueDate, heute, storniert: storniertJetzt,
   });
   const termin = {
     dueDate: werte.dueDate, stufe, letzteMahnungTag,
@@ -201,10 +204,12 @@ export async function mahnListe(pool, companyId, { jetzt = new Date() } = {}) {
     `SELECT * FROM invoices WHERE company_id = ? AND status = 'erstellt' AND deleted_at IS NULL AND kind <> 'storno'
         AND payment_status <> 'bezahlt' AND (due_date IS NULL OR due_date < ?)
       ORDER BY due_date, id LIMIT 1000`, [companyId, heute]);
+  const stornierte = zeilen.length ? await stornierteNummern(pool, companyId) : new Set();
   const rechnungen = [];
   for (const z of zeilen) {
+    if (inStornierten(stornierte, z)) continue;
     z.data = jsonLesen(z.data);
-    const m = await mahnstand(pool, firma, z, { jetzt });
+    const m = await mahnstand(pool, firma, z, { jetzt, storniert: false });
     if (!z.due_date && m.werte.dueDate) await faelligkeitSetzen(pool, companyId, z.id, m.werte.dueDate);
     if (m.status.zahlstatus !== 'ueberfaellig') continue;
     rechnungen.push(listenEintrag(z, m));
@@ -251,6 +256,7 @@ async function mitLogo(pool, firma, z) {
 
 /** Mahnungs-PDF für die nächste Stufe (Vorschau oder Versand). */
 export async function pdfNaechste(pool, firma, z, m, { sprache, jetzt = new Date() } = {}) {
+  if (m.status.zahlstatus === 'storniert') throw anfragefehler(409, 'invoice_cancelled', 'Diese Rechnung ist storniert. Dafür gibt es keine Mahnung.');
   if (!m.naechste) throw anfragefehler(409, 'no_next_level', 'Für diese Rechnung ist keine weitere Mahnung möglich.');
   const { data, settings } = await mitLogo(pool, firma, z);
   return mahnungPdf({
@@ -317,6 +323,7 @@ export async function mahnungSenden(pool, mailer, { firma, z, jetzt = new Date()
   if (z.status !== 'erstellt') return { ergebnis: 'uebersprungen', grund: 'nicht_abgeschlossen' };
   const m = await mahnstand(pool, firma, z, { jetzt });
   if (!hatZahlstatus(m.werte.kind, m.werte.betragCent)) return { ergebnis: 'uebersprungen', grund: 'kein_zahlstatus' };
+  if (m.status.zahlstatus === 'storniert') return { ergebnis: 'uebersprungen', grund: 'storniert' };
   if (m.status.offenCents <= 0 || z.payment_status === 'bezahlt') return { ergebnis: 'uebersprungen', grund: 'bezahlt' };
   if (m.status.zahlstatus !== 'ueberfaellig') return { ergebnis: 'uebersprungen', grund: 'nicht_ueberfaellig' };
   if (m.stufe >= MAX_STUFE || !m.naechste) return { ergebnis: 'uebersprungen', grund: 'max_stufe' };
@@ -411,6 +418,7 @@ export async function mahnungJetzt(pool, mailer, { companyId, userId, clientId, 
   const meldungen = {
     kein_zahlstatus: [409, 'no_payment_status', 'Für Stornorechnungen und Rechnungen ohne offenen Betrag gibt es keine Mahnung.'],
     bezahlt: [409, 'already_paid', 'Diese Rechnung ist schon vollständig bezahlt.'],
+    storniert: [409, 'invoice_cancelled', 'Diese Rechnung ist storniert. Dafür geht keine Mahnung raus.'],
     nicht_ueberfaellig: [409, 'not_overdue', 'Diese Rechnung ist noch nicht überfällig. Mahnen kannst du erst nach der Fälligkeit.'],
     max_stufe: [409, 'max_level', 'Für diese Rechnung ging schon die letzte Mahnung raus. Wende dich jetzt am besten an ein Inkassobüro oder das Mahngericht.'],
     keine_adresse: [422, 'no_recipient', 'Für diese Rechnung kennen wir keine E-Mail-Adresse des Kunden. Trag sie beim Kunden ein oder gib sie hier an.'],
@@ -451,11 +459,14 @@ export async function mahnungenLauf(pool, { jetzt = new Date(), log = console, m
             AND (last_dunning_at IS NULL OR last_dunning_at < ?)
           ORDER BY due_date, id LIMIT ?`,
         [companyId, MAX_STUFE, heute, tagesanfang, limit]);
+      // Stornierte Rechnungen bekommen nie eine Mahnung
+      const stornierte = zeilen.length ? await stornierteNummern(pool, companyId) : new Set();
       for (const z of zeilen) {
         if (ergebnis.gesendet + ergebnis.fehler >= limit) break;
+        if (inStornierten(stornierte, z)) { ergebnis.uebersprungen++; continue; }
         try {
           z.data = jsonLesen(z.data);
-          const m = await mahnstand(pool, firma, z, { jetzt });
+          const m = await mahnstand(pool, firma, z, { jetzt, storniert: false });
           if (!m.faelligHeute || !isValidIsoDate(m.werte.dueDate)) { ergebnis.uebersprungen++; continue; }
           const e = await mahnungSenden(pool, mailer, { firma, z, jetzt, automatisch: true, log });
           ergebnis[e.ergebnis]++;

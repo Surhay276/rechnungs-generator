@@ -250,6 +250,20 @@ test('Texte: Status-Chip, Versand, Erinnerungen', () => {
   assert.ok(!L.hatOffenes({ ...basis, status: 'bezahlt', offenCent: 0 }));
 });
 
+test('Storniert: neutraler Status, nicht in Offen und Überfällig, keine Zahlung, keine Erinnerung', () => {
+  const s = L.mapRechnung({ ...API_RECHNUNG, zahlstatus: 'storniert', offenCents: 0, tageUeberfaellig: 0, erinnerungen: { anzahl: 1, naechste: null } });
+  assert.equal(s.status, 'storniert');
+  assert.equal(L.statusText(s), 'Storniert');
+  assert.ok(!L.passtFilter(s, 'offen'));
+  assert.ok(!L.passtFilter(s, 'ueberfaellig'));
+  assert.ok(!L.passtFilter(s, 'bezahlt'));
+  assert.ok(L.passtFilter(s, 'alle'));
+  assert.ok(!L.hatOffenes(s));
+  // auch wenn offenCent (z. B. von einer alten Antwort) noch gesetzt wäre
+  assert.ok(!L.hatOffenes({ ...s, offenCent: 100 }));
+  assert.equal(L.erinnerungText({ ...s, erinnerungen: { ...s.erinnerungen, naechste: '2026-12-07' } }), '1 Erinnerung');
+});
+
 test('Mapping Einstellungen, Ampel, Vorlage, Verlauf, Zahlungen und Anfragekörper', () => {
   const e = L.mapEinstellungen({ erinnerungen: { aktiv: 1, tageNachFaelligkeit: 500, abstandTage: '5', maxAnzahl: 0, kopieAnMich: true }, funktionen: { erinnerungen: false } });
   assert.deepEqual(e, { aktiv: true, tageNachFaelligkeit: 90, abstandTage: 5, maxAnzahl: 1, kopieAnMich: true, funktionen: { versand: true, zahlstatus: true, erinnerungen: false } });

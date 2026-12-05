@@ -57,10 +57,12 @@ export function zahlungsStatus(betragCent, bezahltCent) {
 }
 
 /**
- * Zahlstatus für die Oberfläche.
- * @returns {{ zahlstatus: 'offen'|'teilweise'|'bezahlt'|'ueberfaellig'|'keiner', offenCents: number, tageUeberfaellig: number }}
+ * Zahlstatus für die Oberfläche. Eine stornierte Rechnung (abgeschlossene Stornorechnung
+ * verweist auf sie, siehe storno.js) ist nie offen: 'storniert', nichts offen.
+ * @returns {{ zahlstatus: 'offen'|'teilweise'|'bezahlt'|'ueberfaellig'|'storniert'|'keiner', offenCents: number, tageUeberfaellig: number }}
  */
-export function zahlstatusBerechnen({ kind, betragCent, bezahltCent, dueDate: faellig, heute }) {
+export function zahlstatusBerechnen({ kind, betragCent, bezahltCent, dueDate: faellig, heute, storniert = false }) {
+  if (storniert && !istStorno(kind)) return { zahlstatus: 'storniert', offenCents: 0, tageUeberfaellig: 0 };
   if (!hatZahlstatus(kind, betragCent)) return { zahlstatus: 'keiner', offenCents: 0, tageUeberfaellig: 0 };
   const offenCents = Math.max(0, betragCent - bezahltCent);
   if (offenCents === 0) return { zahlstatus: 'bezahlt', offenCents, tageUeberfaellig: 0 };

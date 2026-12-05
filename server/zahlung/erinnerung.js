@@ -15,6 +15,7 @@ import {
   berlinerTag, berlinerTagesanfang, erinnerungFaellig, erinnerungenLesen, hatZahlstatus,
 } from './faelligkeit.js';
 import { firmaLesen, faelligkeitSetzen, rechnungsWerte } from './kern.js';
+import { inStornierten, istStorniert, stornierteNummern } from './storno.js';
 import { erinnerungsMail, SPRACHEN } from './vorlagen.js';
 
 /** Höchstens so viele Erinnerungen (gesendet oder Fehler) je Lauf. */
@@ -87,7 +88,7 @@ async function mailProtokoll(conn, { id, companyId, invoiceId, an, cc, betreff, 
 
 /**
  * Schickt eine Erinnerung für eine Rechnung (Zeile aus invoices mit data).
- * Prüft hier nur, was für jeden Weg gilt: offen, Adresse, höchstens eine je Tag. Termin,
+ * Prüft hier nur, was für jeden Weg gilt: offen, nicht storniert, Adresse, höchstens eine je Tag. Termin,
  * Pause und Tarif prüfen Job bzw. Route.
  * @returns {Promise<{ ergebnis: 'gesendet'|'fehler'|'uebersprungen', grund?: string, id?: string, an?: string }>}
  */
@@ -97,6 +98,7 @@ export async function erinnerungSenden(pool, mailer, { firma, z, einstellungen, 
   if (z.status !== 'erstellt' || !hatZahlstatus(werte.kind, werte.betragCent)) return { ergebnis: 'uebersprungen', grund: 'kein_zahlstatus' };
   const offenCents = werte.betragCent - Number(z.paid_cents ?? 0);
   if (offenCents <= 0 || z.payment_status === 'bezahlt') return { ergebnis: 'uebersprungen', grund: 'bezahlt' };
+  if (await istStorniert(pool, companyId, z)) return { ergebnis: 'uebersprungen', grund: 'storniert' };
   const an = await empfaengerErmitteln(pool, companyId, z.id, z.data);
   if (!an) return { ergebnis: 'uebersprungen', grund: 'keine_adresse' };
   if (!z.due_date && werte.dueDate) await faelligkeitSetzen(pool, companyId, z.id, werte.dueDate);
@@ -188,6 +190,7 @@ export async function erinnerungJetzt(pool, mailer, { companyId, userId, clientI
   const meldungen = {
     kein_zahlstatus: [409, 'no_payment_status', 'Für Stornorechnungen und Rechnungen ohne offenen Betrag gibt es keine Erinnerung.'],
     bezahlt: [409, 'already_paid', 'Diese Rechnung ist schon vollständig bezahlt.'],
+    storniert: [409, 'invoice_cancelled', 'Diese Rechnung ist storniert. Dafür gehen keine Erinnerungen raus.'],
     keine_adresse: [422, 'no_recipient', 'Für diese Rechnung kennen wir keine E-Mail-Adresse des Kunden. Trag sie beim Kunden ein.'],
     heute_schon: [409, 'already_reminded_today', 'Heute ging schon eine Erinnerung für diese Rechnung raus.'],
   };
@@ -230,8 +233,11 @@ export async function erinnerungenLauf(pool, { jetzt = new Date(), log = console
             AND (last_reminder_at IS NULL OR last_reminder_at < ?)
           ORDER BY due_date, id LIMIT ?`,
         [companyId, einstellungen.maxAnzahl, spaetesteFaelligkeit, abstandGrenze, limit]);
+      // Stornierte Rechnungen bekommen nie eine Erinnerung
+      const stornierte = zeilen.length ? await stornierteNummern(pool, companyId) : new Set();
       for (const z of zeilen) {
         if (ergebnis.gesendet + ergebnis.fehler >= limit) break;
+        if (inStornierten(stornierte, z)) { ergebnis.uebersprungen++; continue; }
         try {
           z.data = jsonLesen(z.data);
           const werte = rechnungsWerte(z, z.data, firma.settings);

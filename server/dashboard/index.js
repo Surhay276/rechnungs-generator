@@ -7,6 +7,7 @@ import { anfragefehler } from '../lib/fehler.js';
 import { berlinerMonat, grenzeFuer } from '../daten/grenze.js';
 import { entwuerfeAnzahl, erstelltImZeitraum, jsonLesen } from '../daten/repo.js';
 import { firmaLesen, kontext } from '../zahlung/kern.js';
+import { stornierteNummern } from '../zahlung/storno.js';
 import {
   ANGEBOTE_OFFEN, LETZTE_MAX, kennzahlenBerechnen, letzterEintrag, monatsDaten, zahlstatusJeRechnung,
 } from './kern.js';
@@ -32,7 +33,7 @@ export async function dashboardLesen(pool, companyId, { jetzt = new Date() } = {
   const monatsanfang = `${monat}-01`;
   const { von, bis } = berlinerMonat(jetzt);
 
-  const [[zeilen], [zahlZeilen], [letzteZeilen], [[angebote]], erstellt, entwuerfe] = await Promise.all([
+  const [[zeilen], [zahlZeilen], [letzteZeilen], [[angebote]], erstellt, entwuerfe, stornierte] = await Promise.all([
     pool.query(
       `SELECT ${SPALTEN} FROM invoices WHERE company_id = ? AND status = 'erstellt' AND deleted_at IS NULL`, [companyId]),
     // Nicht gelöschte Zahlungen je Rechnung: Summe im Berliner Monat und Anzahl insgesamt
@@ -49,6 +50,8 @@ export async function dashboardLesen(pool, companyId, { jetzt = new Date() } = {
       [companyId, ANGEBOTE_OFFEN]),
     erstelltImZeitraum(pool, companyId, von, bis),
     entwuerfeAnzahl(pool, companyId),
+    // Stornierte Rechnungen sind nie offen oder überfällig (zahlstatus 'storniert')
+    stornierteNummern(pool, companyId),
   ]);
 
   // data nur für die Zeilen laden, die sie brauchen (in Blöcken, wie zahlung/kern.js)
@@ -63,7 +66,7 @@ export async function dashboardLesen(pool, companyId, { jetzt = new Date() } = {
     for (const z of d) daten.set(z.id, jsonLesen(z.data));
   }
 
-  const status = zahlstatusJeRechnung(zeilen, daten, firma, kontext(firma, jetzt));
+  const status = zahlstatusJeRechnung(zeilen, daten, firma, kontext(firma, jetzt, stornierte));
   const zahlungen = new Map(zahlZeilen.map((p) => [p.invoice_id, { anzahl: Number(p.anzahl), monatCents: Number(p.monat_cents) }]));
   const { kennzahlen, schritte } = kennzahlenBerechnen(status, zahlungen, monat);
   const grenze = grenzeFuer(firma.plan);
