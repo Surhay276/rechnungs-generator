@@ -4,15 +4,16 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in rechnungen-logik.js.
 import { api } from './api.js';
 import {
-  PFADE, mapZahlstatus, mapEinstellungen, einstellungenKoerper, pausierenKoerper, EINSTELLUNG_GRENZEN,
+  PFADE, mapZahlstatus, mapEinstellungen, pausierenKoerper,
   filtere, zaehle, FILTER, statusText, zeilenHinweis, hauptAktion, hatOffenes, geld, datumText,
   summenText, anzahlText, fehlerArt, fehlerText, upgradeUrl, nurLesen,
 } from './rechnungen-logik.js';
-import { kannMahnen, stufeText } from './mahnung-logik.js';
+import { kannMahnen, stufeText, PFADE as M_PFADE, mapEinstellungen as mapMahnEinstellungen } from './mahnung-logik.js';
+import { kurzText } from './erinnerungen-logik.js';
 import * as mahnung from './rechnungen-mahnung.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import * as dialoge from './rechnungen-dialoge.js';
-import { einblendenFolge, bestaetige } from './bewegung.js';
+import { einblendenFolge } from './bewegung.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
@@ -287,106 +288,13 @@ $('suche').addEventListener('input', () => {
   sucheZeit = setTimeout(() => { zustand.suche = $('suche').value; zeigeListe(); }, 120);
 });
 
-// ---------- Automatische Erinnerungen ----------
-const ER_FELDER = { 'er-erste': 'tageNachFaelligkeit', 'er-abstand': 'abstandTage', 'er-max': 'maxAnzahl' };
-
-function zeigeEinstellungen(e) {
-  zustand.einstellungen = e;
-  $('er-laden').hidden = true;
-  versteckeFehler($('er-fehler'));
-  if (!e.funktionen.erinnerungen) {
-    $('er-plan').hidden = false;
-    $('er-form').hidden = true;
-    return;
-  }
-  $('er-plan').hidden = true;
-  $('er-form').hidden = false;
-  $('er-aktiv').checked = e.aktiv;
-  for (const [id, schluessel] of Object.entries(ER_FELDER)) $(id).value = String(e[schluessel]);
-  $('er-kopie').checked = e.kopieAnMich;
-  schalteFelder();
+// ---------- Erinnerungen und Mahnungen: nur der Stand, eingestellt wird unter Einstellungen ----------
+async function ladeAutoStand() {
+  const [er, me] = await Promise.allSettled([api('GET', PFADE.einstellungen), api('GET', M_PFADE.einstellungen)]);
+  const erinnerungen = er.status === 'fulfilled' ? mapEinstellungen(er.value) : null;
+  const mahnungen = me.status === 'fulfilled' ? mapMahnEinstellungen(me.value) : null;
+  $('er-kurz').textContent = kurzText(erinnerungen?.funktionen.erinnerungen ? erinnerungen : null, mahnungen);
 }
-
-function schalteFelder() {
-  const an = $('er-aktiv').checked;
-  // Aus: nur der Schalter, die Feinheiten erscheinen erst beim Einschalten
-  $('er-felder').hidden = !an;
-  for (const id of [...Object.keys(ER_FELDER), 'er-kopie']) $(id).disabled = !an || zustand.nurLesen;
-  // Steuerberater sehen die Einstellungen, ändern sie aber nicht
-  $('er-aktiv').disabled = zustand.nurLesen;
-}
-
-async function ladeEinstellungen() {
-  try {
-    zeigeEinstellungen(mapEinstellungen(await api('GET', PFADE.einstellungen)));
-  } catch (err) {
-    const art = fehlerArt(err);
-    if (art === 'abgemeldet') { zurAnmeldung(); return; }
-    $('er-laden').hidden = true;
-    if (art === 'plan') {
-      $('er-plan-link').href = upgradeUrl(err.daten);
-      $('er-plan').hidden = false;
-      return;
-    }
-    zeigeFehler($('er-fehler'), {
-      text: freundlicherFehler(err, 'Die Einstellungen konnten gerade nicht geladen werden.'),
-      nochmal: ladeEinstellungen,
-    });
-  }
-}
-
-let speicherZeit;
-let speicherLauf = 0;
-function einstellungenAusFormular() {
-  const werte = { aktiv: $('er-aktiv').checked, kopieAnMich: $('er-kopie').checked };
-  for (const [id, schluessel] of Object.entries(ER_FELDER)) {
-    const g = EINSTELLUNG_GRENZEN[schluessel];
-    const n = /^\d+$/.test($(id).value.trim()) ? Number($(id).value.trim()) : null;
-    const gueltig = n != null && n >= g.min && n <= g.max;
-    $(id).setAttribute('aria-invalid', gueltig ? 'false' : 'true');
-    if (!gueltig) return { fehler: `Bitte eine Zahl von ${g.min} bis ${g.max}.`, feld: $(id) };
-    werte[schluessel] = n;
-  }
-  return { werte };
-}
-
-function planeSpeichern(sofort = false) {
-  clearTimeout(speicherZeit);
-  const { werte, fehler } = einstellungenAusFormular();
-  if (fehler) { $('er-status').textContent = fehler; return; }
-  $('er-status').textContent = '';
-  speicherZeit = setTimeout(() => speichereEinstellungen(werte), sofort ? 0 : 600);
-}
-
-async function speichereEinstellungen(werte) {
-  const lauf = ++speicherLauf;
-  $('er-status').textContent = 'Wird gespeichert …';
-  try {
-    const antwort = await api('PUT', PFADE.einstellungen, einstellungenKoerper(werte));
-    if (lauf !== speicherLauf) return;
-    if (antwort?.erinnerungen) zustand.einstellungen = mapEinstellungen(antwort);
-    bestaetige($('er-status'));
-  } catch (err) {
-    if (lauf !== speicherLauf) return;
-    const art = fehlerArt(err);
-    if (art === 'abgemeldet') { zurAnmeldung(); return; }
-    if (art === 'plan') {
-      $('er-plan-link').href = upgradeUrl(err.daten);
-      $('er-plan').hidden = false;
-      $('er-form').hidden = true;
-      return;
-    }
-    $('er-status').textContent = freundlicherFehler(err, fehlerText(err));
-  }
-}
-
-$('er-aktiv').addEventListener('change', () => { schalteFelder(); planeSpeichern(true); });
-$('er-kopie').addEventListener('change', () => planeSpeichern(true));
-for (const id of Object.keys(ER_FELDER)) {
-  $(id).addEventListener('input', () => planeSpeichern());
-  $(id).addEventListener('change', () => planeSpeichern(true));
-}
-$('er-form').addEventListener('submit', (e) => { e.preventDefault(); planeSpeichern(true); });
 
 // ---------- Start ----------
 async function start() {
@@ -412,9 +320,9 @@ async function start() {
   // Liste und Einstellungen da sind. So schiebt die nachladende Liste nichts Sichtbares nach unten.
   const karte = $('erinnerungen-karte');
   karte.hidden = true;
-  const einstellungen = Promise.all([ladeEinstellungen(), mahnung.ladeKurz()]);
+  const stand = ladeAutoStand();
   await ladeListe();
-  await einstellungen;
+  await stand;
   karte.hidden = false;
   $('inhalt').removeAttribute('aria-busy');
 }

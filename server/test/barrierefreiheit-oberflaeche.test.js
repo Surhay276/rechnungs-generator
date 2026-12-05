@@ -74,10 +74,11 @@ test('Konto: Seiten mit Dialogen laden dialog-fokus.js', () => {
 
 test('Konto: Fehler und Einheiten sind mit den Feldern verknüpft', () => {
   const rechnungen = lies('konto', 'rechnungen.html');
-  for (const [feld, ziel] of [['zahlung-datum', 'zahlung-fehler'], ['er-erste', 'er-erste-einheit'], ['er-abstand', 'er-abstand-einheit'], ['er-max', 'er-max-einheit'], ['me-ziel', 'me-ziel-einheit']]) {
-    assert.match(rechnungen, new RegExp(`id="${feld}"[^>]*aria-describedby="${ziel}"`), feld);
-    assert.match(rechnungen, new RegExp(`id="${ziel}"`), ziel);
-  }
+  assert.match(rechnungen, /id="zahlung-datum"[^>]*aria-describedby="zahlung-fehler"/);
+  assert.match(rechnungen, /id="zahlung-fehler"/);
+  // Erinnerungen und Mahnungen (Einstellungen): die Einheit steht im Label selbst
+  const einstellungen = lies('konto', 'einstellungen.html');
+  for (const feld of ['er-erste', 'er-abstand', 'er-max', 'me-ziel']) assert.match(einstellungen, new RegExp(`for="${feld}"`), feld);
   assert.match(lies('konto', 'team.html'), /id="einladen-email"[^>]*aria-describedby="einladen-fehler"/);
 });
 

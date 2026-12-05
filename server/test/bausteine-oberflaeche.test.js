@@ -85,8 +85,8 @@ test('Überschriften: H1 24 px auf allen Konto-Seiten (auch Übersicht), Kartent
 test('ausgeschaltete Bereiche bleiben lesbar: keine Deckkraft auf Text (Erinnerungen, GiroCode)', () => {
   const r = lies(join(KONTO, 'css', 'rechnungen.css'));
   assert.doesNotMatch(r, /\.r-er-felder\.ist-aus \{ opacity/);
-  // Erinnerungen: ausgeschaltet sind die Felder jetzt ganz verborgen statt gedämpft (weniger auf der Seite)
-  assert.match(lies(join(KONTO, 'js', 'rechnungen.js')), /\$\('er-felder'\)\.hidden = !an;/);
+  // Erinnerungen (jetzt unter Einstellungen): ausgeschaltet sind die Felder ganz verborgen statt gedämpft
+  assert.match(lies(join(KONTO, 'js', 'einstellungen-erinnerungen.js')), /\$\('er-rhythmus-feld'\)\.hidden = !an;/);
   assert.match(APP_CSS, /\.switch\.is-disabled strong, \.switch\.is-disabled small:not\(\.giro-warning\) \{ opacity: 1; color: var\(--text-3\); \}/);
 });
 

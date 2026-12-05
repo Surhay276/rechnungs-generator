@@ -118,67 +118,13 @@
         </table>
       </section>
 
-      <section class="k-karte" id="erinnerungen-karte" aria-labelledby="er-titel">
-        <div class="k-kartenkopf">
-          <h2 class="r-titel" id="er-titel">Automatische Erinnerungen
-            <button type="button" class="r-info" aria-label="Info: Automatische Erinnerungen" data-tip="Saldwell erinnert deine Kunden freundlich, wenn eine versendete Rechnung überfällig ist. Ohne Gebühren. Je Rechnung kannst du die Erinnerungen im Menü pausieren."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-          </h2>
-        </div>
-
-        <div class="skelett skelett--liste" id="er-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
-        <div class="r-plan" id="er-plan" hidden>
-          <p>Automatische Erinnerungen gibt es mit Saldwell Plus.</p>
-          <a class="k-link" id="er-plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Plus ansehen</a>
-        </div>
-        <div id="er-fehler" hidden></div>
-
-        <form class="r-er-form" id="er-form" novalidate hidden>
-          <div class="r-schalter-zeile">
-            <label class="r-schalter-text" for="er-aktiv">
-              <span class="r-schalter-titel">Automatisch erinnern</span>
-              <span class="k-klein">Bei überfälligen Rechnungen</span>
-            </label>
-            <input class="r-schalter" id="er-aktiv" type="checkbox" role="switch">
+      <section class="k-karte r-auto-karte" id="erinnerungen-karte" aria-labelledby="er-titel">
+        <div class="r-auto-zeile">
+          <div class="r-schalter-text">
+            <h2 class="r-schalter-titel" id="er-titel">Erinnerungen und Mahnungen</h2>
+            <span class="k-klein" id="er-kurz"></span>
           </div>
-
-          <div class="r-er-felder" id="er-felder" hidden>
-            <div class="r-zahl-feld">
-              <label class="k-label" for="er-erste">Erste Erinnerung</label>
-              <div class="r-zahl-eingabe">
-                <input class="k-eingabe" id="er-erste" type="number" inputmode="numeric" min="1" max="90" step="1" aria-describedby="er-erste-einheit">
-                <span class="k-klein" id="er-erste-einheit">Tage nach Fälligkeit</span>
-              </div>
-            </div>
-            <div class="r-zahl-feld">
-              <label class="k-label" for="er-abstand">Danach alle</label>
-              <div class="r-zahl-eingabe">
-                <input class="k-eingabe" id="er-abstand" type="number" inputmode="numeric" min="1" max="60" step="1" aria-describedby="er-abstand-einheit">
-                <span class="k-klein" id="er-abstand-einheit">Tage</span>
-              </div>
-            </div>
-            <div class="r-zahl-feld">
-              <label class="k-label" for="er-max">Höchstens</label>
-              <div class="r-zahl-eingabe">
-                <input class="k-eingabe" id="er-max" type="number" inputmode="numeric" min="1" max="10" step="1" aria-describedby="er-max-einheit">
-                <span class="k-klein" id="er-max-einheit">Erinnerungen</span>
-              </div>
-            </div>
-            <label class="k-haken r-er-kopie"><input id="er-kopie" type="checkbox"><span>Kopie an mich</span></label>
-          </div>
-
-          <div class="r-er-fuss">
-            <p class="k-klein r-er-status" id="er-status" role="status" aria-live="polite"></p>
-          </div>
-        </form>
-
-        <div class="r-mahn-zeile" id="mahn-zeile">
-          <div class="r-mahn-text">
-            <span class="r-schalter-titel">Mahnungen
-              <button type="button" class="r-info" aria-label="Info: Mahnungen" data-tip="Kommt nach den Erinnerungen nichts, folgen bis zu drei Mahnungen mit Verzugszinsen, im Sie-Ton und mit PDF. Du kannst jede Mahnung auch selbst senden."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-            </span>
-            <span class="k-klein" id="mahn-kurz">Mit Saldwell Pro</span>
-          </div>
-          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="mahn-einst-oeffnen">Einstellen</button>
+          <a class="k-knopf k-knopf--zweit k-knopf--klein" id="er-aendern" href="/konto/einstellungen.html#erinnerungen" data-schreibt>Ändern</a>
         </div>
       </section>
     </div>
@@ -432,82 +378,5 @@
   </dialog>
 
   <!-- Einstellungen der Mahnungen -->
-  <dialog class="r-dialog r-dialog--breit" id="dlg-mahn-einst" aria-labelledby="me-titel">
-    <form class="r-dialog-form" id="me-form" novalidate>
-      <div class="r-dialog-kopf">
-        <div class="r-dialog-titel">
-          <h2 id="me-titel">Mahnungen</h2>
-        </div>
-        <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-      </div>
-      <div class="r-dialog-inhalt">
-        <div class="skelett skelett--liste" id="me-laden" aria-hidden="true"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
-        <div class="r-me-felder" id="me-felder" hidden>
-          <div class="r-schalter-zeile">
-            <label class="r-schalter-text" for="me-aktiv">
-              <span class="r-schalter-titel">Automatisch mahnen</span>
-              <span class="k-klein">Nach den Erinnerungen</span>
-            </label>
-            <input class="r-schalter" id="me-aktiv" type="checkbox" role="switch">
-          </div>
-
-          <table class="r-stufen">
-            <caption class="k-nur-sr">Mahnstufen</caption>
-            <thead>
-              <tr>
-                <th scope="col">Stufe</th>
-                <th scope="col">Nach Tagen
-                  <button type="button" class="r-info" aria-label="Info: Nach Tagen" data-tip="So viele Tage nach der letzten Erinnerung oder der Mahnung davor geht die Stufe frühestens raus."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-                </th>
-                <th scope="col">Gebühr
-                  <button type="button" class="r-info" aria-label="Info: Gebühr" data-tip="Erlaubt sind nur echte Kosten wie Porto und Druck, meist 1 bis 3 €. Für die erste Mahnung, die den Verzug erst auslöst, besser keine Gebühr."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">1. Mahnung</th>
-                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-1">1. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-1" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
-                <td><span class="r-stufe-label" aria-hidden="true">Gebühr</span><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-1">Gebühr 1. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-1" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
-              </tr>
-              <tr>
-                <th scope="row">2. Mahnung</th>
-                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-2">2. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-2" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
-                <td><span class="r-stufe-label" aria-hidden="true">Gebühr</span><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-2">Gebühr 2. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-2" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
-              </tr>
-              <tr>
-                <th scope="row">3. Mahnung</th>
-                <td><span class="r-stufe-label" aria-hidden="true">Nach Tagen</span><label class="k-nur-sr" for="me-tage-3">3. Mahnung nach Tagen</label><input class="k-eingabe r-klein-eingabe" id="me-tage-3" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
-                <td><span class="r-stufe-label" aria-hidden="true">Gebühr</span><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-3">Gebühr 3. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-3" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="r-me-haken">
-            <label class="k-haken"><input id="me-zinsen" type="checkbox"><span>Verzugszinsen berechnen</span></label>
-            <label class="k-haken"><input id="me-pauschale" type="checkbox"><span>Pauschale 40 € bei Firmenkunden</span></label>
-            <label class="k-haken"><input id="me-kopie" type="checkbox"><span>Kopie an mich</span></label>
-          </div>
-
-          <div class="r-zahl-feld">
-            <label class="k-label" for="me-ziel">Zahlungsziel der Mahnung</label>
-            <div class="r-zahl-eingabe">
-              <input class="k-eingabe" id="me-ziel" type="number" inputmode="numeric" min="1" max="30" step="1" aria-describedby="me-ziel-einheit">
-              <span class="k-klein" id="me-ziel-einheit">Tage</span>
-            </div>
-          </div>
-        </div>
-        <div class="r-plan" id="me-plan" hidden>
-          <p id="me-plan-text">Mahnungen gibt es mit Saldwell Pro.</p>
-          <a class="k-link" id="me-plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Pro ansehen</a>
-        </div>
-        <p class="r-dialog-fehler" id="me-fehler" role="alert" hidden></p>
-      </div>
-      <div class="r-dialog-fuss">
-        <button type="button" class="k-knopf k-knopf--zweit" id="me-abbrechen" data-schliessen>Abbrechen</button>
-        <button type="submit" class="k-knopf" id="me-knopf" data-schreibt>Speichern</button>
-      </div>
-    </form>
-  </dialog>
 </body>
 </html>

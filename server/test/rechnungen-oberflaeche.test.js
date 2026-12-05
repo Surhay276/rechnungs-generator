@@ -82,7 +82,7 @@ test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', 
     for (const id of feste) assert.ok(html.has(id), `${name}: #${id} fehlt im HTML`);
   }
   // zusammengesetzte IDs: Plan-Hinweise und Filterzahlen
-  for (const praefix of ['senden', 'frage', 'mahnung', 'me']) {
+  for (const praefix of ['senden', 'frage', 'mahnung']) {
     for (const teil of ['plan', 'plan-text', 'plan-link', 'fehler']) assert.ok(html.has(`${praefix}-${teil}`), `${praefix}-${teil}`);
   }
   assert.ok(html.has('zahlung-fehler'));
@@ -95,14 +95,13 @@ test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', 
 });
 
 test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Link zum Editor', () => {
-  for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung', 'dlg-mahn-einst']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
+  for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
   assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
   assert.match(HTML, /id="ampel"[^>]*aria-live="polite"/);
   // Leerzustand nach gemeinsamem Muster: Icon, ein Satz, ein Knopf zum Editor
   assert.match(HTML, /<div class="k-leer" id="liste-leer" hidden>[\s\S]*?class="k-leer-titel">Noch keine Rechnung<[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/\?neu=rechnung" data-schreibt>Neue Rechnung schreiben<\/a>/);
   // Kein Treffer bei Filter oder Suche: ein Knopf setzt alles zurück
   assert.match(HTML, /<div class="k-leer" id="liste-keine" hidden>[\s\S]*?id="filter-zuruecksetzen">Alle zeigen<\/button>/);
-  assert.match(HTML, /type="checkbox" role="switch"/);
   // Info-Knopf: gleiches Symbol wie in der App (Kreis mit i)
   assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/><path d="M12 16v-4M12 8h\.01"\/><\/svg>/);
 });
@@ -340,20 +339,22 @@ test('Fehler einordnen: 401, 402, 422 Ampel, 502 Mail, Netz', () => {
 // ---------- Mahnungen (Phase G, Teil 6) ----------
 const M = await import('../../konto/js/mahnung-logik.js');
 
-test('Mahnungen: Dialoge, Einstellungen neben den Erinnerungen, Info-Knöpfe zu § 288 BGB und Gebühren', () => {
-  assert.match(HTML, /id="mahn-einst-oeffnen"/);
-  assert.ok(HTML.indexOf('id="erinnerungen-karte"') < HTML.indexOf('id="mahn-zeile"'), 'Mahnungen stehen in der Erinnerungs-Karte');
+test('Mahnungen: Dialog, Info zu § 288 BGB; Einstellungen nur noch unter Einstellungen', () => {
+  assert.match(HTML, /id="erinnerungen-karte"/);
+  assert.match(HTML, /href="\/konto\/einstellungen\.html#erinnerungen"/);
+  assert.doesNotMatch(HTML, /id="dlg-mahn-einst"|id="er-form"/);
   assert.match(HTML, /aria-label="Info: Verzugszinsen" data-tip="[^"]*§ 288 BGB[^"]*"/);
-  assert.match(HTML, /aria-label="Info: Gebühr" data-tip="[^"]*echte Kosten[^"]*"/);
   assert.match(HTML, /id="mahnung-vorschau"[^>]*target="_blank" rel="noopener"/);
-  for (const id of ['me-aktiv', 'me-zinsen', 'me-pauschale', 'me-kopie', 'me-ziel', 'me-tage-1', 'me-tage-3', 'me-gebuehr-1', 'me-gebuehr-3']) {
-    assert.match(HTML, new RegExp(`id="${id}"`), id);
+  const E = readFileSync(join(REPO_ROOT, 'konto', 'einstellungen.html'), 'utf8');
+  for (const id of ['er-aktiv', 'er-rhythmus', 'er-kopie', 'me-aktiv', 'me-zinsen', 'me-pauschale', 'me-kopie', 'me-ziel', 'me-tage-1', 'me-tage-3', 'me-gebuehr-1', 'me-gebuehr-3']) {
+    assert.match(E, new RegExp(`id="${id}"`), id);
   }
+  assert.match(E, /aria-label="Info: Gebühr" data-tip="[^"]*echte Kosten[^"]*"/);
   assert.match(HTML, /id="verlauf-mahnungen"/);
 });
 
 test('Rolle accountant: schreibende Knöpfe tragen data-schreibt (statisch und dynamisch)', () => {
-  for (const id of ['senden-knopf', 'zahlung-knopf', 'frage-knopf', 'mahnung-knopf', 'me-knopf']) {
+  for (const id of ['senden-knopf', 'zahlung-knopf', 'frage-knopf', 'mahnung-knopf', 'er-aendern']) {
     assert.match(HTML, new RegExp(`id="${id}"[^>]*\\sdata-schreibt`), id);
   }
   assert.match(HTML, /class="[^"]*r-neu"[^>]*data-schreibt/, 'Neue Rechnung');

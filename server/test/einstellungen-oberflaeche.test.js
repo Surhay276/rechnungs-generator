@@ -7,13 +7,14 @@ import { join } from 'node:path';
 import { REPO_ROOT } from '../config.js';
 import { CSP } from '../app.js';
 import * as L from '../../konto/js/einstellungen-logik.js';
+import * as F from '../../konto/js/einstellungen-firma-logik.js';
 import { aufbewahrenBis, geschlosseneEmail, AUFBEWAHRUNG_JAHRE } from '../datenschutz/daten.js';
 import { exportDateiname } from '../datenschutz/index.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
 const WEB = join(REPO_ROOT, 'web');
 const H = readFileSync(join(KONTO, 'einstellungen.html'), 'utf8');
-const SKRIPTE = ['einstellungen.js', 'einstellungen-logik.js'];
+const SKRIPTE = ['einstellungen.js', 'einstellungen-logik.js', 'einstellungen-firma.js', 'einstellungen-firma-logik.js', 'firma-speichern.js', 'einstellungen-erinnerungen.js', 'erinnerungen-logik.js'];
 const js = (name) => readFileSync(join(KONTO, 'js', name), 'utf8');
 
 function sichtbareTexte(h) {
@@ -46,8 +47,23 @@ test('einstellungen.html: alle eingebundenen Dateien gibt es', () => {
 
 test('einstellungen.html: Elemente, die das Skript braucht', () => {
   const ids = new Set([...H.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-  const quelle = js('einstellungen.js');
-  for (const m of quelle.matchAll(/\$\('([a-z-]+)'\)/g)) assert.ok(ids.has(m[1]), `#${m[1]} fehlt im HTML`);
+  for (const datei of ['einstellungen.js', 'einstellungen-firma.js', 'einstellungen-erinnerungen.js']) {
+    for (const m of js(datei).matchAll(/\$\('([a-z-]+)'\)/g)) assert.ok(ids.has(m[1]), `${datei}: #${m[1]} fehlt im HTML`);
+  }
+  // Jedes Feld der Bereiche Firma und Rechnung steht im HTML, mit Label und Fehlerzeile
+  for (const pfad of [...F.FIRMA_TEXTFELDER, ...F.RECHNUNG_TEXTFELDER]) {
+    const id = `f-${pfad.replace('.', '-')}`;
+    assert.match(H, new RegExp(`id="${id}" data-setting="${pfad.replace('.', '\\.')}"`), pfad);
+    assert.match(H, new RegExp(`for="${id}"`), `${pfad}: Label`);
+    assert.ok(ids.has(`${id}-fehler`), `${pfad}: Fehlerzeile`);
+  }
+  for (const s of ['kleinunternehmer', 'zugferd', 'addressLookup']) assert.match(H, new RegExp(`data-schalter="${s}"`));
+  // Reiter: Firma und Rechnung schreiben (für Steuerberater verborgen), Konto für alle
+  assert.match(H, /id="tab-firma"[^>]*data-schreibt/);
+  assert.match(H, /id="bereich-rechnung"[^>]*data-schreibt/);
+  assert.doesNotMatch(H, /id="tab-konto"[^>]*data-schreibt/);
+  // Firmendaten nicht mehr über die Einrichtung (ein Ort für alles)
+  assert.doesNotMatch(H, /willkommen\.html#schritt=firma/);
   assert.match(H, /href="\/api\/konto\/datenexport" download/);
   assert.match(H, /href="https:\/\/saldwell\.com\/impressum\.html"/);
   assert.match(H, /href="https:\/\/saldwell\.com\/datenschutz\.html"/);
@@ -109,4 +125,63 @@ test('Server-Helfer: Aufbewahrungsende, Platzhalter-Adresse, Dateiname', () => {
   assert.equal(aufbewahrenBis('kaputt'), null);
   assert.equal(geschlosseneEmail('01ABC'), 'geloescht-01abc@konto.invalid');
   assert.equal(exportDateiname(new Date('2026-12-05T10:00:00Z')), 'saldwell-meine-daten-2026-12-05.json');
+});
+
+test('Firma und Rechnung: Werte übernehmen, ohne Fremdes zu verlieren', () => {
+  const alt = { company: { name: 'Alt', logo: 'data:x', legalForm: 'gmbh', registerCourt: 'AG Köln', officers: 'A' }, defaults: { paymentDays: 30 }, geoBias: true };
+  const neu = F.uebernimm(alt, { 'company.name': ' Neu GmbH ', 'company.iban': 'de89 3704 0044 0532 0130 00', 'company.legalForm': 'einzel', 'numberFormat.digits': '5', 'design.color': '0e9384', kleinunternehmer: true });
+  assert.equal(neu.company.name, 'Neu GmbH');
+  assert.equal(neu.company.iban, 'DE89370400440532013000');
+  assert.equal(neu.company.logo, 'data:x');
+  assert.equal(neu.company.registerCourt, ''); // Einzelunternehmen hat kein Register
+  assert.equal(neu.company.officers, '');
+  assert.equal(neu.numberFormat.digits, 5);
+  assert.equal(neu.design.color, '#0E9384');
+  assert.equal(neu.kleinunternehmer, true);
+  assert.deepEqual(neu.defaults, { paymentDays: 30 });
+  assert.equal(neu.geoBias, true);
+  assert.equal(alt.company.name, 'Alt'); // Eingabe bleibt unverändert
+  assert.equal(F.formularWerte(neu, ['company.iban'])['company.iban'], 'DE89 3704 0044 0532 0130 00');
+});
+
+test('Firma und Rechnung: Prüfung wie beim Export', () => {
+  const ok = { company: { name: 'Muster GmbH', street: 'Hauptstraße 5', zip: '10115', city: 'Berlin', taxId: '12/345/67890' } };
+  assert.deepEqual(F.pruefeFirma(ok), []);
+  const felder = F.pruefeFirma({ company: { ...ok.company, name: '', iban: 'DE00', email: 'x@' } }).map((f) => f.feld);
+  assert.deepEqual(felder.sort(), ['company.email', 'company.iban', 'company.name']);
+  assert.deepEqual(F.pruefeRechnung({ numberFormat: { pattern: 'RE-{NR}', digits: 4 } }), []);
+  assert.equal(F.pruefeRechnung({ numberFormat: { pattern: 'RE', digits: 4 } })[0].feld, 'numberFormat.pattern');
+  assert.equal(F.nummerBeispiel('RE-{JJJJ}-{NR}', 4, '2026-12-05'), 'RE-2026-0001');
+  assert.equal(F.nummerBeispiel('kaputt', 4), '');
+});
+
+test('Einstellungen: Ziel aus der Adresse', () => {
+  assert.deepEqual(F.zielAusAdresse('', ''), { bereich: 'firma', feld: null });
+  assert.deepEqual(F.zielAusAdresse('#rechnung', ''), { bereich: 'rechnung', feld: null });
+  assert.deepEqual(F.zielAusAdresse('#umzug-karte', ''), { bereich: 'konto', feld: null });
+  assert.deepEqual(F.zielAusAdresse('', '?feld=company.iban'), { bereich: 'firma', feld: 'company.iban' });
+  assert.deepEqual(F.zielAusAdresse('', '?feld=numberFormat.pattern'), { bereich: 'rechnung', feld: 'numberFormat.pattern' });
+  assert.deepEqual(F.zielAusAdresse('', '?feld=<script>'), { bereich: 'firma', feld: null });
+  assert.deepEqual(F.zielAusAdresse('#firma', '', false), { bereich: 'konto', feld: null });
+  assert.equal(F.geaendert({ a: '1' }, { a: '1' }), false);
+  assert.equal(F.geaendert({ a: '1' }, { a: '2' }), true);
+});
+
+test('Gratis-App: angemeldet führt das Zahnrad zur Seite Einstellungen', () => {
+  const q = readFileSync(join(WEB, 'js', 'settings-panel.js'), 'utf8');
+  assert.match(q, /meta\[name="saldwell-sitzung"\]/);
+  assert.match(q, /\/konto\/einstellungen\.html/);
+});
+
+test('Erinnerungen: Rhythmus statt drei Zahlenfelder, kurzer Stand für die Rechnungen', async () => {
+  const E = await import('../../konto/js/erinnerungen-logik.js');
+  assert.equal(E.rhythmusVon({ tageNachFaelligkeit: 3, abstandTage: 7, maxAnzahl: 2 }), 'normal');
+  assert.equal(E.rhythmusVon({ tageNachFaelligkeit: 4, abstandTage: 7, maxAnzahl: 2 }), 'eigen');
+  assert.deepEqual(E.rhythmusWerte('sanft'), { tageNachFaelligkeit: 7, abstandTage: 14, maxAnzahl: 2 });
+  assert.equal(E.rhythmusWerte('eigen'), null);
+  assert.equal(E.eigenerText({ tageNachFaelligkeit: 1, abstandTage: 10, maxAnzahl: 3 }), 'Nach 1 Tag, dann alle 10 Tage, höchstens 3-mal');
+  assert.equal(E.kurzText({ aktiv: true }, { aktiv: false }), 'Erinnerungen an, Mahnungen aus');
+  assert.equal(E.kurzText({ aktiv: true }, { aktiv: true, erlaubt: false }), 'Erinnerungen an');
+  assert.equal(E.kurzText(null, null), 'Mit Saldwell Plus');
+  assert.match(H, /id="tab-erinnerungen"[^>]*data-schreibt/);
 });

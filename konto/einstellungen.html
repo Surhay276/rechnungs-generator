@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="/konto/css/umzug.css">
   <link rel="stylesheet" href="/konto/css/navigation.css">
   <script type="module" src="/konto/js/einstellungen.js"></script>
+  <script type="module" src="/konto/js/einstellungen-firma.js"></script>
+  <script type="module" src="/konto/js/einstellungen-erinnerungen.js"></script>
   <script type="module" src="/konto/js/dialog-fokus.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
@@ -41,7 +43,7 @@
   </header>
   <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
-  <main class="k-haupt" id="inhalt" aria-busy="true">
+  <main class="k-haupt e-haupt" id="inhalt" aria-busy="true">
     <div class="k-seiten-skelett" id="laden">
       <p class="k-nur-sr" role="status">Einstellungen werden geladen …</p>
       <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
@@ -52,19 +54,322 @@
     <div class="e-bereiche" id="bereiche" hidden>
       <div class="e-seitenkopf">
         <h1 class="k-titel" id="titel">Einstellungen</h1>
-        <p class="k-unter">Konto, Firma und deine Daten.</p>
       </div>
 
+      <div class="e-reiter" role="tablist" aria-label="Bereiche">
+        <button type="button" class="e-reiter-knopf" role="tab" id="tab-firma" aria-controls="bereich-firma" aria-selected="false" data-bereich="firma" data-schreibt>Firma</button>
+        <button type="button" class="e-reiter-knopf" role="tab" id="tab-rechnung" aria-controls="bereich-rechnung" aria-selected="false" data-bereich="rechnung" data-schreibt>Rechnung</button>
+        <button type="button" class="e-reiter-knopf" role="tab" id="tab-erinnerungen" aria-controls="bereich-erinnerungen" aria-selected="false" data-bereich="erinnerungen" data-schreibt>Erinnerungen</button>
+        <button type="button" class="e-reiter-knopf" role="tab" id="tab-konto" aria-controls="bereich-konto" aria-selected="false" data-bereich="konto">Konto</button>
+      </div>
+
+      <section class="e-bereich" id="bereich-firma" role="tabpanel" aria-labelledby="tab-firma" data-schreibt hidden>
+        <form class="k-karte e-formular" id="form-firma" novalidate>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Anschrift</h2><p class="e-unter">Steht auf jeder Rechnung.</p></div>
+          <div class="e-felder">
+            <div class="k-feld e-voll" data-feld="company.name">
+              <label class="k-label" for="f-company-name">Name oder Firma</label>
+              <input class="k-eingabe" id="f-company-name" data-setting="company.name" type="text" autocomplete="organization" maxlength="200" aria-describedby="f-company-name-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-name-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-voll" data-feld="company.street">
+              <label class="k-label" for="f-company-street">Straße und Hausnummer</label>
+              <input class="k-eingabe" id="f-company-street" data-setting="company.street" type="text" autocomplete="address-line1" maxlength="150" aria-describedby="f-company-street-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-street-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-plz" data-feld="company.zip">
+              <label class="k-label" for="f-company-zip">PLZ</label>
+              <input class="k-eingabe" id="f-company-zip" data-setting="company.zip" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10" aria-describedby="f-company-zip-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-zip-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-ort" data-feld="company.city">
+              <label class="k-label" for="f-company-city">Ort</label>
+              <input class="k-eingabe" id="f-company-city" data-setting="company.city" type="text" autocomplete="address-level2" maxlength="100" aria-describedby="f-company-city-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-city-fehler" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Steuer</h2><p class="e-unter">Steuernummer oder USt-IdNr. reicht.</p></div>
+          <div class="e-felder">
+            <div class="k-feld e-halb" data-feld="company.taxId">
+              <label class="k-label" for="f-company-taxId">Steuernummer</label>
+              <input class="k-eingabe" id="f-company-taxId" data-setting="company.taxId" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="12/345/67890" aria-describedby="f-company-taxId-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-taxId-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-halb" data-feld="company.vatId">
+              <label class="k-label" for="f-company-vatId">USt-IdNr.</label>
+              <input class="k-eingabe" id="f-company-vatId" data-setting="company.vatId" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="DE123456789" aria-describedby="f-company-vatId-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-vatId-fehler" aria-live="polite"></p>
+            </div>
+            <div class="r-schalter-zeile e-voll">
+              <label class="r-schalter-text" for="f-kleinunternehmer">
+                <span class="r-schalter-titel">Kleinunternehmer</span>
+                <span class="k-klein">Keine Umsatzsteuer auf der Rechnung</span>
+              </label>
+              <input class="r-schalter" id="f-kleinunternehmer" data-schalter="kleinunternehmer" type="checkbox" role="switch">
+            </div>
+          </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Bankverbindung</h2><p class="e-unter">Für Überweisungen und den QR-Code.</p></div>
+          <div class="e-felder">
+            <div class="k-feld e-voll" data-feld="company.iban">
+              <label class="k-label" for="f-company-iban">IBAN</label>
+              <input class="k-eingabe" id="f-company-iban" data-setting="company.iban" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="42" placeholder="DE00 0000 0000 0000 0000 00" aria-describedby="f-company-iban-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-iban-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-halb" data-feld="company.bank">
+              <label class="k-label" for="f-company-bank">Bank <span class="e-optional">optional</span></label>
+              <input class="k-eingabe" id="f-company-bank" data-setting="company.bank" type="text" maxlength="100" aria-describedby="f-company-bank-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-bank-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-halb" data-feld="company.bic">
+              <label class="k-label" for="f-company-bic">BIC <span class="e-optional">optional</span></label>
+              <input class="k-eingabe" id="f-company-bic" data-setting="company.bic" type="text" autocapitalize="characters" spellcheck="false" maxlength="11" aria-describedby="f-company-bic-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-bic-fehler" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Kontakt</h2></div>
+          <div class="e-felder">
+            <div class="k-feld e-voll" data-feld="company.contact">
+              <label class="k-label" for="f-company-contact">Ansprechpartner <span class="e-optional">optional</span></label>
+              <input class="k-eingabe" id="f-company-contact" data-setting="company.contact" type="text" autocomplete="name" maxlength="100" aria-describedby="f-company-contact-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-contact-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-halb" data-feld="company.email">
+              <label class="k-label" for="f-company-email">E-Mail <span class="e-optional">optional</span></label>
+              <input class="k-eingabe" id="f-company-email" data-setting="company.email" type="email" inputmode="email" autocomplete="email" maxlength="200" aria-describedby="f-company-email-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-email-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-halb" data-feld="company.phone">
+              <label class="k-label" for="f-company-phone">Telefon <span class="e-optional">optional</span></label>
+              <input class="k-eingabe" id="f-company-phone" data-setting="company.phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" aria-describedby="f-company-phone-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-phone-fehler" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Rechtsform</h2></div>
+          <div class="e-felder">
+            <div class="k-feld e-voll" data-feld="company.legalForm">
+              <label class="k-label" for="f-company-legalForm">Rechtsform</label>
+              <select class="k-eingabe" id="f-company-legalForm" data-setting="company.legalForm" aria-describedby="f-company-legalForm-fehler"></select>
+              <p class="k-feld-hinweis ist-fehler" id="f-company-legalForm-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-halb e-register" data-feld="company.registerCourt">
+              <label class="k-label" for="f-company-registerCourt">Registergericht</label>
+              <input class="k-eingabe" id="f-company-registerCourt" data-setting="company.registerCourt" type="text" maxlength="100" placeholder="z. B. Amtsgericht Charlottenburg" aria-describedby="f-company-registerCourt-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-registerCourt-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-halb e-register" data-feld="company.registerNumber">
+              <label class="k-label" for="f-company-registerNumber">Registernummer</label>
+              <input class="k-eingabe" id="f-company-registerNumber" data-setting="company.registerNumber" type="text" maxlength="40" placeholder="z. B. HRB 123456 B" aria-describedby="f-company-registerNumber-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-registerNumber-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-voll e-vertretung" data-feld="company.officers">
+              <label class="k-label" for="f-company-officers">Geschäftsführer</label>
+              <input class="k-eingabe" id="f-company-officers" data-setting="company.officers" type="text" maxlength="200" placeholder="Vor- und Nachname, mehrere mit Komma" aria-describedby="f-company-officers-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-company-officers-fehler" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+          <div class="e-fuss">
+            <span class="e-status" id="status-firma" aria-live="polite"></span>
+            <button type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</button>
+            <button type="submit" class="k-knopf" data-speichern disabled>Speichern</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="e-bereich" id="bereich-rechnung" role="tabpanel" aria-labelledby="tab-rechnung" data-schreibt hidden>
+        <form class="k-karte e-formular" id="form-rechnung" novalidate>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Logo</h2><p class="e-unter">PNG, JPG, SVG oder WebP.</p></div>
+          <div class="e-felder">
+            <div class="e-logo e-voll">
+              <div class="e-logo-vorschau" id="logo-vorschau" aria-hidden="true"></div>
+              <div class="e-aktion">
+                <label class="k-knopf k-knopf--zweit k-knopf--klein">
+                  <input type="file" id="logo-datei" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="k-nur-sr">
+                  <span id="logo-knopf-text">Hochladen</span>
+                </label>
+                <button type="button" class="k-knopf k-knopf--geist k-knopf--klein" id="logo-entfernen" hidden>Entfernen</button>
+              </div>
+              <p class="k-feld-hinweis ist-fehler e-voll" id="logo-fehler" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Design</h2></div>
+          <div class="e-felder">
+            <fieldset class="e-voll e-gruppe-feld">
+              <legend class="k-label">Farbe</legend>
+              <div class="e-farben" id="farben"></div>
+            </fieldset>
+            <fieldset class="e-voll e-gruppe-feld">
+              <legend class="k-label">Tabellenkopf</legend>
+              <div class="e-wahl">
+                <label class="e-wahl-punkt"><input type="radio" name="kopf" value="filled" data-kopf> Gefüllt</label>
+                <label class="e-wahl-punkt"><input type="radio" name="kopf" value="light" data-kopf> Hell</label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Rechnungsnummern</h2></div>
+          <div class="e-felder">
+            <div class="k-feld e-ort" data-feld="numberFormat.pattern">
+              <label class="k-label" for="f-numberFormat-pattern">Format</label>
+              <input class="k-eingabe" id="f-numberFormat-pattern" data-setting="numberFormat.pattern" type="text" spellcheck="false" maxlength="30" placeholder="RE-{JJJJ}-{NR}" aria-describedby="nummer-beispiel f-numberFormat-pattern-fehler">
+              <p class="k-feld-hinweis ist-fehler" id="f-numberFormat-pattern-fehler" aria-live="polite"></p>
+            </div>
+            <div class="k-feld e-plz" data-feld="numberFormat.digits">
+              <label class="k-label" for="f-numberFormat-digits">Stellen</label>
+              <select class="k-eingabe" id="f-numberFormat-digits" data-setting="numberFormat.digits" aria-describedby="f-numberFormat-digits-fehler"></select>
+              <p class="k-feld-hinweis ist-fehler" id="f-numberFormat-digits-fehler" aria-live="polite"></p>
+            </div>
+            <p class="k-klein e-voll" id="nummer-beispiel">Beispiel: <strong id="nummer-vorschau"></strong></p>
+          </div>
+        </div>
+        <div class="e-abschnitt">
+          <div class="e-abschnitt-kopf"><h2 class="e-name">Optionen</h2></div>
+          <div class="e-felder">
+            <div class="r-schalter-zeile e-voll">
+              <label class="r-schalter-text" for="f-zugferd">
+                <span class="r-schalter-titel">E-Rechnung im PDF</span>
+                <span class="k-klein">Für Firmenkunden ab 2027 Pflicht</span>
+              </label>
+              <input class="r-schalter" id="f-zugferd" data-schalter="zugferd" type="checkbox" role="switch">
+            </div>
+            <div class="r-schalter-zeile e-voll">
+              <label class="r-schalter-text" for="f-adressen">
+                <span class="r-schalter-titel">Adressvorschläge</span>
+                <span class="k-klein">Beim Tippen einer Anschrift</span>
+              </label>
+              <input class="r-schalter" id="f-adressen" data-schalter="addressLookup" type="checkbox" role="switch">
+            </div>
+          </div>
+        </div>
+          <div class="e-fuss">
+            <span class="e-status" id="status-rechnung" aria-live="polite"></span>
+            <button type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</button>
+            <button type="submit" class="k-knopf" data-speichern disabled>Speichern</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="e-bereich" id="bereich-erinnerungen" role="tabpanel" aria-labelledby="tab-erinnerungen" data-schreibt hidden>
+        <form class="k-karte e-formular" id="form-erinnerungen" novalidate>
+          <div class="e-abschnitt">
+            <div class="e-abschnitt-kopf"><h2 class="e-name">Zahlungserinnerungen</h2><p class="e-unter">Freundlich und ohne Gebühren, wenn eine Rechnung überfällig ist.</p></div>
+            <div class="e-felder">
+              <div class="r-plan e-voll" id="er-plan" hidden>
+                <p>Automatische Erinnerungen gibt es mit Saldwell Plus.</p>
+                <a class="k-link" id="er-plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Plus ansehen</a>
+              </div>
+              <div class="r-schalter-zeile e-voll" id="er-schalter-zeile">
+                <label class="r-schalter-text" for="er-aktiv">
+                  <span class="r-schalter-titel">Automatisch erinnern</span>
+                </label>
+                <input class="r-schalter" id="er-aktiv" type="checkbox" role="switch">
+              </div>
+              <div class="k-feld e-voll" id="er-rhythmus-feld" hidden>
+                <label class="k-label" for="er-rhythmus">Rhythmus</label>
+                <select class="k-eingabe" id="er-rhythmus"></select>
+              </div>
+              <div class="e-voll e-eigen" id="er-eigen" hidden>
+                <div class="k-feld">
+                  <label class="k-label" for="er-erste">Erste nach Tagen</label>
+                  <input class="k-eingabe e-zahl" id="er-erste" type="number" inputmode="numeric" min="1" max="90" step="1">
+                </div>
+                <div class="k-feld">
+                  <label class="k-label" for="er-abstand">Dann alle Tage</label>
+                  <input class="k-eingabe e-zahl" id="er-abstand" type="number" inputmode="numeric" min="1" max="60" step="1">
+                </div>
+                <div class="k-feld">
+                  <label class="k-label" for="er-max">Höchstens</label>
+                  <input class="k-eingabe e-zahl" id="er-max" type="number" inputmode="numeric" min="1" max="10" step="1">
+                </div>
+              </div>
+              <label class="k-haken e-voll" id="er-kopie-zeile" hidden><input id="er-kopie" type="checkbox"><span>Kopie an mich</span></label>
+            </div>
+          </div>
+
+          <div class="e-abschnitt">
+            <div class="e-abschnitt-kopf"><h2 class="e-name">Mahnungen</h2><p class="e-unter">Wenn nach den Erinnerungen nichts kommt. Mit Verzugszinsen.</p></div>
+            <div class="e-felder">
+              <div class="r-plan e-voll" id="me-plan" hidden>
+                <p>Mahnungen gibt es mit Saldwell Pro.</p>
+                <a class="k-link" id="me-plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Pro ansehen</a>
+              </div>
+              <div class="r-schalter-zeile e-voll" id="me-schalter-zeile">
+                <label class="r-schalter-text" for="me-aktiv">
+                  <span class="r-schalter-titel">Automatisch mahnen</span>
+                  <span class="k-klein" id="me-kurz"></span>
+                </label>
+                <input class="r-schalter" id="me-aktiv" type="checkbox" role="switch">
+              </div>
+              <details class="e-voll e-mehr" id="me-mehr" hidden>
+                <summary>Stufen, Gebühren und Zinsen</summary>
+                <table class="r-stufen e-stufen">
+                  <caption class="k-nur-sr">Mahnstufen</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Stufe</th>
+                      <th scope="col">Nach Tagen</th>
+                      <th scope="col">Gebühr <button type="button" class="r-info" aria-label="Info: Gebühr" data-tip="Erlaubt sind nur echte Kosten wie Porto und Druck, meist 1 bis 3 €. Für die erste Mahnung besser keine Gebühr."><svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                  <tr>
+                    <th scope="row">1. Mahnung</th>
+                    <td><label class="k-nur-sr" for="me-tage-1">1. Mahnung nach Tagen</label><input class="k-eingabe e-zahl" id="me-tage-1" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
+                    <td><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-1">Gebühr 1. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-1" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">2. Mahnung</th>
+                    <td><label class="k-nur-sr" for="me-tage-2">2. Mahnung nach Tagen</label><input class="k-eingabe e-zahl" id="me-tage-2" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
+                    <td><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-2">Gebühr 2. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-2" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">3. Mahnung</th>
+                    <td><label class="k-nur-sr" for="me-tage-3">3. Mahnung nach Tagen</label><input class="k-eingabe e-zahl" id="me-tage-3" type="number" inputmode="numeric" min="1" max="90" step="1"></td>
+                    <td><div class="r-betrag r-betrag--klein"><label class="k-nur-sr" for="me-gebuehr-3">Gebühr 3. Mahnung in Euro</label><input class="k-eingabe" id="me-gebuehr-3" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"><span class="r-betrag-waehrung" aria-hidden="true">€</span></div></td>
+                  </tr>
+                  </tbody>
+                </table>
+                <div class="e-haken">
+                  <label class="k-haken"><input id="me-zinsen" type="checkbox"><span>Verzugszinsen berechnen</span></label>
+                  <label class="k-haken"><input id="me-pauschale" type="checkbox"><span>Pauschale 40 € bei Firmenkunden</span></label>
+                  <label class="k-haken"><input id="me-kopie" type="checkbox"><span>Kopie an mich</span></label>
+                </div>
+                <div class="k-feld">
+                  <label class="k-label" for="me-ziel">Zahlungsziel der Mahnung in Tagen</label>
+                  <input class="k-eingabe e-zahl" id="me-ziel" type="number" inputmode="numeric" min="1" max="30" step="1">
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div class="e-fuss">
+            <span class="e-status" id="status-erinnerungen" aria-live="polite"></span>
+            <button type="button" class="k-knopf k-knopf--zweit" data-verwerfen hidden>Verwerfen</button>
+            <button type="submit" class="k-knopf" data-speichern disabled>Speichern</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="e-bereich" id="bereich-konto" role="tabpanel" aria-labelledby="tab-konto" hidden>
       <section class="k-karte e-gruppe" aria-labelledby="allgemein-titel">
         <h2 class="k-nur-sr" id="allgemein-titel">Allgemein</h2>
         <dl class="e-zeilen">
           <div class="e-zeile">
-            <dt><span class="e-name">Konto</span><span class="e-unter">Deine Anmeldung</span></dt>
+            <dt><span class="e-name">Anmeldung</span><span class="e-unter">Deine E-Mail-Adresse</span></dt>
             <dd id="konto-email">…</dd>
-          </div>
-          <div class="e-zeile">
-            <dt><span class="e-name">Firma</span><span class="e-unter">Steht auf jeder Rechnung</span></dt>
-            <dd><a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/willkommen.html#schritt=firma" data-schreibt>Firmendaten bearbeiten</a></dd>
           </div>
           <div class="e-zeile">
             <dt><span class="e-name">Darstellung</span><span class="e-unter">Hell oder dunkel</span></dt>
@@ -132,6 +437,7 @@
         </div>
         <div id="plan-huelle"><ul class="e-plan" id="plan" aria-label="Was mit deinen Firmen passiert"></ul></div>
         <p class="k-warnung" id="plan-blockiert" hidden>Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
+      </section>
       </section>
     </div>
 

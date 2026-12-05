@@ -1,11 +1,10 @@
 // Mahnungen in konto/rechnungen.html (Pro): Mahnung senden, Verlauf der Mahnungen,
-// automatische Mahnungen je Rechnung pausieren und Einstellungen der Mahnungen.
+// automatische Mahnungen je Rechnung pausieren. Die Einstellungen stehen unter Einstellungen (Reiter Erinnerungen).
 // Ausgabe ins DOM nur über textContent (strenge CSP). Feldnamen der API: nur in mahnung-logik.js.
 import { api } from './api.js';
 import { fehlerArt, fehlerText, upgradeUrl, geld, datumText, heuteBerlin } from './rechnungen-logik.js';
 import {
-  PFADE, mapMahnung, sendenKoerper, pauseKoerper, mapEinstellungen, einstellungenKoerper, pruefeEinstellungen,
-  gebuehrAlsEingabe, einstellungenKurz, stufeText, zinsText,
+  PFADE, mapMahnung, sendenKoerper, pauseKoerper, stufeText, zinsText,
 } from './mahnung-logik.js';
 
 const $ = (id) => document.getElementById(id);
@@ -215,119 +214,14 @@ export async function ladeMahnVerlauf(r) {
   }
 }
 
-// ---------- Einstellungen ----------
-const einst = { werte: null, lauf: 0 };
-const ME_SCHALTER = ['me-aktiv', 'me-zinsen', 'me-pauschale', 'me-kopie'];
-const meFelder = () => [...ME_SCHALTER, 'me-ziel', ...[1, 2, 3].flatMap((i) => [`me-tage-${i}`, `me-gebuehr-${i}`])];
-
-/** Kurzer Stand auf der Karte („Automatisch nach 14, 28 und 42 Tagen.“). */
-export async function ladeKurz() {
-  try {
-    const e = mapEinstellungen(await api('GET', PFADE.einstellungen));
-    einst.werte = e;
-    $('mahn-kurz').textContent = e.erlaubt ? einstellungenKurz(e) : 'Mit Saldwell Pro';
-  } catch (err) {
-    const art = fehlerArt(err);
-    if (art === 'abgemeldet') { seite.abgemeldet(); return; }
-    $('mahn-kurz').textContent = art === 'plan' ? 'Mit Saldwell Pro' : 'Mahnstufen mit Zinsen und Gebühren';
-  }
-}
-
-function fuelleEinstellungen(e) {
-  $('me-aktiv').checked = e.aktiv;
-  e.stufen.forEach((s, i) => {
-    $(`me-tage-${i + 1}`).value = String(s.tage);
-    $(`me-gebuehr-${i + 1}`).value = gebuehrAlsEingabe(s.gebuehrCents);
-  });
-  $('me-zinsen').checked = e.zinsen;
-  $('me-pauschale').checked = e.pauschale;
-  $('me-kopie').checked = e.kopieAnMich;
-  $('me-ziel').value = String(e.zahlungszielTage);
-  for (const id of meFelder()) {
-    $(id).disabled = seite.nurLesen;
-    $(id).removeAttribute('aria-invalid');
-  }
-}
-
-export async function oeffneEinstellungen() {
-  const lauf = ++einst.lauf;
-  $('me-laden').hidden = false;
-  $('me-felder').hidden = true;
-  $('me-knopf').hidden = true;
-  $('me-abbrechen').textContent = seite.nurLesen ? 'Schließen' : 'Abbrechen';
-  zeigePlan('me', null);
-  zeigeFehlerIn('me-fehler', '');
-  if (!$('dlg-mahn-einst').open) $('dlg-mahn-einst').showModal();
-  try {
-    const e = mapEinstellungen(await api('GET', PFADE.einstellungen));
-    if (lauf !== einst.lauf) return;
-    einst.werte = e;
-    $('me-laden').hidden = true;
-    if (!e.erlaubt) { zeigePlan('me', { message: 'Mahnungen gibt es mit Saldwell Pro.' }); return; }
-    fuelleEinstellungen(e);
-    $('me-felder').hidden = false;
-    $('me-knopf').hidden = seite.nurLesen;
-  } catch (err) {
-    if (lauf !== einst.lauf) return;
-    $('me-laden').hidden = true;
-    const art = fehlerArt(err);
-    if (art === 'abgemeldet') { seite.abgemeldet(); return; }
-    if (art === 'plan') { zeigePlan('me', err); return; }
-    zeigeFehlerIn('me-fehler', 'Die Einstellungen konnten gerade nicht geladen werden.');
-  }
-}
-
-async function speichereEinstellungen(e) {
-  e.preventDefault();
-  if (seite.nurLesen || !einst.werte) return;
-  zeigeFehlerIn('me-fehler', '');
-  for (const id of meFelder()) $(id).removeAttribute('aria-invalid');
-  const pruefung = pruefeEinstellungen({
-    aktiv: $('me-aktiv').checked,
-    stufen: [1, 2, 3].map((i) => ({ tage: $(`me-tage-${i}`).value, gebuehr: $(`me-gebuehr-${i}`).value })),
-    zinsen: $('me-zinsen').checked,
-    pauschale: $('me-pauschale').checked,
-    zahlungsziel: $('me-ziel').value,
-    kopieAnMich: $('me-kopie').checked,
-    sprache: einst.werte.sprache,
-  });
-  if (pruefung.fehler) {
-    const feld = $(`me-${pruefung.feld}`);
-    feld?.setAttribute('aria-invalid', 'true');
-    feld?.focus();
-    zeigeFehlerIn('me-fehler', pruefung.fehler);
-    return;
-  }
-  const knopf = $('me-knopf');
-  beschaeftigt(knopf, true);
-  try {
-    const antwort = await api('PUT', PFADE.einstellungen, einstellungenKoerper(pruefung.werte));
-    einst.werte = antwort ? mapEinstellungen(antwort) : { ...einst.werte, ...pruefung.werte };
-    $('mahn-kurz').textContent = einstellungenKurz(einst.werte);
-    $('dlg-mahn-einst').close();
-    seite.melde('Mahnungen gespeichert.');
-  } catch (err) {
-    const art = fehlerArt(err);
-    if (art === 'abgemeldet') { seite.abgemeldet(); return; }
-    if (art === 'plan') zeigePlan('me', err);
-    else zeigeFehlerIn('me-fehler', fehlerText(err));
-  } finally {
-    beschaeftigt(knopf, false);
-  }
-}
-
 // ---------- Einrichten ----------
 export function einrichten({ nachAenderung, melde, abgemeldet, nurLesen = false }) {
   Object.assign(seite, { nachAenderung, melde, abgemeldet, nurLesen });
   $('mahnung-form').addEventListener('submit', sendeMahnung);
   $('mahnung-an').addEventListener('input', () => { $('mahnung-an').removeAttribute('aria-invalid'); zeigeFehlerIn('mahnung-fehler', ''); });
-  $('me-form').addEventListener('submit', speichereEinstellungen);
-  $('mahn-einst-oeffnen').addEventListener('click', oeffneEinstellungen);
-  $('mahn-einst-oeffnen').textContent = nurLesen ? 'Ansehen' : 'Einstellen';
 }
 
 /** Rolle nachträglich setzen (z. B. wenn /api/konto/ich später kommt). */
 export function setzeNurLesen(an) {
   seite.nurLesen = Boolean(an);
-  $('mahn-einst-oeffnen').textContent = an ? 'Ansehen' : 'Einstellen';
 }
