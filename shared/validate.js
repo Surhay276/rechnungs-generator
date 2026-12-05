@@ -9,12 +9,12 @@
 import {
   nameError, nameWarning, streetError, streetWarning, checkZip, cityError, cityWarning, isValidEmail, isValidPhone,
   isValidTaxNumber, vatIdError, vatIdCountry, isValidIBAN, isValidBIC, leitwegIdError, looksLikeLeitwegId, looksLikeGibberish,
-} from './checks.js?v=33';
-import { toCents, toQuantityUnits, toPriceUnits, toPercent, parseScaled, isEmptyNumber } from './money.js?v=33';
-import { discountCents, lineBase, invoiceTotals } from './calc.js?v=33';
-import { isValidIsoDate, dueDate, serviceModeOf, daysBetween, addDays, todayIso } from './dates.js?v=33';
-import { TAX_TYPES, taxTypeOf, taxKeyOf, isEU, CURRENCIES, LEGAL_FORMS, guessLegalForm, kindOf } from './tax.js?v=33';
-import { sequenceOf, sameNumber, numberPatternError } from './numbering.js?v=33';
+} from './checks.js?v=34';
+import { toCents, toQuantityUnits, toPriceUnits, toPercent, parseScaled, isEmptyNumber } from './money.js?v=34';
+import { discountCents, lineBase, invoiceTotals } from './calc.js?v=34';
+import { isValidIsoDate, dueDate, serviceModeOf, daysBetween, addDays, todayIso } from './dates.js?v=34';
+import { TAX_TYPES, taxTypeOf, taxKeyOf, isEU, CURRENCIES, LEGAL_FORMS, guessLegalForm, kindOf } from './tax.js?v=34';
+import { sequenceOf, sameNumber, numberPatternError } from './numbering.js?v=34';
 
 const filled = (value) => String(value ?? '').trim() !== '';
 export const isError = (issue) => issue.level !== 'warning';
