@@ -124,12 +124,12 @@ export async function ladeAngebotPdf({ id, speichern, meldung, url }) {
   const tab = app?.exporte?.openPendingTab?.() ?? null;
   try {
     app?.store?.persist?.(); // letzten Tastendruck sofort in den Speicherstand
-    if (!(await speichern())) { tab?.close(); meldung('Das Angebot ist noch nicht gespeichert. Prüf deine Verbindung und versuch es gleich noch einmal.'); return false; }
+    if (!(await speichern())) { tab?.close(); meldung('Das Angebot ist noch nicht gespeichert. Prüf deine Verbindung und versuch es gleich noch einmal.', null, 7000, 'fehler'); return false; }
     const res = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/pdf' } });
     if (!res.ok) {
       const daten = await res.json().catch(() => null);
       tab?.close();
-      meldung(pdfFehlerText(res.status, daten));
+      meldung(pdfFehlerText(res.status, daten), null, 7000, 'fehler');
       return false;
     }
     const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? `Angebot-${id}.pdf`;
@@ -140,7 +140,7 @@ export async function ladeAngebotPdf({ id, speichern, meldung, url }) {
     return true;
   } catch {
     tab?.close();
-    meldung(pdfFehlerText(0));
+    meldung(pdfFehlerText(0), null, 7000, 'fehler');
     return false;
   }
 }

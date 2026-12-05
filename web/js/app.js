@@ -7,25 +7,25 @@ import {
   UNITS, TAX_TYPES, TAX_TYPE_GROUPS, CURRENCIES, countryOptions, kindOf, isLocked, finalizeInvoice, checkInvoice, isError,
   validateXRechnungFields, toXRechnung, toPriceUnits, priceToInput, convertPrice, toCents, centsToInput,
   lineNet, formatMoney, formatDate, dueDate, addDays, isValidIBAN, formatIBAN, taxKeyOf, parseScaled, todayIso,
-} from '../../shared/invoice.js?v=54';
-import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=54';
+} from '../../shared/invoice.js?v=56';
+import { $, $$, el, icon, getPath, setPath, fillSelect, toast, ask, prefersReducedMotion } from './ui.js?v=56';
 import {
   state, settings, invoice, invSettings, validationContext, totalsOf, design, emptyCustomer, emptyItem, newId, save, persist, requestPersistentStorage,
-} from './store.js?v=54';
-import { renderPreview, setupZoom } from './preview.js?v=54';
-import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=54';
-import { initFertig } from './fertig.js?v=54';
-import { saveOriginal } from './originals.js?v=54';
-import { oeffneEinstellungen, oeffneKunden } from './konto-wege.js?v=54';
-import { initArchivePanel } from './archive-panel.js?v=54';
-import { initErfolgsKarte } from './erste-rechnung.js?v=54';
-import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=54';
-import { attachAddressLookup, locatePlace } from './address.js?v=54';
-import { fetchRate } from '../../shared/fx.js?v=54';
-import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=54';
-import { initStart } from './start.js?v=54';
-import { initEntwurfFrage } from './entwurf-frage.js?v=54';
-import './barrierefrei.js?v=54'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
+} from './store.js?v=56';
+import { renderPreview, setupZoom } from './preview.js?v=56';
+import { viewOf, buildDocuments, storeOriginal, originalOf, openPendingTab, deliverPdf, deliverXml, isMobileDevice } from './export.js?v=56';
+import { initFertig } from './fertig.js?v=56';
+import { saveOriginal } from './originals.js?v=56';
+import { oeffneEinstellungen, oeffneKunden } from './konto-wege.js?v=56';
+import { initArchivePanel } from './archive-panel.js?v=56';
+import { initErfolgsKarte } from './erste-rechnung.js?v=56';
+import { initFehlendeAngaben, fehlendeAngaben } from './fehlende-angaben.js?v=56';
+import { attachAddressLookup, locatePlace } from './address.js?v=56';
+import { fetchRate } from '../../shared/fx.js?v=56';
+import { fehlendeMindestangaben } from '../../shared/firma-minimum.js?v=56';
+import { initStart } from './start.js?v=56';
+import { initEntwurfFrage } from './entwurf-frage.js?v=56';
+import './barrierefrei.js?v=56'; // Barrierefreiheit: Sprunglink, Fokus nach Schrittwechsel, Ansagen
 
 const form = $('#invoice-form');
 const itemsBox = $('#items');

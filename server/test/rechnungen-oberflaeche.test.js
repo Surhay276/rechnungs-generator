@@ -96,7 +96,9 @@ test('alle Element-IDs aus den Skripten gibt es im HTML (und jede nur einmal)', 
 
 test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Link zum Editor', () => {
   for (const id of ['dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
-  assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
+  // Kurze Meldungen als Toast aus zustaende.js (aria-live-Bereich, einmal je Seite)
+  assert.match(jsText('rechnungen.js'), /const melde = \(textInhalt, art\) => zeigeToast\(textInhalt, \{ art \}\)/);
+  assert.match(jsText('zustaende.js'), /setAttribute\('aria-live', 'polite'\)/);
   // Leerzustand nach gemeinsamem Muster: Icon, ein Satz, ein Knopf zum Editor
   assert.match(HTML, /<div class="k-leer" id="liste-leer" hidden>[\s\S]*?class="k-leer-titel">Noch keine Rechnung<[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/\?neu=rechnung" data-schreibt>Neue Rechnung schreiben<\/a>/);
   // Kein Treffer bei Filter oder Suche: ein Knopf setzt alles zurück

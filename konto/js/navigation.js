@@ -22,6 +22,8 @@ import { tarifKarteElement, tarifZeileElement, karteGezeigt, starteUpgradeHinwei
 import { raeumeLokalAuf, nurLokal } from './anmelde-weg.js';
 // Ruhiger Hinweis ab 7 Tagen vor dem Ende der Testphase (Regeln in abo-logik.js)
 import { starteTestBanner } from './abo-banner.js';
+// Offline und wieder online als Toast (zustaende.js)
+import { verbindungMelden } from './zustaende.js';
 
 const BREIT = '(min-width: 900px)';
 const STB = 'accountant';
@@ -201,7 +203,7 @@ function kontoZeile(id) {
 
 function baueLeiste(aktiv, slot) {
   const neu = el('a', { klasse: 'k-knopf k-knopf--block k-nav-neu', href: '/?neu=rechnung', 'data-schreibt': true }, [ikon('plus'), el('span', { text: 'Neue Rechnung' })]);
-  // Arbeitsbereiche oben, Ablage nach einer Linie; Team, Tarif und Einstellungen unten über der Tarif-Karte
+  // Arbeitsbereiche, Ablage und Konto-Punkte je nach einer Linie, direkt darunter Tarif-Karte und Nutzerzeile (kein Leerraum)
   return el('div', { klasse: 'k-nav-leiste' }, [
     neu,
     liste(BEREICHE, aktiv, 'k-nav-punkt'),
@@ -739,3 +741,4 @@ export function zeigeBackupMini(stand = {}) {
 }
 
 baueNavigation();
+verbindungMelden();

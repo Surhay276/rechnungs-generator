@@ -51,14 +51,16 @@
                                ab 1024 px mit Maus 40 px), 14 px, Gewicht 600; klein 36 px (Touch 44 px)
      .k-link                   Textlink; .k-links = Zeile mit Links (zentriert)
    Meldungen (role="status"/"alert", aria-live)
-     .k-hinweis                neutrale Info-Box (grau, Symbol in Teal)
-     .k-warnung                Warnung (grau, Symbol in Orange)
-     .k-fehler                 Fehler (Rot)
-     .k-erfolg                 Erfolg (grau, Symbol in Grün)
+     .k-hinweis                Alert Info (weiße Karte, Featured Icon outline in Teal)
+     .k-warnung                Alert Warnung (Icon Orange)
+     .k-fehler                 Alert Fehler (Icon Rot, Fläche bleibt weiß)
+     .k-erfolg                 Alert Erfolg (Icon Grün); optional strong.k-meldung-titel als Titel
+     .k-toast-bereich/.k-toast Kurze Meldung schwebend (zeigeToast in zustaende.js)
+     .k-frage                  Bestätigungsdialog (frage in zustaende.js)
      .k-laden                  Ladezeile mit Kreis
    Zustände der Arbeitsseiten (JS dazu: konto/js/zustaende.js, Animationen: bewegung.css)
      .k-leer                   Leerzustand: span.k-leer-zeichen (Icon) + p.k-leer-titel (+ p.k-leer-text) + ein Knopf
-     .k-fehlerbox              Fehler mit Knopf „Nochmal versuchen“ (rot, role="alert")
+     .k-fehlerbox              Fehler-Alert mit Knopf „Nochmal versuchen“ (role="alert")
      .k-seiten-skelett         Platzhalter beim Laden der Seite: zwei Karten mit .skelett-Zeilen
    Hilfen
      .k-nur-sr                 nur für Screenreader sichtbar
@@ -117,6 +119,8 @@
   --warning-text: #B54708;
   --warning-soft: #FFFAEB;
   --warning-border: #FEDF89;
+  --warning-fg: #DC6803;
+  --success-fg: #079455;
   --shadow-xs: 0 1px 2px rgb(16 24 40 / .05);
   --shadow-sm: 0 1px 3px rgb(16 24 40 / .1), 0 1px 2px rgb(16 24 40 / .06);
   --shadow-lg: 0 12px 16px -4px rgb(16 24 40 / .08), 0 4px 6px -2px rgb(16 24 40 / .03);
@@ -164,6 +168,8 @@
     --warning-text: #FEC84B;
     --warning-soft: rgb(247 144 9 / .12);
     --warning-border: rgb(254 200 75 / .35);
+    --warning-fg: #FDB022;
+    --success-fg: #47CD89;
     --shadow-xs: 0 1px 2px rgb(0 0 0 / .4);
     --shadow-sm: 0 1px 3px rgb(0 0 0 / .5);
     --shadow-lg: 0 12px 16px -4px rgb(0 0 0 / .5);
@@ -200,6 +206,8 @@
   --warning-text: #FEC84B;
   --warning-soft: rgb(247 144 9 / .12);
   --warning-border: rgb(254 200 75 / .35);
+  --warning-fg: #FDB022;
+  --success-fg: #47CD89;
   --shadow-xs: 0 1px 2px rgb(0 0 0 / .4);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / .5);
   --shadow-lg: 0 12px 16px -4px rgb(0 0 0 / .5);
@@ -248,8 +256,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .k-marke-zeichen { display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
 .k-logo { display: block; width: 100%; height: 100%; }
 .k-logo-grund { fill: var(--logo-grund); transition: fill var(--dauer-mittel, .2s); }
-.k-logo-balken { fill: var(--logo-balken); transition: fill var(--dauer-mittel, .2s); }
-.k-logo-balken--2 { opacity: .72; }
+/* Übergangszeichen „S“ bis zum neuen SW-Monogramm: zum Tausch nur den Pfad in konto/*.html und img/saldwell-zeichen.svg ersetzen */
+.k-logo-s { fill: none; stroke: var(--logo-balken); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--dauer-mittel, .2s); }
 .k-marke-name { font-size: 17px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; }
 .k-kopf-aktionen { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
@@ -469,14 +477,12 @@ input.k-eingabe[aria-invalid="true"]:not([type="checkbox"], [type="radio"]) {
   .k-thema-knopf:active .k-ikon { rotate: -20deg; }
 }
 
-/* ---------- Meldungen ---------- */
-.k-hinweis, .k-warnung, .k-fehler, .k-erfolg {
-  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px;
-  border: 1px solid; border-radius: var(--radius-lg); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere;
-}
-/* Symbole der Meldungen: Lucide 1.88 (info, triangle-alert, circle-alert, circle-check) als Maske in der Tonfarbe,
-   20 px und Strich 1,75 wie alle 20-px-Symbole. Erzeugt mit scripts/lucide-ikonen.mjs --maske. Keine Buchstaben
-   oder Unicode-Zeichen als Symbol. */
+/* ---------- Meldungen (Alert nach Untitled UI) ---------- */
+/* Weiße Karte, feiner grauer Rand, Schatten xs, Radius 12, Innenabstand 16. Die Farbe trägt nur das
+   Featured Icon im Stil „outline“: Symbol 20 px, Ringe 28 und 38 px mit 30 % und 10 % Deckkraft.
+   Keine getönten Flächen (wirken laut). Symbole: Lucide 1.88 als Maske, Strich 1,75
+   (scripts/lucide-ikonen.mjs --maske). Kinder stehen untereinander (Titel, Text, Aktionen);
+   ein Titel ist p > strong.k-meldung-titel oder ein eigenes Kind mit dieser Klasse. */
 :root {
   --k-maske-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
   --k-maske-warnung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
@@ -485,17 +491,75 @@ input.k-eingabe[aria-invalid="true"]:not([type="checkbox"], [type="radio"]) {
   /* Fehler-Symbol im Feld (Kreis mit !, error-500), als Hintergrundbild, da input kein ::after kennt */
   --k-fehler-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F04438' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
 }
-.k-hinweis::before, .k-warnung::before, .k-fehler::before, .k-erfolg::before, .k-fehlerbox-text::before {
-  content: ""; flex: none; width: 20px; height: 20px; background: currentColor;
-  -webkit-mask: var(--k-maske-info) center / 20px no-repeat; mask: var(--k-maske-info) center / 20px no-repeat;
+.k-hinweis, .k-warnung, .k-fehler, .k-erfolg, .k-fehlerbox {
+  --k-ton: var(--primary); --k-maske: var(--k-maske-info);
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-height: 54px; padding: 16px 16px 16px 64px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs);
+  font-size: 14px; line-height: 20px; color: var(--text-2); overflow-wrap: anywhere;
 }
-/* Ruhig: keine farbigen Balken. Hinweis, Warnung und Erfolg sind grau, nur das Symbol trägt Farbe. */
-.k-hinweis, .k-warnung, .k-erfolg { background: var(--surface-2); border-color: var(--border); color: var(--text-2); }
-.k-hinweis::before { background: var(--primary); }
-.k-warnung::before { background: var(--warning-text); -webkit-mask-image: var(--k-maske-warnung); mask-image: var(--k-maske-warnung); }
-.k-fehler { background: var(--error-soft); border-color: var(--error-border); color: var(--error-text); }
-.k-fehler::before, .k-fehlerbox-text::before { background: var(--error); -webkit-mask-image: var(--k-maske-fehler); mask-image: var(--k-maske-fehler); }
-.k-erfolg::before { background: var(--success-text); -webkit-mask-image: var(--k-maske-erfolg); mask-image: var(--k-maske-erfolg); }
+/* Ringe des Featured Icons (Mitte auf Höhe der ersten Zeile) */
+.k-hinweis::before, .k-warnung::before, .k-fehler::before, .k-erfolg::before, .k-fehlerbox::before {
+  content: ""; position: absolute; left: 21px; top: 12px; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--k-ton) 30%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--k-ton) 10%, transparent); outline-offset: 3px;
+}
+/* Symbol: Lucide-Linie als Maske in der Tonfarbe */
+.k-hinweis::after, .k-warnung::after, .k-fehler::after, .k-erfolg::after, .k-fehlerbox::after {
+  content: ""; position: absolute; left: 25px; top: 16px; width: 20px; height: 20px; background: var(--k-ton);
+  -webkit-mask: var(--k-maske) center / 20px no-repeat; mask: var(--k-maske) center / 20px no-repeat;
+}
+.k-warnung { --k-ton: var(--warning-fg); --k-maske: var(--k-maske-warnung); }
+.k-fehler, .k-fehlerbox { --k-ton: var(--error); --k-maske: var(--k-maske-fehler); }
+.k-erfolg { --k-ton: var(--success-fg); --k-maske: var(--k-maske-erfolg); }
+.k-meldung-titel { display: block; font-weight: 600; color: var(--text-2); }
+.k-meldung-titel ~ *, .k-meldung-titel + span { color: var(--text-3); }
+.k-hinweis > :is(.k-aktionen, .k-link, .k-knopf), .k-warnung > :is(.k-aktionen, .k-link, .k-knopf),
+.k-fehler > :is(.k-aktionen, .k-link, .k-knopf), .k-erfolg > :is(.k-aktionen, .k-link, .k-knopf) { margin-top: 8px; }
+@media (max-width: 400px) {
+  /* Schmal: Symbol über dem Text wie bei Untitled UI auf dem Handy, erst wenn der Platz knapp wird */
+  .k-hinweis, .k-warnung, .k-fehler, .k-erfolg, .k-fehlerbox { padding-left: 56px; }
+  .k-hinweis::before, .k-warnung::before, .k-fehler::before, .k-erfolg::before, .k-fehlerbox::before { left: 17px; }
+  .k-hinweis::after, .k-warnung::after, .k-fehler::after, .k-erfolg::after, .k-fehlerbox::after { left: 21px; }
+}
+/* Toast: derselbe Alert schwebend, Schatten lg, Schließen-X. Desktop unten rechts (400 px), schmal unten volle Breite */
+.k-toast-bereich {
+  position: fixed; z-index: 80; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom));
+  width: min(400px, calc(100vw - 32px)); pointer-events: none;
+}
+.k-toast { pointer-events: auto; padding-right: 48px; border-color: var(--border); box-shadow: var(--shadow-lg); transition: opacity var(--dauer-mittel, .2s), translate var(--dauer-mittel, .2s) var(--ease); }
+.k-toast.ist-weg { opacity: 0; translate: 0 8px; }
+.k-toast-zu {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--radius-md); background: none; color: var(--text-3); cursor: pointer;
+}
+.k-toast-zu:hover { background: var(--surface-2); color: var(--text-2); }
+.k-toast-zu:focus-visible { outline: none; box-shadow: var(--ring); }
+.k-toast-zu .k-ikon { width: 20px; height: 20px; }
+@media (max-width: 640px) { .k-toast-bereich { left: 16px; right: 16px; width: auto; bottom: calc(16px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: no-preference) { .k-toast { animation: k-toast-auf .24s var(--ease); } }
+@media (prefers-reduced-motion: reduce) { .k-toast { transition: opacity var(--dauer-kurz, .12s); translate: none; } }
+@keyframes k-toast-auf { from { opacity: 0; translate: 0 12px; } }
+
+/* Bestätigungsdialog (Modal nach Untitled UI): Featured Icon, Titel, Satz, zwei gleich breite Knöpfe.
+   Handy: unten angedockt, Knöpfe gestapelt (Bestätigen oben). Hintergrund dunkel mit leichter Unschärfe. */
+.k-frage {
+  width: min(400px, calc(100vw - 32px)); max-width: none; padding: 24px; border: 0; border-radius: var(--radius-xl);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 24px -4px rgb(16 24 40 / .08), 0 8px 8px -4px rgb(16 24 40 / .03);
+}
+.k-frage[open] { display: flex; flex-direction: column; align-items: flex-start; }
+.k-frage::backdrop { background: rgb(10 13 18 / .6); backdrop-filter: blur(6px); }
+.k-frage .k-featured { margin-left: calc(var(--kf-ring) / 2); }
+.k-frage-titel { margin-top: 16px; font-size: 18px; line-height: 28px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.k-frage-text { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-3); overflow-wrap: anywhere; }
+.k-frage-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 32px; }
+@media (max-width: 640px) {
+  .k-frage { margin: auto 16px 16px; width: auto; border-radius: var(--radius-lg); }
+  .k-frage-knoepfe { display: flex; flex-direction: column-reverse; }
+}
+@media (prefers-reduced-motion: no-preference) { .k-frage[open] { animation: k-frage-auf .2s var(--ease); } }
+@keyframes k-frage-auf { from { opacity: 0; scale: .96; } }
+
 /* Leere Meldung nimmt keinen Platz ein (bleibt aber als aria-live-Bereich im DOM) */
 .k-meldung:empty { display: none; }
 .k-laden { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text-3); }
@@ -508,20 +572,16 @@ input.k-eingabe[aria-invalid="true"]:not([type="checkbox"], [type="radio"]) {
 /* Leerzustand nach Untitled UI: Featured Icon lg, Titel, ein Satz, ein Knopf */
 .k-leer {
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px;
-  text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg);
+  text-align: center;
 }
 .k-leer-zeichen { margin: 8px 0 12px; } /* Featured Icon lg (Basis oben bei .k-featured), zentriert über dem Titel */
 .k-leer-titel { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .k-leer-text { max-width: 44ch; font-size: 14px; color: var(--text-3); overflow-wrap: anywhere; }
 .k-leer > .k-knopf { margin-top: 8px; }
 
-/* Fehler mit „Nochmal versuchen“ */
-.k-fehlerbox {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px;
-  background: var(--error-soft); border: 1px solid var(--error-border); border-radius: var(--radius-lg);
-  font-size: 14px; color: var(--error-text);
-}
-.k-fehlerbox-text { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+/* Fehler mit „Nochmal versuchen“: derselbe Alert, Knopf darunter */
+.k-fehlerbox { gap: 12px; }
+.k-fehlerbox-text { min-width: 0; }
 .k-fehlerbox .k-knopf { flex: none; }
 
 /* Platzhalter beim Laden: gleiche Karten wie die echte Seite, damit nichts springt */

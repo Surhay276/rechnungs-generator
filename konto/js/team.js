@@ -11,7 +11,7 @@ import {
 import { einblendenFolge } from './bewegung.js';
 import { markiere } from './formular.js';
 import { ikon } from './ikonen.js';
-import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch, zeigeToast } from './zustaende.js';
 const $ = (id) => document.getElementById(id);
 
 function el(tag, eigenschaften = {}, kinder = []) {
@@ -33,18 +33,8 @@ const zustand = { ich: null, rolle: 'member', team: null, ziel: null, frage: nul
 // Rücksprung nach der Anmeldung auf genau diese Adresse (mit Query und Anker)
 const zurAnmeldung = () => geheZurAnmeldung();
 
-let meldungZeit;
-function melde(textInhalt) {
-  const m = $('meldung');
-  m.textContent = textInhalt;
-  m.hidden = false;
-  m.classList.remove('ist-weg');
-  clearTimeout(meldungZeit);
-  meldungZeit = setTimeout(() => {
-    m.classList.add('ist-weg');
-    meldungZeit = setTimeout(() => { m.hidden = true; m.textContent = ''; }, 250);
-  }, 3600);
-}
+/** Kurze Meldung als Toast (zustaende.js). */
+const melde = (textInhalt, art) => zeigeToast(textInhalt, { art });
 
 function beschaeftigt(knopf, an) {
   knopf.disabled = an;
@@ -297,7 +287,7 @@ function zeigeLink(email, einladung) {
   const link = typeof einladung?.link === 'string' && /^https?:\/\//.test(einladung.link) ? einladung.link : '';
   const ohneMail = einladung?.mailGesendet === false;
   if (!link) {
-    melde(ohneMail ? `Die E-Mail an ${email} ging nicht raus. Versuch es mit „Erneut senden“.` : `Einladung an ${email} ist unterwegs.`);
+    melde(ohneMail ? `Die E-Mail an ${email} ging nicht raus. Versuch es mit „Erneut senden“.` : `Einladung an ${email} ist unterwegs.`, ohneMail ? 'warnung' : 'erfolg');
     return;
   }
   $('link-text').textContent = ohneMail
@@ -332,7 +322,7 @@ async function sendeErneut(e) {
     await ladeTeam();
   } catch (err) {
     if (fehlerArt(err) === 'abgemeldet') { zurAnmeldung(); return; }
-    melde(fehlerText(err));
+    melde(fehlerText(err), 'fehler');
   }
 }
 

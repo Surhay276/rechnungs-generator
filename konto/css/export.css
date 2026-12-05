@@ -91,5 +91,5 @@
 }
 
 @media print {
-  .x-laden-zeile, .x-daten-knopf, .x-fehlt, .r-meldung { display: none; }
+  .x-laden-zeile, .x-daten-knopf, .x-fehlt, .k-toast-bereich { display: none; }
 }

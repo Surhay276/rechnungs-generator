@@ -13,6 +13,7 @@
 //   verwerfe(): void                              gespeicherten Stand wieder anzeigen
 //   fehlerText?(err): string                      Text zu einem Fehler beim Speichern
 // Ausgabe ins DOM nur über textContent (strenge CSP). Logik: einstellungen-sammeln-logik.js.
+import { zeigeToast } from './zustaende.js';
 import { BEREICHE } from './einstellungen-firma-logik.js';
 import { TEXTE, geaenderteBereiche, verlaesstSeite } from './einstellungen-sammeln-logik.js';
 import { zurAnmeldung } from './anmelde-weg.js';
@@ -124,6 +125,8 @@ async function speichern() {
     } catch (err) {
       if (err?.status === 401) { gehen = true; zurAnmeldung(); return false; }
       status.textContent = t.fehlerText?.(err) || TEXTE.fehler;
+      // Serverfehler zusätzlich als Toast: die graue Zeile in der Leiste übersieht man leicht
+      zeigeToast(status.textContent, { art: 'fehler' });
       const bereich = t.geaendert()[0];
       if (bereich) zeigeReiter(bereich);
       return false;
