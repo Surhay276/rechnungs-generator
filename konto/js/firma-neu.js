@@ -1,13 +1,15 @@
 // Neue Firma als Vollbild-Seite (konto/firma-neu.html), erreichbar über die Firmenwahl im Kopf
 // (/konto/firma-neu.html?zurueck=<Pfad>). POST /api/firmen macht die neue Firma serverseitig aktiv;
-// danach geht es wie früher beim Pop-up zurück auf die Seite, von der man kam (jetzt mit der neuen Firma).
+// danach führt die Einrichtung (konto/willkommen.html?firma=neu) durch die Angaben der neuen Firma.
+// Zurück und Schließen führen ohne Anlegen auf die Seite, von der man kam.
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
 import { sicheresZiel } from './formular.js';
-import { zurAnmeldung, zielNachFirmenwechsel } from './anmelde-weg.js';
+import { zurAnmeldung } from './anmelde-weg.js';
 import { PFADE, firmaKoerper, firmaFehlerText, fehlerArt, upgradeUrl } from './team-logik.js';
 
 const SEITE = '/konto/firma-neu.html';
+export const EINRICHTUNG = '/konto/willkommen.html?firma=neu';
 
 /** Rücksprungziel aus ?zurueck= (nur eigene Pfade, nie diese Seite selbst), sonst die Übersicht. */
 export function rueckZiel(suche) {
@@ -17,8 +19,6 @@ export function rueckZiel(suche) {
 
 const $ = (id) => document.getElementById(id);
 const ziel = rueckZiel(location.search);
-// Nach dem Anlegen ist die neue Firma aktiv: ein Datensatz der alten Firma (z. B. senden.html?id=) passt nicht mehr
-const zielNachAnlegen = zielNachFirmenwechsel(ziel) ?? ziel;
 const anmelden = () => zurAnmeldung();
 
 const form = $('form');
@@ -64,8 +64,9 @@ form.addEventListener('submit', async (e) => {
   knopf.setAttribute('aria-busy', 'true');
   try {
     await api('POST', PFADE.firmen, firmaKoerper(name));
-    // Neue Firma ist jetzt aktiv: zurück, ohne dieses Formular im Verlauf zu behalten
-    location.replace(zielNachAnlegen);
+    // Neue Firma ist jetzt aktiv: weiter zur Einrichtung wie nach der Registrierung
+    // (Steuer, Anschrift, Steuernummer, E-Mail der Firma, Bankverbindung), ohne dieses Formular im Verlauf
+    location.replace(EINRICHTUNG);
     return;
   } catch (err) {
     const art = fehlerArt(err);

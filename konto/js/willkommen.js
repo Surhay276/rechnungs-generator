@@ -13,7 +13,7 @@
 // Prüfung der Firmendaten mit derselben Logik wie der Export (shared/firma-minimum.js).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
-import { fehlerText, zeigeMeldung, leereMeldung, markiere } from './formular.js';
+import { fehlerText, zeigeMeldung, leereMeldung, markiere, siehtAusWieEmail } from './formular.js';
 import {
   ablauf, schrittAusHash, schrittText, fundText, zaehleGastDaten, uebernahmeFragen, gespeicherteWahl, merkeWahl,
   gastEinstellungen, vollstaendig, mitFirma, firmaFelder, mitBezahlung, ibanKompakt, ibanLesbar,
@@ -43,7 +43,16 @@ const TEXTE = Object.freeze({
   fertigOhneBank: 'Deine Angaben stehen ab jetzt auf jeder Rechnung.',
   fertigOffen: 'Fehlende Angaben trägst du später unter Einstellungen nach.',
   fertigOhneSteuer: 'Deine Steuernummer trägst du vor der ersten Rechnung nach. Wir fragen beim Erstellen danach.',
+  emailFalsch: 'Diese E-Mail-Adresse stimmt nicht. Prüf sie bitte noch einmal.',
+  neuTitel: 'Neue Firma einrichten',
+  neuUnter: (name) => `Drei kurze Schritte für ${name}. Deine Anmeldung bleibt gleich.`,
+  neuFertig: 'Deine neue Firma ist bereit.',
 });
+
+// Aufruf nach „Firma anlegen“ (konto/firma-neu.html): /konto/willkommen.html?firma=neu
+// Gleiche Schritte für die gerade angelegte (aktive) Firma, ohne Übernahme aus dem Browser,
+// dazu die E-Mail der Firma (Antwortadresse beim Versand). Die Anmeldung der Person bleibt gleich.
+const NEUE_FIRMA = new URLSearchParams(location.search).get('firma') === 'neu';
 
 const ANMELDEN = '/konto/anmelden.html?weiter=/konto/willkommen.html';
 const DASHBOARD = '/konto/';
@@ -150,6 +159,7 @@ function zeigeFertig() {
   const firmaOk = mindestangabenVollstaendig(vollstaendig(zustand.settings));
   // Nur die Steuernummer fehlt (bewusst später): die erste Rechnung geht trotzdem, beim Erstellen fragt die App danach
   const nurSteuerOffen = !firmaOk && zustand.steuerSpaeter && nurSteuerFehlt(zustand.settings);
+  if (NEUE_FIRMA) $('titel-fertig').textContent = TEXTE.neuFertig;
   $('fertig-text').textContent = nurSteuerOffen ? TEXTE.fertigOhneSteuer
     : !firmaOk ? TEXTE.fertigOffen : mitBank ? TEXTE.fertigMitBank : TEXTE.fertigOhneBank;
   // Sonst ist ohne vollständige Firmendaten die Übersicht (mit der Einrichtungs-Karte) der bessere nächste Schritt
@@ -415,7 +425,22 @@ function leseFirma() {
   return {
     name: f.elements.name.value, street: f.elements.street.value, zip: f.elements.zip.value,
     city: f.elements.city.value, steuer: f.elements.steuer.value, kleinunternehmer: zustand.klein,
+    email: f.elements.email.value.trim(),
   };
+}
+
+/** E-Mail der Firma (nur bei neuer Firma sichtbar): leer oder gültig. */
+function pruefeEmail({ zeigen = false } = {}) {
+  if (!NEUE_FIRMA) return true;
+  const input = $('f-email');
+  const wert = input.value.trim();
+  const falsch = wert !== '' && !siehtAusWieEmail(wert);
+  input.closest('.wk-huelle').classList.toggle('ist-gueltig', wert !== '' && !falsch);
+  if (zeigen || !falsch) {
+    $('f-email-hinweis').textContent = falsch ? TEXTE.emailFalsch : '';
+    markiere(input, falsch);
+  }
+  return !falsch;
 }
 
 /** Beschriftung des Steuerfelds je nach Steuerstatus (Kleinunternehmer: nur „Steuernummer“). */
@@ -471,6 +496,7 @@ function fuelleFirma() {
   const werte = firmaFelder(zustand.settings);
   const f = formFirma();
   for (const k of ['name', 'street', 'zip', 'city', 'steuer']) f.elements[k].value = werte[k] ?? '';
+  if (NEUE_FIRMA) f.elements.email.value = vollstaendig(zustand.settings).company.email ?? '';
   // Gespeicherte Steuernummer ohne Striche (z. B. 12324234342) gleich gegliedert zeigen
   if (f.elements.steuer.value && !istUstIdEingabe(f.elements.steuer.value)) {
     f.elements.steuer.value = gliedereSteuernummer(f.elements.steuer.value, f.elements.zip.value);
@@ -510,12 +536,14 @@ function richteFirmaEin() {
       const s = $('f-steuer');
       if (s.value && !istUstIdEingabe(s.value)) s.value = gliedereSteuernummer(s.value, ev.target.value);
     }
+    if (ev.target.name === 'email') { pruefeEmail(); return; }
     if (ev.target.name in FELDER && ev.target.getAttribute('aria-invalid') === 'true') zustand.beruehrt.add(ev.target.name);
     // Alles passt wieder: alte Meldung "Bitte prüf …" weg
     if (pruefeFirma() === 0) leereMeldung($('meldung-firma'));
     aktualisiereVorschau();
   });
   f.addEventListener('focusout', (ev) => {
+    if (ev.target.name === 'email') { pruefeEmail({ zeigen: true }); return; }
     if (!(ev.target.name in FELDER) || !ev.target.value.trim()) return;
     if (ev.target.name === 'steuer') {
       // USt-IdNr. einheitlich schreiben (Großbuchstaben, ohne Leerzeichen)
@@ -531,7 +559,8 @@ function richteFirmaEin() {
     ev.preventDefault();
     const meldung = $('meldung-firma');
     leereMeldung(meldung);
-    if (pruefeFirma({ alle: true })) {
+    const emailOk = pruefeEmail({ zeigen: true });
+    if (pruefeFirma({ alle: true }) || !emailOk) {
       zeigeMeldung(meldung, TEXTE.pruefen);
       f.querySelector('[aria-invalid="true"]')?.focus();
       return;
@@ -539,7 +568,11 @@ function richteFirmaEin() {
     const werte = leseFirma();
     sperreKnoepfe(f, true);
     try {
-      await speichere((basis) => mitFirma(basis, werte));
+      await speichere((basis) => {
+        const neu = mitFirma(basis, werte);
+        if (NEUE_FIRMA) neu.company.email = werte.email;
+        return neu;
+      });
       weiter();
     } catch (err) {
       zeigeMeldung(meldung, err instanceof ApiFehler ? fehlerText(err) : TEXTE.speichernFehler);
@@ -632,6 +665,10 @@ async function start() {
     zeigeFehler(TEXTE.laden);
     return;
   }
+  if (NEUE_FIRMA) {
+    richteNeueFirmaEin(ich, firma);
+    return;
+  }
   // Wer die Einrichtung im Konto macht, braucht in der App kein Gast-Willkommen mehr (Merker wie web/js/onboarding.js)
   try {
     if (!localStorage.getItem(ONBOARDING_KEY)) {
@@ -665,6 +702,28 @@ async function start() {
   // Einmal geöffnet: die Übersicht leitet nicht mehr hierher um
   api('PUT', '/api/konto/einrichtung', { gestartet: true }).catch(() => {});
   if (zustand.schritte.includes('uebernahme')) richteUebernahmeEin();
+  starteSchritte(ziel);
+}
+
+/** Neue Firma: dieselben Schritte für die aktive Firma, ohne Browser-Daten und ohne Merker der Person. */
+function richteNeueFirmaEin(ich, firma) {
+  zustand.nutzer = ich.user.id;
+  zustand.cloudSettings = firma?.settings ?? null;
+  zustand.version = firma?.settingsVersion ?? 0;
+  zustand.settings = vollstaendig(zustand.cloudSettings);
+  // Name aus „Firma anlegen“ gleich vorbelegen
+  if (!zustand.settings.company.name && ich.company?.name) zustand.settings.company.name = ich.company.name;
+  zustand.schritte = ablauf({ mitUebernahme: false, settings: zustand.cloudSettings });
+  zustand.klein = zustand.settings.kleinunternehmer === true;
+  zustand.mitStart = zustand.schritte.includes('firma');
+  $('feld-email').hidden = false;
+  $('titel-start').textContent = TEXTE.neuTitel;
+  $('start-unter').textContent = TEXTE.neuUnter(ich.company?.name || 'deine neue Firma');
+  document.title = `${TEXTE.neuTitel} · Saldwell`;
+  starteSchritte(null);
+}
+
+function starteSchritte(ziel) {
   richteSteuerEin();
   richteFirmaEin();
   richteBezahlungEin();
