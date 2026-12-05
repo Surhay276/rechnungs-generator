@@ -149,6 +149,8 @@ export const WOERTER = {
   'Bernstein': 'Amber',
   'Bestätige deine E-Mail-Adresse.': 'Confirm your email address.',
   'Bestätige noch deine E-Mail-Adresse.': 'Please still confirm your email address.',
+  'Bestätige zuerst deine E-Mail.': 'Confirm your email first.',
+  'Bestätige zuerst deine E-Mail. Den Link findest du in deinem Postfach.': 'Confirm your email first. You’ll find the link in your inbox.',
   'Betrag': 'Amount',
   'Betreff': 'Subject',
   'Bezahlt': 'Paid',
@@ -1058,6 +1060,9 @@ export const WOERTER = {
   "Bitte akzeptiere die AGB.": "Please accept the Terms.",
   "Dieses Passwort ist zu bekannt. Wähl bitte ein anderes.": "This password is too common. Please choose another one.",
   "Wie wir deine Daten verarbeiten, steht in der": "How we process your data is explained in the",
+  'Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade dein Archiv vorher herunter.': 'You must keep finalised invoices for at least 8 years. Download your archive first.',
+  'Für Firmenkunden Pflicht: ab 2027 bei über 800.000 € Umsatz, ab 2028 für alle': 'Mandatory for business customers: from 2027 above €800,000 turnover, from 2028 for everyone',
+  'Rechnung im Browser gespeichert': 'Invoice saved in the browser',
 };
 
 export const MUSTER = [

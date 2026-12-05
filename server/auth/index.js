@@ -38,6 +38,8 @@ export const DROSSEL_STANDARD = Object.freeze({
   registrierenGesamt: { limit: 200, fensterMs: 60 * MINUTE },
   passwortVergessen: { limit: 5, fensterMs: 60 * MINUTE },
   bestaetigungErneut: { limit: 3, fensterMs: 60 * MINUTE },
+  // Bestätigungsmail ohne Anmeldung neu anfordern (pro IP und pro E-Mail)
+  bestaetigungAnfordern: { limit: 3, fensterMs: 60 * MINUTE },
 });
 
 export function cookieName(production) {
@@ -86,6 +88,7 @@ const SCHEMAS = {
   bestaetigen: schema({ token: S_TOKEN }, ['token']),
   anmelden: schema({ email: S_EMAIL, passwort: S_PASSWORT }, ['email', 'passwort']),
   passwortVergessen: schema({ email: S_EMAIL }, ['email']),
+  bestaetigungAnfordern: schema({ email: S_EMAIL, weiter: { type: 'string', maxLength: WEITER_MAX } }, ['email']),
   passwortNeu: schema({ token: S_TOKEN, passwort: S_PASSWORT }, ['token', 'passwort']),
 };
 
@@ -97,6 +100,9 @@ const ZUSTIMMUNG_FEHLER = () => anfragefehler(400, 'consent_required',
   'Bitte akzeptiere die AGB.');
 const VERGEBEN_FEHLER = () => anfragefehler(409, 'email_taken', 'Mit dieser E-Mail gibt es schon ein Konto.');
 const LOGIN_FEHLER = () => anfragefehler(401, 'login_failed', 'E-Mail oder Passwort ist falsch.');
+// Nur nach richtigem Passwort: verrät also nichts, was der Absender nicht schon weiß
+const UNBESTAETIGT_FEHLER = () => anfragefehler(403, 'email_unverified',
+  'Bestätige zuerst deine E-Mail. Den Link findest du in deinem Postfach.');
 const TOKEN_FEHLER = () => anfragefehler(400, 'invalid_token',
   'Der Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.');
 const BEKANNT_FEHLER = () => anfragefehler(400, 'common_password',
@@ -333,7 +339,33 @@ export async function kontoPlugin(app, opts = {}) {
     return { ok: true, email: user.email };
   });
 
-  // POST /api/konto/bestaetigung-erneut (angemeldet)
+  // POST /api/konto/bestaetigung-anfordern (ohne Anmeldung, immer 200: keine Aufzählung)
+  app.post('/api/konto/bestaetigung-anfordern', routenOpts(SCHEMAS.bestaetigungAnfordern), async (request) => {
+    pruefeValidierung(request);
+    brauchtDb();
+    const email = normalisiereEmail(request.body.email);
+    drossle('bestaetigungAnfordern', `ip:${request.ip}`, email && `mail:${email}`);
+    if (!email) return { ok: true };
+    const weiter = sichererWeiterPfad(request.body.weiter);
+    const [zeilen] = await pool.query(
+      'SELECT id, locale FROM users WHERE email = ? AND deleted_at IS NULL AND email_verified_at IS NULL', [email]);
+    const user = zeilen[0];
+    if (user) {
+      const token = await inTransaktion(async (conn) => {
+        const t = await neuerEmailToken(conn, user.id, 'verify', BESTAETIGUNG_DAUER_MS);
+        await protokoll(conn, { action: 'konto.bestaetigung_angefordert', userId: user.id });
+        return t;
+      });
+      const ziel = weiter ? `&weiter=${encodeURIComponent(weiter)}` : '';
+      sendeImHintergrund(request.log, {
+        to: email,
+        ...bestaetigungsMail({ locale: user.locale, link: `${linkBasis(request)}/konto/bestaetigen.html#token=${token}${ziel}` }),
+      }, 'bestaetigung');
+    }
+    return { ok: true };
+  });
+
+  // POST /api/konto/bestaetigung-erneut (angemeldet; nur noch alte Sitzungen von vor der Bestätigungspflicht)
   app.post('/api/konto/bestaetigung-erneut', { preHandler: requireAnmeldung, bodyLimit: 1024 }, async (request) => {
     brauchtDb();
     const { user } = request.konto;
@@ -364,6 +396,8 @@ export async function kontoPlugin(app, opts = {}) {
     // Immer einen Hash prüfen, auch ohne Konto (keine Aufzählung über die Laufzeit)
     const ok = await pruefePasswort(request.body.passwort, user ? user.password_hash : dummyHash);
     if (!user || !ok) throw LOGIN_FEHLER();
+    // Ohne bestätigte E-Mail keine Sitzung (neue Mail: POST /api/konto/bestaetigung-anfordern)
+    if (!user.email_verified_at) throw UNBESTAETIGT_FEHLER();
     const token = await erstelleSitzung(pool, user.id, sitzungsInfo(request));
     const konto = await ladeKonto(pool, user);
     await protokoll(pool, { action: 'konto.angemeldet', userId: user.id, companyId: konto.company?.id ?? null });

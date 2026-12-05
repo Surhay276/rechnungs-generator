@@ -42,6 +42,13 @@
         <p class="k-bestaetigt" id="bestaetigt" role="status" hidden><span class="k-ikon-platz" data-ikon="check" aria-hidden="true"></span><span>E-Mail bestätigt. Melde dich an.</span></p>
       </div>
       <p class="k-meldung" id="meldung" aria-live="polite"></p>
+      <div class="k-schon-konto" id="unbestaetigt" hidden>
+        <p class="k-schon-konto-text">Bestätige zuerst deine E-Mail.</p>
+        <p class="k-schon-konto-aktionen">
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="unbestaetigt-senden">Mail erneut senden</button>
+        </p>
+        <p class="k-schon-konto-text" id="unbestaetigt-status" role="status" aria-live="polite"></p>
+      </div>
       <form class="k-formular" id="formular" novalidate>
         <div class="k-feld">
           <label class="k-label" for="email">E-Mail</label>
