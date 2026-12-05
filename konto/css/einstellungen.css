@@ -105,15 +105,7 @@
 .e-status { margin-right: auto; color: var(--text-3); font-size: 14px; }
 .e-status:empty { display: none; }
 
-/* Logo */
-.e-logo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.e-logo-vorschau {
-  display: grid; place-items: center; width: 120px; height: 56px; padding: 6px; border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-md); background: var(--surface-2);
-}
-.e-logo-vorschau img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.e-logo .k-feld-hinweis { flex-basis: 100%; }
-.e-logo .k-feld-hinweis:empty { display: none; }
+/* Logo: Upload-Zone in logo-feld.css */
 
 /* Farbe und Tabellenkopf */
 .e-gruppe-feld { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }

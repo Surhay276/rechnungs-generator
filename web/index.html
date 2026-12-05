@@ -64,6 +64,8 @@
   <link rel="modulepreload" href="js/fehlende-angaben.js?v=45">
   <link rel="modulepreload" href="js/start-logik.js?v=45">
   <link rel="modulepreload" href="js/start.js?v=45">
+  <link rel="modulepreload" href="js/entwurf-frage-logik.js?v=45">
+  <link rel="modulepreload" href="js/entwurf-frage.js?v=45">
   <link rel="modulepreload" href="js/barrierefrei.js?v=45">
 </head>
 <body>
@@ -80,6 +82,7 @@
       <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
       <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
       <symbol id="i-code" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M10 13l-2 2 2 2M14 13l2 2-2 2"/></symbol>
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
@@ -104,10 +107,11 @@
   <a class="sprunglink" id="sprunglink" href="#inhalt">Zum Inhalt</a>
 
   <div id="scroller" class="scroller">
-    <!-- Kopfzeile: Titel, Schritte, Start / Rechnungen / Einstellungen -->
+    <!-- Kopfzeile: Zurück zur Übersicht und Titel, Schritte, Rechnungen / Einstellungen -->
     <header class="topbar no-print">
       <div class="topbar-title">
         <span class="brand-mark" aria-hidden="true"><svg class="brand-logo" viewBox="0 0 32 32"><rect class="brand-logo-grund" width="32" height="32" rx="9"/><rect class="brand-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="brand-logo-balken" x="8" y="17.5" width="16" height="3.5" rx="1.75" opacity=".72"/></svg></span>
+        <button type="button" class="zurueck-btn" id="open-start" title="Zur Übersicht" aria-label="Zurück zur Übersicht"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg><span class="zurueck-text">Übersicht</span></button>
         <span class="start-marke">Saldwell</span>
         <div>
           <h1 id="doc-title" tabindex="-1">Neue Rechnung</h1>
@@ -122,7 +126,6 @@
         <button type="button" class="step" data-step="3"><span class="step-no">3</span><span class="step-label" data-text="Zahlung &amp; Texte">Zahlung &amp; Texte</span><span class="step-short">Zahlung</span></button>
       </nav>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-ghost btn-sm start-btn" id="open-start" title="Zur Startseite" aria-label="Start"><svg class="icon"><use href="#i-left"/></svg><span class="start-btn-text">Start</span></button>
         <button type="button" class="icon-btn" id="open-archive" title="Rechnungen" aria-label="Rechnungen anzeigen"><svg class="icon"><use href="#i-folder"/></svg></button>
         <button type="button" class="icon-btn" id="open-settings" title="Einstellungen" aria-label="Einstellungen öffnen"><svg class="icon"><use href="#i-gear"/></svg></button>
       </div>
@@ -498,6 +501,20 @@
         <p class="field-hint" id="fertig-hinweis" hidden>Das PDF liegt in deinen Downloads. Häng es an die E-Mail an.</p>
         <button type="button" class="btn btn-secondary" id="fertig-oeffnen"><svg class="icon"><use href="#i-eye"/></svg>PDF ansehen</button>
         <button type="submit" class="btn btn-ghost" id="fertig-zu" value="zu">Fertig</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Zurück zum Start mit angefangenem Entwurf (web/js/entwurf-frage.js) -->
+  <dialog id="entwurf-frage" class="modal blatt" aria-labelledby="ef-titel" aria-describedby="ef-text">
+    <form method="dialog" class="modal-body">
+      <button type="submit" class="icon-btn modal-zu" value="abbrechen" aria-label="Schließen"><svg class="icon"><use href="#i-x"/></svg></button>
+      <span class="modal-icon" aria-hidden="true"><svg class="icon"><use href="#i-save"/></svg></span>
+      <h2 id="ef-titel">Entwurf behalten?</h2>
+      <p id="ef-text">Du kannst ihn später unter Rechnungen weiter bearbeiten.</p>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-secondary btn-verwerfen" value="verwerfen"><svg class="icon"><use href="#i-trash"/></svg>Verwerfen</button>
+        <button type="submit" class="btn btn-primary" value="behalten" autofocus>Entwurf behalten</button>
       </div>
     </form>
   </dialog>
