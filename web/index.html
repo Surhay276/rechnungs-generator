@@ -465,7 +465,7 @@
       </div>
     </div>
 
-    <form class="modal-body wk-schritt" data-wk-schritt="firma" id="wk-form" novalidate autocomplete="on" hidden>
+    <form class="modal-body wk-schritt" data-wk-schritt="firma" id="wk-form" aria-labelledby="wk-firma-titel" novalidate autocomplete="on" hidden>
       <h2 id="wk-firma-titel" data-wk-text="titelFirma"></h2>
       <div class="wk-felder">
         <div class="field wk-feld wk-voll">
@@ -510,8 +510,8 @@
 
     <div class="modal-body wk-schritt wk-fertig" data-wk-schritt="fertig" role="status" hidden>
       <span class="modal-icon wk-haken" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-      <h2 id="wk-fertig-titel" tabindex="-1" data-wk-text="titelFertig"></h2>
-      <p data-wk-text="fertig"></p>
+      <h2 id="wk-fertig-titel" tabindex="-1" aria-describedby="wk-fertig-text" data-wk-text="titelFertig"></h2>
+      <p id="wk-fertig-text" data-wk-text="fertig"></p>
     </div>
   </dialog>
 

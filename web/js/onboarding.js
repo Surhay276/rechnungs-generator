@@ -272,9 +272,12 @@ export function initErfolgsKarte() {
   if (!karte) return { nachExport: () => {} };
   const $ = (id) => document.getElementById(id);
   let timer;
+  let vorher = null; // Element mit dem Fokus beim Zeigen (meist der Export-Knopf)
 
   const schliessen = () => {
     clearTimeout(timer);
+    // Lag der Fokus in der Karte, zurück dorthin, wo er vorher war (sonst landet er im Nichts)
+    if (karte.contains(document.activeElement)) (vorher?.isConnected ? vorher : document.body).focus?.({ preventScroll: true });
     karte.classList.remove('is-offen');
     // Nach dem Ausblenden wirklich verstecken (ohne Animation sofort)
     setTimeout(() => { if (!karte.classList.contains('is-offen')) karte.hidden = true; }, 250);
@@ -286,22 +289,29 @@ export function initErfolgsKarte() {
     timer = setTimeout(schliessen, ERFOLG_SICHTBAR_MS);
   };
   $('erfolg-zu').addEventListener('click', schliessen);
+  karte.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); schliessen(); } });
   karte.addEventListener('mouseenter', () => clearTimeout(timer));
   karte.addEventListener('mouseleave', starteTimer);
   karte.addEventListener('focusout', starteTimer);
   document.addEventListener('visibilitychange', () => { if (!karte.hidden && karte.classList.contains('is-offen')) starteTimer(); });
 
   function zeigen() {
-    $('erfolg-titel').textContent = TEXTE.ersterExport;
+    vorher = document.activeElement;
     const zusatz = erfolgsZusatz({ bruecke: mitBruecke(), konto: kontoBekannt() });
     const link = $('erfolg-link');
     const hinweis = $('erfolg-hinweis');
+    // Texte erst setzen, wenn die Karte sichtbar ist: Screenreader lesen eine Statusmeldung
+    // nur vor, wenn sich der Inhalt eines schon sichtbaren Bereichs ändert.
+    for (const node of [$('erfolg-titel'), link, hinweis]) node.textContent = '';
     link.hidden = zusatz?.art !== 'konto';
     hinweis.hidden = zusatz?.art !== 'sicherung';
-    if (zusatz?.art === 'konto') { link.textContent = zusatz.text; link.href = zusatz.href; }
-    if (zusatz?.art === 'sicherung') hinweis.textContent = zusatz.text;
     karte.hidden = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => karte.classList.add('is-offen')));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      $('erfolg-titel').textContent = TEXTE.ersterExport;
+      if (zusatz?.art === 'konto') { link.textContent = zusatz.text; link.href = zusatz.href; }
+      if (zusatz?.art === 'sicherung') hinweis.textContent = zusatz.text;
+      karte.classList.add('is-offen');
+    }));
     starteTimer();
   }
 
