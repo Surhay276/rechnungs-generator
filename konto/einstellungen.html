@@ -519,13 +519,12 @@
         <div class="e-zeile e-zeile--allein">
           <div>
             <h2 class="e-name" id="loeschen-titel">Konto löschen</h2>
-            <p class="e-unter">Lässt sich nicht rückgängig machen.</p>
+            <p class="e-unter" id="loeschen-unter">Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.</p>
           </div>
           <div class="e-aktion">
             <button type="button" class="k-knopf k-knopf--gefahr k-knopf--klein" id="loeschen-knopf" disabled>Konto löschen …</button>
           </div>
         </div>
-        <div id="plan-huelle"><ul class="e-plan" id="plan" aria-label="Was mit deinen Firmen passiert"></ul></div>
         <p class="k-warnung" id="plan-blockiert" hidden>Erst entfernen, wer noch in deiner Firma arbeitet. <a class="k-link" href="/konto/team.html">Zum Team</a></p>
       </section>
       </section>
@@ -552,40 +551,45 @@
     <span class="k-fuss-slogan" lang="en">Make it easy, not hard.</span>
   </footer>
 
-  <!-- Konto löschen -->
+  <!-- Konto löschen: Schritt 1 Passwort, Schritt 2 Code aus der E-Mail -->
   <dialog class="r-dialog" id="dlg-loeschen" aria-labelledby="dlg-titel" aria-describedby="dlg-text">
     <form class="r-dialog-form" id="loeschen-form" novalidate>
       <div class="r-dialog-kopf">
         <div class="r-dialog-titel">
-          <h2 id="dlg-titel">Konto wirklich löschen?</h2>
-          <p class="k-klein" id="dlg-text">Gib zur Sicherheit dein Passwort ein.</p>
+          <h2 id="dlg-titel">Konto löschen?</h2>
+          <p class="k-klein" id="dlg-text">Alle deine Firmen werden mitgelöscht. Bestätige mit deinem Passwort, danach schicken wir dir einen Code per E-Mail.</p>
         </div>
         <button type="button" class="r-schliessen" data-schliessen aria-label="Schließen"><span class="k-ikon-platz" data-ikon="x"></span></button>
       </div>
       <div class="r-dialog-inhalt">
-        <div class="e-archiv" id="dlg-archiv" hidden>
-          <p class="k-klein">Abgeschlossene Rechnungen musst du mindestens 8 Jahre aufbewahren. Lade dein Archiv vorher herunter.</p>
-          <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/archiv.html" target="_blank" rel="noopener">Archiv öffnen</a>
-          <label class="k-haken">
-            <input type="checkbox" id="archiv-exportiert">
-            <span>Ich habe mein Archiv heruntergeladen und bewahre es selbst auf.</span>
-          </label>
-        </div>
-        <div class="k-feld">
-          <label class="k-label" for="loeschen-passwort">Passwort</label>
-          <div class="k-passwort">
-            <input class="k-eingabe" id="loeschen-passwort" type="password" autocomplete="current-password" maxlength="200" required>
+        <div id="schritt-passwort">
+          <div class="e-archiv" id="dlg-archiv" hidden>
+            <p class="k-klein">Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt. Lade dein Archiv vorher herunter.</p>
+            <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/konto/archiv.html" target="_blank" rel="noopener">Archiv öffnen</a>
+            <label class="k-haken">
+              <input type="checkbox" id="archiv-exportiert">
+              <span>Ich habe mein Archiv heruntergeladen und bewahre es selbst auf.</span>
+            </label>
+          </div>
+          <div class="k-feld">
+            <label class="k-label" for="loeschen-passwort">Passwort</label>
+            <div class="k-passwort">
+              <input class="k-eingabe" id="loeschen-passwort" type="password" autocomplete="current-password" maxlength="200" required>
+            </div>
           </div>
         </div>
-        <label class="k-haken">
-          <input type="checkbox" id="endgueltig">
-          <span>Ich will mein Konto endgültig löschen.</span>
-        </label>
+        <div id="schritt-code" hidden>
+          <div class="k-feld">
+            <label class="k-label" for="loeschen-code">Code aus der E-Mail</label>
+            <input class="k-eingabe e-code" id="loeschen-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" spellcheck="false" aria-describedby="code-hinweis">
+            <p class="k-feld-hinweis" id="code-hinweis">Der Code gilt 15 Minuten. <button type="button" class="k-textknopf" id="code-erneut">Neuen Code senden</button></p>
+          </div>
+        </div>
         <p class="r-dialog-fehler" id="dlg-fehler" role="alert" hidden></p>
       </div>
       <div class="r-dialog-fuss">
         <button type="button" class="k-knopf k-knopf--zweit" data-schliessen>Abbrechen</button>
-        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-knopf">Endgültig löschen</button>
+        <button type="submit" class="k-knopf k-knopf--gefahr" id="dlg-knopf">Code senden</button>
       </div>
     </form>
   </dialog>

@@ -76,7 +76,7 @@ const tokenAus = (mail) => /#token=([A-Za-z0-9_-]+)/.exec(mail.text)?.[1];
 
 /** Registriert, bestätigt und meldet an; liefert { cookie, userId }. */
 async function konto(h, email = neueEmail()) {
-  const r = await h.anfrage('POST', '/api/konto/registrieren', { email, passwort: PW, zustimmung: true });
+  const r = await h.anfrage('POST', '/api/konto/registrieren', { email, passwort: PW, zustimmung: true, datenschutz: true });
   if (r.statusCode === 400 && r.json().code === 'invalid_request') {
     // Stand ohne Zustimmungsfeld (Vertrag von Agent 1 noch nicht da)
     const r2 = await h.anfrage('POST', '/api/konto/registrieren', { email, passwort: PW });

@@ -30,15 +30,12 @@ if (ziel !== '/konto/') {
   if (link) link.search = `?weiter=${encodeURIComponent(ziel)}`;
 }
 
-// Schon angemeldet? Nicht still weiterleiten (Surhay 05.12.): Die Anmeldeseite bleibt, die E-Mail ist
-// vorbefüllt, ein ruhiger Hinweis bietet „Weiter“ ohne neue Anmeldung. Fehler hier sind egal.
+// Schon angemeldet? Nicht weiterleiten (Surhay 05.12.): nur die E-Mail vorbefüllen. Fehler hier sind egal.
 api('GET', '/api/konto/ich').then((daten) => {
   const mail = daten?.user?.email;
-  if (!mail) return;
-  if (!email.value) { email.value = mail; if (document.activeElement === document.body || document.activeElement === email) passwort.focus(); }
-  document.getElementById('angemeldet-email').textContent = mail;
-  document.getElementById('angemeldet-weiter').href = ziel;
-  document.getElementById('angemeldet').hidden = false;
+  if (!mail || email.value) return;
+  email.value = mail;
+  if (document.activeElement === document.body || document.activeElement === email) passwort.focus();
 }, () => {});
 
 // Hinweis „Bestätige zuerst deine E-Mail.“ mit Knopf für eine neue Bestätigungsmail

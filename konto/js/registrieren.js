@@ -17,6 +17,7 @@ const email = document.getElementById('email');
 const passwort = document.getElementById('passwort');
 const passwort2 = document.getElementById('passwort2');
 const zustimmung = document.getElementById('zustimmung');
+const datenschutz = document.getElementById('datenschutz');
 const vorhanden = document.getElementById('email-vorhanden');
 
 const params = new URLSearchParams(location.search);
@@ -108,6 +109,7 @@ const staerke = bindeStaerke(passwort, document.getElementById('passwort-staerke
 const gleich = wiederholungBinden(passwort, passwort2, document.getElementById('passwort2-hinweis'));
 email.addEventListener('input', () => { markiere(email, false); versteckeVorhanden(); staerke(); });
 zustimmung.addEventListener('change', () => markiere(zustimmung, false));
+datenschutz.addEventListener('change', () => markiere(datenschutz, false));
 
 beimAbsenden(form, meldung, {
   ladeText: 'Konto wird angelegt …',
@@ -120,17 +122,19 @@ beimAbsenden(form, meldung, {
     markiere(email, !mailOk);
     markiere(passwort, !pwOk);
     markiere(zustimmung, !zustimmung.checked);
+    markiere(datenschutz, !datenschutz.checked);
     if (!mailOk) return 'Bitte gib eine gültige E-Mail-Adresse ein.';
     if (laenge < PASSWORT_MIN) return `Dein Passwort braucht mindestens ${PASSWORT_MIN} Zeichen.`;
     if (laenge > PASSWORT_MAX) return `Dein Passwort darf höchstens ${PASSWORT_MAX} Zeichen haben.`;
     if (passwortZuBekannt(passwort.value)) { markiere(passwort, true); return TEXT_ZU_BEKANNT; }
     if (!gleichOk) return 'Die Passwörter stimmen nicht überein.';
     if (!zustimmung.checked) return 'Bitte akzeptiere die AGB.';
+    if (!datenschutz.checked) return 'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.';
     return '';
   },
   async senden() {
     const mail = email.value.trim();
-    const body = { email: mail, passwort: passwort.value, zustimmung: true, locale: aktuelleSprache() };
+    const body = { email: mail, passwort: passwort.value, zustimmung: true, datenschutz: true, locale: aktuelleSprache() };
     if (gastFirma) body.firma = gastFirma;
     if (weiter) body.weiter = weiter;
     try {

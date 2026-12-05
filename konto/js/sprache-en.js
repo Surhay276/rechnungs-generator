@@ -827,8 +827,20 @@ export const WOERTER = {
   "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben. Wieder dabei bist du nur mit einer neuen Einladung.": "You will no longer have access. The company's data stays. You can only rejoin with a new invitation.",
   "Als Inhaber kannst du die Firma nicht verlassen, nur löschen.": "As the owner you can't leave the company, only delete it.",
   "Diese Firma gibt es nicht oder du gehörst nicht dazu.": "This company doesn't exist or you're not part of it.",
-  "Du bist schon angemeldet als": "You're already signed in as",
-  "Weiter ohne neue Anmeldung": "Continue without signing in again",
+  "Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt. Lade dein Archiv vorher herunter.": "Finalized invoices stay locked in the archive for as long as the law requires. Download your archive first.",
+  "Alle deine Firmen werden mitgelöscht. Abgeschlossene Rechnungen bleiben gesperrt im Archiv, solange das Gesetz es verlangt.": "All your companies are deleted too. Finalized invoices stay locked in the archive for as long as the law requires.",
+  "Alle deine Firmen werden mitgelöscht. Bestätige mit deinem Passwort, danach schicken wir dir einen Code per E-Mail.": "All your companies are deleted too. Confirm with your password, then we'll email you a code.",
+  "Alle deine Firmen werden mitgelöscht. Lässt sich nicht rückgängig machen.": "All your companies are deleted too. This can't be undone.",
+  "Bitte gib den sechsstelligen Code aus der E-Mail ein.": "Please enter the six-digit code from the email.",
+  "Code aus der E-Mail": "Code from the email",
+  "Der Code gilt 15 Minuten.": "The code is valid for 15 minutes.",
+  "Der Code stimmt nicht oder ist abgelaufen.": "The code is wrong or has expired.",
+  "Konto löschen?": "Delete account?",
+  "Code senden": "Send code",
+  "Neuen Code senden": "Send new code",
+  'Ich habe die': 'I have read the',
+  'gelesen.': 'and understood it.',
+  'Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.': 'Please confirm that you have read the Privacy Policy.',
   'Schau auch im Spam-Ordner nach.': 'Also check your spam folder.',
   'Schau in dein Postfach': 'Check your inbox',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Finalise the invoice in the editor, then you can send it.',
@@ -1106,6 +1118,7 @@ export const WOERTER = {
 };
 
 export const MUSTER = [
+  ["Wir haben dir einen Code an {} geschickt.", "We sent a code to {1}."],
   ["Verlassen: {}", "Leave: {1}"],
   ["„{}“ verlassen?", "Leave “{1}”?"],
   // Postfach-Ansicht nach der Registrierung: Knopf zum Mail-Anbieter (Namen aus mail-anbieter.js)
