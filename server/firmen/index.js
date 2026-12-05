@@ -74,8 +74,10 @@ export async function firmenPlugin(app, { pool } = {}) {
     const name = firmenName(body.name);
     if (!name) throw ungueltig(`Bitte gib einen Firmennamen mit höchstens ${NAME_MAX} Zeichen ein.`);
     const userId = request.konto.user.id;
-    // Tarif wie die aktive Firma (bis zum Abo in Phase H)
-    const plan = request.konto.company?.plan ?? 'free';
+    // Tarif wie die aktive Firma (bis zum Abo in Phase H), aber nur, wenn die Person dort Inhaber ist.
+    // Mitarbeiter und Steuerberater bringen den Tarif einer fremden Firma nicht in ihre eigene mit.
+    const aktive = request.konto.company;
+    const plan = aktive?.role === 'owner' ? (aktive.plan ?? 'free') : 'free';
 
     const firma = await inTransaktion(pool, async (conn) => {
       // Nutzerzeile sperren: gleichzeitige Anlagen derselben Person laufen nacheinander (Grenze hält)

@@ -3,10 +3,14 @@
 //
 // Rechtliche Grundlage (Stand der Tabelle unten):
 //   § 247 BGB  Basiszinssatz, ändert sich zum 1. Januar und 1. Juli, veröffentlicht von der Deutschen Bundesbank.
-//   § 286 BGB  Verzug. Geschäftskunden: ab dem Tag nach der kalendermäßig bestimmten Fälligkeit
-//              (§ 286 Abs. 2 Nr. 1 und 2). Verbraucher: Wir rechnen vorsichtig erst ab dem Tag nach der
-//              ersten Mahnung (§ 286 Abs. 1). Die 30-Tage-Regel des § 286 Abs. 3 verlangt bei Verbrauchern einen
-//              Hinweis auf der Rechnung, den wir nicht sicher erkennen können; darum nutzen wir sie nicht.
+//   § 286 BGB  Verzug. Ein Zahlungsziel, das nur auf der Rechnung steht, ist einseitig und keine vereinbarte
+//              Zeit nach dem Kalender (§ 286 Abs. 2 Nr. 1 und 2 verlangen eine Vereinbarung). Verzug tritt deshalb
+//              erst durch die Mahnung ein (§ 286 Abs. 1) oder spätestens 30 Tage nach Fälligkeit und Zugang der
+//              Rechnung (§ 286 Abs. 3). Geschäftskunden: erster Zinstag ist der Tag nach der ersten Mahnung oder
+//              der 31. Tag nach der Fälligkeit, was früher ist (nie vor dem Tag nach der Fälligkeit).
+//              Verbraucher: Wir rechnen vorsichtig erst ab dem Tag nach der ersten Mahnung (§ 286 Abs. 1).
+//              Die 30-Tage-Regel verlangt bei Verbrauchern einen Hinweis auf der Rechnung, den wir nicht sicher
+//              erkennen können; darum nutzen wir sie dort nicht.
 //   § 288 BGB  Verzugszinsen: Verbraucher Basiszinssatz + 5 Prozentpunkte (Abs. 1), Rechtsgeschäfte ohne
 //              Verbraucher + 9 Prozentpunkte (Abs. 2). Pauschale 40 Euro nur ohne Verbraucher (Abs. 5).
 //   § 289 BGB  Keine Zinseszinsen: Zinsen laufen nur auf den offenen Rechnungsbetrag.
@@ -189,13 +193,22 @@ export function kundenart(data, einstellung = 'auto') {
   return { geschaeftskunde: false, grund: 'keine_merkmale' };
 }
 
+/** Tage nach Fälligkeit und Zugang, nach denen ein Geschäftskunde ohne Mahnung in Verzug ist (§ 286 Abs. 3 BGB). */
+export const VERZUG_OHNE_MAHNUNG_TAGE = 30;
+
 /**
- * Erster Zinstag (Verzugsbeginn).
- * Geschäftskunden: Tag nach der Fälligkeit. Verbraucher: Tag nach der ersten Mahnung (sonst null).
+ * Erster Zinstag (Verzugsbeginn), siehe § 286 oben.
+ * Geschäftskunden: Tag nach der ersten Mahnung oder Tag nach Ablauf von 30 Tagen ab Fälligkeit, was früher ist,
+ * frühestens der Tag nach der Fälligkeit. Verbraucher: Tag nach der ersten Mahnung (sonst null).
  */
 export function verzugsbeginn({ geschaeftskunde, dueDate, ersteMahnungTag = null }) {
-  if (geschaeftskunde) return isValidIsoDate(dueDate) ? addDays(dueDate, 1) : null;
-  return isValidIsoDate(ersteMahnungTag) ? addDays(ersteMahnungTag, 1) : null;
+  const nachMahnung = isValidIsoDate(ersteMahnungTag) ? addDays(ersteMahnungTag, 1) : null;
+  if (!geschaeftskunde) return nachMahnung;
+  if (!isValidIsoDate(dueDate)) return null;
+  const nachFrist = addDays(dueDate, VERZUG_OHNE_MAHNUNG_TAGE + 1);
+  const fruehestens = addDays(dueDate, 1);
+  const beginn = nachMahnung && nachMahnung < nachFrist ? nachMahnung : nachFrist;
+  return beginn < fruehestens ? fruehestens : beginn;
 }
 
 /** Zinssatz in Basispunkten als Text: 1052 → „10,52“ (de, tr) bzw. „10.52“ (en). */

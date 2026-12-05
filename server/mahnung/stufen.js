@@ -168,7 +168,7 @@ export function mahnungFaellig(o) {
  * @param {string} o.dueDate
  * @param {string} o.stichtag  Datum der Mahnung (letzter Zinstag)
  * @param {boolean} o.geschaeftskunde
- * @param {string|null} o.ersteMahnungTag  Tag der ersten Mahnung (Verbraucher: Verzugsbeginn danach)
+ * @param {string|null} o.ersteMahnungTag  Tag der ersten Mahnung (Verzug spätestens am Tag danach, § 286 Abs. 1 BGB)
  * @param {object} o.einstellungen  mahnungenLesen()
  * @returns {{ stufe, betrag, bezahlt, offen, zinsen, satzBp, zinsenVon, zinsenBis, perioden, satzFehlt,
  *   pauschale, gebuehr, summe, zahlbarBis, geschaeftskunde }}
@@ -179,15 +179,27 @@ export function mahnBetraege({ stufe, betragCent, zahlungen = [], dueDate, stich
   const bis = stichtag;
   const bezahlt = zahlungen.filter((z) => z.datum <= bis).reduce((s, z) => s + z.betragCent, 0);
   const offen = Math.max(0, betragCent - bezahlt);
-  const von = einstellungen.zinsen ? verzugsbeginn({ geschaeftskunde, dueDate, ersteMahnungTag }) : null;
+  // Verzugsbeginn mit der ersten Mahnung (bei Stufe 1 ist das diese, also noch keine)
+  const beginn = verzugsbeginn({ geschaeftskunde, dueDate, ersteMahnungTag: stufe > 1 ? ersteMahnungTag : null });
+  const von = einstellungen.zinsen ? beginn : null;
+  // Am Tag dieser Mahnung schon in Verzug? Sonst begründet erst diese Mahnung den Verzug.
+  const imVerzug = isValidIsoDate(beginn) && beginn <= bis;
   const z = offen > 0
     ? verzugszinsen({
       betragCent, zahlungen, von, bis,
       aufschlagBp: geschaeftskunde ? AUFSCHLAG_GESCHAEFT_BP : AUFSCHLAG_VERBRAUCHER_BP,
     })
     : verzugszinsen({ betragCent: 0, von: null, bis, aufschlagBp: 0 });
-  const pauschale = geschaeftskunde && einstellungen.pauschale && offen > 0 ? PAUSCHALE_CENT : 0;
-  const gebuehrenSumme = einstellungen.stufen.slice(0, Math.min(stufe, MAX_STUFE)).reduce((s, g) => s + g.gebuehrCents, 0);
+  // Pauschale (§ 288 Abs. 5 BGB) erst, wenn der Schuldner in Verzug ist
+  const pauschale = geschaeftskunde && einstellungen.pauschale && offen > 0 && imVerzug ? PAUSCHALE_CENT : 0;
+  // Die Kosten der Mahnung, die den Verzug erst begründet, sind kein Verzugsschaden (§ 280 Abs. 2, § 286 BGB).
+  // Die Gebühr der Stufe 1 zählt nur, wenn der Verzug schon vor der ersten Mahnung begonnen hat
+  // (Geschäftskunde, 30 Tage nach Fälligkeit). Bei Verbrauchern also erst ab Stufe 2.
+  const ersteTag = stufe > 1 ? ersteMahnungTag : bis;
+  const ohneMahnung = verzugsbeginn({ geschaeftskunde, dueDate, ersteMahnungTag: null });
+  const ersteImVerzug = isValidIsoDate(ohneMahnung) && isValidIsoDate(ersteTag) && ohneMahnung <= ersteTag;
+  const gebuehrenSumme = einstellungen.stufen.slice(0, Math.min(stufe, MAX_STUFE))
+    .reduce((s, g, i) => (i === 0 && !ersteImVerzug ? s : s + g.gebuehrCents), 0);
   const gebuehr = Math.max(0, gebuehrenSumme - pauschale);
   return {
     stufe,
