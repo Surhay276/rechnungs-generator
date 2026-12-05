@@ -43,7 +43,7 @@ test('rechnungen.html: Grundgerüst, Modul-Skripte (Firmenwahl, Seite, Navigatio
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Rechnungen · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
-  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/firmenwahl.js', '/konto/js/rechnungen.js', '/konto/js/navigation.js', '/konto/js/dialog-fokus.js']);
+  assert.deepEqual(skripte.map((m) => m[1].match(/\ssrc="([^"]+)"/)?.[1]), ['/konto/js/ikonen.js', '/konto/js/firmenwahl.js', '/konto/js/rechnungen.js', '/konto/js/navigation.js', '/konto/js/dialog-fokus.js']);
   for (const m of skripte) {
     assert.match(m[1], /type="module"/);
     assert.equal(m[2].trim(), '');
@@ -102,8 +102,9 @@ test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Li
   assert.match(HTML, /<div class="k-leer" id="liste-leer" hidden>[\s\S]*?class="k-leer-titel">Noch keine Rechnung<[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/\?neu=rechnung" data-schreibt>Neue Rechnung schreiben<\/a>/);
   // Kein Treffer bei Filter oder Suche: ein Knopf setzt alles zurück
   assert.match(HTML, /<div class="k-leer" id="liste-keine" hidden>[\s\S]*?id="filter-zuruecksetzen">Alle zeigen<\/button>/);
-  // Info-Knopf: gleiches Symbol wie in der App (Kreis mit i)
-  assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/><path d="M12 16v-4M12 8h\.01"\/><\/svg>/);
+  // Info-Knopf: Lucide-Symbol „info“ aus ikonen.js (Kreis mit i)
+  assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><span class="k-ikon-platz" data-ikon="info"><\/span>/);
+  assert.match(jsText('rechnungen-tipp.js'), /return ikon\('info'\)/);
 });
 
 test('Skripte: Anmeldung, API über api.js, Berliner Zeit', () => {
@@ -361,7 +362,7 @@ test('Rolle accountant: schreibende Knöpfe tragen data-schreibt (statisch und d
   const haupt = jsText('rechnungen.js');
   // Menüpunkte und Schnellknöpfe
   assert.match(haupt, /'data-schreibt': a\.schreibt/);
-  assert.equal((haupt.match(/r-schnell', 'aria-label': .*'data-schreibt': true \}/g) ?? []).length, 2);
+  assert.equal((haupt.match(/r-schnell', 'aria-label': .*'data-schreibt': true \}/g) ?? []).length, 1, 'nur Senden als Symbol-Knopf');
   // „Als bezahlt markieren“ ist im Menü entfallen: „Zahlung erfassen“ ist mit dem offenen Rest vorbelegt
   for (const t of ['Zahlung erfassen', 'Erinnerung senden', 'Mahnung senden']) {
     assert.match(haupt, new RegExp(`text: '${t}', los: [^}]*schreibt: true`), t);
@@ -499,10 +500,44 @@ test('Liste: eine Hauptaktion je Zeile und höchstens ein kurzer Hinweis', () =>
   assert.equal(L.zeilenHinweis(bezahlt), '');
   assert.equal(L.hauptAktion({ ...basis, status: 'storniert' }), null);
   assert.equal(L.hauptAktion({ ...basis, status: 'bezahlt', offenCent: 0 }), null, 'bezahlt, aber nie versendet: kein Senden als Hauptknopf');
-  // Die Hauptaktion steht nicht noch einmal im Menü
+  // „Senden“ steht als Symbol-Knopf in der Zeile und nicht noch einmal im Menü; alles andere im Überlaufmenü
   const haupt = jsText('rechnungen.js');
   assert.match(haupt, /if \(haupt !== 'senden'\) liste\.push/);
-  assert.match(haupt, /if \(haupt !== 'zahlung'\) liste\.push/);
+  assert.match(haupt, /ikon: 'more-vertical'/);
+  assert.match(haupt, /hauptAktion\(r\) === 'senden'[\s\S]*?ikon: 'send'/);
+  // Die ganze Zeile öffnet das Detail (Verlauf), Knöpfe und Menü darin nicht
+  assert.match(haupt, /tr\.addEventListener\('click'/);
+  assert.match(haupt, /closest\('button, a, \.r-menue'\)/);
+});
+
+test('Liste: kurzes Status-Badge, Fälligkeit in der Unterzeile, Link zum Editor', () => {
+  const r = (x) => L.mapRechnung({ clientId: 'a/b', number: 'RE-1', totalGrossCents: 1000, dueDate: '2026-12-14', ...x });
+  assert.equal(L.badgeText(r({ zahlstatus: 'ueberfaellig', tageUeberfaellig: 26 })), 'Überfällig');
+  assert.equal(L.badgeText(r({ zahlstatus: 'offen' })), 'Offen');
+  assert.equal(L.badgeText(r({ zahlstatus: 'teilweise' })), 'Teilweise');
+  assert.equal(L.badgeText(r({ zahlstatus: 'bezahlt' })), 'Bezahlt');
+  assert.equal(L.badgeText(r({ zahlstatus: 'storniert' })), 'Storniert');
+  assert.equal(L.faelligText(r({ zahlstatus: 'offen' })), 'fällig 14.12.2026');
+  assert.equal(L.faelligText(r({ zahlstatus: 'ueberfaellig', tageUeberfaellig: 26 })), 'seit 26 Tagen fällig');
+  assert.equal(L.faelligText(r({ zahlstatus: 'ueberfaellig', tageUeberfaellig: 1 })), 'seit 1 Tag fällig');
+  assert.equal(L.faelligText(r({ zahlstatus: 'offen', dueDate: null })), '');
+  assert.equal(L.PFADE.editor('a/b'), '/?rechnung=a%2Fb');
+});
+
+test('Symbole nur aus ikonen.js: keine selbstgemalten SVG-Pfade (außer dem Logo)', () => {
+  const ohneLogo = HTML.replace(/<svg class="k-logo"[\s\S]*?<\/svg>/, '');
+  assert.doesNotMatch(ohneLogo, /<svg\b/);
+  for (const name of ['rechnungen.js', 'rechnungen-dialoge.js', 'rechnungen-mahnung.js', 'rechnungen-tipp.js']) {
+    assert.doesNotMatch(jsText(name), /createElementNS|<path\b/, name);
+  }
+  const ikonen = jsText('ikonen.js');
+  for (const name of new Set([...HTML.matchAll(/data-ikon="([a-z-]+)"/g)].map((m) => m[1]))) {
+    assert.match(ikonen, new RegExp(`\\b'?${name}'?: \\[`), `Symbol ${name} fehlt in ikonen.js`);
+  }
+  // Chip-Leiste statt 2 × 2 Raster, Suche mit Lupe, Erinnerungen-Zeile mit Glocke
+  assert.match(HTML, /<div class="r-suche">[\s\S]*?data-ikon="search"/);
+  assert.match(HTML, /id="erinnerungen-karte"[\s\S]*?data-ikon="bell"/);
+  assert.match(lies(join(KONTO, 'css', 'rechnungen.css')), /\.r-werkzeuge \.r-filter \{[^}]*flex-wrap: nowrap[^}]*overflow-x: auto/);
 });
 
 test('Senden: Anhang und Kopie eingeklappt unter „Weitere Optionen“, Standard PDF', () => {

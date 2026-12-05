@@ -8,9 +8,9 @@ import {
 } from './team-logik.js';
 
 import { einblendenFolge } from './bewegung.js';
+import { ikon } from './ikonen.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, nurLesenHinweisAutomatisch } from './zustaende.js';
 const $ = (id) => document.getElementById(id);
-const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -24,19 +24,6 @@ function el(tag, eigenschaften = {}, kinder = []) {
   return e;
 }
 
-function ikon(pfade) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'k-ikon');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
-}
-const IKON_MEHR = ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'];
 
 // ---------- Zustand ----------
 const zustand = { ich: null, rolle: 'member', team: null, ziel: null, frage: null };
@@ -111,16 +98,18 @@ function menueTasten(e) {
   else if (e.key === 'Tab') schliesseMenue();
 }
 
-/** Menü „…“ mit Einträgen { text, los, gefahr? }; ohne Einträge kein Menü. */
+/** Menü „…“ mit Einträgen { text, ikon?, los, gefahr? }; ohne Einträge kein Menü. */
 function menueMit(liste, menueId, beschriftung) {
   if (!liste.length) return null;
   const mehr = el('button', {
     type: 'button', klasse: 'r-mehr', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': menueId,
     'aria-label': beschriftung,
-  }, [ikon(IKON_MEHR)]);
+  }, [ikon('more-horizontal')]);
   const menue = el('div', { klasse: 'r-menue', id: menueId, role: 'menu', 'aria-label': beschriftung, hidden: true });
   for (const a of liste) {
-    const punkt = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: `r-menue-punkt${a.gefahr ? ' t-gefahr' : ''}`, text: a.text });
+    const punkt = el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: `r-menue-punkt${a.gefahr ? ' t-gefahr' : ''}` }, [
+      a.ikon ? ikon(a.ikon) : null, el('span', { text: a.text }),
+    ]);
     punkt.addEventListener('click', () => { schliesseMenue(); a.los(); });
     menue.append(punkt);
   }
@@ -135,15 +124,17 @@ function menueMit(liste, menueId, beschriftung) {
 function menueFuer(m, index) {
   const ak = mitgliedAktionen(m, zustand.rolle);
   const liste = [];
-  if (ak.rolleAendern) liste.push({ text: 'Rolle ändern', los: () => oeffneRolle(m) });
-  if (ak.entfernen) liste.push({ text: 'Entfernen', los: () => frageEntfernen(m), gefahr: true });
+  if (ak.rolleAendern) liste.push({ text: 'Rolle ändern', ikon: 'pencil', los: () => oeffneRolle(m) });
+  if (ak.entfernen) liste.push({ text: 'Entfernen', ikon: 'trash', los: () => frageEntfernen(m), gefahr: true });
   return menueMit(liste, `menue-${index}`, `Aktionen für ${m.email}`);
 }
 
 // ---------- Anzeige ----------
+/** Initialen aus dem Namensteil der Adresse: anna.weber@… wird „AW“, kanzlei@… wird „K“. */
 function initiale(email) {
-  const z = [...String(email).trim()][0] ?? '?';
-  return z.toLocaleUpperCase('de-DE');
+  const teile = String(email).trim().split('@')[0].split(/[._+-]+/).filter(Boolean);
+  const buchstaben = teile.slice(0, 2).map((t) => [...t][0]).join('') || '?';
+  return buchstaben.toLocaleUpperCase('de-DE');
 }
 
 // Rollen-Chip: ruhig, nur der Inhaber in Teal, Steuerberater mit Rahmen (Baustein .k-chip aus konto.css)
@@ -176,8 +167,8 @@ function mitgliedZeile(m, index) {
 function einladungZeile(e, index) {
   const ab = datumText(e.laeuftAb);
   const menue = menueMit([
-    { text: 'Erneut senden', los: () => sendeErneut(e) },
-    { text: 'Zurückziehen', los: () => frageZurueckziehen(e), gefahr: true },
+    { text: 'Erneut senden', ikon: 'send', los: () => sendeErneut(e) },
+    { text: 'Zurückziehen', ikon: 'x', los: () => frageZurueckziehen(e), gefahr: true },
   ], `einladung-menue-${index}`, `Einladung an ${e.email}`);
   return el('li', { klasse: 't-eintrag t-eintrag--einladung' }, [
     el('span', { klasse: 't-avatar t-avatar--offen', 'aria-hidden': 'true', text: initiale(e.email) }),

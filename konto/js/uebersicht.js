@@ -1,5 +1,5 @@
-// Konto-Übersicht (Dashboard): Gruß, drei Kennzahlen, nächste Schritte, Cloud-Backup,
-// letzte Rechnungen. Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
+// Konto-Übersicht (Dashboard), ruhig wie Qonto: Gruß mit Hauptaktion, drei kleine Kennzahlen,
+// „Als Nächstes“ als kompakte Liste, letzte Rechnungen, Cloud-Backup als eine Zeile. Daten mitbringen (Umzug) steht unter Einstellungen (umzug.js). Zahlen aus GET /api/dashboard (server/dashboard/README.md).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { ich, zeigeBackupMini } from './navigation.js';
@@ -11,6 +11,7 @@ import { einblendenFolge, zaehleHoch } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } from './zustaende.js';
 import { zeigeEinrichtung } from './einrichtung-karte.js';
 import { gastFirmaOffen, uebernimmGastFirma } from './gast-uebernahme.js';
+import { ikon } from './ikonen.js';
 
 const $ = (id) => document.getElementById(id);
 const PREISE_URL = 'https://saldwell.de/preise/';
@@ -26,29 +27,14 @@ function el(tag, eigenschaften = {}, kinder = []) {
   return e;
 }
 
-/** SVG-Symbol (Strichzeichnung) aus Pfaden, wie die übrigen Konto-Ikonen. */
-function ikon(pfade, klasse = 'k-ikon') {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', klasse);
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
-}
-
-const IKONEN = {
-  email: ['M4 4h16v16H4z', 'm4 7 8 6 8-6'],
-  ueberfaellig: ['M12 8v4l3 2', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
-  ungesendet: ['m22 2-7 20-4-9-9-4Z', 'M22 2 11 13'],
-  entwuerfe: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'],
-  angebote: ['M14 3H6v18h12V7Z', 'M14 3v4h4', 'M9 13h6M9 17h4'],
-  backup: ['M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13 3.5 3.5 0 0 0 6 19Z'],
-  fertig: ['M20 6 9 17l-5-5'],
+// Lucide-Symbole je Hinweis (konto/js/ikonen.js)
+const SCHRITT_IKONEN = {
+  email: 'mail',
+  ueberfaellig: 'clock',
+  ungesendet: 'send',
+  entwuerfe: 'pencil',
+  angebote: 'file-text',
+  backup: 'cloud',
 };
 
 const zahl = (n) => new Intl.NumberFormat('de-DE').format(n);
@@ -66,7 +52,6 @@ function zeigeFehler(text, nochmal = () => location.reload()) {
 const DATEN_BEREICHE = ['kacheln', 'schritte-karte', 'nutzung-karte', 'rechnungen-karte'];
 function zeigeDatenBereiche(an) {
   for (const id of DATEN_BEREICHE) $(id).classList.toggle('d-weg', !an);
-  document.querySelector('.d-spalten')?.classList.toggle('d-weg', !an);
 }
 
 // ---------- Bestätigung ----------
@@ -130,16 +115,19 @@ function zeigeSchritte(d, optionen) {
   if (!schritte.length) {
     const ueber = (Number(d?.kennzahlen?.ueberfaellig?.anzahl) || 0) > 0;
     liste.replaceChildren(el('li', { klasse: ueber ? 'd-schritt' : 'd-schritt d-schritt--fertig' }, [
-      el('span', { klasse: ueber ? 'd-schritt-ikon d-schritt-ikon--ueberfaellig' : 'd-schritt-ikon' }, [ikon(ueber ? IKONEN.ueberfaellig : IKONEN.fertig)]),
+      el('span', { klasse: ueber ? 'd-schritt-ikon d-schritt-ikon--ueberfaellig' : 'd-schritt-ikon' }, [ikon(ueber ? 'alert' : 'check')]),
       el('span', { klasse: 'd-schritt-text', text: ohneSchritteText(d, optionen) }),
     ]));
     return;
   }
+  // Eine Zeile je Hinweis: Symbol, Satz, Pfeil. Die ganze Zeile ist der Link; das Verb (z. B. „Senden“)
+  // steht nur für Screenreader dabei, sichtbar bleibt es ruhig.
   liste.replaceChildren(...schritte.map((s) => {
     const link = el('a', { klasse: 'd-schritt', href: s.href }, [
-      el('span', { klasse: `d-schritt-ikon d-schritt-ikon--${s.key}` }, [ikon(IKONEN[s.key] ?? IKONEN.fertig)]),
+      el('span', { klasse: `d-schritt-ikon d-schritt-ikon--${s.key}` }, [ikon(SCHRITT_IKONEN[s.key] ?? 'info')]),
       el('span', { klasse: 'd-schritt-text', text: s.text }),
-      el('span', { klasse: 'd-schritt-link', text: s.link }),
+      el('span', { klasse: 'k-nur-sr', text: `: ${s.link}` }),
+      ikon('chevron-right', 'k-ikon d-pfeil'),
     ]);
     if (/^https:/.test(s.href)) { link.target = '_blank'; link.rel = 'noopener'; }
     if (s.schreibt) link.setAttribute('data-schreibt', '');
@@ -151,14 +139,17 @@ function zeigeSchritte(d, optionen) {
 // ---------- Backup ----------
 function zeigeBackup(d, nurLesen) {
   const t = backupTexte(d.backup, d.naechsterReset);
-  $('nutzung-text').textContent = t.titel;
+  $('nutzung-text').textContent = t.kurz;
   const balken = $('nutzung-balken');
   balken.setAttribute('aria-valuemax', String(t.grenze));
   balken.setAttribute('aria-valuenow', String(t.genutzt));
   balken.classList.toggle('ist-voll', t.voll);
   // Breite erst im nächsten Bild setzen, damit der Balken sichtbar wächst
   requestAnimationFrame(() => { $('nutzung-fuellung').style.width = `${t.prozent}%`; });
-  $('nutzung-hinweis').textContent = t.hinweis;
+  // Hinweis nur, wenn der Monat voll ist; sonst steht alles Nötige in der Zeile
+  $('nutzung-hinweis').textContent = t.voll ? t.hinweis : '';
+  $('nutzung-hinweis').hidden = !t.voll;
+  $('nutzung-balken').title = t.hinweis;
 
   // Upgrade nur ab 80 % und nie für Steuerberater; nachrangig zu "Neue Rechnung"
   const box = $('upgrade');

@@ -16,7 +16,7 @@ const WEB = join(REPO_ROOT, 'web');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
 const html = (name) => lies(join(KONTO, name));
 const js = (name) => lies(join(KONTO, 'js', name));
-const SEITEN = { 'team.html': ['team.js', 'firmenwahl.js', 'navigation.js', 'dialog-fokus.js'], 'einladung.html': ['einladung.js'] };
+const SEITEN = { 'team.html': ['team.js', 'firmenwahl.js', 'navigation.js', 'dialog-fokus.js'], 'einladung.html': ['ikonen.js', 'einladung.js'] };
 const SKRIPTE = ['team.js', 'team-logik.js', 'einladung.js', 'firmenwahl.js'];
 
 const cspMeta = (h) => h.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/i)?.[1] ?? null;
@@ -138,6 +138,13 @@ test('Firmenwahl: im Kopf aller angemeldeten Konto-Seiten, nicht auf Einladung u
   assert.match(f, /location\.reload\(\)/);
   assert.ok(existsSync(join(KONTO, 'css', 'firmenwahl.css')));
   assert.match(f, /'\/konto\/css\/firmenwahl\.css'/);
+  // „Firma anlegen“ ist eine Vollbild-Seite mit Rücksprung, kein Pop-up mehr; Symbole aus ikonen.js
+  assert.match(f, /'\/konto\/firma-neu\.html'/);
+  assert.match(f, /\?zurueck=\$\{encodeURIComponent\(location\.pathname \+ location\.search\)\}/);
+  assert.doesNotMatch(f, /showModal|'dialog'|PFADE\.firmen\b/);
+  assert.match(f, /import \{ ikon \} from '\.\/ikonen\.js'/);
+  for (const name of ['building', 'chevron-down', 'check', 'plus']) assert.ok(f.includes(`ikon('${name}'`), name);
+  assert.doesNotMatch(f, /createElementNS|viewBox/, 'keine selbstgemalten Symbole');
 });
 
 test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe sind markiert', () => {
@@ -152,9 +159,10 @@ test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe si
   for (const [name, weg] of [['angebote.html', 'angebot'], ['serien.html', 'serie']]) {
     assert.match(html(name), new RegExp(`id="leer-neu" href="/\\?neu=${weg}" data-schreibt>`), name);
   }
-  assert.ok((js('angebote.js').match(/schreibt/g) ?? []).length >= 8);
-  // Serien: ein Hauptknopf je Eintrag plus Menü, die Menüpunkte schreiben alle
-  assert.ok((js('serien.js').match(/data-schreibt/g) ?? []).length >= 3);
+  // Angebote: alle schreibenden Menüpunkte (Bearbeiten, Senden, Umwandeln, Status, Löschen) markiert
+  assert.ok((js('angebote.js').match(/schreibt/g) ?? []).length >= 6);
+  // Serien: alle Aktionen im Menü „…“, das Menü und seine Punkte schreiben alle
+  assert.ok((js('serien.js').match(/data-schreibt/g) ?? []).length >= 1);
   assert.ok((js('serien.js').match(/schreibt: true/g) ?? []).length >= 4);
   assert.match(js('archiv.js'), /a-luecke-form', novalidate: '', 'data-schreibt'/);
   assert.match(js('uebersicht.js'), /'data-schreibt'/);

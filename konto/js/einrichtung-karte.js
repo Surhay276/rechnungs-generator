@@ -5,6 +5,7 @@
 // Stand kommt von GET /api/konto/einrichtung; "Ausblenden" schickt PUT { ausgeblendet: true }.
 // Fertig oder ausgeblendet: container.hidden = true. Ausgabe nur über textContent.
 import { api } from './api.js';
+import { ikon } from './ikonen.js';
 
 const TEXTE = Object.freeze({
   titel: 'Einrichtung',
@@ -27,7 +28,6 @@ const ZIELE = Object.freeze({
 });
 
 const CSS = '/konto/css/willkommen.css';
-const SVG_NS = 'http://www.w3.org/2000/svg';
 // Merker im Browser: Karte war zuletzt aus, dann kein Platzhalter (sonst springt die Seite kurz).
 // localStorage statt sessionStorage, damit auch der erste Aufruf einer neuen Sitzung ruhig bleibt.
 const AUS_KEY = 'saldwell:einrichtung:aus';
@@ -45,19 +45,6 @@ function el(tag, eigenschaften = {}, kinder = []) {
   }
   for (const kind of kinder) if (kind != null) e.append(kind);
   return e;
-}
-
-function ikon(pfade, klasse = 'k-ikon') {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', klasse);
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
-    svg.append(p);
-  }
-  return svg;
 }
 
 function ladeStil() {
@@ -82,7 +69,7 @@ function skelett() {
 }
 
 function punkt({ key, erledigt, optional }) {
-  const kreis = el('span', { klasse: 'ei-kreis', 'aria-hidden': 'true' }, [ikon(['m5 12 5 5 9-10'])]);
+  const kreis = el('span', { klasse: 'ei-kreis', 'aria-hidden': 'true' }, [ikon('check')]);
   const text = el('span', { klasse: 'ei-text', text: TEXTE.schritte[key] ?? key }, [
     optional && !erledigt ? el('span', { klasse: 'ei-optional', text: TEXTE.optional }) : null,
   ]);
@@ -91,7 +78,7 @@ function punkt({ key, erledigt, optional }) {
   if (erledigt || !ziel) {
     inhalt = [kreis, text];
   } else {
-    inhalt = [kreis, el('a', { klasse: 'ei-link', href: ziel }, [text, ikon(['m9 6 6 6-6 6'], 'k-ikon ei-pfeil')])];
+    inhalt = [kreis, el('a', { klasse: 'ei-link', href: ziel }, [text, ikon('chevron-right', 'k-ikon ei-pfeil')])];
   }
   const li = el('li', { klasse: `ei-punkt${erledigt ? ' ist-erledigt' : ''}` }, inhalt);
   if (erledigt) li.append(el('span', { klasse: 'k-nur-sr', text: 'erledigt' }));

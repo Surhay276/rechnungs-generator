@@ -21,6 +21,8 @@ export const PFADE = Object.freeze({
   ampel: (clientId) => `/api/ampel/rechnung/${id(clientId)}`,
   vorlage: (clientId) => `/api/versand/vorlage/${id(clientId)}`,
   versand: (clientId) => `/api/versand/rechnung/${id(clientId)}`,
+  // Kein API-Pfad: die Rechnung im Editor öffnen (dort PDF und XML)
+  editor: (clientId) => `/?rechnung=${id(clientId)}`,
 });
 
 // ---------- kleine Helfer ----------
@@ -407,6 +409,26 @@ export function statusText(r) {
     case 'storniert': return 'Storniert';
     default: return 'Nichts zu zahlen';
   }
+}
+
+/** Kurzer Text für das Status-Badge in der Liste (Tage überfällig stehen nicht im Badge). */
+export function badgeText(r) {
+  switch (r.status) {
+    case 'ueberfaellig': return 'Überfällig';
+    case 'teilweise': return 'Teilweise';
+    case 'bezahlt': return 'Bezahlt';
+    case 'offen': return 'Offen';
+    case 'storniert': return 'Storniert';
+    default: return 'Nichts zu zahlen';
+  }
+}
+
+/** Fälligkeit für die Unterzeile: „fällig 09.11.2026“, überfällig „seit 26 Tagen fällig“, sonst leer. */
+export function faelligText(r) {
+  if (r.status === 'ueberfaellig' && r.tageUeberfaellig > 0) {
+    return `seit ${r.tageUeberfaellig} ${r.tageUeberfaellig === 1 ? 'Tag' : 'Tagen'} fällig`;
+  }
+  return r.faellig ? `fällig ${datumText(r.faellig)}` : '';
 }
 
 /** Zeile zum Versand: „Versendet am 01.12.2026“ oder „Noch nicht versendet“. */

@@ -87,6 +87,11 @@ export function ortZeile(k, landName = (c) => c) {
   return [ort, land].filter(Boolean).join(', ');
 }
 
+/** Unterzeile in der Liste wie in einer Kontaktliste: „50667 Köln · info@firma.de“ (leere Teile fallen weg). */
+export function unterzeile(k, landName = (c) => c) {
+  return [ortZeile(k, landName), text(k.email).trim()].filter(Boolean).join(' · ');
+}
+
 /** Zusammenfassung unter dem Titel. */
 export function anzahlText(gesamt, treffer = gesamt) {
   if (treffer !== gesamt) return treffer === 1 ? `1 von ${gesamt} Kunden` : `${treffer} von ${gesamt} Kunden`;

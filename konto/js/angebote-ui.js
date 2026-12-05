@@ -3,9 +3,9 @@
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { ApiFehler } from './api.js';
 import { planHinweis, fehlerText } from './angebote-felder.js';
+import { ikon } from './ikonen.js';
 
 export const $ = (id) => document.getElementById(id);
-const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -19,43 +19,32 @@ export function el(tag, eigenschaften = {}, kinder = []) {
   return e;
 }
 
-/** Kleines Symbol aus Pfaden (Kreise als 'c:cx,cy,r'). */
-export function ikon(pfade, klasse = 'k-ikon') {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', klasse);
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const d of pfade) {
-    if (d.startsWith('c:')) {
-      const [cx, cy, r] = d.slice(2).split(',');
-      const c = document.createElementNS(SVG_NS, 'circle');
-      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
-      svg.append(c);
-    } else {
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', d);
-      svg.append(p);
-    }
-  }
-  return svg;
-}
+// Symbole: ein Satz für alle Konto-Seiten (Lucide über ikonen.js). IKON übersetzt die Namen dieser Seiten.
+export { ikon };
 export const IKON = Object.freeze({
-  info: ['c:12,12,10', 'M12 16v-4M12 8h.01'], // wie #i-info in der App
-  mehr: ['c:5,12,1', 'c:12,12,1', 'c:19,12,1'],
-  editor: ['M12 20h9', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'],
-  pdf: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3'],
-  senden: ['M22 2 11 13', 'M22 2 15 22l-4-9-9-4Z'],
-  haken: ['m5 12 5 5 9-10'],
-  x: ['M18 6 6 18', 'M6 6l12 12'],
-  muell: ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6'],
-  rechnung: ['M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z', 'M8 8h8M8 12h8M8 16h5'],
-  pfeil: ['M5 12h14', 'm12 5 7 7-7 7'],
-  pause: ['M8 5v14', 'M16 5v14'],
-  weiter: ['m7 4 13 8-13 8Z'],
-  wiederholen: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
-  jetzt: ['M13 2 4 14h7l-1 8 9-12h-7Z'],
-  hinweis: ['c:12,12,9', 'M12 8v4.5M12 16h.01'],
+  info: 'info',
+  mehr: 'more-horizontal',
+  editor: 'pencil',
+  pdf: 'download',
+  senden: 'send',
+  haken: 'check',
+  x: 'x',
+  muell: 'trash',
+  rechnung: 'file-text',
+  pfeil: 'arrow-right',
+  pause: 'pause',
+  weiter: 'play',
+  wiederholen: 'repeat',
+  jetzt: 'file-plus',
+  hinweis: 'alert',
+  serie: 'repeat',
 });
+
+/** Unterzeile aus Teilen; der Punkt bleibt am vorderen Teil, damit er nie allein in einer Zeile steht. */
+export function metaTeile(teile) {
+  const t = teile.filter(Boolean);
+  return t.flatMap((x, i) => [el('span', { klasse: 'an-meta-teil', text: i < t.length - 1 ? `${x} ·` : x }), i < t.length - 1 ? ' ' : null]).filter(Boolean);
+}
 
 // ---------- Datum und Geld ----------
 const datumFormat = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });

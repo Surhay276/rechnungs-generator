@@ -86,6 +86,7 @@ test('Backup: Grenzen, voller Monat bleibt ruhig, Pro ohne Upgrade', () => {
   const frei = backupTexte({ plan: 'free', erstellt: 2, grenze: 3, gesichert: 14 }, '2027-01-01');
   // Kurze Karte (Wunsch: weniger Text): Titel, ein Satz, Balken
   assert.equal(frei.titel, '2 von 3 diesen Monat gesichert');
+  assert.equal(frei.kurz, '2 von 3 diesen Monat');
   assert.equal(frei.prozent, 67);
   assert.equal(frei.hinweis, 'Noch 1 frei bis 01.01.2027.');
   assert.deepEqual(frei.upgrade, { name: 'Plus', grenze: 200 });

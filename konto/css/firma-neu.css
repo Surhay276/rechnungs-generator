@@ -1,0 +1,56 @@
+/* Neue Firma als Vollbild-Formular (konto/firma-neu.html). Aufbau wie Qonto und Untitled UI:
+   oben Zurück und Schließen, darunter Titel und ein Feld, der Hauptknopf unten (am Handy fest am Rand).
+   Nutzt die Tokens aus konto.css, Hell und Dunkel kommen von dort. */
+
+.fn-seite { background: var(--surface); }
+
+/* Kopf: ohne Rahmen, Zurück links, Zeichen in der Mitte, Schließen rechts */
+.fn-kopf { border-bottom: 0; background: var(--surface); }
+.fn-marke { margin-inline: auto; }
+.fn-rund {
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+  border-radius: 99px; color: var(--text-2); text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.fn-rund:hover { background: var(--surface-2); color: var(--text); }
+.fn-rund:focus-visible { box-shadow: var(--ring); }
+.fn-rund .k-ikon, .fn-rund .k-ikon-platz { width: 22px; height: 22px; }
+
+.fn-haupt { flex: 1; display: flex; width: 100%; max-width: calc(480px + 2 * var(--rand)); margin: 0 auto; padding: 32px var(--rand) 24px; }
+.fn-form { flex: 1; display: flex; flex-direction: column; gap: 32px; }
+.fn-inhalt { display: flex; flex-direction: column; gap: 20px; }
+
+.fn-symbol {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-lg, 12px);
+  background: var(--primary-soft); color: var(--primary);
+}
+.fn-symbol .k-ikon, .fn-symbol .k-ikon-platz { width: 24px; height: 24px; }
+.fn-titel { margin: 4px 0 -12px; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.fn-unter { margin: 0; color: var(--text-3); font-size: 16px; }
+.fn-inhalt .k-feld { margin-top: 4px; }
+.fn-fehler { margin: 0; font-size: 14px; }
+
+/* Upgrade-Hinweis bei Plan-Grenze (402) */
+.fn-plan {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-2); font-size: 14px;
+}
+.fn-plan[hidden] { display: none; }
+.fn-plan-symbol { width: 20px; height: 20px; color: var(--primary); margin-top: 1px; }
+.fn-plan-text { margin: 0; }
+
+.fn-leiste { display: flex; justify-content: flex-end; }
+.fn-knopf { min-width: 160px; }
+
+/* Handy: Hauptknopf fest unten, volle Breite, über dem sicheren Rand */
+@media (max-width: 640px) {
+  .fn-haupt { padding-top: 16px; }
+  .fn-titel { font-size: 24px; }
+  .fn-leiste {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 12px var(--rand); padding-bottom: max(12px, env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .fn-knopf { width: 100%; min-height: 48px; font-size: 16px; }
+  .fn-fuss { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+}

@@ -44,7 +44,8 @@ test('Leerzustände folgen einem Muster: Icon, Titel, ein Satz, höchstens ein K
     const h = lies(join(KONTO, `${s}.html`));
     const m = h.match(new RegExp(`<div class="k-leer" id="${id}" hidden>([\\s\\S]*?)\\n\\s*</div>`));
     assert.ok(m, `${s}: Leerzustand ${id}`);
-    assert.match(m[1], /<span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon"/, s);
+    // Symbol als SVG oder als Platzhalter für konto/js/ikonen.js (Lucide)
+    assert.match(m[1], /<span class="k-leer-zeichen" aria-hidden="true">(?:<svg class="k-ikon"|<span class="k-ikon-platz" data-ikon="[a-z-]+">)/, s);
     assert.match(m[1], new RegExp(`class="k-leer-titel"[^>]*>${titel}<`), s);
     assert.ok((m[1].match(/class="k-knopf/g) ?? []).length <= 1, `${s}: höchstens ein Knopf`);
   }

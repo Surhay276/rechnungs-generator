@@ -1,17 +1,19 @@
 // Kunden im Konto (konto/kunden.html): Liste mit Suche, anlegen, bearbeiten, löschen und
 // „Rechnung schreiben“ (Editor mit ?kunde=<id>, ausgewertet von cloud-bruecke.js).
+// Symbole aus ikonen.js (Lucide); das Modul ersetzt beim Laden auch die Platzhalter im HTML.
 // Gleiche Felder wie der Kundenbereich im Editor (emptyCustomer in web/js/store.js).
 // Logik ohne DOM: kunden-logik.js. Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api, ApiFehler } from './api.js';
 import { ich } from './navigation.js';
 import {
-  ROUTEN, mapKunden, filtereKunden, initialen, ortZeile, anzahlText, pruefeKunde, kundeZuBody, neueId,
+  ROUTEN, mapKunden, filtereKunden, initialen, unterzeile, anzahlText, pruefeKunde, kundeZuBody, neueId,
   grenzeHinweis, fehlerText,
 } from './kunden-logik.js';
 import { countryOptions, countryName } from '../../shared/tax.js';
 import {
-  $, el, ikon, IKON, istAbgemeldet, zurAnmeldung, frage, meldung, oeffneDialog, mitLadekreis,
+  $, el, istAbgemeldet, zurAnmeldung, frage, meldung, oeffneDialog, mitLadekreis, menue,
 } from './angebote-ui.js';
+import { ikon } from './ikonen.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler } from './zustaende.js';
 
 const SEITE = ROUTEN.seite;
@@ -23,13 +25,26 @@ let ersteAnzeige = true;
 let nurLesen = false;
 
 // ---------- Liste ----------
-// Ruhige Zeile wie eine Kontaktliste: Ein Tipp auf die Zeile öffnet den Kunden (der Knopf am
-// Namen deckt per ::after die ganze Zeile ab), rechts nur „Rechnung schreiben“ (am Handy kurz „Rechnung“, auf 280 px nur das Symbol).
-// Löschen steht im Dialog. Steuerberater sehen die Zeile nur lesend, ohne Knopf.
+// Ruhige Zeile wie die Kontakte in Qonto: Initialen, Name, darunter Ort und E-Mail. Ein Tipp auf die Zeile
+// öffnet den Kunden (der Knopf am Namen deckt per ::after die ganze Zeile ab). Alles Weitere steckt im
+// Überlaufmenü rechts: Rechnung schreiben, Bearbeiten, Löschen. Steuerberater sehen die Zeile nur lesend, ohne Menü.
+function aktionen(k, name) {
+  const eintraege = [
+    { text: 'Rechnung schreiben', symbol: 'file-plus', href: ROUTEN.rechnungSchreiben(k.id), schreibt: true },
+    { text: 'Bearbeiten', symbol: 'pencil', aktion: () => oeffneFormular(k), schreibt: true },
+    { text: 'Löschen', symbol: 'trash', aktion: () => loeschen(k), gefahr: true, schreibt: true },
+  ];
+  const huelle = menue(`Aktionen für ${name}`, eintraege);
+  // Symbole aus dem gemeinsamen Lucide-Satz statt der eigenen Formen aus angebote-ui.js
+  huelle.querySelector('.an-menue-knopf svg')?.replaceWith(ikon('more-horizontal'));
+  huelle.querySelectorAll('.an-menue-punkt').forEach((p, i) => p.prepend(ikon(eintraege[i].symbol)));
+  return huelle;
+}
+
 function zeile(k, i) {
   const d = k.data;
   const name = d.name || 'Ohne Namen';
-  const ort = ortZeile(d, countryName);
+  const unter = unterzeile(d, countryName);
   let nameEl;
   if (nurLesen) {
     nameEl = el('span', { klasse: 'ku-name', text: name, title: name });
@@ -39,21 +54,18 @@ function zeile(k, i) {
     }, [el('span', { text: name })]);
     nameEl.addEventListener('click', () => oeffneFormular(k));
   }
-  const schreiben = el('a', {
-    klasse: 'k-link ku-schreiben', href: ROUTEN.rechnungSchreiben(k.id),
-    'aria-label': `Rechnung schreiben an ${name}`, 'data-schreibt': '',
-  }, [ikon(IKON.rechnung), el('span', { klasse: 'ku-schreiben-wort', text: 'Rechnung' }), el('span', { klasse: 'ku-schreiben-zusatz', text: 'schreiben' })]);
 
   const li = el('li', { klasse: `ku-zeile${nurLesen ? '' : ' ist-klickbar'}${ersteAnzeige ? ' ist-ein' : ''}`, 'data-id': k.id }, [
     el('span', { klasse: 'ku-zeichen', 'aria-hidden': 'true', text: initialen(d.name) }),
     el('div', { klasse: 'ku-info' }, [
-      nameEl,
-      d.isPublic ? el('span', { klasse: 'k-chip k-chip--ohne-punkt ku-chip', text: 'Behörde' }) : null,
+      el('div', { klasse: 'ku-titelzeile' }, [
+        nameEl,
+        d.isPublic ? el('span', { klasse: 'k-chip k-chip--ohne-punkt ku-chip', text: 'Behörde' }) : null,
+      ]),
+      // Leere Angaben lassen wir weg statt „Keine E-Mail“ zu zeigen: ruhiger
+      el('span', { klasse: 'ku-unter', text: unter, title: unter || null }),
     ]),
-    // Leere Angaben lassen wir weg statt „Keine E-Mail“ zu zeigen: ruhiger
-    el('span', { klasse: 'ku-ort', text: ort, title: ort || null }),
-    el('span', { klasse: 'ku-email', text: d.email, title: d.email || null }),
-    el('div', { klasse: 'ku-aktionen' }, [schreiben]),
+    nurLesen ? null : el('div', { klasse: 'ku-aktionen', 'data-schreibt': '' }, [aktionen(k, name)]),
   ]);
   // Sanftes Einblenden nacheinander (40 ms Abstand, höchstens 12 Zeilen)
   if (ersteAnzeige) li.style.setProperty('--ku-i', String(Math.min(i, 12)));
@@ -65,7 +77,7 @@ function zeige() {
   const suche = $('suche').value;
   const treffer = filtereKunden(kunden, suche);
   $('leer').hidden = !leer;
-  // Ohne Kunden steht „Kunde anlegen“ im leeren Zustand, nicht doppelt oben
+  // Ohne Kunden steht „Neuer Kunde“ im leeren Zustand, nicht doppelt oben
   $('neu').hidden = leer;
   $('werkzeuge').hidden = leer;
   $('liste').hidden = leer || treffer.length === 0;
@@ -127,7 +139,7 @@ async function loeschen(k) {
     gefahr: true,
   });
   if (!ok) return;
-  $('bearbeiten').close();
+  if ($('bearbeiten').open) $('bearbeiten').close();
   try {
     await api('DELETE', ROUTEN.kunde(k.id));
     kunden = kunden.filter((x) => x.id !== k.id);
@@ -181,7 +193,7 @@ function oeffneFormular(k = null) {
     feld('country').value = d.country;
   }
   $('kunde-mehr').open = Boolean(d.vatId || d.reference || d.isPublic);
-  $('bearbeiten-titel').textContent = k ? 'Kunde bearbeiten' : 'Kunde anlegen';
+  $('bearbeiten-titel').textContent = k ? 'Kunde bearbeiten' : 'Neuer Kunde';
   $('kunde-speichern').textContent = k ? 'Speichern' : 'Anlegen';
   $('kunde-meldung').textContent = '';
   // Löschen nur bei bestehenden Kunden, leise unten im Dialog

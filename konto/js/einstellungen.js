@@ -6,6 +6,7 @@ import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from 
 import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
 import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
 import { richteUmzugEin } from './umzug.js';
+import './ikonen.js'; // setzt die Symbol-Platzhalter der Seite ein
 
 const $ = (id) => document.getElementById(id);
 const zustand = { plan: null };

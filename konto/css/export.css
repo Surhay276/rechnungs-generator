@@ -1,6 +1,12 @@
 /* Konto-Seite „Export für den Steuerberater“ (konto/export.html): ergänzt konto.css und rechnungen.css.
    Ruhig: keine farbigen Hinweisbalken, Warnungen nur mit kleinem Punkt. */
 
+/* ---------- Seitenkopf und Karten ---------- */
+.x-seite { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.x-seitenkopf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.x-seite > .k-karte + .k-karte { margin-top: 0; }
+.x-karte--ruhig { gap: 12px; }
+
 /* ---------- Zeitraum ---------- */
 .x-zeitraum { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .x-zeitraum legend { padding: 0; margin-bottom: 8px; }
@@ -18,9 +24,8 @@
 .x-zahlen .r-summe dd { font-size: 20px; }
 .x-warnungen { list-style: none; margin: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .x-warnung { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
-/* Ruhiger Hinweis wie .k-hinweis: graues Feld, nur das „i“ trägt Farbe */
-.x-warnung-punkt { display: grid; place-items: center; width: 18px; height: 18px; flex: none; margin-top: 1px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 700; line-height: 1; }
-.x-warnung-punkt::before { content: "i"; }
+/* Ruhiger Hinweis wie .k-hinweis: graues Feld, nur das Info-Symbol trägt Farbe */
+.x-warnung-zeichen { width: 18px; height: 18px; margin-top: 1px; color: var(--primary); }
 
 /* ---------- Laden ---------- */
 .x-laden-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -33,11 +38,12 @@
 
 /* ---------- DATEV-Daten: ruhige Zeile mit Knopf, Formular im Dialog ---------- */
 .x-daten {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
-  padding-top: 16px; border-top: 1px solid var(--border);
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px 16px;
 }
 .x-daten[hidden] { display: none; }
-.x-daten-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.x-daten-zeichen { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
+.x-daten-zeichen .k-ikon { width: 18px; height: 18px; }
+.x-daten-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .x-daten-titel { font-size: 15px; font-weight: 600; color: var(--text); }
 .x-daten-text .k-klein { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .x-daten-text .k-klein:empty { display: none; }
@@ -65,6 +71,14 @@
 
 /* ---------- Letzte Exporte ---------- */
 .x-exporte .r-verlauf-was { font-variant-numeric: tabular-nums; }
+.x-erneut {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-md);
+  color: var(--text-3); transition: background-color .15s, color .15s;
+}
+.x-erneut .k-ikon { width: 18px; height: 18px; }
+.x-erneut:hover { background: var(--surface-2); color: var(--text); }
+.x-erneut:focus-visible { outline: none; box-shadow: var(--ring); }
+@media (pointer: coarse), (max-width: 640px) { .x-erneut { width: 44px; height: 44px; } }
 
 /* ---------- Mittlere und kleine Breite ---------- */
 @media (max-width: 640px) {
@@ -82,8 +96,9 @@
   .x-zahlen .r-summe { padding: 10px 12px; flex-direction: row; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
   .x-zahlen .r-summe dd { font-size: 16px; }
   .x-zwei { grid-template-columns: 1fr; gap: 14px; }
+  .x-daten { flex-wrap: wrap; }
   .x-daten > .k-knopf { width: 100%; }
-  .x-exporte .r-verlauf-eintrag { flex-wrap: wrap; }
+  .x-daten-zeichen { display: none; }
 }
 
 @media print {

@@ -43,11 +43,12 @@ test('archiv.html: Grundgerüst, kein Inline-Skript, keine Inline-Handler', () =
   assert.match(HTML, /<meta name="robots" content="noindex">/);
   assert.match(HTML, /<title>Archiv · Saldwell<\/title>/);
   const skripte = [...HTML.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !m[1].includes('/konto/js/thema.js')) /* Thema: klassisches Skript vor den Stylesheets */;
-  // Seiten-Skript, Firmenwahl im Kopf (Phase G) und gemeinsame Navigation
-  assert.equal(skripte.length, 3);
-  assert.match(skripte[0][1], /\ssrc="\/konto\/js\/archiv\.js"/);
-  assert.match(skripte[1][1], /\ssrc="\/konto\/js\/firmenwahl\.js"/);
-  assert.match(skripte[2][1], /\ssrc="\/konto\/js\/navigation\.js"/);
+  // Symbole, Seiten-Skript, Firmenwahl im Kopf (Phase G) und gemeinsame Navigation
+  assert.equal(skripte.length, 4);
+  assert.match(skripte[0][1], /\ssrc="\/konto\/js\/ikonen\.js"/);
+  assert.match(skripte[1][1], /\ssrc="\/konto\/js\/archiv\.js"/);
+  assert.match(skripte[2][1], /\ssrc="\/konto\/js\/firmenwahl\.js"/);
+  assert.match(skripte[3][1], /\ssrc="\/konto\/js\/navigation\.js"/);
   for (const m of skripte) assert.equal(m[2].trim(), '');
   assert.equal(HTML.match(/<[a-z][^>]*\son[a-z]+\s*=/i), null);
   assert.doesNotMatch(HTML, /javascript:/i);
@@ -244,4 +245,26 @@ test('kaputter Merker, leere Datenbank und Lesefehler sind kein Fehler', async (
   // Ohne IndexedDB (Node) liefert der Standard-Leser einfach nichts
   const { leseOriginale } = await import('../../konto/js/originale-upload.js');
   assert.deepEqual(await leseOriginale(), []);
+});
+
+test('archiv.html: Seitenkopf mit Export rechts, Liste statt Tabelle, Symbole aus ikonen.js', () => {
+  // Kein Kopf-Karte mit Text: Titel direkt als Seitenkopf, Export daneben, keine Export-Karte unten
+  assert.match(HTML, /<div class="a-seitenkopf">[\s\S]*?<h1 class="k-titel" id="titel">Archiv<\/h1>[\s\S]*?<div class="a-export"/);
+  assert.doesNotMatch(HTML, /id="export-titel"/);
+  assert.doesNotMatch(HTML, /<table\b/);
+  assert.match(HTML, /<ul class="a-liste" id="rechnungen-liste"/);
+  // Weitere Exporte im Menü, am Handy auch „Alles als ZIP“
+  assert.match(HTML, /id="export-mehr"[^>]*aria-haspopup="menu"[^>]*aria-controls="export-menue"/);
+  assert.match(HTML, /<div class="a-menue" id="export-menue" role="menu"/);
+  assert.match(HTML, /id="export-zip-handy" role="menuitem"/);
+  // Prüfung nur bei Abweichungen sichtbar
+  assert.match(HTML, /id="pruefung"[^>]*hidden/);
+  const js = lies(join(KONTO, 'js', 'archiv.js'));
+  assert.match(js, /\$\('pruefung'\)\.hidden = ok;/);
+  assert.match(js, /from '\.\/ikonen\.js'/);
+  assert.doesNotMatch(js, /createElementNS/, 'keine eigenen SVG-Pfade mehr');
+  // Zeile: ein Download-Symbolknopf, weitere Formate im Überlaufmenü
+  assert.match(js, /ikon\('download'\)/);
+  assert.match(js, /ikon\('more-vertical'\)/);
+  assert.match(js, /'aria-haspopup': 'menu'/);
 });

@@ -97,10 +97,39 @@ test('navigation.js: Kunden nach Rechnungen, Tabs Übersicht, Rechnungen, Kunden
   assert.match(NAV_JS, /\{ id: 'kunden', text: 'Kunden', href: '\/konto\/kunden\.html', stb: true \}/);
   assert.match(NAV_JS, /const TABS = \['uebersicht', 'rechnungen', 'kunden'\];/);
   assert.match(NAV_JS, /const TABS_STB = \['uebersicht', 'rechnungen', 'archiv'\];/);
-  assert.match(NAV_JS, /\n {2}kunden: \[/, 'eigenes Symbol');
+  assert.match(NAV_JS, /\n {2}kunden: 'users',/, 'eigenes Symbol');
   // Im Blatt: alles, was nicht für beide Rollen ein Tab ist; Angebote ist damit der erste Eintrag
   const blatt = ids.filter((id) => !['uebersicht', 'rechnungen'].includes(id));
   assert.equal(blatt.filter((id) => id !== 'kunden')[0], 'angebote');
   assert.match(NAV_JS, /if \(TABS\.includes\(b\.id\)\) a\.setAttribute\('data-nur-stb', ''\)/);
   assert.match(NAV_JS, /if \(!TABS_STB\.includes\(id\)\) a\.setAttribute\('data-ohne-stb', ''\)/);
+});
+
+test('navigation.js: Symbole nur aus ikonen.js (Lucide), keine eigenen Pfade', () => {
+  assert.match(NAV_JS, /import \{ ikon \} from '\.\/ikonen\.js'/);
+  assert.doesNotMatch(NAV_JS, /createElementNS|SVG_NS|'M\d/);
+  const ikonen = lies(join(KONTO, 'js', 'ikonen.js'));
+  const symbole = [...NAV_JS.matchAll(/ikon\('([a-z-]+)'/g)].map((m) => m[1]);
+  const block = NAV_JS.match(/const SYMBOL = \{([\s\S]*?)\};/)[1];
+  symbole.push(...[...block.matchAll(/: '([a-z-]+)'/g)].map((m) => m[1]));
+  for (const name of ['home', 'file-text', 'users', 'file-check', 'repeat', 'archive', 'download', 'settings', 'plus', 'more-horizontal', 'log-out', 'x', 'chevron-right']) {
+    assert.ok(symbole.includes(name), `${name} wird genutzt`);
+  }
+  for (const name of new Set(symbole)) assert.match(ikonen, new RegExp(`\\n {2}'?${name}'?: \\[`), `${name} fehlt in ikonen.js`);
+  // Gleiche Strichstärke überall in der Navigation
+  assert.match(NAV_CSS, /\.k-nav \.k-ikon > \* \{ vector-effect: non-scaling-stroke; \}/);
+});
+
+test('navigation.js: Blatt „Mehr“ als gruppierte Liste mit Pfeil, Abmelden unten; Seitenleiste mit Ablage und Konto', () => {
+  assert.match(NAV_JS, /pfeil \? ikon\('chevron-right', 'k-ikon k-nav-pfeil'\) : null/);
+  assert.match(NAV_JS, /blattGruppe\(imBlatt\(ABLAGE\), aktiv, 'Ablage'/);
+  assert.match(NAV_JS, /blattGruppe\(imBlatt\(KONTO\), aktiv, 'Konto'/);
+  const blatt = NAV_JS.slice(NAV_JS.indexOf('function baueBlatt('));
+  assert.ok(blatt.indexOf("'Konto'") < blatt.indexOf("kontoZeile('k-nav-abmelden-blatt')"), 'Abmelden ganz unten');
+  assert.match(NAV_JS, /gruppe\('Ablage', 'k-nav-ablage'\)/);
+  assert.match(NAV_JS, /gruppe\('Konto', 'k-nav-konto-titel'\)/);
+  // Ruhige aktive Markierung: grau hinterlegt statt Markenfarbe
+  assert.match(NAV_CSS, /\.k-nav-punkt\[aria-current="page"\] \{ background: var\(--surface-2\); color: var\(--text\); font-weight: 600; \}/);
+  // Eigene Hauptaktion der Seite blendet den runden Knopf aus
+  assert.match(NAV_CSS, /\.k-seite--nav:has\(\.k-haupt \[data-hauptaktion\]:not\(\[hidden\]\)\) \.k-nav-fab \{ display: none; \}/);
 });

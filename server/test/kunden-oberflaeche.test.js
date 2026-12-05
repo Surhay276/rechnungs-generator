@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { REPO_ROOT } from '../config.js';
 import {
   ROUTEN, ID_MUSTER, leererKunde, normalisiereKunde, mapKunden, suchform, filtereKunden, initialen, ortZeile,
-  anzahlText, saeubere, pruefeKunde, neueId, kundeZuBody, grenzeHinweis, fehlerText, rechnungFuerKunde,
+  unterzeile, anzahlText, saeubere, pruefeKunde, neueId, kundeZuBody, grenzeHinweis, fehlerText, rechnungFuerKunde,
 } from '../../konto/js/kunden-logik.js';
 import { emptyCustomer } from '../../web/js/store.js';
 
@@ -71,7 +71,7 @@ test('kunden.html: Verweise existieren, Stile in der richtigen Reihenfolge', () 
 
 test('kunden.html: IDs, die das Skript braucht, sind da', () => {
   const ids = new Set([...JS.matchAll(/\$\('([a-z0-9-]+)'\)/g)].map((m) => m[1]));
-  for (const f of ['name', 'street', 'zip', 'city', 'country', 'email', 'vatId', 'reference', 'isPublic']) ids.add(`kunde-${f}`);
+  for (const f of ['name', 'street', 'zip', 'city', 'country', 'email', 'phone', 'vatId', 'reference', 'isPublic']) ids.add(`kunde-${f}`);
   assert.ok(ids.size > 15);
   for (const id of ids) assert.match(HTML, new RegExp(`id="${id}"`), `#${id} fehlt`);
 });
@@ -79,16 +79,33 @@ test('kunden.html: IDs, die das Skript braucht, sind da', () => {
 test('kunden.html: schreibende Elemente sind für Steuerberater markiert', () => {
   assert.match(HTML, /id="neu" data-schreibt/);
   assert.match(HTML, /id="leer-aktionen" data-schreibt/);
-  // Je Zeile nur „Rechnung schreiben“; Löschen steht im Dialog
+  // Je Zeile nur das Überlaufmenü, und das nur, wenn man schreiben darf
   assert.equal((JS.match(/'data-schreibt': ''/g) ?? []).length, 1);
+  assert.match(JS, /nurLesen \? null : el\('div', \{ klasse: 'ku-aktionen', 'data-schreibt': '' \}/);
+  assert.equal((JS.match(/schreibt: true/g) ?? []).length, 3);
   assert.match(HTML, /id="kunde-loeschen-zeile" data-schreibt hidden/);
   assert.match(JS, /role === 'accountant'/);
 });
 
-test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dialog', () => {
-  // Kein Stift und kein Menü mehr je Zeile
-  assert.doesNotMatch(JS, /\bmenue\(/);
-  assert.doesNotMatch(JS, /ku-bearbeiten/);
+test('kunden.html: Kontaktliste wie in Qonto, Hauptaktion im Kopf, Aktionen im Überlaufmenü', () => {
+  // Hauptaktion „Neuer Kunde“ mit Symbol user-plus, blendet den runden Knopf der Navigation aus
+  assert.match(HTML, /<button type="button" class="k-knopf k-knopf--klein an-neu" id="neu" data-schreibt data-hauptaktion>\s*<span class="k-ikon-platz" data-ikon="user-plus"><\/span>\s*<span>Neuer Kunde<\/span>/);
+  // Keine selbstgemalten Symbole mehr (nur das Logo bleibt)
+  assert.equal((HTML.match(/<svg\b/g) ?? []).length, 1);
+  for (const name of ['search', 'users', 'chevron-down', 'trash', 'moon', 'sun']) assert.match(HTML, new RegExp(`data-ikon="${name}"`), name);
+  assert.match(JS, /import \{ ikon \} from '\.\/ikonen\.js'/);
+  assert.doesNotMatch(JS, /\bIKON\b/);
+  // Zeile: Initialen, Name, darunter Ort und E-Mail
+  assert.match(JS, /klasse: 'ku-zeichen', 'aria-hidden': 'true', text: initialen\(d\.name\)/);
+  assert.match(JS, /el\('span', \{ klasse: 'ku-unter', text: unter/);
+  // Überlaufmenü: Rechnung schreiben, Bearbeiten, Löschen
+  assert.match(JS, /menue\(`Aktionen für \$\{name\}`, eintraege\)/);
+  assert.match(JS, /replaceWith\(ikon\('more-horizontal'\)\)/);
+  assert.match(JS, /\{ text: 'Rechnung schreiben', symbol: 'file-plus', href: ROUTEN\.rechnungSchreiben\(k\.id\), schreibt: true \}/);
+  assert.match(JS, /\{ text: 'Bearbeiten', symbol: 'pencil', aktion: \(\) => oeffneFormular\(k\), schreibt: true \}/);
+  assert.match(JS, /\{ text: 'Löschen', symbol: 'trash', aktion: \(\) => loeschen\(k\), gefahr: true, schreibt: true \}/);
+  // Offenes Menü liegt über den folgenden Zeilen
+  assert.match(CSS, /\.ku-zeile:has\(\[aria-expanded="true"\]\) \{ z-index: 5; \}/);
   // Name als Knopf mit klarer Beschriftung, Tippfläche über die ganze Zeile
   assert.match(JS, /'aria-label': `Kunde \$\{name\} bearbeiten`/);
   assert.match(JS, /type: 'button', klasse: 'ku-name ku-oeffnen'/);
@@ -97,12 +114,7 @@ test('kunden.html: ruhige Liste, ganze Zeile öffnet den Kunden, Löschen im Dia
   assert.match(CSS, /\.ku-zeile\.ist-klickbar:hover \{ background: var\(--surface-2\); \}/);
   // Steuerberater: Name nur als Text, kein Knopf
   assert.match(JS, /if \(nurLesen\) \{\s*nameEl = el\('span', \{ klasse: 'ku-name', text: name, title: name \}\);/);
-  // Rechnung schreiben als Textlink über der Tippfläche, Adresse unverändert
-  assert.match(JS, /klasse: 'k-link ku-schreiben', href: ROUTEN\.rechnungSchreiben\(k\.id\)/);
-  // WCAG 2.5.3: der Name beginnt mit dem sichtbaren Text „Rechnung schreiben“
-  assert.match(JS, /'aria-label': `Rechnung schreiben an \$\{name\}`/);
-  assert.match(CSS, /\.ku-schreiben \{\s*position: relative; z-index: 1;/);
-  // Löschen leise im Dialog, nur bei bestehenden Kunden, mit Rückfrage
+  // Löschen auch leise im Dialog, nur bei bestehenden Kunden, mit Rückfrage
   assert.match(HTML, /<button type="button" class="ku-loeschen" id="kunde-loeschen">/);
   assert.match(HTML, /<span>Kunde löschen<\/span>/);
   assert.match(JS, /\$\('kunde-loeschen-zeile'\)\.hidden = !k;/);
@@ -216,6 +228,9 @@ test('Anzeige: Initialen, Ortszeile, Anzahl', () => {
   assert.equal(ortZeile({ zip: '50667', city: 'Köln', country: 'DE' }), '50667 Köln');
   assert.equal(ortZeile({ zip: '1010', city: 'Wien', country: 'AT' }, () => 'Österreich'), '1010 Wien, Österreich');
   assert.equal(ortZeile({ zip: '', city: '', country: 'DE' }), '');
+  assert.equal(unterzeile({ zip: '50667', city: 'Köln', country: 'DE', email: ' info@b.de ' }), '50667 Köln · info@b.de');
+  assert.equal(unterzeile({ zip: '', city: '', country: 'DE', email: 'info@b.de' }), 'info@b.de');
+  assert.equal(unterzeile({ zip: '24103', city: 'Kiel', country: 'DE', email: '' }), '24103 Kiel');
   assert.equal(anzahlText(1), '1 Kunde');
   assert.equal(anzahlText(6), '6 Kunden');
   assert.equal(anzahlText(6, 2), '2 von 6 Kunden');
