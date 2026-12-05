@@ -7,9 +7,9 @@
  * Der Klick wird in der Capture-Phase am Dokument abgefangen, also vor start.js.
  * Nach der Wahl löst das Modul denselben Knopf noch einmal aus und lässt diesen Klick durch.
  */
-import { $ } from './ui.js?v=55';
-import { state, invoice, settings, newInvoice, persist } from './store.js?v=55';
-import { frageNoetig, ohneEntwurf } from './entwurf-frage-logik.js?v=55';
+import { $ } from './ui.js?v=56';
+import { state, invoice, settings, newInvoice, persist } from './store.js?v=56';
+import { frageNoetig, ohneEntwurf } from './entwurf-frage-logik.js?v=56';
 
 export function initEntwurfFrage() {
   const dialog = $('#entwurf-frage');
