@@ -11,6 +11,7 @@ Geprüft vor dem Versand, damit sie beim ersten Mal stimmt. Für Selbstständige
 - Ohne Anmeldung
 - XRechnung und ZUGFeRD
 - Unbegrenzt kostenlos
+Made in Germany · Firmensitz Berlin · Server in Deutschland
 - Getestet mit dem offiziellen Prüfprogramm
 - XRechnung 3.0
 - ZUGFeRD
@@ -174,10 +175,8 @@ Dann gehst du einfach. Ohne Konto, ohne Vertrag, ohne Kündigung. Deine Daten ni
 Wir antworten persönlich, meist am nächsten Werktag.
 Lieber direkt? [kontakt@saldwell.com](mailto:kontakt@saldwell.com)
 Rechnung raus. Kopf frei.
-In 5 Minuten fertig. Vor dem Versand geprüft.
-[Kostenlos Rechnung schreiben](https://saldwell.de/app/)
-Ohne Anmeldung. Unbegrenzt kostenlos.
-Mach es leicht, nicht schwer.
+[Kostenlos starten](https://saldwell.de/app/) [Preise ansehen](https://saldwell.de/preise/)
+Make it easy, not hard.
 
 ---
 Contact: kontakt@saldwell.com · Legal notice: https://saldwell.de/impressum.html · Privacy: https://saldwell.de/datenschutz.html · Terms: https://saldwell.de/nutzungsbedingungen.html

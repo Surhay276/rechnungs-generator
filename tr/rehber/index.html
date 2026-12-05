@@ -25,8 +25,8 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=8">
+  <link rel="stylesheet" href="/css/site.css?v=28">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=9">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Almanya'da e-fatura rehberi", "description": "Almanya'da e-fatura rehberi: zorunluluk, XRechnung ve ZUGFeRD, e-fatura alma, zorunlu bilgiler, küçük işletmeler ve GoBD. Kaynaklarıyla, Aralık 2026.", "inLanguage": "tr", "url": "https://saldwell.com/tr/rehber/", "dateModified": "2026-12-05", "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}, "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://saldwell.com/tr/rehber/e-fatura-zorunlulugu/", "name": "E-fatura zorunluluğu: ne zaman ne geçerli?"}, {"@type": "ListItem", "position": 2, "url": "https://saldwell.com/tr/rehber/xrechnung-zugferd-farki/", "name": "XRechnung mi ZUGFeRD mi?"}, {"@type": "ListItem", "position": 3, "url": "https://saldwell.com/tr/rehber/e-fatura-alma/", "name": "E-fatura almak ve kontrol etmek"}, {"@type": "ListItem", "position": 4, "url": "https://saldwell.com/tr/rehber/faturada-zorunlu-bilgiler/", "name": "Faturada zorunlu bilgiler"}, {"@type": "ListItem", "position": 5, "url": "https://saldwell.com/tr/rehber/kucuk-isletme/", "name": "Küçük işletmeler ve e-fatura"}, {"@type": "ListItem", "position": 6, "url": "https://saldwell.com/tr/rehber/gobd/", "name": "GoBD sade bir dille"}]}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://saldwell.com/tr/"}, {"@type": "ListItem", "position": 2, "name": "Rehber", "item": "https://saldwell.com/tr/rehber/"}]}]</script>
@@ -121,41 +121,48 @@
       <div class="g-hub-more prose">
         <p class="g-disclaimer"><strong>Hukuki veya vergi danışmanlığı değildir.</strong> Bu rehber, Aralık 2026 itibarıyla bildiğimiz kadarıyla genel bilgi verir. Kanunlar ve maliye idaresinin açıklamaları değişebilir. Kendi durumun için lütfen vergi danışmanına veya vergi dairene sor.</p>
       </div>
-      <section class="g-cta" aria-labelledby="cta-h">
-        <h2 id="cta-h">Bir sonraki e-faturan 5 dakikada hazır.</h2>
-        <p>Tarayıcıda ücretsiz, kayıt yok. XRechnung ve ZUGFeRD, göndermeden önce kontrol edilir.</p>
-        <div class="g-cta-actions">
-          <a class="btn btn-light btn-lg" href="/app/">Ücretsiz fatura oluştur <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
-          <a class="g-cta-link" href="/tr/fiyatlar/">Fiyatlara bak</a>
-        </div>
-      </section>
     </div>
+    <section class="closing g-cta" aria-labelledby="cta-h">
+      <div class="wrap closing-inner">
+        <h2 id="cta-h">Sıradaki faturan. Hiç stressiz.</h2>
+        <div class="closing-actions">
+          <a class="btn btn-light btn-lg" href="/app/">Ücretsiz başla <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-ghost-light btn-lg" href="/tr/fiyatlar/">Fiyatları gör</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-grid">
-      <div>
+      <div class="footer-brand">
         <a href="/tr/" class="logo" aria-label="Saldwell ana sayfa">
           <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
           <span>Saldwell</span>
         </a>
-        <p class="footer-claim">5 dakikada e&#8209;faturalar, göndermeden önce kontrol edilir. Alman hukuku ve AB standardına uygun, Berlin’de yapıldı.</p>
-        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Cevap genelde bir sonraki iş günü, Almanca, İngilizce veya Türkçe.</p>
+        <p class="footer-claim">5 dakikada fatura. Berlin’de yapıldı.</p>
+        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Almanca, İngilizce ve Türkçe yanıt veriyoruz.</p>
       </div>
-      <nav aria-label="Sayfalar">
+      <nav class="footer-col" aria-label="Ürün">
+        <p class="footer-h">Ürün</p>
         <ul>
           <li><a href="/app/">Ücretsiz başla</a></li>
-          <li><a href="/tr/">Ana sayfa</a></li>
           <li><a href="/tr/fiyatlar/">Fiyatlar</a></li>
           <li><a href="/tr/e-fatura-goruntule/">E-fatura kontrol</a></li>
-          <li><a href="/tr/rehber/" aria-current="page">Rehber</a></li>
           <li><a href="/tr/gecis/">Geçiş</a></li>
-          <li><a href="/tr/hakkimizda/">Hakkımızda</a></li>
-          <li><a href="/tr/iletisim/">İletişim</a></li>
-          <li><a href="/tr/bekleme-listesi/">Plus ve Pro için bekleme listesi</a></li>
+          <li><a href="/tr/bekleme-listesi/">Bekleme listesi</a></li>
         </ul>
       </nav>
-      <nav aria-label="Yasal">
+      <nav class="footer-col" aria-label="Bilgi">
+        <p class="footer-h">Bilgi</p>
+        <ul>
+          <li><a href="/tr/rehber/" aria-current="page">Rehber</a></li>
+          <li><a href="/tr/hakkimizda/">Hakkımızda</a></li>
+          <li><a href="/tr/iletisim/">İletişim</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Yasal">
+        <p class="footer-h">Yasal</p>
         <ul>
           <li><a href="/tr/kunye/">Künye</a></li>
           <li><a href="/tr/gizlilik/">Gizlilik</a></li>
@@ -167,6 +174,7 @@
       <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin, Almanya</p>
       <ul class="footer-lang" aria-label="Dil"><li><a href="https://saldwell.de/ratgeber/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/guide/" hreflang="en" lang="en">English</a></li><li><a href="https://saldwell.com/tr/rehber/" hreflang="tr" lang="tr" aria-current="true">Türkçe</a></li></ul>
     </div>
+    <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>
 </body>
 </html>

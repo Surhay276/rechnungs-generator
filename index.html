@@ -27,7 +27,7 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="prefetch" href="/app/">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=27">
+  <link rel="stylesheet" href="/css/site.css?v=28">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
   <script src="/js/home.js?v=4" defer></script>
@@ -88,6 +88,7 @@
             <li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>XRechnung and ZUGFeRD</li>
             <li><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Free without limits</li>
           </ul>
+          <p class="hero-trust"><span class="nw">Made in Germany</span> · <span class="nw">Based in Berlin</span> · <span class="nw">Servers in Germany</span></p>
         </div>
         <figure class="hero-shot">
           <div class="shot-browser">
@@ -309,15 +310,11 @@
 
     <section class="closing" aria-labelledby="closing-h">
       <div class="wrap closing-inner reveal">
-        <div class="closing-copy">
-          <h2 id="closing-h"><span class="nw">Invoice sent.</span> <span class="nw">Mind clear.</span></h2>
-          <p class="closing-lead">Done in 5 minutes. Checked before you send.</p>
-          <div class="closing-cta">
-          <a class="btn btn-light btn-lg" href="/app/">Write an invoice for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
-          <p class="cta-note">No sign-up. Free without limits.</p>
-          </div>
+        <h2 id="closing-h"><span class="nw">Invoice sent.</span> <span class="nw">Mind clear.</span></h2>
+        <div class="closing-actions">
+          <a class="btn btn-light btn-lg" href="/app/">Start for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-ghost-light btn-lg" href="/pricing/">See pricing</a>
         </div>
-        <div class="stamp stamp-end" aria-hidden="true"><span class="stamp-top">Checked</span><span class="stamp-mid">0 errors</span><span class="stamp-bot">XRechnung 3.0</span></div>
       </div>
       <div class="wrap closing-sign">
         <p class="closing-slogan">Make it easy, not hard.</p>
@@ -327,29 +324,34 @@
 
   <footer class="site-footer">
     <div class="wrap footer-grid">
-      <div>
+      <div class="footer-brand">
         <a href="/" class="logo" aria-label="Saldwell home">
           <img src="/assets/img/logo-mark.svg" alt="" width="24" height="24">
           <span>Saldwell</span>
         </a>
-        <p class="footer-claim">E&#8209;invoices in 5 minutes, checked before you send. Under German law and EU standard, made in Berlin.</p>
-        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>Reply usually the next working day, in German, English or Turkish.</p>
+        <p class="footer-claim">Invoices in 5 minutes. Made in Berlin.</p>
+        <p class="footer-contact"><a href="mailto:kontakt@saldwell.com">kontakt@saldwell.com</a><br>We reply in German, English and Turkish.</p>
       </div>
-      <nav aria-label="Pages">
+      <nav class="footer-col" aria-label="Product">
+        <p class="footer-h">Product</p>
         <ul>
           <li><a href="/app/">Start for free</a></li>
-          <li><a href="#funktionen">Features</a></li>
           <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/e-invoice-viewer/">Check e-invoice</a></li>
-          <li><a href="/guide/">Guide</a></li>
           <li><a href="/switch/">Switch</a></li>
-          <li><a href="#faq">FAQ</a></li>
-          <li><a href="/about/">About us</a></li>
-          <li><a href="/contact/">Contact</a></li>
-          <li><a href="/waitlist/">Waitlist for Plus and Pro</a></li>
+          <li><a href="/waitlist/">Waitlist</a></li>
         </ul>
       </nav>
-      <nav aria-label="Legal">
+      <nav class="footer-col" aria-label="Info">
+        <p class="footer-h">Info</p>
+        <ul>
+          <li><a href="/guide/">Guide</a></li>
+          <li><a href="/about/">About us</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Legal">
+        <p class="footer-h">Legal</p>
         <ul>
           <li><a href="/imprint/">Legal notice</a></li>
           <li><a href="/privacy/">Privacy policy</a></li>
@@ -361,6 +363,7 @@
       <p>© <span data-year>2026</span> Hüseyin Surhay Yilmaz - Surhay, Berlin, Germany</p>
       <ul class="footer-lang" aria-label="Language"><li><a href="https://saldwell.de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="https://saldwell.com/" hreflang="en" lang="en" aria-current="true">English</a></li><li><a href="https://saldwell.com/tr/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
     </div>
+    <p class="wrap footer-by" lang="en">by SurhayDesign</p>
   </footer>
 </body>
 </html>
