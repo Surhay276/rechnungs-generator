@@ -231,3 +231,78 @@ test('Übersicht: Tarifnamen Free, Plus, Pro und Grenzen wie auf dem Server', as
   assert.doesNotMatch(js, /unbegrenzt/);
   assert.doesNotMatch(js, /'Free' : \(/, 'alte Planlogik free/Plus');
 });
+
+// ---------- Marke, Modus und Auth-Muster (Anmelde-Seiten verkaufsreif) ----------
+const AUTH = ['anmelden.html', 'registrieren.html', 'passwort-vergessen.html', 'passwort-neu.html', 'bestaetigen.html', 'einladung.html'];
+
+test('Saldwell-Zeichen im Kopf und als Favicon auf allen Konto-Seiten (kein Beleg-Symbol mehr)', () => {
+  assert.ok(existsSync(join(KONTO, 'img', 'saldwell-zeichen.svg')));
+  assert.ok(existsSync(join(KONTO, 'img', 'apple-touch-icon.png')));
+  for (const name of htmlDateien) {
+    const html = lies(join(KONTO, name));
+    assert.match(html, /<link rel="icon" href="\/konto\/img\/saldwell-zeichen\.svg" type="image\/svg\+xml">/, `${name}: Favicon`);
+    assert.match(html, /class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32">/, `${name}: Logo im Kopf`);
+    const kopf = html.slice(html.indexOf('<header class="k-kopf">'), html.indexOf('</header>'));
+    assert.doesNotMatch(kopf, /M4 2v20l3-2 3 2/, `${name}: altes Beleg-Symbol im Kopf`);
+    assert.doesNotMatch(html.slice(0, html.indexOf('</head>')), /M4 2v20l3-2 3 2/, `${name}: altes Beleg-Favicon`);
+  }
+});
+
+test('thema.js: klassisches Skript im head vor allen Stylesheets, liest den Schlüssel der App', () => {
+  for (const name of htmlDateien) {
+    const html = lies(join(KONTO, name));
+    const iThema = html.indexOf('<script src="/konto/js/thema.js"></script>');
+    assert.ok(iThema > 0, `${name}: thema.js fehlt`);
+    assert.ok(iThema < html.indexOf('rel="stylesheet"'), `${name}: thema.js muss vor den Stylesheets stehen`);
+    assert.ok(iThema < html.indexOf('</head>'));
+  }
+  const js = lies(join(KONTO, 'js', 'thema.js'));
+  assert.match(js, /'rechnungen:theme'/);
+  assert.match(js, /=== 'dark' \? 'dark' : 'light'/, 'ohne Schlüssel hell wie die App');
+  assert.doesNotMatch(js, /\bimport\b|\bexport\b/, 'kein Modul (muss synchron laufen)');
+});
+
+test('konto.css und Zusatz-Stylesheets erzwingen beide Modi über data-theme', () => {
+  const css = lies(join(KONTO, 'css', 'konto.css'));
+  assert.match(css, /:root\[data-theme="dark"\] \{/);
+  assert.match(css, /:root:not\(\[data-theme="light"\]\)/);
+  for (const datei of readdirSync(join(KONTO, 'css'))) {
+    const inhalt = lies(join(KONTO, 'css', datei));
+    // Jede System-Regel für dunkel braucht ein Gegenstück für data-theme="dark"
+    const system = (inhalt.match(/:root:not\(\[data-theme="light"\]\) \.[\w-]+/g) ?? []).filter((s) => !s.endsWith(' .k-'));
+    for (const regel of system) {
+      const klasse = regel.split(' ').pop();
+      assert.ok(inhalt.includes(`:root[data-theme="dark"] ${klasse}`), `${datei}: ${klasse} fehlt für data-theme="dark"`);
+    }
+  }
+});
+
+test('Auth-Seiten: Modus-Knopf, Linkzeile auf einer Grundlinie, Fußzeile mit saldwell.com', () => {
+  for (const name of AUTH) {
+    const html = lies(join(KONTO, name));
+    assert.match(html, /data-thema-knopf aria-label="Dunkles Design einschalten"/, `${name}: Modus-Knopf`);
+    assert.match(html, /href="\/konto\/css\/bewegung\.css"/, `${name}: bewegung.css`);
+  }
+  for (const name of htmlDateien) {
+    const html = lies(join(KONTO, name));
+    assert.match(html, /href="https:\/\/saldwell\.com\/datenschutz\.html"[^>]*>Datenschutz</, `${name}: Datenschutz`);
+    assert.match(html, /href="https:\/\/saldwell\.com\/nutzungsbedingungen\.html"[^>]*>AGB</, `${name}: AGB`);
+    assert.match(html, /href="https:\/\/saldwell\.com\/impressum\.html"[^>]*>Impressum</, `${name}: Impressum`);
+    assert.doesNotMatch(html, /saldwell\.de\/(?:agb|datenschutz|impressum)/, `${name}: alte Rechtslinks`);
+  }
+  const css = lies(join(KONTO, 'css', 'konto.css'));
+  assert.match(css, /\.k-links \{[^}]*align-items: baseline/, 'Frage und Link auf einer Grundlinie');
+  assert.match(css, /\.k-links > \* \{[^}]*min-height: 44px/, 'beide Teile gleich hoch (44 px)');
+});
+
+test('Cloud-Brücke: Konto-Knopf in der Kopfzeile der App, kein schwebendes Abzeichen über Formular oder Leiste', () => {
+  const js = lies(join(KONTO, 'js', 'cloud-bruecke.js'));
+  assert.match(js, /querySelector\('\.topbar-actions'\)/);
+  assert.match(js, /klasse: 'icon-btn sw-konto sw-konto--anmelden'/);
+  assert.match(js, /menueKonto\(\)/, 'angemeldet: Cloud-Stand im Menü „Mehr“');
+  const css = lies(join(KONTO, 'css', 'bruecke.css'));
+  assert.doesNotMatch(css, /\.sw-cloud \{/, 'altes schwebendes Abzeichen');
+  // Schwebend nur als Ausnahme ohne Kopfzeile
+  const fest = [...css.matchAll(/([^{}]+)\{[^}]*position: fixed/g)].map((m) => m[1].trim());
+  assert.ok(fest.every((s) => !s.includes('.sw-konto') || s.includes('sw-konto--schwebend')), fest.join(' | '));
+});

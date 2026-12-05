@@ -94,6 +94,7 @@
 .an-tipp[data-seite="oben"]::after { bottom: -5px; }
 .an-tipp[data-seite="unten"]::after { top: -5px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .an-tipp { background: #F4F4F5; color: #18181B; } }
+:root[data-theme="dark"] .an-tipp { background: #F4F4F5; color: #18181B; }
 
 /* ---------- Menü (drei Punkte) ---------- */
 .an-menue { position: relative; }
@@ -173,6 +174,8 @@ select.k-eingabe { appearance: none; -webkit-appearance: none; padding-right: 36
   :root:not([data-theme="light"]) .an-meldung { background: #F4F4F5; color: #101828; }
   :root:not([data-theme="light"]) .an-meldung a { color: #107569; }
 }
+:root[data-theme="dark"] .an-meldung { background: #F4F4F5; color: #101828; }
+:root[data-theme="dark"] .an-meldung a { color: #107569; }
 
 /* ---------- Kleine Bildschirme ---------- */
 /* Bis 900 px Knöpfe unter die Angaben, sonst bleiben für Name und Kunde nur ein paar Wörter je Zeile */

@@ -1,7 +1,7 @@
 // Cloud-Brücke: läuft im Editor der Gratis-App, aber nur, wenn der Server sie ausliefert
 // (server/konto-seiten.js fügt die Skriptzeile in die Antwort ein, web/ bleibt unverändert).
 // Angemeldet: gleicht den Speicherstand der App (localStorage 'rechnungen:v3') mit der Cloud ab.
-// Nicht angemeldet: kleiner Link "Anmelden" unten rechts.
+// Nicht angemeldet: Knopf "Anmelden" in der Kopfzeile der App (neben Ordner, Zahnrad und Mond).
 // Phase F (bruecke-plus.js): Prüf-Ampel, „Als Angebot speichern“, „Als wiederkehrende Rechnung“ und
 // Angebote im Editor (?angebot=<id>); Angebote gehen an /api/angebote, nie an /api/rechnungen.
 // Übernahme der Gastdaten (konto/willkommen.html, localStorage 'saldwell:cloud:uebernahme'):
@@ -50,46 +50,105 @@ function el(tag, eigenschaften = {}, kinder = []) {
 
 function ladeStil() {
   if (document.querySelector('link[data-saldwell-bruecke]')) return;
-  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=2', 'data-saldwell-bruecke': '' });
+  const link = el('link', { rel: 'stylesheet', href: '/konto/css/bruecke.css?v=3', 'data-saldwell-bruecke': '' });
   document.head.append(link);
 }
 
-let abzeichen = null;
+// ---------- Konto-Knopf in der Kopfzeile der App ----------
+// Sitzt in .topbar-actions neben Ordner, Zahnrad und Mond (gleiche Klasse icon-btn wie die App),
+// damit er nie Formular oder Betragsleiste überdeckt. Nur ohne Kopfzeile schwebt er unten rechts.
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const IKON = {
+  person: ['M20 21a8 8 0 0 0-16 0', 'M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z'],
+  wolke: ['M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'],
+  neu: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
+};
+function ikon(pfade) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of pfade) {
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
+}
+
+/** Hängt den Knopf vorne in die Aktionen der Kopfzeile (bruecke-plus setzt Ampel und Menü davor). */
+function setzeInKopf(knopf) {
+  const leiste = document.querySelector('.topbar-actions');
+  const alt = document.getElementById('sw-konto');
+  if (alt) alt.replaceWith(knopf);
+  else if (leiste) leiste.prepend(knopf);
+  else { knopf.classList.add('sw-konto--schwebend'); document.body.append(knopf); }
+}
+
+// Wichtige Zustände einmal für Screenreader ansagen (nicht bei jedem Abgleich)
+let ansage = null;
+let letzteAnsage = '';
+function sageAn(text) {
+  if (!ansage) {
+    ansage = el('span', { klasse: 'sw-nur-sr', role: 'status', 'aria-live': 'polite' });
+    document.body.append(ansage);
+  }
+  if (text === letzteAnsage) return;
+  letzteAnsage = text;
+  ansage.textContent = text;
+}
+
+const TEXTE = {
+  laedt: 'Cloud: verbindet…',
+  gespeichert: 'Cloud: gespeichert',
+  speichert: 'Cloud: speichert…',
+  offline: 'Cloud: offline',
+  konflikt: 'Cloud: neuere Fassung da',
+  bestaetigen: 'Cloud: E-Mail bestätigen',
+  lokal: 'Cloud: nur im Browser',
+  wartet: 'Cloud: speichert gleich',
+};
+const ANSAGEN = new Set(['offline', 'konflikt', 'bestaetigen', 'lokal']);
+
+let letzterZustand = null;
+let menueText = null;
 function zeigeAbzeichen(zustand) {
-  const texte = {
-    laedt: 'Cloud: verbindet…',
-    gespeichert: 'Cloud: gespeichert',
-    speichert: 'Cloud: speichert…',
-    offline: 'Cloud: offline',
-    konflikt: 'Cloud: neuere Fassung da',
-    bestaetigen: 'Cloud: E-Mail bestätigen',
-    lokal: 'Cloud: nur im Browser',
-    wartet: 'Cloud: speichert gleich',
-  };
-  if (!abzeichen) {
-    abzeichen = el('div', { klasse: 'sw-cloud', role: 'status', 'aria-live': 'polite' });
-    document.body.append(abzeichen);
-  }
-  const link = el('a', { klasse: 'sw-cloud-link', href: '/konto/', title: 'Zur Konto-Übersicht' }, [
-    el('span', { klasse: 'sw-cloud-punkt', 'aria-hidden': 'true' }),
-    el('span', { klasse: 'sw-cloud-lang', text: texte[zustand] ?? texte.gespeichert }),
-    el('span', { klasse: 'sw-cloud-kurz', 'aria-hidden': 'true', text: 'Cloud' }),
-  ]);
-  link.setAttribute('aria-label', texte[zustand] ?? texte.gespeichert);
-  const teile = [link];
+  const text = TEXTE[zustand] ?? TEXTE.gespeichert;
+  if (menueText) menueText.textContent = text;
+  if (zustand === letzterZustand && document.getElementById('sw-konto')) return;
+  letzterZustand = zustand;
+  let knopf;
   if (zustand === 'konflikt') {
-    const knopf = el('button', { type: 'button', klasse: 'sw-cloud-knopf', text: 'Neu laden' });
+    knopf = el('button', { type: 'button', klasse: 'icon-btn sw-konto', id: 'sw-konto', 'aria-label': `${text}. Neu laden`, title: `${text}. Tippen zum Neuladen` }, [ikon(IKON.neu)]);
     knopf.addEventListener('click', () => location.reload());
-    teile.push(knopf);
+  } else {
+    const ziel = zustand === 'bestaetigen' ? '/konto/bestaetigen.html' : '/konto/';
+    knopf = el('a', { klasse: 'icon-btn sw-konto', id: 'sw-konto', href: ziel, 'aria-label': `${text}. Zur Konto-Übersicht`, title: `${text}. Zur Konto-Übersicht` }, [ikon(IKON.wolke)]);
   }
-  abzeichen.dataset.zustand = zustand;
-  abzeichen.replaceChildren(...teile);
+  knopf.dataset.zustand = zustand;
+  knopf.append(el('span', { klasse: 'sw-konto-punkt', 'aria-hidden': 'true' }));
+  setzeInKopf(knopf);
+  if (ANSAGEN.has(zustand)) sageAn(text);
 }
 
 function zeigeAnmelden() {
-  const link = el('a', { klasse: 'sw-cloud sw-cloud--anmelden', href: '/konto/anmelden.html?weiter=/', text: 'Anmelden' });
-  link.title = 'Mit Konto: Rechnungen auf Handy und PC';
-  document.body.append(link);
+  const knopf = el('a', {
+    klasse: 'icon-btn sw-konto sw-konto--anmelden', id: 'sw-konto', href: '/konto/anmelden.html?weiter=/',
+    'aria-label': 'Anmelden: Rechnungen auf Handy und PC', title: 'Anmelden: Rechnungen auf Handy und PC',
+  }, [ikon(IKON.person), el('span', { klasse: 'sw-konto-text', 'aria-hidden': 'true', text: 'Anmelden' })]);
+  setzeInKopf(knopf);
+}
+
+/** Im Menü „Mehr“ (bruecke-plus) oben: Cloud-Stand und Weg zur Konto-Übersicht. Auf dem Handy der einzige Ort. */
+function menueKonto() {
+  const menue = document.getElementById('sw-mehr-menue');
+  if (!menue || menue.querySelector('.sw-menue-konto')) return;
+  menueText = el('span', { klasse: 'sw-menue-konto-stand', text: TEXTE[letzterZustand] ?? TEXTE.gespeichert });
+  const punkt = el('a', { klasse: 'sw-menue-punkt sw-menue-konto', role: 'menuitem', tabindex: '-1', href: '/konto/' }, [
+    ikon(IKON.wolke),
+    el('span', { klasse: 'sw-menue-konto-text' }, [el('span', { text: 'Konto-Übersicht' }), menueText]),
+  ]);
+  menue.prepend(punkt, el('div', { klasse: 'sw-trenner', role: 'separator' }));
 }
 
 let dialog = null;
@@ -449,6 +508,7 @@ async function start() {
     zeigeAbzeichen('offline');
   }
   startePlus({ api, leseStore, gemerkt: () => gemerkt });
+  menueKonto();
   await abgleich();
   setInterval(abgleich, TAKT_MS);
   originaleAbgleich();
