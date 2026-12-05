@@ -35,14 +35,15 @@
 
   <main class="k-haupt wk-haupt" id="inhalt" aria-busy="true">
     <div class="wk-fortschritt" id="fortschritt" hidden>
-      <p class="wk-zaehler" id="zaehler">Schritt 1 von 3</p>
+      <p class="wk-zaehler" id="zaehler" aria-live="polite">Schritt 1 von 3</p>
       <div class="wk-balken" id="balken" role="progressbar" aria-labelledby="zaehler" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1">
         <span class="wk-balken-fuellung" id="balken-fuellung"></span>
       </div>
     </div>
 
-    <section class="k-karte" id="ansicht-laden" aria-label="Einrichtung wird geladen">
-      <p class="k-laden" role="status">Einen Moment …</p>
+    <section class="k-karte wk-laden" id="ansicht-laden" aria-label="Einrichtung wird geladen">
+      <p class="k-nur-sr" role="status">Einrichtung wird geladen …</p>
+      <div class="skelett" aria-hidden="true"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div>
     </section>
 
     <section class="k-karte wk-schritt" id="schritt-uebernahme" aria-labelledby="titel-uebernahme" hidden>
@@ -70,7 +71,7 @@
         <p class="k-klein wk-ergebnis-hinweis" id="ergebnis-hinweis" hidden><span id="ergebnis-hinweis-text"></span> <a class="k-link" id="ergebnis-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener" hidden></a></p>
         <button type="button" class="k-knopf k-knopf--block" id="uebernahme-weiter">Weiter</button>
       </div>
-      <p class="k-klein" id="uebernahme-hinweis">Deine Daten werden dann in deinem Konto gespeichert. <a class="k-link" href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+      <p class="k-klein" id="uebernahme-hinweis">Deine Daten werden dann in deinem Konto gespeichert. Mehr dazu in der <a class="k-link" href="https://saldwell.com/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>
     </section>
 
     <section class="k-karte wk-schritt" id="schritt-firma" aria-labelledby="titel-firma" hidden>
@@ -133,7 +134,7 @@
             <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
           </button>
         </div>
-        <p class="wk-tipp" id="klein-info" hidden>Nach § 19 UStG: Umsatz im Vorjahr höchstens 25.000 €, in diesem Jahr höchstens 100.000 €. Dann steht keine Umsatzsteuer auf deinen Rechnungen.</p>
+        <p class="wk-tipp" id="klein-info" hidden>Kleinunternehmer nach § 19 UStG bist du, wenn dein Umsatz im Vorjahr höchstens 25.000 € betrug und im laufenden Jahr 100.000 € nicht übersteigt. Dann weist du keine Umsatzsteuer aus. Auf deinen Rechnungen steht stattdessen der Hinweis auf § 19 UStG.</p>
         <div class="wk-navi">
           <button type="button" class="k-knopf k-knopf--geist" data-zurueck>Zurück</button>
           <button type="button" class="wk-spaeter" id="firma-spaeter">Später erledigen</button>
@@ -181,7 +182,7 @@
         <p class="k-text" id="fertig-text">Deine Rechnungen haben jetzt alle Pflichtangaben.</p>
       </div>
       <div class="k-aktionen">
-        <a class="k-knopf" href="/konto/" id="zum-dashboard">Zum Dashboard</a>
+        <a class="k-knopf" href="/konto/" id="zum-dashboard">Zur Übersicht</a>
       </div>
       <div class="wk-zurueckholen" id="zurueckholen" hidden>
         <button type="button" class="wk-textknopf" id="alte-daten">Alte Browser-Daten doch übernehmen</button>
@@ -200,8 +201,8 @@
         <p class="k-text" id="fehler-text" role="alert"></p>
       </div>
       <div class="k-aktionen">
-        <a class="k-knopf" href="/konto/willkommen.html">Noch einmal</a>
-        <a class="k-knopf k-knopf--zweit" href="/konto/">Zum Dashboard</a>
+        <a class="k-knopf" href="/konto/willkommen.html">Nochmal versuchen</a>
+        <a class="k-knopf k-knopf--zweit" href="/konto/">Zur Übersicht</a>
       </div>
     </section>
   </main>

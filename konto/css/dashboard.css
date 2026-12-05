@@ -1,6 +1,6 @@
-/* Konto-Übersicht als Dashboard (konto/index.html): ergänzt konto.css und uebersicht.css.
-   Präfix d-. Bewegung über die Tokens aus bewegung.css, mit Rückfallwerten, solange es sie nicht gibt.
-   Alles Bewegte ist bei prefers-reduced-motion: reduce aus. */
+/* Konto-Übersicht als Dashboard (konto/index.html): ergänzt konto.css, bewegung.css und uebersicht.css.
+   Präfix d-. Bewegung nur über die gemeinsamen Tokens und Klassen aus bewegung.css
+   (.skelett-zeile, .einblenden-folge, zaehleHoch). Alles Bewegte ist bei prefers-reduced-motion: reduce aus. */
 
 .d-raster { gap: 20px; }
 
@@ -19,7 +19,7 @@
   display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 18px 20px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-xs);
   color: var(--text); text-decoration: none;
-  transition: border-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease)), box-shadow var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease)), transform var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease));
+  transition: border-color var(--dauer-kurz) var(--kurve-raus), box-shadow var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus);
 }
 .d-kachel:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
 .d-kachel:active { transform: scale(.985); }
@@ -43,7 +43,7 @@
 .d-schritt {
   display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px; border-radius: var(--radius-lg);
   color: var(--text); text-decoration: none;
-  transition: background-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease));
+  transition: background-color var(--dauer-kurz) var(--kurve-raus);
 }
 a.d-schritt:hover { background: var(--surface-2); }
 a.d-schritt:focus-visible { outline: none; box-shadow: var(--ring); }
@@ -60,10 +60,10 @@ a.d-schritt:focus-visible { outline: none; box-shadow: var(--ring); }
 #nutzung-karte .u-nutzung { font-size: 16px; margin-top: 6px; }
 #nutzung-karte .u-upgrade { margin-top: 8px; padding: 12px 14px; }
 #nutzung-karte .u-upgrade p { flex-basis: 100%; }
-.u-balken-fuellung { transition-duration: var(--dauer-lang, 320ms); }
+.u-balken-fuellung { transition-duration: var(--dauer-lang); }
 
 /* Mini-Anzeige in der Navigation */
-.d-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; transition: border-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease)); }
+.d-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; transition: border-color var(--dauer-kurz) var(--kurve-raus); }
 .d-mini:hover { border-color: var(--border-strong); }
 .d-mini:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-mini-titel { font-size: 13px; font-weight: 600; }
@@ -77,7 +77,7 @@ a.d-schritt:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-zeile {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 8px; border-radius: var(--radius-md);
   color: var(--text); text-decoration: none;
-  transition: background-color var(--dauer-kurz, 120ms) var(--kurve-raus, var(--ease));
+  transition: background-color var(--dauer-kurz) var(--kurve-raus);
 }
 a.d-zeile:hover { background: var(--surface-2); }
 a.d-zeile:focus-visible { outline: none; box-shadow: var(--ring); }
@@ -88,8 +88,9 @@ a.d-zeile:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-zeile-betrag { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Status: Baustein .k-chip in konto.css, gleiche Farben wie in der Rechnungsliste */
 
-.d-leer { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px 8px; text-align: center; }
-.d-leer-ikon { width: 32px; height: 32px; color: var(--text-3); }
+#rechnungen-leer { margin-top: 4px; }
+/* Fehler beim Laden: Bereiche mit Zahlen ausblenden, statt Platzhalter stehen zu lassen */
+.d-weg { display: none !important; }
 
 /* ---------- Umzug: eingeklappt ---------- */
 .d-umzug { gap: 0; }
@@ -98,26 +99,15 @@ a.d-zeile:focus-visible { outline: none; box-shadow: var(--ring); }
 .d-umzug-kopf::-webkit-details-marker { display: none; }
 .d-umzug-kopf > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .d-umzug-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
-.d-umzug-pfeil { flex: none; color: var(--text-3); transition: transform var(--dauer-mittel, 200ms) var(--kurve-raus, var(--ease)); }
+.d-umzug-pfeil { flex: none; color: var(--text-3); transition: transform var(--dauer-mittel) var(--kurve-raus); }
 .d-umzug[open] .d-umzug-pfeil { transform: rotate(180deg); }
 
-/* ---------- Ladeplatzhalter: gleiche Größe wie der Inhalt, kein Springen ---------- */
-.d-skelett { display: block; border-radius: var(--radius-sm); background: var(--surface-2); }
-.d-skelett--text { width: min(320px, 80%); height: 1.1em; margin-top: .2em; }
-.d-skelett--zahl { width: 120px; height: 28px; }
-li.d-skelett--zeile { height: 48px; margin: 4px 8px; border-radius: var(--radius-md); }
+/* ---------- Ladeplatzhalter: .skelett-zeile aus bewegung.css, hier nur die Größen (gleich groß wie der Inhalt) ---------- */
+.skelett-zeile.d-skelett--text { display: block; --b: min(320px, 80%); height: 1.1em; margin-top: .2em; }
+.skelett-zeile.d-skelett--zahl { display: block; --b: 120px; height: 28px; }
+li.skelett-zeile.d-skelett--zeile { --b: auto; height: 48px; margin: 4px 8px; border-radius: var(--radius-md); }
 li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .d-skelett { background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: d-schimmer 1.2s linear infinite; }
-  /* Kacheln, Schritte und Zeilen erscheinen leicht gestaffelt */
-  .d-kacheln.ist-geladen .d-kachel { animation: d-auftauchen var(--dauer-mittel, 200ms) var(--kurve-raus, var(--ease)) both; }
-  .d-kacheln.ist-geladen .d-kachel:nth-child(2) { animation-delay: 40ms; }
-  .d-kacheln.ist-geladen .d-kachel:nth-child(3) { animation-delay: 80ms; }
-  .d-schritt[style], .d-zeile[style] { animation: d-auftauchen var(--dauer-mittel, 200ms) var(--kurve-raus, var(--ease)) both; animation-delay: calc(var(--i, 0) * 40ms); }
-}
-@keyframes d-schimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@keyframes d-auftauchen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .d-kachel, .d-schritt, .d-zeile, .d-umzug-pfeil, .u-balken-fuellung { transition: none; }
 }
@@ -137,6 +127,7 @@ li.d-skelett--zeile + li.d-skelett--zeile { border-top: 0; }
   .d-kachel { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 14px 16px; }
   .d-kachel-titel { flex: 1 1 auto; }
   .d-kachel-betrag { font-size: 20px; min-height: 0; order: 2; }
+  .skelett-zeile.d-skelett--zahl { --b: 96px; height: 22px; }
   .d-kachel-unter { flex-basis: 100%; order: 3; }
   .d-karte { padding: 20px 16px; }
   .d-zeile { flex-wrap: wrap; }

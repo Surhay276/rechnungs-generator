@@ -34,7 +34,7 @@ export const TEXTE = Object.freeze({
   city: 'Ort',
   steuer: 'Steuernummer oder USt-IdNr.',
   klein: 'Ich bin Kleinunternehmer',
-  kleinInfo: 'Kleinunternehmer nach § 19 UStG: Umsatz im Vorjahr höchstens 25.000\u00a0€, in diesem Jahr höchstens 100.000\u00a0€. Dann steht keine Umsatzsteuer auf der Rechnung.',
+  kleinInfo: 'Kleinunternehmer nach § 19 UStG bist du, wenn dein Umsatz im Vorjahr höchstens 25.000\u00a0€ betrug und im laufenden Jahr 100.000\u00a0€ nicht übersteigt. Dann weist du keine Umsatzsteuer aus. Auf der Rechnung steht stattdessen der Hinweis auf § 19 UStG.',
   speichern: 'Speichern',
   spaeter: 'Später',
   titelFertig: 'Fertig.',
@@ -188,10 +188,17 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   for (const node of dialog.querySelectorAll('[data-wk-text]')) node.textContent = TEXTE[node.dataset.wkText];
   $('wk-klein-info').dataset.tip = TEXTE.kleinInfo;
 
-  function zeigeSchritt(name) {
+  // Schrittwechsel: neuer Schritt blendet per CSS ein; mit fokus=true landet der Fokus auf seiner Überschrift,
+  // damit Screenreader den neuen Schritt ansagen
+  function zeigeSchritt(name, fokus = false) {
     for (const s of schritte) s.hidden = s.dataset.wkSchritt !== name;
     const titel = dialog.querySelector(`[data-wk-schritt="${name}"] h2`);
-    if (titel) dialog.setAttribute('aria-labelledby', titel.id);
+    if (!titel) return;
+    dialog.setAttribute('aria-labelledby', titel.id);
+    if (fokus) {
+      titel.setAttribute('tabindex', '-1');
+      titel.focus({ preventScroll: true });
+    }
   }
 
   const eingaben = () => Object.fromEntries(FELDER.map((f) => [f.key, $(f.id).value]));
@@ -260,8 +267,7 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   }
 
   $('wk-los').addEventListener('click', () => {
-    zeigeSchritt('firma');
-    $('wk-name').focus();
+    zeigeSchritt('firma', true);
   });
   $('wk-umsehen').addEventListener('click', () => dialog.close('umsehen'));
   $('wk-spaeter').addEventListener('click', () => dialog.close('spaeter'));
@@ -282,8 +288,7 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
     if (erstes) { $(erstes.id).focus(); return; }
     speichern();
     schreibeGastFlag({ erledigt: new Date().toISOString() });
-    zeigeSchritt('fertig');
-    $('wk-fertig-titel').focus();
+    zeigeSchritt('fertig', true);
     schliessTimer = setTimeout(() => { if (dialog.open) dialog.close('fertig'); }, ERFOLG_MS);
   });
 

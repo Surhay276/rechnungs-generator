@@ -13,10 +13,9 @@
 .ku-suche .k-eingabe::-webkit-search-cancel-button { cursor: pointer; }
 .ku-anzahl { font-variant-numeric: tabular-nums; }
 
-/* ---------- Leer, keine Treffer, Grenze ---------- */
-.ku-leer { align-items: flex-start; }
-.ku-leer-inhalt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.ku-leer-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+/* ---------- Leer (Muster .k-leer aus konto.css), keine Treffer, Grenze ---------- */
+.ku-leer-aktionen { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-top: 8px; }
+.ku-leer-aktionen .k-link { display: inline-flex; align-items: center; min-height: 44px; }
 .ku-keine { padding: 16px 0 4px; border-top: 1px solid var(--border); }
 .ku-grenze {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
@@ -34,7 +33,7 @@
   grid-template-areas: "zeichen info ort email aktionen";
   position: relative;
   border-bottom: 1px solid var(--border); border-radius: var(--radius-md);
-  transition: background-color .15s var(--ease);
+  transition: background-color var(--dauer-kurz) var(--kurve-raus);
 }
 .ku-zeile:last-child { border-bottom: 0; }
 .ku-zeile.ist-klickbar:hover { background: var(--surface-2); }
@@ -69,13 +68,12 @@
 .ku-schreiben:focus-visible { outline: none; box-shadow: var(--ring); }
 .ku-zeile.ist-neu { animation: an-hervor 1.6s var(--ease); }
 
-/* Neue Zeilen nacheinander einblenden (40 ms Abstand, je 200 ms) */
+/* Neue Zeilen nacheinander einblenden: Keyframes und Tokens aus bewegung.css (40 ms Abstand, je 200 ms) */
 @media (prefers-reduced-motion: no-preference) {
-  .ku-zeile.ist-ein { animation: ku-ein .2s var(--ease) both; animation-delay: calc(var(--ku-i, 0) * 40ms); }
-  .ku-grenze:not([hidden]) { animation: ku-ein .2s var(--ease); }
-  .ku-mehr[open] .ku-mehr-inhalt { animation: ku-ein .18s var(--ease); }
+  .ku-zeile.ist-ein { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus) both; animation-delay: calc(var(--ku-i, 0) * 40ms); }
+  .ku-grenze:not([hidden]) { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus); }
+  .ku-mehr[open] .ku-mehr-inhalt { animation: bw-einblenden var(--dauer-mittel) var(--kurve-raus); }
 }
-@keyframes ku-ein { from { opacity: 0; translate: 0 4px; } }
 
 /* ---------- Dialog ---------- */
 .ku-dialog { width: min(520px, calc(100vw - 24px)); }
@@ -87,15 +85,15 @@
 }
 .ku-mehr-kopf::-webkit-details-marker { display: none; }
 .ku-mehr-kopf:focus-visible { outline: none; box-shadow: var(--ring); }
-.ku-mehr-kopf .k-ikon { width: 18px; height: 18px; color: var(--text-3); transition: rotate .18s var(--ease); }
+.ku-mehr-kopf .k-ikon { width: 18px; height: 18px; color: var(--text-3); transition: rotate var(--dauer-mittel) var(--kurve-raus); }
 .ku-mehr[open] .ku-mehr-kopf .k-ikon { rotate: 180deg; }
 .ku-mehr-inhalt { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; }
 /* Löschen leise unten im Dialog, mit Rückfrage */
 .ku-loeschen-zeile { padding-top: 4px; border-top: 1px solid var(--border); }
 .ku-loeschen {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; margin-left: -8px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; margin-left: -8px;
   border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 14px; font-weight: 600;
-  color: var(--error-text); cursor: pointer; transition: background-color .15s var(--ease);
+  color: var(--error-text); cursor: pointer; transition: background-color var(--dauer-kurz) var(--kurve-raus);
 }
 .ku-loeschen .k-ikon { width: 16px; height: 16px; }
 .ku-loeschen:hover { background: var(--error-soft); }
@@ -124,7 +122,7 @@
   .ku-zeile.ist-klickbar:active { background: var(--surface-2); }
   .ku-zeichen { width: 40px; height: 40px; }
   .ku-aktionen { justify-content: flex-start; margin-top: 2px; }
-  .ku-schreiben { min-height: 40px; margin-left: -8px; margin-bottom: -8px; }
+  .ku-schreiben { min-height: 44px; margin-left: -8px; margin-bottom: -10px; }
   .ku-plz-ort { grid-template-columns: minmax(88px, 1fr) minmax(0, 2fr); gap: 12px; }
   .ku-dialog { width: 100%; }
 }
@@ -135,6 +133,11 @@
   .ku-zeichen { width: 32px; height: 32px; font-size: 12px; }
   .ku-plz-ort { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ku-grenze .k-link { width: 100%; }
+}
+
+/* Touch: jede Tippfläche mindestens 44 px */
+@media (pointer: coarse) {
+  .ku-suche .k-eingabe, .ku-schreiben { min-height: 44px; }
 }
 
 @media print {

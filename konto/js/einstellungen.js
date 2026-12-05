@@ -4,6 +4,7 @@
 import { api } from './api.js';
 import { PFADE, planPunkte, pruefeLoeschEingaben, fehlerText, erfolgText } from './einstellungen-logik.js';
 import { einblenden, einblendenFolge, bestaetige, skelett, skelettFertig } from './bewegung.js';
+import { zeigeFehler as zeigeFehlerBox, versteckeFehler } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
 const zustand = { plan: null };
@@ -127,7 +128,7 @@ async function start() {
   } catch (err) {
     if (err.status === 401) { zurAnmeldung(); return; }
     $('laden').hidden = true;
-    zeigeFehler('fehler', fehlerText(err));
+    zeigeFehlerBox($('fehler'), { text: fehlerText(err), nochmal: () => location.reload() });
     $('inhalt').removeAttribute('aria-busy');
     return;
   }
@@ -138,15 +139,21 @@ async function start() {
   $('inhalt').removeAttribute('aria-busy');
   einblendenFolge($('bereiche'));
 
+  await ladePlan();
+}
+
+start();
+
+// Plan fürs Löschen laden; bei Fehler „Nochmal versuchen“ statt Neuladen der Seite
+async function ladePlan() {
   skelett($('plan-huelle'), 2);
   try {
     zeigePlan(await api('GET', PFADE.plan));
+    versteckeFehler($('fehler'));
   } catch (err) {
     skelettFertig($('plan-huelle'));
     planListe.replaceChildren();
     $('plan-huelle').replaceChildren(planListe);
-    zeigeFehler('fehler', fehlerText(err));
+    zeigeFehlerBox($('fehler'), { text: fehlerText(err), nochmal: ladePlan });
   }
 }
-
-start();

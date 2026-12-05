@@ -15,8 +15,8 @@
   <script src="/konto/js/thema.js"></script>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
-  <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <link rel="stylesheet" href="/konto/css/rechnungen.css">
   <link rel="stylesheet" href="/konto/css/einstellungen.css">
   <script type="module" src="/konto/js/einstellungen.js"></script>
 </head>
@@ -37,7 +37,12 @@
   </header>
 
   <main class="k-haupt" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Einstellungen werden geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Einstellungen werden geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <div class="e-bereiche" id="bereiche" hidden>
       <section class="k-karte" aria-labelledby="titel">
@@ -95,7 +100,7 @@
       </div>
     </section>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <footer class="k-fuss">

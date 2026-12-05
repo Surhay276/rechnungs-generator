@@ -65,10 +65,13 @@ function ladeStil() {
 const merkeAus = (aus) => { try { localStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
 const warSichtbar = () => { try { return localStorage.getItem(AUS_KEY) === '0'; } catch { return false; } };
 
+// Platzhalter beim Laden: .skelett aus bewegung.css in einer Karte mit fester Höhe (kein Springen)
 function skelett() {
   return el('div', { klasse: 'k-karte ei-karte ei-skelett', 'aria-busy': 'true', 'aria-label': TEXTE.laden }, [
-    el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }),
-    el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }),
+    el('div', { klasse: 'skelett', 'aria-hidden': 'true' }, [
+      el('div', { klasse: 'skelett-zeile skelett-zeile--gross' }), el('div', { klasse: 'skelett-zeile' }),
+      el('div', { klasse: 'skelett-zeile' }), el('div', { klasse: 'skelett-zeile' }), el('div', { klasse: 'skelett-zeile' }),
+    ]),
   ]);
 }
 
@@ -100,7 +103,7 @@ function karte(stand, beimAusblenden) {
   }, [fuellung]);
   const knopf = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden', text: TEXTE.ausblenden });
   knopf.addEventListener('click', () => beimAusblenden(knopf));
-  const wurzel = el('div', { klasse: 'k-karte ei-karte' }, [
+  const wurzel = el('div', { klasse: 'k-karte ei-karte einblenden' }, [
     el('div', { klasse: 'ei-kopf' }, [
       el('h2', { klasse: 'ei-titel', id: titelId, text: TEXTE.titel }),
       el('span', { klasse: 'ei-zahl', text: TEXTE.zahl(erledigt, gesamt) }),
@@ -161,9 +164,10 @@ export async function zeigeEinrichtung(container, konto = null) {
     const k = container.firstElementChild;
     const weg = () => { container.hidden = true; container.replaceChildren(); };
     if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) { weg(); return; }
+    k.classList.remove('einblenden');
     k.classList.add('ei-weg');
     k.addEventListener('transitionend', weg, { once: true });
-    setTimeout(weg, 300);
+    setTimeout(weg, 360); // etwas länger als --dauer-mittel, falls transitionend ausbleibt
   };
   container.replaceChildren(karte(stand, ausblenden));
   container.hidden = false;

@@ -143,8 +143,10 @@ test('kunden.css: Präfix ku-, Tokens statt Farben, Fold 280 px, ruhige Bewegung
   assert.doesNotMatch(CSS, /#[0-9a-f]{3,8}\b/i);
   assert.match(CSS, /max-width: 360px/);
   assert.match(CSS, /prefers-reduced-motion: no-preference/);
-  assert.match(CSS, /ku-ein \.2s/);
+  // Gemeinsame Keyframes und Tokens aus bewegung.css, keine eigenen
+  assert.match(CSS, /\.ku-zeile\.ist-ein \{ animation: bw-einblenden var\(--dauer-mittel\) var\(--kurve-raus\) both;/);
   assert.match(CSS, /var\(--ku-i, 0\) \* 40ms/);
+  assert.doesNotMatch(CSS, /@keyframes/);
 });
 
 test('cloud-bruecke.js: ?kunde= legt eine Rechnung für den Kunden an und verschwindet aus der Adresse', () => {

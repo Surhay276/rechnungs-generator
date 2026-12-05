@@ -943,18 +943,20 @@ dialog.wk { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavi
 .wk-klein .switch input { top: 50%; margin-top: -10px; }
 .wk-klein .switch-track { margin-top: 0; }
 .wk-fertig { align-items: center; text-align: center; padding-block: 32px; }
-.wk-fertig h2:focus { outline: none; box-shadow: none; }
+.wk h2:focus { outline: none; box-shadow: none; }
 .wk-haken { background: var(--success-soft); color: var(--success-text); box-shadow: 0 0 0 8px color-mix(in srgb, var(--success-soft) 50%, transparent); }
 @media (max-width: 340px) {
   .wk-felder { grid-template-columns: minmax(0, 1fr); }
   .wk .modal-body { padding: 18px 14px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wk-schritt:not([hidden]) { animation: wk-rein .22s var(--ease); }
-  .wk-ok { transition: opacity .15s var(--ease), transform .2s var(--ease); }
-  .wk-haken .icon { animation: wk-haken .25s var(--ease) .05s both; }
-  @keyframes wk-rein { from { opacity: 0; transform: translateX(12px); } }
-  @keyframes wk-haken { from { opacity: 0; transform: scale(.4); } }
+  .wk-schritt:not([hidden]) { animation: wk-rein var(--dauer-mittel) var(--kurve-raus); }
+  .wk-ok { transition: opacity var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-mittel) var(--kurve-raus); }
+  .wk-haken { animation: wk-puls var(--dauer-lang) var(--kurve-raus) 60ms both; }
+  .wk-haken .icon { stroke-dasharray: 24; stroke-dashoffset: 24; animation: wk-strich var(--dauer-lang) var(--kurve-raus) 120ms forwards; }
+  @keyframes wk-rein { from { opacity: 0; translate: 12px 0; } }
+  @keyframes wk-puls { from { opacity: 0; scale: .6; } 70% { scale: 1.06; } }
+  @keyframes wk-strich { to { stroke-dashoffset: 0; } }
 }
 
 /* ---------- Export: E-Rechnung-Angaben und erste Rechnung ---------- */
@@ -990,9 +992,10 @@ a.erfolg-zusatz { color: var(--primary); font-weight: 600; text-decoration: unde
   .erfolg-haken .icon { width: 16px; height: 16px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .erfolg { transition: translate .25s var(--ease), opacity .2s var(--ease); }
-  .erfolg.is-offen .erfolg-haken { animation: erfolg-haken .3s var(--ease) .08s both; }
+  .erfolg { transition: translate var(--dauer-lang) var(--kurve-raus), opacity var(--dauer-mittel) var(--kurve-raus); }
+  .erfolg.is-offen .erfolg-haken { animation: erfolg-haken var(--dauer-lang) var(--kurve-raus) 80ms both; }
   @keyframes erfolg-haken { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
+}
 
 /* ---------- Startseite ---------- */
 /* boot.js setzt html.view-start vor dem ersten Zeichnen: Editor, Schritte und Summenleiste ausblenden */
@@ -1033,7 +1036,7 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-zeile {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px 16px;
   width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-md);
-  background: none; text-align: left; cursor: pointer; transition: background-color .15s, transform .1s;
+  background: none; text-align: left; cursor: pointer;
 }
 .start-zeile:hover { background: var(--surface-2); }
 .start-zeile:active { transform: scale(.99); }
@@ -1062,23 +1065,23 @@ html.view-start .start-marke { display: block; font-size: 18px; font-weight: 700
 .start-hinweis .link-btn { display: inline; min-height: 0; padding: 0; font-size: 14px; text-decoration: underline; text-underline-offset: 2px; }
 .start-hinweis a { font-weight: 600; }
 
-/* Mikroanimationen: Kacheln und Zeilen nacheinander einblenden */
+/* Mikroanimationen: Kacheln und Zeilen nacheinander einblenden (Tokens wie im Konto: 200 ms, 40 ms Abstand) */
 @media (prefers-reduced-motion: no-preference) {
-  .start.is-animiert .start-kopf, .start.is-animiert .start-kachel, .start.is-animiert .start-konto, .start.is-animiert .start-karte, .start.is-animiert .start-hinweis {
-    animation: start-ein .2s var(--ease) both;
+  .start.is-animiert .start-kopf, .start.is-animiert .start-kachel, .start.is-animiert .start-konto, .start.is-animiert .start-karte, .start.is-animiert .start-hinweis,
+  .start.is-animiert .start-liste li {
+    animation: ga-einblenden var(--dauer-mittel) var(--kurve-raus) both;
   }
   .start.is-animiert .start-kachel:nth-child(2) { animation-delay: 40ms; }
   .start.is-animiert .start-kachel:nth-child(3) { animation-delay: 80ms; }
-  .start.is-animiert .start-konto { animation-delay: 100ms; }
-  .start.is-animiert .start-karte { animation-delay: 120ms; }
-  .start.is-animiert .start-liste li { animation: start-ein .2s var(--ease) both; }
-  .start.is-animiert .start-liste li:nth-child(2) { animation-delay: 150ms; }
-  .start.is-animiert .start-liste li:nth-child(3) { animation-delay: 180ms; }
-  .start.is-animiert .start-liste li:nth-child(4) { animation-delay: 210ms; }
-  .start.is-animiert .start-liste li:nth-child(5) { animation-delay: 240ms; }
-  .start.is-animiert .start-liste li:first-child { animation-delay: 120ms; }
+  .start.is-animiert .start-konto { animation-delay: 120ms; }
+  .start.is-animiert .start-karte, .start.is-animiert .start-liste li:first-child { animation-delay: 120ms; }
+  .start.is-animiert .start-liste li:nth-child(2) { animation-delay: 160ms; }
+  .start.is-animiert .start-liste li:nth-child(3) { animation-delay: 200ms; }
+  .start.is-animiert .start-liste li:nth-child(4) { animation-delay: 240ms; }
+  .start.is-animiert .start-liste li:nth-child(5) { animation-delay: 280ms; }
   .start.is-animiert #start-schritte, .start.is-animiert .start-hinweis { animation-delay: 160ms; }
-  @keyframes start-ein { from { opacity: 0; transform: translateY(6px); } }
+  .start-zeile { transition: background-color var(--dauer-kurz) var(--kurve-raus), transform var(--dauer-kurz) var(--kurve-raus); }
+  .start-schritt-haken { transition: background-color var(--dauer-mittel) var(--kurve-raus), border-color var(--dauer-mittel) var(--kurve-raus); }
 }
 
 @media (max-width: 1100px) {
