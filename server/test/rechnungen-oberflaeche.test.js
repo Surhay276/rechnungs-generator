@@ -501,7 +501,7 @@ test('Liste: eine Hauptaktion je Zeile und höchstens ein kurzer Hinweis', () =>
   assert.equal(L.hauptAktion({ ...basis, status: 'bezahlt', offenCent: 0 }), null, 'bezahlt, aber nie versendet: kein Senden als Hauptknopf');
   // „Senden“ steht als Symbol-Knopf in der Zeile und nicht noch einmal im Menü; alles andere im Überlaufmenü
   const haupt = jsText('rechnungen.js');
-  assert.match(haupt, /if \(haupt !== 'senden'\) liste\.push/);
+  assert.match(haupt, /if \(haupt !== 'senden' && r\.status !== 'storniert'\) liste\.push/);
   assert.match(haupt, /ikon: 'more-vertical'/);
   assert.match(haupt, /hauptAktion\(r\) === 'senden'[\s\S]*?ikon: 'send'/);
   // Die ganze Zeile öffnet das Detail (Verlauf), Knöpfe und Menü darin nicht

@@ -177,7 +177,7 @@ function oeffneVersand(a) {
   $('versand-an').value = a.email;
   $('versand-an').removeAttribute('aria-invalid');
   $('versand-an-hinweis').textContent = '';
-  $('versand-betreff').value = a.nummer ? `Angebot ${a.nummer}` : 'Dein Angebot';
+  $('versand-betreff').value = a.nummer ? `Angebot ${a.nummer}` : 'Ihr Angebot';
   $('versand-nachricht').value = '';
   $('versand-kopie').checked = false;
   $('versand-meldung').textContent = '';

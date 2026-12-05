@@ -356,3 +356,20 @@ dbTest('Drossel je Firma: 429 nach dem Limit', async () => {
     await klein.close();
   }
 });
+
+dbTest('storniert: 409 invoice_cancelled, nichts gesendet', async () => {
+  const f = await neueFirma();
+  const re = await f.rechnung();
+  const stornoId = randomUUID();
+  const storno = { id: stornoId, number: `ST-${re.nummer}`, kind: 'storno', status: 'erstellt', reference: { number: re.nummer, date: '2026-12-01' } };
+  await pool.query(
+    `INSERT INTO invoices (id, company_id, client_id, number, status, kind, data, finalized_at)
+     VALUES (?, ?, ?, ?, 'erstellt', 'storno', ?, ?)`,
+    [ulid(), f.companyId, stornoId, storno.number, JSON.stringify(storno), new Date()]);
+  const vorher = mailer.outbox.length;
+  const r = await f.anfrage('POST', `/api/versand/rechnung/${re.clientId}`, { an: 'kunde@example.com' });
+  assert.equal(r.statusCode, 409);
+  assert.equal(r.json().code, 'invoice_cancelled');
+  assert.match(r.json().error, /storniert/);
+  assert.equal(mailer.outbox.length, vorher);
+});
