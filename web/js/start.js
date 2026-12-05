@@ -4,9 +4,9 @@
  * - Direkter Weg aus dem Konto oder von außen: /?neu=rechnung (auch angebot, serie) legt einen frischen Entwurf an.
  * Rechenteile ohne DOM in start-logik.js.
  */
-import { $ } from './ui.js?v=52';
-import { state, persist } from './store.js?v=52';
-import { neuerWeg, ohneNeu } from './start-logik.js?v=52';
+import { $ } from './ui.js?v=53';
+import { state, persist } from './store.js?v=53';
+import { neuerWeg, ohneNeu } from './start-logik.js?v=53';
 
 const UEBERSICHT = '/konto/';
 // Übergabe an die Cloud-Brücke: ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
