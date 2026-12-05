@@ -144,8 +144,10 @@ jobs:
           unzip -q validator.zip -d validator
           unzip -q config.zip -d config
 
-      - name: Beispiel-E-Rechnungen erzeugen (alle Sonderfälle)
-        run: node scripts/xrechnung-samples.mjs xrechnung-out
+      - name: Beispiel-E-Rechnungen erzeugen (alle Sonderfälle und eigene Abo-Rechnungen)
+        run: |
+          node scripts/xrechnung-samples.mjs xrechnung-out
+          node scripts/abo-rechnung-samples.mjs xrechnung-out
 
       - name: E-Rechnungen prüfen
         run: |
@@ -178,7 +180,9 @@ jobs:
           node-version: 22
 
       - name: ZUGFeRD-PDFs erzeugen
-        run: node scripts/xrechnung-samples.mjs zugferd-out --pdf
+        run: |
+          node scripts/xrechnung-samples.mjs zugferd-out --pdf
+          node scripts/abo-rechnung-samples.mjs zugferd-out --pdf
 
       - name: PDF/A-3b mit veraPDF prüfen (Image per Prüfsumme gesichert)
         run: |
