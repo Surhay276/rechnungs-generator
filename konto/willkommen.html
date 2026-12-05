@@ -52,7 +52,7 @@
       <span class="k-featured k-featured--xl" aria-hidden="true"><span class="k-ikon-platz" data-ikon="sparkles"></span></span>
       <div class="k-kartenkopf">
         <h1 class="k-titel wk-titel" id="titel-start">Willkommen bei Saldwell</h1>
-        <p class="k-unter">Drei kurze Schritte, dann schreibst du deine erste Rechnung.</p>
+        <p class="k-unter" id="start-unter">Drei kurze Schritte, dann schreibst du deine erste Rechnung.</p>
       </div>
       <ol class="wk-weg" id="weg">
         <li class="wk-weg-punkt"><span class="k-featured k-featured--md" aria-hidden="true"><span class="k-ikon-platz" data-ikon="percent"></span></span><span class="wk-weg-text"><strong>Steuer</strong><span>Mit oder ohne Umsatzsteuer</span></span></li>
@@ -184,6 +184,15 @@
             <span>Trägst du vor der ersten Rechnung nach.</span>
             <button type="button" class="wk-textknopf" id="steuer-jetzt">Jetzt eintragen</button>
           </p>
+        </div>
+        <div class="k-feld" id="feld-email" hidden>
+          <label class="k-label" for="f-email">E-Mail der Firma <span class="k-optional">optional</span></label>
+          <div class="wk-huelle">
+            <input class="k-eingabe" id="f-email" name="email" type="email" autocomplete="email" maxlength="200" placeholder="rechnung@firma.de" aria-describedby="f-email-info f-email-hinweis">
+            <span class="k-ikon-platz wk-ok" data-ikon="check"></span>
+          </div>
+          <p class="k-feld-hinweis" id="f-email-info">Kunden antworten auf deine Rechnungen an diese Adresse. Deine Anmeldung bleibt gleich.</p>
+          <p class="k-feld-hinweis ist-fehler" id="f-email-hinweis" aria-live="polite"></p>
         </div>
         <div class="wk-navi">
           <button type="button" class="k-knopf k-knopf--geist" data-zurueck><span class="k-ikon-platz" data-ikon="arrow-left"></span>Zurück</button>

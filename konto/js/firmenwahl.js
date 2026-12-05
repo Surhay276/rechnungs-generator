@@ -143,6 +143,10 @@ function baue(wurzel, { aktiv, firmen }) {
     ikon('plus'), el('span', { text: 'Firma anlegen' }),
   ]);
   menue.append(anlegen);
+  // Jede Firma einzeln bearbeiten oder löschen: Einstellungen > Konto > Deine Firmen
+  menue.append(el('a', { role: 'menuitem', tabindex: '-1', klasse: 'k-fw-punkt k-fw-punkt--neu', href: '/konto/einstellungen.html#firmen' }, [
+    ikon('settings'), el('span', { text: 'Firmen verwalten' }),
+  ]));
   const status = el('p', { klasse: 'k-fw-status', role: 'status', 'aria-live': 'polite' });
   menue.append(status);
   menue.addEventListener('keydown', menueTasten);

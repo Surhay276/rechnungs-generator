@@ -138,7 +138,7 @@ function zeigeKonto(user) {
   $('konto-email').textContent = u.email ?? '';
   if (document.activeElement !== $('konto-name')) $('konto-name').value = u.name ?? '';
   pruefeNameKnopf();
-  $('konto-sprache').value = spracheVon(u.locale);
+  setzeSprachwahl(spracheVon(u.locale));
   const ausstehend = u.emailAusstehend ?? null;
   $('email-ausstehend-text').textContent = ausstehendText(ausstehend);
   $('email-ausstehend').hidden = !ausstehend;
@@ -206,25 +206,37 @@ function wendeSpracheAn(locale) {
     .catch(() => { /* ohne sprache.js gilt die Sprache ab dem nächsten Laden */ });
 }
 
-$('konto-sprache').addEventListener('change', async () => {
-  const auswahl = $('konto-sprache');
+// Sprachwahl als Auswahlknöpfe mit Flaggen (role="radiogroup", je Sprache ein input name="sprache")
+const sprachKnoepfe = () => [...$('konto-sprache').querySelectorAll('input[name="sprache"]')];
+function setzeSprachwahl(code) {
+  for (const k of sprachKnoepfe()) k.checked = k.value === code;
+}
+function sperreSprachwahl(an) {
+  for (const k of sprachKnoepfe()) k.disabled = an;
+  if (an) $('konto-sprache').setAttribute('aria-busy', 'true');
+  else $('konto-sprache').removeAttribute('aria-busy');
+}
+
+$('konto-sprache').addEventListener('change', async (e) => {
+  const gewaehlt = e.target;
   const vorher = spracheVon(zustand.user?.locale);
-  const locale = spracheVon(auswahl.value);
+  const locale = spracheVon(gewaehlt.value);
   if (locale === vorher) return;
   zeigeFehler('sprache-fehler', '');
-  beschaeftigt(auswahl, true);
+  sperreSprachwahl(true);
   try {
     const daten = await api('PUT', KONTO_PFADE.profil, { locale });
     zeigeKonto(daten?.user ?? { ...zustand.user, locale });
     bestaetige($('sprache-status'), 'Gespeichert');
     await wendeSpracheAn(locale);
   } catch (err) {
-    auswahl.value = vorher;
+    setzeSprachwahl(vorher);
     if (err.status === 401 && err.code === 'auth_required') { zurAnmeldung(); return; }
     zeigeFehler('sprache-fehler', fehlerText(err));
   } finally {
-    beschaeftigt(auswahl, false);
-    auswahl.focus(); // gesperrte Auswahl verliert den Fokus, Tastatur bleibt an derselben Stelle
+    sperreSprachwahl(false);
+    // gesperrte Knöpfe verlieren den Fokus, Tastatur bleibt auf der gewählten Sprache
+    sprachKnoepfe().find((k) => k.checked)?.focus();
   }
 });
 

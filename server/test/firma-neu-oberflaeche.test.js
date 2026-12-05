@@ -49,7 +49,7 @@ test('firma-neu.html: Vollbild mit Zurück, Schließen, Titel, Feld, Fehler am F
   assert.match(H, /id="name-fehler" role="alert" hidden/);
   assert.match(H, /id="plan"[^>]*hidden/);
   assert.match(H, /id="plan-link" href="https:\/\/saldwell\.de\/preise\/" target="_blank" rel="noopener"/);
-  assert.match(H, /<button type="submit" class="k-knopf fn-knopf" id="anlegen">Firma anlegen<\/button>/);
+  assert.match(H, /<button type="submit" class="k-knopf fn-knopf" id="anlegen">Weiter<\/button>/);
   assert.doesNotMatch(H, /<dialog\b/, 'kein Pop-up');
   assert.doesNotMatch(H, /firmenwahl\.js|navigation\.js/, 'Vollbild ohne Firmenwahl und Navigation');
   assert.doesNotMatch(H, /<svg\b(?![^>]*class="k-logo")/, 'Symbole nur über ikonen.js (außer Saldwell-Zeichen)');
@@ -68,8 +68,8 @@ test('firma-neu.js: POST über api.js, sicherer Rücksprung, Plan-Hinweis, kein 
   assert.match(JS, /import \{ api \} from '\.\/api\.js'/);
   assert.match(JS, /api\('POST', PFADE\.firmen, firmaKoerper\(name\)\)/);
   assert.match(JS, /sicheresZiel\(/);
-  assert.match(JS, /location\.replace\(zielNachAnlegen\)/, 'nach Erfolg zurück zur Ausgangsseite (neue Firma aktiv)');
-  assert.match(JS, /zielNachFirmenwechsel\(ziel\) \?\? ziel/, 'Datensatz der alten Firma: zur Liste');
+  assert.match(JS, /location\.replace\(EINRICHTUNG\)/, 'nach Erfolg weiter zur Einrichtung der neuen Firma');
+  assert.match(JS, /EINRICHTUNG = '\/konto\/willkommen\.html\?firma=neu'/);
   assert.match(JS, /art === 'plan'/);
   assert.match(JS, /upgradeUrl\(err\.daten\)/);
   assert.match(JS, /aria-invalid/);

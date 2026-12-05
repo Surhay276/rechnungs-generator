@@ -232,9 +232,11 @@ test('Reiter Konto: Persönliche Daten mit Name, E-Mail, Passwort, Sprache und D
   assert.match(konto, /id="email-ausstehend" hidden/);
   assert.match(konto, /id="email-abbrechen">Abbrechen</);
   // Sprache: drei Sprachen, jeweils in der eigenen Sprache benannt
-  assert.match(konto, /<label class="e-name" for="konto-sprache">Sprache<\/label>/);
-  const optionen = [...konto.matchAll(/<option value="([a-z]+)" lang="\1">([^<]+)</g)].map((m) => [m[1], m[2]]);
+  // Sprache: Auswahlknöpfe mit Flaggen (je Sprache ein Bild aus konto/img)
+  assert.match(konto, /id="konto-sprache" role="radiogroup" aria-labelledby="sprache-titel"/);
+  const optionen = [...konto.matchAll(/<label class="ek-sprache" lang="([a-z]+)"><input type="radio" name="sprache" value="\1"><img src="\/konto\/img\/flagge-\1\.svg" alt="" width="20" height="14"><span>([^<]+)<\/span><\/label>/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(optionen, K.SPRACHEN.map((s) => [s.code, s.name]));
+  for (const { code } of K.SPRACHEN) assert.ok(existsSync(join(REPO_ROOT, 'konto', 'img', `flagge-${code}.svg`)), code);
   assert.match(konto, /data-thema-knopf/);
   // Ganze Seiten statt Pop-up
   assert.doesNotMatch(konto, /<dialog/);
@@ -250,7 +252,7 @@ test('einstellungen.js: Konto über ich(), Profil per PUT, Abbrechen per DELETE,
   assert.match(q, /import\('\.\/sprache\.js'\)/);
   assert.match(q, /typeof m\.setzeSprache === 'function'/);
   assert.match(q, /\.catch\(\(\) => \{/, 'fehlende sprache.js bricht nichts');
-  assert.match(q, /auswahl\.value = vorher;/, 'bei Fehler alte Sprache zurück');
+  assert.match(q, /setzeSprachwahl\(vorher\);/, 'bei Fehler alte Sprache zurück');
 });
 
 test('Neue Seiten: Gerüst, CSP, Fuß, keine Inline-Skripte, Texte ohne Gedankenstriche', () => {
