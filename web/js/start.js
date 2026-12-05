@@ -8,10 +8,14 @@
  */
 import { formatMoney, formatDate, isLocked, todayIso } from '../../shared/invoice.js?v=30';
 import { $, el, icon, prefersReducedMotion } from './ui.js?v=30';
-import { state, invoice } from './store.js?v=30';
-import { kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo } from './start-logik.js?v=30';
+import { state, invoice, newInvoice, persist } from './store.js?v=30';
+import {
+  kennzahlen, letzte, istLeer, statusSatz, hatInhalt, anzahlRechnungen, entwuerfeInfo, neuerWeg, ohneNeu, leererEntwurf,
+} from './start-logik.js?v=30';
 
 const ANSICHT_KEY = 'saldwell:ansicht';
+// Übergabe an die Cloud-Brücke (nur am Server): ?neu=angebot oder ?neu=serie, mit der id des frischen Entwurfs
+const NEU_KEY = 'saldwell:neu';
 const root = document.documentElement;
 const minus = (text) => text.replace(/^-/, '−');
 const anzahlText = (n) => (n ? anzahlRechnungen(n) : 'Keine Rechnungen');
@@ -51,8 +55,14 @@ export function initStart(app) {
 
   // Hinweise für Gäste: lokale Sicherung (immer) und, nur am Server, eine ruhige Zeile zum kostenlosen Konto.
   // Angemeldet: beides ausblenden, die Cloud-Brücke sichert dann selbst.
+  // Nur bei einem Wechsel neu zeichnen: Der MutationObserver unten ruft das bei jeder Änderung im <body> auf,
+  // und ein erneutes replaceChildren löste sonst selbst wieder eine Änderung aus (Endlosschleife, Seite hängt).
+  let hinweisStand = null;
   function renderHinweis() {
     const gast = !angemeldet();
+    const stand = gast ? (mitServer() ? 'gast-server' : 'gast') : 'konto';
+    if (stand === hinweisStand) return;
+    hinweisStand = stand;
     $('#start-hinweis').hidden = !gast;
     const zeile = $('#start-konto');
     if (gast && mitServer()) {
@@ -185,5 +195,25 @@ export function initStart(app) {
   }
 
   if (root.classList.contains('view-start')) zeigeStart(); else merke('editor');
+
+  // Direkter Weg aus dem Konto oder von außen: /?neu=rechnung (auch angebot, serie). Genau einmal:
+  // Der Parameter verschwindet sofort aus der Adresse, ein Neuladen legt also nichts doppelt an.
+  const weg = neuerWeg(location.search);
+  if (weg) {
+    zeigeEditor();
+    // Ein leerer offener Entwurf reicht; sonst einen frischen anlegen (ohne Toast, wie ein leerer Start)
+    if (!leererEntwurf(invoice())) {
+      const neu = newInvoice();
+      state.store.invoices.push(neu);
+      app.open(neu.id);
+    }
+    persist(); // sofort, damit die Cloud-Brücke den frischen Entwurf schon beim ersten Abgleich sieht
+    try {
+      if (weg === 'rechnung') sessionStorage.removeItem(NEU_KEY);
+      else sessionStorage.setItem(NEU_KEY, JSON.stringify({ weg, id: state.store.currentId, zeit: Date.now() }));
+    } catch { /* ohne sessionStorage: nur die neue Rechnung */ }
+    history.replaceState(history.state, '', ohneNeu(location.pathname, location.search, location.hash));
+    $('[data-field="customer.name"]')?.focus({ preventScroll: true });
+  }
   return { zeigeStart, zeigeEditor, render };
 }

@@ -52,9 +52,10 @@ test('navigation.js: jedes Ziel gibt es unter konto/, Neue Rechnung führt in de
     const datei = h === '/konto/' ? 'index.html' : h.slice('/konto/'.length);
     assert.ok(existsSync(join(KONTO, datei)), `${h} fehlt`);
   }
-  for (const h of hrefs.filter((x) => !x.startsWith('/konto/'))) assert.equal(h, '/');
+  // Neue Rechnung: direkter Weg in einen frischen Entwurf (web/js/start.js wertet ?neu= aus)
+  for (const h of hrefs.filter((x) => !x.startsWith('/konto/'))) assert.equal(h, '/?neu=rechnung');
   // beide Wege zur neuen Rechnung sind schreibend markiert
-  assert.equal(anzahl(NAV_JS, "href: '/', 'data-schreibt': true"), 1);
+  assert.equal(anzahl(NAV_JS, "href: '/?neu=rechnung', 'data-schreibt': true"), 1);
   assert.match(NAV_JS, /'aria-label': 'Neue Rechnung'[^\n]*'data-schreibt': true/);
 });
 

@@ -40,7 +40,7 @@
           <h1 class="k-titel" id="titel">Angebote</h1>
           <p class="k-unter" id="zusammenfassung">Schreib ein Angebot, schick es raus und mach mit einem Klick eine Rechnung daraus.</p>
         </div>
-        <a class="k-knopf k-knopf--zweit k-knopf--klein an-neu" href="/" data-schreibt>
+        <a class="k-knopf k-knopf--zweit k-knopf--klein an-neu" href="/?neu=angebot" data-schreibt>
           <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Neues Angebot
         </a>
@@ -48,7 +48,13 @@
 
       <div class="an-leer" id="leer" hidden>
         <span class="an-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
-        <p class="k-text" id="leer-text">Noch keine Angebote. Füll im Editor alles aus wie bei einer Rechnung und tipp oben auf die drei Punkte: „Als Angebot speichern“.</p>
+        <div class="an-leer-inhalt">
+          <p class="k-text" id="leer-text">Noch keine Angebote. Du füllst ein Angebot aus wie eine Rechnung und machst später mit einem Klick eine Rechnung daraus.</p>
+          <a class="k-knopf k-knopf--klein an-leer-neu" id="leer-neu" href="/?neu=angebot" data-schreibt>
+            <svg class="k-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Erstes Angebot schreiben
+          </a>
+        </div>
       </div>
       <div id="plan" hidden></div>
 

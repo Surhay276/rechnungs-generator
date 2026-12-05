@@ -9,10 +9,16 @@
 // Register (localStorage 'saldwell:angebote:v1'):
 //   { nutzer, angebote: { <clientId>: { v, h, vorher } } }
 //   v = Cloud-Version, h = Inhalts-Hash beim letzten Abgleich, vorher = currentId vor dem Öffnen.
-import { inhaltsHash } from './sync-logik.js';
-import { plusMonate } from './angebote-felder.js';
+import { inhaltsHash, istLeererEntwurf } from './sync-logik.js';
+import { plusMonate, alsAngebotDaten } from './angebote-felder.js';
 
 export const REGISTER_KEY = 'saldwell:angebote:v1';
+// Direkte Wege aus dem Konto (/?neu=angebot, /?neu=serie): web/js/start.js legt einen frischen Entwurf an
+// und hinterlegt hier { weg, id, zeit } (sessionStorage). Die Brücke nimmt den Hinweis genau einmal.
+export const NEU_KEY = 'saldwell:neu';
+// Entwurf, aus dem gerade eine neue Serie entsteht (sessionStorage, übersteht das Neuladen nach dem Abgleich)
+export const SERIE_KEY = 'saldwell:serie-entwurf';
+export const NEU_MAX_MS = 120_000;
 
 export const leeresRegister = (nutzer = null) => ({ nutzer, angebote: {} });
 
@@ -134,4 +140,41 @@ export function serienVorschlag(inv, heute) {
     modus: 'entwurf',
     empfaenger: String(inv?.customer?.email ?? '').trim(),
   };
+}
+
+// ---------- Direkte Wege ----------
+/**
+ * Hinweis von web/js/start.js lesen. Nur gültig, wenn frisch und mit bekanntem Weg.
+ * @returns {{ weg: 'angebot'|'serie'|'rechnung', id: string } | null}
+ */
+export function leseNeuHinweis(text, jetzt = Date.now(), maxAlter = NEU_MAX_MS) {
+  try {
+    const h = JSON.parse(text);
+    if (!h || typeof h !== 'object' || !['angebot', 'serie', 'rechnung'].includes(h.weg)) return null;
+    if (typeof h.id !== 'string' || !h.id) return null;
+    const alter = jetzt - Number(h.zeit);
+    if (!Number.isFinite(alter) || alter < 0 || alter > maxAlter) return null;
+    return { weg: h.weg, id: h.id };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Macht aus dem frischen Entwurf ein neues Angebot im Editor (wie ?angebot=, nur ohne Cloud-Fassung).
+ * Der Entwurf verschwindet aus dem Speicherstand, außer er liegt schon in der Cloud (bekannt):
+ * dann bleibt er, damit der Abgleich nichts löscht. Ein leeres Angebot wird erst nach der ersten
+ * Eingabe hochgeladen; hat der Entwurf schon Inhalt, geht das Angebot gleich nach oben.
+ * @returns {{ store, register } | null}  null, wenn der Entwurf nicht mehr offen ist
+ */
+export function neuesAngebotAusEntwurf(store, register, { entwurfId, id, nummer, jetzt = Date.now(), bekannt = false }) {
+  const entwurf = store?.invoices?.find((i) => i?.id === entwurfId);
+  if (!entwurf || store.currentId !== entwurfId || entwurf.status !== 'entwurf' || entwurf.lockedAt) return null;
+  if (Object.hasOwn(register?.angebote ?? {}, entwurfId)) return null; // ist schon ein Angebot
+  const daten = alsAngebotDaten(entwurf, { id, nummer, jetzt });
+  const ohneEntwurf = bekannt ? store : { ...store, invoices: store.invoices.filter((i) => i.id !== entwurfId) };
+  const ergebnis = fuegeAngebotEin(ohneEntwurf, { clientId: id, data: daten, version: null }, register);
+  if (!bekannt) ergebnis.register.angebote[id].vorher = null;
+  if (!istLeererEntwurf(daten)) ergebnis.register.angebote[id].h = null;
+  return ergebnis;
 }

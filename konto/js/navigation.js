@@ -134,7 +134,7 @@ function kontoZeile(id) {
 }
 
 function baueLeiste(aktiv, slot) {
-  const neu = el('a', { klasse: 'k-knopf k-knopf--block k-nav-neu', href: '/', 'data-schreibt': true }, [ikon('plus'), el('span', { text: 'Neue Rechnung' })]);
+  const neu = el('a', { klasse: 'k-knopf k-knopf--block k-nav-neu', href: '/?neu=rechnung', 'data-schreibt': true }, [ikon('plus'), el('span', { text: 'Neue Rechnung' })]);
   return el('div', { klasse: 'k-nav-leiste' }, [
     neu,
     liste(BEREICHE, aktiv, 'k-nav-punkt'),
@@ -159,7 +159,7 @@ function baueTabs(aktiv) {
   }, [ikon('mehr'), el('span', { klasse: 'k-nav-tab-text', text: 'Mehr' })]);
   tabs.push(el('li', {}, [mehr]));
   const leiste = el('div', { klasse: 'k-nav-tabs' }, [el('ul', { klasse: 'k-nav-tab-liste', role: 'list' }, tabs)]);
-  const fab = el('a', { klasse: 'k-nav-fab', href: '/', 'aria-label': 'Neue Rechnung', title: 'Neue Rechnung', 'data-schreibt': true }, [ikon('plus')]);
+  const fab = el('a', { klasse: 'k-nav-fab', href: '/?neu=rechnung', 'aria-label': 'Neue Rechnung', title: 'Neue Rechnung', 'data-schreibt': true }, [ikon('plus')]);
   return { leiste, mehr, fab };
 }
 

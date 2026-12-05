@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kennzahlen, letzte, istLeer, statusSatz, hatInhalt, entwuerfeInfo, STATUS_TEXT } from '../web/js/start-logik.js';
+import {
+  kennzahlen, letzte, istLeer, statusSatz, hatInhalt, entwuerfeInfo, STATUS_TEXT, neuerWeg, ohneNeu, leererEntwurf as istFrisch,
+} from '../web/js/start-logik.js';
 
 // Rechnung mit einer Leistung: 1 × 100,00 € netto, 19 % → 119,00 €
 const rechnung = (over = {}) => ({
@@ -117,4 +119,26 @@ test('Kleinunternehmer-Einstellung gilt für die Summe', () => {
   const z = kennzahlen([rechnung({ status: 'erstellt' })], HEUTE, { kleinunternehmer: true });
   assert.equal(z.monat.summe, 10000);
   assert.equal(z.jahr.summe, 10000);
+});
+
+test('neuerWeg: nur rechnung, angebot und serie', () => {
+  assert.equal(neuerWeg('?neu=rechnung'), 'rechnung');
+  assert.equal(neuerWeg('?neu=angebot'), 'angebot');
+  assert.equal(neuerWeg('neu=Serie'), 'serie');
+  assert.equal(neuerWeg('?x=1&neu=%20rechnung%20'), 'rechnung');
+  for (const s of ['', '?', '?neu=', '?neu=storno', '?rechnung=abc', null, undefined]) assert.equal(neuerWeg(s), null, String(s));
+});
+
+test('ohneNeu: entfernt nur ?neu=, Rest und Anker bleiben', () => {
+  assert.equal(ohneNeu('/', '?neu=rechnung'), '/');
+  assert.equal(ohneNeu('/app/', '?neu=angebot&x=1', '#oben'), '/app/?x=1#oben');
+  assert.equal(ohneNeu('/', ''), '/');
+});
+
+test('leererEntwurf: nur ein leerer, offener Rechnungsentwurf wird wiederverwendet', () => {
+  assert.equal(istFrisch(leererEntwurf()), true);
+  assert.equal(istFrisch(rechnung({ status: 'entwurf' })), false, 'mit Inhalt');
+  assert.equal(istFrisch(rechnung()), false, 'abgeschlossen');
+  assert.equal(istFrisch({ ...leererEntwurf(), kind: 'storno' }), false, 'Storno-Entwurf');
+  assert.equal(istFrisch(null), false);
 });
