@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/konto/css/dashboard.css">
   <link rel="stylesheet" href="/konto/css/umzug.css">
   <link rel="stylesheet" href="/konto/css/navigation.css">
+  <link rel="stylesheet" href="/konto/css/willkommen.css">
   <script type="module" src="/konto/js/uebersicht.js"></script>
   <script type="module" src="/konto/js/firmenwahl.js"></script>
   <script type="module" src="/konto/js/navigation.js"></script>
@@ -35,9 +36,6 @@
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
     <div class="u-raster d-raster" id="bereiche">
-      <!-- Einrichtung (Onboarding nach der Registrierung): füllt konto/js/einrichtung-karte.js -->
-      <section id="einrichtung" hidden></section>
-
       <section class="d-kopf" aria-labelledby="titel">
         <div class="d-kopf-text">
           <h1 class="d-gruss" id="titel">Hallo</h1>
@@ -63,6 +61,26 @@
         </div>
         <p class="k-klein" id="erneut-meldung" aria-live="polite"></p>
       </section>
+
+      <!-- Einrichtung (Onboarding nach der Registrierung): füllt konto/js/einrichtung-karte.js.
+           Steht unter dem Gruß; der Platz wird beim Start reserviert, wenn die Karte zuletzt sichtbar war. -->
+      <section id="einrichtung" hidden>
+        <div class="k-karte ei-karte ei-laedt" aria-hidden="true" inert>
+          <div class="ei-kopf">
+            <p class="ei-titel">Einrichtung</p>
+            <span class="ei-zahl">0 von 4</span>
+            <span class="k-knopf k-knopf--geist k-knopf--klein ei-ausblenden">Ausblenden</span>
+          </div>
+          <div class="ei-balken"><span class="ei-balken-fuellung"></span></div>
+          <ol class="ei-liste">
+            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Daten aus dem Browser übernommen</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
+            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Deine Firmendaten</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
+            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Bankverbindung</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
+            <li class="ei-punkt"><span class="ei-kreis"></span><span class="ei-link"><span class="ei-text">Erste Rechnung schreiben</span><svg class="k-ikon ei-pfeil" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></li>
+          </ol>
+        </div>
+      </section>
+      <script src="/konto/js/einrichtung-platz.js"></script>
 
       <section class="d-kacheln" id="kacheln" aria-label="Kennzahlen">
         <a class="d-kachel" id="kachel-offen" href="/konto/rechnungen.html?filter=offen">

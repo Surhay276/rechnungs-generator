@@ -126,6 +126,8 @@
 .ei-titel { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
 .ei-zahl { font-size: 13px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .ei-ausblenden { margin-left: auto; }
+.ei-ausblenden:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; box-shadow: var(--ring); }
+.ei-link:focus-visible { outline: none; box-shadow: var(--ring); }
 .ei-liste { list-style: none; padding: 0; display: flex; flex-direction: column; }
 .ei-punkt { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid var(--border); }
 .ei-punkt:first-child { border-top: 0; }
@@ -147,12 +149,13 @@
 .ei-link .ei-pfeil { width: 18px; height: 18px; color: var(--text-3); }
 .ei-link:hover .ei-pfeil { color: var(--primary); }
 
-/* Platzhalter beim Laden: feste Höhe, damit nichts springt */
-.ei-skelett { min-height: 268px; } /* etwa die Höhe mit drei Punkten */
-.ei-skelett-zeile { height: 14px; border-radius: 6px; background: var(--surface-2); }
-.ei-skelett-zeile:nth-child(1) { width: 40%; height: 18px; }
-.ei-skelett-zeile:nth-child(2) { width: 100%; height: 4px; }
-.ei-skelett-zeile:nth-child(n+3) { width: 70%; margin-top: 14px; }
+/* Platzhalter beim Laden: dieselbe Karte in echter Größe, Inhalte nur als ruhige Flächen (kein Springen) */
+.ei-laedt .ei-zahl, .ei-laedt .ei-ausblenden, .ei-laedt .ei-text, .ei-laedt .ei-kreis, .ei-laedt .ei-pfeil {
+  color: transparent !important; border-color: transparent; background: var(--surface-2); border-radius: 6px; box-shadow: none;
+}
+.ei-laedt .ei-text { flex: 0 1 60%; text-decoration: none; }
+.ei-laedt .ei-kreis { border-radius: 50%; }
+.ei-laedt .ei-link { pointer-events: none; }
 .ei-weg { opacity: 0; transform: translateY(-4px); }
 
 /* ---------- Ruhige Bewegung ---------- */
@@ -172,7 +175,7 @@
   .wk-ergebnis:not([hidden]) { animation: wk-von-rechts .2s var(--ease); }
   .ei-kreis, .ei-kreis .k-ikon { transition: opacity .15s, transform .2s var(--ease), background-color .15s, border-color .15s; }
   .ei-karte { transition: opacity .2s, transform .2s var(--ease); }
-  .ei-skelett-zeile { animation: ei-puls 1.2s ease-in-out infinite; }
+  .ei-laedt .ei-liste, .ei-laedt .ei-zahl, .ei-laedt .ei-ausblenden { animation: ei-puls 1.2s ease-in-out infinite; }
 }
 
 /* ---------- Kleine Bildschirme ---------- */

@@ -28,8 +28,10 @@ const ZIELE = Object.freeze({
 
 const CSS = '/konto/css/willkommen.css';
 const SVG_NS = 'http://www.w3.org/2000/svg';
-// Merker je Sitzung: Karte war zuletzt aus, dann kein Platzhalter (sonst springt die Seite kurz)
+// Merker im Browser: Karte war zuletzt aus, dann kein Platzhalter (sonst springt die Seite kurz).
+// localStorage statt sessionStorage, damit auch der erste Aufruf einer neuen Sitzung ruhig bleibt.
 const AUS_KEY = 'saldwell:einrichtung:aus';
+const STANDARD_SCHRITTE = Object.freeze(['uebernahme', 'firma', 'bezahlung', 'erste-rechnung']);
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -61,14 +63,20 @@ function ladeStil() {
   document.head.append(el('link', { rel: 'stylesheet', href: CSS }));
 }
 
-const merkeAus = (aus) => { try { sessionStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
-const warAus = () => { try { return sessionStorage.getItem(AUS_KEY) === '1'; } catch { return false; } };
+const merkeAus = (aus) => { try { localStorage.setItem(AUS_KEY, aus ? '1' : '0'); } catch { /* egal */ } };
+const warAus = () => { try { return localStorage.getItem(AUS_KEY) === '1'; } catch { return false; } };
 
+/**
+ * Platzhalter in echter Größe: dieselbe Karte mit allen Punkten offen, Inhalte nur angedeutet
+ * (willkommen.css, .ei-laedt). So springt beim Austausch gegen die echte Karte nichts.
+ */
 function skelett() {
-  return el('div', { klasse: 'k-karte ei-karte ei-skelett', 'aria-busy': 'true', 'aria-label': TEXTE.laden }, [
-    el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }),
-    el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }), el('div', { klasse: 'ei-skelett-zeile' }),
-  ]);
+  const k = karte({ schritte: STANDARD_SCHRITTE.map((key) => ({ key, erledigt: false, optional: false })) }, null);
+  k.classList.add('ei-laedt');
+  k.setAttribute('aria-busy', 'true');
+  k.setAttribute('aria-label', TEXTE.laden);
+  k.inert = true;
+  return k;
 }
 
 function punkt({ key, erledigt, optional }) {
@@ -98,7 +106,7 @@ function karte(stand, beimAusblenden) {
     'aria-valuemin': '0', 'aria-valuemax': String(gesamt), 'aria-valuenow': String(erledigt),
   }, [fuellung]);
   const knopf = el('button', { type: 'button', klasse: 'k-knopf k-knopf--geist k-knopf--klein ei-ausblenden', text: TEXTE.ausblenden });
-  knopf.addEventListener('click', () => beimAusblenden(knopf));
+  if (beimAusblenden) knopf.addEventListener('click', () => beimAusblenden(knopf));
   const wurzel = el('div', { klasse: 'k-karte ei-karte' }, [
     el('div', { klasse: 'ei-kopf' }, [
       el('h2', { klasse: 'ei-titel', id: titelId, text: TEXTE.titel }),
@@ -125,11 +133,13 @@ export async function zeigeEinrichtung(container, konto = null) {
   if (!container) return false;
   // Steuerberater richten nichts ein; unbestätigte Konten sehen erst den Hinweis zur E-Mail
   if (konto && (konto.company?.role === 'accountant' || konto.user?.emailVerified === false)) {
+    if (konto.company?.role === 'accountant') merkeAus(true);
     container.hidden = true;
+    container.replaceChildren();
     return false;
   }
   ladeStil();
-  if (!warAus()) {
+  if (!warAus() && !container.querySelector('.ei-laedt')) {
     container.replaceChildren(skelett());
     container.hidden = false;
   }
