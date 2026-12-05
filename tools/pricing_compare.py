@@ -14,6 +14,7 @@ import pathlib
 import re
 
 from applinks import app_url  # Konto-App mit Sprache und gewähltem Plan
+from icons import ICONS, svg  # Lucide-Formen (ISC)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = {"de": "de/preise/index.html", "en": "pricing/index.html", "tr": "tr/fiyatlar/index.html"}
@@ -222,8 +223,8 @@ INFO = {
     },
 }
 
-CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="m8 12.4 2.7 2.6L16 9.6"/></svg>'
-DASH = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 12h8"/></svg>'
+CHECK = svg('circle-check', 22)
+DASH = svg('minus', 18)
 PLANS = ("free", "plus", "pro")
 
 
@@ -255,8 +256,7 @@ def cell_value(t, v):
 
 
 # Dasselbe Info-Icon wie in der App (app/index.html, Symbol "i-info")
-INFO_ICON = ('<svg class="cmp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-             '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>')
+INFO_ICON = f'<svg class="cmp-icon" viewBox="0 0 24 24" stroke-width="1.75" aria-hidden="true" focusable="false">{ICONS["info"]}</svg>'
 
 
 def label_html(lang, t, label, uid):

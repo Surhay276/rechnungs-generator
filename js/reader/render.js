@@ -33,29 +33,27 @@ export function h(tag, attrs = {}, ...children) {
 }
 
 const svgNS = 'http://www.w3.org/2000/svg';
-function icon(kind) {
+// Lucide (lucide-static 1.88, ISC, siehe tools/icons.py): circle-check, triangle-alert, circle-alert, info, circle-dashed
+const ICONS = {
+  ok: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'm16 9-5.5 5.5L8 12' }]],
+  warning: [['path', { d: 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3' }], ['path', { d: 'M12 9v4' }], ['path', { d: 'M12 17h.01' }]],
+  error: [['circle', { cx: 12, cy: 12, r: 10 }], ['line', { x1: 12, x2: 12, y1: 8, y2: 12 }], ['line', { x1: 12, x2: 12.01, y1: 16, y2: 16 }]],
+  info: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 16v-4' }], ['path', { d: 'M12 8h.01' }]],
+  missing: [['path', { d: 'M10.1 2.182a10 10 0 0 1 3.8 0' }], ['path', { d: 'M13.9 21.818a10 10 0 0 1-3.8 0' }], ['path', { d: 'M17.609 3.721a10 10 0 0 1 2.69 2.7' }], ['path', { d: 'M2.182 13.9a10 10 0 0 1 0-3.8' }], ['path', { d: 'M20.279 17.609a10 10 0 0 1-2.7 2.69' }], ['path', { d: 'M21.818 10.1a10 10 0 0 1 0 3.8' }], ['path', { d: 'M3.721 6.391a10 10 0 0 1 2.7-2.69' }], ['path', { d: 'M6.391 20.279a10 10 0 0 1-2.69-2.7' }]],
+};
+// Strich nach Anzeigegröße: 20 px 1.75, im Ergebnis-Kreis (30 px) 1.5
+function icon(kind, stroke = '1.75') {
   const s = document.createElementNS(svgNS, 'svg');
-  s.setAttribute('viewBox', '0 0 20 20');
+  s.setAttribute('viewBox', '0 0 24 24');
   s.setAttribute('width', '20');
   s.setAttribute('height', '20');
+  s.setAttribute('stroke-width', stroke);
   s.setAttribute('aria-hidden', 'true');
   s.setAttribute('class', `rd-ico rd-ico-${kind}`);
-  const paths = {
-    ok: ['M5 10.5l3.2 3.2L15 7'],
-    warning: ['M10 3.5 17.5 16.5h-15Z', 'M10 8.5v3.5', 'M10 14.2v.3'],
-    error: ['M6 6l8 8', 'M14 6l-8 8'],
-    info: ['M10 9v5', 'M10 6.2v.3'],
-    missing: ['M6 6l8 8', 'M14 6l-8 8'],
-  }[kind] || [];
-  if (kind === 'info' || kind === 'error' || kind === 'ok') {
-    const c = document.createElementNS(svgNS, 'circle');
-    c.setAttribute('cx', '10'); c.setAttribute('cy', '10'); c.setAttribute('r', '7.5');
-    s.append(c);
-  }
-  for (const d of paths) {
-    const p = document.createElementNS(svgNS, 'path');
-    p.setAttribute('d', d);
-    s.append(p);
+  for (const [tag, attrs] of ICONS[kind] || []) {
+    const el = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    s.append(el);
   }
   return s;
 }
@@ -162,7 +160,7 @@ export class Renderer {
     const inv = r.invoice;
     const kind = r.source === 'pdf' ? s.kindPdf : (/xrechnung/i.test(inv.profile?.label || '') ? s.kindXr : s.kindXml);
     const box = h('section', { class: `rd-status rd-verdict rd-status-${st}`, 'data-status': st, 'aria-live': 'polite' },
-      h('span', { class: 'rd-verdict-ico', 'aria-hidden': 'true' }, icon(st === 'warning' ? 'warning' : st === 'error' ? 'error' : 'ok')),
+      h('span', { class: 'rd-verdict-ico', 'aria-hidden': 'true' }, icon(st === 'warning' ? 'warning' : st === 'error' ? 'error' : 'ok', '1.5')),
       h('div', { class: 'rd-status-body' },
         h('h2', { class: 'rd-status-title' }, title),
         h('p', { class: 'rd-status-text' }, text),

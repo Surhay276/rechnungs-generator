@@ -25,11 +25,11 @@
   <link rel="preload" href="/assets/fonts/schibsted-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/css/site.css?v=33">
-  <link rel="stylesheet" href="/css/pages/reader.css?v=5">
+  <link rel="stylesheet" href="/css/site.css?v=34">
+  <link rel="stylesheet" href="/css/pages/reader.css?v=6">
   <script src="/js/theme.js?v=11"></script>
-  <script src="/js/site.js?v=23" defer></script>
-  <script type="module" src="/js/reader/main.js?v=3"></script>
+  <script src="/js/site.js?v=24" defer></script>
+  <script type="module" src="/js/reader/main.js?v=4"></script>
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saldwell e-invoice viewer", "url": "https://saldwell.com/e-invoice-viewer/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "browserRequirements": "Current browser with JavaScript", "inLanguage": "en", "isAccessibleForFree": true, "description": "Read and check XRechnung (UBL, CII) and ZUGFeRD/Factur-X in your browser. The file stays on your device.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Hüseyin Surhay Yilmaz - Surhay", "url": "https://saldwell.com/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the e-invoice viewer free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No sign-up, no limits and no ads."}}, {"@type": "Question", "name": "Is my invoice uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Reading and checking run only in your browser. The file never leaves your device and we store nothing."}}, {"@type": "Question", "name": "Which files can I open?", "acceptedAnswer": {"@type": "Answer", "text": "XRechnung as UBL or CII, ZUGFeRD 2.x and Factur-X as PDF or XML. We show ZUGFeRD 1.0 but only check its calculations. Up to 20 MB."}}, {"@type": "Question", "name": "Is my invoice surely valid if everything is green?", "acceptedAnswer": {"@type": "Answer", "text": "Not surely. We check the most important rules. The official check for XRechnung is the KoSIT validator."}}, {"@type": "Question", "name": "Why is my PDF not an e-invoice?", "acceptedAnswer": {"@type": "Answer", "text": "A PDF without an embedded XML file is only an other invoice. An e-invoice carries its data machine-readable under EN 16931."}}, {"@type": "Question", "name": "What do I do if errors are found?", "acceptedAnswer": {"@type": "Answer", "text": "Tell the sender and attach the check report. They can then correct the invoice."}}]}]</script>
 </head>
 <body>
@@ -63,13 +63,13 @@
           </ul>
         </details>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode">
-          <svg class="i-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z"/></svg>
-          <svg class="i-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><path d="M10 2v1.6M10 16.4V18M2 10h1.6M16.4 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         </button>
         <a class="header-login" href="https://app.saldwell.com/konto/anmelden.html?lang=en">Log in</a>
         <a class="btn btn-primary btn-sm header-cta" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free</a>
         <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle aria-label="Open menu">
-          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="i-bars" d="M3 6.5h14M3 13.5h14"/><path class="i-x" d="M5 5l10 10M15 5 5 15"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.75" aria-hidden="true"><path class="i-bars" d="M4 5h16M4 12h16M4 19h16"/><path class="i-x" d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
     </div>
@@ -87,7 +87,7 @@
       <div class="wrap">
         <div class="rd-tool" data-reader>
           <div class="rd-drop" data-drop>
-            <svg class="rd-drop-icon" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M13 17v-6M10.5 13.5 13 11l2.5 2.5"/></svg>
+            <svg class="rd-drop-icon" viewBox="0 0 24 24" width="32" height="32" stroke-width="1.5" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
             <p class="rd-drop-title">Drop your e-invoice here</p>
             <p class="rd-drop-hint">XML or PDF, up to 20 MB.</p>
             <button type="button" class="btn btn-primary" data-pick>Choose file</button>
@@ -95,7 +95,7 @@
             <label class="sr-only" for="rd-file">Choose an e-invoice</label>
             <input id="rd-file" class="rd-file" type="file" accept=".xml,.pdf,application/xml,text/xml,application/pdf" multiple data-file tabindex="-1">
           </div>
-          <p class="rd-privacy"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg><span>Your file never leaves your browser. We upload nothing and store nothing.</span></p>
+          <p class="rd-privacy"><svg viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Your file never leaves your browser. We upload nothing and store nothing.</span></p>
           <p class="rd-live" role="status" aria-live="polite" data-live></p>
           <noscript><p class="rd-noscript">Reading and checking needs JavaScript. It runs only in your browser.</p></noscript>
         </div>
@@ -134,7 +134,7 @@
       <div class="wrap closing-inner">
         <h2 id="closing-h">Want to write e&#8209;invoices yourself?</h2>
         <div class="rd-closing-actions">
-          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free <svg class="arr" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5"/></svg></a>
+          <a class="btn btn-light btn-lg" href="https://app.saldwell.com/konto/registrieren.html?lang=en">Start for free <svg class="arr" viewBox="0 0 24 24" width="18" height="18" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           <a class="btn btn-ghost-light btn-lg" href="/guide/">Read the e-invoicing guide</a>
         </div>
       </div>
