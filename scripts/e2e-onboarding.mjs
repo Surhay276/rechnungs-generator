@@ -214,6 +214,14 @@ async function ablaufGast(browser, baseURL) {
     await schritt('Fenster schließt sich von selbst', async () => {
       await dialog.waitFor({ state: 'hidden' });
     });
+    await schritt('Fokus landet danach nicht auf body', async () => {
+      const fokus = await page.evaluate(() => {
+        const el = document.activeElement;
+        return el && el !== document.body ? el.id || el.tagName : null;
+      });
+      erwarte(fokus, 'Fokus liegt auf body');
+      return fokus;
+    });
     await schritt('Firmendaten im Browser gespeichert', async () => {
       await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.settings?.company?.name === 'E2E Gastfirma', STORE_KEY);
       const c = (await leseStore(page)).settings.company;
@@ -336,7 +344,7 @@ async function ablaufKonto(browser, baseURL, { app, mailer, pool, angelegt }) {
       const zeile = page.locator('#ergebnis-text');
       await zeile.waitFor({ state: 'visible', timeout: 20_000 });
       const text = await zeile.textContent();
-      erwarte(/2 Rechnungen/.test(text) && /übernommen/.test(text), `Ergebnis: "${text}"`);
+      erwarte(/2 Rechnungen/.test(text) && /deine Firmendaten übernommen/.test(text), `Ergebnis: "${text}"`);
       return text;
     });
     const firmaSchritt = page.locator('#schritt-firma');

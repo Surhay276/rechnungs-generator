@@ -13,10 +13,10 @@
  */
 import {
   fehlendeMindestangaben, mindestangabenVollstaendig, angezeigteSteuerkennung, firmaAusEingaben,
-} from '../../shared/firma-minimum.js?v=35';
-import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=35';
-import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=35';
-import { isLocked } from '../../shared/lock.js?v=35';
+} from '../../shared/firma-minimum.js?v=37';
+import { CLOUD_KEY, ONBOARDING_KEY } from '../../shared/speicher-schluessel.js?v=37';
+import { zeigeFeldMeldung, pruefeLaufend } from './feld-meldung.js?v=37';
+import { isLocked } from '../../shared/lock.js?v=37';
 
 export const TEXTE = Object.freeze({
   schritte: Object.freeze({
@@ -154,6 +154,25 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
   const beruehrt = new Set();
   let angezeigt = null;
   let schliessTimer;
+  let vorher = null; // Element mit dem Fokus vor dem Öffnen
+
+  /**
+   * Nach dem Schließen landet der Fokus sonst auf <body> (beim ersten Besuch hatte noch nichts den Fokus).
+   * Zurück zum Element von vorher, sonst auf die Hauptaktion der Startseite bzw. die Überschrift im Editor.
+   */
+  function fokusZurueck() {
+    const aktiv = document.activeElement;
+    if (aktiv && aktiv !== document.body && !dialog.contains(aktiv)) return;
+    const sichtbar = (el) => Boolean(el?.isConnected && el.getClientRects().length);
+    if (sichtbar(vorher) && vorher !== document.body && !dialog.contains(vorher)) {
+      vorher.focus({ preventScroll: true });
+      if (document.activeElement === vorher) return;
+    }
+    const ziel = [$('start-neu'), $('doc-title')].find(sichtbar);
+    if (!ziel) return;
+    if (!ziel.matches('button, a[href], input, select, textarea, [tabindex]')) ziel.tabIndex = -1;
+    ziel.focus({ preventScroll: true });
+  }
 
   for (const node of dialog.querySelectorAll('[data-wk-text]')) node.textContent = TEXTE[node.dataset.wkText];
   $('wk-klein-info').dataset.tip = TEXTE.kleinInfo;
@@ -217,6 +236,7 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
 
   function oeffnen() {
     clearTimeout(schliessTimer);
+    vorher = document.activeElement;
     fuelle();
     zeigeSchritt('start');
     dialog.showModal();
@@ -247,7 +267,7 @@ export function initGuestOnboarding({ settings, setPath, update, renderItems = (
     schliessTimer = setTimeout(() => { if (dialog.open) dialog.close('fertig'); }, ERFOLG_MS);
   });
 
-  dialog.addEventListener('close', () => { clearTimeout(schliessTimer); zeigeSchritt('start'); });
+  dialog.addEventListener('close', () => { clearTimeout(schliessTimer); zeigeSchritt('start'); fokusZurueck(); });
 
   // Wer hier schon einmal mit Konto angemeldet war (Cloud-Brücke), braucht kein Gast-Willkommen.
   // Kommt jemand mit einem klaren Auftrag (z. B. /?neu=rechnung aus dem Konto), stört das Willkommen nicht.
