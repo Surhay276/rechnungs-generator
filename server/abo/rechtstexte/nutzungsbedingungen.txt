@@ -1,0 +1,198 @@
+Saldwell: Nutzungsbedingungen (AGB), Fassung vom 5. Dezember 2026
+Abrufbar unter https://saldwell.de/nutzungsbedingungen.html
+Auftragsverarbeitungsvertrag: https://saldwell.de/avv.html
+
+NUTZUNGSBEDINGUNGEN
+===================
+
+Allgemeine Geschäftsbedingungen für das Saldwell-Konto und die Rechnungs-App
+unter app.saldwell.com.
+
+1. Anbieter und Geltungsbereich
+-------------------------------
+
+Anbieter ist Hüseyin Surhay Yilmaz - Surhay, Kolonnenstraße 8, 10827 Berlin,
+siehe Impressum („wir“). Diese Bedingungen gelten für Ihr Saldwell-Konto und
+alle Funktionen der App. Abweichende Bedingungen von Nutzerinnen und Nutzern
+gelten nicht.
+
+Für die kostenpflichtigen Tarife Plus und Pro gilt zusätzlich Abschnitt 7.
+Bestellen Sie als Verbraucher, haben Sie ein Widerrufsrecht, siehe
+Widerrufsbelehrung.
+
+2. Konto und Vertragsschluss
+----------------------------
+
+- Sie registrieren sich mit E-Mail-Adresse und Passwort und nehmen diese
+  Bedingungen an. Der Nutzungsvertrag kommt zustande, wenn Sie Ihre
+  E-Mail-Adresse über den Link in unserer E-Mail bestätigen. Ein Anspruch auf
+  ein Konto besteht nicht.
+- Sie müssen volljährig und unbeschränkt geschäftsfähig sein. Ein Konto ist
+  persönlich; teilen Sie Ihr Passwort nicht. Weitere Personen laden Sie über
+  die Team-Funktion ein (Tarif Pro), jede mit eigenem Konto.
+- Halten Sie Ihre Angaben, vor allem die E-Mail-Adresse, aktuell und Ihr
+  Passwort geheim. Vermuten Sie Missbrauch, ändern Sie das Passwort und geben
+  Sie uns Bescheid.
+- Vertragssprache ist Deutsch. Diese Bedingungen sind jederzeit auf dieser
+  Seite abrufbar; welche Fassung Sie angenommen haben, speichern wir in Ihrem
+  Konto.
+
+3. Was Saldwell leistet
+-----------------------
+
+- Mit der App erstellen Sie Rechnungen und Angebote als PDF und als E-Rechnung
+  (XRechnung, ZUGFeRD). Ihre Daten speichert die App in Ihrem Konto auf
+  Servern von Hostinger in Frankfurt am Main. Abgeschlossene Rechnungen werden
+  unveränderbar archiviert (GoBD).
+- Im Tarif Free ist die Nutzung kostenlos. Er umfasst bis zu 3 abgeschlossene
+  Rechnungen pro Kalendermonat, bis zu 20 offene Entwürfe, bis zu 200 Kunden
+  und einen Import von bis zu 100 Rechnungen. Welche Funktionen und Grenzen
+  die Tarife Plus und Pro haben, steht auf der Preisseite.
+- Wir bemühen uns um eine hohe Verfügbarkeit, können aber keine ständige
+  Erreichbarkeit zusagen, etwa bei Wartung oder Störungen bei unserem Hoster.
+  Laden Sie Ihr Archiv von Zeit zu Zeit herunter.
+- Wir entwickeln die App weiter und können Funktionen ändern, solange das für
+  Sie zumutbar ist. Fallen wesentliche Funktionen weg, die Sie nutzen, sagen
+  wir Ihnen das vorher per E-Mail.
+
+4. Ihre Verantwortung
+---------------------
+
+- Sie sind für den Inhalt Ihrer Rechnungen und Angebote verantwortlich, auch
+  für Steuersätze, Pflichtangaben und Fristen. Die Prüfung in der App hilft,
+  ersetzt aber keine Steuerberatung.
+- Die gesetzliche Aufbewahrungspflicht für Ihre Rechnungen (§ 147 AO, § 14b
+  UStG) liegt bei Ihnen. Das Archiv im Konto unterstützt Sie dabei. Laden Sie
+  es vor einer Kündigung herunter.
+- Für die Daten Ihrer Kunden sind Sie datenschutzrechtlich verantwortlich. Sie
+  dürfen nur Daten eingeben und Rechnungen verschicken, wozu Sie berechtigt
+  sind. Wir verarbeiten diese Daten in Ihrem Auftrag (siehe Abschnitt 6).
+- Nutzen Sie Saldwell nicht für rechtswidrige Zwecke, insbesondere nicht für
+  Scheinrechnungen, Betrug, Spam oder um Schadsoftware zu verbreiten, und
+  greifen Sie nicht automatisiert oder übermäßig auf die App zu.
+
+5. Team und Steuerberatung
+--------------------------
+
+Wer eine Firma anlegt, ist ihr Inhaber. Der Inhaber entscheidet, wen er
+einlädt und welche Rolle die Person bekommt, und kann den Zugang jederzeit
+wieder entziehen. Eingeladene Personen handeln in der Firma im Auftrag des
+Inhabers. Eine Steuerberatung hat nur Lesezugriff.
+
+6. Auftragsverarbeitung
+-----------------------
+
+Soweit wir personenbezogene Daten Ihrer Kunden in Ihrem Auftrag verarbeiten,
+gilt der Auftragsverarbeitungsvertrag mit den technischen und
+organisatorischen Maßnahmen als Anlage. Er wird mit Annahme dieser Bedingungen
+geschlossen. Bei Widersprüchen geht er beim Datenschutz diesen Bedingungen
+vor.
+
+7. Kostenpflichtige Tarife Plus und Pro
+---------------------------------------
+
+- Testphase: Jedes Konto kann den Tarif Plus einmal 30 Tage kostenlos testen.
+  Dafür brauchen Sie keine Zahlungsdaten. Bestellen Sie in dieser Zeit nichts,
+  gilt danach automatisch wieder der Tarif Free. Es entsteht kein Abo, es
+  fallen keine Kosten an und nichts wird gelöscht.
+- Preise: Es gelten die Preise, die bei Ihrer Bestellung auf der Preisseite
+  und in der Bestellübersicht stehen. Alle Preise enthalten 19 % Umsatzsteuer
+  und gelten für Verbraucher und Unternehmer gleich.
+- Gründerpreis: Die ersten 100 Abos bekommen einen Gründerpreis. Er gilt
+  dauerhaft, solange das Abo ohne Unterbrechung läuft, auch nach jeder
+  Verlängerung. Endet das Abo, gilt für eine neue Bestellung der dann gültige
+  Preis.
+- Bestellung: Sie bestellen in der App unter „Tarif und Abo“. Vorher sehen Sie
+  Tarif, Preis, Laufzeit und Kündigung auf einen Blick. Der Knopf
+  „zahlungspflichtig bestellen“ führt Sie zur Bezahlseite unseres
+  Zahlungsdienstleisters Stripe. Der Vertrag kommt zustande, wenn Sie die
+  Bestellung dort abschließen. Danach bekommen Sie eine Bestätigung per E-Mail
+  mit den Vertragsangaben, diesen Bedingungen und der Widerrufsbelehrung.
+- Laufzeit und Verlängerung: Das Abo läuft je nach Wahl einen Monat oder ein
+  Jahr. Es verlängert sich automatisch um die gleiche Laufzeit, wenn Sie es
+  nicht vorher kündigen. Hat sich ein Jahresabo automatisch verlängert, können
+  Sie es als Verbraucher jederzeit mit einer Frist von einem Monat kündigen.
+- Zahlung: Sie zahlen jeweils im Voraus für die Laufzeit über Stripe (siehe
+  Datenschutzerklärung, Abschnitt 8), per Karte, SEPA-Lastschrift, Apple Pay,
+  Google Pay, PayPal oder Klarna. Das Jahresabo können Sie auch per
+  Überweisung zahlen; die Rechnung ist dann innerhalb von 14 Tagen fällig.
+- Zahlungsverzug: Schlägt eine Zahlung fehl, sagen wir Ihnen per E-Mail
+  Bescheid, und Stripe versucht es erneut. So lange bleibt Ihr Tarif bestehen.
+  Zahlen Sie trotzdem nicht, können wir das Abo beenden. Bereits fällige
+  Beträge bleiben geschuldet.
+- Tarif wechseln: Zwischen Plus und Pro und zwischen monatlicher und
+  jährlicher Zahlung wechseln Sie in der App unter „Abo verwalten“. Wie der
+  neue Preis mit Ihrer letzten Zahlung verrechnet wird, sehen Sie dort vor dem
+  Wechsel.
+- Kündigung: Sie können das Abo jederzeit zum Ende der laufenden Laufzeit
+  kündigen: in der App unter „Abo verwalten“ oder ohne Anmeldung über Verträge
+  hier kündigen. Sie bekommen sofort eine Bestätigung per E-Mail und nutzen
+  Ihren Tarif bis zum Ende der Laufzeit weiter. Nach einer automatischen
+  Verlängerung eines Jahresabos können Sie als Verbraucher jederzeit mit einer
+  Frist von einem Monat kündigen; den im Voraus gezahlten Betrag für die Zeit
+  nach dem Vertragsende erstatten wir anteilig. Wir können das Abo mit einer
+  Frist von 30 Tagen zum Ende einer Laufzeit kündigen. Das Recht beider Seiten
+  zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.
+- Nach dem Ende: Endet das Abo, gilt wieder der Tarif Free. Ihr Archiv bleibt
+  lesbar und exportierbar, nichts wird gelöscht. Neue Rechnungen schreiben Sie
+  dann im Rahmen von Free, die Funktionen von Plus und Pro sind gesperrt.
+- Rechnungen: Zu jeder Zahlung bekommen Sie von uns eine Rechnung als
+  E-Rechnung (XRechnung und ZUGFeRD) per E-Mail. Sie finden sie auch in der
+  App unter „Tarif und Abo“.
+- Widerrufsrecht: Bestellen Sie als Verbraucher, können Sie den Vertrag
+  innerhalb von 14 Tagen widerrufen, auch über Vertrag widerrufen.
+  Einzelheiten stehen in der Widerrufsbelehrung.
+
+8. Laufzeit, Kündigung und Sperre
+---------------------------------
+
+- Der Nutzungsvertrag über Ihr Konto läuft auf unbestimmte Zeit. Sie können
+  ihn jederzeit ohne Frist kündigen, indem Sie Ihr Konto in der App unter
+  Einstellungen löschen oder uns schreiben. Ein laufendes Abo endet dann
+  sofort. Kündigen Sie nur das Abo (Abschnitt 7), bleibt Ihr Konto im Tarif
+  Free bestehen.
+- Wir können den Nutzungsvertrag mit einer Frist von 30 Tagen per E-Mail
+  kündigen, bei einem laufenden Abo frühestens zum Ende seiner Laufzeit. Das
+  Recht zur fristlosen Kündigung aus wichtigem Grund bleibt unberührt, etwa
+  bei einem schweren Verstoß gegen Abschnitt 4.
+- Bei einem Verstoß gegen Abschnitt 4 oder einem konkreten Sicherheitsrisiko
+  können wir das Konto vorübergehend sperren. Wir sagen Ihnen dann Bescheid
+  und geben Ihnen Gelegenheit zur Stellungnahme.
+- Nach dem Ende des Vertrags löschen wir Ihre Daten. Abgeschlossene Rechnungen
+  bleiben gesperrt gespeichert, bis die gesetzliche Aufbewahrungsfrist
+  abgelaufen ist. Einzelheiten stehen in der Datenschutzerklärung, Abschnitt
+  12.
+
+9. Haftung
+----------
+
+Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung
+von Leben, Körper oder Gesundheit, bei arglistig verschwiegenen Mängeln sowie
+nach dem Produkthaftungsgesetz. Für die kostenlose Nutzung haften wir im
+Übrigen nicht, soweit das gesetzlich zulässig ist. Bei den Tarifen Plus und
+Pro haften wir bei leichter Fahrlässigkeit nur für die Verletzung wesentlicher
+Vertragspflichten, also von Pflichten, die die Durchführung des Vertrags erst
+möglich machen und auf deren Einhaltung Sie vertrauen dürfen, und nur für den
+vertragstypischen, vorhersehbaren Schaden.
+
+10. Änderungen dieser Bedingungen
+---------------------------------
+
+Wir können diese Bedingungen ändern, wenn sich Gesetze, die Rechtsprechung
+oder die App ändern. Änderungen teilen wir Ihnen mindestens 30 Tage vorher per
+E-Mail mit. Widersprechen Sie nicht bis zum Inkrafttreten, gelten die neuen
+Bedingungen als angenommen; darauf weisen wir in der E-Mail besonders hin.
+Widersprechen Sie, können beide Seiten den Vertrag zum Inkrafttreten kündigen.
+Änderungen an Preisen oder an wesentlichen Leistungen gelten nur mit Ihrer
+ausdrücklichen Zustimmung.
+
+11. Schlussbestimmungen
+-----------------------
+
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Zwingende
+Verbraucherschutzvorschriften Ihres Wohnsitzlandes bleiben unberührt. Sind Sie
+Kaufmann, ist Gerichtsstand Berlin. Wir nehmen nicht an
+Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teil (siehe
+Impressum). Ist eine Bestimmung unwirksam, bleiben die übrigen wirksam.
+
+Stand: 5. Dezember 2026

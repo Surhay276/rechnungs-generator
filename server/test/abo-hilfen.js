@@ -101,11 +101,12 @@ export function fakeRechnung() {
 
 /** Stripe-Abo-Objekt (API-Version basil: Periode am Item). */
 export function stripeAbo({ id = `sub_${ulid()}`, customer = `cus_${ulid()}`, status = 'active', key = 'saldwell_plus_monat_gruender',
-  ende = 1_800_000_000, metadata = {}, cancelAtPeriodEnd = false, startDate = Math.floor(Date.now() / 1000) } = {}) {
+  ende = 1_800_000_000, metadata = {}, cancelAtPeriodEnd = false, startDate = Math.floor(Date.now() / 1000), beginn = undefined,
+  cancelAt = null, canceledAt = null } = {}) {
   return {
-    id, object: 'subscription', customer, status, cancel_at_period_end: cancelAtPeriodEnd, cancel_at: null,
-    canceled_at: null, ended_at: null, start_date: startDate, metadata,
-    items: { data: [{ id: `si_${id}`, current_period_end: ende, price: { id: `price_${key}`, lookup_key: key } }] },
+    id, object: 'subscription', customer, status, cancel_at_period_end: cancelAtPeriodEnd, cancel_at: cancelAt,
+    canceled_at: canceledAt, ended_at: null, start_date: startDate, metadata,
+    items: { data: [{ id: `si_${id}`, current_period_start: beginn, current_period_end: ende, price: { id: `price_${key}`, lookup_key: key } }] },
   };
 }
 
