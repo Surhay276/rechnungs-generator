@@ -301,8 +301,9 @@
 .rd-simple .rd-toolbar { margin-bottom: 0; }
 @media (min-width: 641px) { .rd-toolbar .rd-write { margin-left: auto; } }
 .rd-verdict { padding: 0 0 1.25rem; gap: .9rem; align-items: center; }
-.rd-verdict-ico { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--bg-sunk); }
-.rd-verdict-ico .rd-ico { width: 30px; height: 30px; margin: 0; }
+/* Featured Icon wie Untitled UI: Fläche und Ring im Ton des Ergebnisses */
+.rd-verdict-ico { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, var(--bg)); box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 6%, var(--bg)); margin: 8px; }
+.rd-verdict-ico .rd-ico { width: 24px; height: 24px; margin: 0; }
 .rd-status-ok .rd-verdict-ico { color: var(--rd-ok); }
 .rd-status-warning .rd-verdict-ico { color: var(--rd-warn); }
 .rd-status-error .rd-verdict-ico { color: var(--rd-err); }

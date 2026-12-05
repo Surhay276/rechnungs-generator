@@ -34,6 +34,7 @@
   --accent: var(--petrol-600);
   --accent-hover: var(--petrol-700);
   --accent-soft: var(--petrol-50);
+  --accent-100: var(--petrol-100);
   --on-accent: #FFFFFF;
   --band: var(--petrol-900);
   --on-band: #F2F7F5;
@@ -104,6 +105,7 @@
   --accent: var(--petrol-400);
   --accent-hover: #6BD8C1;
   --accent-soft: rgb(60 196 168 / .12);
+  --accent-100: rgb(60 196 168 / .22);
   --on-accent: #06201C;
   --band: #0A2925;
   --on-band: #EEF2F0;

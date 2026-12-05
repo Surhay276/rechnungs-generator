@@ -645,7 +645,7 @@ function wl_action_page(string $kind, string $lang, string $token): string {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=34">
-  <link rel="stylesheet" href="/css/pages/warteliste.css?v=9">
+  <link rel="stylesheet" href="/css/pages/warteliste.css?v=10">
   <script src="/js/theme.js?v=11"></script>
 </head>
 <body>
