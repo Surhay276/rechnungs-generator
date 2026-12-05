@@ -9,7 +9,7 @@ import { REPO_ROOT } from '../config.js';
 
 const KONTO = join(REPO_ROOT, 'konto');
 const lies = (pfad) => readFileSync(pfad, 'utf8');
-const SEITEN = ['rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'senden.html'];
+const SEITEN = ['rechnungen.html', 'kunden.html', 'angebote.html', 'serien.html', 'archiv.html', 'export.html', 'team.html', 'senden.html', 'datev.html'];
 const NAV_JS = lies(join(KONTO, 'js', 'navigation.js'));
 const NAV_CSS = lies(join(KONTO, 'css', 'navigation.css'));
 const STIL = '<link rel="stylesheet" href="/konto/css/navigation.css">';

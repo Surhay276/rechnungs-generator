@@ -1,0 +1,57 @@
+/* Konto-Seite „DATEV-Daten“ (konto/datev.html): Formular als ganze Seite statt Pop-up. Ergänzt konto.css,
+   rechnungen.css und export.css. Muster für Formulare im Konto: Kopf mit Zurück (44 px) links neben dem Titel,
+   eine zentrierte Spalte (Desktop bis 680 px), Aktion unten; am Handy fest über der Tab-Leiste. */
+
+.dv-haupt { max-width: calc(680px + 2 * var(--rand)); }
+.dv-form { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.dv-form[hidden] { display: none; }
+
+/* ---------- Kopf: Zurück links, Titel daneben ---------- */
+.dv-kopf { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.dv-zurueck {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -10px;
+  border-radius: 99px; color: var(--text-2); text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.dv-zurueck:hover { background: var(--surface-2); color: var(--text); }
+.dv-zurueck:focus-visible { outline: none; box-shadow: var(--ring); }
+.dv-zurueck .k-ikon, .dv-zurueck .k-ikon-platz { width: 22px; height: 22px; }
+/* Titel 24 px mit Zeile 30 px: 7 px Abstand bringen seine Mitte auf die Mitte des Pfeils (22 px) */
+.dv-kopf-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 7px; }
+.dv-kopf-text .k-unter { margin: 0; }
+.dv-kopf-text .k-unter[hidden] { display: none; }
+
+/* ---------- Formular ---------- */
+.dv-karte { gap: 20px; }
+.dv-fehler { margin: 0; }
+.dv-fehler[hidden] { display: none; }
+
+/* ---------- Aktion: am Desktop rechts unter der Karte ---------- */
+.dv-leiste { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.dv-knopf { min-width: 140px; }
+.dv-knopf[aria-busy="true"] { opacity: .7; }
+
+/* ---------- Handy und Tablet: Speichern fest unten über der Tab-Leiste, volle Breite ---------- */
+@media (max-width: 899.98px) {
+  .dv-haupt { padding-bottom: 96px; }
+  .dv-leiste {
+    position: fixed; z-index: 30; left: 0; right: 0;
+    bottom: calc(var(--k-tab-hoehe, 60px) + env(safe-area-inset-bottom));
+    flex-wrap: nowrap; padding: 12px var(--rand);
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .dv-abbrechen { display: none; }
+  .dv-leiste .x-ein-status { display: none; }
+  .dv-knopf { flex: 1; min-height: 48px; font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .dv-karte { padding: 20px; }
+  .dv-kopf-text { padding-top: 8px; }
+}
+@media (max-width: 360px) {
+  .dv-karte { padding: 16px; }
+}
+
+@media print {
+  .dv-leiste, .dv-zurueck { display: none; }
+}
