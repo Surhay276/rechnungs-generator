@@ -15,7 +15,8 @@ const syncThemeLabel = () => themeBtn?.setAttribute('aria-label', themeLabels[is
 syncThemeLabel();
 themeBtn?.addEventListener('click', () => {
   if (isDark()) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'dark');
-  try { localStorage.setItem('saldwell-theme', isDark() ? 'dark' : 'light'); } catch (e) { /* egal */ }
+  // Auch für die App unter /app/ (gleiche Domain): sie startet dann im selben Design
+  try { var t = isDark() ? 'dark' : 'light'; localStorage.setItem('saldwell-theme', t); localStorage.setItem('rechnungen:theme', t); } catch (e) { /* egal */ }
   syncThemeLabel();
 });
 
@@ -240,3 +241,50 @@ if (form) {
     });
   });
 })();
+
+// Weg in die App (/app/): ohne harten Schnitt.
+// 1. Beim Zeigen oder Antippen eines App-Links die App vorab laden, dann steht sie nach dem Klick sofort da.
+// 2. Browser mit Seitenübergängen (@view-transition in site.css und in der App) blenden selbst über.
+//    Alle anderen: Seite kurz ausblenden, dann wechseln. Ohne Bewegung (prefers-reduced-motion): direkt.
+const appLinks = document.querySelectorAll('a[href="/app/"], a[href^="/app/?"]');
+let appVorab = false;
+const ladeAppVorab = () => {
+  if (appVorab) return;
+  appVorab = true;
+  const l = document.createElement('link');
+  l.rel = 'prefetch'; l.href = '/app/';
+  document.head.appendChild(l);
+};
+const kannUeberblenden = 'CSSViewTransitionRule' in window;
+appLinks.forEach((a) => {
+  a.addEventListener('pointerenter', ladeAppVorab, { once: true });
+  a.addEventListener('touchstart', ladeAppVorab, { once: true, passive: true });
+  a.addEventListener('focus', ladeAppVorab, { once: true });
+  a.addEventListener('click', (e) => {
+    if (reduceMotion || kannUeberblenden || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    e.preventDefault();
+    root.classList.add('zur-app');
+    setTimeout(() => { location.href = a.href; }, 170);
+  });
+});
+// Seitenübergang nur beim Weg in die App, nicht zwischen Website-Seiten (dort bleibt alles wie bisher).
+// Abgebrochene Übergänge (z. B. Fenstergröße ändert sich) sind kein Fehler: Zusagen still abfangen.
+window.addEventListener('pageswap', (e) => {
+  const vt = e.viewTransition;
+  if (!vt) return;
+  vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {});
+  let ziel = '';
+  try { ziel = new URL(e.activation?.entry?.url || '', location.href).pathname; } catch (err) { /* egal */ }
+  if (!ziel.startsWith('/app/')) vt.skipTransition();
+});
+window.addEventListener('pagereveal', (e) => {
+  const vt = e.viewTransition;
+  if (!vt) return;
+  vt.ready.catch(() => {}); vt.finished.catch(() => {}); vt.updateCallbackDone?.catch(() => {});
+  // Ankunft von der App zurück auf der Website: überblenden ist ok; sonst (Website zu Website) sofort zeigen
+  let von = '';
+  try { von = new URL(navigation?.activation?.from?.url || '', location.href).pathname; } catch (err) { /* egal */ }
+  if (!von.startsWith('/app/')) vt.skipTransition();
+});
+// Zurück per Browser-Knopf (Seite aus dem Zwischenspeicher): wieder sichtbar machen
+window.addEventListener('pageshow', () => root.classList.remove('zur-app'));
