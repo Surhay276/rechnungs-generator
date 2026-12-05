@@ -7,7 +7,10 @@
  * Beispielantworten (angemeldet als test@example.com, Firma „Muster GmbH“, Inhaber).
  *
  * Aufruf:
- *   node scripts/konto-vorschau.mjs [stubs.json] [--port 4173]
+ *   node scripts/konto-vorschau.mjs [stubs.json] [--port 4173] [--bruecke]
+ *
+ * --bruecke (bzw. bruecke: true) fügt wie server/konto-seiten.js die Cloud-Brücke in / ein,
+ * damit sich die Wege im Editor (?neu=angebot, ?angebot=…) ohne Datenbank ansehen lassen.
  *
  * stubs.json (optional) überschreibt oder ergänzt Antworten. Schlüssel sind „METHODE /pfad“
  * oder nur „/pfad“ (gilt dann für GET), Pfade ohne Query. Wert ist der JSON-Körper; mit
@@ -129,7 +132,9 @@ function dateiFuer(pfad) {
   return ziel.startsWith(basis + sep) ? ziel : null;
 }
 
-export async function starteVorschau({ port = 4173, host = '127.0.0.1', stubs = {} } = {}) {
+export async function starteVorschau({ port = 4173, host = '127.0.0.1', stubs = {}, bruecke = false } = {}) {
+  // Wie der echte Server: nur die Antwort für / bekommt die Skriptzeile, web/index.html bleibt unverändert
+  const { fuegeBrueckeEin } = bruecke ? await import('../server/konto-seiten.js') : {};
   // „/pfad“ ohne Methode gilt für GET und ersetzt den Standard
   const eigene = Object.fromEntries(Object.entries(stubs).map(([k, v]) => [k.startsWith('/') ? `GET ${k}` : k, v]));
   const alle = { ...STANDARD_STUBS, ...eigene };
@@ -152,7 +157,8 @@ export async function starteVorschau({ port = 4173, host = '127.0.0.1', stubs = 
     try {
       if (!datei || !(await stat(datei)).isFile()) throw new Error('fehlt');
       res.writeHead(200, { 'content-type': TYPEN[extname(datei)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
-      res.end(await readFile(datei));
+      const istStart = pfad === '/' || pfad === '/index.html';
+      res.end(fuegeBrueckeEin && istStart ? fuegeBrueckeEin(await readFile(datei, 'utf8')) : await readFile(datei));
     } catch {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       res.end('Nicht gefunden');
@@ -171,10 +177,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const args = process.argv.slice(2);
   let port = 4173;
   let stubs = {};
+  let bruecke = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--port') port = Number(args[++i]);
+    else if (args[i] === '--bruecke') bruecke = true;
     else stubs = JSON.parse(await readFile(resolve(args[i]), 'utf8'));
   }
-  const { url } = await starteVorschau({ port, stubs });
+  const { url } = await starteVorschau({ port, stubs, bruecke });
   console.log(`Konto-Vorschau läuft: ${url}/konto/rechnungen.html (Strg+C beendet)`);
 }

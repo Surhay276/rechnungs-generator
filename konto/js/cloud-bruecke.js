@@ -13,7 +13,7 @@
 import { api, ApiFehler } from './api.js';
 import { originaleHochladen } from './originale-upload.js';
 import {
-  ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus,
+  ladeAngebotsRegister, aktuellesRegister, angeboteVorbereiten, angeboteHochladen, nurRechnungen, startePlus, nimmNeuHinweis,
 } from './bruecke-plus.js';
 import { angebotAenderungen } from './angebote-editor.js';
 import {
@@ -196,10 +196,11 @@ function darfNeuLaden() {
 
 function entferneParameter() {
   const url = new URL(location.href);
-  if (!['rechnung', 'angebot', 'kunde'].some((p) => url.searchParams.has(p))) return;
+  if (!['rechnung', 'angebot', 'kunde', 'neu'].some((p) => url.searchParams.has(p))) return;
   url.searchParams.delete('rechnung');
   url.searchParams.delete('angebot');
   url.searchParams.delete('kunde');
+  url.searchParams.delete('neu'); // räumt start.js schon ab; sicher ist sicher vor einem Neuladen
   history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
@@ -225,7 +226,11 @@ async function ladeAusCloud(nutzer) {
   let neu = ergebnis.store;
 
   // ?angebot=<id>: Angebot zum Bearbeiten in den Editor legen; nicht mehr offene Angebote aufräumen
-  const plus = await angeboteVorbereiten(neu, { api, nutzer, angebot: new URL(location.href).searchParams.get('angebot') });
+  // /?neu=angebot (web/js/start.js hat schon einen frischen Entwurf angelegt): daraus wird das neue Angebot
+  const plus = await angeboteVorbereiten(neu, {
+    api, nutzer, angebot: new URL(location.href).searchParams.get('angebot'),
+    neu: nimmNeuHinweis('angebot'), bekannt: (id) => Boolean(gemerkt?.rechnungen?.[id]),
+  });
   if (plus.geaendert) { neu = plus.store; geaendert = true; }
 
   // ?rechnung=<id>: diese Rechnung im Editor öffnen

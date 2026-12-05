@@ -11,6 +11,8 @@
 .an-leer { display: flex; align-items: center; gap: 16px; padding: 20px 0 4px; border-top: 1px solid var(--border); }
 .an-leer-zeichen { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--surface-2); color: var(--text-3); }
 .an-leer .k-text { max-width: 60ch; }
+.an-leer-inhalt { display: grid; justify-items: start; gap: 12px; min-width: 0; }
+.an-leer-inhalt .k-text { margin: 0; }
 .an-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-top: 20px; border-top: 1px solid var(--border); }
 
 /* ---------- Liste ---------- */

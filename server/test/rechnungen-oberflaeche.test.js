@@ -98,7 +98,7 @@ test('Dialoge sind native <dialog>, Meldungen mit aria-live, Leer-Zustand mit Li
   for (const id of ['dlg-senden', 'dlg-zahlung', 'dlg-frage', 'dlg-verlauf', 'dlg-mahnung', 'dlg-mahn-einst']) assert.match(HTML, new RegExp(`<dialog\\b[^>]*id="${id}"`));
   assert.match(HTML, /id="meldung" role="status" aria-live="polite"/);
   assert.match(HTML, /id="ampel"[^>]*aria-live="polite"/);
-  assert.match(HTML, /<div class="r-leer" id="liste-leer" hidden>[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/">Neue Rechnung schreiben<\/a>/);
+  assert.match(HTML, /<div class="r-leer" id="liste-leer" hidden>[\s\S]*?<a class="k-knopf k-knopf--klein" href="\/\?neu=rechnung" data-schreibt>Neue Rechnung schreiben<\/a>/);
   assert.match(HTML, /type="checkbox" role="switch"/);
   // Info-Knopf: gleiches Symbol wie in der App (Kreis mit i)
   assert.match(HTML, /class="r-info" aria-label="Info: Anhang" data-tip="[^"]+"><svg[^>]*><circle cx="12" cy="12" r="10"\/><path d="M12 16v-4M12 8h\.01"\/><\/svg>/);

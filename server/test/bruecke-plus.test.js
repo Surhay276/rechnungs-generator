@@ -9,6 +9,7 @@ import { inhaltsHash, ermittleAenderungen, leererZustand } from '../../konto/js/
 import {
   REGISTER_KEY, ladeRegister, leeresRegister, ohneAngebote, offenesAngebot, fuegeAngebotEin, angebotAenderungen,
   entferneAngebot, raeumeAngeboteAuf, merkeHochgeladen, liegtInCloud, serienVorschlag,
+  NEU_KEY, leseNeuHinweis, neuesAngebotAusEntwurf,
 } from '../../konto/js/angebote-editor.js';
 import { ApiFehler } from '../../konto/js/api.js';
 
@@ -236,4 +237,81 @@ test('bruecke-plus.js: nur vorhandene Elemente der App, keine Änderung an web/'
   assert.match(css, /@media \(max-width: 360px\)/);
   assert.match(css, /prefers-reduced-motion/);
   assert.doesNotMatch(css, /content:\s*"[^"]*[–—]/);
+});
+
+// ---------- Direkte Wege (/?neu=angebot, /?neu=serie) ----------
+const leer = (id) => ({ id, number: `RE-${id}`, status: 'entwurf', customer: { name: '' }, items: [{ description: '', unitPrice: '' }], updatedAt: 1 });
+
+test('leseNeuHinweis: nur frisch, mit bekanntem Weg und id', () => {
+  const jetzt = 1_000_000;
+  assert.deepEqual(leseNeuHinweis(JSON.stringify({ weg: 'angebot', id: 'e1', zeit: jetzt - 1000 }), jetzt), { weg: 'angebot', id: 'e1' });
+  assert.deepEqual(leseNeuHinweis(JSON.stringify({ weg: 'serie', id: 'e1', zeit: jetzt }), jetzt), { weg: 'serie', id: 'e1' });
+  assert.equal(leseNeuHinweis(JSON.stringify({ weg: 'angebot', id: 'e1', zeit: jetzt - 200_000 }), jetzt), null, 'zu alt');
+  assert.equal(leseNeuHinweis(JSON.stringify({ weg: 'storno', id: 'e1', zeit: jetzt }), jetzt), null);
+  assert.equal(leseNeuHinweis(JSON.stringify({ weg: 'angebot', zeit: jetzt }), jetzt), null);
+  assert.equal(leseNeuHinweis('kaputt', jetzt), null);
+  assert.equal(leseNeuHinweis(null, jetzt), null);
+});
+
+test('neuesAngebotAusEntwurf: frischer Entwurf wird zum offenen Angebot, ohne gleich hochzuladen', () => {
+  const s = store([rechnung('r1'), leer('e1')], 'e1');
+  const r = neuesAngebotAusEntwurf(s, leeresRegister('u1'), { entwurfId: 'e1', id: 'a9', nummer: 'AN-2026-004', jetzt: 5 });
+  assert.equal(r.store.currentId, 'a9');
+  assert.deepEqual(r.store.invoices.map((i) => i.id), ['r1', 'a9'], 'der leere Entwurf verschwindet');
+  const a = r.store.invoices.find((i) => i.id === 'a9');
+  assert.equal(a.number, 'AN-2026-004');
+  assert.equal(a.status, 'entwurf');
+  assert.equal(offenesAngebot(r.store, r.register), 'a9');
+  assert.deepEqual(angebotAenderungen(r.store, r.register), [], 'leer: erst nach der ersten Eingabe nach oben');
+  assert.deepEqual(ohneAngebote(r.store, r.register).invoices.map((i) => i.id), ['r1']);
+  assert.equal(s.invoices.length, 2, 'Eingabe unverändert');
+});
+
+test('neuesAngebotAusEntwurf: Entwurf in der Cloud bleibt, Inhalt geht gleich nach oben, sonst nichts', () => {
+  const voll = { ...rechnung('e1'), id: 'e1' };
+  const r = neuesAngebotAusEntwurf(store([voll], 'e1'), leeresRegister('u1'), { entwurfId: 'e1', id: 'a9', nummer: 'AN-2026-001', bekannt: true });
+  assert.deepEqual(r.store.invoices.map((i) => i.id), ['e1', 'a9']);
+  assert.equal(r.register.angebote.a9.vorher, 'e1');
+  assert.equal(angebotAenderungen(r.store, r.register).length, 1);
+  // nicht mehr offen, schon abgeschlossen oder schon ein Angebot: nichts tun
+  assert.equal(neuesAngebotAusEntwurf(store([leer('e1'), rechnung('r1')], 'r1'), leeresRegister('u1'), { entwurfId: 'e1', id: 'a9', nummer: 'x' }), null);
+  assert.equal(neuesAngebotAusEntwurf(store([{ ...leer('e1'), status: 'erstellt' }], 'e1'), leeresRegister('u1'), { entwurfId: 'e1', id: 'a9', nummer: 'x' }), null);
+  assert.equal(neuesAngebotAusEntwurf(store([leer('e1')], 'e1'), { nutzer: 'u1', angebote: { e1: { v: 1, h: 'x' } } }, { entwurfId: 'e1', id: 'a9', nummer: 'x' }), null);
+});
+
+test('angeboteVorbereiten: neu=angebot holt die nächste Nummer und öffnet das neue Angebot', async () => {
+  const api = fakeApi({ 'GET /api/angebote': { angebote: [{ id: 'x', nummer: `AN-${new Date().getFullYear()}-007` }] } });
+  const s = store([rechnung('r1'), leer('e1')], 'e1');
+  const erg = await plus.angeboteVorbereiten(s, { api, nutzer: 'u1', neu: { weg: 'angebot', id: 'e1' } });
+  assert.equal(erg.geaendert, true);
+  const offen = erg.store.invoices.find((i) => i.id === erg.store.currentId);
+  assert.match(offen.number, /^AN-\d{4}-\d{3}$/);
+  assert.notEqual(offen.id, 'e1');
+  assert.ok(JSON.parse(speicher.get(REGISTER_KEY)).angebote[offen.id], 'im Register');
+  assert.deepEqual(api.aufrufe.map((a) => `${a.methode} ${a.pfad}`), ['GET /api/angebote'], 'kein PUT für ein leeres Angebot');
+});
+
+test('angeboteVorbereiten: neu=angebot bei 402 ändert nichts', async () => {
+  const api = fakeApi({ 'GET /api/angebote': new ApiFehler('Tarif', 402, 'plan_required') });
+  const s = store([leer('e1')], 'e1');
+  const erg = await plus.angeboteVorbereiten(s, { api, nutzer: 'u1', neu: { weg: 'angebot', id: 'e1' } });
+  assert.equal(erg.geaendert, false);
+  assert.equal(erg.store.currentId, 'e1');
+});
+
+test('nimmNeuHinweis: genau einmal und nur für den passenden Weg', () => {
+  const ss = new Map();
+  globalThis.sessionStorage = { getItem: (k) => (ss.has(k) ? ss.get(k) : null), setItem: (k, v) => ss.set(k, String(v)), removeItem: (k) => ss.delete(k) };
+  try {
+    ss.set(NEU_KEY, JSON.stringify({ weg: 'serie', id: 'e1', zeit: Date.now() }));
+    assert.equal(plus.nimmNeuHinweis('angebot'), null);
+    assert.ok(ss.has(NEU_KEY), 'bleibt für die Serie liegen');
+    assert.deepEqual(plus.nimmNeuHinweis('serie'), { weg: 'serie', id: 'e1' });
+    assert.equal(plus.nimmNeuHinweis('serie'), null, 'nur einmal');
+    ss.set(NEU_KEY, 'kaputt');
+    assert.equal(plus.nimmNeuHinweis('serie'), null);
+    assert.ok(!ss.has(NEU_KEY), 'kaputter Hinweis wird entfernt');
+  } finally {
+    delete globalThis.sessionStorage;
+  }
 });
