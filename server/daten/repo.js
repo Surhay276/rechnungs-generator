@@ -134,7 +134,7 @@ export async function kundeLoeschen(conn, companyId, clientId) {
 
 export async function rechnungsListe(conn, companyId) {
   const [zeilen] = await conn.query(
-    `SELECT client_id, number, status, issue_date, customer_name, total_gross_cents, currency,
+    `SELECT client_id, number, status, kind, issue_date, customer_name, total_gross_cents, currency,
             version, updated_at, finalized_at, source
        FROM invoices
       WHERE company_id = ? AND deleted_at IS NULL

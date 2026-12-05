@@ -60,6 +60,7 @@ function rechnungZeile(z) {
     clientId: z.client_id,
     number: z.number,
     status: z.status,
+    kind: z.kind ?? 'invoice',
     issueDate: z.issue_date ?? null,
     customerName: z.customer_name,
     totalGrossCents: z.total_gross_cents === null ? null : Number(z.total_gross_cents),

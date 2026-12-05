@@ -118,6 +118,8 @@ function aktionen(r) {
   }
   liste.push({ text: 'Verlauf', los: () => oeffneDetail(r), ikon: 'clock', trenner: liste.length > 0 });
   liste.push({ text: 'Rechnung öffnen', href: PFADE.editor(r.clientId), ikon: 'file-text' });
+  // Diese Rechnung als Vorlage einer wiederkehrenden Rechnung (konto/serien.html?vorlage=…)
+  if (r.status !== 'storniert') liste.push({ text: 'Als wiederkehrende Rechnung', href: `/konto/serien.html?vorlage=${encodeURIComponent(r.clientId)}`, schreibt: true, ikon: 'repeat' });
   if (offen) {
     liste.push({
       text: r.erinnerungen.pausiert ? 'Erinnerungen fortsetzen' : 'Erinnerungen pausieren',
