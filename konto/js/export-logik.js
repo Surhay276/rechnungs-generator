@@ -16,6 +16,25 @@ export const PFADE = Object.freeze({
   archiv: '/konto/archiv.html',
 });
 
+// ---------- Seiten: Export und DATEV-Daten (eigene Seite statt Pop-up) ----------
+export const SEITEN = Object.freeze({ export: '/konto/export.html', datev: '/konto/datev.html' });
+const NUMMERN_FELDER = ['beraternummer', 'mandantennummer'];
+
+/** Adresse der Seite DATEV-Daten; optional mit dem Feld, das den Fokus bekommen soll. */
+export function datevAdresse(feld) {
+  return NUMMERN_FELDER.includes(feld) ? `${SEITEN.datev}?feld=${feld}` : SEITEN.datev;
+}
+
+/** Feld aus ?feld= (nur bekannte Namen, alles andere zählt nicht). */
+export function feldAusAdresse(suche) {
+  const f = new URLSearchParams(String(suche ?? '')).get('feld');
+  return NUMMERN_FELDER.includes(f) ? f : null;
+}
+
+/** Nach dem Speichern zurück zum Export, dort erscheint „Gespeichert.“ */
+export const EXPORT_NACH_SPEICHERN = `${SEITEN.export}?gespeichert=1`;
+export const gespeichertAusAdresse = (suche) => new URLSearchParams(String(suche ?? '')).get('gespeichert') === '1';
+
 // ---------- kleine Helfer ----------
 const text = (v) => (v == null ? '' : String(v));
 function ganz(v, ersatz = 0) {

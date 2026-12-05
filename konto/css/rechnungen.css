@@ -152,6 +152,9 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
 .r-info:hover, .r-info[aria-describedby] { color: var(--primary); }
 .r-info:focus-visible { outline: none; box-shadow: var(--ring); }
 .r-info::after { content: ""; position: absolute; inset: -12px; } /* Trefferfläche 44 × 44 px */
+/* Info-Knopf direkt nach einem Kontrollkästchen (label.k-haken): das i sitzt auf der ersten Textzeile
+   (14 px Text, Zeile 21 px, Mitte bei 10,5 px) wie das Kästchen, nicht auf der Mitte der 44 px hohen Zeile */
+.k-haken + .r-info { align-self: flex-start; margin-top: 1px; vertical-align: top; }
 .r-tipp {
   position: fixed; inset: auto; margin: 0; z-index: 1000; max-width: min(280px, calc(100vw - 16px)); padding: 8px 11px;
   border: 0; border-radius: 8px; background: #1D2939; color: #fff; box-shadow: 0 6px 20px rgb(16 24 40 / .2);
@@ -341,6 +344,8 @@ tr[data-status="ueberfaellig"] .r-meta-faellig, tr[data-status="ueberfaellig"] .
   /* Info-Knopf: Feld 44 × 44 px, sichtbar bleibt das kleine i; negative Ränder halten die Zeile ruhig */
   .r-info { width: 44px; height: 44px; margin: -12px -12px -12px -8px; }
   .r-info::after { display: none; }
+  /* nach .k-haken (am Handy 2 px Abstand oben, Kästchen-Mitte bei 13 px): Mitte des 44-px-Felds ebenfalls bei 13 px */
+  .k-haken + .r-info { margin-top: -9px; }
   .r-mehr, .r-schnell { width: 44px; height: 44px; }
   .r-filter label > span { min-height: 44px; }
   .r-suche .k-eingabe { min-height: 44px; font-size: 16px; }
