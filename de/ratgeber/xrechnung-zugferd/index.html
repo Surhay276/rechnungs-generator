@@ -26,10 +26,10 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/tokens.css?v=12">
   <link rel="stylesheet" href="/css/site.css?v=27">
-  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=6">
+  <link rel="stylesheet" href="/css/pages/ratgeber.css?v=8">
   <script src="/js/theme.js?v=11"></script>
   <script src="/js/site.js?v=18" defer></script>
-  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "XRechnung oder ZUGFeRD: Was ist der Unterschied?", "description": "XRechnung und ZUGFeRD im Vergleich: Aufbau, Profile, welche zählen als E-Rechnung und wann du welches Format nimmst. Einfach erklärt, Stand Dezember 2026.", "inLanguage": "de", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "url": "https://saldwell.de/ratgeber/xrechnung-zugferd/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.de/ratgeber/xrechnung-zugferd/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://saldwell.de/"}, {"@type": "ListItem", "position": 2, "name": "Ratgeber", "item": "https://saldwell.de/ratgeber/"}, {"@type": "ListItem", "position": 3, "name": "XRechnung oder ZUGFeRD", "item": "https://saldwell.de/ratgeber/xrechnung-zugferd/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist ZUGFeRD eine gültige E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, ab Version 2.0.1 und mit einem passenden Profil. Die Profile MINIMUM und BASIC WL zählen laut Bundesfinanzministerium nicht als E-Rechnung."}}, {"@type": "Question", "name": "Muss ich bei ZUGFeRD die PDF aufbewahren?", "acceptedAnswer": {"@type": "Answer", "text": "Entscheidend ist die XML-Datei im Inneren. Die PDF musst du nach den GoBD nur zusätzlich aufbewahren, wenn sie weitere steuerlich wichtige Angaben enthält, zum Beispiel Buchungsvermerke."}}, {"@type": "Question", "name": "Welches Format verlangen Behörden?", "acceptedAnswer": {"@type": "Answer", "text": "Viele Behörden in Deutschland verlangen XRechnung, oft mit einer Leitweg-ID. Das ist eine Kennung, die das Amt dir für die Rechnung nennt."}}]}]</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "XRechnung oder ZUGFeRD: Was ist der Unterschied?", "description": "XRechnung und ZUGFeRD im Vergleich: Aufbau, Profile, welche zählen als E-Rechnung und wann du welches Format nimmst. Einfach erklärt, Stand Dezember 2026.", "inLanguage": "de", "datePublished": "2026-12-04", "dateModified": "2026-12-05", "url": "https://saldwell.de/ratgeber/xrechnung-zugferd/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://saldwell.de/ratgeber/xrechnung-zugferd/"}, "image": "https://saldwell.com/assets/img/og.png", "author": {"@type": "Person", "name": "Hüseyin Surhay Yilmaz", "url": "https://saldwell.com/impressum.html"}, "publisher": {"@type": "Organization", "name": "Saldwell", "url": "https://saldwell.com/", "logo": {"@type": "ImageObject", "url": "https://saldwell.com/assets/img/apple-touch-icon.png"}}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://saldwell.de/"}, {"@type": "ListItem", "position": 2, "name": "Ratgeber", "item": "https://saldwell.de/ratgeber/"}, {"@type": "ListItem", "position": 3, "name": "XRechnung oder ZUGFeRD", "item": "https://saldwell.de/ratgeber/xrechnung-zugferd/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ist ZUGFeRD eine gültige E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, ab Version 2.0.1 und mit einem passenden Profil. Die Profile MINIMUM und BASIC WL zählen laut Bundesfinanzministerium nicht als E-Rechnung."}}, {"@type": "Question", "name": "Muss ich bei ZUGFeRD die PDF aufbewahren?", "acceptedAnswer": {"@type": "Answer", "text": "Entscheidend ist die XML-Datei im Inneren. Die PDF musst du nach den GoBD nur zusätzlich aufbewahren, wenn sie weitere steuerlich wichtige Angaben enthält, zum Beispiel Buchungsvermerke."}}, {"@type": "Question", "name": "Welches Format verlangen Behörden?", "acceptedAnswer": {"@type": "Answer", "text": "Viele Behörden in Deutschland verlangen XRechnung, oft mit einer Leitweg-ID. Das ist eine Kennung, die das Amt dir für die Rechnung nennt."}}]}]</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -76,39 +76,59 @@
       <article class="g-article">
         <header class="g-head">
           <h1>XRechnung oder ZUGFeRD: Was ist der Unterschied?</h1>
-          <p class="lead">Beide Formate sind E-Rechnungen nach der europäischen Norm EN 16931. XRechnung ist eine reine Datendatei, ZUGFeRD eine PDF mit Daten im Inneren. Hier erfährst du, wann du welches nimmst.</p>
+          <p class="lead">Wer sich mit der E-Rechnung beschäftigt, stolpert schnell über zwei Namen: XRechnung und ZUGFeRD. Beide klingen technisch, und beide sollen dasselbe können. Hier erfährst du in einfachen Worten, worin sie sich unterscheiden und welches Format du für welchen Kunden nimmst.</p>
           <p class="g-meta"><span>Stand: Dezember 2026</span></p>
         </header>
-        <div class="prose g-short">
+        <div class="g-layout">
+          <nav class="toc" aria-labelledby="toc-h">
+            <h2 id="toc-h" class="toc-title">Inhalt</h2>
+            <ol><li><a href="#kurz">Kurz gesagt</a></li><li><a href="#gemeinsam">Was haben beide gemeinsam?</a></li><li><a href="#xrechnung">XRechnung: nur Daten, kein Bild</a></li><li><a href="#zugferd">ZUGFeRD: PDF mit Daten im Inneren</a></li><li><a href="#wann">Wann nimmst du welches Format?</a></li><li><a href="#fazit">Fazit</a></li><li><a href="#faq">Häufige Fragen</a></li></ol>
+          </nav>
+          <div class="prose g-short">
 <section aria-labelledby="kurz">
               <h2 id="kurz">Kurz gesagt</h2>
-              <p class="answer">XRechnung ist eine reine XML-Datei ohne Bild, ZUGFeRD ist eine PDF, in der dieselben Daten als XML stecken. Beide gelten in Deutschland als E-Rechnung, ZUGFeRD aber nur ab dem Profil BASIC.</p>
-              <ul class="checks">
-                <li><strong>An Behörden:</strong> meist XRechnung.</li>
-                <li><strong>An Firmen, die noch nicht digital buchen:</strong> ZUGFeRD, weil man die PDF wie gewohnt ansehen kann.</li>
-                <li><strong>Wenn dein Kunde ein Format vorgibt:</strong> nimm dieses Format.</li>
-              </ul>
+              <p>XRechnung ist eine reine Datendatei ohne sichtbare Rechnung. ZUGFeRD ist eine PDF, in der dieselben Daten unsichtbar mitreisen. Beide gelten in Deutschland als E-Rechnung. Behörden wollen meist XRechnung, für alle anderen ist ZUGFeRD oft die bequemere Wahl.</p>
+            </section>
+            <section aria-labelledby="gemeinsam">
+              <h2 id="gemeinsam">Was haben beide gemeinsam?</h2>
+              <p>Bevor es um die Unterschiede geht: Im Kern sind sich beide Formate sehr ähnlich. Beide folgen der europäischen Norm EN 16931. Diese Norm legt fest, welche Angaben eine E-Rechnung enthält und wie sie heißen, damit jedes Buchhaltungsprogramm in Europa sie verstehen kann.</p>
+              <p>Der Unterschied liegt also nicht im Inhalt, sondern in der Verpackung. Die Frage ist nur, ob die Daten allein kommen oder zusammen mit einer PDF, die Menschen lesen können.</p>
+            </section>
+            <section aria-labelledby="xrechnung">
+              <h2 id="xrechnung">XRechnung: nur Daten, kein Bild</h2>
+              <p>Die XRechnung ist der deutsche Standard, den Bund und Länder entwickelt haben. Sie besteht nur aus einer XML-Datei. Für Programme ist das ideal, denn sie lesen die Rechnung sofort ein. Für Menschen ist es ungewohnt: Wer die Datei ohne passendes Programm öffnet, sieht nur Code. Zum Ansehen brauchst du einen Viewer wie den kostenlosen <a href="/de/e-rechnung-lesen/">E-Rechnungs-Leser</a>.</p>
+              <p>Behörden und öffentliche Auftraggeber verlangen in der Regel XRechnung. Oft nennen sie dir dazu eine Leitweg-ID. Das ist eine Art Adresse, damit deine Rechnung im richtigen Amt ankommt.</p>
+            </section>
+            <section aria-labelledby="zugferd">
+              <h2 id="zugferd">ZUGFeRD: PDF mit Daten im Inneren</h2>
+              <p>ZUGFeRD verbindet beide Welten. Du verschickst eine ganz normale PDF, die jeder öffnen und lesen kann. In der PDF steckt aber zusätzlich eine XML-Datei mit denselben Daten, die eine Buchhaltungssoftware automatisch einliest. So können Kunden, die noch auf die PDF schauen, und Kunden, die digital buchen, mit derselben Rechnung arbeiten.</p>
+              <p>Einen Punkt solltest du dabei kennen: ZUGFeRD gibt es in verschiedenen Stufen, sogenannten Profilen. Als E-Rechnung zählen nur die Profile ab BASIC, also zum Beispiel EN 16931. Die kleinsten Profile MINIMUM und BASIC WL enthalten zu wenige Angaben und gelten laut Bundesfinanzministerium nicht als E-Rechnung.</p>
             </section>
             <section aria-labelledby="wann">
               <h2 id="wann">Wann nimmst du welches Format?</h2>
-              <p class="answer">Nimm das Format, das dein Kunde verlangt. Wenn er nichts vorgibt, ist ZUGFeRD im Profil EN 16931 eine sichere Wahl, weil jeder die PDF öffnen kann.</p>
+              <p>Die einfachste Regel lautet: Nimm das Format, das dein Kunde verlangt. Gibt er nichts vor, hilft dir diese Übersicht:</p>
               <ul class="checks">
-                <li><strong>Behörde oder öffentlicher Auftraggeber:</strong> XRechnung, oft mit Leitweg-ID. Die Leitweg-ID nennt dir das Amt.</li>
+                <li><strong>Behörde oder öffentlicher Auftraggeber:</strong> XRechnung, oft mit Leitweg-ID.</li>
                 <li><strong>Firma mit Buchhaltungssoftware:</strong> XRechnung oder ZUGFeRD, beides lässt sich automatisch einlesen.</li>
                 <li><strong>Kleine Firma, die noch auf PDF schaut:</strong> ZUGFeRD im Profil EN 16931.</li>
-                <li><strong>Privatkunde:</strong> keine E-Rechnung nötig. Eine PDF reicht, ZUGFeRD schadet aber nicht.</li>
+                <li><strong>Privatkunde:</strong> Keine E-Rechnung nötig. Eine PDF reicht, ZUGFeRD schadet aber nicht.</li>
               </ul>
             </section>
-          <section class="g-faq" aria-labelledby="faq">
+            <section aria-labelledby="fazit">
+              <h2 id="fazit">Fazit</h2>
+              <p>XRechnung und ZUGFeRD sind keine Konkurrenten, sondern zwei Verpackungen für dieselben Daten. Wenn du beide schreiben kannst, bist du für jeden Kunden gerüstet. In der <a href="/app/">Saldwell-App</a> wählst du das Format mit einem Klick, und die Rechnung wird vor dem Versand geprüft.</p>
+            </section>
+            <section class="g-faq" aria-labelledby="faq">
           <h2 id="faq">Häufige Fragen</h2>
           <div class="faq"><details><summary>Ist ZUGFeRD eine gültige E-Rechnung?</summary><p>Ja, ab Version 2.0.1 und mit einem passenden Profil. Die Profile MINIMUM und BASIC WL zählen laut Bundesfinanzministerium nicht als E-Rechnung.</p></details><details><summary>Muss ich bei ZUGFeRD die PDF aufbewahren?</summary><p>Entscheidend ist die XML-Datei im Inneren. Die PDF musst du nach den GoBD nur zusätzlich aufbewahren, wenn sie weitere steuerlich wichtige Angaben enthält, zum Beispiel Buchungsvermerke.</p></details><details><summary>Welches Format verlangen Behörden?</summary><p>Viele Behörden in Deutschland verlangen XRechnung, oft mit einer Leitweg-ID. Das ist eine Kennung, die das Amt dir für die Rechnung nennt.</p></details></div>
         </section>
-          <details class="g-sources" id="quellen">
-            <summary>Quellen</summary>
-            <ol><li><a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Bundesfinanzministerium: Fragen und Antworten zur E-Rechnung (Stand 30.11.2026)</a></li><li><a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html" rel="noopener">§ 14 UStG: Ausstellung von Rechnungen</a></li><li><a href="https://xeinkauf.de/xrechnung/versionen-und-bundles/" rel="noopener">KoSIT / xeinkauf.de: Versionen und Bundles der XRechnung</a></li><li><a href="https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf" rel="noopener">FeRD: Pressemitteilung ZUGFeRD 2.5 und Factur-X 1.09 vom 10.06.2026 (PDF)</a></li><li><a href="https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerverwaltungu-Steuerrecht/Betriebspruefung/BMF_Schreiben_Allgemeines/bmf_schreiben_allgemeines.html" rel="noopener">BMF-Schreiben vom 14.07.2025: Zweite Änderung der GoBD (Übersicht beim BMF)</a></li></ol>
-            <p class="hint">Alle Links zuletzt geprüft am 4. Dezember 2026.</p>
-          </details>
-          <p class="g-disclaimer"><strong>Keine Rechts- oder Steuerberatung.</strong> Dieser Ratgeber ist eine allgemeine Information nach bestem Wissen, Stand Dezember 2026. Gesetze und Schreiben der Finanzverwaltung können sich ändern. Für deinen Einzelfall frag bitte deine Steuerberatung oder dein Finanzamt.</p>
+            <details class="g-sources" id="quellen">
+              <summary>Quellen</summary>
+              <ol><li><a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Bundesfinanzministerium: Fragen und Antworten zur E-Rechnung (Stand 30.11.2026)</a></li><li><a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html" rel="noopener">§ 14 UStG: Ausstellung von Rechnungen</a></li><li><a href="https://xeinkauf.de/xrechnung/versionen-und-bundles/" rel="noopener">KoSIT / xeinkauf.de: Versionen und Bundles der XRechnung</a></li><li><a href="https://www.ferd-net.de/fileadmin/user_upload/FeRD/f%C3%BCr_FeRD-Meldungen/20260610_ZUGFeRD_2_5_Factur-X_1_09_Press_Release_DE.pdf" rel="noopener">FeRD: Pressemitteilung ZUGFeRD 2.5 und Factur-X 1.09 vom 10.06.2026 (PDF)</a></li><li><a href="https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerverwaltungu-Steuerrecht/Betriebspruefung/BMF_Schreiben_Allgemeines/bmf_schreiben_allgemeines.html" rel="noopener">BMF-Schreiben vom 14.07.2025: Zweite Änderung der GoBD (Übersicht beim BMF)</a></li></ol>
+              <p class="hint">Alle Links zuletzt geprüft am 4. Dezember 2026.</p>
+            </details>
+            <p class="g-disclaimer"><strong>Keine Rechts- oder Steuerberatung.</strong> Dieser Ratgeber ist eine allgemeine Information nach bestem Wissen, Stand Dezember 2026. Gesetze und Schreiben der Finanzverwaltung können sich ändern. Für deinen Einzelfall frag bitte deine Steuerberatung oder dein Finanzamt.</p>
+          </div>
         </div>
       </article>
       <section class="g-cta" aria-labelledby="cta-h">

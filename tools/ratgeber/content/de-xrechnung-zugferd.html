@@ -12,7 +12,7 @@
   "title": "XRechnung oder ZUGFeRD? Unterschied einfach erklärt | Saldwell",
   "description": "XRechnung und ZUGFeRD im Vergleich: Aufbau, Profile, welche zählen als E-Rechnung und wann du welches Format nimmst. Einfach erklärt, Stand Dezember 2026.",
   "h1": "XRechnung oder ZUGFeRD: Was ist der Unterschied?",
-  "lead": "Beide Formate sind E-Rechnungen nach der europäischen Norm EN 16931. XRechnung ist eine reine Datendatei, ZUGFeRD eine PDF mit Daten im Inneren. Hier erfährst du, wann du welches nimmst.",
+  "lead": "Wer sich mit der E-Rechnung beschäftigt, stolpert schnell über zwei Namen: XRechnung und ZUGFeRD. Beide klingen technisch, und beide sollen dasselbe können. Hier erfährst du in einfachen Worten, worin sie sich unterscheiden und welches Format du für welchen Kunden nimmst.",
   "kicker": "Formate",
   "crumb": "XRechnung oder ZUGFeRD",
   "card_title": "XRechnung oder ZUGFeRD?",
@@ -62,20 +62,34 @@
 -->
             <section aria-labelledby="kurz">
               <h2 id="kurz">Kurz gesagt</h2>
-              <p class="answer">XRechnung ist eine reine XML-Datei ohne Bild, ZUGFeRD ist eine PDF, in der dieselben Daten als XML stecken. Beide gelten in Deutschland als E-Rechnung, ZUGFeRD aber nur ab dem Profil BASIC.</p>
-              <ul class="checks">
-                <li><strong>An Behörden:</strong> meist XRechnung.</li>
-                <li><strong>An Firmen, die noch nicht digital buchen:</strong> ZUGFeRD, weil man die PDF wie gewohnt ansehen kann.</li>
-                <li><strong>Wenn dein Kunde ein Format vorgibt:</strong> nimm dieses Format.</li>
-              </ul>
+              <p>XRechnung ist eine reine Datendatei ohne sichtbare Rechnung. ZUGFeRD ist eine PDF, in der dieselben Daten unsichtbar mitreisen. Beide gelten in Deutschland als E-Rechnung. Behörden wollen meist XRechnung, für alle anderen ist ZUGFeRD oft die bequemere Wahl.</p>
+            </section>
+            <section aria-labelledby="gemeinsam">
+              <h2 id="gemeinsam">Was haben beide gemeinsam?</h2>
+              <p>Bevor es um die Unterschiede geht: Im Kern sind sich beide Formate sehr ähnlich. Beide folgen der europäischen Norm EN 16931. Diese Norm legt fest, welche Angaben eine E-Rechnung enthält und wie sie heißen, damit jedes Buchhaltungsprogramm in Europa sie verstehen kann.</p>
+              <p>Der Unterschied liegt also nicht im Inhalt, sondern in der Verpackung. Die Frage ist nur, ob die Daten allein kommen oder zusammen mit einer PDF, die Menschen lesen können.</p>
+            </section>
+            <section aria-labelledby="xrechnung">
+              <h2 id="xrechnung">XRechnung: nur Daten, kein Bild</h2>
+              <p>Die XRechnung ist der deutsche Standard, den Bund und Länder entwickelt haben. Sie besteht nur aus einer XML-Datei. Für Programme ist das ideal, denn sie lesen die Rechnung sofort ein. Für Menschen ist es ungewohnt: Wer die Datei ohne passendes Programm öffnet, sieht nur Code. Zum Ansehen brauchst du einen Viewer wie den kostenlosen <a href="/de/e-rechnung-lesen/">E-Rechnungs-Leser</a>.</p>
+              <p>Behörden und öffentliche Auftraggeber verlangen in der Regel XRechnung. Oft nennen sie dir dazu eine Leitweg-ID. Das ist eine Art Adresse, damit deine Rechnung im richtigen Amt ankommt.</p>
+            </section>
+            <section aria-labelledby="zugferd">
+              <h2 id="zugferd">ZUGFeRD: PDF mit Daten im Inneren</h2>
+              <p>ZUGFeRD verbindet beide Welten. Du verschickst eine ganz normale PDF, die jeder öffnen und lesen kann. In der PDF steckt aber zusätzlich eine XML-Datei mit denselben Daten, die eine Buchhaltungssoftware automatisch einliest. So können Kunden, die noch auf die PDF schauen, und Kunden, die digital buchen, mit derselben Rechnung arbeiten.</p>
+              <p>Einen Punkt solltest du dabei kennen: ZUGFeRD gibt es in verschiedenen Stufen, sogenannten Profilen. Als E-Rechnung zählen nur die Profile ab BASIC, also zum Beispiel EN 16931. Die kleinsten Profile MINIMUM und BASIC WL enthalten zu wenige Angaben und gelten laut Bundesfinanzministerium nicht als E-Rechnung.</p>
             </section>
             <section aria-labelledby="wann">
               <h2 id="wann">Wann nimmst du welches Format?</h2>
-              <p class="answer">Nimm das Format, das dein Kunde verlangt. Wenn er nichts vorgibt, ist ZUGFeRD im Profil EN 16931 eine sichere Wahl, weil jeder die PDF öffnen kann.</p>
+              <p>Die einfachste Regel lautet: Nimm das Format, das dein Kunde verlangt. Gibt er nichts vor, hilft dir diese Übersicht:</p>
               <ul class="checks">
-                <li><strong>Behörde oder öffentlicher Auftraggeber:</strong> XRechnung, oft mit Leitweg-ID. Die Leitweg-ID nennt dir das Amt.</li>
+                <li><strong>Behörde oder öffentlicher Auftraggeber:</strong> XRechnung, oft mit Leitweg-ID.</li>
                 <li><strong>Firma mit Buchhaltungssoftware:</strong> XRechnung oder ZUGFeRD, beides lässt sich automatisch einlesen.</li>
                 <li><strong>Kleine Firma, die noch auf PDF schaut:</strong> ZUGFeRD im Profil EN 16931.</li>
-                <li><strong>Privatkunde:</strong> keine E-Rechnung nötig. Eine PDF reicht, ZUGFeRD schadet aber nicht.</li>
+                <li><strong>Privatkunde:</strong> Keine E-Rechnung nötig. Eine PDF reicht, ZUGFeRD schadet aber nicht.</li>
               </ul>
+            </section>
+            <section aria-labelledby="fazit">
+              <h2 id="fazit">Fazit</h2>
+              <p>XRechnung und ZUGFeRD sind keine Konkurrenten, sondern zwei Verpackungen für dieselben Daten. Wenn du beide schreiben kannst, bist du für jeden Kunden gerüstet. In der <a href="/app/">Saldwell-App</a> wählst du das Format mit einem Klick, und die Rechnung wird vor dem Versand geprüft.</p>
             </section>
