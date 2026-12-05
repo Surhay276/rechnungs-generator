@@ -26,14 +26,18 @@ SUBPAGE_DIRS = [
     "de/preise", "de/wechseln", "de/ratgeber", "de/warteliste", "de/e-rechnung-lesen",
     "pricing", "switch", "guide", "waitlist", "e-invoice-viewer",
     "tr/fiyatlar", "tr/gecis", "tr/rehber", "tr/bekleme-listesi", "tr/e-fatura-goruntule",
-    "about", "contact", "terms", "imprint", "privacy",
-    "tr/hakkimizda", "tr/iletisim", "tr/kullanim-kosullari", "tr/kunye", "tr/gizlilik",
+    "about", "contact", "terms", "imprint", "privacy", "withdrawal",
+    "tr/hakkimizda", "tr/iletisim", "tr/kullanim-kosullari", "tr/kunye", "tr/gizlilik", "tr/cayma-hakki",
     "design",
 ]
 
+# Kündigungsbutton (§ 312k BGB) und Widerrufsbutton (§ 356a BGB) der Konto-App, im Footer jeder Seite
+KUENDIGEN = "https://app.saldwell.com/konto/kuendigen.html"
+WIDERRUFEN = "https://app.saldwell.com/konto/widerrufen.html"
+
 # Einzelne Seiten außerhalb der Unterordner (deutsche Rechtsseiten, Über uns, 404 je Sprache)
 # 404: /404.html Englisch, /de/404.html Deutsch, /tr/404.html Türkisch (Auswahl per /404.php)
-ROOT_PAGES = ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "ueber-uns.html", "kontakt.html", "404.html", "de/404.html", "tr/404.html"]
+ROOT_PAGES = ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "widerrufsbelehrung.html", "ueber-uns.html", "kontakt.html", "404.html", "de/404.html", "tr/404.html"]
 
 NAV = {
     "de": {
@@ -48,7 +52,8 @@ NAV = {
                   ("/de/wechseln/", "Wechseln"), ("/de/warteliste/", "Warteliste")],
         "info": [("/de/ratgeber/", "Ratgeber"), ("/ueber-uns.html", "Über uns"), ("/kontakt.html", "Kontakt")],
         "legal": [("/impressum.html", "Impressum"), ("/datenschutz.html", "Datenschutz"),
-                  ("/nutzungsbedingungen.html", "Nutzungsbedingungen")],
+                  ("/nutzungsbedingungen.html", "Nutzungsbedingungen"), ("/widerrufsbelehrung.html", "Widerrufsbelehrung"),
+                  (KUENDIGEN, "Verträge hier kündigen"), (WIDERRUFEN, "Vertrag widerrufen")],
     },
     "en": {
         "home": "/",
@@ -62,7 +67,8 @@ NAV = {
                   ("/switch/", "Switch"), ("/waitlist/", "Waitlist")],
         "info": [("/guide/", "Guide"), ("/about/", "About us"), ("/contact/", "Contact")],
         "legal": [("/imprint/", "Legal notice"), ("/privacy/", "Privacy policy"),
-                  ("/terms/", "Terms of use")],
+                  ("/terms/", "Terms of use"), ("/withdrawal/", "Right of withdrawal"),
+                  (KUENDIGEN, "Terminate contracts here"), (WIDERRUFEN, "Withdraw from contract")],
     },
     "tr": {
         "home": "/tr/",
@@ -76,7 +82,8 @@ NAV = {
                   ("/tr/gecis/", "Geçiş"), ("/tr/bekleme-listesi/", "Bekleme listesi")],
         "info": [("/tr/rehber/", "Rehber"), ("/tr/hakkimizda/", "Hakkımızda"), ("/tr/iletisim/", "İletişim")],
         "legal": [("/tr/kunye/", "Künye"), ("/tr/gizlilik/", "Gizlilik"),
-                  ("/tr/kullanim-kosullari/", "Kullanım koşulları")],
+                  ("/tr/kullanim-kosullari/", "Kullanım koşulları"), ("/tr/cayma-hakki/", "Cayma hakkı"),
+                  (KUENDIGEN, "Sözleşmeleri buradan feshedin"), (WIDERRUFEN, "Sözleşmeden cayma")],
     },
 }
 
