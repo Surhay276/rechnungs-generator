@@ -14,6 +14,7 @@ import * as mahnung from './rechnungen-mahnung.js';
 import { tippsAktivieren } from './rechnungen-tipp.js';
 import * as dialoge from './rechnungen-dialoge.js';
 import { einblendenFolge } from './bewegung.js';
+import { sendenUrl, nimmHinweis } from './senden-logik.js';
 import { ikon } from './ikonen.js';
 import { zeigeFehler, versteckeFehler, freundlicherFehler, zeigeNurLesenHinweis, nurLesenHinweisAutomatisch } from './zustaende.js';
 
@@ -104,7 +105,8 @@ function aktionen(r) {
     // „Als bezahlt markieren“ steckt in „Zahlung erfassen“: der Betrag ist mit dem offenen Rest vorbelegt
     liste.push({ text: 'Zahlung erfassen', los: () => dialoge.oeffneZahlung(r), schreibt: true, ikon: 'banknote' });
   }
-  if (haupt !== 'senden') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', los: () => dialoge.oeffneSenden(r), schreibt: true, ikon: 'send' });
+  // Senden ist eine eigene Seite (konto/senden.html), zurück geht es auf diese Liste
+  if (haupt !== 'senden') liste.push({ text: r.versendetAm ? 'Erneut senden' : 'Senden', href: sendenZiel(r), schreibt: true, ikon: 'send' });
   if (offen) {
     if (r.versendetAm) liste.push({ text: 'Erinnerung senden', los: () => dialoge.oeffneErinnerung(r), schreibt: true, ikon: 'bell' });
     if (kannMahnen(r) && r.mahnstufe < 3) liste.push({ text: 'Mahnung senden', los: () => mahnung.oeffneMahnung(r), schreibt: true, ikon: 'alert-triangle' });
@@ -131,6 +133,9 @@ function aktionen(r) {
   return liste;
 }
 
+/** Adresse der Sende-Seite für diese Rechnung, mit Rücksprung auf die Liste (samt Filter in der Adresse). */
+const sendenZiel = (r) => sendenUrl(r.clientId, location.pathname + location.search);
+
 /** Detail einer Rechnung: Verlauf mit Zahlungen, Mahnungen und E-Mails. */
 function oeffneDetail(r) {
   dialoge.oeffneVerlauf(r);
@@ -148,7 +153,7 @@ function aktionsZelle(r, index) {
   for (const a of aktionen(r)) {
     if (a.trenner) menue.append(el('div', { klasse: 'r-menue-trenner', role: 'separator' }));
     const punkt = a.href
-      ? el('a', { href: a.href, role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', ikon: a.ikon }, [el('span', { text: a.text })])
+      ? el('a', { href: a.href, role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', 'data-schreibt': a.schreibt, ikon: a.ikon }, [el('span', { text: a.text })])
       : el('button', { type: 'button', role: 'menuitem', tabindex: '-1', klasse: 'r-menue-punkt', 'data-schreibt': a.schreibt, ikon: a.ikon }, [el('span', { text: a.text })]);
     if (a.los) punkt.addEventListener('click', () => { schliesseMenue(); a.los(); });
     menue.append(punkt);
@@ -162,8 +167,7 @@ function aktionsZelle(r, index) {
   // Noch nicht versendet: „Senden“ als kleiner Symbol-Knopf (Steuerberater: per data-schreibt ausgeblendet)
   let schnell = null;
   if (hauptAktion(r) === 'senden') {
-    schnell = el('button', { type: 'button', klasse: 'r-schnell', 'aria-label': `${name} senden`, title: 'Senden', ikon: 'send', 'data-schreibt': true });
-    schnell.addEventListener('click', () => dialoge.oeffneSenden(r));
+    schnell = el('a', { href: sendenZiel(r), klasse: 'r-schnell', 'aria-label': `${name} senden`, title: 'Senden', ikon: 'send', 'data-schreibt': true });
   }
   return el('td', { klasse: 'r-aktionen-zelle' }, [el('div', { klasse: 'r-aktionen' }, [schnell, el('div', { klasse: 'r-menue-huelle' }, [mehr, menue])])]);
 }
@@ -324,6 +328,11 @@ async function start() {
   if (zustand.nurLesen) zeigeNurLesenHinweis(); else nurLesenHinweisAutomatisch();
   $('laden').hidden = true;
   $('bereiche').hidden = false;
+  // Zurück von der Sende-Seite: „Gesendet an …“ kurz zeigen
+  let ablage = null;
+  try { ablage = sessionStorage; } catch { /* ohne Hinweis */ }
+  const hinweis = nimmHinweis(ablage);
+  if (hinweis) melde(hinweis);
   // Ruhiger Aufbau von oben nach unten: die Erinnerungs-Karte unter der Liste erscheint erst, wenn
   // Liste und Einstellungen da sind. So schiebt die nachladende Liste nichts Sichtbares nach unten.
   const karte = $('erinnerungen-karte');

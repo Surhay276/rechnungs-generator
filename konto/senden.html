@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://photon.komoot.io https://openplzapi.org https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16171A" media="(prefers-color-scheme: dark)">
+  <title>Rechnung senden · Saldwell</title>
+  <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
+  <script src="/konto/js/thema.js"></script>
+  <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/konto/css/konto.css">
+  <link rel="stylesheet" href="/konto/css/bewegung.css">
+  <link rel="stylesheet" href="/konto/css/rechnungen.css">
+  <link rel="stylesheet" href="/konto/css/senden.css">
+  <link rel="stylesheet" href="/konto/css/navigation.css">
+  <script type="module" src="/konto/js/ikonen.js"></script>
+  <script type="module" src="/konto/js/firmenwahl.js"></script>
+  <script type="module" src="/konto/js/senden.js"></script>
+  <script type="module" src="/konto/js/navigation.js"></script>
+</head>
+<body class="k-seite k-seite--nav">
+  <header class="k-kopf">
+    <a class="k-marke" href="/konto/" aria-label="Saldwell Konto">
+      <span class="k-marke-zeichen" aria-hidden="true"><svg class="k-logo" viewBox="0 0 32 32"><rect class="k-logo-grund" width="32" height="32" rx="9"/><rect class="k-logo-balken" x="8" y="11" width="16" height="3.5" rx="1.75"/><rect class="k-logo-balken k-logo-balken--2" x="8" y="17.5" width="16" height="3.5" rx="1.75"/></svg></span>
+      <span class="k-marke-name">Saldwell</span>
+    </a>
+    <div class="k-kopf-aktionen">
+      <span class="r-email" id="email"></span>
+      <button type="button" class="k-knopf k-knopf--geist k-knopf--klein k-thema-knopf k-kopf-thema" data-thema-knopf aria-label="Dunkles Design einschalten" title="Dunkles Design einschalten">
+        <span class="k-ikon-platz k-thema-mond" data-ikon="moon"></span>
+        <span class="k-ikon-platz k-thema-sonne" data-ikon="sun"></span>
+      </button>
+    </div>
+  </header>
+  <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
+
+  <main class="k-haupt s-haupt" id="inhalt" aria-busy="true">
+    <!-- Kopf der Seite: Zurück links, Titel, darunter Nummer · Kunde -->
+    <div class="s-kopf">
+      <a class="s-zurueck" id="zurueck" href="/konto/rechnungen.html" aria-label="Zurück" title="Zurück"><span class="k-ikon-platz" data-ikon="arrow-left"></span></a>
+      <div class="s-titel">
+        <h1 class="k-titel" id="titel">Rechnung senden</h1>
+        <p class="s-unter" id="unter"></p>
+      </div>
+    </div>
+
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Rechnung wird geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
+
+    <div class="k-leer s-leer" id="nicht-da" hidden>
+      <span class="k-leer-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="file-text"></span></span>
+      <p class="k-leer-titel" id="nicht-da-titel">Rechnung nicht gefunden</p>
+      <p class="k-leer-text" id="nicht-da-text">Vielleicht wurde sie gelöscht oder gehört zu einer anderen Firma.</p>
+      <a class="k-knopf k-knopf--zweit k-knopf--klein" id="nicht-da-link" href="/konto/rechnungen.html">Zu den Rechnungen</a>
+    </div>
+
+    <form class="s-form" id="senden-form" novalidate hidden>
+      <!-- Die Prüfung läuft still im Hintergrund und erscheint nur, wenn Pflichtangaben fehlen -->
+      <section class="r-ampel" id="ampel" data-stufe="laeuft" aria-labelledby="ampel-titel" aria-live="polite" hidden>
+        <div class="r-ampel-kopf">
+          <span class="r-ampel-licht" aria-hidden="true"><span class="r-licht r-licht--rot"></span><span class="r-licht r-licht--gelb"></span><span class="r-licht r-licht--gruen"></span></span>
+          <div class="r-ampel-text">
+            <h2 class="r-ampel-titel" id="ampel-titel">Wird geprüft …</h2>
+            <p class="k-klein" id="ampel-unter"></p>
+          </div>
+        </div>
+        <ul class="r-ampel-punkte" id="ampel-punkte" hidden></ul>
+        <p class="r-ampel-sperre" id="ampel-sperre" hidden>Storniere die Rechnung und schreib eine neue.</p>
+      </section>
+
+      <div class="k-karte s-karte" id="senden-felder">
+        <div class="k-feld">
+          <label class="k-label" for="senden-an">An</label>
+          <input class="k-eingabe" id="senden-an" type="email" inputmode="email" autocomplete="off" spellcheck="false" enterkeyhint="next" required aria-describedby="senden-fehler">
+        </div>
+        <div class="k-feld">
+          <label class="k-label" for="senden-betreff">Betreff</label>
+          <input class="k-eingabe" id="senden-betreff" type="text" maxlength="200" enterkeyhint="next" required>
+        </div>
+        <!-- Platz für Nachrichtenvorlagen (konto/js/nachrichtenvorlagen.js, falls vorhanden) -->
+        <div id="s-vorlagen" class="s-vorlagen"></div>
+        <div class="k-feld">
+          <label class="k-label" for="senden-nachricht">Nachricht</label>
+          <textarea class="k-eingabe r-textfeld s-nachricht" id="senden-nachricht" rows="9" maxlength="2000"></textarea>
+        </div>
+
+        <div class="s-anhang" id="anhang-zeile">
+          <span class="s-anhang-label" id="anhang-label">Anhang</span>
+          <ul class="s-anhang-liste" id="anhang-liste" aria-labelledby="anhang-label"></ul>
+        </div>
+
+        <details class="r-weitere" id="senden-mehr">
+          <summary class="r-weitere-kopf">
+            <span>Weitere Optionen</span>
+            <span class="k-ikon-platz" data-ikon="chevron-down"></span>
+          </summary>
+          <div class="r-weitere-inhalt">
+            <fieldset class="r-anhang">
+              <legend class="k-label">Anhang
+                <button type="button" class="r-info" aria-label="Info: Anhang" data-tip="Das PDF passt fast immer: Es enthält die E-Rechnung, Buchhaltungsprogramme lesen sie direkt aus. Nur XML brauchen vor allem Behörden."><span class="k-ikon-platz" data-ikon="info"></span></button>
+              </legend>
+              <div class="r-optionen">
+                <label class="r-option"><input type="radio" name="anhang" value="pdf" id="anhang-pdf" checked><span>PDF</span></label>
+                <label class="r-option"><input type="radio" name="anhang" value="xml" id="anhang-xml"><span>Nur XML</span></label>
+                <label class="r-option"><input type="radio" name="anhang" value="beide" id="anhang-beide"><span>PDF und XML</span></label>
+              </div>
+            </fieldset>
+            <label class="k-haken"><input id="senden-kopie" type="checkbox"><span>Kopie an mich</span></label>
+          </div>
+        </details>
+      </div>
+
+      <div class="r-plan" id="senden-plan" hidden>
+        <p id="senden-plan-text">Das geht mit Saldwell Plus.</p>
+        <a class="k-link" id="senden-plan-link" href="https://saldwell.de/preise/" target="_blank" rel="noopener">Plus ansehen</a>
+      </div>
+      <p class="r-dialog-fehler" id="senden-fehler" role="alert" hidden></p>
+
+      <!-- Handy: fest über der Tab-Leiste. Desktop: rechts unter dem Formular -->
+      <div class="s-leiste" id="leiste">
+        <a class="k-knopf k-knopf--zweit s-abbrechen" id="abbrechen" href="/konto/rechnungen.html">Abbrechen</a>
+        <button type="submit" class="k-knopf s-senden" id="senden-knopf" data-schreibt data-hauptaktion disabled>
+          <span class="k-ikon-platz" data-ikon="send"></span>
+          <span id="senden-knopf-text">Senden</span>
+        </button>
+      </div>
+    </form>
+
+    <div id="fehler" hidden></div>
+  </main>
+
+  <footer class="k-fuss">
+    <a href="https://saldwell.com/datenschutz.html" rel="noopener">Datenschutz</a>
+    <a href="https://saldwell.com/nutzungsbedingungen.html" rel="noopener">AGB</a>
+    <a href="https://saldwell.com/impressum.html" rel="noopener">Impressum</a>
+  </footer>
+</body>
+</html>

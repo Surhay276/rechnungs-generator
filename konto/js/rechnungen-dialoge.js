@@ -1,13 +1,12 @@
-// Dialoge der Seite konto/rechnungen.html: Senden (Prüfung nur sichtbar, wenn Pflichtangaben fehlen), Zahlung erfassen,
-// Rückfragen (als bezahlt markieren, Erinnerung senden) und Verlauf.
+// Dialoge der Seite konto/rechnungen.html: Zahlung erfassen, Rückfragen (als bezahlt markieren, Erinnerung senden)
+// und Verlauf. Senden ist eine eigene Seite (konto/senden.html, konto/js/senden.js).
 // Ausgabe ins DOM nur über textContent (strenge CSP).
 import { api } from './api.js';
 import {
-  PFADE, mapAmpel, ampelAusFehler, mapVorlage, versandKoerper, mapVerlauf, mapZahlungen,
+  PFADE, mapVerlauf, mapZahlungen,
   zahlungKoerper, bezahltKoerper, fehlerArt, fehlerText, upgradeUrl, centAusText, centAlsEingabe,
   geld, datumText, heuteBerlin, istTag,
 } from './rechnungen-logik.js';
-import { infoKnopf } from './rechnungen-tipp.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -70,144 +69,6 @@ function behandleFehler(err, praefix) {
   if (art === 'plan') { zeigePlan(praefix, err); zeigeFehlerIn(`${praefix}-fehler`, ''); return true; }
   zeigeFehlerIn(`${praefix}-fehler`, fehlerText(err));
   return true;
-}
-
-// ---------- Senden ----------
-const senden = { r: null, ampel: null, lauf: 0 };
-
-// Die Prüfung läuft still im Hintergrund. Sichtbar wird sie nur, wenn Pflichtangaben fehlen und Senden deshalb nicht geht.
-function zeigeAmpel(ampel) {
-  senden.ampel = ampel;
-  const box = $('ampel');
-  box.dataset.stufe = ampel ? ampel.stufe : 'laeuft';
-  box.hidden = ampel?.stufe !== 'rot';
-  if (!ampel) {
-    $('ampel-titel').textContent = 'Wird geprüft …';
-    $('ampel-unter').textContent = '';
-    $('ampel-punkte').hidden = true;
-    $('ampel-sperre').hidden = true;
-    return;
-  }
-  // Sichtbar ist die Box nur bei Rot: dann zählen nur die fehlenden Pflichtangaben, Hinweise lassen wir weg
-  const punkte = ampel.stufe === 'rot' ? ampel.punkte.filter((p) => p.stufe === 'rot') : ampel.punkte;
-  const rot = punkte.filter((p) => p.stufe === 'rot').length;
-  $('ampel-titel').textContent = ampel.stufe === 'rot' ? 'Senden geht noch nicht' : ampel.titel;
-  $('ampel-unter').textContent = rot ? `${rot} ${rot === 1 ? 'Pflichtangabe fehlt' : 'Pflichtangaben fehlen'}` : '';
-  const liste = $('ampel-punkte');
-  liste.replaceChildren(...punkte.map((p) => {
-    const tipp = [p.erklaerung, p.regel ? `Grundlage: ${p.regel}` : ''].filter(Boolean).join(' ');
-    return el('li', { klasse: `r-punkt r-punkt--${p.stufe}` }, [
-      el('span', { klasse: 'r-punkt-zeichen', 'aria-hidden': 'true' }),
-      el('span', { klasse: 'k-nur-sr', text: p.stufe === 'rot' ? 'Muss: ' : 'Hinweis: ' }),
-      el('span', { klasse: 'r-punkt-text', text: p.titel || p.feld }),
-      tipp ? infoKnopf(p.titel || p.feld, tipp) : null,
-    ]);
-  }));
-  liste.hidden = punkte.length === 0;
-  const gesperrt = ampel.stufe === 'rot';
-  $('ampel-sperre').hidden = !gesperrt;
-  $('senden-felder').hidden = gesperrt;
-  $('senden-knopf').hidden = gesperrt;
-  $('senden-knopf').disabled = gesperrt;
-  $('senden-abbrechen').textContent = gesperrt ? 'Schließen' : 'Abbrechen';
-}
-
-export async function oeffneSenden(r) {
-  const lauf = ++senden.lauf;
-  senden.r = r;
-  $('senden-titel').textContent = r.versendetAm ? 'Rechnung erneut senden' : 'Rechnung senden';
-  $('senden-unter').textContent = kopf(r);
-  zeigeAmpel(null);
-  zeigePlan('senden', null);
-  zeigeFehlerIn('senden-fehler', '');
-  $('senden-felder').hidden = false;
-  $('senden-knopf').hidden = false;
-  $('senden-knopf').disabled = true;
-  $('senden-abbrechen').textContent = 'Abbrechen';
-  for (const id of ['senden-an', 'senden-betreff', 'senden-nachricht']) {
-    $(id).value = '';
-    $(id).removeAttribute('aria-invalid');
-  }
-  $('anhang-pdf').checked = true;
-  $('senden-kopie').checked = false;
-  $('senden-mehr').open = false;
-  oeffne($('dlg-senden'));
-
-  const [ampel, vorlage] = await Promise.allSettled([api('GET', PFADE.ampel(r.clientId)), api('GET', PFADE.vorlage(r.clientId))]);
-  if (lauf !== senden.lauf) return; // inzwischen eine andere Rechnung geöffnet
-  for (const ergebnis of [ampel, vorlage]) {
-    if (ergebnis.status === 'rejected' && fehlerArt(ergebnis.reason) === 'abgemeldet') { seite.abgemeldet(); return; }
-  }
-  if (vorlage.status === 'fulfilled') {
-    const v = mapVorlage(vorlage.value);
-    $('senden-an').value = v.an;
-    $('senden-betreff').value = v.betreff;
-    $('senden-nachricht').value = v.nachricht;
-  } else if (fehlerArt(vorlage.reason) === 'plan') {
-    zeigePlan('senden', vorlage.reason);
-  }
-  if (ampel.status === 'fulfilled') {
-    zeigeAmpel(mapAmpel(ampel.value));
-  } else if (fehlerArt(ampel.reason) === 'plan') {
-    zeigePlan('senden', ampel.reason);
-    $('ampel').dataset.stufe = 'unbekannt';
-    $('ampel-titel').textContent = 'Prüfung nicht verfügbar';
-  } else {
-    // Ohne Ampel trotzdem senden lassen: der Server prüft beim Senden noch einmal
-    $('ampel').dataset.stufe = 'unbekannt';
-    $('ampel-titel').textContent = 'Die Prüfung hat gerade nicht geklappt';
-    $('ampel-unter').textContent = 'Der Server prüft beim Senden noch einmal.';
-  }
-  if (senden.ampel?.stufe !== 'rot') $('senden-knopf').disabled = false;
-  const erstes = senden.ampel?.stufe === 'rot' ? null : (!$('senden-an').value ? $('senden-an') : null);
-  erstes?.focus();
-}
-
-function pruefeSendenFelder() {
-  const an = $('senden-an');
-  const betreff = $('senden-betreff');
-  let ok = true;
-  for (const feld of [betreff, an]) {
-    const gueltig = feld.value.trim() !== '' && feld.checkValidity();
-    if (gueltig) feld.removeAttribute('aria-invalid');
-    else { feld.setAttribute('aria-invalid', 'true'); feld.focus(); ok = false; }
-  }
-  if (!ok) zeigeFehlerIn('senden-fehler', !an.value.trim() || !an.checkValidity() ? 'Bitte trag eine gültige E-Mail-Adresse ein.' : 'Bitte trag einen Betreff ein.');
-  return ok;
-}
-
-async function sendeAb(e) {
-  e.preventDefault();
-  const r = senden.r;
-  if (!r || senden.ampel?.stufe === 'rot') return;
-  zeigeFehlerIn('senden-fehler', '');
-  zeigePlan('senden', null);
-  if (!pruefeSendenFelder()) return;
-  const knopf = $('senden-knopf');
-  const koerper = versandKoerper({
-    an: $('senden-an').value,
-    kopieAnMich: $('senden-kopie').checked,
-    betreff: $('senden-betreff').value,
-    nachricht: $('senden-nachricht').value,
-    anhang: document.querySelector('input[name="anhang"]:checked')?.value,
-  });
-  beschaeftigt(knopf, true);
-  try {
-    await api('POST', PFADE.versand(r.clientId), koerper);
-    schliesse($('dlg-senden'));
-    seite.melde(`Gesendet an ${koerper.an}.`);
-    await seite.nachAenderung();
-  } catch (err) {
-    if (fehlerArt(err) === 'ampel') {
-      zeigeAmpel(ampelAusFehler(err.daten));
-      $('ampel').scrollIntoView({ block: 'nearest' });
-    } else {
-      behandleFehler(err, 'senden');
-    }
-  } finally {
-    beschaeftigt(knopf, false);
-    if (senden.ampel?.stufe === 'rot') knopf.disabled = true;
-  }
 }
 
 // ---------- Zahlung erfassen ----------
@@ -460,11 +321,7 @@ export function einrichten({ nachAenderung, melde, abgemeldet }) {
     dlg.addEventListener('pointerdown', (e) => { aussen = e.target === dlg; });
     dlg.addEventListener('click', (e) => { if (aussen && e.target === dlg) schliesse(dlg); aussen = false; });
   }
-  $('senden-form').addEventListener('submit', sendeAb);
   $('zahlung-form').addEventListener('submit', speichereZahlung);
   $('zahlung-betrag').addEventListener('input', betragHinweis);
   $('frage-form').addEventListener('submit', bestaetige);
-  for (const id of ['senden-an', 'senden-betreff']) {
-    $(id).addEventListener('input', () => { $(id).removeAttribute('aria-invalid'); zeigeFehlerIn('senden-fehler', ''); });
-  }
 }
