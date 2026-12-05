@@ -176,8 +176,14 @@
             <input class="k-eingabe" id="f-steuer" name="steuer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="12/345/67890" aria-describedby="f-steuer-info f-steuer-hinweis">
             <span class="k-ikon-platz wk-ok" data-ikon="check"></span>
           </div>
-          <p class="k-feld-hinweis" id="f-steuer-info">Eine von beiden reicht. Du kannst sie auch später eintragen.</p>
+          <p class="k-feld-hinweis" id="f-steuer-info">Eine von beiden reicht.</p>
           <p class="k-feld-hinweis ist-fehler" id="f-steuer-hinweis" aria-live="polite"></p>
+          <button type="button" class="wk-textknopf wk-steuer-spaeter" id="steuer-spaeter">Hab ich gerade nicht, später eintragen</button>
+          <p class="wk-steuer-offen" id="steuer-offen" hidden>
+            <span class="k-ikon-platz k-ikon--sm" data-ikon="clock"></span>
+            <span>Trägst du vor der ersten Rechnung nach.</span>
+            <button type="button" class="wk-textknopf" id="steuer-jetzt">Jetzt eintragen</button>
+          </p>
         </div>
         <div class="wk-navi">
           <button type="button" class="k-knopf k-knopf--geist" data-zurueck><span class="k-ikon-platz" data-ikon="arrow-left"></span>Zurück</button>

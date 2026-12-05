@@ -23,8 +23,8 @@ import {
 import { uebernimmGastDaten, uebernimmGastFirma } from './gast-uebernahme.js';
 import { speichereEinstellungen } from './firma-speichern.js';
 import { fehlendeMindestangaben, hatFirmenname, mindestangabenVollstaendig, steuerfeldTexte } from '../../shared/firma-minimum.js';
+import { gliedereSteuernummer, beispielSteuernummer, markeNachGliedern, istUstIdEingabe } from '../../shared/steuernummer.js';
 import { isValidIBAN } from '../../shared/checks.js';
-import { bindeSteuernummerMaske } from './steuernummer-maske.js';
 import { ONBOARDING_KEY } from '../../shared/speicher-schluessel.js';
 
 const TEXTE = Object.freeze({
@@ -42,6 +42,7 @@ const TEXTE = Object.freeze({
   fertigMitBank: 'Deine Angaben und deine Bankverbindung stehen ab jetzt auf jeder Rechnung.',
   fertigOhneBank: 'Deine Angaben stehen ab jetzt auf jeder Rechnung.',
   fertigOffen: 'Fehlende Angaben trägst du später unter Einstellungen nach.',
+  fertigOhneSteuer: 'Deine Steuernummer trägst du vor der ersten Rechnung nach. Wir fragen beim Erstellen danach.',
 });
 
 const ANMELDEN = '/konto/anmelden.html?weiter=/konto/willkommen.html';
@@ -64,6 +65,7 @@ const zustand = {
   vorbelegt: false, // Formular "Deine Firma" schon einmal gefüllt
   klein: false, // Steuerstatus aus Schritt "Wie rechnest du ab?"
   mitStart: false, // Willkommensseite vor dem ersten Schritt
+  steuerSpaeter: false, // Steuernummer bewusst später (Schritt Firma)
   beruehrt: new Set(),
 };
 
@@ -146,10 +148,14 @@ function zeigeFertig() {
   $('fortschritt').hidden = true;
   const mitBank = Boolean(zustand.settings?.company?.iban);
   const firmaOk = mindestangabenVollstaendig(vollstaendig(zustand.settings));
-  $('fertig-text').textContent = !firmaOk ? TEXTE.fertigOffen : mitBank ? TEXTE.fertigMitBank : TEXTE.fertigOhneBank;
-  // Ohne vollständige Firmendaten ist die Übersicht (mit der Einrichtungs-Karte) der bessere nächste Schritt
-  $('erste-rechnung').hidden = !firmaOk;
-  $('zum-dashboard').classList.toggle('k-knopf--zweit', firmaOk);
+  // Nur die Steuernummer fehlt (bewusst später): die erste Rechnung geht trotzdem, beim Erstellen fragt die App danach
+  const nurSteuerOffen = !firmaOk && zustand.steuerSpaeter && nurSteuerFehlt(zustand.settings);
+  $('fertig-text').textContent = nurSteuerOffen ? TEXTE.fertigOhneSteuer
+    : !firmaOk ? TEXTE.fertigOffen : mitBank ? TEXTE.fertigMitBank : TEXTE.fertigOhneBank;
+  // Sonst ist ohne vollständige Firmendaten die Übersicht (mit der Einrichtungs-Karte) der bessere nächste Schritt
+  const mitRechnung = firmaOk || nurSteuerOffen;
+  $('erste-rechnung').hidden = !mitRechnung;
+  $('zum-dashboard').classList.toggle('k-knopf--zweit', mitRechnung);
   // Nach "Neu starten" noch einmal umentscheiden können (kleiner Textknopf)
   $('zurueckholen').hidden = !(gespeicherteWahl(localStorage) === 'nein' && hatAbgelegt(localStorage));
   zeige('schritt-fertig');
@@ -412,14 +418,50 @@ function leseFirma() {
   };
 }
 
-const TEXT_SPAETER = 'Du kannst sie auch später eintragen.';
-
 /** Beschriftung des Steuerfelds je nach Steuerstatus (Kleinunternehmer: nur „Steuernummer“). */
 function beschrifteSteuerfeld() {
   const t = steuerfeldTexte(zustand.klein);
   $('f-steuer-label').textContent = t.label;
-  $('f-steuer').placeholder = t.platzhalter;
-  $('f-steuer-info').textContent = `${t.hinweis} ${TEXT_SPAETER}`;
+  // Beispiel im Format des Bundeslands (aus der PLZ), z. B. 123/456/78901 in Bayern
+  $('f-steuer').placeholder = beispielSteuernummer(formFirma().elements.zip.value) || t.platzhalter;
+  $('f-steuer-info').textContent = t.hinweis;
+}
+
+/** Fehlt bei diesen Einstellungen nur die Steuerkennung? */
+const nurSteuerFehlt = (settings) => fehlendeMindestangaben(vollstaendig(settings))
+  .every((x) => FELDER.steuer.includes(x.field));
+
+/**
+ * Schrägstriche beim Tippen setzen (shared/steuernummer.js), Schreibmarke bleibt hinter derselben Ziffer.
+ * Eine USt-IdNr. (zwei Buchstaben vorn) bleibt, wie sie ist.
+ */
+function gliedereSteuerfeld() {
+  const input = $('f-steuer');
+  if (istUstIdEingabe(input.value)) return;
+  const marke = input.selectionStart ?? input.value.length;
+  const ziffernDavor = (input.value.slice(0, marke).match(/\d/g) ?? []).length;
+  const neu = gliedereSteuernummer(input.value, formFirma().elements.zip.value);
+  if (neu === input.value) return;
+  input.value = neu;
+  const pos = markeNachGliedern(neu, ziffernDavor);
+  if (document.activeElement === input) input.setSelectionRange(pos, pos);
+}
+
+/** Steuernummer bewusst später: Feld ausblenden, Prüfung überspringt sie. */
+function zeigeSteuerSpaeter(an) {
+  zustand.steuerSpaeter = an;
+  const feld = $('f-steuer').closest('.k-feld');
+  feld.classList.toggle('ist-spaeter', an);
+  $('steuer-offen').hidden = !an;
+  if (an) { $('f-steuer').value = ''; zustand.beruehrt.delete('steuer'); }
+  aktualisiereSpaeterKnopf();
+  pruefeFirma();
+  aktualisiereVorschau();
+}
+
+/** „Später eintragen“ nur bei leerem Feld anbieten. */
+function aktualisiereSpaeterKnopf() {
+  $('steuer-spaeter').hidden = zustand.steuerSpaeter || $('f-steuer').value.trim() !== '';
 }
 
 function fuelleFirma() {
@@ -429,22 +471,25 @@ function fuelleFirma() {
   const werte = firmaFelder(zustand.settings);
   const f = formFirma();
   for (const k of ['name', 'street', 'zip', 'city', 'steuer']) f.elements[k].value = werte[k] ?? '';
+  // Gespeicherte Steuernummer ohne Striche (z. B. 12324234342) gleich gegliedert zeigen
+  if (f.elements.steuer.value && !istUstIdEingabe(f.elements.steuer.value)) {
+    f.elements.steuer.value = gliedereSteuernummer(f.elements.steuer.value, f.elements.zip.value);
+  }
+  beschrifteSteuerfeld();
+  aktualisiereSpaeterKnopf();
   zustand.beruehrt = new Set(Object.keys(FELDER).filter((k) => String(werte[k] ?? '').trim()));
   pruefeFirma();
 }
 
 /** Prüft live; Fehlertexte nur bei berührten Feldern, Haken bei gültigen. @returns Anzahl Fehler */
 function pruefeFirma({ alle = false } = {}) {
+  const fehler = fehlendeMindestangaben(mitFirma(zustand.settings, leseFirma()));
   const f = formFirma();
-  // Steuernummer darf hier leer bleiben (später unter Einstellungen > Firma oder beim ersten Export).
-  // Eine eingegebene muss aber stimmen.
-  const steuerLeer = !f.elements.steuer.value.trim();
-  const fehler = fehlendeMindestangaben(mitFirma(zustand.settings, leseFirma()))
-    .filter((x) => !(steuerLeer && FELDER.steuer.includes(x.field)));
   let anzahl = 0;
   for (const [feld, pfade] of Object.entries(FELDER)) {
     const input = f.elements[feld];
-    const problem = fehler.find((x) => pfade.includes(x.field));
+    // Bewusst später eingetragene Steuernummer zählt hier nicht als Fehler (Pflicht erst beim Erstellen)
+    const problem = feld === 'steuer' && zustand.steuerSpaeter ? null : fehler.find((x) => pfade.includes(x.field));
     const zeigen = alle || zustand.beruehrt.has(feld);
     const hinweis = $(`f-${feld === 'steuer' ? 'steuer' : feld}-hinweis`);
     hinweis.textContent = problem && zeigen ? problem.message : '';
@@ -457,8 +502,14 @@ function pruefeFirma({ alle = false } = {}) {
 
 function richteFirmaEin() {
   const f = formFirma();
-  bindeSteuernummerMaske(f.elements.steuer, { plz: () => f.elements.zip.value });
   f.addEventListener('input', (ev) => {
+    if (ev.target.name === 'steuer') { gliedereSteuerfeld(); aktualisiereSpaeterKnopf(); }
+    if (ev.target.name === 'zip') {
+      beschrifteSteuerfeld();
+      // Neue PLZ, anderes Bundesland: die Gliederung folgt
+      const s = $('f-steuer');
+      if (s.value && !istUstIdEingabe(s.value)) s.value = gliedereSteuernummer(s.value, ev.target.value);
+    }
     if (ev.target.name in FELDER && ev.target.getAttribute('aria-invalid') === 'true') zustand.beruehrt.add(ev.target.name);
     // Alles passt wieder: alte Meldung "Bitte prüf …" weg
     if (pruefeFirma() === 0) leereMeldung($('meldung-firma'));
@@ -474,6 +525,8 @@ function richteFirmaEin() {
     zustand.beruehrt.add(ev.target.name);
     pruefeFirma();
   });
+  $('steuer-spaeter').addEventListener('click', () => { zeigeSteuerSpaeter(true); $('steuer-jetzt').focus(); });
+  $('steuer-jetzt').addEventListener('click', () => { zeigeSteuerSpaeter(false); $('f-steuer').focus(); });
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const meldung = $('meldung-firma');

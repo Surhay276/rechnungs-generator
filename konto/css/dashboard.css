@@ -82,7 +82,10 @@
   .d-raster #einrichtung[hidden] { display: none; }
   .d-raster #einrichtung > .ei-karte { flex: 1; }
   /* Als Nächstes leer oder weg: die rechte Karte nimmt die ganze Breite nicht, sie bleibt rechts */
-  .d-raster:has(#schritte-karte:is([hidden], .d-weg)) :is(#einrichtung, #nutzung-karte) { grid-column: 1 / -1; }
+  .d-raster:has(#schritte-karte:is([hidden], .d-weg)) :is(#einrichtung, #nutzung-karte),
+  :root[data-d-aus~="schritte"] .d-raster :is(#einrichtung, #nutzung-karte) { grid-column: 1 / -1; }
+  /* Rechts nichts (Einrichtung fertig, Backup unter „Anpassen“ aus): „Als Nächstes“ über die ganze Breite */
+  :root[data-d-aus~="backup"] .d-raster:has(#einrichtung[hidden]) #schritte-karte { grid-column: 1 / -1; }
   /* Einrichtung offen: Backup als eine Zeile ganz unten */
   .d-raster:has(#einrichtung:not([hidden])) #nutzung-karte {
     grid-column: 1 / -1;
@@ -132,7 +135,6 @@ a.d-schritt:hover .d-schritt-aktion { text-decoration: underline; text-underline
 .d-backup-zahl { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.015em; min-height: 32px; font-variant-numeric: tabular-nums; color: var(--text); }
 .u-balken.d-backup-balken { display: block; height: 8px; margin: 4px 0; border-radius: 4px; background: var(--surface-3); }
 .d-backup-zeile { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 14px; line-height: 20px; color: var(--text-3); }
-.d-backup-plan { font-weight: 600; }
 
 /* ---------- Letzte Rechnungen: Kunde und Nummer, Datum, Betrag, Status ---------- */
 .d-zeile {
@@ -260,3 +262,32 @@ a.d-zeile:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--prima
 
 /* Ab 900 px steht „Neue Rechnung“ oben in der Seitenleiste: im Kopf nicht doppelt */
 @media (min-width: 900px) { #d-kopf-neu { display: none; } }
+
+/* ---------- Anpassen: Bereiche ein- und ausblenden (konto/js/ansicht.js) ----------
+   Ausgeblendetes steht als <html data-d-aus="…"> schon vor dem ersten Zeichnen fest (ansicht-platz.js). */
+:root[data-d-aus~="kacheln"] #kacheln,
+:root[data-d-aus~="schritte"] #schritte-karte,
+:root[data-d-aus~="backup"] #nutzung-karte,
+:root[data-d-aus~="rechnungen"] #rechnungen-karte { display: none !important; }
+
+.d-anpassen[hidden] { display: none; }
+.d-ansicht { gap: 12px; }
+/* Zeilen wie Untitled UI „Toggle“: Symbol, Titel, Schalter; ab 640 px zwei, ab 1100 px drei Spalten */
+.d-ansicht-liste {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px;
+}
+.d-ansicht-zeile { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--border); }
+.d-ansicht-zeile .d-ikon { width: 32px; height: 32px; }
+.d-ansicht-zeile .d-ikon .k-ikon { width: 16px; height: 16px; }
+.d-ansicht-titel { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); cursor: pointer; }
+.d-ansicht-meldung:empty { display: none; }
+.d-ansicht-meldung { color: var(--error-text, var(--error)); }
+@media (min-width: 640px) { .d-ansicht-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .d-ansicht-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Handy: „Anpassen“ nur als Symbol neben „Neue Rechnung“ */
+@media (max-width: 640px) {
+  .d-kopf-knoepfe .k-knopf.d-anpassen { flex: none; width: 44px; padding: 0; justify-content: center; }
+  .d-anpassen-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media print { .d-anpassen, .d-ansicht { display: none !important; } }

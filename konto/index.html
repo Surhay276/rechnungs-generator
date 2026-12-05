@@ -13,6 +13,7 @@
   <link rel="icon" href="/konto/img/saldwell-zeichen.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/konto/img/apple-touch-icon.png">
   <script src="/konto/js/thema.js"></script>
+  <script src="/konto/js/ansicht-platz.js"></script>
   <script type="module" src="/konto/js/sprache.js"></script>
   <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/konto/css/konto.css">
@@ -62,7 +63,21 @@
             <span class="k-ikon-platz" data-ikon="plus" aria-hidden="true"></span>
             Neue Rechnung
           </a>
+          <button type="button" class="k-knopf k-knopf--zweit d-anpassen" id="d-anpassen" aria-expanded="false" aria-controls="d-ansicht" title="Ansicht anpassen">
+            <span class="k-ikon-platz" data-ikon="sliders-horizontal" aria-hidden="true"></span>
+            <span class="d-anpassen-text">Anpassen</span>
+          </button>
         </div>
+      </section>
+
+      <!-- Ansicht anpassen: ein Schalter je Bereich, wirkt sofort und gilt fürs Konto (konto/js/ansicht.js) -->
+      <section class="d-karte d-ansicht" id="d-ansicht" aria-labelledby="d-ansicht-titel" hidden>
+        <div class="d-karte-kopf">
+          <h2 class="d-karte-titel" id="d-ansicht-titel">Ansicht anpassen</h2>
+          <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="d-ansicht-fertig">Fertig</button>
+        </div>
+        <ul class="d-ansicht-liste" id="d-ansicht-liste"></ul>
+        <p class="k-klein d-ansicht-meldung" id="d-ansicht-meldung" aria-live="polite"></p>
       </section>
 
       <div id="fehler" hidden></div>

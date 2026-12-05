@@ -5,9 +5,11 @@
 //   tarifZeileElement(stand, kontext)  dieselbe Aussage knapp für das Blatt „Mehr“ auf dem Handy
 //   sperrenSchmuecken(wurzel)          Kästen gesperrter Funktionen (.r-plan) bekommen Schloss, Tarif-Chip und Knopf
 //   hinweiseAbgleichen()               blendet den Upgrade-Link aus, solange eine Sperre sichtbar ist (ein Hinweis pro Bildschirm)
+//                                       oder er unter „Anpassen“ auf der Übersicht abgeschaltet ist (ansicht.js)
 // Ausgabe ins DOM nur über createElement und textContent (strenge CSP).
 import { ikon } from './ikonen.js';
 import { tarifKarte, upgradeZeigen, sperreTexte, PAUSE_SCHLUESSEL } from './upgrade-logik.js';
+import { MERKER as ANSICHT_MERKER, ausMerker } from './ansicht-logik.js';
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -23,6 +25,11 @@ function el(tag, eigenschaften = {}, kinder = []) {
 
 function liesPause() {
   try { return localStorage.getItem(PAUSE_SCHLUESSEL); } catch { return null; }
+}
+
+/** Auf der Übersicht unter „Anpassen“ ganz abgeschaltet? */
+function abgeschaltet() {
+  try { return ausMerker(localStorage.getItem(ANSICHT_MERKER)).includes('upgrade'); } catch { return false; }
 }
 
 function merkePause() {
@@ -97,6 +104,7 @@ export function karteGezeigt(stand, kontext = {}) {
 export function hinweiseAbgleichen() {
   const zeigen = upgradeZeigen({
     karte: letzteKarte, pfad: location.pathname, pause: liesPause(), sperreSichtbar: sperreSichtbar(),
+    abgeschaltet: abgeschaltet(),
   });
   // Nur bei Änderung setzen: sonst meldet der MutationObserver jedes Mal neu
   for (const z of document.querySelectorAll('[data-upgrade]')) if (z.hidden === zeigen) z.hidden = !zeigen;
@@ -141,5 +149,5 @@ export function starteUpgradeHinweise() {
     requestAnimationFrame(() => { geplant = false; hinweiseAbgleichen(); });
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
   // Wegklicken in einem anderen Tab gilt auch hier
-  addEventListener('storage', (e) => { if (e.key === PAUSE_SCHLUESSEL) hinweiseAbgleichen(); });
+  addEventListener('storage', (e) => { if (e.key === PAUSE_SCHLUESSEL || e.key === ANSICHT_MERKER) hinweiseAbgleichen(); });
 }

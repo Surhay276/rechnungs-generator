@@ -201,7 +201,7 @@ function baueBlatt(aktiv) {
     blattGruppe(imBlatt(BEREICHE), aktiv, null, null),
     blattGruppe([...imBlatt(ABLAGE), BACKUP], aktiv, 'Ablage', 'k-nav-blatt-ablage'),
     blattGruppe(imBlatt(KONTO), aktiv, 'Konto', 'k-nav-blatt-konto'),
-    // Tarif und Nutzung knapp über dem Abmelden (füllt zeigeBackupMini, auf der Übersicht bleibt es leer)
+    // Tarif und Nutzung knapp über dem Abmelden (füllt zeigeBackupMini)
     el('div', { klasse: 'k-nav-blatt-tarif', 'data-nav-tarif': true, hidden: true }),
     kontoZeile('k-nav-abmelden-blatt'),
   ]);
@@ -502,12 +502,10 @@ export function baueNavigation() {
   }
 
   ich().then((daten) => { if (daten?.user?.email) zeigeEmail(daten.user.email); }).catch(() => { /* Seite kümmert sich */ });
-  // Backup-Stand auf jeder Seite; die Übersicht hat ihn schon aus /api/dashboard
-  if (aktiv !== 'uebersicht') {
-    // Aus dem Zwischenspeicher sofort, frische Zahlen zeichnen die Karte neu
-    ladeMitCache('/api/nutzung', { beiFrisch: (n) => { if (n) zeigeBackupMini(n); } })
-      .then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
-  }
+  // Tarif-Karte mit Backup-Stand auf jeder Seite, auch auf der Übersicht (überall gleich, Surhay 05.12.)
+  // Aus dem Zwischenspeicher sofort, frische Zahlen zeichnen die Karte neu
+  ladeMitCache('/api/nutzung', { beiFrisch: (n) => { if (n) zeigeBackupMini(n); } })
+    .then((n) => { if (n && !slot.childElementCount) zeigeBackupMini(n); }).catch(() => { /* ohne Anzeige */ });
   return teile;
 }
 
@@ -647,7 +645,7 @@ let letzterStand = null;
 /**
  * Kleine Tarif-Karte in der Navigation: Cloud-Backup mit Tarif-Chip, „2 von 3 Sicherungen im Dezember“ und
  * Balken, für Free darunter ein ruhiger Link „Upgrade“ (Plus: dezent „Pro ansehen“, Pro: nichts; Regeln in
- * upgrade-logik.js). Die Übersicht hat ihre eigene Backup-Karte, alle anderen Seiten holen /api/nutzung.
+ * upgrade-logik.js). Alle Seiten holen dafür /api/nutzung.
  * @param {{ erstellt: number, grenze: number, plan?: string, monat?: string }} stand
  */
 export function zeigeBackupMini(stand = {}) {

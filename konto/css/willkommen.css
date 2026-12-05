@@ -133,6 +133,18 @@
 .wk-zeile { display: grid; grid-template-columns: minmax(120px, 3fr) 5fr; gap: 12px; }
 .wk-zeilen-hinweis { margin-top: -10px; }
 
+/* Steuernummer später eintragen: Textknopf unter dem Feld, danach eine ruhige Zeile statt des Felds */
+.wk-textknopf.wk-steuer-spaeter { align-self: flex-start; min-height: 36px; padding: 0; color: var(--text-2); }
+.wk-steuer-spaeter[hidden] { display: none; }
+.k-feld.ist-spaeter .wk-huelle, .k-feld.ist-spaeter #f-steuer-info, .k-feld.ist-spaeter #f-steuer-hinweis { display: none; }
+.wk-steuer-offen {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 12px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-md); font-size: 14px; color: var(--text-2);
+}
+.wk-steuer-offen[hidden] { display: none; }
+.wk-steuer-offen .k-ikon { color: var(--text-3); }
+.wk-steuer-offen .wk-textknopf { min-height: 32px; margin-left: auto; padding: 0 4px; color: var(--primary); }
+
 /* Erklärung „Bin ich Kleinunternehmer?“ */
 .wk-tipp {
   padding: 10px 12px; border-radius: var(--radius-md);
