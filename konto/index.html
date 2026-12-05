@@ -44,7 +44,7 @@
       <section class="d-kopf" aria-labelledby="titel">
         <div class="d-kopf-text">
           <h1 class="d-gruss" id="titel">Hallo</h1>
-          <p class="d-satz" id="d-satz"><span class="d-skelett d-skelett--text"></span></p>
+          <p class="d-satz" id="d-satz"><span class="skelett-zeile d-skelett--text" aria-hidden="true"></span></p>
           <p class="k-klein d-firma"><span id="firma"></span> <span class="k-marke-plan" id="plan" hidden></span></p>
         </div>
         <div class="k-aktionen d-kopf-knoepfe">
@@ -59,6 +59,8 @@
         </div>
       </section>
 
+      <div id="fehler" hidden></div>
+
       <section class="k-warnung u-bestaetigen" id="bestaetigen" role="status" hidden>
         <p><strong>Bitte bestätige deine E-Mail-Adresse.</strong> Danach speichern wir deine Rechnungen in der Cloud. Den Link findest du in deinem Postfach.</p>
         <div class="k-aktionen">
@@ -70,17 +72,17 @@
       <section class="d-kacheln" id="kacheln" aria-label="Kennzahlen">
         <a class="d-kachel" id="kachel-offen" href="/konto/rechnungen.html?filter=offen">
           <span class="d-kachel-titel">Offen</span>
-          <span class="d-kachel-betrag" id="offen-betrag"><span class="d-skelett d-skelett--zahl"></span></span>
+          <span class="d-kachel-betrag" id="offen-betrag"><span class="skelett-zeile d-skelett--zahl" aria-hidden="true"></span></span>
           <span class="d-kachel-unter" id="offen-anzahl">&nbsp;</span>
         </a>
         <a class="d-kachel" id="kachel-ueberfaellig" href="/konto/rechnungen.html?filter=ueberfaellig">
           <span class="d-kachel-titel">Überfällig</span>
-          <span class="d-kachel-betrag" id="ueberfaellig-betrag"><span class="d-skelett d-skelett--zahl"></span></span>
+          <span class="d-kachel-betrag" id="ueberfaellig-betrag"><span class="skelett-zeile d-skelett--zahl" aria-hidden="true"></span></span>
           <span class="d-kachel-unter" id="ueberfaellig-anzahl">&nbsp;</span>
         </a>
         <a class="d-kachel" id="kachel-bezahlt" href="/konto/rechnungen.html?filter=bezahlt">
           <span class="d-kachel-titel" id="bezahlt-titel">Bezahlt diesen Monat</span>
-          <span class="d-kachel-betrag" id="bezahlt-betrag"><span class="d-skelett d-skelett--zahl"></span></span>
+          <span class="d-kachel-betrag" id="bezahlt-betrag"><span class="skelett-zeile d-skelett--zahl" aria-hidden="true"></span></span>
           <span class="d-kachel-unter" id="bezahlt-anzahl">&nbsp;</span>
         </a>
       </section>
@@ -89,8 +91,8 @@
         <section class="k-karte d-karte" id="schritte-karte" aria-labelledby="schritte-titel">
           <h2 class="u-titel" id="schritte-titel">Als Nächstes</h2>
           <ul class="d-schritte" id="schritte">
-            <li class="d-skelett d-skelett--zeile"></li>
-            <li class="d-skelett d-skelett--zeile"></li>
+            <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
+            <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
           </ul>
         </section>
 
@@ -99,7 +101,7 @@
             <h2 class="u-titel" id="nutzung-titel">Cloud-Backup</h2>
             <a class="k-link d-klein-link" href="/konto/archiv.html">Alle ansehen</a>
           </div>
-          <p class="u-nutzung" id="nutzung-text"><span class="d-skelett d-skelett--text"></span></p>
+          <p class="u-nutzung" id="nutzung-text"><span class="skelett-zeile d-skelett--text" aria-hidden="true"></span></p>
           <div class="u-balken" id="nutzung-balken" role="progressbar" aria-labelledby="nutzung-text" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
             <span class="u-balken-fuellung" id="nutzung-fuellung"></span>
           </div>
@@ -115,14 +117,15 @@
           <a class="k-link d-klein-link" href="/konto/rechnungen.html">Alle Rechnungen</a>
         </div>
         <ul class="d-liste" id="rechnungen-liste">
-          <li class="d-skelett d-skelett--zeile"></li>
-          <li class="d-skelett d-skelett--zeile"></li>
-          <li class="d-skelett d-skelett--zeile"></li>
+          <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
+          <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
+          <li class="skelett-zeile d-skelett--zeile" aria-hidden="true"></li>
         </ul>
-        <div class="d-leer" id="rechnungen-leer" hidden>
-          <svg class="k-ikon d-leer-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-          <p class="k-text" id="rechnungen-leer-text">Hier erscheinen deine Rechnungen, sobald du die erste geschrieben hast.</p>
-          <a class="k-knopf k-knopf--zweit k-knopf--klein" href="/?neu=rechnung" data-schreibt>Erste Rechnung schreiben</a>
+        <div class="k-leer" id="rechnungen-leer" hidden>
+          <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <p class="k-leer-titel">Noch keine Rechnung</p>
+          <p class="k-leer-text" id="rechnungen-leer-text">Hier erscheinen deine Rechnungen, sobald du die erste geschrieben hast.</p>
+          <a class="k-knopf k-knopf--klein" href="/?neu=rechnung" data-schreibt>Neue Rechnung</a>
         </div>
       </section>
 
@@ -157,7 +160,6 @@
       </details>
     </div>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
   </main>
 
   <footer class="k-fuss">

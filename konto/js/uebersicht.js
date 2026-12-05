@@ -7,10 +7,11 @@ import {
   planName, gruss, monatsName, summenText, nurEuroCent, rechnungenText, statusSatz,
   zeilenStatus, zeilenZiel, naechsteSchritte, backupTexte, datumText,
 } from './dashboard-logik.js';
+import { einblendenFolge, zaehleHoch } from './bewegung.js';
+import { zeigeFehler as zeigeFehlerBox, versteckeFehler, freundlicherFehler } from './zustaende.js';
 
 const $ = (id) => document.getElementById(id);
 const PREISE_URL = 'https://saldwell.de/preise/';
-const ruhig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function el(tag, eigenschaften = {}, kinder = []) {
   const e = document.createElement(tag);
@@ -54,10 +55,16 @@ function zurAnmeldung() {
   location.replace('/konto/anmelden.html?weiter=/konto/');
 }
 
-function zeigeFehler(text) {
-  const f = $('fehler');
-  f.textContent = text;
-  f.hidden = false;
+/** Fehler mit „Nochmal versuchen“ (gemeinsames Muster aus zustaende.js). */
+function zeigeFehler(text, nochmal = () => location.reload()) {
+  zeigeFehlerBox($('fehler'), { text, nochmal });
+}
+
+/** Bereiche, die nur mit geladenen Zahlen Sinn ergeben: bei einem Fehler weg statt endloser Platzhalter. */
+const DATEN_BEREICHE = ['kacheln', 'schritte-karte', 'nutzung-karte', 'rechnungen-karte'];
+function zeigeDatenBereiche(an) {
+  for (const id of DATEN_BEREICHE) $(id).classList.toggle('d-weg', !an);
+  document.querySelector('.d-spalten')?.classList.toggle('d-weg', !an);
 }
 
 // ---------- Bestätigung ----------
@@ -80,26 +87,20 @@ $('erneut-senden').addEventListener('click', async () => {
 });
 
 // ---------- Kennzahlen ----------
-/** Zählt einen Euro-Betrag in ganzen Cent hoch (nur Anzeige, Endtext exakt wie summenText). */
-function zaehleHoch(ziel, cent, endText) {
-  if (cent == null || cent === 0 || ruhig() || !window.requestAnimationFrame) { ziel.textContent = endText; return; }
-  const dauer = 600;
-  const start = performance.now();
-  const format = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-  const schritt = (jetzt) => {
-    const t = Math.min(1, (jetzt - start) / dauer);
-    const weich = 1 - (1 - t) ** 3;
-    if (t >= 1) { ziel.textContent = endText; return; }
-    // Ganze Cent, Anzeige über Intl (keine Geldrechnung, nur Zwischenbild)
-    ziel.textContent = format.format(Math.round(cent * weich) / 100);
-    requestAnimationFrame(schritt);
-  };
-  requestAnimationFrame(schritt);
-}
+const EURO = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
 function zeigeKachel(name, wert) {
   const betrag = $(`${name}-betrag`);
-  zaehleHoch(betrag, nurEuroCent(wert?.summen), summenText(wert?.summen));
+  const endText = summenText(wert?.summen);
+  const cent = nurEuroCent(wert?.summen);
+  // Nur reine Euro-Beträge zählen hoch (gemeinsames zaehleHoch, ganze Cent); der Endtext ist exakt summenText
+  if (cent == null || cent === 0) { betrag.dataset.cent = '0'; betrag.textContent = endText; return zeigeAnzahl(name, wert); }
+  if (betrag.firstElementChild) betrag.replaceChildren(); // Platzhalter weg, Höhe hält min-height
+  zaehleHoch(betrag, cent, (c) => (c === cent ? endText : EURO.format(c / 100)));
+  zeigeAnzahl(name, wert);
+}
+
+function zeigeAnzahl(name, wert) {
   $(`${name}-anzahl`).textContent = rechnungenText(wert?.anzahl);
 }
 
@@ -112,6 +113,7 @@ function zeigeKennzahlen(d) {
   if (monat) $('bezahlt-titel').textContent = `Bezahlt im ${monat}`;
   // Nur "Überfällig" bekommt Farbe, und nur über 0
   $('kachel-ueberfaellig').classList.toggle('ist-warnung', (Number(k.ueberfaellig?.anzahl) || 0) > 0);
+  if (!$('kacheln').classList.contains('ist-geladen')) einblendenFolge($('kacheln'));
   $('kacheln').classList.add('ist-geladen');
 }
 
@@ -130,8 +132,8 @@ function zeigeSchritte(d, optionen) {
     ]));
     return;
   }
-  liste.replaceChildren(...schritte.map((s, i) => {
-    const link = el('a', { klasse: 'd-schritt', href: s.href, style: `--i:${i}` }, [
+  liste.replaceChildren(...schritte.map((s) => {
+    const link = el('a', { klasse: 'd-schritt', href: s.href }, [
       el('span', { klasse: `d-schritt-ikon d-schritt-ikon--${s.key}` }, [ikon(IKONEN[s.key] ?? IKONEN.fertig)]),
       el('span', { klasse: 'd-schritt-text', text: s.text }),
       el('span', { klasse: 'd-schritt-link', text: s.link }),
@@ -140,6 +142,7 @@ function zeigeSchritte(d, optionen) {
     if (s.schreibt) link.setAttribute('data-schreibt', '');
     return el('li', {}, [link]);
   }));
+  einblendenFolge(liste);
 }
 
 // ---------- Backup ----------
@@ -192,11 +195,11 @@ function zeigeLetzte(liste) {
   }
   $('rechnungen-leer').hidden = true;
   ul.hidden = false;
-  ul.replaceChildren(...liste.map((r, i) => {
+  ul.replaceChildren(...liste.map((r) => {
     const status = zeilenStatus(r);
     const ziel = zeilenZiel(r);
     const datum = r.status === 'erstellt' && r.dueDate ? `fällig ${datumText(r.dueDate)}` : datumText(r.issueDate);
-    const a = el('a', { klasse: 'd-zeile', href: ziel.href, style: `--i:${i}` }, [
+    const a = el('a', { klasse: 'd-zeile', href: ziel.href }, [
       el('span', { klasse: 'd-zeile-links' }, [
         el('span', { klasse: 'd-zeile-kunde', text: r.customerName || 'Kein Kunde' }),
         el('span', { klasse: 'd-zeile-unter', text: [r.number || 'ohne Nummer', datum].filter(Boolean).join(' · ') }),
@@ -210,6 +213,7 @@ function zeigeLetzte(liste) {
     if (ziel.schreibt) a.setAttribute('data-schreibt', '');
     return el('li', {}, [a]);
   }));
+  einblendenFolge(ul);
 }
 
 // ---------- Laden ----------
@@ -218,6 +222,8 @@ let optionen = { emailBestaetigt: true, nurLesen: false };
 async function ladeDashboard() {
   try {
     const d = await api('GET', '/api/dashboard');
+    versteckeFehler($('fehler'));
+    zeigeDatenBereiche(true);
     $('d-satz').textContent = statusSatz(d);
     zeigeKennzahlen(d);
     zeigeSchritte(d, optionen);
@@ -225,7 +231,9 @@ async function ladeDashboard() {
     zeigeLetzte(Array.isArray(d.letzte) ? d.letzte : []);
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(); return; }
-    zeigeFehler('Die Übersicht konnte gerade nicht geladen werden. Lade die Seite gleich noch einmal.');
+    $('d-satz').textContent = '';
+    zeigeDatenBereiche(false);
+    zeigeFehler(freundlicherFehler(err, 'Die Übersicht konnte gerade nicht geladen werden.'), ladeDashboard);
   }
 }
 
@@ -419,7 +427,10 @@ async function start() {
     konto = await ich();
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(); return; }
-    zeigeFehler('Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.');
+    $('d-satz').textContent = '';
+    zeigeDatenBereiche(false);
+    $('inhalt').removeAttribute('aria-busy');
+    zeigeFehler(freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'));
     return;
   }
   $('email').textContent = konto.user?.email ?? '';
@@ -440,7 +451,7 @@ async function start() {
   // Von der Kundenseite („Kunden als CSV importieren“): Umzug gleich aufgeklappt zeigen
   if (location.hash === '#umzug-karte') {
     $('umzug-karte').open = true;
-    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     $('umzug-karte').scrollIntoView({ block: 'start', behavior: ruhig ? 'auto' : 'smooth' });
   }
 }

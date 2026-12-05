@@ -36,7 +36,10 @@
   <nav class="k-nav" id="k-nav" aria-label="Bereiche"></nav>
 
   <main class="k-haupt k-haupt--breit" id="inhalt" aria-busy="true">
-    <p class="k-laden" id="laden">Wird geladen …</p>
+    <div class="k-seiten-skelett" id="laden">
+      <p class="k-nur-sr" role="status">Kunden werden geladen …</p>
+      <div class="k-karte" aria-hidden="true"><div class="skelett"><div class="skelett-zeile skelett-zeile--gross"></div><div class="skelett-zeile"></div></div><div class="skelett skelett--liste"><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div><div class="skelett-zeile"></div></div></div>
+    </div>
 
     <section class="k-karte an-karte ku-karte" id="bereich" aria-labelledby="titel" hidden>
       <div class="an-kopfzeile">
@@ -64,14 +67,13 @@
         <p class="k-klein ku-anzahl" id="anzahl" aria-live="polite"></p>
       </div>
 
-      <div class="an-leer ku-leer" id="leer" hidden>
-        <span class="an-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0"/><path d="M15 9h3M15 13h3"/></svg></span>
-        <div class="ku-leer-inhalt">
-          <p class="k-text" id="leer-text">Noch keine Kunden. Leg deinen ersten an, dann ist die Adresse bei jeder Rechnung sofort da.</p>
-          <div class="ku-leer-aktionen" id="leer-aktionen" data-schreibt>
-            <button type="button" class="k-knopf k-knopf--zweit k-knopf--klein" id="leer-neu">Kunde anlegen</button>
-            <a class="k-link k-klein" href="/konto/#umzug-karte">Kunden als CSV importieren</a>
-          </div>
+      <div class="k-leer ku-leer" id="leer" hidden>
+        <span class="k-leer-zeichen" aria-hidden="true"><svg class="k-ikon" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0"/><path d="M15 9h3M15 13h3"/></svg></span>
+        <p class="k-leer-titel">Noch kein Kunde</p>
+        <p class="k-leer-text" id="leer-text">Leg deinen ersten Kunden an, dann ist die Adresse bei jeder Rechnung sofort da.</p>
+        <div class="ku-leer-aktionen" id="leer-aktionen" data-schreibt>
+          <button type="button" class="k-knopf k-knopf--klein" id="leer-neu">Kunde anlegen</button>
+          <a class="k-link k-klein" href="/konto/#umzug-karte">Kunden als CSV importieren</a>
         </div>
       </div>
 
@@ -80,7 +82,7 @@
       <ul class="ku-liste" id="liste" aria-labelledby="titel"></ul>
     </section>
 
-    <p class="k-fehler" id="fehler" role="alert" hidden></p>
+    <div id="fehler" hidden></div>
   </main>
 
   <dialog class="an-dialog ku-dialog" id="bearbeiten" aria-labelledby="bearbeiten-titel">

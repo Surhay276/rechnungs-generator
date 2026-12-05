@@ -12,6 +12,7 @@ import { countryOptions, countryName } from '../../shared/tax.js';
 import {
   $, el, ikon, IKON, istAbgemeldet, zurAnmeldung, frage, meldung, oeffneDialog, mitLadekreis,
 } from './angebote-ui.js';
+import { zeigeFehler, versteckeFehler, freundlicherFehler } from './zustaende.js';
 
 const SEITE = ROUTEN.seite;
 const FELDER = ['name', 'street', 'zip', 'city', 'country', 'email', 'vatId', 'reference', 'isPublic'];
@@ -82,10 +83,14 @@ async function lade() {
     return true;
   } catch (err) {
     if (istAbgemeldet(err, SEITE)) return false;
-    $('fehler').textContent = err instanceof ApiFehler && err.status === 0
-      ? 'Keine Verbindung. Prüf dein Internet und lade die Seite gleich noch einmal.'
-      : 'Deine Kunden konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    zeigeFehler($('fehler'), {
+      text: freundlicherFehler(err, 'Deine Kunden konnten gerade nicht geladen werden.'),
+      nochmal: async () => {
+        if (!(await lade())) return;
+        versteckeFehler($('fehler'));
+        $('bereich').hidden = false;
+      },
+    });
     return false;
   }
 }
@@ -242,8 +247,8 @@ async function start() {
   } catch (err) {
     if (err instanceof ApiFehler && err.status === 401) { zurAnmeldung(SEITE); return; }
     $('laden').hidden = true;
-    $('fehler').textContent = 'Dein Konto konnte gerade nicht geladen werden. Bitte lade die Seite gleich noch einmal.';
-    $('fehler').hidden = false;
+    $('inhalt').removeAttribute('aria-busy');
+    zeigeFehler($('fehler'), { text: freundlicherFehler(err, 'Dein Konto konnte gerade nicht geladen werden.'), nochmal: () => location.reload() });
     return;
   }
   if (!konto?.user) { zurAnmeldung(SEITE); return; }
