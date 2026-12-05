@@ -822,6 +822,8 @@ export const WOERTER = {
   "Du hast danach keinen Zugriff mehr. Die Daten der Firma bleiben. Wieder dabei bist du nur mit einer neuen Einladung.": "Sonrasında erişimin olmaz. Firmanın verileri kalır. Ancak yeni bir davetle tekrar katılabilirsin.",
   "Als Inhaber kannst du die Firma nicht verlassen, nur löschen.": "Sahip olarak firmadan ayrılamazsın, yalnızca silebilirsin.",
   "Diese Firma gibt es nicht oder du gehörst nicht dazu.": "Bu firma yok veya bu firmaya dahil değilsin.",
+  "Du bist schon angemeldet als": "Zaten şu hesapla giriş yaptın:",
+  "Weiter ohne neue Anmeldung": "Yeniden giriş yapmadan devam et",
   'Schau auch im Spam-Ordner nach.': 'Spam klasörüne de bak.',
   'Schau in dein Postfach': 'Gelen kutuna bak',
   'Schließ die Rechnung im Editor ab, dann kannst du sie senden.': 'Faturayı düzenleyicide kesinleştir, sonra gönderebilirsin.',
