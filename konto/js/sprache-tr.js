@@ -1308,6 +1308,12 @@ export const WOERTER = {
   'Mehr Platz mit größerem Tarif': 'Daha büyük tarifeyle daha fazla yer',
   'Offenen Rest übernehmen': 'Açık kalanı kullan',
   'Du kannst die ersten bis zur Grenze übernehmen, in der Reihenfolge der Sicherung. Der Rest bleibt draußen.': 'Yedeğin sırasına göre sınıra kadar ilkleri aktarabilirsin. Gerisi dışarıda kalır.',
+  'Jede abgeschlossene Rechnung wird automatisch und unveränderbar gesichert.': 'Kesinleşen her fatura otomatik olarak ve değiştirilemez şekilde yedeklenir.',
+  'Schreib kurz dazu, warum die Nummer fehlt.': 'Numaranın neden eksik olduğunu kısaca yaz.',
+  'Noch keine Vorlagen.': 'Henüz şablon yok.',
+  'Rabatt auf Gesamtbetrag': 'Toplam tutara indirim',
+  'Wähl eine Rechnung als Vorlage.': 'Şablon olarak bir fatura seç.',
+  'Saldwell schreibt sie dann regelmäßig für dich.': 'Saldwell bunları senin için düzenli olarak yazar.',
 };
 
 export const MUSTER = [

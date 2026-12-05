@@ -48,9 +48,13 @@
     </div>
 
     <div class="x-seite" id="bereiche" hidden>
+      <!-- Kopf: Titel links, DATEV-Daten als Nebenaktion rechts (Formular auf datev.html) -->
       <div class="x-seitenkopf">
         <h1 class="k-titel" id="titel">Export für den Steuerberater</h1>
-        <p class="k-unter">Zeitraum wählen und für DATEV herunterladen.</p>
+        <a class="k-knopf k-knopf--zweit x-daten-knopf" id="ein-oeffnen" href="/konto/datev.html">
+          <span class="k-ikon-platz" data-ikon="settings"></span>
+          DATEV-Daten
+        </a>
       </div>
 
       <section class="k-karte x-karte" aria-labelledby="titel">
@@ -114,20 +118,9 @@
           </a>
           <p class="k-klein x-status" id="export-status" aria-live="polite"></p>
         </div>
-      </section>
-
-      <section class="k-karte x-karte x-karte--ruhig" aria-label="DATEV-Daten">
-        <div class="x-daten" id="einstellungen-karte">
-          <span class="x-daten-zeichen" aria-hidden="true"><span class="k-ikon-platz" data-ikon="settings"></span></span>
-          <div class="x-daten-text">
-            <span class="x-daten-titel">DATEV-Daten</span>
-            <span class="k-klein" id="ein-kurz" aria-live="polite"></span>
-            <div class="skelett" id="ein-laden" aria-hidden="true"><div class="skelett-zeile"></div></div>
-          </div>
-          <a class="k-knopf k-knopf--zweit k-knopf--klein" id="ein-oeffnen" href="/konto/datev.html">Ändern</a>
-        </div>
+        <!-- Nur wenn Berater- oder Mandantennummer fehlen: eine ruhige Zeile -->
+        <p class="k-klein x-fehlt" id="ein-kurz" aria-live="polite" hidden></p>
         <div id="ein-fehler-laden" hidden></div>
-        <p class="k-klein x-archiv">Alle Rechnungen als PDF findest du im <a class="k-link" href="/konto/archiv.html">Archiv</a>.</p>
       </section>
 
       <section class="k-karte x-karte" aria-labelledby="exporte-titel">

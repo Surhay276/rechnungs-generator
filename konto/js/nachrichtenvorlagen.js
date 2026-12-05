@@ -90,7 +90,7 @@ export function bindeVorlagen(platz, { betreff, nachricht, werte = {} } = {}) {
   menue.setAttribute('role', 'group');
   menue.setAttribute('aria-label', 'Gespeicherte Vorlagen');
   const liste = el('ul', 'nv-liste');
-  const leer = el('p', 'nv-leer', 'Noch keine Vorlagen. Schreib deine Nachricht und speichere sie als Vorlage.');
+  const leer = el('p', 'nv-leer', 'Noch keine Vorlagen.');
   menue.append(liste, leer);
   waehler.append(menueKnopf, menue);
 

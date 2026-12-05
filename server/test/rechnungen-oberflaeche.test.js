@@ -340,8 +340,8 @@ test('Fehler einordnen: 401, 402, 422 Ampel, 502 Mail, Netz', () => {
 const M = await import('../../konto/js/mahnung-logik.js');
 
 test('Mahnungen: Dialog, Info zu § 288 BGB; Einstellungen nur noch unter Einstellungen', () => {
-  assert.match(HTML, /id="erinnerungen-karte"/);
-  assert.match(HTML, /href="\/konto\/einstellungen\.html#erinnerungen"/);
+  // Erinnerungen und Mahnungen stellt man unter Einstellungen ein: auf der Liste keine eigene Karte mehr
+  assert.doesNotMatch(HTML, /id="erinnerungen-karte"/);
   assert.doesNotMatch(HTML, /id="dlg-mahn-einst"|id="er-form"/);
   assert.match(HTML, /aria-label="Info: Verzugszinsen" data-tip="[^"]*§ 288 BGB[^"]*"/);
   assert.match(HTML, /id="mahnung-vorschau"[^>]*target="_blank" rel="noopener"/);
@@ -354,7 +354,7 @@ test('Mahnungen: Dialog, Info zu § 288 BGB; Einstellungen nur noch unter Einste
 });
 
 test('Rolle accountant: schreibende Knöpfe tragen data-schreibt (statisch und dynamisch)', () => {
-  for (const id of ['zahlung-knopf', 'frage-knopf', 'mahnung-knopf', 'er-aendern']) {
+  for (const id of ['zahlung-knopf', 'frage-knopf', 'mahnung-knopf']) {
     assert.match(HTML, new RegExp(`id="${id}"[^>]*\\sdata-schreibt`), id);
   }
   assert.match(HTML, /class="[^"]*r-neu"[^>]*data-schreibt/, 'Neue Rechnung');
@@ -533,9 +533,8 @@ test('Symbole nur aus ikonen.js: keine selbstgemalten SVG-Pfade (außer dem Logo
   for (const name of new Set([...HTML.matchAll(/data-ikon="([a-z-]+)"/g)].map((m) => m[1]))) {
     assert.match(ikonen, new RegExp(`\\b'?${name}'?: \\[`), `Symbol ${name} fehlt in ikonen.js`);
   }
-  // Chip-Leiste statt 2 × 2 Raster, Suche mit Lupe, Erinnerungen-Zeile mit Glocke
+  // Chip-Leiste statt 2 × 2 Raster, Suche mit Lupe
   assert.match(HTML, /<div class="r-suche">[\s\S]*?data-ikon="search"/);
-  assert.match(HTML, /id="erinnerungen-karte"[\s\S]*?data-ikon="bell"/);
   assert.match(lies(join(KONTO, 'css', 'rechnungen.css')), /\.r-werkzeuge \.r-filter \{[^}]*flex-wrap: nowrap[^}]*overflow-x: auto/);
 });
 
@@ -552,4 +551,13 @@ test('Senden: Einstiege der Liste führen auf die Sende-Seite statt in einen Dia
   // Nach dem Senden: Hinweis „Gesendet an …“ genau einmal zeigen
   assert.match(haupt, /const hinweis = nimmHinweis\(ablage\);\s*if \(hinweis\) melde\(hinweis\);/);
   assert.equal(L.mapAmpel({ stufe: 'rot' }).titel, 'Senden geht noch nicht');
+});
+
+test('Entschlackt (Untitled UI): keine Summen im Kopf, keine dritte Textzeile, Mahnstufe in der Pille', () => {
+  assert.doesNotMatch(HTML, /id="summen"|id="summe-offen"|id="summe-ueberfaellig"/);
+  const haupt = jsText('rechnungen.js');
+  assert.doesNotMatch(haupt, /r-zusatz/);
+  // Hinweise („Nicht versendet“, offener Rest) stehen im Tooltip der Pille und für Screenreader
+  assert.match(haupt, /text: mahnung \|\| badgeText\(r\), title: pillenTitel/);
+  assert.match(haupt, /klasse: 'k-nur-sr', text: `, \$\{zusatz\}`/);
 });

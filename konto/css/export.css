@@ -3,9 +3,12 @@
 
 /* ---------- Seitenkopf und Karten ---------- */
 .x-seite { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.x-seitenkopf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.x-seitenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; min-width: 0; }
+.x-seitenkopf .k-titel { min-width: 0; }
+.x-daten-knopf { flex: none; gap: 8px; }
+.x-daten-knopf .k-ikon { width: 20px; height: 20px; }
+.x-daten-knopf[hidden] { display: none; }
 .x-seite > .k-karte + .k-karte { margin-top: 0; }
-.x-karte--ruhig { gap: 12px; }
 
 /* ---------- Zeitraum ---------- */
 .x-zeitraum { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -33,21 +36,10 @@
 .x-status { min-width: 0; overflow-wrap: anywhere; }
 .x-status:empty { display: none; }
 .x-laden-zeile .k-knopf[aria-busy="true"] { opacity: .7; }
-.x-archiv { margin: 0; }
-.x-archiv .k-link { font-weight: 500; }
+.x-fehlt { margin: -8px 0 0; }
+.x-fehlt[hidden] { display: none; }
 
-/* ---------- DATEV-Daten: ruhige Zeile mit Knopf, Formular auf eigener Seite (datev.html, datev.css) ---------- */
-.x-daten {
-  display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px 16px;
-}
-.x-daten[hidden] { display: none; }
-.x-daten-zeichen { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
-.x-daten-zeichen .k-ikon { width: 20px; height: 20px; }
-.x-daten-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
-.x-daten-titel { font-size: 15px; font-weight: 600; color: var(--text); }
-.x-daten-text .k-klein { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.x-daten-text .k-klein:empty { display: none; }
-.x-daten .skelett { max-width: 260px; }
+/* ---------- DATEV-Daten: Formular auf eigener Seite (datev.html, datev.css) ---------- */
 .x-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .x-nummer { font-variant-numeric: tabular-nums; }
 .x-mehr { border-top: 1px solid var(--border); padding-top: 12px; }
@@ -96,11 +88,8 @@
   .x-zahlen .r-summe { padding: 10px 12px; flex-direction: row; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
   .x-zahlen .r-summe dd { font-size: 16px; }
   .x-zwei { grid-template-columns: 1fr; gap: 14px; }
-  .x-daten { flex-wrap: wrap; }
-  .x-daten > .k-knopf { width: 100%; }
-  .x-daten-zeichen { display: none; }
 }
 
 @media print {
-  .x-laden-zeile, #einstellungen-karte, .r-meldung { display: none; }
+  .x-laden-zeile, .x-daten-knopf, .x-fehlt, .r-meldung { display: none; }
 }
