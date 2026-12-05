@@ -157,7 +157,7 @@ test('Steuerberater: konto.css blendet data-schreibt aus, schreibende Knöpfe si
   assert.match(html('angebote.html'), /an-neu" href="\/\?neu=angebot" data-schreibt[ >]/);
   assert.match(html('serien.html'), /an-neu" href="\/\?neu=serie" data-schreibt[ >]/);
   for (const [name, weg] of [['angebote.html', 'angebot'], ['serien.html', 'serie']]) {
-    assert.match(html(name), new RegExp(`id="leer-neu" href="/\\?neu=${weg}" data-schreibt>`), name);
+    assert.match(html(name), new RegExp(`id="leer-neu" href="/\\?neu=${weg}" data-schreibt[ >]`), name);
   }
   // Angebote: alle schreibenden Menüpunkte (Bearbeiten, Senden, Umwandeln, Status, Löschen) markiert
   assert.ok((js('angebote.js').match(/schreibt/g) ?? []).length >= 6);
